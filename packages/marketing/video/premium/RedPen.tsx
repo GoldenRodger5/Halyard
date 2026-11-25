@@ -21,6 +21,8 @@ import { useStage } from './Stage.js';
 
 /** The app's own annotation ink, sampled from the iOS capture (#A04828 ± 1 step). */
 export const PEN = '#A3492A';
+/** Pen-coloured TEXT is darkened to keep thin italic strokes at WCAG AA on paper (7:1 on #F7F4ED; #A3492A measured 3.98:1 on OCR boxes). */
+export const PEN_TEXT = '#8A3A1F';
 
 interface Timing {
   /** Frame the stroke starts (relative to the enclosing Sequence). */
@@ -178,7 +180,7 @@ export const MarginNote: React.FC<{
   align?: 'left' | 'right' | 'center';
   /** A paper tag behind the note, for a label that sits over footage. */
   tag?: boolean;
-}> = ({ text, x, y, at, dur, out, size = 44, width = 420, rotate = -2, color = PEN, align = 'left', tag = false }) => {
+}> = ({ text, x, y, at, dur, out, size = 44, width = 420, rotate = -2, color = PEN_TEXT, align = 'left', tag = false }) => {
   const f = useCurrentFrame();
   const d = dur ?? Math.max(10, Math.round((text.length / 22) * 30));
   const p = ease(f, [at, at + d], [0, 1], EASE.inOut);

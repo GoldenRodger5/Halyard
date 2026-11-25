@@ -55,7 +55,7 @@ const Shot: React.FC<{ shot: FilmShot; p: FilmProps }> = ({ shot, p }) => (
     {shot.captions.map((c, i) => (
       <FilmCaption key={i} text={c.text} kicker={c.kicker} at={c.at ?? 4} out={c.out ?? shot.frames - 2} x={p.captionBox.x} y={p.captionBox.y} width={p.captionBox.width} size={p.captionBox.size} align={p.captionBox.align} />
     ))}
-    {shot.trim ? <TrimMark at={2} out={Math.min(shot.frames - 4, 46)} text={shot.trim} x={p.layout.x + (p.footage.size[0] * p.layout.scale) / 2} y={p.layout.y + p.footage.size[1] * p.layout.scale * 0.62} size={p.cut === 'wide' ? 22 : 26} /> : null}
+    {shot.trim ? <TrimMark at={2} out={Math.min(shot.frames - 4, 46)} text={shot.trim} x={p.layout.x + (p.footage.size[0] * p.layout.scale) / 2} y={p.layout.y + p.footage.size[1] * p.layout.scale * 0.36} size={p.cut === 'wide' ? 24 : 28} /> : null}
   </AbsoluteFill>
 );
 

@@ -9,7 +9,7 @@
 import React from 'react';
 import { Img, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { EASE, ease, springIn } from './motion.js';
-import { PEN } from './RedPen.js';
+import { PEN_TEXT as PEN } from './RedPen.js';
 
 export const INK = '#1F1A17';
 export const INK_SOFT = '#5E534B';
@@ -105,7 +105,7 @@ export const EndCard: React.FC<{ at: number; line: string; url?: string; fine?: 
       </div>
       <div style={{ marginTop: 44 * scale, maxWidth: width * 0.8, fontFamily: 'Instrument Serif', fontSize: 72 * scale, lineHeight: 1.06, color: INK, opacity: b, transform: `translateY(${(1 - b) * 16}px)` }}>{line}</div>
       <div style={{ marginTop: 36 * scale, fontFamily: 'Inter', fontWeight: 600, fontSize: 34 * scale, color: PEN, opacity: c }}>{url}</div>
-      {fine ? <div style={{ position: 'absolute', bottom: 72 * scale, left: width * 0.1, width: width * 0.8, fontFamily: 'Inter', fontSize: 24 * scale, lineHeight: 1.35, color: INK_SOFT, opacity: c }}>{fine}</div> : null}
+      {fine ? <div style={{ position: 'absolute', bottom: 72 * scale, left: width * 0.1, width: width * 0.8, fontFamily: 'Inter', fontSize: 28 * scale, lineHeight: 1.35, color: INK_SOFT, opacity: c }}>{fine}</div> : null}
     </div>
   );
 };

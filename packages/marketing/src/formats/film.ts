@@ -154,8 +154,8 @@ export const BOARD: BoardShot[] = [
       { text: 'six cutlets, so three batches', cuts: ['wide'], points: [1290, 1300], at: s(3.3), size: 46, slot: 1 },
     ],
     captions: [
-      { kicker: 'Ingredients', text: 'The breadcrumbs *too.*', at: 2, out: s(1.3) },
-      { kicker: 'Method', text: 'Then it rewrites *the steps.*', at: s(1.8) },
+      { kicker: 'Ingredients', text: 'The breadcrumbs *too.*', at: 2, out: s(1.7) },
+      { kicker: 'Method', text: 'Then it rewrites *the steps.*', at: s(2.0) },
     ],
   },
   {
@@ -205,7 +205,7 @@ export const CUTS: Record<Cut, { width: number; height: number; layout: StageLay
     layout: { x: 81, y: 296, scale: 724 / 1320 },
     frame: 'screen',
     clip: true,
-    captionBox: { x: 81, y: 64, width: 724, size: 60, align: 'left' },
+    captionBox: { x: 81, y: 56, width: 724, size: 72, align: 'left' },
     safe: { x0: 40, y0: 40, x1: 846, y1: 1880 },
     maxSeconds: 30,
   },
