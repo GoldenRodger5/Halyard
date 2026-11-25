@@ -55,6 +55,8 @@ export function openStudio(kind: string, id: string, date = localDate()): Studio
   }
   // Lilita One (SIL OFL), the chunky display face quiz channels use; from @fontsource/lilita-one.
   copyFileSync(path.join(path.dirname(require.resolve('@fontsource/lilita-one/package.json')), 'files/lilita-one-latin-400-normal.woff2'), path.join(pub, 'fonts', 'LilitaOne.woff2'));
+  // Instrument Serif Italic (SIL OFL), the hand the RecipeFix app writes its replacements and step notes in: the red pen.
+  copyFileSync(path.join(path.dirname(require.resolve('@fontsource/instrument-serif/package.json')), 'files/instrument-serif-latin-400-italic.woff2'), path.join(pub, 'fonts', 'InstrumentSerif-Italic.woff2'));
   const s: Studio = { id: runId, dir, pub, ledger: new Ledger(LEDGER_FILE, SPEND_CAP_USD), assets: [] };
   const mark = gitBytes('LAUNCH_KIT/assets/brand/recipefix-mark-512.png');
   writeFileSync(path.join(pub, 'brand/recipefix-mark-512.png'), mark);
@@ -213,8 +215,21 @@ async function serveUrl(pub: string): Promise<string> {
   return bundles.get(pub)!;
 }
 
+export interface RenderOptions {
+  /**
+   * 'normalise' (default): loudness to −14 LUFS / −2 dBTP.
+   * 'silent': no score yet, so no loudness pass; the file still carries a
+   * silent stereo AAC track (App Store Connect expects an audio stream).
+   */
+  audio?: 'normalise' | 'silent';
+  /** Final x264 CRF (default 17). */
+  crf?: number;
+  /** Directory the mp4 is written to (default: the run dir). */
+  outDir?: string;
+}
+
 /** Render, then normalise loudness to −14 LUFS / −2 dBTP (video re-encoded once at CRF 17). */
-export async function renderVideo(s: Studio, compositionId: string, props: Record<string, unknown>, frames: number, out: string): Promise<string> {
+export async function renderVideo(s: Studio, compositionId: string, props: Record<string, unknown>, frames: number, out: string, opts: RenderOptions = {}): Promise<string> {
   const url = await serveUrl(s.pub);
   const composition = await selectComposition({ serveUrl: url, id: compositionId, inputProps: props });
   const raw = path.join(s.dir, `${out}.raw.mp4`);
@@ -230,12 +245,22 @@ export async function renderVideo(s: Studio, compositionId: string, props: Recor
     concurrency: Number(process.env.MK_RENDER_CONCURRENCY || Math.max(2, Math.floor(os.cpus().length / 2))),
     timeoutInMilliseconds: 120_000,
   });
-  const file = path.join(s.dir, `${out}.mp4`);
-  execFileSync('ffmpeg', [
-    '-v', 'error', '-y', '-i', raw, '-af', 'loudnorm=I=-14:TP=-2:LRA=11',
-    '-c:v', 'libx264', '-crf', '17', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-color_range', 'tv',
-    '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', file,
-  ]);
+  const file = path.join(opts.outDir ?? s.dir, `${out}.mp4`);
+  mkdirSync(path.dirname(file), { recursive: true });
+  const crf = String(opts.crf ?? 17);
+  const video = ['-c:v', 'libx264', '-crf', crf, '-preset', 'slow', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'];
+  if (opts.audio === 'silent') {
+    execFileSync('ffmpeg', [
+      '-v', 'error', '-y', '-i', raw, '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000',
+      '-map', '0:v:0', '-map', '1:a:0', '-shortest', ...video,
+      '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', file,
+    ]);
+  } else {
+    execFileSync('ffmpeg', [
+      '-v', 'error', '-y', '-i', raw, '-af', 'loudnorm=I=-14:TP=-2:LRA=11',
+      ...video, '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', file,
+    ]);
+  }
   execFileSync('rm', ['-f', raw]);
   return file;
 }
@@ -284,6 +309,33 @@ export function transcriptCheck(s: Studio, file: string, script: string): GateCh
   const norm = (x: string) => tokens(x).map((w) => H[w] ?? w);
   const e = wer(norm(script), norm(heard));
   return check('audio.transcript', e <= 0.08, `WER ${(e * 100).toFixed(1)}% between script and whisper of the export`, [`heard: ${heard.slice(0, 300)}`]);
+}
+
+/**
+ * Picture-continuity QA on the export: any black run (a dropped shot, a
+ * transition into nothing) and any freeze longer than `maxFreeze` seconds (a
+ * stalled video decode looks exactly like a held frame) fails.
+ */
+export function continuityChecks(file: string, maxFreeze = 2.0): GateCheck[] {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-vf', `blackdetect=d=0.08:pic_th=0.92,freezedetect=n=0.0015:d=${maxFreeze}`, '-an', '-f', 'null', '-'], { encoding: 'utf8' });
+  const log = String(r.stderr ?? '');
+  const blacks = [...log.matchAll(/black_start:([\d.]+) black_end:([\d.]+)/g)].map((m) => `${m[1]}–${m[2]} s`);
+  const freezes = [...log.matchAll(/freeze_start: ([\d.]+)/g)].map((m) => `from ${m[1]} s`);
+  return [
+    check('video.no_black', blacks.length === 0, blacks.length ? `${blacks.length} black run(s)` : 'no black frames', blacks),
+    check('video.no_freeze', freezes.length === 0, freezes.length ? `${freezes.length} freeze(s) over ${maxFreeze} s` : `no freeze over ${maxFreeze} s`, freezes),
+  ];
+}
+
+/** ffprobe facts a delivery spec is checked against. */
+export function probe(file: string): { width: number; height: number; fps: string; codec: string; pix_fmt: string; seconds: number; audio: string | null; bytes: number } {
+  const j = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', file], { encoding: 'utf8' })) as {
+    streams: Array<{ codec_type: string; codec_name: string; width?: number; height?: number; r_frame_rate?: string; pix_fmt?: string; channels?: number; sample_rate?: string }>;
+    format: { duration: string; size: string };
+  };
+  const v = j.streams.find((x) => x.codec_type === 'video')!;
+  const a = j.streams.find((x) => x.codec_type === 'audio');
+  return { width: v.width!, height: v.height!, fps: v.r_frame_rate!, codec: v.codec_name, pix_fmt: v.pix_fmt!, seconds: Number(j.format.duration), audio: a ? `${a.codec_name} ${a.channels}ch ${a.sample_rate} Hz` : null, bytes: Number(j.format.size) };
 }
 
 export function duration(file: string): number {

@@ -11,6 +11,7 @@
  *   pnpm mk recipe [original-id] [--voice]  list Originals, or make a recipe video + posts
  *   pnpm mk list [id] [--voice]       list video: a claim, then one sourced item every ~2.5 s
  *   pnpm mk app                       RecipeFix intro video from real screen recordings
+ *   pnpm mk film [--cut appstore,wide] [--out dir]  premium product film from a real iOS capture (silent, $0)
  *   pnpm mk transform [id] [--voice]  list transforms, or make a before/after video from a stored real result
  *   pnpm mk critique <run>            viewer review (vision model): stop/stay/engage/human scores; publish needs "post"
  *   pnpm mk plan-week [--start D] [--per-day N]  7-day varied slate → runs/schedule/D.json
@@ -185,6 +186,15 @@ async function main(): Promise<void> {
       return;
     }
     report(await makeVersus(id, { date: flag('--date'), voice: !rest.includes('--no-voice') }));
+    return;
+  }
+
+  if (cmd === 'film') {
+    // Premium product film from a real capture. Silent, no paid calls. --cut appstore|wide (default both), --out <dir>.
+    const { makeFilm } = await import('./formats/film.js');
+    const cut = flag('--cut');
+    const records = await makeFilm({ cuts: cut ? (cut.split(',') as Array<'appstore' | 'wide'>) : undefined, date: flag('--date'), footage: flag('--footage'), outDir: flag('--out') ? path.resolve(flag('--out')!) : undefined });
+    for (const r of records) report(r);
     return;
   }
 

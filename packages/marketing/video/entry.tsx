@@ -10,6 +10,9 @@ import { FactCard, QuizDeck, SwapDeck } from './Slides.js';
 import { TransformShort } from './TransformShort.js';
 import { HistoryShort } from './HistoryShort.js';
 import { VersusShort } from './VersusShort.js';
+import { RecipeFixFilm } from './premium/RecipeFixFilm.js';
+import { IngredientSettle } from './premium/IngredientSettle.js';
+import type { FilmProps } from './premium/types.js';
 
 const Root: React.FC = () => (
   <>
@@ -44,6 +47,27 @@ const Root: React.FC = () => (
   <Composition id="SwapDeckTall" component={SwapDeck as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30} defaultProps={{ canvas: 'tall', slides: [], footer: '' }} />
   <Composition id="FactCard" component={FactCard as unknown as React.FC<Record<string, unknown>>} width={1080} height={1350} fps={30} durationInFrames={1} defaultProps={{ kicker: '', question: '', options: [], myth: false, photo: '', color: '#C1714F', foot: '' }} />
   <Composition id="TransformShort" component={TransformShort as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 30} defaultProps={{}} />
+  {/* Premium product films (mk film): width/height come from the props, so one component serves every cut. */}
+  <Composition
+    id="RecipeFixFilm"
+    component={RecipeFixFilm as unknown as React.FC<Record<string, unknown>>}
+    width={886}
+    height={1920}
+    fps={30}
+    durationInFrames={30 * 25}
+    defaultProps={{ cut: 'appstore', width: 886, height: 1920, footage: { src: '', size: [1320, 2868] }, layout: { x: 0, y: 0, scale: 1 }, frame: 'screen', clip: true, captionBox: { x: 0, y: 0, width: 800, size: 72, align: 'left' }, shots: [], outro: { frames: 60, line: '' } } satisfies FilmProps}
+    calculateMetadata={({ props }) => ({ width: (props as unknown as FilmProps).width, height: (props as unknown as FilmProps).height })}
+  />
+  <Composition
+    id="IngredientSettle"
+    component={IngredientSettle as unknown as React.FC<Record<string, unknown>>}
+    width={1080}
+    height={1920}
+    fps={30}
+    durationInFrames={30 * 4}
+    defaultProps={{ width: 1080, height: 1920, title: '', lines: [] }}
+    calculateMetadata={({ props }) => ({ width: Number(props.width), height: Number(props.height) })}
+  />
   </>
 );
 
