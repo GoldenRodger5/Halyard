@@ -61,3 +61,5 @@ packages/marketing/experiments/video-tooling/out/
 packages/marketing/experiments/video-tooling/*/node_modules/
 packages/marketing/experiments/video-tooling/*/.venv/
 packages/marketing/experiments/video-tooling/manim/media/
+packages/marketing/experiments/video-tooling/revideo/public/
+packages/marketing/experiments/video-tooling/*/__pycache__/
