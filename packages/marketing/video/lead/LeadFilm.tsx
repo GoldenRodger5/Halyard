@@ -56,11 +56,24 @@ const TitleScene: React.FC<{ s: Extract<LeadScene, { kind: 'title' }> }> = ({ s 
   const f = useCurrentFrame();
   const a = useIn(0, 14);
   const u = s.underline ? ease(f, [s.underline[0] ? 18 : 18, 36], [0, 1], EASE.pen) : 0;
+  const cut = ease(f, [20, 38], [0, 1], EASE.pen);
+  const now = useIn(44, 12);
   return (
     <AbsoluteFill>
-      <div style={{ position: 'absolute', left: SAFE_X, top: 430, width: SAFE_W, opacity: a, transform: `translateY(${(1 - a) * 26}px)` }}>
+      <div style={{ position: 'absolute', left: SAFE_X, top: s.strike ? 320 : 430, width: SAFE_W, opacity: a, transform: `translateY(${(1 - a) * 26}px)` }}>
         <div style={serifBold(118)}><Em text={s.title} /></div>
         {s.sub ? <div style={{ marginTop: 40, fontFamily: 'Inter', fontWeight: 600, fontSize: 54, lineHeight: 1.2, color: INK_SOFT }}>{s.sub}</div> : null}
+        {s.strike ? (
+          <div style={{ marginTop: 56, padding: '30px 36px', borderRadius: 28, background: '#FFFFFF', boxShadow: '0 0 0 2px rgba(31,26,23,0.12)', fontFamily: 'Inter', fontWeight: 600, fontSize: 54, lineHeight: 1.22 }}>
+            <div style={{ position: 'relative', display: 'inline-block', color: INK_SOFT }}>
+              {s.strike.old}
+              <svg width={640} height={70} viewBox="0 0 640 70" style={{ position: 'absolute', left: 0, top: -4, overflow: 'visible' }}>
+                <Draw p={cut} width={8} d={handLine([-6, 36], [610, 30], 11, 1.2)} />
+              </svg>
+            </div>
+            <div style={{ marginTop: 14, color: PEN_TEXT, opacity: now, transform: `translateY(${(1 - now) * 12}px)` }}>{s.strike.now}</div>
+          </div>
+        ) : null}
       </div>
       {s.underline ? (
         <svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0 }}>
@@ -73,7 +86,7 @@ const TitleScene: React.FC<{ s: Extract<LeadScene, { kind: 'title' }> }> = ({ s 
 
 const ShotScene: React.FC<{ s: Extract<LeadScene, { kind: 'shot' }> }> = ({ s }) => {
   const f = useCurrentFrame();
-  const vw = 960;
+  const vw = s.vw ?? 1000;
   const vh = s.view.h;
   const t = ease(f, [0, s.frames], [0, 1], EASE.camera);
   const z = s.zoom[0] + (s.zoom[1] - s.zoom[0]) * t;
@@ -88,11 +101,11 @@ const ShotScene: React.FC<{ s: Extract<LeadScene, { kind: 'shot' }> }> = ({ s })
   return (
     <AbsoluteFill>
       {s.beat ? (
-        <div style={{ position: 'absolute', left: SAFE_X, top: s.view.y - 128, ...serifBold(96), opacity: beat, transform: `translateY(${(1 - beat) * 16}px)` }}>
+        <div style={{ position: 'absolute', left: SAFE_X, top: s.view.y - 124, ...serifBold(96), opacity: beat, transform: `translateY(${(1 - beat) * 16}px)` }}>
           <Em text={s.beat} />
         </div>
       ) : null}
-      <div style={{ position: 'absolute', left: 60, top: s.view.y, width: vw, height: vh, borderRadius: 30, overflow: 'hidden', background: '#FBF8F2', boxShadow: '0 18px 50px rgba(31,26,23,0.18), 0 0 0 2px rgba(31,26,23,0.08)', opacity: a, transform: `translateY(${(1 - a) * 22}px)` }}>
+      <div style={{ position: 'absolute', left: (1080 - vw) / 2, top: s.view.y, width: vw, height: vh, borderRadius: 30, overflow: 'hidden', background: '#FBF8F2', boxShadow: '0 18px 50px rgba(31,26,23,0.18), 0 0 0 2px rgba(31,26,23,0.08)', opacity: a, transform: `translateY(${(1 - a) * 22}px)` }}>
         <div style={{ position: 'absolute', left, top, width: W, height: H }}>
           <Img src={staticFile(s.image.src)} style={{ width: W, height: H, display: 'block' }} />
           {s.pens ? <PenMarks pens={s.pens} W={W} H={H} /> : null}
@@ -110,7 +123,7 @@ const PanStrip: React.FC<{ y: number; offAt: number }> = ({ y, offAt }) => {
   const off = ease(f, [offAt, offAt + 14], [0, 1], EASE.settle);
   const tick = ease(f, [offAt + 10, offAt + 26], [0, 1], EASE.pen);
   return (
-    <div style={{ position: 'absolute', left: 90, top: y, width: 900, height: 330, opacity: a }}>
+    <div style={{ position: 'absolute', left: 90, top: y, width: 900, height: 320, opacity: a }}>
       <div style={{ position: 'absolute', left: 190, top: 20 }}><Pan size={520} frame={f} bubbles={1 - off * 0.85} /></div>
       <div style={{ position: 'absolute', left: 345, top: 150, display: 'flex', gap: 20 }}>
         <Flame size={74} opacity={1 - off} wobble={Math.sin(f / 3)} />
@@ -185,7 +198,7 @@ const EndScene: React.FC<{ s: Extract<LeadScene, { kind: 'end' }> }> = ({ s }) =
   const c = useIn(20, 12);
   return (
     <AbsoluteFill>
-      <div style={{ position: 'absolute', left: SAFE_X, top: 430, width: SAFE_W, textAlign: 'center' }}>
+      <div style={{ position: 'absolute', left: SAFE_X, top: 500, width: SAFE_W, textAlign: 'center' }}>
         <div style={{ opacity: a, transform: `translateY(${(1 - a) * 16}px)` }}><Wordmark size={96} /></div>
         <div style={{ marginTop: 56, ...serifBold(92), opacity: b, transform: `translateY(${(1 - b) * 16}px)` }}><Em text={s.line} /></div>
         <div style={{ marginTop: 52, fontFamily: 'Inter', fontWeight: 600, fontSize: 56, color: PEN_TEXT, opacity: c }}>recipefix.app</div>

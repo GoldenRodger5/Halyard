@@ -18,13 +18,15 @@ export interface LeadImage {
 }
 
 export type LeadScene =
-  | { id: string; from: number; frames: number; kind: 'title'; title: string; sub?: string; underline?: [number, number, number, number] }
+  | { id: string; from: number; frames: number; kind: 'title'; title: string; sub?: string; underline?: [number, number, number, number]; strike?: { old: string; now: string } }
   | {
       id: string;
       from: number;
       frames: number;
       kind: 'shot';
       image: LeadImage;
+      /** Card width in canvas px (default 1000, centred). */
+      vw?: number;
       /** Viewport the capture is seen through, canvas px. */
       view: { y: number; h: number };
       zoom: [number, number];
