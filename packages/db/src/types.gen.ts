@@ -1500,6 +1500,51 @@ export interface FormatCadenceUpdate {
   reason?: string | null;
 }
 
+export interface HalyardSpendReservationsRow {
+  id: string;
+  spend_day: string;
+  provider: string;
+  purpose: string;
+  idempotency_key: string;
+  reserved_usd: number;
+  settled_usd: number | null;
+  state: 'RESERVED' | 'SETTLED' | 'RELEASED';
+  metadata: Json;
+  created_at: string;
+  settled_at: string | null;
+  released_at: string | null;
+}
+
+export interface HalyardSpendReservationsInsert {
+  id?: string;
+  spend_day: string;
+  provider: string;
+  purpose: string;
+  idempotency_key: string;
+  reserved_usd: number;
+  settled_usd?: number | null;
+  state?: 'RESERVED' | 'SETTLED' | 'RELEASED';
+  metadata?: Json;
+  created_at?: string;
+  settled_at?: string | null;
+  released_at?: string | null;
+}
+
+export interface HalyardSpendReservationsUpdate {
+  id?: string;
+  spend_day?: string;
+  provider?: string;
+  purpose?: string;
+  idempotency_key?: string;
+  reserved_usd?: number;
+  settled_usd?: number | null;
+  state?: 'RESERVED' | 'SETTLED' | 'RELEASED';
+  metadata?: Json;
+  created_at?: string;
+  settled_at?: string | null;
+  released_at?: string | null;
+}
+
 export interface HookExperimentsRow {
   id: string;
   product_id: string;
@@ -4362,6 +4407,7 @@ export interface Database {
     feature_claims: { Row: FeatureClaimsRow; Insert: FeatureClaimsInsert; Update: FeatureClaimsUpdate; Relationships: [] };
     finds: { Row: FindsRow; Insert: FindsInsert; Update: FindsUpdate; Relationships: [] };
     format_cadence: { Row: FormatCadenceRow; Insert: FormatCadenceInsert; Update: FormatCadenceUpdate; Relationships: [] };
+    halyard_spend_reservations: { Row: HalyardSpendReservationsRow; Insert: HalyardSpendReservationsInsert; Update: HalyardSpendReservationsUpdate; Relationships: [] };
     hook_experiments: { Row: HookExperimentsRow; Insert: HookExperimentsInsert; Update: HookExperimentsUpdate; Relationships: [] };
     hook_variants: { Row: HookVariantsRow; Insert: HookVariantsInsert; Update: HookVariantsUpdate; Relationships: [] };
     hooks: { Row: HooksRow; Insert: HooksInsert; Update: HooksUpdate; Relationships: [] };
