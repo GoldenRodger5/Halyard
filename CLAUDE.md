@@ -1,3 +1,5 @@
+> **December 2, 2026 — current session authority:** Read [docs/CANON.md](docs/CANON.md), [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md), and [docs/STATUS.md](docs/STATUS.md) before implementation. The owner-approved portfolio creative studio and four-branch model supersede older creative/branch priorities below. Begin with H0 reconciliation; preserve current runtime, Moment Circuit/CR boundaries, source rights and all approval/spend guards. Maximum two active agents. Do not work from the dirty historical primary checkout or create a branch per creative. The detailed reconciliation plan and ref inventory are linked from CANON. Historical test counts are not current acceptance.
+
 # Halyard
 
 **At the start of every session and after any compaction, read `docs/STATUS.md` before doing work, and keep the docs current.**
