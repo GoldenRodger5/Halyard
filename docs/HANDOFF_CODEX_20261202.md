@@ -1,5 +1,9 @@
 # Halyard handoff — lead films and carousels (2026-12-02 ET, evening)
 
+**Codex continuation:** Source `072eab0` advanced through qualified commits `8916851` (narrow H0 fixes + lean live-publication refusal/review export) and `00dec56` (bounded still stage + actual campaign intake). Read the current STATUS top receipt and BUILD-PLAN before repeating work. Publisher 20 tests, intake 3 tests, env 2/schema 13/schemaVersion 5 tests pass; marketing TypeScript passes. H0 database evidence remains shim-limited, full motion/audio and actual gallery browser approval remain outstanding. Nothing pushed, migrated, promoted or published at this checkpoint.
+
+Saved WIP now has 18 half-scale stills and three contact sheets at `/Volumes/T9/Halyard-media/codex-20261202-checkpoint/`, with exact source/props/output receipts and preserved prior MP4 hashes. Full original WIP videos have not been rerendered. Campaign has now been imported once: `/Volumes/T9/Halyard-media/codex-20261202-commercial-intake/review/index.html`; 139 verified files/38 placements/6 conditional/0 approved. No regeneration. Existing scene/script/illustration unchanged; next is separate original character comedy, shorter introduction and an actual culinary story, not another polish of these cards. CUA host unavailable prevented gallery browser inspection.
+
 For the next engineer or agent picking this up. Work only in the `halyard-consolidated` worktree on `creative`; never in the old dirty primary checkout.
 
 ## State
