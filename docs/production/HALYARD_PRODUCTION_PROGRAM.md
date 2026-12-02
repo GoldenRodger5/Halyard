@@ -1,3 +1,5 @@
+> **2026-12-02 scope precedence:** [Current canon](../CANON.md) and [active build plan](../BUILD-PLAN.md) govern the new consolidation-first H0–H6 portfolio studio. This earlier production programme remains a reference for existing contracts, UI/workflow requirements and historical acceptance, not an instruction to restart completed engineering or create a competing system. Preserve valid safety, isolation and review requirements.
+
 # Halyard Production Completion Program
 
 **Purpose:** finish Halyard as a production-grade, multi-product social creative operating system that an operator can use end to end without developer rescue.
