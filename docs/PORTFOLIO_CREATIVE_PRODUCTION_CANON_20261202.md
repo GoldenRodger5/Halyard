@@ -1,3 +1,5 @@
+> **Implementation authority update:** Read [Halyard reconciliation and media pipeline implementation plan](HALYARD_RECONCILIATION_AND_MEDIA_PIPELINE_20261202.md) and the [complete Git ref inventory](HALYARD_REF_INVENTORY_20261202.md). These record the current branch/worktree audit, selected production tools, reusable character/illustration and footage capabilities, per-stage acceptance, and the required consolidation-first execution sequence. Do not mistake the existing draft PRs or historical test receipts for a qualified current integration. No runtime merge, installation, spend or publication was performed in this audit.
+
 # Halyard — portfolio creative production and audience growth canon
 2026-12-02 UTC. Owner requested a single premium media workflow for RecipeFix and the wider app portfolio, including entertaining original TikTok, Instagram and X content and a distinct potential Creator Rewards lane. This is an architecture/production recommendation and scoped next plan, not permission to publish, change accounts, spend, install new services or disrupt in-flight RecipeFix release work.
 
