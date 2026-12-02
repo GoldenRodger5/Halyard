@@ -41,6 +41,9 @@ import {
 } from '@halyard/core';
 import { chaptersForItem } from '../chapters.js';
 import { PermanentJobFailure, type Job, type HandlerContext } from '../poller.js';
+import { createHash } from 'node:crypto';
+import { requireOwnerPublicationApproval, requireUnchangedPublication, verifiedPublicationIdentity, type PublicationSnapshot } from '@halyard/core/publicationApproval';
+import { readAssetBytes } from '../storage.js';
 
 /**
  * Permanent by construction. A second attempt re-reads the same publication row
@@ -178,6 +181,21 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
   if (!['approved', 'scheduled', 'publishing'].includes(item.status)) {
     ctx.log('skipping publish, item is not approved', { contentItemId, status: item.status });
     return;
+  }
+
+  // A status bit or a model's critique cannot authorize a live side effect.
+  // Authenticate owner intent before provider reads, uploads, or reservations.
+  const { rows: approvalRows } = await ctx.pool.query<{ detail: { approval?: unknown } }>(
+    `select detail from audit_log where actor = 'human'
+       and action = 'publication_owner_approved' and entity_type = 'content_item'
+       and entity_id = $1 order by created_at desc, id desc limit 1`,
+    [item.id],
+  );
+  let ownerApproval;
+  try {
+    ownerApproval = requireOwnerPublicationApproval(approvalRows[0]?.detail?.approval, item.id, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
+  } catch (error) {
+    throw new PermanentJobFailure((error as Error).message, 'Obtain owner approval for exact media, copy, target, time and disclosures.');
   }
 
   /**
@@ -607,6 +625,31 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
   // ── 4. Claim the publication row BEFORE the network call ─────────────────
   // If two workers reach here at once, the unique index rejects the loser and
   // no second API call is made.
+  try {
+    const readback = accountRow.rate_limit_config?.publication_identity;
+    const identity = verifiedPublicationIdentity(readback, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
+    if (identity.accountId !== accountRow.id || identity.platform !== item.platform || identity.handle !== accountRow.handle ||
+        identity.providerAccountId !== (usingUnified ? accountRow.provider_account_id : accountRow.platform_user_id) ||
+        identity.platformUserId !== accountRow.platform_user_id || identity.provider !== (usingUnified ? 'blotato' : `direct:${item.platform}`)) {
+      throw new Error('Publication blocked: actual account and signed provider identity differ.');
+    }
+    const media: PublicationSnapshot['media'] = [];
+    for (const asset of assets) {
+      const { rows } = await ctx.pool.query<{ storage_path: string | null; public_url: string | null }>('select storage_path, public_url from assets where id = $1', [asset.id]);
+      if (!rows[0]) throw new Error('Publication blocked: approved media no longer exists.');
+      const bytes = await readAssetBytes(rows[0].storage_path, rows[0].public_url);
+      if (!bytes?.length) throw new Error('Publication blocked: exact media bytes cannot be verified.');
+      media.push({ id: asset.id, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
+    }
+    const current: PublicationSnapshot = {
+      schema: 1, contentItemId: item.id, brand: item.product_id, platform: item.platform,
+      scheduledAt: item.scheduled_at ? new Date(item.scheduled_at).toISOString() : '', identity, media,
+      payload: { item: publishItem, assets, accountMeta: account.meta ?? {}, disclosures: { aiComponents: item.ai_components, disclosureText: item.disclosure_text, requiresAiLabel: item.requires_ai_label, tiktokOptions: item.tiktok_options, tiktokCreatorInfo: item.tiktok_creator_info } },
+    };
+    requireUnchangedPublication(ownerApproval, current, readback, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
+  } catch (error) {
+    throw new PermanentJobFailure((error as Error).message, 'Refresh verified account readback and obtain owner reapproval for the current exact publication.');
+  }
   let publicationId: string;
   try {
     const claim = await ctx.pool.query<{ id: string }>(

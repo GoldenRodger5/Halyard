@@ -53,6 +53,7 @@ export default defineConfig({
       // '@halyard/render' is a prefix of '@halyard/render/timing'. The general
       // alias would otherwise rewrite it to src/timing, which does not exist.
       '@halyard/render/timing': path.resolve(root, 'packages/render/src/video/timing.ts'),
+      '@halyard/core/publicationApproval': path.resolve(root, 'packages/core/src/publicationApproval.ts'),
       '@halyard/render/video-props': path.resolve(
         root,
         'packages/render/src/video/artifactProps.ts',

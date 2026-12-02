@@ -6,6 +6,7 @@ import { acceptProductionCalibration, rejectProductionCalibration } from '@halya
 import { query, one, pool } from '@/lib/db';
 import { fromDatetimeLocalValue } from '@/lib/format';
 import { requireOperator } from '@/lib/auth';
+import { recordExactPublicationApproval } from '@/lib/publicationApproval';
 import {
   emptyTikTokOptions,
   gatesAfterEdit,
@@ -287,6 +288,7 @@ export async function approveItem(formData: FormData): Promise<void> {
     }
   }
 
+  await recordExactPublicationApproval(id, formData);
   await query(
     `update content_items
         set status = 'approved', approved_at = now()
@@ -796,10 +798,11 @@ export async function publishNow(formData: FormData): Promise<void> {
   // `pending_approval` would route around the review this whole screen is for.
   if (!['approved', 'scheduled'].includes(item.status)) return;
 
-  await query(
-    `update content_items set scheduled_at = now(), status = 'approved' where id = $1`,
-    [id],
-  );
+  const approvedSnapshot = await recordExactPublicationApproval(id, formData);
+  if (Date.parse(approvedSnapshot.scheduledAt) > Date.now()) {
+    throw new Error('Posting now changes the approved time. Prepare and explicitly confirm an immediate-publication snapshot first.');
+  }
+  await query(`update content_items set status = 'approved' where id = $1`, [id]);
   await query(
     `insert into jobs (kind, payload, priority, dedupe_key)
      values ('publish', $1, 5, $2) on conflict do nothing`,
