@@ -1,3 +1,5 @@
+> **Current priority:** [RecipeFix creative acceptance handoff](RECIPEFIX_CREATIVE_ACCEPTANCE_HANDOFF_20261202.md) is the current H2/H3 intake and actual-media brief. Latest 32 final/6 conditional/0 approved, 139 hashes verified. Do not claim creative approval or rebuild campaign wholesale. Complete H0 before creative runtime. Fable coordinator, one Halyard Sonnet worker alongside RecipeFix Sonnet worker; stagger heavy tests/renders.
+
 # Halyard — active build plan
 2026-12-02 UTC | Read CANON.md first, then STATUS.md. This plan replaces older active roadmap ordering for portfolio creative production; do not discard earlier valid requirements, tests or historical receipts. Detailed tool decisions, branch evidence and architecture: HALYARD_RECONCILIATION_AND_MEDIA_PIPELINE_20261202.md; PORTFOLIO_CREATIVE_PRODUCTION_CANON_20261202.md; HALYARD_REF_INVENTORY_20261202.md. Halyard ONLY. No other app source or live provider mutation in this assignment. Maximum two agents at once, one coordinator, use four permanent branch names in CANON. Do not stop at plans or increase scope without evidence.
 
