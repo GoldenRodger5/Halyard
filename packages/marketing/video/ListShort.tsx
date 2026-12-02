@@ -328,7 +328,7 @@ const Item: React.FC<{ it: ListItem; total: number }> = ({ it, total }) => {
   const f = useCurrentFrame();
   const a = useSpring(it.start - 5);
   const b = useSpring(it.start - 2);
-  const look0 = useLook();
+  useLook();
   // The guess: the name lands with a question, the answer slams in ~0.6 s later.
   const GUESS = it.guess ? 12 : 6;
   const st = useSpring(it.start + 7 + GUESS, 10);

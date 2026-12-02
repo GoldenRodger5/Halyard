@@ -66,7 +66,7 @@ const SLOTS = ['12:30', '17:00'];
 const VIDEO_POSTS = ['tiktok', 'instagram_reel', 'youtube', 'x', 'threads'];
 
 /** Which record.posts each format queues (its natural platforms). */
-const POSTS_BY_FORMAT: Record<string, string[]> = {
+const _POSTS_BY_FORMAT: Record<string, string[]> = {
   'quiz-set': VIDEO_POSTS,
   myth: VIDEO_POSTS,
   quiz: VIDEO_POSTS,

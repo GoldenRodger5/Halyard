@@ -18,6 +18,7 @@ export default tseslint.config(
       '**/.screenshots/**',
       '**/types.gen.ts',
       '**/next-env.d.ts',
+      '.claude/skills/**', // vendored third-party skill sources (remotion-dev/skills)
     ],
   },
   js.configs.recommended,

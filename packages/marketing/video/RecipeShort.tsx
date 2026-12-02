@@ -115,7 +115,6 @@ const Step: React.FC<{ p: RecipeShortProps; s: RecipeShortProps['steps'][number]
   const f = useCurrentFrame();
   const a = usePop(s.start);
   const b = fadeIn(f, s.start + 10, 12);
-  const pct = s.n / s.total;
   return (
     <>
       <PhotoGround src={p.photo} from={s.start} to={s.end} mode="top" zoom={[1.12 + 0.12 * (s.n % 2), 1.28 + 0.12 * (s.n % 2)]} origin={`${[50, 25, 75, 40, 60][s.n % 5]}% ${[78, 70, 85, 75, 80][s.n % 5]}%`} />
