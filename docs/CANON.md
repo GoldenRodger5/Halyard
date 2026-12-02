@@ -1,3 +1,5 @@
+> **Current creative acceptance amendment (December 2 afternoon):** [Creative direction and acceptance](CREATIVE_DIRECTION_AND_ACCEPTANCE_20261202.md) supersedes the earlier lead-film acceptance assumptions. Technical QA is not creative approval. Distinct product, character/game, history, preparation and editorial formats; actual full playback and listening, correct facts and exact owner approval before publication. Preserve H0 baseline gates and brand isolation. Fable reviews direction and actual outputs; Sonnet implements. No additional renderer or unapproved spending.
+
 > **First-brand creative assignment, Dec 2:** [RecipeFix creative acceptance handoff](RECIPEFIX_CREATIVE_ACCEPTANCE_HANDOFF_20261202.md) defines latest 139-file/38-placement intake, selective revision and actual playback/creative gates. RecipeFix owns product truth; Halyard owns production. Fable lead plus one Sonnet Halyard worker and one Sonnet RecipeFix worker total across portfolio. Preserve H0 first and four-branch target.
 
 # Halyard — canonical operating specification
