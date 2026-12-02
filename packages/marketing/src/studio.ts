@@ -44,9 +44,9 @@ export interface Studio {
 /** Local calendar date: a run made at 8 pm is today's run, not tomorrow's UTC one. */
 export const localDate = () => new Date().toLocaleDateString('en-CA');
 
-export function openStudio(kind: string, id: string, date = localDate()): Studio {
+export function openStudio(kind: string, id: string, date = localDate(), runsRoot = RUNS_DIR): Studio {
   const runId = `${kind}-${id}`;
-  const dir = path.join(RUNS_DIR, date, runId);
+  const dir = path.join(runsRoot, date, runId);
   const pub = path.join(dir, 'public');
   mkdirSync(path.join(pub, 'fonts'), { recursive: true });
   mkdirSync(path.join(pub, 'brand'), { recursive: true });
@@ -57,7 +57,7 @@ export function openStudio(kind: string, id: string, date = localDate()): Studio
   copyFileSync(path.join(path.dirname(require.resolve('@fontsource/lilita-one/package.json')), 'files/lilita-one-latin-400-normal.woff2'), path.join(pub, 'fonts', 'LilitaOne.woff2'));
   // Instrument Serif Italic (SIL OFL), the hand the RecipeFix app writes its replacements and step notes in: the red pen.
   copyFileSync(path.join(path.dirname(require.resolve('@fontsource/instrument-serif/package.json')), 'files/instrument-serif-latin-400-italic.woff2'), path.join(pub, 'fonts', 'InstrumentSerif-Italic.woff2'));
-  const s: Studio = { id: runId, dir, pub, ledger: new Ledger(LEDGER_FILE, SPEND_CAP_USD), assets: [] };
+  const s: Studio = { id: runId, dir, pub, ledger: new Ledger(runsRoot === RUNS_DIR ? LEDGER_FILE : path.join(runsRoot, 'ledger.jsonl'), SPEND_CAP_USD), assets: [] };
   const mark = gitBytes('LAUNCH_KIT/assets/brand/recipefix-mark-512.png');
   writeFileSync(path.join(pub, 'brand/recipefix-mark-512.png'), mark);
   s.assets.push({ id: 'brand/recipefix-mark-512.png', provenance: `recipe-fix ${RECIPEFIX_REF.slice(0, 8)}:LAUNCH_KIT/assets/brand/recipefix-mark-512.png`, licence: 'first-party brand mark', sha256: sha256(mark) });
@@ -203,6 +203,7 @@ async function serveUrl(pub: string): Promise<string> {
       await bundle({
         entryPoint: path.join(REPO_ROOT, 'packages/marketing/video/entry.tsx'),
         publicDir: pub,
+        outDir: path.join(path.dirname(pub), 'bundle'),
         // The webpack cache served a stale component once (2026-10-26): a render must use the code on disk.
         enableCaching: false,
         webpackOverride: (config) => ({
@@ -265,13 +266,15 @@ export async function renderVideo(s: Studio, compositionId: string, props: Recor
   return file;
 }
 
-export async function renderStills(s: Studio, compositionId: string, props: Record<string, unknown>, frames: number[], prefix: string): Promise<string[]> {
+export async function renderStills(s: Studio, compositionId: string, props: Record<string, unknown>, frames: number[], prefix: string, opts: { scale?: number; outDir?: string } = {}): Promise<string[]> {
+  if (opts.scale !== undefined && (!Number.isFinite(opts.scale) || opts.scale <= 0 || opts.scale > 1)) throw new Error('Still scale must be greater than 0 and at most 1.');
   const url = await serveUrl(s.pub);
   const composition = await selectComposition({ serveUrl: url, id: compositionId, inputProps: props });
   const files: string[] = [];
   for (const [i, frame] of frames.entries()) {
-    const png = path.join(s.dir, `${prefix}-${i + 1}.png`);
-    await renderStill({ serveUrl: url, composition: { ...composition, durationInFrames: Math.max(frame + 1, composition.durationInFrames) }, frame, output: png, inputProps: props, chromiumOptions: { gl: 'swangle' } });
+    const png = path.join(opts.outDir ?? s.dir, `${prefix}-${i + 1}.png`);
+    mkdirSync(path.dirname(png), { recursive: true });
+    await renderStill({ serveUrl: url, composition: { ...composition, durationInFrames: Math.max(frame + 1, composition.durationInFrames) }, frame, output: png, inputProps: props, scale: opts.scale, chromiumOptions: { gl: 'swangle' } });
     // Instagram publishing takes JPEG only.
     const jpg = png.replace(/\.png$/, '.jpg');
     await sharp(png).jpeg({ quality: 93, chromaSubsampling: '4:4:4' }).toFile(jpg);

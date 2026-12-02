@@ -11,23 +11,37 @@ import path from 'node:path';
 import { POST_BAR, type Critique } from './critique.js';
 import { REPO_ROOT } from './runContext.js';
 import type { StudioRecord } from './studio.js';
+import type { CampaignIntake } from './importCampaign.js';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const KEYS = ['stop', 'stay', 'engage', 'human'] as const;
 const LABEL = { stop: 'Stops the scroll', stay: 'Watches to the end', engage: 'Comments or saves', human: 'Looks made by a person' };
 
-export function buildReviewPage(runDirs: string[], opts: { title: string; outDir: string }): string {
+export function buildReviewPage(runDirs: string[], opts: { title: string; outDir: string; reuseMedia?: boolean }): string {
   const out = opts.outDir;
   mkdirSync(path.join(out, 'v'), { recursive: true });
   const cards: string[] = [];
   for (const dir of runDirs) {
-    const r = JSON.parse(readFileSync(path.join(dir, 'record.json'), 'utf8')) as StudioRecord & { series?: { name: string } };
+    const r = JSON.parse(readFileSync(path.join(dir, 'record.json'), 'utf8')) as StudioRecord & { series?: { name: string }; intake?: CampaignIntake };
     const cf = path.join(dir, 'critique.json');
     const c = existsSync(cf) ? (JSON.parse(readFileSync(cf, 'utf8')) as Critique) : null;
     const id = r.id;
-    const video = path.resolve(REPO_ROOT, r.outputs.video!);
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', video, '-vf', 'scale=540:-2', '-c:v', 'libx264', '-crf', '27', '-preset', 'medium', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', path.join(out, 'v', `${id}.mp4`)]);
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', '0.4', '-i', video, '-frames:v', '1', '-vf', 'scale=540:-2', '-q:v', '4', path.join(out, 'v', `${id}.jpg`)]);
+    const mediaUrl = (file: string) => esc(path.relative(out, path.resolve(REPO_ROOT, file)).split(path.sep).map(encodeURIComponent).join('/'));
+    let media: string;
+    if (r.outputs.video) {
+      const video = path.resolve(REPO_ROOT, r.outputs.video);
+      if (opts.reuseMedia) {
+        media = `<video controls playsinline preload="none"${r.intake?.previewCover ? ` poster="${mediaUrl(r.intake.previewCover)}"` : ''} src="${mediaUrl(video)}"></video>`;
+      } else {
+        execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', video, '-vf', 'scale=540:-2', '-c:v', 'libx264', '-crf', '27', '-preset', 'medium', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', path.join(out, 'v', `${id}.mp4`)]);
+        execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', '0.4', '-i', video, '-frames:v', '1', '-vf', 'scale=540:-2', '-q:v', '4', path.join(out, 'v', `${id}.jpg`)]);
+        media = `<video controls playsinline preload="metadata" poster="v/${esc(id)}.jpg" src="v/${esc(id)}.mp4"></video>`;
+      }
+    } else if (r.outputs.slides?.length) {
+      media = `<div class="slides" tabindex="0" aria-label="${esc(id)} slides">${r.outputs.slides.map((file, i) => `<img loading="lazy" src="${mediaUrl(file)}" alt="${esc(id)} slide ${i + 1}">`).join('')}</div>`;
+    } else {
+      media = `<div class="native-copy"><pre>${esc(Object.values(r.posts)[0]?.text ?? '')}</pre></div>`;
+    }
     const rows = c
       ? KEYS.map((k) => {
           const v = c.scores[k];
@@ -38,8 +52,9 @@ export function buildReviewPage(runDirs: string[], opts: { title: string; outDir
       : '<p class="leave">Not reviewed yet.</p>';
     const notes = c ? [...(c.cringe ?? []).slice(0, 2), ...c.problems.slice(0, 3)].map((n) => `<li>${esc(n)}</li>`).join('') : '';
     const srcs = (r.sources ?? []).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></li>`).join('');
-    const verdict = c ? (c.verdict === 'post' ? '<span class="pill ok">Ready to post</span>' : '<span class="pill under">Revise</span>') : '';
-    cards.push(`<article class="reel" id="${esc(id)}"><video controls playsinline preload="metadata" poster="v/${esc(id)}.jpg" src="v/${esc(id)}.mp4"></video><div class="body"><p class="series">${esc(r.series?.name ?? r.format)} ${verdict}</p><h2>${esc(r.summary)}</h2><div class="scores">${rows}</div>${c ? `<p class="impression">“${esc(c.first_impression)}”</p><p class="leave">Would stop watching: <span>${esc(c.would_leave_at)}</span></p><details><summary>Reviewer notes</summary><ul>${notes}</ul></details>` : ''}<details><summary>TikTok caption</summary><pre>${esc(r.posts.tiktok?.text ?? Object.values(r.posts)[0]?.text ?? '')}</pre></details><details><summary>Sources (${(r.sources ?? []).length})</summary><ul class="src">${srcs}</ul></details></div></article>`);
+    const verdict = c ? (c.verdict === 'post' ? '<span class="pill ok">Automated critique passed</span>' : '<span class="pill under">Revise</span>') : '';
+    const intake = r.intake ? `<p class="leave">Source: ${esc(r.intake.sourceTier)} · ${esc(r.intake.sourceStatus)}. ${esc(r.intake.sourceApproval)}.</p>${r.intake.outstandingDecision ? `<p class="leave">Claim/acceptance gate: ${esc(r.intake.outstandingDecision)}</p>` : ''}` : '';
+    cards.push(`<article class="reel" id="${esc(id)}">${media}<div class="body"><p class="series">${esc(r.series?.name ?? r.format)} ${verdict}</p><h2>${esc(r.summary)}</h2><p class="pill under">Owner approval required</p>${intake}<div class="scores">${rows}</div>${c ? `<p class="impression">“${esc(c.first_impression)}”</p><p class="leave">Would stop watching: <span>${esc(c.would_leave_at)}</span></p><details><summary>Reviewer notes</summary><ul>${notes}</ul></details>` : ''}<details><summary>Platform copy</summary><pre>${esc(r.posts.tiktok?.text ?? Object.values(r.posts)[0]?.text ?? '')}</pre></details><details><summary>Claims and rights</summary><pre>${esc(r.claims.join(', '))}\n${esc(r.assets.map((asset) => asset.licence).filter((value, i, all) => all.indexOf(value) === i).join('\n'))}</pre></details><details><summary>Sources (${(r.sources ?? []).length})</summary><ul class="src">${srcs}</ul></details></div></article>`);
   }
   const page = `<title>${esc(opts.title)}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -57,6 +72,7 @@ header p{max-width:68ch;margin:0 0 8px;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,540px),1fr));gap:22px;margin-top:24px}
 .reel{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 .reel video{width:100%;aspect-ratio:9/16;border-radius:10px;background:#000;max-width:100%}
+.slides{display:flex;overflow:auto;scroll-snap-type:x mandatory;align-self:start;min-width:0}.slides img{width:100%;flex:0 0 100%;object-fit:contain;scroll-snap-align:start;border-radius:10px}.native-copy{align-self:start;padding:10px;border:1px solid var(--line);border-radius:10px}.native-copy pre{font-size:15px;color:var(--ink)}
 .body{min-width:0;display:flex;flex-direction:column;gap:10px}
 .series{margin:0;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pill{letter-spacing:.06em;padding:2px 8px;border-radius:99px;color:var(--panel)} .pill.ok{background:var(--green)} .pill.under{background:var(--red)}
@@ -74,8 +90,8 @@ details ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--muted)} p
 @media (max-width:560px){.reel{grid-template-columns:1fr}.reel video{max-width:260px;justify-self:center}}
 </style>
 <div class="wrap"><header><h1>${esc(opts.title)}</h1>
-<p>Each video is scored by three independent viewer reviews. The bar shows the median, the dark tick is the posting bar (${KEYS.map((k) => POST_BAR[k]).join(' / ')}), and the dots are the individual reviews.</p>
-<p>Every on-screen claim traces to the sources under each video. Nothing here has been posted.</p></header>
+<p>Actual media and platform copy for owner review. Automated critique scores appear only where recorded; they do not establish claim accuracy, rights or approval.</p>
+<p>Source states and claim gates are preserved. No content is approved, scheduled or published by this gallery.</p></header>
 <div class="grid">${cards.join('')}</div></div>`;
   writeFileSync(path.join(out, 'index.html'), page);
   return path.join(out, 'index.html');

@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /* eslint-disable no-console -- a CLI: stdout is its interface */
 /**
- * `pnpm mk <command>` — the lean marketing lane. Local and file-based; posts only with `publish --live`.
+ * `pnpm mk <command>` — local creative production and publication review exports.
  *
  *   pnpm mk brief                     print the assembled brief and the pack's state
  *   pnpm mk plan                      list ideas, check every cited claim against the pack
@@ -12,18 +12,19 @@
  *   pnpm mk list [id] [--voice]       list video: a claim, then one sourced item every ~2.5 s
  *   pnpm mk app                       RecipeFix intro video from real screen recordings
  *   pnpm mk film [--cut appstore,wide] [--out dir]  premium product film from a real iOS capture (silent, $0)
- *   pnpm mk lead [--film intro,trivia,story] [--out dir]  RecipeFix lead films: real captures + original SVG, local narration ($0)
+ *   pnpm mk lead [--film intro,trivia,story] [--out dir] [--stills-only --scale 0.5]  real captures + original SVG, local narration ($0)
  *   pnpm mk transform [id] [--voice]  list transforms, or make a before/after video from a stored real result
- *   pnpm mk critique <run>            viewer review (vision model): stop/stay/engage/human scores; publish needs "post"
+ *   pnpm mk critique <run>            automated viewer critique, never owner approval
  *   pnpm mk plan-week [--start D] [--per-day N]  7-day varied slate → runs/schedule/D.json
- *   pnpm mk run-plan <plan> [--live]  make, QA, review, queue (scheduled) the items that pass
+ *   pnpm mk run-plan <plan>          make, QA, critique and export review requests
  *   pnpm mk slides quiz <set>         quiz as an Instagram carousel + TikTok photo slideshow + X/Threads posts
  *   pnpm mk slides swaps <topic>      ingredient swap guide carousel from a stored real RecipeFix result
  *   pnpm mk image <fact-id>           one 4:5 question image (X/Threads/Instagram) + an X text-only variant
  *   pnpm mk history [story-id]        list stories, or make a narrated food-history video + posts
  *   pnpm mk versus [set] [--no-voice] list this-or-that sets, or make a 3-round split-screen video + posts
  *   pnpm mk accounts                  Blotato accounts the lane posts to (read-only)
- *   pnpm mk publish <run> --brand <b> [--only a,b] [--live] [--at ISO]  dry run by default; --live posts via Blotato
+ *   pnpm mk publish <run> --brand <b> [--only a,b] [--at ISO]  dry-run review export; live publication uses the durable worker
+ *   pnpm mk import-campaign <source-dir> --brand <b> --out <dir>  verify and import existing files; no media generation
  *   pnpm mk status <run>              re-check submitted posts
  *   pnpm mk ledger                    the spend ledger and the cap
  *
@@ -201,9 +202,27 @@ async function main(): Promise<void> {
 
   if (cmd === 'lead') {
     // H2 lead films for RecipeFix: --film intro,trivia,story (default all), --out <dir>. Local narration, no paid calls.
-    const { makeLead } = await import('./formats/lead.js');
+    const { makeLead, makeLeadStills } = await import('./formats/lead.js');
     const films = (flag('--film') ?? 'intro,trivia,story').split(',') as Array<'intro' | 'trivia' | 'story'>;
-    for (const f of films) report(await makeLead(f, { date: flag('--date'), outDir: flag('--out') ? path.resolve(flag('--out')!) : undefined }));
+    if (films.some((film) => !['intro', 'trivia', 'story'].includes(film))) throw new Error('Unknown lead film; choose intro, trivia or story.');
+    if (rest.includes('--stills-only')) {
+      if (!flag('--out')) throw new Error('--stills-only requires --out so work files and frames have an explicit location.');
+      for (const film of films) {
+        const receipt = await makeLeadStills(film, { date: flag('--date'), outDir: path.resolve(flag('--out')!), scale: flag('--scale') ? Number(flag('--scale')) : 0.5 });
+        console.log(`${film}: ${receipt.files.length} checkpoint stills, ${receipt.durationSeconds.toFixed(2)} s timeline; full video/audio QA and approval remain outstanding.`);
+      }
+    } else {
+      for (const f of films) report(await makeLead(f, { date: flag('--date'), outDir: flag('--out') ? path.resolve(flag('--out')!) : undefined }));
+    }
+    return;
+  }
+
+  if (cmd === 'import-campaign') {
+    const source = rest.find((value) => !value.startsWith('--'));
+    if (!source || !flag('--brand') || !flag('--out')) throw new Error('usage: pnpm mk import-campaign <source-dir> --brand <brand> --out <new-directory>');
+    const { importCampaign } = await import('./importCampaign.js');
+    const receipt = await importCampaign(source, { brand: flag('--brand')!, outDir: flag('--out')! });
+    console.log(`${receipt.filesVerified} files verified · ${receipt.placements} placements imported · 0 approved/scheduled/published\n${receipt.gallery}`);
     return;
   }
 
@@ -246,7 +265,8 @@ async function main(): Promise<void> {
   }
 
   if (cmd === 'run-plan') {
-    // make → QA → viewer review → (with --live) queue in Blotato at the planned time.
+    if (rest.includes('--live')) throw new Error('Lean live publication is disabled; use the existing durable worker after exact owner approval.');
+    // make → QA → automated critique → unapproved review request.
     const file = rest.find((r) => !r.startsWith('--'));
     if (!file) throw new Error('usage: pnpm mk run-plan <runs/schedule/DATE.json> [--live] [--tz -04:00]');
     const { readFileSync, existsSync } = await import('node:fs');

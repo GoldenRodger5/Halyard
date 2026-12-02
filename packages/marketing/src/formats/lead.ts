@@ -19,7 +19,7 @@ import sharp from 'sharp';
 import { forbiddenMatches, type GateCheck } from '../copyGate.js';
 import { forbiddenClaims, loadKnowledgePack } from '../knowledge.js';
 import { loadIdeas } from '../runContext.js';
-import { FPS, check, contactSheet, continuityChecks, duration, frameAt, humanTextProblems, loudnessChecked, openStudio, probe, qaFrame, relRepo, renderVideo, runCost, transcriptCheck, writeJson, type StudioRecord } from '../studio.js';
+import { FPS, check, contactSheet, continuityChecks, duration, frameAt, humanTextProblems, loudnessChecked, openStudio, probe, qaFrame, relRepo, renderStills, renderVideo, runCost, transcriptCheck, writeJson, type StudioRecord } from '../studio.js';
 import type { LeadCaption, LeadImage, LeadPen, LeadProps, LeadScene } from '../../video/lead/types.js';
 
 export const PHOTO_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'assets', 'photos');
@@ -383,9 +383,8 @@ function asr(wav: string, txt: string): string {
 
 // ── Make ───────────────────────────────────────────────────────────────────
 
-export async function makeLead(film: FilmId, opts: { date?: string; outDir?: string } = {}): Promise<StudioRecord> {
-  const def = FILMS[film];
-  const st = openStudio('lead', film, opts.date);
+async function prepareLead(film: FilmId, opts: { date?: string; outDir?: string; runsRoot?: string }) {
+  const st = openStudio('lead', film, opts.date, opts.runsRoot ?? (opts.outDir ? path.join(opts.outDir, '_work') : undefined));
   const deliver = path.join(opts.outDir ?? DELIVER_ROOT, film);
   mkdirSync(deliver, { recursive: true });
 
@@ -403,6 +402,37 @@ export async function makeLead(film: FilmId, opts: { date?: string; outDir?: str
   const photos = await preparePhotos(st, photoIds);
   const props = leadProps(timed, total, images, audioRel, photos);
   writeJson(path.join(st.dir, 'render-props.json'), props);
+
+  return { st, deliver, timed, total, props, used };
+}
+
+/** Current script and artwork through the existing renderer, with bounded output. */
+export async function makeLeadStills(film: FilmId, opts: { date?: string; outDir: string; scale?: number }) {
+  if (!Number.isFinite(opts.scale ?? 0.5) || (opts.scale ?? 0.5) <= 0 || (opts.scale ?? 0.5) > 1) throw new Error('Still scale must be greater than 0 and at most 1.');
+  const { st, deliver, timed, total, props } = await prepareLead(film, { ...opts, runsRoot: path.join(opts.outDir, '_work') });
+  const frames = pickKeyTimes(timed).map((time) => Math.min(total - 1, Math.round(time * FPS)));
+  const files = await renderStills(st, 'LeadFilm', props as unknown as Record<string, unknown>, frames, 'checkpoint', { scale: opts.scale ?? 0.5, outDir: deliver });
+  const thumbnails = await Promise.all(files.map(async (file, i) => ({ input: await sharp(file).resize(270, 480).jpeg().toBuffer(), left: (i % 3) * 270, top: Math.floor(i / 3) * 480 })));
+  const contact = path.join(deliver, 'checkpoint-contact.jpg');
+  await sharp({ create: { width: 810, height: Math.ceil(files.length / 3) * 480, channels: 3, background: '#f7f4ed' } }).composite(thumbnails).jpeg({ quality: 90 }).toFile(contact);
+  const sourceFiles = ['src/formats/lead.ts', 'video/lead/LeadFilm.tsx', 'video/lead/types.ts', 'video/lead/illus.tsx'].map((file) => {
+    const absolute = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', file);
+    return { file, sha256: sha(readFileSync(absolute)) };
+  });
+  const receipt = {
+    film, sourceHead: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), sourceFiles,
+    review: 'unapproved stills; complete motion/audio playback and full-video QA outstanding',
+    durationSeconds: total / FPS, scale: opts.scale ?? 0.5, contact,
+    propsSha256: sha(Buffer.from(JSON.stringify(props))),
+    files: files.map((file, i) => ({ file, frame: frames[i], sha256: sha(readFileSync(file)) })),
+  };
+  writeJson(path.join(deliver, 'stills-receipt.json'), receipt);
+  return receipt;
+}
+
+export async function makeLead(film: FilmId, opts: { date?: string; outDir?: string } = {}): Promise<StudioRecord> {
+  const def = FILMS[film];
+  const { st, deliver, timed, total, props, used } = await prepareLead(film, opts);
 
   const name = film;
   const t0 = Date.now();
