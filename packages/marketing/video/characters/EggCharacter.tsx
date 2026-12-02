@@ -10,13 +10,20 @@ export interface EggCharacterProps {
   rightArm?: number;
 }
 
+export const eggWhiskArm = (frame: number) => 30 + Math.sin(frame * 0.45) * 12;
+/** Shared prop attachment point: an object follows the actual shoulder joint. */
+export function eggHand(side: -1 | 1, angle: number) {
+  const radians = angle * Math.PI / 180;
+  return { x: side * 98 + side * 73 * Math.cos(radians) - 65 * Math.sin(radians), y: 24 + side * 73 * Math.sin(radians) + 65 * Math.cos(radians) };
+}
+
 /** Original reusable SVG character. Joint angles are local to the shoulder. */
 export const EggCharacter: React.FC<EggCharacterProps> = ({ id = 'pip', pose, frame, look = 0, leftArm, rightArm }) => {
   const panic = pose === 'alarmed' || pose === 'dodge';
   const blink = frame % 131 > 124 ? 0.12 : 1;
   const eyes = panic ? 1.25 : pose === 'relieved' ? 0.72 : 1;
-  const left = leftArm ?? ({ curious: 16, alarmed: -100, dodge: -65, thinking: -90, whisking: 30, presenting: 65, relieved: -42 }[pose]);
-  const right = rightArm ?? ({ curious: -20, alarmed: 100, dodge: 80, thinking: -12, whisking: -80 + Math.sin(frame * 0.6) * 32, presenting: -75, relieved: 42 }[pose]);
+  const left = leftArm ?? ({ curious: 16, alarmed: -100, dodge: -65, thinking: -90, whisking: eggWhiskArm(frame), presenting: 65, relieved: -42 }[pose]);
+  const right = rightArm ?? ({ curious: -20, alarmed: 100, dodge: 80, thinking: -12, whisking: 12, presenting: -75, relieved: 42 }[pose]);
   const ink = '#302238';
   const arm = (side: -1 | 1, angle: number) => (
     <g transform={`translate(${side * 98} 24) rotate(${angle})`}>

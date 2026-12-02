@@ -1,6 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from 'remotion';
-import { EggCharacter, Whisk, type EggPose } from './characters/EggCharacter.js';
+import { EggCharacter, Whisk, eggHand, eggWhiskArm, type EggPose } from './characters/EggCharacter.js';
 import { FONTS } from './kit.js';
 import { ease, EASE } from './premium/motion.js';
 
@@ -39,9 +39,10 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
   const entering = ease(f, [0, 15], [0, 1], EASE.settle);
   const pose: EggPose = ({ notice: 'curious', panic: 'alarmed', dodge: 'dodge', idea: 'thinking', mix: 'whisking', divide: 'presenting', relief: 'relieved' } as const)[beat.id];
   const jump = beat.id === 'dodge' ? Math.max(0, Math.sin(Math.min(1, Math.max(0, (f - 18) / 37)) * Math.PI)) : 0;
-  const x = beat.id === 'mix' ? 817 : beat.id === 'divide' ? 252 : beat.id === 'dodge' ? ease(f, [10, 52], [420, 720], EASE.inOut) : beat.id === 'notice' ? 330 : 530;
+  const x = beat.id === 'mix' ? 770 : beat.id === 'divide' ? 252 : beat.id === 'dodge' ? ease(f, [10, 52], [420, 720], EASE.inOut) : beat.id === 'notice' ? 330 : 530;
   const y = beat.id === 'mix' ? 790 : 860 - jump * 175;
   const characterScale = beat.id === 'mix' ? 0.82 : beat.id === 'divide' ? 0.92 : 1.08;
+  const hand = eggHand(-1, eggWhiskArm(f));
   const shake = beat.id === 'panic' ? Math.sin(f * 0.8) * 3.5 : 0;
   const lean = beat.id === 'notice' ? -10 : beat.id === 'dodge' ? ease(f, [4, 15], [0, -18]) + ease(f, [17, 31], [0, 32]) - ease(f, [47, 61], [0, 14]) : beat.id === 'relief' ? Math.sin(f * 0.12) * 3 * (1 - p) : 0;
   const title = ({ notice: 'HALF. AN. EGG.', panic: 'WHICH HALF?!', dodge: 'NOPE.', idea: 'WAIT. A WHISK.', mix: 'BEAT THE WHOLE EGG.', divide: 'WEIGH IT. USE HALF.', relief: 'STILL WHOLE.' } as const)[beat.id];
@@ -78,18 +79,18 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
           <path d={`M${21 + Math.max(0, f - 12) * 2}-38 Q64-98 56-133 Q22-169 0-101L13-81Z`} fill={CREAM} stroke={INK} strokeWidth="6"/>
           <ellipse cy={f > 14 ? (f - 14) * 4 : -65} rx="22" ry="31" fill="#F3C34F"/>
         </g>}
-        {f >= 24 && <Whisk x={465 + Math.sin(f * 0.45) * 64} y={829 + Math.cos(f * 0.45) * 13} angle={14 + Math.sin(f * 0.45) * 27} scale={0.85}/>}
+        {f >= 24 && <Whisk x={x + characterScale * hand.x} y={y + characterScale * hand.y} angle={205 + Math.sin(f * 0.45) * 9} scale={0.7}/>}
         {[0, 1, 2, 3].map((i) => <ellipse key={i} cx={330 + i * 66 + Math.sin(f * 0.3 + i) * 30} cy={770 - Math.abs(Math.sin(f * 0.24 + i)) * 47} rx="6" ry="11" fill="#F1C556" opacity={f > 28 ? 0.8 : 0}/>)}
       </g>}
       {beat.id === 'divide' && <g>
-        <Bowl x={613} y={590} fill={0.75 - ease(f, [14, 64], [0, 0.375])} mix={1} angle={ease(f, [4, 29], [0, 18])}/>
+        <Bowl x={490} y={590} fill={0.75 - ease(f, [14, 64], [0, 0.375])} mix={1} angle={ease(f, [4, 29], [0, 18])}/>
         <rect x="505" y="904" width="329" height="105" rx="25" fill="#EBA56B" stroke={INK} strokeWidth="8"/>
         <path d="M534 887H802" stroke={INK} strokeWidth="15" strokeLinecap="round"/>
         <rect x="582" y="936" width="176" height="47" rx="8" fill="#264C47"/>
         <text x="670" y="971" textAnchor="middle" fontSize="35" fontFamily="Inter" fill="#FFF5DA">{f < 64 ? '…' : '½'}</text>
         <path d="M562 725H777L759 879H580Z" fill="#EFF6E6" stroke={INK} strokeWidth="7"/>
         <path d={`M573 ${862 - ease(f, [14, 64], [0, 70])}H767L759 879H580Z`} fill="#F1C556"/>
-        {f >= 14 && f <= 64 && <path d="M637 676 Q611 723 659 791" stroke="#F1C556" strokeWidth="19" fill="none" strokeLinecap="round"/>}
+        {f >= 14 && f <= 64 && <path d="M690 598 Q705 680 700 791" stroke="#F1C556" strokeWidth="19" fill="none" strokeLinecap="round"/>}
         <text x="675" y="1080" textAnchor="middle" fontSize="44" fontFamily="Inter" fill={INK}>by weight</text>
       </g>}
       <ellipse cx={x} cy="1050" rx={122 - jump * 36} ry={22 - jump * 8} fill="#213E35" opacity="0.18"/>
