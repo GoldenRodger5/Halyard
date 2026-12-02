@@ -155,7 +155,7 @@ export const BOARD: BoardShot[] = [
     ],
     captions: [
       { kicker: 'Ingredients', text: 'The breadcrumbs *too.*', at: 2, out: s(1.7) },
-      { kicker: 'Method', text: 'Then it rewrites *the steps.*', at: s(2.0) },
+      { kicker: 'Method', text: 'Next, it rewrites *each step.*', at: s(2.0) },
     ],
   },
   {
@@ -170,7 +170,7 @@ export const BOARD: BoardShot[] = [
     ],
     pens: [{ kind: 'circle', center: [212, 636], rx: 150, ry: 46, at: s(1.0), seed: 31 }],
     notes: [{ text: 'an estimate, per serving', cuts: ['wide'], points: [360, 636], at: s(1.2), size: 46, slot: 0 }],
-    captions: [{ kicker: 'Nutrition', text: 'Per serving, and *always an estimate.*', at: 4 }],
+    captions: [{ kicker: 'Nutrition', text: 'Numbers for one plate, *always an estimate.*', at: 4 }],
   },
   {
     id: 'saved',
@@ -287,7 +287,7 @@ async function sha256File(file: string): Promise<string> {
  * to 30 fps CFR (CRF 14, a keyframe every 15 frames for fast seeks), cached
  * by the source's hash.
  */
-async function footageProxy(src: string): Promise<{ file: string; sha: string }> {
+export async function footageProxy(src: string): Promise<{ file: string; sha: string }> {
   if (!existsSync(src)) throw new Error(`footage not found: ${src} (is the T9 drive mounted?)`);
   const sha = await sha256File(src);
   mkdirSync(FOOTAGE_CACHE, { recursive: true });

@@ -429,6 +429,8 @@ export interface PlatformPost {
 export interface StudioRecord {
   schema: 1;
   id: string;
+  /** Which brand's accounts this run may post to; publish refuses without it (publish.ts accountFor). */
+  brand?: string;
   format: string;
   /** Named, numbered series this post belongs to (keywords.ts). */
   series?: { name: string; n: number };

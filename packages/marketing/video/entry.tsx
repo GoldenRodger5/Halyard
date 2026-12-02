@@ -12,6 +12,8 @@ import { HistoryShort } from './HistoryShort.js';
 import { VersusShort } from './VersusShort.js';
 import { RecipeFixFilm } from './premium/RecipeFixFilm.js';
 import { IngredientSettle } from './premium/IngredientSettle.js';
+import { LeadFilm } from './lead/LeadFilm.js';
+import type { LeadProps } from './lead/types.js';
 import type { FilmProps } from './premium/types.js';
 
 const Root: React.FC = () => (
@@ -67,6 +69,17 @@ const Root: React.FC = () => (
     durationInFrames={30 * 4}
     defaultProps={{ width: 1080, height: 1920, title: '', lines: [] }}
     calculateMetadata={({ props }) => ({ width: Number(props.width), height: Number(props.height) })}
+  />
+  {/* H2 lead films (mk lead): one component, scenes + captions + audio come from the props. */}
+  <Composition
+    id="LeadFilm"
+    component={LeadFilm as unknown as React.FC<Record<string, unknown>>}
+    width={1080}
+    height={1920}
+    fps={30}
+    durationInFrames={30 * 40}
+    defaultProps={{ scenes: [], captions: [], audio: null, frames: 30 * 40 } satisfies LeadProps}
+    calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as LeadProps).frames)) })}
   />
   </>
 );

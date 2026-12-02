@@ -12,6 +12,7 @@
  *   pnpm mk list [id] [--voice]       list video: a claim, then one sourced item every ~2.5 s
  *   pnpm mk app                       RecipeFix intro video from real screen recordings
  *   pnpm mk film [--cut appstore,wide] [--out dir]  premium product film from a real iOS capture (silent, $0)
+ *   pnpm mk lead [--film intro,trivia,story] [--out dir]  RecipeFix lead films: real captures + original SVG, local narration ($0)
  *   pnpm mk transform [id] [--voice]  list transforms, or make a before/after video from a stored real result
  *   pnpm mk critique <run>            viewer review (vision model): stop/stay/engage/human scores; publish needs "post"
  *   pnpm mk plan-week [--start D] [--per-day N]  7-day varied slate → runs/schedule/D.json
@@ -22,7 +23,7 @@
  *   pnpm mk history [story-id]        list stories, or make a narrated food-history video + posts
  *   pnpm mk versus [set] [--no-voice] list this-or-that sets, or make a 3-round split-screen video + posts
  *   pnpm mk accounts                  Blotato accounts the lane posts to (read-only)
- *   pnpm mk publish <run> [--only a,b] [--live] [--at ISO]  dry run by default; --live posts via Blotato
+ *   pnpm mk publish <run> --brand <b> [--only a,b] [--live] [--at ISO]  dry run by default; --live posts via Blotato
  *   pnpm mk status <run>              re-check submitted posts
  *   pnpm mk ledger                    the spend ledger and the cap
  *
@@ -198,6 +199,14 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (cmd === 'lead') {
+    // H2 lead films for RecipeFix: --film intro,trivia,story (default all), --out <dir>. Local narration, no paid calls.
+    const { makeLead } = await import('./formats/lead.js');
+    const films = (flag('--film') ?? 'intro,trivia,story').split(',') as Array<'intro' | 'trivia' | 'story'>;
+    for (const f of films) report(await makeLead(f, { date: flag('--date'), outDir: flag('--out') ? path.resolve(flag('--out')!) : undefined }));
+    return;
+  }
+
   if (cmd === 'app') {
     const { makeApp } = await import('./formats/app.js');
     report(await makeApp({ date: flag('--date'), voice: rest.includes('--voice') }));
@@ -257,7 +266,7 @@ async function main(): Promise<void> {
       const c = await critique(dir);
       console.log(`${it.day} ${it.slot} ${it.command}: ${c.verdict} ${JSON.stringify(c.scores)}`);
       if (c.verdict !== 'post') continue;
-      await publishRun(dir, { live: rest.includes('--live'), only: it.posts, at: `${it.day}T${it.slot}:00${tz}` });
+      await publishRun(dir, { live: rest.includes('--live'), only: it.posts, at: `${it.day}T${it.slot}:00${tz}`, brand: flag('--brand') });
     }
     return;
   }
@@ -266,10 +275,17 @@ async function main(): Promise<void> {
     const { listAccounts, accountFor } = await import('./publish.js');
     const all = await listAccounts();
     for (const a of all) console.log(`${a.platform.padEnd(10)} ${a.id.padEnd(8)} ${a.username ?? a.fullname ?? ''}`);
-    for (const p of ['tiktok', 'instagram', 'x', 'threads', 'youtube', 'pinterest'] as const) {
-      const id = accountFor(p);
-      const ok = all.some((a) => a.id === id);
-      console.log(`  mk uses ${p.padEnd(9)} → ${id ?? '(none)'} ${ok ? 'ok' : 'NOT CONNECTED'}`);
+    const brand = flag('--brand');
+    if (!brand) console.log("\n  pass --brand <name> to check that brand's BLOTATO_ACCOUNT_<BRAND>_<PLATFORM> mapping");
+    else {
+      for (const p of ['tiktok', 'instagram', 'x', 'threads', 'youtube', 'pinterest'] as const) {
+        try {
+          const id = accountFor(p, brand);
+          console.log(`  ${brand} ${p.padEnd(9)} → ${id} ${all.some((a) => a.id === id) ? 'ok' : 'NOT CONNECTED'}`);
+        } catch (e) {
+          console.log(`  ${brand} ${p.padEnd(9)} → unmapped (${(e as Error).message.split(':')[0]})`);
+        }
+      }
     }
     return;
   }
@@ -278,7 +294,7 @@ async function main(): Promise<void> {
     const dir = rest.find((r) => !r.startsWith('--') && r !== flag('--only') && r !== flag('--at'));
     if (!dir) throw new Error('usage: pnpm mk publish <run-dir> [--only tiktok,x] [--live] [--at 2026-10-27T17:00:00-04:00]');
     const { publishRun } = await import('./publish.js');
-    await publishRun(dir, { live: rest.includes('--live'), only: flag('--only')?.split(','), at: flag('--at') });
+    await publishRun(dir, { live: rest.includes('--live'), only: flag('--only')?.split(','), at: flag('--at'), brand: flag('--brand') });
     return;
   }
 

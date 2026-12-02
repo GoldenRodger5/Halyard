@@ -1,0 +1,446 @@
+/**
+ * H2 lead films for RecipeFix: intro, trivia episode, long-form story.
+ * 1080x1920, 30 fps, burned captions, local narration (macOS `say`, $0).
+ *
+ *   beats (lines + scene) -> per-line narration -> timeline -> LeadFilm props ->
+ *   render + loudnorm -> QA (delivery, continuity, caption read-back, copy and
+ *   truth rules, ASR, loudness) -> delivery folder
+ *
+ * Truth rules (coordinator, 2026-12-02): product UI only from real build-140 native
+ * captures; the trivia pictures are original SVG; no diet count, rating, user count,
+ * price, intake claim or medical claim; a photo in a capture is masked, never shown.
+ */
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import sharp from 'sharp';
+import { forbiddenMatches, type GateCheck } from '../copyGate.js';
+import { forbiddenClaims, loadKnowledgePack } from '../knowledge.js';
+import { loadIdeas } from '../runContext.js';
+import { FPS, check, contactSheet, continuityChecks, duration, frameAt, humanTextProblems, loudnessChecked, openStudio, probe, qaFrame, relRepo, renderVideo, runCost, transcriptCheck, writeJson, type StudioRecord } from '../studio.js';
+import type { LeadCaption, LeadImage, LeadPen, LeadProps, LeadScene } from '../../video/lead/types.js';
+
+export const CAPTURES = '/Volumes/T9/RecipeFix-Launch/native140-capture-20261129/native-captures';
+export const DELIVER_ROOT = '/Volumes/T9/Halyard-media/h2-20261202';
+export const VOICE = { name: 'Samantha', rate: 170 };
+
+export type FilmId = 'intro' | 'trivia' | 'story';
+
+/** Crops of the nine real captures: [file, top, height] at the capture's native 1206 px width. */
+const CROPS: Record<string, { file: string; top: number; h: number; mask?: Array<[number, number, number, number]> }> = {
+  adapt: { file: 'adapt', top: 250, h: 1400 },
+  parmesan: { file: 'parmesan', top: 790, h: 1640 },
+  method: { file: 'method', top: 175, h: 2447 },
+  // the dish photo on the plan card is masked: a recipe image is not ours to show
+  plan: { file: 'plan', top: 400, h: 1250, mask: [[78, 655, 322, 326]] },
+  grocery: { file: 'grocery', top: 440, h: 1260 },
+  cook: { file: 'cook', top: 150, h: 1500 },
+  cwai: { file: 'cwai', top: 1200, h: 460 },
+};
+
+interface BeatPen extends Omit<LeadPen, 'at'> {
+  line: number;
+  off?: number;
+}
+type SceneSpec =
+  | { kind: 'title'; title: string; sub?: string; underline?: [number, number, number, number] }
+  | { kind: 'shot'; crop: keyof typeof CROPS; view: { y: number; h: number }; zoom: [number, number]; focus: [[number, number], [number, number]]; pens?: BeatPen[]; beat?: string; pan?: { y: number; offLine: number } }
+  | { kind: 'illus'; illus: 'prompt' | 'options'; revealLine?: number }
+  | { kind: 'end'; line: string };
+interface Beat {
+  id: string;
+  scene: SceneSpec;
+  /** One narration clause each, short enough for a two-line caption. `*x*` is the pen colour. */
+  lines: string[];
+  /** Seconds of silence before a line (a thinking beat). */
+  gapBefore?: Record<number, number>;
+  /** The scene is at least this long (lets a capture be read). */
+  minSec?: number;
+  lead?: number;
+  tail?: number;
+}
+
+// ── Scripts ────────────────────────────────────────────────────────────────
+
+const VIEW = { y: 350, h: 690 };
+const VIEW_B = { y: 440, h: 590 };
+
+export const INTRO: Beat[] = [
+  { id: 'hook', scene: { kind: 'title', title: 'You already *have* the recipe.', sub: 'It just does not fit how you eat.', underline: [130, 700, 640, 690] }, lines: ['You already have the recipe.', 'It just does not fit how you eat.'], tail: 0.35 },
+  { id: 'bring', scene: { kind: 'shot', crop: 'adapt', view: VIEW, zoom: [1.0, 1.05], focus: [[0.5, 0.3], [0.5, 0.82]] }, lines: ['Bring RecipeFix a link, a photo,', 'or pasted text.'], minSec: 4.2 },
+  {
+    id: 'rewrite',
+    scene: {
+      kind: 'shot', crop: 'parmesan', view: VIEW, zoom: [1.0, 1.05], focus: [[0.5, 0.2], [0.42, 0.8]],
+      pens: [
+        { kind: 'strike', line: 1, off: 6, x: 0.04, y: 0.7, w: 0.42, h: 0.035 },
+        { kind: 'underline', line: 1, off: 22, x: 0.04, y: 0.735, w: 0.8, h: 0.048 },
+        { kind: 'ring', line: 2, off: 4, x: 0.52, y: 0.8, w: 0.4, h: 0.05 },
+      ],
+    },
+    lines: ['It rewrites the recipe for how you eat.', 'Here, gluten-free, for six.', 'Every change comes with a reason.'],
+    minSec: 9,
+  },
+  {
+    id: 'steps',
+    scene: {
+      kind: 'shot', crop: 'method', view: VIEW, zoom: [1.0, 1.05], focus: [[0.5, 0.1], [0.5, 0.31]],
+      pens: [{ kind: 'ring', line: 2, off: 6, x: 0.13, y: 0.245, w: 0.84, h: 0.085 }],
+    },
+    lines: ['And it rewrites the steps,', 'not just the swaps.', 'Six cutlets need more rack space,', 'so the instruction changes.'],
+    minSec: 10,
+  },
+  { id: 'end', scene: { kind: 'end', line: 'Your recipe, *rewritten* for how you eat.' }, lines: ['Your recipe, rewritten for how you eat.'], tail: 1.6 },
+];
+
+export const TRIVIA: Beat[] = [
+  { id: 'prompt', scene: { kind: 'illus', illus: 'prompt' }, lines: ['Dairy-free dinner, and the recipe says heavy cream.', 'What do you swap in so the sauce still works?'], minSec: 7.5 },
+  {
+    id: 'options',
+    scene: { kind: 'illus', illus: 'options', revealLine: 4 },
+    lines: ['A, skim milk.', 'B, full-fat coconut milk.', 'C, water.', 'Take a second.', "It's B.", 'Coconut milk has the fat a sauce needs.', 'Skim milk and water just thin it out.'],
+    gapBefore: { 3: 0.3, 4: 2.1 },
+    minSec: 14,
+  },
+  {
+    id: 'method',
+    scene: { kind: 'shot', crop: 'cwai', view: { y: 330, h: 400 }, zoom: [1.0, 1.05], focus: [[0.5, 0.3], [0.5, 0.68]], pan: { y: 760, offLine: 2 } },
+    lines: ['But the swap is only half of it.', 'RecipeFix also rewrites the step.', 'Stir it in off the heat,', 'and warm it gently.', 'Coconut milk splits at a boil.'],
+    minSec: 11,
+  },
+  { id: 'end', scene: { kind: 'end', line: 'Swap the ingredient. *Rewrite the method.*' }, lines: ['RecipeFix rewrites both halves.'], tail: 1.6 },
+];
+
+export const STORY: Beat[] = [
+  { id: 'hook', scene: { kind: 'title', title: 'One dinner. *One problem.*', sub: 'Six people. One eats gluten-free.', underline: [130, 620, 600, 612] }, lines: ['Monday dinner for six.', 'One of them eats gluten-free.', 'And the family favourite is breaded in flour.'], minSec: 7 },
+  { id: 'find', scene: { kind: 'shot', crop: 'adapt', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.28], [0.5, 0.8]], beat: 'Find' }, lines: ['First, find the recipe you already have.', 'A link, a photo, pasted text,', 'or a search.'], minSec: 8 },
+  {
+    id: 'adapt',
+    scene: {
+      kind: 'shot', crop: 'parmesan', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.2], [0.42, 0.8]], beat: 'Adapt',
+      pens: [
+        { kind: 'strike', line: 1, off: 8, x: 0.04, y: 0.7, w: 0.42, h: 0.035 },
+        { kind: 'underline', line: 1, off: 24, x: 0.04, y: 0.735, w: 0.8, h: 0.048 },
+        { kind: 'ring', line: 3, off: 4, x: 0.52, y: 0.8, w: 0.4, h: 0.05 },
+      ],
+    },
+    lines: ['Adapt it. Gluten-free, six servings.', 'The flour is swapped,', 'and the amounts are scaled.', 'Every change comes with a reason.'],
+    minSec: 11,
+  },
+  {
+    id: 'steps',
+    scene: {
+      kind: 'shot', crop: 'method', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.1], [0.5, 0.7]], beat: 'Adapt',
+      pens: [
+        { kind: 'ring', line: 1, off: 6, x: 0.13, y: 0.245, w: 0.84, h: 0.085 },
+        { kind: 'ring', line: 3, off: 6, x: 0.13, y: 0.665, w: 0.84, h: 0.075 },
+      ],
+    },
+    lines: ['The steps change too.', 'Six cutlets need more rack space,', 'so it tells you to leave gaps.', 'Break up the flour blend,', 'so the coating stays thin.'],
+    minSec: 12,
+  },
+  { id: 'plan', scene: { kind: 'shot', crop: 'plan', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.3], [0.5, 0.75]], beat: 'Plan', pens: [{ kind: 'underline', line: 1, off: 8, x: 0.35, y: 0.6, w: 0.48, h: 0.1 }] }, lines: ['Plan it. Put it on Monday,', 'and set the servings.', 'It sits in your week with everything else.'], minSec: 9 },
+  { id: 'shop', scene: { kind: 'shot', crop: 'grocery', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.2], [0.5, 0.6]], beat: 'Shop', pens: [{ kind: 'ring', line: 1, off: 6, x: 0.13, y: 0.1, w: 0.62, h: 0.13 }] }, lines: ['Shop. The week becomes one grocery list.', 'It marks what is already in your kitchen.', 'So you only buy what you need.'], minSec: 9 },
+  { id: 'cook', scene: { kind: 'shot', crop: 'cook', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.25], [0.5, 0.72]], beat: 'Cook' }, lines: ['Then cook, one step at a time.', 'Each step lists just the ingredients it needs.', 'No scrolling back through the page.'], minSec: 9 },
+  { id: 'end', scene: { kind: 'end', line: 'Find. Adapt. Plan. Shop. *Cook.*' }, lines: ['One dinner, from the first search to the last step.', 'RecipeFix.'], tail: 1.8 },
+];
+
+export const FILMS: Record<FilmId, { title: string; beats: Beat[]; seconds: [number, number]; summary: string }> = {
+  intro: { title: 'Introduction', beats: INTRO, seconds: [30, 40], summary: 'You already have the recipe; RecipeFix rewrites it, steps included. Real before/after of one recipe.' },
+  trivia: { title: 'Trivia episode', beats: TRIVIA, seconds: [30, 45], summary: 'Substitution guess (heavy cream, dairy-free) with a reveal that explains the change to the method. Original SVG illustration.' },
+  story: { title: 'Long-form story', beats: STORY, seconds: [65, 90], summary: 'One dinner, one constraint: Find, Adapt, Plan, Shop, Cook with real product captures.' },
+};
+
+// ── Narration ──────────────────────────────────────────────────────────────
+
+const GAP = 0.16;
+const s2f = (sec: number) => Math.round(sec * FPS);
+const say = (t: string) => t.replace(/\*/g, '').replace(/RecipeFix/g, 'Recipe Fix');
+
+interface Timed {
+  beat: Beat;
+  from: number;
+  frames: number;
+  lines: Array<{ text: string; start: number; end: number; file: string }>;
+}
+
+/** Synthesise each clause with the local voice and lay the beats out on one timeline. */
+export function buildTimeline(dir: string, film: FilmId): { timed: Timed[]; total: number } {
+  const vdir = path.join(dir, 'voice');
+  mkdirSync(vdir, { recursive: true });
+  const timed: Timed[] = [];
+  let cursor = 0;
+  for (const beat of FILMS[film].beats) {
+    const lead = beat.lead ?? 0.25;
+    const tail = beat.tail ?? 0.5;
+    let t = lead;
+    const lines: Timed['lines'] = [];
+    for (const [i, text] of beat.lines.entries()) {
+      t += beat.gapBefore?.[i] ?? 0;
+      const base = path.join(vdir, `${film}-${beat.id}-${i}`);
+      execFileSync('say', ['-v', VOICE.name, '-r', String(VOICE.rate), '-o', `${base}.aiff`, say(text)]);
+      execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${base}.aiff`, '-ar', '48000', '-ac', '1', `${base}.wav`]);
+      const d = duration(`${base}.wav`);
+      lines.push({ text, start: t, end: t + d, file: `${base}.wav` });
+      t += d + GAP;
+    }
+    const sec = Math.max(t - GAP + tail, beat.minSec ?? 0);
+    const frames = s2f(sec);
+    timed.push({ beat, from: cursor, frames, lines });
+    cursor += frames;
+  }
+  return { timed, total: cursor };
+}
+
+function mixNarration(dir: string, timed: Timed[], total: number, out: string): void {
+  const inputs: string[] = [];
+  const filters: string[] = [];
+  let n = 0;
+  for (const tb of timed) {
+    for (const l of tb.lines) {
+      inputs.push('-i', l.file);
+      const ms = Math.round(((tb.from / FPS) + l.start) * 1000);
+      filters.push(`[${n}:a]adelay=${ms}|${ms}[a${n}]`);
+      n++;
+    }
+  }
+  const mix = `${filters.join(';')};${filters.map((_, i) => `[a${i}]`).join('')}amix=inputs=${n}:normalize=0,apad=whole_dur=${(total / FPS).toFixed(3)},atrim=0:${(total / FPS).toFixed(3)}[m]`;
+  execFileSync('ffmpeg', ['-v', 'error', '-y', ...inputs, '-filter_complex', mix, '-map', '[m]', '-ar', '48000', '-ac', '2', out]);
+}
+
+// ── Captures ───────────────────────────────────────────────────────────────
+
+const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
+
+async function prepareCrops(st: ReturnType<typeof openStudio>, names: string[]): Promise<Record<string, LeadImage>> {
+  const out: Record<string, LeadImage> = {};
+  mkdirSync(path.join(st.pub, 'cap'), { recursive: true });
+  for (const name of names) {
+    const c = CROPS[name]!;
+    const srcFile = path.join(CAPTURES, `iphone140clean-fixture-${c.file}.png`);
+    const src = readFileSync(srcFile);
+    let img = sharp(src).extract({ left: 0, top: c.top, width: 1206, height: c.h });
+    let buf = await img.png().toBuffer();
+    if (c.mask?.length) {
+      const rects = c.mask.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26" fill="#E7DDCE"/>`).join('');
+      buf = await sharp(buf).composite([{ input: Buffer.from(`<svg width="1206" height="${c.h}" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`) }]).png().toBuffer();
+    }
+    const rel = `cap/${name}.png`;
+    writeFileSync(path.join(st.pub, rel), buf);
+    out[name] = { src: rel, w: 1206, h: c.h };
+    st.assets.push({
+      id: rel,
+      provenance: `${srcFile} (real build-140 native capture), cropped to y ${c.top}..${c.top + c.h}${c.mask ? ', dish photo masked with a plain shape' : ''}`,
+      licence: 'first-party capture',
+      sha256: sha(src),
+    });
+  }
+  return out;
+}
+
+// ── Props ──────────────────────────────────────────────────────────────────
+
+export function leadProps(timed: Timed[], total: number, images: Record<string, LeadImage>, audio: string): LeadProps {
+  const scenes: LeadScene[] = [];
+  const captions: LeadCaption[] = [];
+  for (const tb of timed) {
+    const sp = tb.beat.scene;
+    const common = { id: tb.beat.id, from: tb.from, frames: tb.frames };
+    const lineFrame = (i: number) => s2f(tb.lines[i]!.start);
+    if (sp.kind === 'title') scenes.push({ ...common, kind: 'title', title: sp.title, sub: sp.sub, underline: sp.underline });
+    else if (sp.kind === 'end') scenes.push({ ...common, kind: 'end', line: sp.line });
+    else if (sp.kind === 'illus') scenes.push({ ...common, kind: 'illus', illus: sp.illus, revealAt: sp.revealLine !== undefined ? lineFrame(sp.revealLine) : undefined });
+    else {
+      scenes.push({
+        ...common,
+        kind: 'shot',
+        image: images[sp.crop]!,
+        view: sp.view,
+        zoom: sp.zoom,
+        focus: sp.focus,
+        beat: sp.beat,
+        pens: sp.pens?.map(({ line, off, ...p }) => ({ ...p, at: lineFrame(line) + (off ?? 0) })),
+        pan: sp.pan ? { y: sp.pan.y, offAt: lineFrame(sp.pan.offLine) + 6 } : undefined,
+      });
+    }
+    // Captions: each clause shows from just before it is spoken until the next one starts (or a short hold).
+    tb.lines.forEach((l, i) => {
+      const from = tb.from + s2f(l.start) - 2;
+      const next = tb.lines[i + 1];
+      const holdTo = tb.from + s2f(l.end) + 7;
+      const to = next && s2f(next.start) - s2f(l.end) < 12 ? tb.from + s2f(next.start) - 2 : Math.min(holdTo, tb.from + tb.frames);
+      captions.push({ text: l.text, from, to });
+    });
+  }
+  return { scenes, captions, audio, frames: total };
+}
+
+// ── QA ─────────────────────────────────────────────────────────────────────
+
+/** Claims a RecipeFix film must never make (coordinator product-truth rules). */
+const FORBIDDEN: Array<[string, RegExp]> = [
+  ['diet count', /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen)\s+(different\s+)?diets\b/i],
+  ['rating / review / user count', /\b(\d[\d,.]*\+?\s*(users|people|cooks|downloads|reviews|ratings)|rated|five[- ]star|\d(\.\d)?\s*stars?|reviews?)\b/i],
+  ['price', /[$£€]\s?\d|\bprice|\bfree trial|\bper (month|year)|\bsubscription/i],
+  ['intake tracking', /calories? (left|remaining)|\bcount (your )?calories|\btrack(ing)? (your )?(intake|calories|macros)/i],
+  ['medical / allergy', /\ballerg|\bmedical|\bdoctor|\bcure|\btreat(s|ment)?\b|safe (for|to eat)|\bguarantee/i],
+];
+
+function copyProblems(texts: string[]): string[] {
+  const out = humanTextProblems(texts);
+  for (const t of texts) for (const [name, re] of FORBIDDEN) if (re.test(t)) out.push(`${name}: "${t.slice(0, 60)}"`);
+  return out;
+}
+
+async function contactWithTimes(video: string, out: string, step = 2): Promise<void> {
+  const d = duration(video);
+  const times: number[] = [];
+  for (let t = 0.3; t < d; t += step) times.push(t);
+  const tiles = await Promise.all(
+    times.map(async (t) => {
+      const f = path.join(path.dirname(out), `.contact-${t.toFixed(1)}.png`);
+      const buf = frameAt(video, t, f);
+      const img = await sharp(buf).resize({ width: 270 }).png().toBuffer();
+      const label = Buffer.from(`<svg width="270" height="40" xmlns="http://www.w3.org/2000/svg"><rect width="270" height="40" fill="#1F1A17"/><text x="12" y="28" font-family="Helvetica" font-size="24" fill="#FBF8F2">${t.toFixed(1)} s</text></svg>`);
+      execFileSync('rm', ['-f', f]);
+      return sharp({ create: { width: 270, height: 480 + 40, channels: 3, background: '#1F1A17' } }).composite([{ input: img, top: 0, left: 0 }, { input: label, top: 480, left: 0 }]).png().toBuffer();
+    }),
+  );
+  const cols = 6;
+  const rows = Math.ceil(tiles.length / cols);
+  await sharp({ create: { width: cols * 282 + 12, height: rows * 532 + 12, channels: 3, background: '#FFFFFF' } })
+    .composite(tiles.map((input, i) => ({ input, left: 12 + (i % cols) * 282, top: 12 + Math.floor(i / cols) * 532 })))
+    .png()
+    .toFile(out);
+}
+
+function asr(wav: string, txt: string): string {
+  const model = process.env.WHISPER_MODEL || path.join(process.env.HOME ?? '', '.halyard-models/ggml-base.en.bin');
+  const heard = execFileSync('whisper-cli', ['-m', model, '-f', wav, '-np'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).replace(/\[[^\]]*\]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  writeFileSync(txt, `${heard}\n`);
+  return heard;
+}
+
+// ── Make ───────────────────────────────────────────────────────────────────
+
+export async function makeLead(film: FilmId, opts: { date?: string; outDir?: string } = {}): Promise<StudioRecord> {
+  const def = FILMS[film];
+  const st = openStudio('lead', film, opts.date);
+  const deliver = path.join(opts.outDir ?? DELIVER_ROOT, film);
+  mkdirSync(deliver, { recursive: true });
+
+  const { timed, total } = buildTimeline(st.dir, film);
+  const audioRel = `audio/${film}-narration.wav`;
+  mkdirSync(path.join(st.pub, 'audio'), { recursive: true });
+  mixNarration(st.dir, timed, total, path.join(st.pub, audioRel));
+
+  const used = [...new Set(timed.flatMap((t) => (t.beat.scene.kind === 'shot' ? [t.beat.scene.crop as string] : [])))];
+  const images = await prepareCrops(st, used);
+  const props = leadProps(timed, total, images, audioRel);
+  writeJson(path.join(st.dir, 'render-props.json'), props);
+
+  const name = film;
+  const t0 = Date.now();
+  const video = await renderVideo(st, 'LeadFilm', props as unknown as Record<string, unknown>, total, name, { audio: 'normalise', crf: 16, outDir: deliver });
+  const renderSeconds = (Date.now() - t0) / 1000;
+
+  // Deliverables
+  const script = timed.flatMap((t) => t.lines.map((l) => l.text.replace(/\*/g, ''))).join('\n');
+  writeFileSync(path.join(deliver, 'narration-script.txt'), `${def.title} (${film}), synthetic narration: macOS "${VOICE.name}" at ${VOICE.rate} wpm, no paid TTS.\n\n${script}\n`);
+  await contactWithTimes(video, path.join(deliver, 'contact.png'), 2);
+  const keyTimes = pickKeyTimes(timed);
+  keyTimes.forEach((t, i) => frameAt(video, t, path.join(deliver, `key-${i + 1}.png`)));
+  const wav = path.join(st.dir, 'qa-frames', 'audio.wav');
+  const loud = loudnessChecked(video);
+  writeJson(path.join(deliver, 'loudness.json'), { integrated_lufs: loud.lufs, true_peak_dbtp: loud.peak, target: '-14 LUFS, true peak at or below -1.5 dBTP' });
+
+  const checks: GateCheck[] = [];
+  const pr = probe(video);
+  checks.push(check('delivery.size', pr.width === 1080 && pr.height === 1920, `${pr.width}x${pr.height}`));
+  checks.push(check('delivery.fps', pr.fps === '30/1', `${pr.fps} fps`));
+  checks.push(check('delivery.codec', pr.codec === 'h264' && pr.pix_fmt === 'yuv420p', `${pr.codec} ${pr.pix_fmt}`));
+  checks.push(check('delivery.audio', pr.audio !== null && /2ch/.test(pr.audio), `audio: ${pr.audio ?? 'none'}`));
+  checks.push(check('video.duration', pr.seconds >= def.seconds[0] && pr.seconds <= def.seconds[1], `${pr.seconds.toFixed(2)} s (${def.seconds[0]} to ${def.seconds[1]} s)`));
+  checks.push(...continuityChecks(video, 2.0));
+  checks.push(check('audio.loudness', Math.abs(loud.lufs - -14) <= 1 && loud.peak <= -1.5, `${loud.lufs} LUFS, true peak ${loud.peak} dBTP`));
+  const words = script.split(/\s+/).length;
+  const wps = words / (pr.seconds - 1.5);
+  checks.push(check('audio.pace', wps <= 3.2, `${wps.toFixed(2)} words per second`));
+
+  // Every caption is read back from the export, inside the safe box, at contrast.
+  for (const [i, c] of props.captions.entries()) {
+    const t = Math.min(c.from + 12, c.to - 4) / FPS;
+    checks.push(...(await qaFrame(st, video, t, `cap${i + 1}`, [c.text.replace(/\*/g, '')])));
+  }
+  // On-screen text that is not a caption.
+  for (const tb of timed) {
+    const sp = tb.beat.scene;
+    const settle = (tb.from + Math.min(tb.frames - 6, 40)) / FPS;
+    const end = (tb.from + tb.frames - 8) / FPS;
+    if (sp.kind === 'end') checks.push(...(await qaFrame(st, video, end, `end-${tb.beat.id}`, [sp.line.replace(/\*/g, ''), 'recipefix.app'])));
+    if (sp.kind === 'title') checks.push(...(await qaFrame(st, video, settle, `title-${tb.beat.id}`, [sp.title.replace(/\*/g, ''), ...(sp.sub ? [sp.sub] : [])])));
+  }
+
+  const onScreen = timed.flatMap((t) => {
+    const sp = t.beat.scene;
+    return sp.kind === 'title' ? [sp.title, sp.sub ?? ''] : sp.kind === 'end' ? [sp.line] : sp.kind === 'shot' && sp.beat ? [sp.beat] : [];
+  });
+  const texts = [...script.split('\n'), ...onScreen.map((x) => x.replace(/\*/g, ''))];
+  const problems = copyProblems(texts);
+  try {
+    const ideas = loadIdeas();
+    const pack = loadKnowledgePack({ kind: 'git', repo: ideas.product_repo, ref: ideas.knowledge.ref, path: ideas.knowledge.path });
+    for (const fc of forbiddenClaims(pack)) for (const ex of fc.examples ?? []) for (const t of texts) if (forbiddenMatches(t, ex)) problems.push(`forbidden (${fc.id}) "${ex}"`);
+  } catch (e) {
+    problems.push(`knowledge pack unavailable, forbidden claims unchecked: ${(e as Error).message.slice(0, 120)}`);
+  }
+  checks.push(check('copy.rules', problems.length === 0, 'reads human; no diet count, rating, price, intake or medical claim', problems));
+  checks.push(check('truth.real_captures', used.every((u) => existsSync(path.join(CAPTURES, `iphone140clean-fixture-${CROPS[u]!.file}.png`))), `product UI only from real captures: ${used.join(', ')}`));
+
+  checks.push(transcriptCheck(st, video, script.replace(/\n/g, ' ')));
+  const heard = asr(wav, path.join(deliver, 'asr-transcript.txt'));
+
+  const record: StudioRecord = {
+    schema: 1,
+    id: st.id,
+    brand: 'recipefix',
+    format: 'lead-film',
+    summary: `RecipeFix lead film (${film}): ${def.summary}`,
+    made_at: new Date().toISOString(),
+    outputs: { video: video },
+    posts: {},
+    sources: [{ name: 'RecipeFix build 140 native captures (real UI)', url: CAPTURES, quote: used.join(', ') }],
+    claims: [],
+    assets: st.assets,
+    qa: { passed: checks.every((x) => x.passed), checks },
+    cost_usd: runCost(st),
+    disclosures: {
+      ai: 'none generated: original SVG illustration drawn in code, real captures cropped',
+      voice: `synthetic: macOS ${VOICE.name} (local, free); not a person`,
+      masked: 'the dish photo on the plan card is covered by a plain shape; no publisher photo is shown',
+      capture_caveat: 'plan, grocery and cook captures are of other recipes in the same fixture account (see report); the narration does not name the dish for those beats',
+      render_seconds: Number(renderSeconds.toFixed(1)),
+      probe: pr,
+      asr: heard,
+    },
+  };
+  writeJson(path.join(deliver, 'qa.json'), { passed: record.qa.passed, checks, disclosures: record.disclosures });
+  writeJson(path.join(st.dir, 'record.json'), record);
+  void relRepo;
+  void contactSheet;
+  void copyFileSync;
+  return record;
+}
+
+/** Six settled moments, spread across the beats (never the first or last frame of a scene). */
+export function pickKeyTimes(timed: Timed[]): number[] {
+  const mids = timed.map((t) => (t.from + Math.min(t.frames - 10, s2f(t.lines[Math.min(1, t.lines.length - 1)]!.start) + 36)) / FPS);
+  if (mids.length <= 6) {
+    // fewer beats than frames wanted: add later moments inside the longest beats
+    const extra = [...timed].sort((a, b) => b.frames - a.frames).map((t) => (t.from + t.frames * 0.82) / FPS);
+    return [...mids, ...extra].slice(0, 6).sort((a, b) => a - b);
+  }
+  const step = (mids.length - 1) / 5;
+  return Array.from({ length: 6 }, (_, i) => mids[Math.round(i * step)]!);
+}
