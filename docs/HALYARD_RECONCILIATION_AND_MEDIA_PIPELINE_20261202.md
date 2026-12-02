@@ -1,3 +1,5 @@
+> **Execution amendment:** [CANON.md](CANON.md) and [BUILD-PLAN.md](BUILD-PLAN.md) specify exactly four active branches (main, develop, creative, distribution), with H0 first and verified archives before cleanup. They supersede the earlier generic single-integration-branch wording. All selected tools, source evidence, stage contracts, safety guards and quality requirements below remain applicable.
+
 # Halyard — repository reconciliation and premium media pipeline implementation plan
 2026-12-02 UTC. Halyard-only scope. Current task is audit, source reconciliation and implementation planning, not an authorization to spend, publish, install services or change accounts. Companion: PORTFOLIO_CREATIVE_PRODUCTION_CANON_20261202.md and HALYARD_REF_INVENTORY_20261202.md. No runtime merge or fresh test execution occurred in this audit.
 
