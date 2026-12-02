@@ -14,6 +14,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { forbiddenMatches, type GateCheck } from '../copyGate.js';
 import { forbiddenClaims, loadKnowledgePack } from '../knowledge.js';
@@ -21,7 +22,8 @@ import { loadIdeas } from '../runContext.js';
 import { FPS, check, contactSheet, continuityChecks, duration, frameAt, humanTextProblems, loudnessChecked, openStudio, probe, qaFrame, relRepo, renderVideo, runCost, transcriptCheck, writeJson, type StudioRecord } from '../studio.js';
 import type { LeadCaption, LeadImage, LeadPen, LeadProps, LeadScene } from '../../video/lead/types.js';
 
-export const CAPTURES = '/Volumes/T9/RecipeFix-Launch/native140-capture-20261129/native-captures';
+export const PHOTO_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'assets', 'photos');
+const CAPTURES = '/Volumes/T9/RecipeFix-Launch/native140-capture-20261129/native-captures';
 export const DELIVER_ROOT = '/Volumes/T9/Halyard-media/h2-20261202';
 export const VOICE = { name: 'Samantha', rate: 170 };
 
@@ -46,11 +48,13 @@ interface BeatPen extends Omit<LeadPen, 'at'> {
   line: number;
   off?: number;
 }
+export type PhotoId = 'crispy-chicken-parmesan' | 'garlic-shrimp-spaghetti' | 'creamy-tuscan-chicken';
+
 type SceneSpec =
-  | { kind: 'title'; title: string; sub?: string; underline?: [number, number, number, number]; strike?: { old: string; now: string } }
-  | { kind: 'shot'; crop: keyof typeof CROPS; view: { y: number; h: number }; zoom: [number, number]; focus: [[number, number], [number, number]]; pens?: BeatPen[]; beat?: string; pan?: { y: number; offLine: number }; vw?: number }
-  | { kind: 'illus'; illus: 'prompt' | 'options'; revealLine?: number }
-  | { kind: 'end'; line: string };
+  | { kind: 'title'; title: string; sub?: string; underline?: [number, number, number, number]; strike?: { old: string; now: string }; photo?: PhotoId }
+  | { kind: 'shot'; crop: keyof typeof CROPS; view: { y: number; h: number }; zoom: [number, number]; focus: [[number, number], [number, number]]; pens?: BeatPen[]; beat?: string; pan?: { y: number; offLine: number }; vw?: number; plate?: PhotoId }
+  | { kind: 'illus'; illus: 'prompt' | 'options'; revealLine?: number; photo?: PhotoId }
+  | { kind: 'end'; line: string; photo?: PhotoId };
 interface Beat {
   id: string;
   scene: SceneSpec;
@@ -73,12 +77,12 @@ const VIEW = { y: 330, h: 900 };
 const VIEW_B = { y: 430, h: 800 };
 
 export const INTRO: Beat[] = [
-  { id: 'hook', scene: { kind: 'title', title: 'You already *have* the recipe.', strike: { old: '¼ cup all-purpose flour', now: '¾ cup gluten-free all-purpose flour blend' } }, lines: ['You already have the recipe.', 'It just does not fit how you eat.'], noCaption: [0], tail: 0.35 },
-  { id: 'bring', scene: { kind: 'shot', crop: 'adapt', view: VIEW, zoom: [1.0, 1.08], focus: [[0.5, 0.3], [0.5, 0.82]] }, lines: ['Bring RecipeFix a link, a photo,', 'or pasted text.'], minSec: 4.2 },
+  { id: 'hook', scene: { kind: 'title', title: 'You already *have* the recipe.', photo: 'crispy-chicken-parmesan', strike: { old: '¼ cup all-purpose flour', now: '¾ cup gluten-free all-purpose flour blend' } }, lines: ['You already have the recipe.', 'It just does not fit how you eat.'], noCaption: [0], tail: 0.35 },
+  { id: 'bring', scene: { kind: 'shot', crop: 'adapt', view: VIEW, zoom: [1.0, 1.08], focus: [[0.5, 0.3], [0.5, 0.82]], plate: 'crispy-chicken-parmesan' }, lines: ['Bring RecipeFix a link, a photo,', 'or pasted text.'], minSec: 4.2 },
   {
     id: 'rewrite',
     scene: {
-      kind: 'shot', crop: 'parmesan', view: VIEW, zoom: [1.0, 1.06], focus: [[0.5, 0.2], [0.42, 0.8]],
+      kind: 'shot', crop: 'parmesan', view: VIEW, zoom: [1.0, 1.06], focus: [[0.5, 0.2], [0.42, 0.8]], plate: 'crispy-chicken-parmesan',
       pens: [
         { kind: 'strike', line: 1, off: 6, x: 0.04, y: 0.7, w: 0.42, h: 0.035 },
         { kind: 'underline', line: 1, off: 22, x: 0.04, y: 0.735, w: 0.8, h: 0.048 },
@@ -91,17 +95,17 @@ export const INTRO: Beat[] = [
   {
     id: 'steps',
     scene: {
-      kind: 'shot', crop: 'method', view: VIEW, zoom: [1.0, 1.1], focus: [[0.5, 0.08], [0.5, 0.34]],
+      kind: 'shot', crop: 'method', view: VIEW, zoom: [1.0, 1.1], focus: [[0.5, 0.08], [0.5, 0.34]], plate: 'crispy-chicken-parmesan',
       pens: [{ kind: 'ring', line: 2, off: 6, x: 0.13, y: 0.245, w: 0.84, h: 0.085 }],
     },
     lines: ['And it rewrites the instructions,', 'not only the swaps.', 'A full pan crowds the pieces,', 'so the instruction changes.'],
     minSec: 10,
   },
-  { id: 'end', scene: { kind: 'end', line: 'Your recipe, *rewritten* for how you eat.' }, lines: ['Your recipe, rewritten for how you eat.'], tail: 1.6 },
+  { id: 'end', scene: { kind: 'end', line: 'Your recipe, *rewritten* for how you eat.', photo: 'crispy-chicken-parmesan' }, lines: ['Your recipe, rewritten for how you eat.'], tail: 1.6 },
 ];
 
 export const TRIVIA: Beat[] = [
-  { id: 'prompt', scene: { kind: 'illus', illus: 'prompt' }, lines: ['Dairy-free dinner, and the recipe says heavy cream.', 'What do you swap in so the sauce still works?'], minSec: 7.5 },
+  { id: 'prompt', scene: { kind: 'illus', illus: 'prompt', photo: 'creamy-tuscan-chicken' }, lines: ['Dairy-free dinner, and the recipe says heavy cream.', 'What do you swap in so the sauce still works?'], minSec: 7.5 },
   {
     id: 'options',
     scene: { kind: 'illus', illus: 'options', revealLine: 4 },
@@ -119,12 +123,12 @@ export const TRIVIA: Beat[] = [
 ];
 
 export const STORY: Beat[] = [
-  { id: 'hook', scene: { kind: 'title', title: 'One dinner. *One problem.*', sub: 'Six people. One eats gluten-free.', underline: [130, 620, 600, 612] }, lines: ['Monday dinner for six.', 'One of them eats gluten-free.', 'And the family favourite is breaded in flour.'], minSec: 7 },
-  { id: 'find', scene: { kind: 'shot', crop: 'adapt', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.28], [0.5, 0.8]], beat: 'Bring it' }, lines: ['Start with the recipe you already have.', 'A link, a photo,', 'or pasted text.'], minSec: 8 },
+  { id: 'hook', scene: { kind: 'title', title: 'One dinner. *One problem.*', sub: 'Six people. One eats gluten-free.', underline: [130, 467, 544, 459], photo: 'crispy-chicken-parmesan' }, lines: ['Monday dinner for six.', 'One of them eats gluten-free.', 'And the family favourite is breaded in flour.'], minSec: 7 },
+  { id: 'find', scene: { kind: 'shot', crop: 'adapt', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.28], [0.5, 0.8]], beat: 'Bring it', plate: 'crispy-chicken-parmesan' }, lines: ['Start with the recipe you already have.', 'From a website, a photo,', 'or pasted text.'], minSec: 8 },
   {
     id: 'adapt',
     scene: {
-      kind: 'shot', crop: 'parmesan', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.2], [0.42, 0.8]], beat: 'Adapt',
+      kind: 'shot', crop: 'parmesan', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.2], [0.42, 0.8]], beat: 'Adapt', plate: 'crispy-chicken-parmesan',
       pens: [
         { kind: 'strike', line: 1, off: 8, x: 0.04, y: 0.7, w: 0.42, h: 0.035 },
         { kind: 'underline', line: 1, off: 24, x: 0.04, y: 0.735, w: 0.8, h: 0.048 },
@@ -137,19 +141,19 @@ export const STORY: Beat[] = [
   {
     id: 'steps',
     scene: {
-      kind: 'shot', crop: 'method', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.1], [0.5, 0.7]], beat: 'Adapt',
+      kind: 'shot', crop: 'method', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.1], [0.5, 0.7]], beat: 'Adapt', plate: 'crispy-chicken-parmesan',
       pens: [
         { kind: 'ring', line: 1, off: 6, x: 0.13, y: 0.245, w: 0.84, h: 0.085 },
         { kind: 'ring', line: 3, off: 6, x: 0.13, y: 0.665, w: 0.84, h: 0.075 },
       ],
     },
-    lines: ['The steps change too.', 'A full pan crowds the pieces,', 'so it tells you to space them out.', 'It also splits the flour mix in two,', 'for a thinner crust.'],
+    lines: ['The steps change too.', 'A full pan crowds the pieces,', 'so it tells you to space them out.', 'It also has you smooth out flour lumps,', 'so the first layer stays thin.'],
     minSec: 12,
   },
-  { id: 'plan', scene: { kind: 'shot', crop: 'plan', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.3], [0.5, 0.75]], beat: 'Plan', pens: [{ kind: 'underline', line: 1, off: 8, x: 0.35, y: 0.6, w: 0.48, h: 0.1 }] }, lines: ['Plan it. Put it on Monday,', 'and set the servings.', 'It sits in your week with everything else.'], minSec: 9 },
-  { id: 'shop', scene: { kind: 'shot', crop: 'grocery', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.2], [0.5, 0.6]], beat: 'Shop', pens: [{ kind: 'ring', line: 1, off: 6, x: 0.13, y: 0.1, w: 0.62, h: 0.13 }] }, lines: ['Shop. The week becomes one grocery list.', 'Here it merges two other recipes,', 'and marks what is already in your kitchen.'], minSec: 9 },
-  { id: 'cook', scene: { kind: 'shot', crop: 'cook', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.25], [0.5, 0.72]], beat: 'Cook' }, lines: ['Then cook. Any recipe in your plan opens step by step.', 'Here, a different dinner,', 'with just the ingredients each step needs.'], minSec: 9 },
-  { id: 'end', scene: { kind: 'end', line: 'Bring it. Adapt. Plan. Shop. *Cook.*' }, lines: ['Bring it. Adapt it. Plan it. Shop. Cook.'], tail: 1.0 },
+  { id: 'plan', scene: { kind: 'shot', crop: 'plan', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.3], [0.5, 0.75]], beat: 'Plan', pens: [{ kind: 'underline', line: 1, off: 8, x: 0.35, y: 0.6, w: 0.48, h: 0.1 }] }, lines: ['Plan it. Put it on Monday,', 'among the other dinners', 'you chose for the week.'], minSec: 9 },
+  { id: 'shop', scene: { kind: 'shot', crop: 'grocery', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.2], [0.5, 0.6]], beat: 'Shop', pens: [{ kind: 'ring', line: 1, off: 6, x: 0.13, y: 0.1, w: 0.62, h: 0.13 }] }, lines: ['Shop. The week becomes one grocery list.', 'Here it merges two other recipes,', 'and groups it for the store.'], minSec: 9 },
+  { id: 'cook', scene: { kind: 'shot', crop: 'cook', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.25], [0.5, 0.72]], beat: 'Cook', plate: 'garlic-shrimp-spaghetti' }, lines: ['Then cook. Any recipe in your plan opens step by step.', 'Here, a different dinner,', 'with just the ingredients each step needs.'], minSec: 9 },
+  { id: 'end', scene: { kind: 'end', line: 'Bring it. Adapt. Plan. Shop. *Cook.*', photo: 'crispy-chicken-parmesan' }, lines: ['Bring it. Adapt it. Plan it. Shop. Cook.'], tail: 1.0 },
 ];
 
 export const FILMS: Record<FilmId, { title: string; beats: Beat[]; seconds: [number, number]; summary: string }> = {
@@ -230,19 +234,21 @@ async function prepareCrops(st: ReturnType<typeof openStudio>, names: string[]):
     let img = sharp(src).extract({ left: c.left ?? 0, top: c.top, width: cw, height: c.h });
     let buf = await img.png().toBuffer();
     if (c.mask?.length) {
-      // a drawn plate in brand colours, not a grey block
-      const rects = c.mask.map(([x, y, w, h]) => {
-        const cx = x + w / 2, cy = y + h / 2;
-        return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26" fill="#F3EADB"/><circle cx="${cx}" cy="${cy}" r="${w * 0.36}" fill="#FBF8F2" stroke="#D8C9B4" stroke-width="7"/><circle cx="${cx}" cy="${cy}" r="${w * 0.22}" fill="none" stroke="#D8C9B4" stroke-width="5"/><path d="M ${cx - w * 0.12} ${cy + w * 0.02} q ${w * 0.12} ${-w * 0.16} ${w * 0.24} 0" fill="none" stroke="#A3492A" stroke-width="9" stroke-linecap="round"/>`;
-      }).join('');
-      buf = await sharp(buf).composite([{ input: Buffer.from(`<svg width="1206" height="${c.h}" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`) }]).png().toBuffer();
+      // the dish photo on the plan card is the rights-cleared stock photo of the NAMED dish (never a publisher image)
+      const photoBytes = readFileSync(path.join(PHOTO_DIR, 'crispy-chicken-parmesan-1x1.webp'));
+      const comps = await Promise.all(c.mask.map(async ([x, y, w, h]) => {
+        const tile = await sharp(photoBytes).resize(w, h, { fit: 'cover' }).png().toBuffer();
+        const rounded = await sharp(tile).composite([{ input: Buffer.from(`<svg width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg"><rect width="${w}" height="${h}" rx="26" fill="#fff"/></svg>`), blend: 'dest-in' }]).png().toBuffer();
+        return { input: rounded, left: x, top: y };
+      }));
+      buf = await sharp(buf).composite(comps).png().toBuffer();
     }
     const rel = `cap/${name}.png`;
     writeFileSync(path.join(st.pub, rel), buf);
     out[name] = { src: rel, w: cw, h: c.h };
     st.assets.push({
       id: rel,
-      provenance: `${srcFile} (real build-140 native capture), cropped to y ${c.top}..${c.top + c.h}${c.mask ? ', dish photo replaced by a drawn plate' : ''}`,
+      provenance: `${srcFile} (real build-140 native capture), cropped to y ${c.top}..${c.top + c.h}${c.mask ? ', dish photo replaced by the rights-cleared stock photo of the named dish' : ''}`,
       licence: 'first-party capture',
       sha256: sha(src),
     });
@@ -250,18 +256,43 @@ async function prepareCrops(st: ReturnType<typeof openStudio>, names: string[]):
   return out;
 }
 
+/** The stock dish photos (rights-cleared, see assets/photos/PROVENANCE.md), 1200 px, plus a tileable paper grain. */
+export async function preparePhotos(st: ReturnType<typeof openStudio>, ids: PhotoId[]): Promise<Partial<Record<PhotoId, string>>> {
+  const out: Partial<Record<PhotoId, string>> = {};
+  mkdirSync(path.join(st.pub, 'photo'), { recursive: true });
+  mkdirSync(path.join(st.pub, 'bg'), { recursive: true });
+  for (const id of ids) {
+    const srcFile = path.join(PHOTO_DIR, `${id}-1x1.webp`);
+    const bytes = readFileSync(srcFile);
+    const rel = `photo/${id}.jpg`;
+    await sharp(bytes).resize(1200, 1200, { fit: 'cover' }).jpeg({ quality: 93 }).toFile(path.join(st.pub, rel));
+    out[id] = rel;
+    st.assets.push({ id: rel, provenance: `${path.relative(process.cwd(), srcFile)} (RecipeFix originals, Unsplash; ids in assets/photos/PROVENANCE.md), 1600 to 1200 px`, licence: id === 'creamy-tuscan-chicken' ? 'first-party typographic dish card from RecipeFix originals (not a photograph; the shelf has no photo of this dish)' : 'Unsplash License (rights-cleared stock); illustrates the named dish only, never the reader result', sha256: sha(bytes) });
+  }
+  // paper grain: 256 px tile of faint warm speckle (generated, no source image)
+  const px = Buffer.alloc(256 * 256 * 4);
+  let seed = 1337;
+  for (let i = 0; i < 256 * 256; i++) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const v = (seed >>> 24) & 0xff;
+    px[i * 4] = 120; px[i * 4 + 1] = 88; px[i * 4 + 2] = 56; px[i * 4 + 3] = v > 200 ? 26 : v > 120 ? 10 : 0;
+  }
+  await sharp(px, { raw: { width: 256, height: 256, channels: 4 } }).png().toFile(path.join(st.pub, 'bg/grain.png'));
+  return out;
+}
+
 // ── Props ──────────────────────────────────────────────────────────────────
 
-export function leadProps(timed: Timed[], total: number, images: Record<string, LeadImage>, audio: string): LeadProps {
+export function leadProps(timed: Timed[], total: number, images: Record<string, LeadImage>, audio: string, photos: Partial<Record<PhotoId, string>> = {}): LeadProps {
   const scenes: LeadScene[] = [];
   const captions: LeadCaption[] = [];
   for (const tb of timed) {
     const sp = tb.beat.scene;
     const common = { id: tb.beat.id, from: tb.from, frames: tb.frames };
     const lineFrame = (i: number) => s2f(tb.lines[i]!.start);
-    if (sp.kind === 'title') scenes.push({ ...common, kind: 'title', title: sp.title, sub: sp.sub, underline: sp.underline, strike: sp.strike });
-    else if (sp.kind === 'end') scenes.push({ ...common, kind: 'end', line: sp.line });
-    else if (sp.kind === 'illus') scenes.push({ ...common, kind: 'illus', illus: sp.illus, revealAt: sp.revealLine !== undefined ? lineFrame(sp.revealLine) : undefined });
+    if (sp.kind === 'title') scenes.push({ ...common, kind: 'title', title: sp.title, sub: sp.sub, underline: sp.underline, strike: sp.strike, photo: sp.photo ? photos[sp.photo] : undefined });
+    else if (sp.kind === 'end') scenes.push({ ...common, kind: 'end', line: sp.line, photo: sp.photo ? photos[sp.photo] : undefined });
+    else if (sp.kind === 'illus') scenes.push({ ...common, kind: 'illus', illus: sp.illus, revealAt: sp.revealLine !== undefined ? lineFrame(sp.revealLine) : undefined, photo: sp.photo ? photos[sp.photo] : undefined });
     else {
       scenes.push({
         ...common,
@@ -272,6 +303,7 @@ export function leadProps(timed: Timed[], total: number, images: Record<string, 
         zoom: sp.zoom,
         focus: sp.focus,
         beat: sp.beat,
+        plate: sp.plate ? photos[sp.plate] : undefined,
         pens: sp.pens?.map(({ line, off, ...p }) => ({ ...p, at: lineFrame(line) + (off ?? 0) })),
         pan: sp.pan ? { y: sp.pan.y, offAt: lineFrame(sp.pan.offLine) + 6 } : undefined,
       });
@@ -285,7 +317,7 @@ export function leadProps(timed: Timed[], total: number, images: Record<string, 
       if (!(tb.beat.noCaption ?? []).includes(i)) captions.push({ text: l.text, from, to });
     });
   }
-  return { scenes, captions, audio, frames: total };
+  return { scenes, captions, audio, frames: total, grain: 'bg/grain.png' };
 }
 
 // ── QA ─────────────────────────────────────────────────────────────────────
@@ -349,7 +381,12 @@ export async function makeLead(film: FilmId, opts: { date?: string; outDir?: str
 
   const used = [...new Set(timed.flatMap((t) => (t.beat.scene.kind === 'shot' ? [t.beat.scene.crop as string] : [])))];
   const images = await prepareCrops(st, used);
-  const props = leadProps(timed, total, images, audioRel);
+  const photoIds = [...new Set(timed.flatMap((t) => {
+    const sc = t.beat.scene;
+    return [sc.kind === 'shot' ? sc.plate : sc.photo].filter(Boolean) as PhotoId[];
+  })), 'crispy-chicken-parmesan' as PhotoId].filter((v, i, a) => a.indexOf(v) === i);
+  const photos = await preparePhotos(st, photoIds);
+  const props = leadProps(timed, total, images, audioRel, photos);
   writeJson(path.join(st.dir, 'render-props.json'), props);
 
   const name = film;
@@ -430,7 +467,8 @@ export async function makeLead(film: FilmId, opts: { date?: string; outDir?: str
     disclosures: {
       ai: 'none generated: original SVG illustration drawn in code, real captures cropped',
       voice: `synthetic: macOS ${VOICE.name} (local, free); not a person`,
-      masked: 'the dish photo on the plan card is replaced by a drawn plate; no publisher photo is shown',
+      masked: 'the dish photo on the plan card is replaced by the rights-cleared stock photo of the named dish; no publisher photo is shown',
+      photography: 'Unsplash stock (RecipeFix originals; assets/photos/PROVENANCE.md) illustrating the named dish only. It is not the reader result, not an AI image, and not claimed as kitchen-tested.',
       capture_caveat: 'grocery and cook captures are of other recipes in the same fixture account; the narration says so and never implies the same dish (see docs/lead-films-capture-requests.md)',
       render_seconds: Number(renderSeconds.toFixed(1)),
       probe: pr,

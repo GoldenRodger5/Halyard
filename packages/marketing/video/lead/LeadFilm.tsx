@@ -52,19 +52,52 @@ const PenMarks: React.FC<{ pens: LeadPen[]; W: number; H: number }> = ({ pens, W
   );
 };
 
+/** A dish photo as a printed card: white border, soft shadow, slight tilt, slow push-in, optional pen loop drawn over it. */
+const PhotoCard: React.FC<{ src: string; w: number; h: number; rot: number; frames: number; ring?: boolean; style?: React.CSSProperties }> = ({ src, w, h, rot, frames, ring, style }) => {
+  const f = useCurrentFrame();
+  const a = useIn(0, 10);
+  const t = Math.min(1, f / Math.max(1, frames));
+  const p = ring ? ease(f, [24, 50], [0, 1], EASE.pen) : 0;
+  const pad = 70;
+  return (
+    <div style={{ position: 'relative', width: w, height: h, opacity: a, transform: `translateX(${(1 - a) * 80}px) rotate(${rot - (1 - a) * 3}deg)`, ...style }}>
+      <div style={{ position: 'absolute', inset: 0, borderRadius: 22, overflow: 'hidden', border: '12px solid #FFFFFF', boxSizing: 'border-box', boxShadow: '0 30px 64px rgba(31,26,23,0.30), 0 4px 12px rgba(31,26,23,0.16)', background: '#FFFFFF' }}>
+        <Img src={staticFile(src)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transform: `scale(${1.04 + 0.1 * t})` }} />
+      </div>
+      {ring ? (
+        <svg width={w + pad * 2} height={h + pad * 2} viewBox={`0 0 ${w + pad * 2} ${h + pad * 2}`} style={{ position: 'absolute', left: -pad, top: -pad, overflow: 'visible' }}>
+          <Draw p={p} width={9} d={handEllipse([(w + pad * 2) / 2, (h + pad * 2) / 2], w * 0.6, h * 0.62, 4)} />
+        </svg>
+      ) : null}
+    </div>
+  );
+};
+
+/** A round plate crop of the named dish (a thumbnail, never full bleed). */
+const Plate: React.FC<{ src: string; size: number; rot?: number; style?: React.CSSProperties }> = ({ src, size, rot = 6, style }) => {
+  const a = useIn(6, 12);
+  return (
+    <div style={{ width: size, height: size, borderRadius: '50%', overflow: 'hidden', border: '9px solid #FFFFFF', boxSizing: 'border-box', boxShadow: '0 20px 44px rgba(31,26,23,0.30), 0 3px 8px rgba(31,26,23,0.16)', opacity: a, transform: `translateY(${(1 - a) * 30}px) rotate(${rot}deg)`, ...style }}>
+      <Img src={staticFile(src)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+    </div>
+  );
+};
+
 const TitleScene: React.FC<{ s: Extract<LeadScene, { kind: 'title' }> }> = ({ s }) => {
   const f = useCurrentFrame();
   const a = useIn(0, 14);
   const u = s.underline ? ease(f, [s.underline[0] ? 18 : 18, 36], [0, 1], EASE.pen) : 0;
   const cut = ease(f, [20, 38], [0, 1], EASE.pen);
   const now = useIn(44, 12);
+  const photoTop = s.photo ? 300 : s.strike ? 410 : 520;
   return (
     <AbsoluteFill>
-      <div style={{ position: 'absolute', left: SAFE_X, top: s.strike ? 320 : 430, width: SAFE_W, opacity: a, transform: `translateY(${(1 - a) * 26}px)` }}>
-        <div style={serifBold(118)}><Em text={s.title} /></div>
-        {s.sub ? <div style={{ marginTop: 40, fontFamily: 'Inter', fontWeight: 600, fontSize: 54, lineHeight: 1.2, color: INK_SOFT }}>{s.sub}</div> : null}
+      <div style={{ position: 'absolute', left: SAFE_X, top: photoTop, width: SAFE_W, opacity: a, transform: `translateY(${(1 - a) * 26}px)` }}>
+        <div style={serifBold(s.photo ? 104 : 118)}><Em text={s.title} /></div>
+        {s.photo ? <PhotoCard src={s.photo} w={780} h={s.strike ? 470 : 460} rot={-1.6} frames={150} ring={!!s.strike} style={{ marginTop: 34 }} /> : null}
+        {s.sub ? <div style={{ marginTop: s.photo ? 36 : 40, fontFamily: 'Inter', fontWeight: 600, fontSize: 54, lineHeight: 1.2, color: INK_SOFT }}>{s.sub}</div> : null}
         {s.strike ? (
-          <div style={{ marginTop: 56, padding: '30px 36px', borderRadius: 28, background: '#FFFFFF', boxShadow: '0 0 0 2px rgba(31,26,23,0.12)', fontFamily: 'Inter', fontWeight: 600, fontSize: 54, lineHeight: 1.22 }}>
+          <div style={{ marginTop: s.photo ? -96 : 56, position: 'relative', transform: s.photo ? 'rotate(0.9deg)' : undefined, padding: '30px 36px', borderRadius: 28, background: '#FFFFFF', boxShadow: s.photo ? '0 22px 50px rgba(31,26,23,0.26), 0 0 0 2px rgba(31,26,23,0.10)' : '0 0 0 2px rgba(31,26,23,0.12)', fontFamily: 'Inter', fontWeight: 600, fontSize: 54, lineHeight: 1.22 }}>
             <div style={{ position: 'relative', display: 'inline-block', color: INK_SOFT }}>
               {s.strike.old}
               <svg width={640} height={70} viewBox="0 0 640 70" style={{ position: 'absolute', left: 0, top: -4, overflow: 'visible' }}>
@@ -112,6 +145,7 @@ const ShotScene: React.FC<{ s: Extract<LeadScene, { kind: 'shot' }> }> = ({ s })
           {s.pens ? <PenMarks pens={s.pens} W={W} H={H} /> : null}
         </div>
       </div>
+      {s.plate ? <Plate src={s.plate} size={190} rot={7} style={{ position: 'absolute', left: (1080 + vw) / 2 - 215, top: s.view.y - 70 }} /> : null}
       {s.pan ? <PanStrip y={s.pan.y} offAt={s.pan.offAt} /> : null}
     </AbsoluteFill>
   );
@@ -150,17 +184,18 @@ const IllusScene: React.FC<{ s: Extract<LeadScene, { kind: 'illus' }> }> = ({ s 
     const q = useIn(70, 16);
     return (
       <AbsoluteFill>
-        <div style={{ position: 'absolute', left: SAFE_X, top: 300, width: SAFE_W, opacity: a, transform: `translateY(${(1 - a) * 26}px)`, ...serifBold(112) }}>
+        <div style={{ position: 'absolute', left: SAFE_X, top: 270, width: SAFE_W, opacity: a, transform: `translateY(${(1 - a) * 26}px)`, ...serifBold(104) }}>
           Dairy-free dinner.
           <br />
           <Em text="*No heavy cream.*" />
         </div>
-        <div style={{ position: 'absolute', left: 150, top: 700, width: 300, height: 375 }}>
-          <Carton size={300} />
-          <PenCross w={300} h={375} p={cross} />
+        {s.photo ? <PhotoCard src={s.photo} w={760} h={470} rot={1.5} frames={s.frames} style={{ position: 'absolute', left: 160, top: 530 }} /> : null}
+        <div style={{ position: 'absolute', left: 150, top: 1045, width: 208, height: 260 }}>
+          <Carton size={208} />
+          <PenCross w={208} h={260} p={cross} />
         </div>
-        <div style={{ position: 'absolute', left: 430, top: 800 }}><Pan size={470} frame={f} bubbles={0.6} /></div>
-        <div style={{ position: 'absolute', left: 640, top: 560 + Math.sin(f / 9) * 8, opacity: q, fontFamily: SERIF, fontStyle: 'italic', fontSize: 210, color: PEN_TEXT, WebkitTextStroke: '3px currentColor', lineHeight: 1 }}>?</div>
+        <div style={{ position: 'absolute', left: 420, top: 1110 }}><Pan size={400} frame={f} bubbles={0.6} /></div>
+        <div style={{ position: 'absolute', left: 800, top: 1000 + Math.sin(f / 9) * 8, opacity: q, fontFamily: SERIF, fontStyle: 'italic', fontSize: 160, color: PEN_TEXT, WebkitTextStroke: '3px currentColor', lineHeight: 1 }}>?</div>
       </AbsoluteFill>
     );
   }
@@ -171,8 +206,9 @@ const IllusScene: React.FC<{ s: Extract<LeadScene, { kind: 'illus' }> }> = ({ s 
   const bar = ease(f, [16, reveal], [1, 0], EASE.inOut);
   return (
     <AbsoluteFill>
-      <div style={{ position: 'absolute', left: SAFE_X, top: 290, width: SAFE_W, opacity: head, ...serifBold(104) }}>{r > 0.5 ? <Em text="It's *B.*" /> : 'What replaces it?'}</div>
-      <div style={{ position: 'absolute', left: SAFE_X, top: 425, width: SAFE_W, height: 14, borderRadius: 7, background: '#E4DACB', opacity: 1 - r }}>
+      <div style={{ position: 'absolute', left: SAFE_X, top: 262, width: SAFE_W, opacity: head, ...serifBold(110) }}>{r > 0.5 ? <Em text="It's *B.*" /> : 'What replaces it?'}</div>
+      {s.photo ? <Plate src={s.photo} size={170} rot={-6} style={{ position: 'absolute', left: 770, top: 226 }} /> : null}
+      <div style={{ position: 'absolute', left: 108, top: 405, width: 864, height: 14, borderRadius: 7, background: '#E4DACB', opacity: 1 - r }}>
         <div style={{ width: `${bar * 100}%`, height: '100%', borderRadius: 7, background: PEN }} />
       </div>
       {OPTIONS.map((o, i) => {
@@ -181,10 +217,10 @@ const IllusScene: React.FC<{ s: Extract<LeadScene, { kind: 'illus' }> }> = ({ s 
         const dim = win ? 1 : 1 - 0.72 * r;
         const scale = win ? 1 + 0.03 * r : 1;
         return (
-          <div key={o.k} style={{ position: 'absolute', left: SAFE_X, top: 470 + i * 200 + (1 - inn) * 30, width: SAFE_W, height: 170, borderRadius: 28, background: '#FFFFFF', boxShadow: win && r > 0 ? `0 0 0 ${3 + 4 * r}px ${PEN}` : '0 0 0 2px rgba(31,26,23,0.12)', opacity: inn * dim, transform: `scale(${scale})`, display: 'flex', alignItems: 'center', gap: 22, padding: '0 28px', boxSizing: 'border-box' }}>
-            <div style={{ width: 120, display: 'flex', justifyContent: 'center' }}>{o.icon}</div>
+          <div key={o.k} style={{ position: 'absolute', left: 108, top: 452 + i * 232 + (1 - inn) * 30, width: 864, height: 204, borderRadius: 30, background: '#FFFFFF', boxShadow: win && r > 0 ? `0 0 0 ${3 + 4 * r}px ${PEN}` : '0 0 0 2px rgba(31,26,23,0.12)', opacity: inn * dim, transform: `scale(${scale})`, display: 'flex', alignItems: 'center', gap: 22, padding: '0 110px 0 32px', boxSizing: 'border-box' }}>
+            <div style={{ width: 130, display: 'flex', justifyContent: 'center' }}>{o.icon}</div>
             <div style={{ fontFamily: SERIF, fontSize: 92, color: PEN_TEXT, WebkitTextStroke: '1.8px currentColor', width: 60 }}>{o.k}</div>
-            <div style={{ fontFamily: 'Inter', fontWeight: 600, fontSize: 54, lineHeight: 1.1, color: INK, flex: 1 }}>{o.label}</div>
+            <div style={{ fontFamily: 'Inter', fontWeight: 600, fontSize: 58, lineHeight: 1.1, color: INK, flex: 1 }}>{o.label}</div>
             {win ? <div style={{ position: 'absolute', right: 18, top: 10 }}><PenTickMark size={96} p={tick} /></div> : null}
           </div>
         );
@@ -199,7 +235,8 @@ const EndScene: React.FC<{ s: Extract<LeadScene, { kind: 'end' }> }> = ({ s }) =
   const c = useIn(20, 12);
   return (
     <AbsoluteFill>
-      <div style={{ position: 'absolute', left: SAFE_X, top: 500, width: SAFE_W, textAlign: 'center' }}>
+      <div style={{ position: 'absolute', left: SAFE_X, top: s.photo ? 330 : 500, width: SAFE_W, textAlign: 'center' }}>
+        {s.photo ? <Plate src={s.photo} size={360} rot={-4} style={{ margin: '0 auto 44px' }} /> : null}
         <div style={{ opacity: a, transform: `translateY(${(1 - a) * 16}px)` }}><Wordmark size={96} /></div>
         <div style={{ marginTop: 56, ...serifBold(92), opacity: b, transform: `translateY(${(1 - b) * 16}px)` }}><Em text={s.line} /></div>
         <div style={{ marginTop: 52, fontFamily: 'Inter', fontWeight: 600, fontSize: 56, color: PEN_TEXT, opacity: c }}>recipefix.app</div>
@@ -212,7 +249,7 @@ const Captions: React.FC<{ captions: LeadCaption[] }> = ({ captions }) => {
   const f = useCurrentFrame();
   const c = captions.find((x) => f >= x.from && f < x.to);
   if (!c) return null;
-  const o = Math.min(ease(f, [c.from, c.from + 5], [0, 1], EASE.settle), ease(f, [c.to - 4, c.to], [1, 0], EASE.exit));
+  const o = Math.min(ease(f, [c.from, c.from + 4], [0, 1], EASE.settle), ease(f, [c.to - 2, c.to], [1, 0], EASE.exit));
   const rise = (1 - ease(f, [c.from, c.from + 8], [0, 1], EASE.settle)) * 14;
   return (
     <div style={{ position: 'absolute', left: CAPTION.x, width: CAPTION.width, bottom: 1920 - CAPTION.bottom, textAlign: 'center', opacity: o, transform: `translateY(${rise}px)` }}>
@@ -230,14 +267,16 @@ const Drift: React.FC<{ frames: number; dy?: number; children: React.ReactNode }
   return <AbsoluteFill style={{ transform: `translateY(${dy - 18 * t}px) scale(${1 + 0.045 * t})`, transformOrigin: '50% 38%' }}>{children}</AbsoluteFill>;
 };
 
-export const LeadFilm: React.FC<LeadProps> = ({ scenes, captions, audio }) => (
+export const LeadFilm: React.FC<LeadProps> = ({ scenes, captions, audio, grain }) => (
   <AbsoluteFill style={{ background: PAPER }}>
     <FontFaces />
+    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 44%, rgba(255,255,255,0) 42%, rgba(176,134,92,0.15) 100%)' }} />
+    {grain ? <AbsoluteFill style={{ backgroundImage: `url(${staticFile(grain)})`, backgroundSize: '256px 256px' }} /> : null}
     {scenes.map((s) => (
       <Sequence key={s.id} from={s.from} durationInFrames={s.frames} layout="none">
         <AbsoluteFill>
           {s.kind === 'shot' ? <ShotScene s={s} /> : (
-            <Drift frames={s.frames} dy={s.kind === 'illus' ? 110 : s.kind === 'end' ? 140 : 70}>{s.kind === 'title' ? <TitleScene s={s} /> : s.kind === 'illus' ? <IllusScene s={s} /> : <EndScene s={s} />}</Drift>
+            <Drift frames={s.frames} dy={'photo' in s && s.photo ? 30 : s.kind === 'illus' ? 110 : s.kind === 'end' ? 140 : 70}>{s.kind === 'title' ? <TitleScene s={s} /> : s.kind === 'illus' ? <IllusScene s={s} /> : <EndScene s={s} />}</Drift>
           )}
         </AbsoluteFill>
       </Sequence>

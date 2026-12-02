@@ -5,7 +5,7 @@
  */
 import { mkdirSync, copyFileSync, writeFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { buildTimeline, FILMS, leadProps, type FilmId } from '../src/formats/lead.js';
+import { buildTimeline, FILMS, leadProps, preparePhotos, type FilmId } from '../src/formats/lead.js';
 import { openStudio, renderStills } from '../src/studio.js';
 import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
@@ -27,7 +27,8 @@ for (const film of films) {
     writeFileSync(path.join(st.pub, 'cap', `${name}.png`), buf);
     images[name] = { src: `cap/${name}.png`, w: 1206, h };
   }
-  const props = leadProps(timed, total, images, '');
+  const photos = await preparePhotos(st, ['crispy-chicken-parmesan', 'garlic-shrimp-spaghetti', 'creamy-tuscan-chicken']);
+  const props = leadProps(timed, total, images, '', photos);
   props.audio = null;
   const frames: number[] = [];
   for (const [i, tb] of timed.entries()) {

@@ -18,7 +18,7 @@ export interface LeadImage {
 }
 
 export type LeadScene =
-  | { id: string; from: number; frames: number; kind: 'title'; title: string; sub?: string; underline?: [number, number, number, number]; strike?: { old: string; now: string } }
+  | { id: string; from: number; frames: number; kind: 'title'; title: string; sub?: string; photo?: string; underline?: [number, number, number, number]; strike?: { old: string; now: string } }
   | {
       id: string;
       from: number;
@@ -37,9 +37,11 @@ export type LeadScene =
       beat?: string;
       /** Second illustration strip under the capture (trivia method scene). */
       pan?: { y: number; offAt: number };
+      /** Small circular dish thumbnail (public path) beside the capture card: illustrates the named dish only. */
+      plate?: string;
     }
-  | { id: string; from: number; frames: number; kind: 'illus'; illus: 'prompt' | 'options'; revealAt?: number }
-  | { id: string; from: number; frames: number; kind: 'end'; line: string };
+  | { id: string; from: number; frames: number; kind: 'illus'; illus: 'prompt' | 'options'; revealAt?: number; photo?: string }
+  | { id: string; from: number; frames: number; kind: 'end'; line: string; photo?: string };
 
 export interface LeadCaption {
   text: string;
@@ -52,6 +54,8 @@ export interface LeadProps {
   scenes: LeadScene[];
   captions: LeadCaption[];
   audio: string | null;
+  /** Tileable paper grain (public path). */
+  grain?: string;
   /** Total frames (narration length plus the end hold). */
   frames: number;
 }
