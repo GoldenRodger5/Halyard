@@ -28,10 +28,10 @@ function migrationFiles(): string[] {
     .sort();
 }
 
-/** The four-digit prefix every migration file carries. */
+/** Legacy sequential migrations and subsequent Supabase timestamp migrations. */
 function versionOf(file: string): string {
-  const match = /^(\d{4})_/.exec(file);
-  if (!match) throw new Error(`Migration ${file} does not start with a four-digit version.`);
+  const match = /^(\d{4}|\d{14})_/.exec(file);
+  if (!match) throw new Error(`Migration ${file} needs a four-digit or 14-digit timestamp version.`);
   return match[1]!;
 }
 
@@ -72,16 +72,25 @@ d('schema_version', () => {
 });
 
 describe('the migration files themselves', () => {
-  it('are numbered without gaps or duplicates, so the newest is unambiguous', () => {
+  it('keep legacy numbering gap-free and timestamp versions unique and ordered', () => {
     const versions = migrationFiles().map(versionOf);
     expect(new Set(versions).size, 'two migrations share a number').toBe(versions.length);
 
-    const numbers = versions.map(Number);
+    const numbers = versions.filter((version) => version.length === 4).map(Number);
     for (let i = 1; i < numbers.length; i += 1) {
       expect(
         numbers[i],
         `migration numbering jumps from ${versions[i - 1]} to ${versions[i]}`,
       ).toBe(numbers[i - 1]! + 1);
+    }
+    const timestamps = versions.filter((version) => version.length === 14);
+    expect(versions).toEqual([
+      ...versions.filter((version) => version.length === 4),
+      ...timestamps,
+    ]);
+    for (const timestamp of timestamps) {
+      const iso = `${timestamp.slice(0, 4)}-${timestamp.slice(4, 6)}-${timestamp.slice(6, 8)}T${timestamp.slice(8, 10)}:${timestamp.slice(10, 12)}:${timestamp.slice(12, 14)}.000Z`;
+      expect(new Date(iso).toISOString()).toBe(iso);
     }
   });
 
@@ -100,7 +109,7 @@ describe('the migration files themselves', () => {
     const newest = migrationFiles().at(-1)!;
     const sql = readFileSync(path.join(MIGRATIONS, newest), 'utf8');
     expect(
-      /insert\s+into\s+schema_version/i.test(sql),
+      /insert\s+into\s+(?:public\.)?schema_version\b/i.test(sql),
       `${newest} is the newest migration and does not stamp schema_version, so the ` +
         'release marker would silently describe an older schema. §566.',
     ).toBe(true);

@@ -1,25 +1,13 @@
 /**
- * Publish a QA-passed run to every platform through Blotato.
- *
- *   pnpm mk accounts                               list connected accounts (read-only)
- *   pnpm mk publish <run-dir> [--only a,b]         DRY RUN: print exactly what would be sent
- *   pnpm mk publish <run-dir> --live [--at ISO]    upload media, create posts, poll to a public URL
- *
- * Rules, enforced here rather than remembered:
- * - A run whose QA failed is never published.
- * - A post already submitted for this run (publish.json) is never submitted again.
- * - Each account id must be listed by Blotato for the platform it is used on.
- * - A submission id is not proof: the post counts as live only with status
- *   `published` and a public URL.
- * - Fail closed on accounts: a brand-to-account mapping is required (accountFor); none means refusal.
- * - Privacy defaults to the most private level (TikTok SELF_ONLY, YouTube private); public needs an explicit env.
- * - TikTok: "Your brand" on (it promotes our own product), AI-generated label on
- *   when the voice is synthetic.
+ * Export exact publication requests for owner review and durable-worker intake.
+ * The lean CLI never submits posts. QA and automated critique are not approval.
+ * Existing submission readback remains available through pollAll.
  */
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT } from './runContext.js';
 import type { PlatformKey, PlatformPost, StudioRecord } from './studio.js';
+import { buildPublicationRequest } from './publishRequest.js';
 
 const API = 'https://backend.blotato.com/v2';
 const TARGET: Record<PlatformKey, string> = { tiktok: 'tiktok', instagram: 'instagram', x: 'twitter', threads: 'threads', youtube: 'youtube', facebook: 'facebook', pinterest: 'pinterest' };
@@ -50,10 +38,10 @@ function key(): string {
   return k;
 }
 
-async function api<T>(method: string, p: string, body?: unknown): Promise<T> {
-  const r = await fetch(`${API}${p}`, { method, headers: { 'blotato-api-key': key(), 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+async function api<T>(p: string): Promise<T> {
+  const r = await fetch(`${API}${p}`, { method: 'GET', headers: { 'blotato-api-key': key(), 'content-type': 'application/json' } });
   const text = await r.text();
-  if (!r.ok) throw new Error(`Blotato ${method} ${p} → ${r.status}: ${text.slice(0, 400)}`);
+  if (!r.ok) throw new Error(`Blotato GET ${p} → ${r.status}: ${text.slice(0, 400)}`);
   return (text ? JSON.parse(text) : {}) as T;
 }
 
@@ -65,7 +53,7 @@ interface Account {
 }
 
 export async function listAccounts(): Promise<Account[]> {
-  const r = await api<{ items?: Account[] }>('GET', '/users/me/accounts');
+  const r = await api<{ items?: Account[] }>('/users/me/accounts');
   return (r.items ?? []).map((a) => ({ ...a, id: String(a.id) }));
 }
 
@@ -130,17 +118,6 @@ export function buildTarget(post: PlatformPost, aiLabel = Boolean(post.ai_voice)
   return t;
 }
 
-const MIME: Record<string, string> = { '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png' };
-
-async function upload(file: string): Promise<string> {
-  const abs = path.resolve(REPO_ROOT, file);
-  const ext = path.extname(abs).toLowerCase();
-  const { presignedUrl, publicUrl } = await api<{ presignedUrl: string; publicUrl: string }>('POST', '/media/uploads', { filename: path.basename(abs) });
-  const put = await fetch(presignedUrl, { method: 'PUT', headers: { 'content-type': MIME[ext] ?? 'application/octet-stream' }, body: readFileSync(abs) });
-  if (!put.ok) throw new Error(`upload of ${path.basename(abs)} → ${put.status}: ${(await put.text()).slice(0, 200)}`);
-  return publicUrl;
-}
-
 interface Submission {
   post: string;
   platform: PlatformKey;
@@ -154,62 +131,40 @@ interface Submission {
 }
 
 export async function publishRun(runDir: string, opts: { live: boolean; only?: string[]; at?: string; brand?: string }): Promise<void> {
+  // Refuse before credentials, provider reads, uploads, or transport writes.
+  // The worker owns durable submissions and reconciliation; a local JSON
+  // receipt written after POST cannot protect a lost successful response.
+  if (opts.live) throw new Error('Lean live publication is disabled. Export the request, obtain exact owner approval, then use the existing durable worker. QA and automated critique do not authorize publication.');
   const dir = path.resolve(runDir);
   const record = JSON.parse(readFileSync(path.join(dir, 'record.json'), 'utf8')) as StudioRecord;
   if (!record.qa.passed) throw new Error(`${record.id}: QA did not pass; nothing is published. See ${path.join(dir, 'preview.html')}`);
-  // A live post also needs the viewer review to say it earns attention (critique.ts).
-  if (opts.live) {
-    const { readCritique } = await import('./critique.js');
-    const c = readCritique(dir);
-    if (!c) throw new Error(`${record.id}: no viewer review yet; run \`pnpm mk critique ${dir}\` first`);
-    if (c.verdict !== 'post') throw new Error(`${record.id}: viewer review says ${c.verdict} (${JSON.stringify(c.scores)}); fix: ${c.fixes.slice(0, 2).join('; ')}`);
+  if (opts.brand && record.brand && brandKey(opts.brand) !== brandKey(record.brand)) {
+    throw new Error(`Brand override conflicts with record.brand (${record.brand}). Create a separately reviewed record for another brand.`);
   }
-  const ledgerFile = path.join(dir, 'publish.json');
-  const done: Submission[] = existsSync(ledgerFile) ? (JSON.parse(readFileSync(ledgerFile, 'utf8')) as Submission[]) : [];
+  const brand = opts.brand ?? record.brand;
+  if (!brand?.trim()) throw new Error('Publication request needs record.brand or --brand.');
   const wanted = (opts.only ?? DEFAULT_POSTS).filter((k) => record.posts[k]);
   const missing = (opts.only ?? []).filter((k) => !record.posts[k]);
   if (missing.length) throw new Error(`no such post in ${record.id}: ${missing.join(', ')} (has: ${Object.keys(record.posts).join(', ')})`);
-
-  const accounts = opts.live ? await listAccounts() : null;
-  console.log(`${opts.live ? 'LIVE' : 'DRY RUN'} · ${record.id} · ${wanted.length} posts${opts.at ? ` · scheduled ${opts.at}` : ''}`);
-  for (const k of wanted) {
+  if (!wanted.length) throw new Error(`${record.id}: no posts selected for review.`);
+  const bk = brandKey(brand);
+  const request = await buildPublicationRequest(record, brand, wanted.map((k) => {
     const post = record.posts[k]!;
-    const prior = done.find((d) => d.post === k && d.status !== 'failed');
-    if (prior) {
-      console.log(`  skip ${k}: already submitted (${prior.status}${prior.publicUrl ? ` ${prior.publicUrl}` : ''})`);
-      continue;
-    }
-    const accountId = accountFor(post.platform, opts.brand ?? record.brand);
-    if (accounts && !accounts.some((a) => a.id === accountId && a.platform === TARGET[post.platform])) {
-      throw new Error(`${k}: account ${accountId} is not a connected ${TARGET[post.platform]} account (mk accounts)`);
-    }
-    const target = buildTarget(post, needsAiLabel(record));
-    const sizes = post.media.map((m) => `${path.basename(m)} ${(statSync(path.resolve(REPO_ROOT, m)).size / 1e6).toFixed(1)} MB`);
-    if (!opts.live) {
-      console.log(`\n  ── ${k} → ${post.platform} (account ${accountId}) ──`);
-      console.log(`  media: ${sizes.join(', ') || 'none'}`);
-      console.log(`  target: ${JSON.stringify(target)}`);
-      console.log(post.text.replace(/^/gm, '  │ '));
-      for (const t of post.thread ?? []) console.log(`  ↳ thread:\n${t.replace(/^/gm, '  │ ')}`);
-      continue;
-    }
-    const mediaUrls: string[] = [];
-    for (const m of post.media) mediaUrls.push(await upload(m));
-    const body = {
-      post: {
-        accountId,
-        content: { text: post.text, platform: TARGET[post.platform], mediaUrls, ...(post.thread?.length ? { additionalPosts: post.thread.map((t) => ({ text: t, mediaUrls: [] })) } : {}) },
-        target,
-      },
-      ...(opts.at ? { scheduledTime: opts.at } : {}),
+    return {
+      key: k,
+      post,
+      provider: 'blotato' as const,
+      workspaceId: process.env[`BLOTATO_WORKSPACE_${bk}`]?.trim() || null,
+      accountId: accountFor(post.platform, brand),
+      handle: process.env[`BLOTATO_HANDLE_${bk}_${post.platform.toUpperCase()}`]?.trim() || null,
+      target: buildTarget(post, needsAiLabel(record)),
+      mediaPaths: post.media,
     };
-    const r = await api<{ postSubmissionId: string }>('POST', '/posts', body);
-    const sub: Submission = { post: k, platform: post.platform, accountId, postSubmissionId: r.postSubmissionId, submittedAt: new Date().toISOString(), status: 'in-progress', mediaUrls };
-    done.push(sub);
-    writeFileSync(ledgerFile, JSON.stringify(done, null, 2));
-    console.log(`  submitted ${k}: ${r.postSubmissionId}`);
-  }
-  if (opts.live) await pollAll(ledgerFile);
+  }), opts.at, REPO_ROOT);
+  const file = path.join(dir, 'publication-request.json');
+  writeFileSync(file, JSON.stringify(request, null, 2));
+  console.log(`DRY RUN · ${record.id} · ${wanted.length} posts · ${request.requestSha256}`);
+  console.log(`Review request: ${file}. Owner approval and verified provider workspace/account/handle/time remain required. No publication queued or submitted.`);
 }
 
 export async function pollAll(ledgerFile: string, timeoutMs = 10 * 60_000): Promise<void> {
@@ -218,7 +173,7 @@ export async function pollAll(ledgerFile: string, timeoutMs = 10 * 60_000): Prom
     const subs = JSON.parse(readFileSync(ledgerFile, 'utf8')) as Submission[];
     const open = subs.filter((s) => s.status === 'in-progress');
     for (const s of open) {
-      const st = await api<{ status: string; publicUrl?: string; errorMessage?: string; scheduledTime?: string }>('GET', `/posts/${s.postSubmissionId}`);
+      const st = await api<{ status: string; publicUrl?: string; errorMessage?: string; scheduledTime?: string }>(`/posts/${s.postSubmissionId}`);
       Object.assign(s, { status: st.status, publicUrl: st.publicUrl, errorMessage: st.errorMessage });
     }
     writeFileSync(ledgerFile, JSON.stringify(subs, null, 2));
