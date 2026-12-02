@@ -1,3 +1,5 @@
+> **Current roadmap (2026-12-02 UTC):** See [CANON.md](CANON.md) and [BUILD-PLAN.md](BUILD-PLAN.md) for the owner-approved H0–H6 sequence. The older roadmap and measurements below are historical receipts, not current live progress. Reconcile existing code before adding capabilities; no new broad redesign or parallel renderer.
+
 # Where Halyard is, and what to do next
 
 **Written 2026-09-02.** A companion to `docs/DIRECTION_SPEC.md`, which is the
