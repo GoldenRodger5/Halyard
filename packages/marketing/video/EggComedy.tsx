@@ -10,8 +10,9 @@ export interface EggBeatTiming { id: EggBeat; from: number; frames: number; capt
 export interface EggComedyProps { beats: EggBeatTiming[]; frames: number; audio: string | null }
 const INK = '#302238';
 const CREAM = '#FFF5DA';
+const CAMERA = 'translate(510 800) scale(1.4) translate(-510 -800)';
 
-const Note: React.FC<{ x: number; y: number; angle?: number; tick?: boolean }> = ({ x, y, angle = 0, tick }) => <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+const Note: React.FC<{ x: number; y: number; angle?: number; tick?: boolean; scale?: number }> = ({ x, y, angle = 0, tick, scale = 1 }) => <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
   <rect x="-179" y="-132" width="358" height="267" rx="8" fill="#142E2C" opacity="0.18" transform="translate(10 14)"/>
   <path d="M-180-130 L180-130 L172 135 L-180 127Z" fill={CREAM} stroke={INK} strokeWidth="6"/>
   <rect x="-43" y="-153" width="86" height="46" rx="5" fill="#E7B882" transform="rotate(-6)"/>
@@ -39,10 +40,11 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
   const entering = ease(f, [0, 15], [0, 1], EASE.settle);
   const pose: EggPose = ({ notice: 'curious', panic: 'alarmed', dodge: 'dodge', idea: 'thinking', mix: 'whisking', divide: 'presenting', relief: 'relieved' } as const)[beat.id];
   const jump = beat.id === 'dodge' ? Math.max(0, Math.sin(Math.min(1, Math.max(0, (f - 18) / 37)) * Math.PI)) : 0;
-  const x = beat.id === 'mix' ? 770 : beat.id === 'divide' ? 252 : beat.id === 'dodge' ? ease(f, [10, 52], [420, 720], EASE.inOut) : beat.id === 'notice' ? 330 : 530;
+  const x = beat.id === 'mix' ? 720 : beat.id === 'divide' ? 285 : beat.id === 'dodge' ? ease(f, [10, 52], [420, 720], EASE.inOut) : beat.id === 'notice' ? 330 : 530;
   const y = beat.id === 'mix' ? 790 : 860 - jump * 175;
   const characterScale = beat.id === 'mix' ? 0.82 : beat.id === 'divide' ? 0.92 : 1.08;
   const hand = eggHand(-1, eggWhiskArm(f));
+  const reliefHand = eggHand(1, 42);
   const shake = beat.id === 'panic' ? Math.sin(f * 0.8) * 3.5 : 0;
   const lean = beat.id === 'notice' ? -10 : beat.id === 'dodge' ? ease(f, [4, 15], [0, -18]) + ease(f, [17, 31], [0, 32]) - ease(f, [47, 61], [0, 14]) : beat.id === 'relief' ? Math.sin(f * 0.12) * 3 * (1 - p) : 0;
   const title = ({ notice: 'HALF. AN. EGG.', panic: 'WHICH HALF?!', dodge: 'NOPE.', idea: 'WAIT. A WHISK.', mix: 'BEAT THE WHOLE EGG.', divide: 'WEIGH IT. USE HALF.', relief: 'STILL WHOLE.' } as const)[beat.id];
@@ -52,23 +54,26 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
       <rect width="1080" height="1920" fill="url(#egg-room)"/>
       {[200, 480, 760, 1040].map((row) => <path key={row} d={`M0 ${row}H1080`} stroke="#477069" strokeWidth="3" opacity="0.25"/>)}
       {[70, 350, 630, 910].map((col) => <path key={col} d={`M${col} 0V1030`} stroke="#477069" strokeWidth="3" opacity="0.25"/>)}
+      <g transform={CAMERA}>
       <path d="M0 1005 Q550 976 1080 1009 L1080 1920H0Z" fill="#A7C1B1"/>
       <path d="M0 1026 Q550 996 1080 1030" stroke="#719C8D" strokeWidth="9"/>
+      </g>
       <text x="510" y="340" textAnchor="middle" fontFamily="Lilita One" fontSize={beat.id === 'mix' || beat.id === 'divide' ? 63 : 82} fill={CREAM} transform={`translate(0 ${ease(f, [0, 12], [16, 0])})`}>{title}</text>
-      {beat.id === 'notice' && <Note x={716} y={ease(f, [0, 27], [230, 590]) + Math.sin(f * 0.13) * Math.exp(-f / 30) * 18} angle={ease(f, [4, 35], [-18, 7])}/>}
+      <g transform={CAMERA}>
+      {beat.id === 'notice' && <Note x={650} y={ease(f, [0, 27], [230, 650]) + Math.sin(f * 0.13) * Math.exp(-f / 30) * 18} angle={ease(f, [4, 35], [-18, 7])}/>}
       {beat.id === 'panic' && <g>
         <path d="M347 659H714" stroke="#E7B882" strokeWidth="7" strokeDasharray="15 11"/>
         <path d="M302 576V970" stroke="#E7B882" strokeWidth="17"/>
         {Array.from({ length: 10 }, (_, i) => <path key={i} d={`M302 ${590 + i * 35}h${i % 2 ? 23 : 38}`} stroke="#302238" strokeWidth="4"/>)}
-        <text x="746" y="587" fontSize="46" fill={CREAM} fontFamily="Lilita One" transform={`rotate(8 746 587)`}>TOP?</text>
-        <text x="761" y="875" fontSize="40" fill={CREAM} fontFamily="Lilita One" transform="rotate(-8 761 875)">BOTTOM?</text>
+        <text x="746" y="587" textAnchor="end" fontSize="46" fill={CREAM} fontFamily="Lilita One" transform={`rotate(8 746 587)`}>TOP?</text>
+        <text x="761" y="875" textAnchor="end" fontSize="40" fill={CREAM} fontFamily="Lilita One" transform="rotate(-8 761 875)">BOTTOM?</text>
       </g>}
       {beat.id === 'dodge' && <g transform={`translate(${ease(f, [0, 20], [-360, 170])} 785) rotate(-24)`}>
         <ellipse cx="38" cy="225" rx="155" ry="30" fill="#12342F" opacity="0.18"/>
         <path d="M0 120L0-145 Q90-154 97-95 L97 27 Q87 97 0 120Z" fill="#D6E5DF" stroke={INK} strokeWidth="8"/>
         <rect x="-15" y="116" width="83" height="163" rx="25" fill="#E7A978" stroke={INK} strokeWidth="8"/>
       </g>}
-      {beat.id === 'idea' && <g transform={`translate(775 ${660 - entering * 75}) rotate(${ease(f, [0, 25], [-60, 12])})`}>
+      {beat.id === 'idea' && <g transform={`translate(715 ${760 - entering * 75}) rotate(${ease(f, [0, 25], [-60, 12])})`}>
         <Whisk x={0} y={85} scale={1.2}/>
         {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${Math.cos(i * 1.2) * 124} ${Math.sin(i * 1.2) * 124 - 112}l${Math.cos(i * 1.2) * 33} ${Math.sin(i * 1.2) * 33}`} stroke="#EFD371" strokeWidth="8" strokeLinecap="round" opacity={entering}/>)}
       </g>}
@@ -79,7 +84,7 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
           <path d={`M${21 + Math.max(0, f - 12) * 2}-38 Q64-98 56-133 Q22-169 0-101L13-81Z`} fill={CREAM} stroke={INK} strokeWidth="6"/>
           <ellipse cy={f > 14 ? (f - 14) * 4 : -65} rx="22" ry="31" fill="#F3C34F"/>
         </g>}
-        {f >= 24 && <Whisk x={x + characterScale * hand.x} y={y + characterScale * hand.y} angle={205 + Math.sin(f * 0.45) * 9} scale={0.7}/>}
+        {f >= 24 && <Whisk x={x + characterScale * hand.x} y={y + characterScale * hand.y} angle={225 + Math.sin(f * 0.45) * 9} scale={0.55}/>}
         {[0, 1, 2, 3].map((i) => <ellipse key={i} cx={330 + i * 66 + Math.sin(f * 0.3 + i) * 30} cy={770 - Math.abs(Math.sin(f * 0.24 + i)) * 47} rx="6" ry="11" fill="#F1C556" opacity={f > 28 ? 0.8 : 0}/>)}
       </g>}
       {beat.id === 'divide' && <g>
@@ -98,12 +103,13 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
         <EggCharacter pose={pose} frame={f} look={beat.id === 'notice' ? 1 : beat.id === 'divide' ? 1 : 0}/>
       </g>
       {beat.id === 'relief' && <g>
-        <Note x={240} y={552} angle={-8} tick/>
-        <Whisk x={768} y={830} angle={-20 + Math.sin(f * 0.12) * 6} scale={0.85}/>
+        <Note x={340} y={620} scale={0.75} angle={-8} tick/>
+        <Whisk x={x + characterScale * reliefHand.x} y={y + characterScale * reliefHand.y} angle={20 + Math.sin(f * 0.12) * 6} scale={0.85}/>
         <text x="518" y="1080" textAnchor="middle" fontFamily="Lilita One" fontSize="45" fill={INK}>Zero shell surgery.</text>
       </g>}
+      </g>
     </svg>
-    <div style={{ position: 'absolute', left: 120, right: 180, top: 1100, color: CREAM, background: '#18332F', borderRadius: 18, padding: '16px 25px', textAlign: 'center', fontFamily: 'Inter', fontWeight: 600, fontSize: 72, lineHeight: 1.15 }}>{beat.caption}</div>
+    <div style={{ position: 'absolute', left: 120, right: 180, top: 1260, color: CREAM, background: '#18332F', borderRadius: 18, padding: '16px 25px', textAlign: 'center', fontFamily: 'Inter', fontWeight: 600, fontSize: 72, lineHeight: 1.15 }}>{beat.caption}</div>
   </AbsoluteFill>;
 };
 
