@@ -13,6 +13,7 @@
  *   pnpm mk app                       RecipeFix intro video from real screen recordings
  *   pnpm mk film [--cut appstore,wide] [--out dir]  premium product film from a real iOS capture (silent, $0)
  *   pnpm mk lead [--film intro,trivia,story] [--out dir] [--stills-only --scale 0.5]  real captures + original SVG, local narration ($0)
+ *   pnpm mk egg --out <new-dir> [--stills-only]  original half-an-egg character comedy, local narration ($0)
  *   pnpm mk transform [id] [--voice]  list transforms, or make a before/after video from a stored real result
  *   pnpm mk critique <run>            automated viewer critique, never owner approval
  *   pnpm mk plan-week [--start D] [--per-day N]  7-day varied slate → runs/schedule/D.json
@@ -223,6 +224,13 @@ async function main(): Promise<void> {
     const { importCampaign } = await import('./importCampaign.js');
     const receipt = await importCampaign(source, { brand: flag('--brand')!, outDir: flag('--out')! });
     console.log(`${receipt.filesVerified} files verified · ${receipt.placements} placements imported · 0 approved/scheduled/published\n${receipt.gallery}`);
+    return;
+  }
+
+  if (cmd === 'egg') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk egg --out <new-directory> [--stills-only] [--scale 0.5]');
+    const { makeEggComedy } = await import('./formats/egg.js');
+    report(await makeEggComedy({ outDir: flag('--out')!, date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : 0.5 }));
     return;
   }
 

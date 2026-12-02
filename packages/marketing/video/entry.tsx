@@ -15,9 +15,11 @@ import { IngredientSettle } from './premium/IngredientSettle.js';
 import { LeadFilm } from './lead/LeadFilm.js';
 import type { LeadProps } from './lead/types.js';
 import type { FilmProps } from './premium/types.js';
+import { EggComedy, type EggComedyProps } from './EggComedy.js';
 
 const Root: React.FC = () => (
   <>
+  <Composition id="EggComedy" component={EggComedy as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 30} defaultProps={{ beats: [], frames: 30 * 30, audio: null } satisfies EggComedyProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as EggComedyProps).frames)) })}/>
   <Composition
     id="ScreenShort"
     component={ScreenShort as unknown as React.FC<Record<string, unknown>>}
