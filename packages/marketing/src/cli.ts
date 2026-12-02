@@ -26,6 +26,7 @@
  *   pnpm mk accounts                  Blotato accounts the lane posts to (read-only)
  *   pnpm mk publish <run> --brand <b> [--only a,b] [--at ISO]  dry-run review export; live publication uses the durable worker
  *   pnpm mk import-campaign <source-dir> --brand <b> --out <dir>  verify and import existing files; no media generation
+ *   pnpm mk import-captures <manifest> --brand <b> --out <dir>  import product-owned image evidence with its limitations
  *   pnpm mk status <run>              re-check submitted posts
  *   pnpm mk ledger                    the spend ledger and the cap
  *
@@ -231,6 +232,15 @@ async function main(): Promise<void> {
     if (!flag('--out')) throw new Error('usage: pnpm mk egg --out <new-directory> [--stills-only] [--scale 0.5]');
     const { makeEggComedy } = await import('./formats/egg.js');
     report(await makeEggComedy({ outDir: flag('--out')!, date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : 0.5 }));
+    return;
+  }
+
+  if (cmd === 'import-captures') {
+    const manifest = rest.find((value) => !value.startsWith('--'));
+    if (!manifest || !flag('--brand') || !flag('--out')) throw new Error('usage: pnpm mk import-captures <manifest> --brand <brand> --out <new-directory>');
+    const { importCaptureSet } = await import('./importCampaign.js');
+    const receipt = await importCaptureSet(manifest, { brand: flag('--brand')!, outDir: flag('--out')! });
+    console.log(`${receipt.images.length} actual capture hashes verified · ${receipt.native ? 'native' : 'non-native'} · 0 approved\n${receipt.gallery}`);
     return;
   }
 
