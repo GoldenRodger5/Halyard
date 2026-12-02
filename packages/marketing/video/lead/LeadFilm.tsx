@@ -209,13 +209,22 @@ const Captions: React.FC<{ captions: LeadCaption[] }> = ({ captions }) => {
   );
 };
 
+/** A slow push and lift so a held scene is never a frozen frame (the freeze gate is real). */
+const Drift: React.FC<{ frames: number; children: React.ReactNode }> = ({ frames, children }) => {
+  const f = useCurrentFrame();
+  const t = Math.min(1, f / Math.max(1, frames));
+  return <AbsoluteFill style={{ transform: `translateY(${-18 * t}px) scale(${1 + 0.045 * t})`, transformOrigin: '50% 38%' }}>{children}</AbsoluteFill>;
+};
+
 export const LeadFilm: React.FC<LeadProps> = ({ scenes, captions, audio }) => (
   <AbsoluteFill style={{ background: PAPER }}>
     <FontFaces />
     {scenes.map((s) => (
       <Sequence key={s.id} from={s.from} durationInFrames={s.frames} layout="none">
         <AbsoluteFill>
-          {s.kind === 'title' ? <TitleScene s={s} /> : s.kind === 'shot' ? <ShotScene s={s} /> : s.kind === 'illus' ? <IllusScene s={s} /> : <EndScene s={s} />}
+          {s.kind === 'shot' ? <ShotScene s={s} /> : (
+            <Drift frames={s.frames}>{s.kind === 'title' ? <TitleScene s={s} /> : s.kind === 'illus' ? <IllusScene s={s} /> : <EndScene s={s} />}</Drift>
+          )}
         </AbsoluteFill>
       </Sequence>
     ))}
