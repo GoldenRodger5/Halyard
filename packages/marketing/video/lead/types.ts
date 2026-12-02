@@ -39,6 +39,10 @@ export type LeadScene =
       pan?: { y: number; offAt: number };
       /** Small circular dish thumbnail (public path) beside the capture card: illustrates the named dish only. */
       plate?: string;
+      /** Small rounded dish thumbnails (public paths) in the label row above the capture card. */
+      strip?: string[];
+      /** Full-frame blurred, warmed, edge-darkened dish backdrop (public path) behind the paper card. */
+      bg?: string;
     }
   | { id: string; from: number; frames: number; kind: 'illus'; illus: 'prompt' | 'options'; revealAt?: number; photo?: string }
   | { id: string; from: number; frames: number; kind: 'end'; line: string; photo?: string };

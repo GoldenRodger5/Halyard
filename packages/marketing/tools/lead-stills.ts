@@ -27,7 +27,7 @@ for (const film of films) {
     writeFileSync(path.join(st.pub, 'cap', `${name}.png`), buf);
     images[name] = { src: `cap/${name}.png`, w: 1206, h };
   }
-  const photos = await preparePhotos(st, ['crispy-chicken-parmesan', 'garlic-shrimp-spaghetti', 'creamy-tuscan-chicken']);
+  const photos = await preparePhotos(st, ['crispy-chicken-parmesan', 'garlic-shrimp-spaghetti', 'chicken-tikka-masala', 'lemon-herb-roast-chicken']);
   const props = leadProps(timed, total, images, '', photos);
   props.audio = null;
   const frames: number[] = [];
