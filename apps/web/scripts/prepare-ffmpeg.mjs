@@ -23,7 +23,9 @@ if (process.platform === 'linux') {
   try {
     const existing = await fs.readFile(ytDlpTarget);
     validExisting = crypto.createHash('sha256').update(existing).digest('hex') === expectedSha256;
-  } catch {}
+  } catch {
+    // no cached binary yet; fall through to download
+  }
   if (!validExisting) {
     const response = await fetch(
       `https://github.com/yt-dlp/yt-dlp/releases/download/${version}/yt-dlp_linux`
