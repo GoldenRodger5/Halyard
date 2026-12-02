@@ -8,6 +8,11 @@ vi.mock('./db', () => ({ one: mocks.one, query: mocks.query }));
 afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks(); });
 
 describe('authenticated exact-approval writer', () => {
+  it('blocks a missing authenticated owner identity before writing an approval', async () => {
+    mocks.operator.mockResolvedValue({ email: null });
+    await expect(recordExactPublicationApproval('item-a', new FormData())).rejects.toThrow(/owner identity/);
+    expect(mocks.query).not.toHaveBeenCalled();
+  });
   it('does not convert a normal approve click into an owner-bound seal', async () => {
     mocks.operator.mockResolvedValue({ email: 'owner@example.test' }); mocks.one.mockResolvedValue({ snapshot: null });
     await expect(recordExactPublicationApproval('item-a', new FormData())).rejects.toThrow(/explicitly confirm/);
@@ -28,5 +33,14 @@ describe('authenticated exact-approval writer', () => {
     expect(args[1].approval.approvedBy).toBe('owner@example.test');
     expect(args[1].approval.snapshotSha256).toBe(publicationDigest(snapshot));
     expect(args[1].approval.signature).toMatch(/^[a-f0-9]{64}$/);
+  });
+  it('does not persist a future approval when the owner asked to publish now', async () => {
+    mocks.operator.mockResolvedValue({ email: 'owner@example.test' });
+    const scheduledAt = new Date(Date.now() + 60 * 60_000).toISOString();
+    const snapshot = { schema: 1, contentItemId: 'item-a', brand: 'recipefix', platform: 'x', scheduledAt, identity: { accountId: 'account-a' }, media: [], payload: { item: { body: 'Exact copy' } } };
+    mocks.one.mockResolvedValue({ snapshot, product_id: 'recipefix', platform: 'x', account_id: 'account-a', scheduled_at: scheduledAt, body: 'Exact copy' });
+    const form = new FormData(); form.set('confirmExactPublication', 'yes'); form.set('publicationSnapshotSha256', publicationDigest(snapshot));
+    await expect(recordExactPublicationApproval('item-a', form, { dueNow: true })).rejects.toThrow(/Posting now/);
+    expect(mocks.query).not.toHaveBeenCalled();
   });
 });

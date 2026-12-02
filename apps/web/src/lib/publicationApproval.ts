@@ -4,7 +4,7 @@ import { requireOperator } from './auth';
 import { one, query } from './db';
 
 /** Existing approval action's server-side seal writer; no scheduler or provider mutation. */
-export async function recordExactPublicationApproval(id: string, formData: FormData): Promise<PublicationSnapshot> {
+export async function recordExactPublicationApproval(id: string, formData: FormData, opts: { dueNow?: boolean } = {}): Promise<PublicationSnapshot> {
   const operator = await requireOperator();
   const ownerEmail = operator.email;
   if (!ownerEmail) throw new Error('An authenticated owner identity is required for exact publication approval.');
@@ -25,6 +25,9 @@ export async function recordExactPublicationApproval(id: string, formData: FormD
   if (row.snapshot.brand !== row.product_id || row.snapshot.platform !== row.platform || row.snapshot.identity.accountId !== row.account_id ||
       row.snapshot.scheduledAt !== (row.scheduled_at ? new Date(row.scheduled_at).toISOString() : '') || reviewedItem?.body !== row.body) {
     throw new Error('The publication changed after review; prepare a fresh exact snapshot.');
+  }
+  if (opts.dueNow && Date.parse(row.snapshot.scheduledAt) > Date.now()) {
+    throw new Error('Posting now changes the reviewed time. Prepare and explicitly confirm an immediate-publication snapshot first.');
   }
   const approval = createOwnerPublicationApproval(row.snapshot, ownerEmail, row.readback, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
   await query(
