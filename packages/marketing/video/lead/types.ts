@@ -56,5 +56,5 @@ export interface LeadProps {
   frames: number;
 }
 
-/** The caption plate: solid near-black, light type, fully inside the safe box (x 120 to 900, y 270 to 1250). */
-export const CAPTION = { x: 120, width: 780, bottom: 1235, size: 54 } as const;
+/** The caption plate: solid near-black, light type, fully inside the safe box (x 120 to 900, y 270 to 1560). */
+export const CAPTION = { x: 120, width: 780, bottom: 1480, size: 54 } as const;

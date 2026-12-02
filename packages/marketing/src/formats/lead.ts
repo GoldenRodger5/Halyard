@@ -25,6 +25,9 @@ export const CAPTURES = '/Volumes/T9/RecipeFix-Launch/native140-capture-20261129
 export const DELIVER_ROOT = '/Volumes/T9/Halyard-media/h2-20261202';
 export const VOICE = { name: 'Samantha', rate: 170 };
 
+/** 9:16 platform safe area for these films: clear of the top bar and the bottom 360 px of reel/short UI. */
+export const LEAD_SAFE = { x0: 120, y0: 270, x1: 900, y1: 1560 };
+
 export type FilmId = 'intro' | 'trivia' | 'story';
 
 /** Crops of the nine real captures: [file, top, height] at the capture's native 1206 px width. */
@@ -65,9 +68,9 @@ interface Beat {
 
 // ── Scripts ────────────────────────────────────────────────────────────────
 
-// The stage is centred in the safe box (y 270 to 1250); the caption plate tucks over the card's foot.
-const VIEW = { y: 300, h: 790 };
-const VIEW_B = { y: 400, h: 690 };
+// The stage is centred in the safe box (y 270 to 1560); captions sit in the lower third (plate bottom 1480).
+const VIEW = { y: 330, h: 900 };
+const VIEW_B = { y: 430, h: 800 };
 
 export const INTRO: Beat[] = [
   { id: 'hook', scene: { kind: 'title', title: 'You already *have* the recipe.', strike: { old: '¼ cup all-purpose flour', now: '¾ cup gluten-free all-purpose flour blend' } }, lines: ['You already have the recipe.', 'It just does not fit how you eat.'], noCaption: [0], tail: 0.35 },
@@ -91,7 +94,7 @@ export const INTRO: Beat[] = [
       kind: 'shot', crop: 'method', view: VIEW, zoom: [1.0, 1.1], focus: [[0.5, 0.08], [0.5, 0.34]],
       pens: [{ kind: 'ring', line: 2, off: 6, x: 0.13, y: 0.245, w: 0.84, h: 0.085 }],
     },
-    lines: ['And it rewrites the steps,', 'not just the swaps.', 'The rack gets crowded,', 'so the instruction changes.'],
+    lines: ['And it rewrites the instructions,', 'not only the swaps.', 'A full pan crowds the pieces,', 'so the instruction changes.'],
     minSec: 10,
   },
   { id: 'end', scene: { kind: 'end', line: 'Your recipe, *rewritten* for how you eat.' }, lines: ['Your recipe, rewritten for how you eat.'], tail: 1.6 },
@@ -108,7 +111,7 @@ export const TRIVIA: Beat[] = [
   },
   {
     id: 'method',
-    scene: { kind: 'shot', crop: 'cwai', vw: 1020, view: { y: 300, h: 420 }, zoom: [1.0, 1.04], focus: [[0.5, 0.3], [0.5, 0.68]], pan: { y: 750, offLine: 2 } },
+    scene: { kind: 'shot', crop: 'cwai', vw: 1020, view: { y: 380, h: 420 }, zoom: [1.0, 1.04], focus: [[0.5, 0.3], [0.5, 0.68]], pan: { y: 850, offLine: 2 } },
     lines: ['But the swap is only half of it.', 'RecipeFix also rewrites the step.', 'Stir it in off the heat,', 'and warm it gently.', 'Coconut milk splits at a boil.'],
     minSec: 11,
   },
@@ -140,7 +143,7 @@ export const STORY: Beat[] = [
         { kind: 'ring', line: 3, off: 6, x: 0.13, y: 0.665, w: 0.84, h: 0.075 },
       ],
     },
-    lines: ['The steps change too.', 'The rack gets crowded,', 'so it tells you to space them out.', 'It also splits the flour mix in two,', 'for a thinner crust.'],
+    lines: ['The steps change too.', 'A full pan crowds the pieces,', 'so it tells you to space them out.', 'It also splits the flour mix in two,', 'for a thinner crust.'],
     minSec: 12,
   },
   { id: 'plan', scene: { kind: 'shot', crop: 'plan', view: VIEW_B, zoom: [1.0, 1.05], focus: [[0.5, 0.3], [0.5, 0.75]], beat: 'Plan', pens: [{ kind: 'underline', line: 1, off: 8, x: 0.35, y: 0.6, w: 0.48, h: 0.1 }] }, lines: ['Plan it. Put it on Monday,', 'and set the servings.', 'It sits in your week with everything else.'], minSec: 9 },
@@ -380,15 +383,15 @@ export async function makeLead(film: FilmId, opts: { date?: string; outDir?: str
   // Every caption is read back from the export, inside the safe box, at contrast.
   for (const [i, c] of props.captions.entries()) {
     const t = Math.min(c.from + 12, c.to - 4) / FPS;
-    checks.push(...(await qaFrame(st, video, t, `cap${i + 1}`, [c.text.replace(/\*/g, '')])));
+    checks.push(...(await qaFrame(st, video, t, `cap${i + 1}`, [c.text.replace(/\*/g, '')], undefined, LEAD_SAFE)));
   }
   // On-screen text that is not a caption.
   for (const tb of timed) {
     const sp = tb.beat.scene;
     const settle = (tb.from + Math.min(tb.frames - 6, 40)) / FPS;
     const end = (tb.from + tb.frames - 8) / FPS;
-    if (sp.kind === 'end') checks.push(...(await qaFrame(st, video, end, `end-${tb.beat.id}`, [sp.line.replace(/\*/g, ''), 'recipefix.app'])));
-    if (sp.kind === 'title') checks.push(...(await qaFrame(st, video, settle, `title-${tb.beat.id}`, [sp.title.replace(/\*/g, ''), ...(sp.sub ? [sp.sub] : [])])));
+    if (sp.kind === 'end') checks.push(...(await qaFrame(st, video, end, `end-${tb.beat.id}`, [sp.line.replace(/\*/g, ''), 'recipefix.app'], undefined, LEAD_SAFE)));
+    if (sp.kind === 'title') checks.push(...(await qaFrame(st, video, settle, `title-${tb.beat.id}`, [sp.title.replace(/\*/g, ''), ...(sp.sub ? [sp.sub] : [])], undefined, LEAD_SAFE)));
   }
 
   const onScreen = timed.flatMap((t) => {

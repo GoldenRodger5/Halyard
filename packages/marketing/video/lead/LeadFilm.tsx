@@ -88,7 +88,8 @@ const ShotScene: React.FC<{ s: Extract<LeadScene, { kind: 'shot' }> }> = ({ s })
   const f = useCurrentFrame();
   const vw = s.vw ?? 1000;
   const vh = s.view.h;
-  const t = ease(f, [0, s.frames], [0, 1], EASE.camera);
+  // half eased, half linear: the camera never comes to rest, so a held capture is not a frozen frame
+  const t = 0.55 * ease(f, [0, s.frames], [0, 1], EASE.camera) + 0.45 * Math.min(1, f / Math.max(1, s.frames));
   const z = s.zoom[0] + (s.zoom[1] - s.zoom[0]) * t;
   const fx = s.focus[0][0] + (s.focus[1][0] - s.focus[0][0]) * t;
   const fy = s.focus[0][1] + (s.focus[1][1] - s.focus[0][1]) * t;
@@ -223,10 +224,10 @@ const Captions: React.FC<{ captions: LeadCaption[] }> = ({ captions }) => {
 };
 
 /** A slow push and lift so a held scene is never a frozen frame (the freeze gate is real). */
-const Drift: React.FC<{ frames: number; children: React.ReactNode }> = ({ frames, children }) => {
+const Drift: React.FC<{ frames: number; dy?: number; children: React.ReactNode }> = ({ frames, dy = 0, children }) => {
   const f = useCurrentFrame();
   const t = Math.min(1, f / Math.max(1, frames));
-  return <AbsoluteFill style={{ transform: `translateY(${-18 * t}px) scale(${1 + 0.045 * t})`, transformOrigin: '50% 38%' }}>{children}</AbsoluteFill>;
+  return <AbsoluteFill style={{ transform: `translateY(${dy - 18 * t}px) scale(${1 + 0.045 * t})`, transformOrigin: '50% 38%' }}>{children}</AbsoluteFill>;
 };
 
 export const LeadFilm: React.FC<LeadProps> = ({ scenes, captions, audio }) => (
@@ -236,7 +237,7 @@ export const LeadFilm: React.FC<LeadProps> = ({ scenes, captions, audio }) => (
       <Sequence key={s.id} from={s.from} durationInFrames={s.frames} layout="none">
         <AbsoluteFill>
           {s.kind === 'shot' ? <ShotScene s={s} /> : (
-            <Drift frames={s.frames}>{s.kind === 'title' ? <TitleScene s={s} /> : s.kind === 'illus' ? <IllusScene s={s} /> : <EndScene s={s} />}</Drift>
+            <Drift frames={s.frames} dy={s.kind === 'illus' ? 110 : s.kind === 'end' ? 140 : 70}>{s.kind === 'title' ? <TitleScene s={s} /> : s.kind === 'illus' ? <IllusScene s={s} /> : <EndScene s={s} />}</Drift>
           )}
         </AbsoluteFill>
       </Sequence>
