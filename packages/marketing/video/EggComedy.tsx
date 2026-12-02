@@ -103,7 +103,7 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
         <text x="518" y="1080" textAnchor="middle" fontFamily="Lilita One" fontSize="45" fill={INK}>Zero shell surgery.</text>
       </g>}
     </svg>
-    <div style={{ position: 'absolute', left: 120, right: 180, top: 1100, color: CREAM, background: '#18332F', borderRadius: 18, padding: '16px 25px', textAlign: 'center', fontFamily: 'Inter', fontWeight: 600, fontSize: 40, lineHeight: 1.15 }}>{beat.caption}</div>
+    <div style={{ position: 'absolute', left: 120, right: 180, top: 1100, color: CREAM, background: '#18332F', borderRadius: 18, padding: '16px 25px', textAlign: 'center', fontFamily: 'Inter', fontWeight: 600, fontSize: 72, lineHeight: 1.15 }}>{beat.caption}</div>
   </AbsoluteFill>;
 };
 
