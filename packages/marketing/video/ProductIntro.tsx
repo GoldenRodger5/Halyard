@@ -1,0 +1,56 @@
+import React from 'react';
+import { AbsoluteFill, Audio, Img, staticFile, useCurrentFrame } from 'remotion';
+import { FONTS } from './kit.js';
+import type { NarrationBeat } from '../src/localNarration.js';
+
+export const PRODUCT_INTRO_SCENES = ['hook', 'ingredients', 'source', 'method', 'payoff'] as const;
+export interface ProductIntroProps { beats: NarrationBeat[]; frames: number; audio: string | null; ingredient: string; originalMethod: string; rewrittenMethod: string }
+const INK = '#2C211B', PAPER = '#F7F3EA', RED = '#A74C2A';
+
+/** Original cooking illustration, never presented as captured preparation footage. */
+export const CutletRack: React.FC<{ x: number; y: number; split?: number; crowded?: boolean; frame: number }> = ({ x, y, split = 0, crowded = false, frame }) => <g transform={`translate(${x} ${y})`}>
+  {[0,1].map((tray) => <g key={tray} transform={`translate(${tray ? split * 255 : -split * 255} ${tray ? split * 70 : 0})`} opacity={tray ? split : 1}>
+    <rect x={-250 + split * 95} y="-190" width={500 - split * 190} height="380" rx="25" fill="#9CA7A8" stroke={INK} strokeWidth="8"/>
+    <rect x={-225 + split * 90} y="-165" width={450 - split * 180} height="330" rx="15" fill="#D2D5CF" stroke="#6D797B" strokeWidth="4"/>
+    {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M${-185 + i * (60 - split * 24)}-151V151`} stroke="#768486" strokeWidth="5"/>)}
+  </g>)}
+  {Array.from({ length: 6 }, (_, i) => {
+    const column = i % 2, row = Math.floor(i / 2); const side = column ? 1 : -1;
+    const px = side * (crowded ? 68 : 105) + side * split * 150;
+    const py = (row - 1) * (crowded ? 87 : 112) + (column ? split * 70 : 0);
+    const entry = i > 3 ? Math.max(0, 1 - frame / 26) * side * 400 : 0;
+    return <g key={i} transform={`translate(${px + entry} ${py}) rotate(${i % 2 ? 12 : -9})`}>
+      <path d="M-70-41Q-61-78-10-66Q53-75 73-25Q101 26 48 51Q3 83-49 41Q-86 17-70-41Z" fill="#CF923E" stroke="#7D4D25" strokeWidth="5"/>
+      <path d="M-53-30Q-33-51-3-44Q42-51 52-21Q73 12 35 32Q-3 53-34 26" fill="#E9B45C"/>
+      {Array.from({ length: 13 }, (_, j) => <circle key={j} cx={Math.sin(j * 8.1 + i) * 46} cy={Math.cos(j * 4.7 + i) * 30} r={2 + j % 3} fill={j % 2 ? '#F6D894' : '#A1662D'}/>)}
+    </g>;
+  })}
+</g>;
+
+export const ProductIntro: React.FC<ProductIntroProps> = ({ beats, audio, ingredient, originalMethod, rewrittenMethod }) => {
+  const frame = useCurrentFrame();
+  const beat = beats.find((value) => frame >= value.from && frame < value.from + value.frames) ?? beats.at(-1);
+  const id = (beat?.id ?? 'hook') as (typeof PRODUCT_INTRO_SCENES)[number], f = frame - (beat?.from ?? 0), p = Math.min(1, f / Math.max(1, (beat?.frames ?? 1) - 1));
+  const proof = id === 'ingredients' ? ingredient : id === 'source' ? originalMethod : rewrittenMethod;
+  const title = { hook: 'Six cutlets. One crowded tray.', ingredients: 'The flour changes.', source: 'The original method.', method: 'The method changes, too.', payoff: 'Give dinner room.' }[id];
+  const ending = id === 'payoff' && p > 0.6;
+  return <AbsoluteFill style={{ background: PAPER }}>
+    <style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
+    <svg width="1080" height="1920" viewBox="0 0 1080 1920">
+      <rect width="1080" height="1920" fill={PAPER}/>
+      <text x="510" y="355" textAnchor="middle" fontFamily="Instrument Serif" fontSize={id === 'hook' ? 68 : 76} fill={INK}>{title}</text>
+      {id === 'hook' || id === 'payoff' ? <g>
+        <CutletRack x={510} y={790} crowded={id === 'hook'} split={id === 'payoff' ? Math.min(1, p * 2.2) : 0} frame={f}/>
+        <text x="510" y="1120" textAnchor="middle" fontFamily="Inter" fontSize="39" fill={RED}>{id === 'hook' ? 'Cooking illustration' : 'A second rack and sheet, if needed'}</text>
+      </g> : <g>
+        <path d="M130 1130H890" stroke="#D8C3A6" strokeWidth="3"/>
+        <text x="510" y="1150" textAnchor="middle" fontFamily="Inter" fontSize="37" fill="#6A5A4B">{id === 'ingredients' ? 'Recorded build-140 example · same recipe' : 'Actual web fixture capture · same recipe'}</text>
+      </g>}
+    </svg>
+    {id !== 'hook' && id !== 'payoff' && <div style={{ position: 'absolute', left: 105, top: id === 'method' ? 610 : 665, width: 870, padding: 18, borderRadius: 18, boxShadow: '0 22px 60px #5c42251f', background: '#FCFAF4', transform: `translateY(${(1 - Math.min(1, f / 15)) * 28}px)` }}>
+      <Img src={staticFile(proof)} style={{ width: '100%', height: 'auto', display: 'block' }}/>
+    </div>}
+    {ending && <div style={{ position: 'absolute', left: 120, top: 1500, width: 780, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18, color: RED, fontFamily: 'Inter', fontSize: 42, opacity: Math.min(1, (p - 0.6) * 6) }}><Img src={staticFile('brand/recipefix-mark-512.png')} style={{ width: 58, height: 58 }}/><span>recipefix.app</span></div>}
+    <div style={{ position: 'absolute', left: 120, right: 180, top: 1245, padding: '17px 22px', borderRadius: 16, background: INK, color: PAPER, fontFamily: 'Inter', fontWeight: 600, fontSize: 72, lineHeight: 1.15, textAlign: 'center' }}>{beat?.caption}</div>
+  </AbsoluteFill>;
+};

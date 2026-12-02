@@ -16,10 +16,14 @@ import { LeadFilm } from './lead/LeadFilm.js';
 import type { LeadProps } from './lead/types.js';
 import type { FilmProps } from './premium/types.js';
 import { EggComedy, type EggComedyProps } from './EggComedy.js';
+import { CheeseMystery, type CheeseMysteryProps } from './CheeseMystery.js';
+import { ProductIntro, type ProductIntroProps } from './ProductIntro.js';
 
 const Root: React.FC = () => (
   <>
   <Composition id="EggComedy" component={EggComedy as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 30} defaultProps={{ beats: [], frames: 30 * 30, audio: null } satisfies EggComedyProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as EggComedyProps).frames)) })}/>
+  <Composition id="CheeseMystery" component={CheeseMystery as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 75} defaultProps={{ beats: [], frames: 30 * 75, audio: null } satisfies CheeseMysteryProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as CheeseMysteryProps).frames)) })}/>
+  <Composition id="ProductIntro" component={ProductIntro as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 20} defaultProps={{ beats: [], frames: 30 * 20, audio: null, ingredient: '', originalMethod: '', rewrittenMethod: '' } satisfies ProductIntroProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as ProductIntroProps).frames)) })}/>
   <Composition
     id="ScreenShort"
     component={ScreenShort as unknown as React.FC<Record<string, unknown>>}

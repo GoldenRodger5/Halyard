@@ -14,6 +14,8 @@
  *   pnpm mk film [--cut appstore,wide] [--out dir]  premium product film from a real iOS capture (silent, $0)
  *   pnpm mk lead [--film intro,trivia,story] [--out dir] [--stills-only --scale 0.5]  real captures + original SVG, local narration ($0)
  *   pnpm mk egg --out <new-dir> [--stills-only]  original half-an-egg character comedy, local narration ($0)
+ *   pnpm mk cheese --out <new-dir> [--stills-only]  sourced 65–90s culinary investigation, original art ($0)
+ *   pnpm mk product-intro --captures <manifest> --ingredient-capture <png> --out <new-dir>  short genuine-proof introduction ($0)
  *   pnpm mk transform [id] [--voice]  list transforms, or make a before/after video from a stored real result
  *   pnpm mk critique <run>            automated viewer critique, never owner approval
  *   pnpm mk plan-week [--start D] [--per-day N]  7-day varied slate → runs/schedule/D.json
@@ -241,6 +243,20 @@ async function main(): Promise<void> {
     const { importCaptureSet } = await import('./importCampaign.js');
     const receipt = await importCaptureSet(manifest, { brand: flag('--brand')!, outDir: flag('--out')! });
     console.log(`${receipt.images.length} actual capture hashes verified · ${receipt.native ? 'native' : 'non-native'} · 0 approved\n${receipt.gallery}`);
+    return;
+  }
+
+  if (cmd === 'cheese') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk cheese --out <new-directory> [--stills-only]');
+    const { makeCheeseMystery } = await import('./formats/cheese.js');
+    report(await makeCheeseMystery({ outDir: flag('--out')!, date: flag('--date'), stillsOnly: rest.includes('--stills-only'), brand: flag('--brand') }));
+    return;
+  }
+
+  if (cmd === 'product-intro') {
+    if (!flag('--captures') || !flag('--ingredient-capture') || !flag('--out')) throw new Error('usage: pnpm mk product-intro --captures <manifest> --ingredient-capture <build-140-parmesan.png> --out <new-directory> [--stills-only]');
+    const { makeProductIntro } = await import('./formats/productIntro.js');
+    report(await makeProductIntro({ capturesManifest: flag('--captures')!, ingredientCapture: flag('--ingredient-capture')!, outDir: flag('--out')!, date: flag('--date'), stillsOnly: rest.includes('--stills-only') }));
     return;
   }
 

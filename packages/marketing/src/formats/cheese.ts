@@ -1,0 +1,70 @@
+/** Sourced nonpromotional culinary investigation; original schematic art only. */
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import sharp from 'sharp';
+import { CHEESE_SCENES, type CheeseMysteryProps } from '../../video/CheeseMystery.js';
+import { prepareLocalNarration } from '../localNarration.js';
+import { REPO_ROOT } from '../runContext.js';
+import { check, FPS, loudnessChecked, openStudio, probe, renderStills, renderVideo, writeJson, type StudioRecord } from '../studio.js';
+
+export const CHEESE_SOURCES = {
+  study2015: { name: 'Agroscope — Mechanism and control of the eye formation in cheese (2015)', url: 'https://doi.org/10.1016/j.idairyj.2015.03.001', quote: 'trace amounts of hay powder in microfiltrated milk induce eye formation' },
+  conference2016: { name: 'Agroscope — IDF Cheese Science & Technology, Dublin (2016)', url: 'https://ira.agroscope.ch/de-CH/Page/Einzelpublikation/Download?einzelpublikationId=36047', quote: 'CO2 PRODUCING CULTURE' },
+  study2026: { name: 'Agroscope — Nuclei carrying entrapped air are the most likely starting points for eye formation (2026)', url: 'https://doi.org/10.1016/j.idairyj.2026.106573', quote: 'Nuclei carrying entrapped air are the most likely starting points for eye formation' },
+};
+export const CHEESE_SCRIPT = [
+  { id: 'mystery-1', text: 'Swiss-type cheese has a signature: holes.', minSeconds: 3.2, sourceIds: ['study2015'] },
+  { id: 'mystery-2', text: 'Microfiltered milk can complicate them.', minSeconds: 3.3, sourceIds: ['study2015'] },
+  { id: 'gas-1', text: 'Propionic acid bacteria produce gas.', minSeconds: 3.3, sourceIds: ['study2026'] },
+  { id: 'gas-2', text: 'During ripening, they release carbon dioxide.', minSeconds: 3.8, sourceIds: ['study2026'] },
+  { id: 'gas-3', text: 'Gas is only part of the story.', minSeconds: 3, sourceIds: ['conference2016'] },
+  { id: 'lab-1', text: 'In 2015, Agroscope tested Emmental.', minSeconds: 3.5, sourceIds: ['study2015'] },
+  { id: 'lab-2', text: 'The milk was microfiltered.', minSeconds: 2.6, sourceIds: ['study2015'] },
+  { id: 'lab-3', text: 'The extra ingredient? Tiny hay particles.', minSeconds: 3.7, sourceIds: ['study2015'] },
+  { id: 'dose-1', text: 'Trace amounts changed eye formation.', minSeconds: 3.2, sourceIds: ['study2015'] },
+  { id: 'dose-2', text: 'They could provide starting points.', minSeconds: 3.2, sourceIds: ['study2015', 'study2026'] },
+  { id: 'scan-1', text: 'Imaging let researchers look inside.', minSeconds: 3.6, sourceIds: ['conference2016', 'study2026'] },
+  { id: 'scan-2', text: 'They tracked eyes as the cheese ripened.', minSeconds: 3, sourceIds: ['study2026'] },
+  { id: 'nucleus-1', text: 'A microscopic cavity can trap air.', minSeconds: 3.2, sourceIds: ['study2026'] },
+  { id: 'nucleus-2', text: 'Dissolved gas can collect around it.', minSeconds: 3.2, sourceIds: ['study2026'] },
+  { id: 'nucleus-3', text: 'A tiny start becomes a visible eye.', minSeconds: 3.2, sourceIds: ['study2026'] },
+  { id: 'test-1', text: 'A 2026 study tested capillaries.', minSeconds: 3.5, sourceIds: ['study2026'] },
+  { id: 'test-2', text: 'Hollow fibres supported that explanation.', minSeconds: 3.5, sourceIds: ['study2026'] },
+  { id: 'filter-1', text: 'Filtration can remove starting points.', minSeconds: 3.2, sourceIds: ['study2015', 'conference2016'] },
+  { id: 'filter-2', text: 'That can change the pattern of holes.', minSeconds: 3.2, sourceIds: ['study2015'] },
+  { id: 'reveal-1', text: 'The trick is gas, nuclei and ripening.', minSeconds: 3.3, sourceIds: ['conference2016'] },
+  { id: 'reveal-2', text: 'Even empty space has a recipe.', minSeconds: 3.3, sourceIds: ['study2015', 'study2026'] },
+] as const;
+
+export function validateCheeseScript(lines: readonly { id: string; sourceIds: readonly string[] }[] = CHEESE_SCRIPT) {
+  for (const line of lines) {
+    if (!(CHEESE_SCENES as readonly string[]).includes(line.id.split('-')[0]!) || !line.sourceIds.length || line.sourceIds.some((id) => !(id in CHEESE_SOURCES))) throw new Error(`Unsourced or unknown cheese-story beat: ${line.id}`);
+  }
+}
+const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+
+export async function makeCheeseMystery(opts: { outDir: string; date?: string; stillsOnly?: boolean; brand?: string }): Promise<StudioRecord> {
+  validateCheeseScript();
+  const out = path.resolve(opts.outDir);
+  if (existsSync(path.join(out, 'record.json'))) throw new Error('Preserve the existing story; use a new output directory.');
+  mkdirSync(out, { recursive: true });
+  const st = openStudio('original', 'cheese-hole-mystery', opts.date, path.join(out, '_work'));
+  const narration = await prepareLocalNarration(st, CHEESE_SCRIPT, { minSeconds: 65, maxSeconds: 90 });
+  const props: CheeseMysteryProps = { beats: narration.beats, frames: narration.frames, audio: narration.audio };
+  writeJson(path.join(st.dir, 'render-props.json'), props);
+  writeFileSync(path.join(out, 'narration-script.txt'), CHEESE_SCRIPT.map((line) => line.text).join('\n'));
+  const keyFrames = CHEESE_SCENES.map((scene) => { const group = narration.beats.filter((beat) => beat.id.startsWith(`${scene}-`)); const last = group.at(-1)!; return group[0]!.from + Math.floor((last.from + last.frames - group[0]!.from) * 0.67); });
+  const stills = await renderStills(st, 'CheeseMystery', props as unknown as Record<string, unknown>, keyFrames, 'scene', { scale: 0.5, outDir: out });
+  const tiles = await Promise.all(stills.map(async (file, i) => ({ input: await sharp(file).resize(270, 480).toBuffer(), left: (i % 3) * 270, top: Math.floor(i / 3) * 480 })));
+  await sharp({ create: { width: 810, height: 1440, channels: 3, background: '#111C2A' } }).composite(tiles).jpeg({ quality: 92 }).toFile(path.join(out, 'contact.jpg'));
+  const video = opts.stillsOnly ? undefined : await renderVideo(st, 'CheeseMystery', props as unknown as Record<string, unknown>, narration.frames, 'cheese-hole-mystery', { outDir: out, audio: 'normalise', crf: 17 });
+  const metadata = video ? probe(video) : null, loud = video ? loudnessChecked(video) : null;
+  const checks = [check('duration.band', narration.frames >= 65 * FPS && narration.frames <= 90 * FPS, `${narration.frames / FPS} seconds`), check('narration.fit', narration.voices.every((voice, i) => (voice.seconds + 0.3) * FPS <= narration.beats[i]!.frames), 'Measured phrase captions and speech fit their scenes.'), check('delivery.video', Boolean(metadata && metadata.width === 1080 && metadata.height === 1920 && metadata.fps === '30/1' && metadata.audio), video ? 'Actual 1080x1920/30fps video and audio.' : 'Still checkpoint only.'), check('audio.loudness', Boolean(loud && Math.abs(loud.lufs + 14) <= 1 && loud.peak <= -1.5), loud ? `${loud.lufs} LUFS, ${loud.peak} dBTP` : 'Audio qualification pending.')];
+  const assets = ['video/CheeseMystery.tsx', 'src/formats/cheese.ts', 'src/localNarration.ts'].map((file) => ({ id: file, provenance: 'Original deterministic SVG/React laboratory illustration and narration preparation.', licence: 'first-party original source; existing Inter SIL OFL font', sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))) }));
+  const record: StudioRecord = { schema: 1, id: st.id, brand: opts.brand ?? 'recipefix', format: 'original-culinary-investigation', summary: 'The cheese-hole mystery: gas, microscopic starting points and the Agroscope experiments.', made_at: new Date().toISOString(), outputs: { video, slides: stills }, posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'The cheese-hole mystery: gas, microscopic starting points and ripening. Original illustrated explanation of Agroscope research. Sources: https://doi.org/10.1016/j.idairyj.2015.03.001 and https://doi.org/10.1016/j.idairyj.2026.106573', ai_voice: true } } : {}, sources: Object.values(CHEESE_SOURCES), claims: [], assets, qa: { passed: checks.every((result) => result.passed), checks }, cost_usd: 0, disclosures: { voice: 'Synthetic macOS Samantha, local; human pronunciation/audio approval outstanding.', imagery: 'Original schematic illustration, not actual CT scans, microscopy, quantitative data or historical footage.', scope: 'Swiss-type experimental cheese; not a claim about every cheese or a food-making recommendation. Capillary mechanism described as most likely, with other factors retained.', factMap: CHEESE_SCRIPT.map((line) => ({ beat: line.id, sourceIds: line.sourceIds })), commercial: 'No product name, logo, product claim or CTA in the film.', review: 'Unapproved; full playback, factual/creative review and owner publication authorization remain required.' } };
+  writeJson(path.join(out, 'record.json'), record); writeJson(path.join(st.dir, 'record.json'), record);
+  writeJson(path.join(out, 'render-receipt.json'), { sourceHead: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), assets, frames: narration.frames, keyFrames, propsSha256: sha(Buffer.from(JSON.stringify(props))), playbackApproval: 'outstanding', files: [...stills, ...(video ? [video] : [])].map((file) => ({ file, sha256: sha(readFileSync(file)) })) });
+  return record;
+}

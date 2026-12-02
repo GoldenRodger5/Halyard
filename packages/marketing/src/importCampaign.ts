@@ -129,18 +129,25 @@ export async function importCaptureSet(manifestFile: string, opts: { brand: stri
   if (typeof source.native !== 'boolean' || !source.kind || !source.fixture || !source.sourceHead || !source.captures?.length || !Array.isArray(source.limitations)) throw new Error('Capture identity or limitations are incomplete.');
   if (new Set(source.captures.map((capture) => capture.id)).size !== source.captures.length) throw new Error('Duplicate capture identity.');
   const images = [];
+  const verifiedBytes = new Map<number, Buffer>();
   for (const capture of source.captures) {
     const absolute = inside(root, capture.file);
     const image = readFileSync(absolute);
     if (digest(image) !== capture.sha256) throw new Error(`Capture integrity mismatch: ${capture.file}`);
+    verifiedBytes.set(capture.id, image);
     images.push({ ...capture, absolute, bytes: image.length });
   }
   const provenance = `${source.kind}; ${source.fixture}; ${source.entitlement}. ${source.limitations.join(' ')} Provisional source identity: HEAD is a baseline only, not clean-source release proof.`;
+  const assetDir = path.join(out, 'assets'); mkdirSync(assetDir, { recursive: true });
+  const frozenImages = images.map((image) => {
+    const frozen = path.join(assetDir, `${image.id}-${image.sha256}${path.extname(image.file)}`);
+    writeFileSync(frozen, verifiedBytes.get(image.id)!); return { ...image, frozen };
+  });
   const record: StudioRecord = {
     schema: 1, id: `${opts.brand}-product-evidence`, brand: opts.brand, format: 'product-evidence', summary: `${source.recipe} · ${source.native ? 'native' : 'web fixture'} evidence`, made_at: new Date().toISOString(),
-    outputs: { slides: images.map((image) => image.absolute) }, posts: {},
+    outputs: { slides: frozenImages.map((image) => image.frozen) }, posts: {},
     sources: [{ name: 'Product-owned capture manifest and claim limitations', url: path.join(out, 'source-captures.json'), quote: provenance }],
-    claims: [], assets: images.map((image) => ({ id: image.absolute, provenance: `${provenance}; source HEAD ${source.sourceHead}; capture ${image.id}, ${image.url ?? ''}`, licence: 'first-party product-interface fixture capture; embedded-image limitations remain authoritative', sha256: image.sha256 })),
+    claims: [], assets: frozenImages.map((image) => ({ id: image.frozen, provenance: `${provenance}; source ${image.absolute}; HEAD ${source.sourceHead}; capture ${image.id}, ${image.url ?? ''}`, licence: 'first-party product-interface fixture capture; embedded-image limitations remain authoritative', sha256: image.sha256 })),
     qa: { passed: false, checks: [{ id: 'intake.sha256', passed: true, detail: 'Actual source-image bytes match the product manifest.', problems: [] }, { id: 'qualification.pending', passed: false, detail: 'Capture intake does not qualify production, native Dynamic Type, billing or a creative asset.', problems: source.limitations }] },
     cost_usd: 0, disclosures: { sourceManifest: source, evidenceScope: provenance, approval: 'owner_approval_required', sourceIdentity: 'HEAD identity alone does not establish a clean source tree; preserve product-owned dirty-tree caveats.' },
   };
@@ -148,7 +155,7 @@ export async function importCaptureSet(manifestFile: string, opts: { brand: stri
   writeFileSync(path.join(out, 'source-captures.json'), bytes);
   writeJson(path.join(recordDir, 'record.json'), record);
   const gallery = buildReviewPage([recordDir], { title: `${opts.brand} · product evidence`, outDir: path.join(out, 'review'), reuseMedia: true });
-  const receipt = { sourceManifest: absoluteManifest, sourceManifestSha256: digest(bytes), native: source.native, kind: source.kind, fixture: source.fixture, sourceHead: source.sourceHead, images, gallery, approved: 0 };
+  const receipt = { sourceManifest: absoluteManifest, sourceManifestSha256: digest(bytes), native: source.native, kind: source.kind, fixture: source.fixture, sourceHead: source.sourceHead, images: frozenImages, gallery, approved: 0 };
   writeJson(path.join(out, 'import-receipt.json'), receipt);
   return receipt;
 }

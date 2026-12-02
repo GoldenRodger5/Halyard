@@ -1,0 +1,71 @@
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import sharp from 'sharp';
+import type { ProductIntroProps } from '../../video/ProductIntro.js';
+import { prepareLocalNarration } from '../localNarration.js';
+import { REPO_ROOT } from '../runContext.js';
+import { check, FPS, loudnessChecked, openStudio, probe, renderStills, renderVideo, writeJson, type StudioRecord } from '../studio.js';
+
+export const PRODUCT_INTRO_SCRIPT = [
+  { id: 'hook', text: 'Six cutlets. One crowded tray.', minSeconds: 3.2 },
+  { id: 'ingredients', text: 'Gluten-free, for six? The flour changes.', minSeconds: 3.7 },
+  { id: 'source', text: 'But the cooking method matters too.', minSeconds: 3.2 },
+  { id: 'method', text: 'A second rack and sheet, if needed.', minSeconds: 3.8 },
+  { id: 'payoff', text: 'Your recipe, rewritten for how you eat.', minSeconds: 3.8 },
+] as const;
+const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+// Pinned after actual frame review: the build-140 same-recipe ingredient proof.
+const INGREDIENT_PROOF_SHA256 = '3155fa46925fe9f532ebb0f8de8bc9d3532b8f99ded1083d00229b54011ea6e5';
+interface CaptureManifest { native: boolean; kind: string; recipe: string; sourceHead: string; limitations: string[]; captures: Array<{ id: number; file: string; sha256: string }> }
+
+export function validateProductIntroSources(source: CaptureManifest) {
+  if (source.native !== false || source.recipe !== 'Crispy Gluten-Free Chicken Parmesan' || !source.sourceHead || !Array.isArray(source.limitations) || ![3,4].every((id) => source.captures.some((capture) => capture.id === id && /^[a-f0-9]{64}$/.test(capture.sha256)))) throw new Error('This short requires the product-owned same-recipe web method captures and their limitations.');
+}
+
+export async function makeProductIntro(opts: { capturesManifest: string; ingredientCapture: string; outDir: string; date?: string; stillsOnly?: boolean }): Promise<StudioRecord> {
+  const out = path.resolve(opts.outDir);
+  if (existsSync(path.join(out, 'record.json'))) throw new Error('Preserve previous introduction; choose a new output directory.');
+  const manifestFile = path.resolve(opts.capturesManifest), manifestBytes = readFileSync(manifestFile);
+  const source = JSON.parse(manifestBytes.toString()) as CaptureManifest; validateProductIntroSources(source);
+  const root = path.dirname(manifestFile);
+  const sourceAssets = [];
+  const verifiedImages = new Map<number, Buffer>();
+  for (const capture of source.captures) {
+    if (path.basename(capture.file) !== capture.file) throw new Error('Capture filename must stay inside its evidence directory.');
+    const file = path.join(root, capture.file), bytes = readFileSync(file);
+    if (sha(bytes) !== capture.sha256) throw new Error(`Product capture changed: ${capture.file}`);
+    verifiedImages.set(capture.id, bytes);
+    sourceAssets.push({ id: file, provenance: `${source.kind}; baseline HEAD ${source.sourceHead}; provisional dirty-worktree fixture; capture ${capture.id}`, licence: 'first-party web-interface fixture; original source limitations preserved', sha256: capture.sha256 });
+  }
+  mkdirSync(out, { recursive: true });
+  const st = openStudio('product', 'short-introduction', opts.date, path.join(out, '_work'));
+  const proofDir = path.join(st.pub, 'proof'); mkdirSync(proofDir, { recursive: true });
+  const nativeFile = path.resolve(opts.ingredientCapture), nativeBytes = readFileSync(nativeFile);
+  if (sha(nativeBytes) !== INGREDIENT_PROOF_SHA256) throw new Error('Ingredient capture is not the reviewed same-recipe build-140 proof.');
+  const nativeMeta = await sharp(nativeBytes).metadata();
+  if (nativeMeta.width !== 1206 || nativeMeta.height !== 2622) throw new Error('Expected the verified build-140 parmesan fixture capture at 1206x2622.');
+  await sharp(nativeBytes).extract({ left: 30, top: 1890, width: 1140, height: 260 }).png().toFile(path.join(proofDir, 'ingredients.png'));
+  const original = source.captures.find((capture) => capture.id === 4)!;
+  const rewritten = source.captures.find((capture) => capture.id === 3)!;
+  await sharp(verifiedImages.get(original.id)!).extract({ left: 210, top: 315, width: 960, height: 235 }).png().toFile(path.join(proofDir, 'original-method.png'));
+  await sharp(verifiedImages.get(rewritten.id)!).extract({ left: 40, top: 800, width: 1130, height: 430 }).png().toFile(path.join(proofDir, 'rewritten-method.png'));
+  sourceAssets.push({ id: nativeFile, provenance: 'Real build-140 native fixture, same named recorded parmesan adaptation; ingredient change cropped losslessly. Mixed-platform evidence, not one continuous session.', licence: 'first-party product-interface fixture capture; no dish photo included', sha256: sha(nativeBytes) });
+  const narration = await prepareLocalNarration(st, PRODUCT_INTRO_SCRIPT, { minSeconds: 15, maxSeconds: 25 });
+  const props: ProductIntroProps = { beats: narration.beats, frames: narration.frames, audio: narration.audio, ingredient: 'proof/ingredients.png', originalMethod: 'proof/original-method.png', rewrittenMethod: 'proof/rewritten-method.png' };
+  writeJson(path.join(st.dir, 'render-props.json'), props); writeFileSync(path.join(out, 'source-captures.json'), manifestBytes);
+  writeFileSync(path.join(out, 'narration-script.txt'), PRODUCT_INTRO_SCRIPT.map((line) => line.text).join('\n'));
+  const keyFrames = narration.beats.map((beat) => beat.from + Math.floor(beat.frames * 0.72));
+  const stills = await renderStills(st, 'ProductIntro', props as unknown as Record<string, unknown>, keyFrames, 'proof', { scale: 0.5, outDir: out });
+  const tiles = await Promise.all(stills.map(async (file, i) => ({ input: await sharp(file).resize(270, 480).toBuffer(), left: (i % 3) * 270, top: Math.floor(i / 3) * 480 })));
+  await sharp({ create: { width: 810, height: 960, channels: 3, background: '#F7F3EA' } }).composite(tiles).jpeg({ quality: 92 }).toFile(path.join(out, 'contact.jpg'));
+  const video = opts.stillsOnly ? undefined : await renderVideo(st, 'ProductIntro', props as unknown as Record<string, unknown>, narration.frames, 'product-introduction', { outDir: out, audio: 'normalise', crf: 17 });
+  const metadata = video ? probe(video) : null, loud = video ? loudnessChecked(video) : null;
+  const checks = [check('duration.band', narration.frames >= 15 * FPS && narration.frames <= 25 * FPS, `${narration.frames / FPS} seconds`), check('evidence.hashes', true, 'Actual source bytes verified before lossless proof crops.'), check('narration.fit', narration.voices.every((voice, i) => (voice.seconds + 0.3) * FPS <= narration.beats[i]!.frames), 'Each caption follows its measured narration phrase.'), check('delivery.video', Boolean(metadata && metadata.width === 1080 && metadata.height === 1920 && metadata.fps === '30/1' && metadata.audio), video ? 'Actual 1080x1920/30fps video and audio.' : 'Still checkpoint only.'), check('audio.loudness', Boolean(loud && Math.abs(loud.lufs + 14) <= 1 && loud.peak <= -1.5), loud ? `${loud.lufs} LUFS, ${loud.peak} dBTP` : 'Audio QA pending.')];
+  const codeAssets = ['video/ProductIntro.tsx', 'src/formats/productIntro.ts', 'src/localNarration.ts'].map((file) => ({ id: file, provenance: 'Original cooking illustration/composition and local narration source.', licence: 'first-party original source; existing Inter/Instrument Serif SIL OFL fonts', sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))) }));
+  const record: StudioRecord = { schema: 1, id: st.id, brand: 'recipefix', format: 'short-product-introduction', summary: 'Same parmesan example: the flour changes, then the rack-space method changes.', made_at: new Date().toISOString(), outputs: { video, slides: stills }, posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'The flour changes. The method changes too. Recorded RecipeFix parmesan example, adapted for six. Cooking illustrations; product evidence assembled from build-140 and web fixture captures.', ai_voice: true } } : {}, sources: [{ name: 'Product-owned same-recipe capture manifest', url: manifestFile, quote: source.limitations.join(' ') }, { name: 'Actual recorded build-140 ingredient change', url: nativeFile, quote: 'Same named parmesan adaptation; original and gluten-free flour line shown in actual interface.' }], claims: ['core.rewrites_steps'], assets: [...sourceAssets, ...codeAssets], qa: { passed: checks.every((result) => result.passed), checks }, cost_usd: 0, disclosures: { voice: 'Synthetic macOS Samantha, local; human audio approval outstanding.', imagery: 'Cutlets/racks are original explanatory illustration, not real cooking footage or tested results. UI is losslessly cropped from genuine fixtures.', sourceScope: source, sourceIdentity: 'Provisional dirty-worktree web evidence; sourceHead is baseline only. Ingredient proof is older native build140. Not native-current/Dynamic-Type or clean-release qualification.', review: 'Unapproved. Product truth, playback/creative/rights review and exact owner approval remain required.' } };
+  writeJson(path.join(out, 'record.json'), record); writeJson(path.join(st.dir, 'record.json'), record);
+  writeJson(path.join(out, 'render-receipt.json'), { sourceHead: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), sourceManifestSha256: sha(manifestBytes), codeAssets, sourceAssets, frames: narration.frames, keyFrames, propsSha256: sha(Buffer.from(JSON.stringify(props))), playbackApproval: 'outstanding', files: [...stills, ...(video ? [video] : [])].map((file) => ({ file, sha256: sha(readFileSync(file)) })) });
+  return record;
+}

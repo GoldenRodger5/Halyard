@@ -21,6 +21,7 @@ describe('product-owned capture intake', () => {
   it('preserves fixture/native limitations and cannot become a publishable post', async () => {
     const { manifest, out } = fixture(); const receipt = await importCaptureSet(manifest, { brand: 'recipefix', outDir: out });
     expect(receipt.native).toBe(false); expect(receipt.approved).toBe(0); expect(receipt.images).toHaveLength(1);
+    expect(readFileSync(receipt.images[0]!.frozen)).toEqual(readFileSync(path.join(path.dirname(manifest), 'capture.png')));
     const record = JSON.parse(readFileSync(path.join(out, 'record/record.json'), 'utf8'));
     expect(record.posts).toEqual({}); expect(record.qa.passed).toBe(false);
     expect(record.disclosures.evidenceScope).toContain('Not native or production qualification.');
