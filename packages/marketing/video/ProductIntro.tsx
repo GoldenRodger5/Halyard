@@ -33,25 +33,28 @@ export const ProductIntro: React.FC<ProductIntroProps> = ({ beats, audio, captio
   const beat = beats.find((value) => frame >= value.from && frame < value.from + value.frames) ?? beats.at(-1);
   const id = (beat?.id ?? 'hook') as (typeof PRODUCT_INTRO_SCENES)[number], f = frame - (beat?.from ?? 0), p = Math.min(1, f / Math.max(1, (beat?.frames ?? 1) - 1));
   const proof = id === 'ingredients' ? ingredient : id === 'source' ? originalMethod : rewrittenMethod;
-  const title = { hook: 'Six cutlets. One crowded tray.', ingredients: 'The flour changes.', source: 'The original method.', method: 'The method changes, too.', payoff: 'Give dinner room.' }[id];
+  const title = { hook: 'RECORDED RECIPE · SIX SERVINGS', ingredients: '01 · THE INGREDIENT CHANGE', source: '02 · THE ORIGINAL METHOD', method: '03 · THE REWRITTEN METHOD', payoff: 'ROOM FOR THE FULL BATCH' }[id];
   const ending = id === 'payoff' && p > 0.6;
   const photoPhase = Boolean(foodPhoto) && (id === 'hook' ? f < 36 : id === 'payoff' && p > 0.55);
   return <AbsoluteFill style={{ background: PAPER }}>
     <style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
+    {foodPhoto && <><Img src={staticFile(foodPhoto)} style={{ position: 'absolute', inset: 0, width: 1080, height: 1920, objectFit: 'cover', filter: 'blur(22px)', transform: 'scale(1.08)' }}/><AbsoluteFill style={{ background: '#F7F3EAA8' }}/></>}
     <svg width="1080" height="1920" viewBox="0 0 1080 1920">
-      <rect width="1080" height="1920" fill={PAPER}/>
-      <text x="510" y="355" textAnchor="middle" fontFamily="Instrument Serif" fontSize={id === 'hook' ? 68 : 76} fill={INK}>{title}</text>
+      <rect width="1080" height="1920" fill={PAPER} opacity={foodPhoto ? 0 : 1}/>
+      <text x="510" y="300" textAnchor="middle" fontFamily="Inter" fontWeight="600" fontSize="36" fill={INK}>{title}</text>
       {id === 'hook' || id === 'payoff' ? <g>
-        <g opacity={photoPhase ? 0 : 1} transform={id === 'hook' ? 'translate(510 790) scale(1.3) translate(-510 -790)' : undefined}><CutletRack x={510} y={790} crowded={id === 'hook'} split={id === 'payoff' ? Math.min(1, p * 2.2) : 0} frame={f}/></g>
+        <g opacity={photoPhase ? 0 : 1} transform={id === 'hook' ? 'translate(510 790) scale(1.5) translate(-510 -790)' : 'translate(510 790) scale(1.15) translate(-510 -790)'}><CutletRack x={510} y={790} crowded={id === 'hook'} split={id === 'payoff' ? Math.min(1, p * 2.2) : 0} frame={f}/></g>
         <text x="510" y="1120" textAnchor="middle" fontFamily="Inter" fontSize="39" fill={RED}>{id === 'hook' ? 'Cooking illustration' : 'A second rack and sheet, if needed'}</text>
       </g> : <g>
-        <text x="510" y="1150" textAnchor="middle" fontFamily="Inter" fontSize="37" fill="#6A5A4B">{id === 'ingredients' ? 'Recorded example · same recipe' : 'Web demo · same recipe'}</text>
+        
       </g>}
     </svg>
-    {photoPhase && <><Img src={staticFile(foodPhoto!)} style={{ position: 'absolute', left: 0, top: 430, width: 1080, height: 810, objectFit: 'contain' }}/><div style={{ position: 'absolute', left: 120, top: 382, width: 780, color: RED, textAlign: 'center', fontFamily: 'Inter', fontSize: 30 }}>Recipe example photo</div></>}
-    {id !== 'hook' && id !== 'payoff' && <div style={{ position: 'absolute', left: 120, top: id === 'method' ? 610 : 665, width: 744, padding: 18, borderRadius: 18, boxShadow: '0 22px 60px #5c42251f', background: '#FCFAF4', transform: `translateY(${(1 - Math.min(1, f / 15)) * 28}px)` }}>
+    {photoPhase && <><Img src={staticFile(foodPhoto!)} style={{ position: 'absolute', left: 0, top: 320, width: 1080, height: 810, objectFit: 'contain' }}/><div style={{ position: 'absolute', left: 120, top: 1146, width: 780, color: INK, textAlign: 'center', fontFamily: 'Inter', fontSize: 32 }}>Recipe example photo</div></>}
+    {id !== 'hook' && id !== 'payoff' && <div style={{ position: 'absolute', left: 120, top: id === 'ingredients' ? 440 : 350, width: 780, padding: 0, borderRadius: 12, overflow: 'hidden', boxShadow: '0 14px 38px #2c211b30', background: '#FCFAF4', transform: `translateY(${(1 - Math.min(1, f / 15)) * 28}px)` }}>
       <Img src={staticFile(proof)} style={{ width: '100%', height: 'auto', display: 'block' }}/>
     </div>}
+    {id !== 'hook' && id !== 'payoff' && <div style={{ position: 'absolute', left: 120, top: id === 'ingredients' ? 930 : id === 'source' ? 1090 : 1195, width: 780, color: INK, textAlign: 'center', fontFamily: 'Inter', fontSize: 32 }}>{id === 'ingredients' ? 'Recorded example · same recipe' : 'Web demo · same recipe'}</div>}
+    {!photoPhase && <div style={{ position: 'absolute', left: 120, top: 1518, width: 780, color: INK, textAlign: 'center', fontFamily: 'Inter', fontSize: 26 }}>Recipe example photo backdrop</div>}
     {ending && <div style={{ position: 'absolute', left: 120, top: 1245, width: 780, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18, color: RED, fontFamily: 'Inter', fontSize: 42, opacity: Math.min(1, (p - 0.6) * 6) }}><Img src={staticFile('brand/recipefix-mark-512.png')} style={{ width: 58, height: 58 }}/><span>recipefix.app</span></div>}
     <SocialCaptions cues={captions ?? []} accent="#F0B59A" emphasis={['flour', 'method', 'room']}/>
   </AbsoluteFill>;

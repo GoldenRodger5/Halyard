@@ -19,7 +19,7 @@ export const RECIPE_NUGGET: CarouselCopy = {
     { role: 'cover', kicker: 'A small kitchen fix', headline: 'Six servings need room.', photo_label: 'Recipe example photo · not an adapted result' },
     { role: 'method', kicker: '01 · Equipment', headline: 'More flour is only half the story.', as_written_label: 'The original method', as_written: 'Set a wire rack over a rimmed baking sheet', as_written_struck: false, rewrite_label: 'The rewrite adds', rewrite: 'using a second rack and sheet if needed', why: 'Six cutlets need more rack space.', source: 'recorded.method,recorded.reason' },
     { role: 'proof', kicker: '02 · Read the real step', headline: 'Make room for the full batch.', recap: ['Six cutlets', 'A second rack, if needed', 'Without crowding'] },
-    { role: 'method', kicker: '03 · Ingredient and amount', headline: 'Check both changes.', as_written_label: 'In the recorded example', as_written: '½ cup all-purpose flour', rewrite_label: 'The ingredient change', rewrite: '¾ cup gluten-free all-purpose flour blend', why: 'Flour changed; amount scaled for six.', source: 'recorded.ingredient' },
+    { role: 'proof', kicker: '03 · Ingredient and amount', headline: 'Check both changes.', recap: ['Different ingredient', 'Scaled quantity', 'Same recorded example'] },
     { role: 'proof', kicker: 'Before you cook', headline: 'Ingredients. Method. Space.', recap: ['Check ingredient amounts', 'Read the rewritten method', 'Check equipment and space'] },
   ],
   caption: 'More servings? Check the workspace as well as the ingredient amounts. This recorded RecipeFix parmesan example changes the flour and adds a second rack and sheet if needed for six cutlets. Recipe-example photograph; product proof combines an older native recording and an isolated web demo.',
@@ -27,7 +27,7 @@ export const RECIPE_NUGGET: CarouselCopy = {
 };
 
 export function validateRecipeNugget() {
-  return carouselShapeProblems(RECIPE_NUGGET, ['cover', 'method', 'proof', 'method', 'proof'], PROOF, []);
+  return carouselShapeProblems(RECIPE_NUGGET, ['cover', 'method', 'proof', 'proof', 'proof'], PROOF, []);
 }
 
 export async function makeRecipeNugget(opts: { capturesManifest: string; ingredientCapture: string; outDir: string }): Promise<StudioRecord> {
@@ -66,7 +66,7 @@ export async function makeRecipeNugget(opts: { capturesManifest: string; ingredi
   const files: string[] = [];
   for (const slide of slides) {
     const file = path.join(out, `slide-${slide.index}.png`); writeFileSync(file, slide.png); files.push(file);
-    const proofText = slide.index === 3 ? [REWRITTEN] : slide.index === 5 ? [{ text: '½ cup all-purpose flour', min: 0.8 }, '¾ cup gluten-free all-purpose flour blend', ORIGINAL] : [];
+    const proofText = slide.index === 3 ? [REWRITTEN] : slide.index === 4 ? [{ text: '½ cup all-purpose flour', min: 0.8 }, '¾ cup gluten-free all-purpose flour blend'] : slide.index === 5 ? [{ text: '½ cup all-purpose flour', min: 0.8 }, '¾ cup gluten-free all-purpose flour blend', ORIGINAL] : [];
     const qa = await qaStill({ png: slide.png, intended: [...slide.intended, ...proofText], safeBox: slide.safeBox, canvas: { width: 1080, height: 1350 }, minWordHeight: 22, label: `nugget-${slide.index}` });
     checks.push(...qa.checks.map((entry) => ({ ...entry, id: `slide-${slide.index}:${entry.id}` })));
   }

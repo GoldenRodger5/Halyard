@@ -66,7 +66,7 @@ export async function makeEggComedy(opts: { outDir: string; date?: string; still
   filters.push(`${inputs.map((_, i) => `[a${i}]`).join('')}amix=inputs=${inputs.length}:normalize=0,apad=whole_dur=${timeline.frames / FPS},atrim=0:${timeline.frames / FPS}[m]`);
   const audio = path.join(audioDir, 'episode.wav');
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...inputs.flatMap((input) => ['-i', input.file]), '-filter_complex', filters.join(';'), '-map', '[m]', '-ar', '48000', '-ac', '2', audio]);
-  const captions = prepareSocialCaptions(st, timeline.beats, audio);
+  const captions = await prepareSocialCaptions(st, timeline.beats, audio);
   const props: EggComedyProps = { ...timeline, captions, audio: 'audio/episode.wav' };
   writeJson(path.join(st.dir, 'render-props.json'), props);
   writeFileSync(path.join(out, 'narration-script.txt'), EGG_SCRIPT.map((line) => line.text).join('\n'));

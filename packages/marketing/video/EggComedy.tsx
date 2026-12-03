@@ -11,7 +11,7 @@ export interface EggBeatTiming { id: EggBeat; from: number; frames: number; capt
 export interface EggComedyProps { beats: EggBeatTiming[]; frames: number; audio: string | null; captions?: SocialCaptionCue[] }
 const INK = '#302238';
 const CREAM = '#FFF5DA';
-const CAMERA = 'translate(510 800) scale(1.4) translate(-510 -800)';
+
 
 const Note: React.FC<{ x: number; y: number; angle?: number; tick?: boolean; scale?: number }> = ({ x, y, angle = 0, tick, scale = 1 }) => <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
   <rect x="-179" y="-132" width="358" height="267" rx="8" fill="#142E2C" opacity="0.18" transform="translate(10 14)"/>
@@ -41,14 +41,15 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
   const entering = ease(f, [0, 15], [0, 1], EASE.settle);
   const pose: EggPose = ({ notice: 'curious', panic: 'alarmed', dodge: 'dodge', idea: 'thinking', mix: 'whisking', divide: 'presenting', relief: 'relieved' } as const)[beat.id];
   const jump = beat.id === 'dodge' ? Math.max(0, Math.sin(Math.min(1, Math.max(0, (f - 18) / 37)) * Math.PI)) : 0;
-  const x = beat.id === 'mix' ? 720 : beat.id === 'divide' ? 285 : beat.id === 'dodge' ? ease(f, [10, 52], [550, 650], EASE.inOut) : beat.id === 'notice' ? 420 : 530;
+  const x = beat.id === 'mix' ? 720 : beat.id === 'divide' ? 285 : beat.id === 'dodge' ? ease(f, [10, 52], [550, 590], EASE.inOut) : beat.id === 'notice' ? 480 : 530;
   const y = beat.id === 'mix' ? 790 : 860 - jump * 175;
   const characterScale = beat.id === 'mix' ? 0.82 : beat.id === 'divide' ? 0.92 : 1.08;
+  const camera = ({ notice: [1.8, 530, 800, 760], panic: [1.7, 520, 800, 760], dodge: [1.8, 505, 800 - jump * 100, 750], idea: [1.8, 600, 760, 700], mix: [1.55, 550, 780, 760], divide: [1.5, 510, 780, 740], relief: [1.75, 510, 800, 740] } as const)[beat.id];
+  const CAMERA = `translate(510 ${camera[3]}) scale(${camera[0]}) translate(${-camera[1]} ${-camera[2]})`;
   const hand = eggHand(-1, eggWhiskArm(f));
   const reliefHand = eggHand(1, 42);
   const shake = beat.id === 'panic' ? Math.sin(f * 0.8) * 3.5 : 0;
   const lean = beat.id === 'notice' ? -10 : beat.id === 'dodge' ? ease(f, [4, 15], [0, -18]) + ease(f, [17, 31], [0, 32]) - ease(f, [47, 61], [0, 14]) : beat.id === 'relief' ? Math.sin(f * 0.12) * 3 * (1 - p) : 0;
-  const title = ({ notice: 'HALF. AN. EGG.', panic: 'WHICH HALF?!', dodge: 'NOPE.', idea: 'WAIT. A WHISK.', mix: 'BEAT THE WHOLE EGG.', divide: 'WEIGH IT. USE HALF.', relief: 'STILL WHOLE.' } as const)[beat.id];
   return <AbsoluteFill>
     <svg width="1080" height="1920" viewBox="0 0 1080 1920" aria-label={`Original animated egg comedy: ${beat.id}`}>
       <defs><linearGradient id="egg-room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#294C48"/><stop offset="1" stopColor="#193A38"/></linearGradient></defs>
@@ -59,9 +60,8 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
       <path d="M0 1005 Q550 976 1080 1009 L1080 1920H0Z" fill="#A7C1B1"/>
       <path d="M0 1026 Q550 996 1080 1030" stroke="#719C8D" strokeWidth="9"/>
       </g>
-      <text x="510" y="340" textAnchor="middle" fontFamily="Lilita One" fontSize={beat.id === 'mix' || beat.id === 'divide' ? 63 : 82} fill={CREAM} transform={`translate(0 ${ease(f, [0, 12], [16, 0])})`}>{title}</text>
       <g transform={CAMERA}>
-      {beat.id === 'notice' && <Note x={650} y={ease(f, [0, 27], [230, 650]) + Math.sin(f * 0.13) * Math.exp(-f / 30) * 18} angle={ease(f, [4, 35], [-18, 7])}/>}
+      {beat.id === 'notice' && <Note x={650} scale={0.65} y={ease(f, [0, 27], [230, 530]) + Math.sin(f * 0.13) * Math.exp(-f / 30) * 18} angle={ease(f, [4, 35], [-18, 7])}/>}
       {beat.id === 'panic' && <g>
         <path d="M347 659H714" stroke="#E7B882" strokeWidth="7" strokeDasharray="15 11"/>
         <path d="M302 576V970" stroke="#E7B882" strokeWidth="17"/>

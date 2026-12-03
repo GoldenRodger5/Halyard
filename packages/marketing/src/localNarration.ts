@@ -3,6 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import os from 'node:os';
+import { createRequire } from 'node:module';
+import { REPO_ROOT } from './runContext.js';
 import path from 'node:path';
 import { duration, FPS, type Studio } from './studio.js';
 import { alignScript, captionCues, transcribe, WHISPER_MODEL, type TimedWord } from './makeShort.js';
@@ -12,7 +14,7 @@ export interface NarrationLine<Id extends string = string> { id: Id; text: strin
 export interface NarrationBeat<Id extends string = string> { id: Id; from: number; frames: number; caption: string }
 
 /** Reuses the existing local Whisper/script-alignment/cue pipeline; never a provider call. */
-export function prepareSocialCaptions(studio: Studio, beats: readonly NarrationBeat[], audioFile: string): SocialCaptionCue[] {
+export async function prepareSocialCaptions(studio: Studio, beats: readonly NarrationBeat[], audioFile: string): Promise<SocialCaptionCue[]> {
   const audioSha256 = createHash('sha256').update(readFileSync(audioFile)).digest('hex');
   const model = WHISPER_MODEL;
   const modelStat = statSync(model);
@@ -46,9 +48,28 @@ export function prepareSocialCaptions(studio: Studio, beats: readonly NarrationB
   if (wordMatchFraction < 0.8) throw new Error(`Actual narration/script word match is ${wordMatchFraction.toFixed(2)}; automatic caption alignment held for review.`);
   const aligned = alignScript(scriptWords, heard);
   const frames = beats.at(-1)!.from + beats.at(-1)!.frames;
-  const cues = captionCues(aligned, FPS).map((cue) => ({ ...cue, start: Math.max(0, cue.start), end: Math.min(frames, Math.max(cue.start + 1, cue.end)) }));
+  const fontFile = path.join(REPO_ROOT, 'packages/render/assets/fonts/Inter-SemiBold.woff');
+  const fontBytes = readFileSync(fontFile);
+  // Reuse Satori's already-installed OpenType reader; no host-font fallback or new package.
+  const renderRequire = createRequire(path.join(REPO_ROOT, 'packages/render/package.json'));
+  const fontReader = createRequire(renderRequire.resolve('satori'))('@shuding/opentype.js');
+  const font = await fontReader.parse(fontBytes.buffer.slice(fontBytes.byteOffset, fontBytes.byteOffset + fontBytes.byteLength));
+  const width = (text: string): number => font.getAdvanceWidth(text, 74, { kerning: true });
+  const lines = (text: string): string[] | null => {
+    if (width(text) <= 720) return [text];
+    const words = text.split(/\s+/);
+    const options = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]).filter((pair) => pair.every((line) => width(line) <= 720));
+    options.sort((a, b) => Math.abs(width(a[0]!) - width(a[1]!)) - Math.abs(width(b[0]!) - width(b[1]!)));
+    return options[0] ?? null;
+  };
+  const cues = captionCues(aligned, FPS, { maxWords: 6, maxChars: 80, natural: true, fits: (text) => lines(text) !== null }).map((cue) => {
+    const measured = lines(cue.text);
+    if (!measured) throw new Error('Caption exceeds two measured lines; do not shrink it below the readable size.');
+    return { ...cue, text: measured.join('\n'), start: Math.max(0, cue.start), end: Math.min(frames, Math.max(cue.start + 1, cue.end)) };
+  });
+  const captionLayout = { fontFile, fontSha256: createHash('sha256').update(fontBytes).digest('hex'), fontPx: 74, maxLineWidth: 720, maxLines: 2, profile: 'natural-phrases-v1' };
   if (cues.some((cue) => cue.start >= frames || cue.end <= cue.start)) throw new Error('Caption alignment lies outside its actual narration timeline.');
-  writeFileSync(path.join(studio.dir, 'caption-alignment.json'), JSON.stringify({ method: 'existing local Whisper, alignScript and captionCues', audioSha256, modelIdentity, cacheFile, wordMatchFraction, unmatched, discardedTimings, heard, aligned, cues, approval: 'Human listening and word-sync review required.' }, null, 2));
+  writeFileSync(path.join(studio.dir, 'caption-alignment.json'), JSON.stringify({ method: 'existing local Whisper, alignScript and captionCues', audioSha256, modelIdentity, cacheFile, captionLayout, wordMatchFraction, unmatched, discardedTimings, heard, aligned, cues, approval: 'Human listening and word-sync review required.' }, null, 2));
   return cues;
 }
 
@@ -79,5 +100,5 @@ export async function prepareLocalNarration<Id extends string>(studio: Studio, s
   const filters = voices.map((_, i) => { const ms = Math.round((timeline.beats[i]!.from / FPS + 0.3) * 1000); return `[${i}:a]adelay=${ms}|${ms}[a${i}]`; });
   filters.push(`${voices.map((_, i) => `[a${i}]`).join('')}amix=inputs=${voices.length}:normalize=0,apad=whole_dur=${timeline.frames / FPS},atrim=0:${timeline.frames / FPS}[m]`);
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...voices.flatMap((voice) => ['-i', voice.file]), '-filter_complex', filters.join(';'), '-map', '[m]', '-ar', '48000', '-ac', '2', path.join(audioDir, 'narration.wav')]);
-  return { ...timeline, captions: prepareSocialCaptions(studio, timeline.beats, path.join(audioDir, 'narration.wav')), audio: 'audio/narration.wav', voices };
+  return { ...timeline, captions: await prepareSocialCaptions(studio, timeline.beats, path.join(audioDir, 'narration.wav')), audio: 'audio/narration.wav', voices };
 }

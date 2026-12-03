@@ -148,22 +148,31 @@ export function alignScript(script: string[], heard: TimedWord[]): TimedWord[] {
   });
 }
 
-export function captionCues(timed: TimedWord[], fps = FPS): Array<{ start: number; end: number; text: string }> {
-  const cues: Array<{ start: number; end: number; text: string }> = [];
+export interface CaptionCueOptions { maxWords?: number; maxChars?: number; natural?: boolean; fits?: (text: string) => boolean }
+export function captionCues(timed: TimedWord[], fps = FPS, opts: CaptionCueOptions = {}): Array<{ start: number; end: number; text: string }> {
+  const groups: TimedWord[][] = [];
   let group: TimedWord[] = [];
-  const flush = () => {
-    if (!group.length) return;
-    cues.push({ start: Math.round(group[0]!.start * fps), end: Math.round(group.at(-1)!.end * fps), text: group.map((g) => g.word).join(' ') });
-    group = [];
-  };
-  for (const w of timed) {
-    const text = [...group, w].map((g) => g.word).join(' ');
-    if (group.length && (text.length > 26 || group.length >= 4)) flush();
-    group.push(w);
-    if (/[.,;:?]$/.test(w.word)) flush();
+  const fits = (words: TimedWord[]) => !opts.fits || opts.fits(words.map((word) => word.word).join(' '));
+  const flush = () => { if (group.length) groups.push(group); group = []; };
+  for (const word of timed) {
+    const candidate = [...group, word];
+    if (group.length && (candidate.map((item) => item.word).join(' ').length > (opts.maxChars ?? 26) || group.length >= (opts.maxWords ?? 4) || !fits(candidate))) flush();
+    group.push(word);
+    if (opts.natural ? /[.;:?!]$/.test(word.word) || (/,$/.test(word.word) && group.length >= 2) : /[.,;:?]$/.test(word.word)) flush();
   }
   flush();
-  // Hold each cue until the next one starts (no flicker in pauses shorter than 0.6s).
+  if (opts.natural) {
+    for (let i = 1; i < groups.length; i++) {
+      const previous = groups[i - 1]!, tail = groups[i]!;
+      if (tail.length > 2 || previous.length < 4 || /[.,;:?!]$/.test(previous.at(-1)!.word) || tail[0]!.start - previous.at(-1)!.end > 0.8) continue;
+      const together = [...previous, ...tail];
+      const choices = Array.from({ length: together.length - 3 }, (_, k) => k + 2).filter((k) => k <= (opts.maxWords ?? 4) && together.length - k <= (opts.maxWords ?? 4) && fits(together.slice(0, k)) && fits(together.slice(k)));
+      const score = (k: number) => Math.abs(k - together.length / 2) + (/^(a|an|the|and|or|to|for|with|if)$/i.test(together[k - 1]!.word) ? 10 : 0);
+      choices.sort((a, b) => score(a) - score(b));
+      if (choices[0] !== undefined) { groups[i - 1] = together.slice(0, choices[0]); groups[i] = together.slice(choices[0]); }
+    }
+  }
+  const cues = groups.map((words) => ({ start: Math.round(words[0]!.start * fps), end: Math.round(words.at(-1)!.end * fps), text: words.map((word) => word.word).join(' ') }));
   for (let k = 0; k < cues.length - 1; k++) if (cues[k + 1]!.start - cues[k]!.end < 18) cues[k]!.end = cues[k + 1]!.start;
   return cues;
 }
