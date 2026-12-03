@@ -115,6 +115,13 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (cmd === 'slides' && rest[0] === 'nugget') {
+    if (!flag('--captures') || !flag('--ingredient-capture') || !flag('--out')) throw new Error('usage: pnpm mk slides nugget --captures <manifest> --ingredient-capture <png> --out <new-directory>');
+    const { makeRecipeNugget } = await import('./formats/recipeNugget.js');
+    report(await makeRecipeNugget({ capturesManifest: flag('--captures')!, ingredientCapture: flag('--ingredient-capture')!, outDir: flag('--out')! }));
+    return;
+  }
+
   if (cmd === 'slides') {
     const [kind, name] = rest.filter((r) => !r.startsWith('--') && r !== flag('--date'));
     const { makeQuizSlides, makeSwapSlides, loadSlidesFile } = await import('./formats/slides.js');
