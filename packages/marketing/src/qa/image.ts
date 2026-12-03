@@ -143,6 +143,7 @@ export async function ocrAllPasses(png: Buffer): Promise<{ words: OcrWord[]; pas
   const passes: Array<[string, OcrWord[]]> = [
     ['vision', visionWords(png)],
     ['file', ocrWords(png)],
+    ['paragraph block', ocrWords(png, [], '6')],
     ['inverted', ocrWords(inverted)],
     ['rules removed', ocrWords(ruled)],
     ['white-text mask', ocrWords(whiteText)],
