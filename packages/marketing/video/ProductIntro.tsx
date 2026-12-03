@@ -43,14 +43,13 @@ export const ProductIntro: React.FC<ProductIntroProps> = ({ beats, audio, ingred
         <CutletRack x={510} y={790} crowded={id === 'hook'} split={id === 'payoff' ? Math.min(1, p * 2.2) : 0} frame={f}/>
         <text x="510" y="1120" textAnchor="middle" fontFamily="Inter" fontSize="39" fill={RED}>{id === 'hook' ? 'Cooking illustration' : 'A second rack and sheet, if needed'}</text>
       </g> : <g>
-        <path d="M130 1130H890" stroke="#D8C3A6" strokeWidth="3"/>
-        <text x="510" y="1150" textAnchor="middle" fontFamily="Inter" fontSize="37" fill="#6A5A4B">{id === 'ingredients' ? 'Recorded build-140 example · same recipe' : 'Actual web fixture capture · same recipe'}</text>
+        <text x="510" y="1150" textAnchor="middle" fontFamily="Inter" fontSize="37" fill="#6A5A4B">{id === 'ingredients' ? 'Recorded example · same recipe' : 'Web demo · same recipe'}</text>
       </g>}
     </svg>
     {id !== 'hook' && id !== 'payoff' && <div style={{ position: 'absolute', left: 120, top: id === 'method' ? 610 : 665, width: 744, padding: 18, borderRadius: 18, boxShadow: '0 22px 60px #5c42251f', background: '#FCFAF4', transform: `translateY(${(1 - Math.min(1, f / 15)) * 28}px)` }}>
       <Img src={staticFile(proof)} style={{ width: '100%', height: 'auto', display: 'block' }}/>
     </div>}
-    {ending && <div style={{ position: 'absolute', left: 120, top: 1500, width: 780, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18, color: RED, fontFamily: 'Inter', fontSize: 42, opacity: Math.min(1, (p - 0.6) * 6) }}><Img src={staticFile('brand/recipefix-mark-512.png')} style={{ width: 58, height: 58 }}/><span>recipefix.app</span></div>}
+    {ending && <div style={{ position: 'absolute', left: 120, top: 1155, width: 780, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18, color: RED, fontFamily: 'Inter', fontSize: 42, opacity: Math.min(1, (p - 0.6) * 6) }}><Img src={staticFile('brand/recipefix-mark-512.png')} style={{ width: 58, height: 58 }}/><span>recipefix.app</span></div>}
     <div style={{ position: 'absolute', left: 120, right: 180, top: 1245, padding: '17px 22px', borderRadius: 16, background: INK, color: PAPER, fontFamily: 'Inter', fontWeight: 600, fontSize: 72, lineHeight: 1.15, textAlign: 'center' }}>{beat?.caption}</div>
   </AbsoluteFill>;
 };

@@ -46,11 +46,11 @@ export async function makeProductIntro(opts: { capturesManifest: string; ingredi
   if (sha(nativeBytes) !== INGREDIENT_PROOF_SHA256) throw new Error('Ingredient capture is not the reviewed same-recipe build-140 proof.');
   const nativeMeta = await sharp(nativeBytes).metadata();
   if (nativeMeta.width !== 1206 || nativeMeta.height !== 2622) throw new Error('Expected the verified build-140 parmesan fixture capture at 1206x2622.');
-  await sharp(nativeBytes).extract({ left: 30, top: 1890, width: 1140, height: 260 }).png().toFile(path.join(proofDir, 'ingredients.png'));
+  await sharp(nativeBytes).extract({ left: 30, top: 1900, width: 1140, height: 200 }).png().toFile(path.join(proofDir, 'ingredients.png'));
   const original = source.captures.find((capture) => capture.id === 4)!;
   const rewritten = source.captures.find((capture) => capture.id === 3)!;
-  await sharp(verifiedImages.get(original.id)!).extract({ left: 210, top: 315, width: 960, height: 235 }).png().toFile(path.join(proofDir, 'original-method.png'));
-  await sharp(verifiedImages.get(rewritten.id)!).extract({ left: 40, top: 800, width: 1130, height: 430 }).png().toFile(path.join(proofDir, 'rewritten-method.png'));
+  await sharp(verifiedImages.get(original.id)!).extract({ left: 210, top: 245, width: 960, height: 370 }).png().toFile(path.join(proofDir, 'original-method.png'));
+  await sharp(verifiedImages.get(rewritten.id)!).extract({ left: 40, top: 480, width: 1130, height: 660 }).png().toFile(path.join(proofDir, 'rewritten-method.png'));
   sourceAssets.push({ id: nativeFile, provenance: 'Real build-140 native fixture, same named recorded parmesan adaptation; ingredient change cropped losslessly. Mixed-platform evidence, not one continuous session.', licence: 'first-party product-interface fixture capture; no dish photo included', sha256: sha(nativeBytes) });
   const narration = await prepareLocalNarration(st, PRODUCT_INTRO_SCRIPT, { minSeconds: 15, maxSeconds: 25 });
   const props: ProductIntroProps = { beats: narration.beats, frames: narration.frames, audio: narration.audio, ingredient: 'proof/ingredients.png', originalMethod: 'proof/original-method.png', rewrittenMethod: 'proof/rewritten-method.png' };
