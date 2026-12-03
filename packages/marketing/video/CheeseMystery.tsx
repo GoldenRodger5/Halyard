@@ -93,7 +93,7 @@ export const CheeseMystery: React.FC<CheeseMysteryProps> = ({ beats, audio, capt
       <rect width="1080" height="1920" fill={BG}/><ellipse cx="510" cy="825" rx="550" ry="650" fill="url(#lab-light)"/>
       <path d="M120 410H900" stroke="#4B626A" strokeWidth="2"/>
       <text x="510" y="350" textAnchor="middle" fontFamily="Inter" fontWeight="600" fontSize={scene === 'mystery' || scene === 'reveal' ? 53 : 65} fill={WHITE}>{title}</text>
-      <SceneArt scene={scene} p={p} frame={frame - start}/>
+      <g transform="translate(510 730) scale(1.25) translate(-510 -800)"><SceneArt scene={scene} p={p} frame={frame - start}/></g>
       <text x="120" y="1195" fill="#A7BDC0" fontFamily="Inter" fontSize="36">ILLUSTRATED EXPLANATION</text>
       <text x="120" y="1237" fill="#A7BDC0" fontFamily="Inter" fontSize="31">Agroscope · research published 2015 / 2026</text>
     </svg>
