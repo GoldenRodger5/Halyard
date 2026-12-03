@@ -1,5 +1,7 @@
 ## Current completion receipt — December 3, refined candidates
 
+Documentation integration: current main `28c810f38f663bf54b7f81beab83b5516bfaf9ce` merged onto qualified creative `2ada51292b8aa9b315c21b1a4c396c0665f8a233`; incoming acceptance/history and current owner/human holds are preserved. Runtime/media content is identical to the qualified creative parent. No tests/builds repeated for this documentation-only merge.
+
 This section supersedes earlier 41-draft/43-item and missing-producer checkpoints; historical receipts and raw failures below remain unchanged. No publication or paid call occurred.
 
 - **Engineering:** genuine fresh migration+seed replay produced 132 total tables, including 50 recovered tables. Eight package typechecks passed. The integrated 394-file/4,632-test run passed 4,622 tests and failed 10 in eight files; only failed/affected files were recovered (30/30), followed by focused identity checks, lint and a production build. This is not a second whole-suite pass. Proof: `/Volumes/T9/Developer/Builds/halyard-integrated-20261203-be3vbbiw/`. Real Tesseract image checks remain; optional cold Swift OCR timeout and supported backend choice are preserved.

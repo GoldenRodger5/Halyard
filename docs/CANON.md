@@ -66,6 +66,14 @@ This receipt supersedes earlier missing-foundation/shim and file-only-intake sta
 
 > **Current creative acceptance amendment (December 2 afternoon):** [Creative direction and acceptance](CREATIVE_DIRECTION_AND_ACCEPTANCE_20261202.md) supersedes the earlier lead-film acceptance assumptions. Technical QA is not creative approval. Distinct product, character/game, history, preparation and editorial formats; actual full playback and listening, correct facts and exact owner approval before publication. Preserve H0 baseline gates and brand isolation. The coordinator independently reviews actual outputs; the implementation uses available supported tooling. No additional renderer or unapproved spending.
 
+## Preserved incoming main checkpoint — December 2 historical context
+
+The current completion receipt above governs later qualification; original acceptance and ownership requirements remain preserved below. Historical staffing names are not current agent assignments.
+
+> **Current creative acceptance amendment (December 2 afternoon):** [Creative direction and acceptance](CREATIVE_DIRECTION_AND_ACCEPTANCE_20261202.md) supersedes the earlier lead-film acceptance assumptions. Technical QA is not creative approval. Distinct product, character/game, history, preparation and editorial formats; actual full playback and listening, correct facts and exact owner approval before publication. Preserve H0 baseline gates and brand isolation. Fable reviews direction and actual outputs; Sonnet implements. No additional renderer or unapproved spending.
+
+> **First-brand creative assignment, Dec 2:** [RecipeFix creative acceptance handoff](RECIPEFIX_CREATIVE_ACCEPTANCE_HANDOFF_20261202.md) defines latest 139-file/38-placement intake, selective revision and actual playback/creative gates. RecipeFix owns product truth; Halyard owns production. Fable lead plus one Sonnet Halyard worker and one Sonnet RecipeFix worker total across portfolio. Preserve H0 first and four-branch target.
+
 # Halyard — canonical operating specification
 2026-12-02 UTC | Owner-approved direction: a reusable premium internal creative studio, not another app redesign. This document is the active policy and product vision. [BUILD-PLAN.md](BUILD-PLAN.md) is the execution order; [STATUS.md](STATUS.md) records current evidence. The detailed [reconciliation and media pipeline](HALYARD_RECONCILIATION_AND_MEDIA_PIPELINE_20261202.md), [portfolio canon](PORTFOLIO_CREATIVE_PRODUCTION_CANON_20261202.md), and [Git ref inventory](HALYARD_REF_INVENTORY_20261202.md) are supporting authoritative scope/evidence. Older plans remain historical where contradictory. Existing engineering, source rights, ownership, spending and publishing guards remain mandatory.
 
