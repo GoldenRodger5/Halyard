@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { EGG_BEATS, type EggBeatTiming, type EggComedyProps } from '../../video/EggComedy.js';
+import { cueChecks, prepareSocialCaptions } from '../localNarration.js';
 import { REPO_ROOT } from '../runContext.js';
 import { check, duration, FPS, loudnessChecked, openStudio, probe, qaFilmCaptions, renderStills, renderVideo, writeJson, type StudioRecord } from '../studio.js';
 
@@ -65,7 +66,8 @@ export async function makeEggComedy(opts: { outDir: string; date?: string; still
   filters.push(`${inputs.map((_, i) => `[a${i}]`).join('')}amix=inputs=${inputs.length}:normalize=0,apad=whole_dur=${timeline.frames / FPS},atrim=0:${timeline.frames / FPS}[m]`);
   const audio = path.join(audioDir, 'episode.wav');
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...inputs.flatMap((input) => ['-i', input.file]), '-filter_complex', filters.join(';'), '-map', '[m]', '-ar', '48000', '-ac', '2', audio]);
-  const props: EggComedyProps = { ...timeline, audio: 'audio/episode.wav' };
+  const captions = prepareSocialCaptions(st, timeline.beats, audio);
+  const props: EggComedyProps = { ...timeline, captions, audio: 'audio/episode.wav' };
   writeJson(path.join(st.dir, 'render-props.json'), props);
   writeFileSync(path.join(out, 'narration-script.txt'), EGG_SCRIPT.map((line) => line.text).join('\n'));
   const keyFrames = timeline.beats.flatMap((beat) => (beat.id === 'dodge' ? [12, 36, 65] : [Math.floor(beat.frames * 0.65)]).map((offset) => beat.from + Math.min(beat.frames - 1, offset)));
@@ -81,15 +83,15 @@ export async function makeEggComedy(opts: { outDir: string; date?: string; still
     check('delivery.video', Boolean(technical && technical.width === 1080 && technical.height === 1920 && technical.codec === 'h264' && technical.fps === '30/1' && technical.audio && Math.abs(technical.seconds - timeline.frames / FPS) < 0.2), video ? `${technical?.width}x${technical?.height}, ${technical?.codec}` : 'Still checkpoint only; video QA outstanding.'),
     check('audio.loudness', Boolean(loudness && Math.abs(loudness.lufs + 14) <= 1 && loudness.peak <= -1.5), loudness ? `${loudness.lufs} LUFS, ${loudness.peak} dBTP` : 'No video audio qualification.'),
   ];
-  if (video) checks.push(...await qaFilmCaptions(st, video, timeline.beats));
-  const sourceFiles = ['video/EggComedy.tsx', 'video/characters/EggCharacter.tsx', 'src/formats/egg.ts'].map((file) => ({ id: file, provenance: 'Original SVG/React illustration and deterministic animation authored in Halyard.', licence: 'first-party original source', sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))) }));
+  if (video) checks.push(...await qaFilmCaptions(st, video, cueChecks(captions)));
+  const sourceFiles = ['video/EggComedy.tsx', 'video/characters/EggCharacter.tsx', 'src/formats/egg.ts', 'src/localNarration.ts', 'video/SocialCaptions.tsx'].map((file) => ({ id: file, provenance: 'Original SVG/React illustration and deterministic animation authored in Halyard.', licence: 'first-party original source', sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))) }));
   const record: StudioRecord = {
     schema: 1, id: st.id, brand: 'recipefix', format: 'original-character-comedy', summary: 'Pip encounters half an egg: a physical kitchen comedy with a practical answer.', made_at: new Date().toISOString(),
     outputs: { video, slides: stills },
     posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'Half an egg. Zero shell surgery. Whisk the whole egg, weigh the mixture, and use half by weight.', ai_voice: true } } : {},
     sources: [{ name: 'King Arthur Baking — reducing a recipe, accounting for eggs', url: EGG_SOURCE, quote: 'Whisk the whole egg and divide the mixed egg by weight; no fixed egg-weight assumption.' }],
     claims: [], assets: sourceFiles, qa: { passed: checks.every((result) => result.passed), checks }, cost_usd: 0,
-    disclosures: { voice: 'Synthetic macOS Samantha, local; human audio approval outstanding.', art: 'Original code-drawn characters and props, not product UI or real cooking footage.', fonts: 'Inter and Lilita One, existing SIL Open Font License assets; no new downloads.', foley: 'Original FFmpeg lavfi synthesized cues, no third-party recordings.', product_promotion: 'No RecipeFix name, logo, product claim or CTA appears in the film.', review: 'Unapproved. Technical checks do not establish creative quality, factual approval, audio performance or publication authorization.' },
+    disclosures: { captions: 'Automatic local Whisper timing aligned to the exact script; interpolation and word sync require listening review.', voice: 'Synthetic macOS Samantha, local; human audio approval outstanding.', art: 'Original code-drawn characters and props, not product UI or real cooking footage.', fonts: 'Inter and Lilita One, existing SIL Open Font License assets; no new downloads.', foley: 'Original FFmpeg lavfi synthesized cues, no third-party recordings.', product_promotion: 'No RecipeFix name, logo, product claim or CTA appears in the film.', review: 'Unapproved. Technical checks do not establish creative quality, factual approval, audio performance or publication authorization.' },
   };
   writeJson(path.join(out, 'record.json'), record);
   writeJson(path.join(st.dir, 'record.json'), record);

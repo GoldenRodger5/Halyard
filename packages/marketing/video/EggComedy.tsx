@@ -1,4 +1,5 @@
 import React from 'react';
+import { SocialCaptions, type SocialCaptionCue } from './SocialCaptions.js';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from 'remotion';
 import { EggCharacter, Whisk, eggHand, eggWhiskArm, type EggPose } from './characters/EggCharacter.js';
 import { FONTS } from './kit.js';
@@ -7,7 +8,7 @@ import { ease, EASE } from './premium/motion.js';
 export const EGG_BEATS = ['notice', 'panic', 'dodge', 'idea', 'mix', 'divide', 'relief'] as const;
 export type EggBeat = (typeof EGG_BEATS)[number];
 export interface EggBeatTiming { id: EggBeat; from: number; frames: number; caption: string }
-export interface EggComedyProps { beats: EggBeatTiming[]; frames: number; audio: string | null }
+export interface EggComedyProps { beats: EggBeatTiming[]; frames: number; audio: string | null; captions?: SocialCaptionCue[] }
 const INK = '#302238';
 const CREAM = '#FFF5DA';
 const CAMERA = 'translate(510 800) scale(1.4) translate(-510 -800)';
@@ -109,12 +110,12 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
       </g>}
       </g>
     </svg>
-    <div style={{ position: 'absolute', left: 120, right: 180, top: 1260, color: CREAM, background: '#18332F', borderRadius: 18, padding: '16px 25px', textAlign: 'center', fontFamily: 'Inter', fontWeight: 600, fontSize: 72, lineHeight: 1.15 }}>{beat.caption}</div>
   </AbsoluteFill>;
 };
 
-export const EggComedy: React.FC<EggComedyProps> = ({ beats, audio }) => <AbsoluteFill>
+export const EggComedy: React.FC<EggComedyProps> = ({ beats, audio, captions }) => <AbsoluteFill>
   <style>{FONTS}</style>
   {audio && <Audio src={staticFile(audio)}/>}
   {beats.map((beat) => <Sequence key={beat.id} from={beat.from} durationInFrames={beat.frames}><BeatScene beat={beat}/></Sequence>)}
+  <SocialCaptions cues={captions ?? []} emphasis={['half', 'whole', 'weight']}/>
 </AbsoluteFill>;

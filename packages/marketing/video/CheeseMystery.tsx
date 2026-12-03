@@ -1,11 +1,12 @@
 import React from 'react';
+import { SocialCaptions, type SocialCaptionCue } from './SocialCaptions.js';
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from 'remotion';
 import { FONTS } from './kit.js';
 import type { NarrationBeat } from '../src/localNarration.js';
 
 export const CHEESE_SCENES = ['mystery', 'gas', 'lab', 'dose', 'scan', 'nucleus', 'test', 'filter', 'reveal'] as const;
 type Scene = (typeof CHEESE_SCENES)[number];
-export interface CheeseMysteryProps { beats: NarrationBeat[]; frames: number; audio: string | null }
+export interface CheeseMysteryProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions?: SocialCaptionCue[] }
 const BG = '#111C2A', WHITE = '#FAF3E2', GOLD = '#F6C759', BLUE = '#8EE5E5';
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const points = [[-157,-104,32],[-65,-171,25],[70,-143,39],[171,-63,22],[-115,17,46],[19,-14,32],[125,60,48],[-105,137,29],[6,155,41],[176,160,18]];
@@ -77,7 +78,7 @@ const SceneArt: React.FC<{ scene: Scene; p: number; frame: number }> = ({ scene,
   </g>;
 };
 
-export const CheeseMystery: React.FC<CheeseMysteryProps> = ({ beats, audio }) => {
+export const CheeseMystery: React.FC<CheeseMysteryProps> = ({ beats, audio, captions }) => {
   const frame = useCurrentFrame();
   const active = beats.find((beat) => frame >= beat.from && frame < beat.from + beat.frames) ?? beats.at(-1);
   const scene = (active?.id.split('-')[0] ?? 'mystery') as Scene;
@@ -96,6 +97,6 @@ export const CheeseMystery: React.FC<CheeseMysteryProps> = ({ beats, audio }) =>
       <text x="120" y="1195" fill="#A7BDC0" fontFamily="Inter" fontSize="36">ILLUSTRATED EXPLANATION</text>
       <text x="120" y="1237" fill="#A7BDC0" fontFamily="Inter" fontSize="31">Agroscope · research published 2015 / 2026</text>
     </svg>
-    <div style={{ position: 'absolute', left: 120, right: 180, top: 1270, padding: '15px 21px', borderRadius: 15, background: '#08131E', color: WHITE, fontFamily: 'Inter', fontWeight: 600, fontSize: 72, lineHeight: 1.15, textAlign: 'center' }}>{active?.caption}</div>
+    <SocialCaptions cues={captions ?? []} accent={BLUE} emphasis={['gas', 'air', 'nuclei']}/>
   </AbsoluteFill>;
 };

@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import type { ProductIntroProps } from '../../video/ProductIntro.js';
-import { prepareLocalNarration } from '../localNarration.js';
+import { cueChecks, prepareLocalNarration } from '../localNarration.js';
 import { REPO_ROOT } from '../runContext.js';
 import { check, FPS, loudnessChecked, openStudio, probe, qaFilmCaptions, qaFrame, renderStills, renderVideo, writeJson, type StudioRecord } from '../studio.js';
 
@@ -17,7 +17,7 @@ export const PRODUCT_INTRO_SCRIPT = [
 ] as const;
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 // Pinned after actual frame review: the build-140 same-recipe ingredient proof.
-const INGREDIENT_PROOF_SHA256 = '3155fa46925fe9f532ebb0f8de8bc9d3532b8f99ded1083d00229b54011ea6e5';
+export const INGREDIENT_PROOF_SHA256 = '3155fa46925fe9f532ebb0f8de8bc9d3532b8f99ded1083d00229b54011ea6e5';
 interface CaptureManifest { native: boolean; kind: string; recipe: string; sourceHead: string; sourceQualification?: string; limitations: string[]; captures: Array<{ id: number; file: string; sha256: string }> }
 
 export function validateProductIntroSources(source: CaptureManifest) {
@@ -53,17 +53,21 @@ export async function makeProductIntro(opts: { capturesManifest: string; ingredi
   await sharp(verifiedImages.get(rewritten.id)!).extract({ left: 40, top: 480, width: 1130, height: 660 }).png().toFile(path.join(proofDir, 'rewritten-method.png'));
   sourceAssets.push({ id: nativeFile, provenance: 'Real build-140 native fixture, same named recorded parmesan adaptation; ingredient change cropped losslessly. Mixed-platform evidence, not one continuous session.', licence: 'first-party product-interface fixture capture; no dish photo included', sha256: sha(nativeBytes) });
   const narration = await prepareLocalNarration(st, PRODUCT_INTRO_SCRIPT, { minSeconds: 15, maxSeconds: 25 });
-  const props: ProductIntroProps = { beats: narration.beats, frames: narration.frames, audio: narration.audio, ingredient: 'proof/ingredients.png', originalMethod: 'proof/original-method.png', rewrittenMethod: 'proof/rewritten-method.png' };
+  const photoFile = path.join(REPO_ROOT, 'packages/marketing/assets/photos/crispy-chicken-parmesan-4x3-1200.webp');
+  const photoBytes = readFileSync(photoFile);
+  writeFileSync(path.join(proofDir, 'recipe-example.webp'), photoBytes);
+  sourceAssets.push({ id: photoFile, provenance: 'Existing RecipeFix catalog example photo; Unsplash1632778149955-e80f8ceca2e8, packages/marketing/assets/photos/PROVENANCE.md. Complete4:3source, not a photographed adaptation or tested result.', licence: 'Unsplash License, existing rights-cleared asset; no new download', sha256: sha(photoBytes) });
+  const props: ProductIntroProps = { beats: narration.beats, captions: narration.captions, frames: narration.frames, audio: narration.audio, foodPhoto: 'proof/recipe-example.webp', ingredient: 'proof/ingredients.png', originalMethod: 'proof/original-method.png', rewrittenMethod: 'proof/rewritten-method.png' };
   writeJson(path.join(st.dir, 'render-props.json'), props); writeFileSync(path.join(out, 'source-captures.json'), manifestBytes);
   writeFileSync(path.join(out, 'narration-script.txt'), PRODUCT_INTRO_SCRIPT.map((line) => line.text).join('\n'));
-  const keyFrames = narration.beats.map((beat) => beat.from + Math.floor(beat.frames * 0.72));
+  const keyFrames = [18, ...narration.beats.map((beat) => beat.from + Math.floor(beat.frames * 0.72))];
   const stills = await renderStills(st, 'ProductIntro', props as unknown as Record<string, unknown>, keyFrames, 'proof', { scale: 0.5, outDir: out });
   const tiles = await Promise.all(stills.map(async (file, i) => ({ input: await sharp(file).resize(270, 480).toBuffer(), left: (i % 3) * 270, top: Math.floor(i / 3) * 480 })));
   await sharp({ create: { width: 810, height: 960, channels: 3, background: '#F7F3EA' } }).composite(tiles).jpeg({ quality: 92 }).toFile(path.join(out, 'contact.jpg'));
   const video = opts.stillsOnly ? undefined : await renderVideo(st, 'ProductIntro', props as unknown as Record<string, unknown>, narration.frames, 'product-introduction', { outDir: out, audio: 'normalise', crf: 17 });
   const metadata = video ? probe(video) : null, loud = video ? loudnessChecked(video) : null;
   const checks = [check('duration.band', narration.frames >= 15 * FPS && narration.frames <= 25 * FPS, `${narration.frames / FPS} seconds`), check('evidence.hashes', true, 'Actual source bytes verified before lossless proof crops.'), check('narration.fit', narration.voices.every((voice, i) => (voice.seconds + 0.3) * FPS <= narration.beats[i]!.frames), 'Each caption follows its measured narration phrase.'), check('delivery.video', Boolean(metadata && metadata.width === 1080 && metadata.height === 1920 && metadata.fps === '30/1' && metadata.audio), video ? 'Actual 1080x1920/30fps video and audio.' : 'Still checkpoint only.'), check('audio.loudness', Boolean(loud && Math.abs(loud.lufs + 14) <= 1 && loud.peak <= -1.5), loud ? `${loud.lufs} LUFS, ${loud.peak} dBTP` : 'Audio QA pending.')];
-  if (video) checks.push(...await qaFilmCaptions(st, video, narration.beats));
+  if (video) checks.push(...await qaFilmCaptions(st, video, cueChecks(narration.captions)));
   if (video) {
     const proofReadbacks = [
       { id: 'ingredients', text: [{ text: '½ cup all-purpose flour', min: 0.8 }, { text: '¾ cup gluten-free all-purpose flour blend' }] },
@@ -73,11 +77,11 @@ export async function makeProductIntro(opts: { capturesManifest: string; ingredi
     ];
     for (const proof of proofReadbacks) {
       const beat = narration.beats.find((entry) => entry.id === proof.id)!;
-      checks.push(...await qaFrame(st, video, (beat.from + Math.floor(beat.frames * 0.93)) / FPS, `proof-${proof.id}`, proof.text));
+      checks.push(...await qaFrame(st, video, (beat.from + Math.floor(beat.frames * 0.93)) / FPS, `proof-${proof.id}`, proof.text, undefined, { x0: 120, y0: 270, x1: 900, y1: 1560 }));
     }
   }
-  const codeAssets = ['video/ProductIntro.tsx', 'src/formats/productIntro.ts', 'src/localNarration.ts'].map((file) => ({ id: file, provenance: 'Original cooking illustration/composition and local narration source.', licence: 'first-party original source; existing Inter/Instrument Serif SIL OFL fonts', sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))) }));
-  const record: StudioRecord = { schema: 1, id: st.id, brand: 'recipefix', format: 'short-product-introduction', summary: 'Same parmesan example: the flour changes, then the rack-space method changes.', made_at: new Date().toISOString(), outputs: { video, slides: stills }, posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'The flour changes. The method changes too. Recorded RecipeFix parmesan example, adapted for six. Cooking illustrations; product evidence assembled from build-140 and web fixture captures.', ai_voice: true } } : {}, sources: [{ name: 'Product-owned same-recipe capture manifest', url: manifestFile, quote: source.limitations.join(' ') }, { name: 'Actual recorded build-140 ingredient change', url: nativeFile, quote: 'Same named parmesan adaptation; original and gluten-free flour line shown in actual interface.' }], claims: ['core.rewrites_steps'], assets: [...sourceAssets, ...codeAssets], qa: { passed: checks.every((result) => result.passed), checks }, cost_usd: 0, disclosures: { voice: 'Synthetic macOS Samantha, local; human audio approval outstanding.', imagery: 'Cutlets/racks are original explanatory illustration, not real cooking footage or tested results. UI is losslessly cropped from genuine fixtures.', sourceScope: source, sourceIdentity: `${source.sourceQualification ?? 'Web HEAD alone does not establish clean source; preserve product-owned dirty-tree limitations.'} Ingredient proof is older native build140. Not native-current/Dynamic-Type or complete release qualification.`, review: 'Unapproved. Product truth, playback/creative/rights review and exact owner approval remain required.' } };
+  const codeAssets = ['video/ProductIntro.tsx', 'src/formats/productIntro.ts', 'src/localNarration.ts', 'video/SocialCaptions.tsx'].map((file) => ({ id: file, provenance: 'Original cooking illustration/composition and local narration source.', licence: 'first-party original source; existing Inter/Instrument Serif SIL OFL fonts', sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))) }));
+  const record: StudioRecord = { schema: 1, id: st.id, brand: 'recipefix', format: 'short-product-introduction', summary: 'Same parmesan example: the flour changes, then the rack-space method changes.', made_at: new Date().toISOString(), outputs: { video, slides: stills }, posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'The flour changes. The method changes too. Recorded RecipeFix parmesan example, adapted for six. Cooking illustrations; product evidence assembled from build-140 and web fixture captures.', ai_voice: true } } : {}, sources: [{ name: 'Product-owned same-recipe capture manifest', url: manifestFile, quote: source.limitations.join(' ') }, { name: 'Actual recorded build-140 ingredient change', url: nativeFile, quote: 'Same named parmesan adaptation; original and gluten-free flour line shown in actual interface.' }], claims: ['core.rewrites_steps'], assets: [...sourceAssets, ...codeAssets], qa: { passed: checks.every((result) => result.passed), checks }, cost_usd: 0, disclosures: { captions: 'Automatic local Whisper timing aligned to the exact script; interpolation and word sync require listening review.', voice: 'Synthetic macOS Samantha, local; human audio approval outstanding.', imagery: 'Complete original catalog dish photograph is labelled recipe example photo, never a photographed adaptation or tested result. Cutlets/racks are original explanatory illustration. UI is losslessly cropped from genuine fixtures.', sourceScope: source, sourceIdentity: `${source.sourceQualification ?? 'Web HEAD alone does not establish clean source; preserve product-owned dirty-tree limitations.'} Ingredient proof is older native build140. Not native-current/Dynamic-Type or complete release qualification.`, review: 'Unapproved. Product truth, playback/creative/rights review and exact owner approval remain required.' } };
   writeJson(path.join(out, 'record.json'), record); writeJson(path.join(st.dir, 'record.json'), record);
   writeJson(path.join(out, 'render-receipt.json'), { sourceHead: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), sourceManifestSha256: sha(manifestBytes), codeAssets, sourceAssets, frames: narration.frames, keyFrames, propsSha256: sha(Buffer.from(JSON.stringify(props))), playbackApproval: 'outstanding', files: [...stills, ...(video ? [video] : [])].map((file) => ({ file, sha256: sha(readFileSync(file)) })) });
   return record;

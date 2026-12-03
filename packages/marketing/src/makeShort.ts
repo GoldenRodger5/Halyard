@@ -23,7 +23,7 @@ import { qaVideo } from './qa/video.js';
 
 export const FPS = 30;
 export const TEXT_BOX = { x0: 120, y0: 270, x1: 900, y1: 1250 };
-const WHISPER_MODEL = process.env.WHISPER_MODEL || path.join(process.env.HOME ?? '', '.halyard-models/ggml-base.en.bin');
+export const WHISPER_MODEL = process.env.WHISPER_MODEL || path.join(process.env.HOME ?? '', '.halyard-models/ggml-base.en.bin');
 /** Halyard's own figure for ElevenLabs (`ELEVENLABS_USD_PER_1K_CHARS`, default $0.22). An estimate, not a bill. */
 const ELEVENLABS_USD_PER_1K = Number(process.env.ELEVENLABS_USD_PER_1K_CHARS || 0.22);
 
@@ -105,8 +105,8 @@ export interface TimedWord {
 }
 
 /** whisper.cpp, one word per segment (`-ml 1`), JSON out. */
-export function transcribe(wav: string, outBase: string): TimedWord[] {
-  execFileSync('whisper-cli', ['-m', WHISPER_MODEL, '-f', wav, '-ml', '1', '-sow', '-oj', '-of', outBase, '-np'], { stdio: 'ignore' });
+export function transcribe(wav: string, outBase: string, opts: { threads?: number } = {}): TimedWord[] {
+  execFileSync('whisper-cli', ['-m', WHISPER_MODEL, '-t', String(opts.threads ?? 2), '-f', wav, '-ml', '1', '-sow', '-oj', '-of', outBase, '-np'], { stdio: 'ignore' });
   const j = JSON.parse(readFileSync(`${outBase}.json`, 'utf8')) as { transcription: Array<{ offsets: { from: number; to: number }; text: string }> };
   return j.transcription
     .map((s) => ({ word: s.text.trim(), start: s.offsets.from / 1000, end: s.offsets.to / 1000 }))

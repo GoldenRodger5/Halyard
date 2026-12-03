@@ -1,11 +1,53 @@
 /** Shared local narration preparation for existing Remotion compositions. No providers. */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import os from 'node:os';
 import path from 'node:path';
 import { duration, FPS, type Studio } from './studio.js';
+import { alignScript, captionCues, transcribe, WHISPER_MODEL, type TimedWord } from './makeShort.js';
+import type { SocialCaptionCue } from '../video/SocialCaptions.js';
 
 export interface NarrationLine<Id extends string = string> { id: Id; text: string; minSeconds: number }
 export interface NarrationBeat<Id extends string = string> { id: Id; from: number; frames: number; caption: string }
+
+/** Reuses the existing local Whisper/script-alignment/cue pipeline; never a provider call. */
+export function prepareSocialCaptions(studio: Studio, beats: readonly NarrationBeat[], audioFile: string): SocialCaptionCue[] {
+  const audioSha256 = createHash('sha256').update(readFileSync(audioFile)).digest('hex');
+  const model = WHISPER_MODEL;
+  const modelStat = statSync(model);
+  const modelIdentity = `${model}:${modelStat.size}:${modelStat.mtimeMs}`;
+  const key = createHash('sha256').update(`${audioSha256}|${modelIdentity}|local-captions-v1`).digest('hex');
+  const cacheDir = process.env.MK_CAPTION_CACHE ?? path.join(os.tmpdir(), 'halyard-caption-cache');
+  mkdirSync(cacheDir, { recursive: true });
+  const cacheFile = path.join(cacheDir, `${key}.json`);
+  let heard: TimedWord[];
+  if (existsSync(cacheFile)) {
+    const cached = JSON.parse(readFileSync(cacheFile, 'utf8'));
+    if (cached.audioSha256 !== audioSha256 || cached.modelIdentity !== modelIdentity || !Array.isArray(cached.heard)) throw new Error('Cached caption identity is invalid.');
+    heard = cached.heard;
+  } else {
+    const wav = path.join(studio.dir, 'caption-narration-16k.wav');
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', audioFile, '-ar', '16000', '-ac', '1', wav]);
+    heard = transcribe(wav, path.join(cacheDir, `${key}.raw`), { threads: 2 });
+    writeFileSync(cacheFile, JSON.stringify({ audioSha256, modelIdentity, heard }));
+  }
+  if (!heard.length || heard.some((word) => !Number.isFinite(word.start) || !Number.isFinite(word.end) || word.start < 0 || word.end <= word.start)) throw new Error('Local caption transcription has no valid word timing.');
+  const scriptWords = beats.flatMap((beat) => beat.caption.split(/\s+/));
+  const normalise = (word: string) => word.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const heardKeys = new Set(heard.map((word) => normalise(word.word)));
+  const unmatched = scriptWords.filter((word) => !heardKeys.has(normalise(word)));
+  const wordMatchFraction = 1 - unmatched.length / scriptWords.length;
+  if (wordMatchFraction < 0.8) throw new Error(`Actual narration/script word match is ${wordMatchFraction.toFixed(2)}; automatic caption alignment held for review.`);
+  const aligned = alignScript(scriptWords, heard);
+  const frames = beats.at(-1)!.from + beats.at(-1)!.frames;
+  const cues = captionCues(aligned, FPS).map((cue) => ({ ...cue, start: Math.max(0, cue.start), end: Math.min(frames, Math.max(cue.start + 1, cue.end)) }));
+  if (cues.some((cue) => cue.start >= frames || cue.end <= cue.start)) throw new Error('Caption alignment lies outside its actual narration timeline.');
+  writeFileSync(path.join(studio.dir, 'caption-alignment.json'), JSON.stringify({ method: 'existing local Whisper, alignScript and captionCues', audioSha256, modelIdentity, cacheFile, wordMatchFraction, unmatched, heard, aligned, cues, approval: 'Human listening and word-sync review required.' }, null, 2));
+  return cues;
+}
+
+export const cueChecks = (cues: readonly SocialCaptionCue[]) => cues.map((cue) => ({ from: cue.start, frames: cue.end - cue.start, caption: cue.text }));
 export function narrationTimeline<Id extends string>(script: readonly NarrationLine<Id>[], measured: number[], band: { minSeconds: number; maxSeconds: number }) {
   if (!script.length || script.length !== measured.length || new Set(script.map((line) => line.id)).size !== script.length ||
       measured.some((seconds) => !Number.isFinite(seconds) || seconds <= 0) || script.some((line) => !line.text.trim() || !Number.isFinite(line.minSeconds) || line.minSeconds <= 0)) throw new Error('Narration needs unique beats and actual positive speech durations.');
@@ -32,5 +74,5 @@ export async function prepareLocalNarration<Id extends string>(studio: Studio, s
   const filters = voices.map((_, i) => { const ms = Math.round((timeline.beats[i]!.from / FPS + 0.3) * 1000); return `[${i}:a]adelay=${ms}|${ms}[a${i}]`; });
   filters.push(`${voices.map((_, i) => `[a${i}]`).join('')}amix=inputs=${voices.length}:normalize=0,apad=whole_dur=${timeline.frames / FPS},atrim=0:${timeline.frames / FPS}[m]`);
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...voices.flatMap((voice) => ['-i', voice.file]), '-filter_complex', filters.join(';'), '-map', '[m]', '-ar', '48000', '-ac', '2', path.join(audioDir, 'narration.wav')]);
-  return { ...timeline, audio: 'audio/narration.wav', voices };
+  return { ...timeline, captions: prepareSocialCaptions(studio, timeline.beats, path.join(audioDir, 'narration.wav')), audio: 'audio/narration.wav', voices };
 }
