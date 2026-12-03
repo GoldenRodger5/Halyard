@@ -6,7 +6,7 @@
  * The owner's own yes/no is the real gate; this page is how they give it quickly.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { POST_BAR, type Critique } from './critique.js';
 import { REPO_ROOT } from './runContext.js';
@@ -17,9 +17,11 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const KEYS = ['stop', 'stay', 'engage', 'human'] as const;
 const LABEL = { stop: 'Stops the scroll', stay: 'Watches to the end', engage: 'Comments or saves', human: 'Looks made by a person' };
 
-export function buildReviewPage(runDirs: string[], opts: { title: string; outDir: string; reuseMedia?: boolean }): string {
+export function buildReviewPage(runDirs: string[], opts: { title: string; outDir: string; reuseMedia?: boolean; compareRuns?: Record<string, string[]> }): string {
   const out = opts.outDir;
   mkdirSync(path.join(out, 'v'), { recursive: true });
+  mkdirSync(path.join(out, 'fonts'), { recursive: true });
+  for (const font of ['Inter-Regular.woff', 'Inter-SemiBold.woff', 'InstrumentSerif-Regular.ttf']) copyFileSync(path.join(REPO_ROOT, 'packages/render/assets/fonts', font), path.join(out, 'fonts', font));
   const cards: string[] = [];
   for (const dir of runDirs) {
     const r = JSON.parse(readFileSync(path.join(dir, 'record.json'), 'utf8')) as StudioRecord & { series?: { name: string }; intake?: CampaignIntake };
@@ -30,15 +32,16 @@ export function buildReviewPage(runDirs: string[], opts: { title: string; outDir
     let media: string;
     if (r.outputs.video) {
       const video = path.resolve(REPO_ROOT, r.outputs.video);
+      const poster = r.intake?.previewCover ?? r.outputs.slides?.[0];
       if (opts.reuseMedia) {
-        media = `<video controls playsinline preload="none"${r.intake?.previewCover ? ` poster="${mediaUrl(r.intake.previewCover)}"` : ''} src="${mediaUrl(video)}"></video>`;
+        media = `<video controls playsinline preload="none"${poster ? ` poster="${mediaUrl(poster)}"` : ''} src="${mediaUrl(video)}"></video>`;
       } else {
         execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', video, '-vf', 'scale=540:-2', '-c:v', 'libx264', '-crf', '27', '-preset', 'medium', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', path.join(out, 'v', `${id}.mp4`)]);
         execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', '0.4', '-i', video, '-frames:v', '1', '-vf', 'scale=540:-2', '-q:v', '4', path.join(out, 'v', `${id}.jpg`)]);
         media = `<video controls playsinline preload="metadata" poster="v/${esc(id)}.jpg" src="v/${esc(id)}.mp4"></video>`;
       }
     } else if (r.outputs.slides?.length) {
-      media = `<div class="slides" tabindex="0" aria-label="${esc(id)} slides">${r.outputs.slides.map((file, i) => `<img loading="lazy" src="${mediaUrl(file)}" alt="${esc(id)} slide ${i + 1}">`).join('')}</div>`;
+      media = `<div class="slides" tabindex="0" aria-label="${esc(id)} slides">${r.outputs.slides.map((file, i) => `<img loading="lazy" src="${mediaUrl(file)}" alt="${esc(r.summary)}, slide ${i + 1} of ${r.outputs.slides!.length}">`).join('')}</div>`;
     } else {
       media = `<div class="native-copy"><pre>${esc(Object.values(r.posts)[0]?.text ?? '')}</pre></div>`;
     }
@@ -56,15 +59,24 @@ export function buildReviewPage(runDirs: string[], opts: { title: string; outDir
     const failedChecks = checks.filter((entry) => !entry.passed);
     const limitations = Object.entries(r.disclosures ?? {}).filter(([, value]) => typeof value === 'string').map(([key, value]) => `<li><strong>${esc(key.replace(/_/g, ' '))}:</strong> ${esc(String(value))}</li>`).join('');
     const technical = `<details><summary>Export checks and limitations</summary><p>${checks.length ? `${checks.length - failedChecks.length}/${checks.length} export checks passed.` : 'No export checks recorded.'} Technical checks do not approve creative quality, playback or publication.</p>${failedChecks.length ? `<ul>${failedChecks.map((entry) => `<li>${esc(entry.detail)}</li>`).join('')}</ul>` : ''}<ul>${limitations}</ul><a href="${mediaUrl(path.join(dir, 'record.json'))}">Exact run record and full checks</a></details>`;
+    const kinds = [r.outputs.video ? 'video' : r.outputs.slides?.length ? 'carousel' : 'text', ...(r.format.includes('nugget') ? ['nugget'] : []), ...(r.format.includes('evidence') ? ['evidence'] : [])].join(' ');
+    const takeaway = typeof r.disclosures?.takeaway === 'string' ? `<p class="takeaway">${esc(r.disclosures.takeaway)}</p>` : '';
+    const postCopy = r.posts.tiktok?.text ?? Object.values(r.posts)[0]?.text ?? '';
+    const captionPreview = postCopy ? `<p class="caption-label">Caption preview</p><p class="post-preview">${esc(postCopy.slice(0, 200))}${postCopy.length > 200 ? '…' : ''}</p>` : '';
+    const deck = !r.outputs.video && (r.outputs.slides?.length ?? 0) > 1 ? `<div class="deck-controls"><button data-deck="-1" aria-label="Previous slide">←</button><span class="deck-count">1 / ${r.outputs.slides!.length}</span><button data-deck="1" aria-label="Next slide">→</button></div>` : '';
+    const storyboard = !r.outputs.video && ['short-product-introduction', 'original-character-comedy', 'original-culinary-investigation'].includes(r.format) ? '<p class="media-state">Storyboard stills · full render pending</p>' : '';
+    const comparisons = (opts.compareRuns?.[id] ?? []).map((previous, i) => {
+      const old = JSON.parse(readFileSync(path.join(previous, 'record.json'), 'utf8')) as StudioRecord;
+      return `<details><summary>Compare preserved version ${i + 1}</summary>${old.outputs.video ? `<video controls playsinline preload="none" src="${mediaUrl(old.outputs.video)}"></video>` : ''}<p class="leave">${esc(old.summary)} · ${old.qa.passed ? 'Export checks passed; approval still required.' : 'Held by export/frame checks.'}</p><a href="${mediaUrl(path.join(previous, 'record.json'))}">Preserved version record</a></details>`;
+    }).join('');
     const verdict = c ? (c.verdict === 'post' ? '<span class="pill ok">Automated critique passed</span>' : '<span class="pill under">Revise</span>') : '';
     const intake = r.intake ? `<p class="leave">Source: ${esc(r.intake.sourceTier)} · ${esc(r.intake.sourceStatus)}. ${esc(r.intake.sourceApproval)}.</p>${r.intake.outstandingDecision ? `<p class="leave">Claim/acceptance gate: ${esc(r.intake.outstandingDecision)}</p>` : ''}` : '';
-    cards.push(`<article class="reel" id="${esc(id)}">${media}<div class="body"><p class="series">${esc(r.series?.name ?? r.format)} ${verdict}</p><h2>${esc(r.summary)}</h2><p class="pill under">Owner approval required</p>${intake}<div class="scores">${rows}</div>${c ? `<p class="impression">“${esc(c.first_impression)}”</p><p class="leave">Would stop watching: <span>${esc(c.would_leave_at)}</span></p><details><summary>Reviewer notes</summary><ul>${notes}</ul></details>` : ''}${technical}<details><summary>Platform copy</summary><pre>${esc(r.posts.tiktok?.text ?? Object.values(r.posts)[0]?.text ?? '')}</pre></details><details><summary>Claims and rights</summary><pre>${esc(r.claims.join(', '))}\n${esc(r.assets.map((asset) => asset.licence).filter((value, i, all) => all.indexOf(value) === i).join('\n'))}</pre></details><details><summary>Sources (${(r.sources ?? []).length})</summary><ul class="src">${srcs}</ul></details></div></article>`);
+    cards.push(`<article class="reel" data-kind="${esc(kinds)}" id="${esc(id)}"><div class="preview">${media}${deck}${storyboard}</div><div class="body"><p class="series">${esc(r.series?.name ?? r.format)} ${verdict}</p><h2>${esc(r.summary)}</h2>${takeaway}${captionPreview}<p class="pill under">Owner approval required</p>${intake}<div class="scores">${rows}</div>${c ? `<p class="impression">“${esc(c.first_impression)}”</p><p class="leave">Would stop watching: <span>${esc(c.would_leave_at)}</span></p><details><summary>Reviewer notes</summary><ul>${notes}</ul></details>` : ''}${comparisons}${technical}<details><summary>Full platform copy</summary><pre>${esc(r.posts.tiktok?.text ?? Object.values(r.posts)[0]?.text ?? '')}</pre></details><details><summary>Claims and rights</summary><pre>${esc(r.claims.join(', '))}\n${esc(r.assets.map((asset) => asset.licence).filter((value, i, all) => all.indexOf(value) === i).join('\n'))}</pre></details><details><summary>Sources (${(r.sources ?? []).length})</summary><ul class="src">${srcs}</ul></details></div></article>`);
   }
-  const page = `<title>${esc(opts.title)}</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;600&display=swap">
+  const page = `<!doctype html><html lang="en" data-layout="review"><title>${esc(opts.title)}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
+@font-face{font-family:Inter;src:url(fonts/Inter-Regular.woff);font-weight:400}@font-face{font-family:Inter;src:url(fonts/Inter-SemiBold.woff);font-weight:600}@font-face{font-family:"Instrument Serif";src:url(fonts/InstrumentSerif-Regular.ttf)}
 /* A contact sheet of vertical reels, each with its review scorecard. RecipeFix's video system: paper, ink, stamp red. */
 :root{--bg:#F1ECE4;--panel:#FBF8F3;--ink:#1B1410;--muted:#6A5D50;--line:#DED4C6;--red:#B8322A;--green:#17804A;--track:#E6DDD0;--display:'Instrument Serif',Georgia,serif;--body:Inter,system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16110E;--panel:#211A16;--ink:#F3ECE3;--muted:#B5A795;--line:#3A302A;--red:#E0645A;--green:#3DBA78;--track:#2F2621;color-scheme:dark}}
@@ -92,11 +104,20 @@ details{border-top:1px solid var(--line);padding-top:6px} summary{cursor:pointer
 summary:focus-visible,a:focus-visible,video:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 details ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--muted)} pre{white-space:pre-wrap;font:13px/1.45 var(--body);margin:6px 0 0;color:var(--muted)} .src a{color:var(--ink)}
 @media (max-width:560px){.reel{grid-template-columns:1fr}.reel video{max-width:260px;justify-self:center}}
+
+.grid{grid-template-columns:1fr;gap:30px}.reel{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:32px;padding:24px;border-radius:20px}.preview{min-width:0;align-self:start}.media-state{font-size:12px;font-weight:600;color:var(--red);text-align:center}.body details video{max-width:300px;margin:10px 0}.reel video{display:block;max-height:74vh;object-fit:contain;border:1px solid var(--line);border-radius:18px}.reel h2{font-size:34px;line-height:1.1}.reel[hidden]{display:none!important}.caption-label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin:8px 0 0;color:var(--muted)}.post-preview{font-size:15px;line-height:1.6;margin:0;padding:0 0 14px;border-bottom:1px solid var(--line)}.takeaway{font-size:20px;line-height:1.4;border-left:3px solid var(--red);padding-left:14px;margin:0}.toolbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:25px}.toolbar div,.deck-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}button{font:600 12px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 13px;cursor:pointer}button[aria-pressed="true"]{color:var(--panel);background:var(--ink)}button:focus-visible{outline:2px solid var(--red);outline-offset:3px}.deck-controls{justify-content:center;margin-top:10px;color:var(--muted);font-size:12px}.deck-controls button{font-size:18px;padding:3px 15px}html[data-layout="contact"] .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,540px),1fr))}html[data-layout="contact"] .reel{grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:18px;padding:14px}html[data-layout="contact"] h2{font-size:27px}@media(max-width:720px){.reel,html[data-layout="contact"] .reel{grid-template-columns:1fr;padding:16px}.preview{width:min(100%,360px);justify-self:center}.reel video{max-width:100%;max-height:74vh}.reel h2{font-size:30px}.toolbar{position:static}.wrap{padding-top:22px}}
 </style>
 <div class="wrap"><header><h1>${esc(opts.title)}</h1>
 <p>Actual media and platform copy for owner review. Automated critique scores appear only where recorded; they do not establish claim accuracy, rights or approval.</p>
 <p>Source states and claim gates are preserved. No content is approved, scheduled or published by this gallery.</p></header>
-<div class="grid">${cards.join('')}</div></div>`;
+<nav class="toolbar" aria-label="Review filters"><div><button data-filter="all" aria-pressed="true">All</button><button data-filter="video">Videos</button><button data-filter="carousel">Carousels</button><button data-filter="nugget">Nuggets</button><button data-filter="evidence">Source evidence</button><button data-filter="text">Text</button></div><div><button data-layout="review" aria-pressed="true">Phone preview</button><button data-layout="contact">Contact sheet</button></div></nav>
+<div class="grid">${cards.join('')}</div></div>
+<script>
+document.querySelectorAll('[data-filter]').forEach(function(button){button.addEventListener('click',function(){document.querySelectorAll('[data-filter]').forEach(function(b){b.setAttribute('aria-pressed',String(b===button))});document.querySelectorAll('article.reel').forEach(function(card){card.hidden=button.dataset.filter!=='all'&&!card.dataset.kind.split(' ').includes(button.dataset.filter)})})});
+document.querySelectorAll('button[data-layout]').forEach(function(button){button.addEventListener('click',function(){document.documentElement.dataset.layout=button.dataset.layout;document.querySelectorAll('button[data-layout]').forEach(function(b){b.setAttribute('aria-pressed',String(b===button))})})});
+document.querySelectorAll('.slides').forEach(function(slides){slides.addEventListener('scroll',function(){var count=slides.closest('article').querySelector('.deck-count');if(count)count.textContent=(Math.round(slides.scrollLeft/slides.clientWidth)+1)+' / '+slides.children.length})});
+document.querySelectorAll('[data-deck]').forEach(function(button){button.addEventListener('click',function(){var slides=button.closest('article').querySelector('.slides');slides.scrollBy({left:Number(button.dataset.deck)*slides.clientWidth,behavior:'smooth'})})});
+</script></html>`;
   writeFileSync(path.join(out, 'index.html'), page);
   return path.join(out, 'index.html');
 }
