@@ -201,6 +201,8 @@ export class UnifiedAdapter implements PlatformAdapter {
   }
 
   async fetchIdentity(account: PublishAccount): Promise<PlatformIdentity> {
+    const providerAccountId = String(account.meta?.providerAccountId ?? account.platformUserId ?? '').trim();
+    if (!providerAccountId) throw new PublishError('An exact provider account id is required for identity readback.', 'permanent');
     // `/users/me/accounts`, not `/accounts`. The response carries `fullname`
     // rather than `displayName`, and no avatar at all.
     const accounts = (await this.get('/users/me/accounts')) as {
@@ -212,15 +214,12 @@ export class UnifiedAdapter implements PlatformAdapter {
       }>;
     };
 
-    const providerAccountId = String(account.meta?.providerAccountId ?? account.platformUserId ?? '');
-    const match =
-      (accounts.items ?? []).find((a) => a.id === providerAccountId) ??
-      (accounts.items ?? []).find((a) => a.platform === TARGET_TYPE[this.platform]);
-
-    if (!match) {
+    const matches = (accounts.items ?? []).filter((a) => a.id === providerAccountId);
+    const match = matches[0];
+    if (matches.length !== 1 || !match || match.platform !== TARGET_TYPE[this.platform] || !match.username?.trim()) {
       throw new PublishError(
-        `No ${this.platform} account is connected in the provider dashboard. ` +
-          'Connect it at my.blotato.com/settings first.',
+        `The exact ${this.platform} provider account and handle could not be verified. ` +
+          'Refresh the configured account; another account on this platform cannot substitute.',
         'auth',
       );
     }
@@ -235,7 +234,7 @@ export class UnifiedAdapter implements PlatformAdapter {
 
     return {
       platformUserId: match.id,
-      handle: match.username ?? match.id,
+      handle: match.username,
       displayName: match.fullname,
       detail: 'Connected through the unified provider, which holds the platform token.',
       alternatives: alternatives.length > 0 ? alternatives : undefined,
