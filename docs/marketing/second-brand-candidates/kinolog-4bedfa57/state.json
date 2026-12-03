@@ -1,0 +1,34 @@
+{
+  "product_id": "kinolog",
+  "candidate": true,
+  "canonical_product_owned": false,
+  "publication_enabled": false,
+  "unreceipted_deploy": {
+    "seen_at": "2026-12-03",
+    "note": "Pinned-source candidate only; current hosted/native release, commercial asset rights, account verification and owner creative/audio acceptance are not established."
+  },
+  "sources": [
+    {
+      "repo": "/Users/isaacmineo/PROJECT_2025/movieWatcher-current-kinolog-execution-20261119",
+      "commit": "4bedfa57c2ac43e96325c677c465cc16778f8cd1",
+      "file": "docs/KINOLOG_PRODUCT_HUNT_COMPLETION_CANON_2026-11-18.md",
+      "sha256": "944019743094292c0abaa1c12567d48aae7457303d3e17a2bd6ccbdfe9f8c96a",
+      "scope": "pinned_source_only_not_current_live"
+    },
+    {
+      "repo": "/Users/isaacmineo/PROJECT_2025/movieWatcher-current-kinolog-execution-20261119",
+      "commit": "4bedfa57c2ac43e96325c677c465cc16778f8cd1",
+      "file": "docs/KINOLOG_TMDB_EXIT_AND_TASTE_PREDICTION_STATUS_2026-11-19.md",
+      "sha256": "d4780e82d06e03682d11e253003fb6188b2a2a7530d7e75de6187097d6a7f7fd",
+      "scope": "pinned_source_only_not_current_live"
+    },
+    {
+      "repo": "/Users/isaacmineo/PROJECT_2025/movieWatcher-current-kinolog-execution-20261119",
+      "commit": "4bedfa57c2ac43e96325c677c465cc16778f8cd1",
+      "file": "src/app/globals.css",
+      "sha256": "f3ccd8f6e36ebeb8390dc58b27e50c9f4861bf7ef66f1c5082b0329ac8cb9ae1",
+      "scope": "pinned_source_only_not_current_live"
+    }
+  ],
+  "quotable_claims": 0
+}
