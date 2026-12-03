@@ -748,3 +748,16 @@ describe('exact unified identity readback', () => {
     expect(await adapter.fetchIdentity(account())).toMatchObject({ platformUserId: 'blotato-acct-9', handle: 'recipefix' });
   });
 });
+
+describe('truthful provider-user publication evidence', () => {
+  it('retains only whitelisted readback fields and refuses another provider user', async () => {
+    const { fetchImpl, calls } = scriptedFetch(url => url.endsWith('/users/me') ? json({ id: 'provider-user-a', apiKey: 'MUST-NOT-BE-RETAINED', subscriptionPlan: 'agency' }) : json({ items: [{ id: 'blotato-acct-9', platform: 'twitter', username: 'recipefix' }] }));
+    const adapter = new UnifiedAdapter({ platform: 'x', constraints: X_CONSTRAINTS, capabilities: verifiedFor('x'), apiKey: 'fixture', fetchImpl });
+    const readback = await adapter.fetchPublicationReadback(account(), 'provider-user-a');
+    expect(readback).toMatchObject({ providerUserId: 'provider-user-a', providerAccountId: 'blotato-acct-9', handle: 'recipefix', scopeKind: 'provider_user', platformIdentityKind: 'provider_account' });
+    expect(JSON.stringify(readback)).not.toMatch(/MUST-NOT-BE-RETAINED|apiKey|agency/);
+    expect(calls).toHaveLength(2);
+    await expect(adapter.fetchPublicationReadback(account(), 'different-provider-user')).rejects.toThrow(/differs/);
+    expect(calls).toHaveLength(3);
+  });
+});

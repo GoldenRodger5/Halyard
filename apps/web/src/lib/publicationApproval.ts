@@ -2,12 +2,17 @@ import 'server-only';
 import { createOwnerPublicationApproval, publicationDigest, type PublicationSnapshot } from '@halyard/core/publicationApproval';
 import { requireOperator } from './auth';
 import { one, query } from './db';
+import { preparePublicationPreview } from './publicationPreview';
 
 /** Existing approval action's server-side seal writer; no scheduler or provider mutation. */
 export async function recordExactPublicationApproval(id: string, formData: FormData, opts: { dueNow?: boolean } = {}): Promise<PublicationSnapshot> {
   const operator = await requireOperator();
   const ownerEmail = operator.email;
   if (!ownerEmail || operator.isDevBypass) throw new Error('An authenticated owner identity is required for exact publication approval.');
+  if(formData.get('confirmExactPublication')!=='yes'||!String(formData.get('publicationSnapshotSha256')??''))throw new Error('Prepare the exact publication snapshot and explicitly confirm its displayed digest first.');
+  // Rehash the actual media and recheck current source/account evidence before
+  // accepting the digest the human actually saw. A changed snapshot is rejected.
+  await preparePublicationPreview(id);
   const row = await one<{ snapshot: PublicationSnapshot | null; readback: unknown; product_id: string; platform: string; account_id: string; scheduled_at: string | Date | null; body: string }>(
     `select ci.generation_meta->'publication_review_request' as snapshot,
             sa.rate_limit_config->'publication_identity' as readback,

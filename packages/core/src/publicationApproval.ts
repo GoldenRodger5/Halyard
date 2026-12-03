@@ -3,6 +3,9 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
 export interface PublicationIdentity {
   provider: string;
+  /** Describes what the provider really returned; never imply a native ID. */
+  scopeKind?: 'provider_user' | 'provider_workspace' | 'native_developer_app';
+  platformIdentityKind?: 'provider_account' | 'native_account';
   workspaceId: string;
   accountId: string;
   providerAccountId: string;
@@ -60,7 +63,12 @@ function sameSignature(actual: unknown, expected: string): boolean {
 }
 function identityOf(value: PublicationIdentity): PublicationIdentity {
   for (const key of identityKeys) required(typeof value?.[key] === 'string' && value[key].trim().length > 0, `verified target ${key} is missing`);
-  return Object.fromEntries(identityKeys.map((key) => [key, value[key]])) as unknown as PublicationIdentity;
+  if (value.scopeKind !== undefined) required(['provider_user', 'provider_workspace', 'native_developer_app'].includes(value.scopeKind), 'unknown provider scope kind');
+  if (value.platformIdentityKind !== undefined) required(['provider_account', 'native_account'].includes(value.platformIdentityKind), 'unknown platform identity kind');
+  return { ...Object.fromEntries(identityKeys.map((key) => [key, value[key]])),
+    ...(value.scopeKind ? { scopeKind: value.scopeKind } : {}),
+    ...(value.platformIdentityKind ? { platformIdentityKind: value.platformIdentityKind } : {}),
+  } as unknown as PublicationIdentity;
 }
 
 /** Only a trusted provider-readback producer may call this; configuration is not readback. */

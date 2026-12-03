@@ -52,7 +52,7 @@ d('durable Studio intake', () => {
     await pool.query("update content_items set status='approved' where id=$1", [ids.contentItemId]);
     await expect(publishHandler({ id: randomUUID(), kind: 'publish', payload: { contentItemId: ids.contentItemId },
       attempts: 1, max_attempts: 1, dedupe_key: null, created_at: new Date().toISOString() }, testContext({ pool })))
-      .rejects.toThrow('source rights and disclosures still require reconciliation');
+      .rejects.toThrow('no typed owner qualification');
     expect((await pool.query('select count(*)::int as n from publications')).rows[0].n).toBe(0);
     await pool.query('update settings set publishing_enabled=false where id=true');
   });

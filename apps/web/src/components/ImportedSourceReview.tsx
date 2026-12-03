@@ -1,3 +1,4 @@
+import { StudioQualificationForm } from './StudioQualificationForm';
 import { getStudioSourceReview } from '@/lib/studioSourceReview';
 import { reconcileStudioSource } from '@/app/(studio)/gallery/actions';
 
@@ -25,5 +26,6 @@ export async function ImportedSourceReview({ id }: { id: string }) {
       <button type="submit" className="rounded border border-line px-3 py-2 text-sm font-semibold">Record source findings only</button>
       <p className="text-xs">A real authenticated owner is required. Development bypass cannot sign reviews. Verified account readback, exact publication preview and separate owner approval still apply.</p>
     </form>
+    <StudioQualificationForm review={review} />
   </section>;
 }

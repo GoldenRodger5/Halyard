@@ -13,6 +13,10 @@
  *
  * Plus the kill switch, checked first, every time (v1 §10).
  */
+import { publicationAssets } from '@halyard/db/publicationAssets';
+import { assertStudioPublication } from '../publicationSource.js';
+import { readStoredAssetBytes } from '@halyard/core/storedAssetBytes';
+import { buildPublicationItem, requirePublicationDelivery } from '@halyard/core/publicationPayload';
 import {
   audioIsPublishable,
   adapterForAccount,
@@ -35,7 +39,6 @@ import {
   type PlatformId,
   type ProviderCapabilities,
   type PublishAccount,
-  type PublishAsset,
   type PublishItem,
   type PublishResult,
 } from '@halyard/core';
@@ -184,14 +187,11 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
     return;
   }
 
-  // File intake preserves original rights/claim/disclosure holds verbatim.
-  // A status change cannot reconcile them into canonical publication fields.
-  // Keep this lane closed until a real reconciliation/approval producer exists.
+  // Fail before provider reads/writes on a missing qualification. Exact fresh
+  // bytes, canonical evidence and current claims are re-read below before claim.
   if (item.generation_meta?.studio_import) {
-    throw new PermanentJobFailure(
-      'Imported Studio source rights and disclosures still require reconciliation.',
-      'Reconcile the original source holds and canonical disclosure fields before publication approval.',
-    );
+    const {rows}=await ctx.pool.query<{detail:{qualification?:unknown}}>("select detail from audit_log where actor='human' and action='studio_source_qualified' and entity_type='content_item' and entity_id=$1 order by created_at desc,id desc limit 1",[item.id]);
+    if(!rows[0]?.detail.qualification) throw new PermanentJobFailure('Imported Studio source has no typed owner qualification.','Reconcile exact rights, factual sources, disclosures and human playback acceptance in the existing review.');
   }
 
   // A status bit or a model's critique cannot authorize a live side effect.
@@ -463,10 +463,7 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
   }
 
   // Rendered media first, then anything the operator attached from the library.
-  const assets = [
-    ...(await loadAssets(ctx, item.render_ids)),
-    ...(await loadAttachedAssets(ctx, item.attached_asset_ids)),
-  ];
+  const { assets } = await publicationAssets(ctx.pool, item.render_ids ?? [], item.attached_asset_ids ?? []);
 
   /**
    * §353. Checked against the platform it is actually going to.
@@ -536,62 +533,11 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
     },
   };
 
-  const publishItem: PublishItem = {
-    id: item.id,
-    platform: item.platform,
-    format: item.format,
-    body: item.body,
-    title: item.title,
-    altText: item.alt_text,
-    hashtags: item.hashtags ?? [],
-    formatSubtype: item.format_subtype,
-    category: item.category,
-    /*
-     * §199. Only platforms that can hold a post themselves read this; YouTube
-     * turns it into `status.publishAt`. Halyard's scheduler is still what fires
-     * the job, so this is a hand-off, not a second scheduler.
-     */
-    scheduledAt: item.scheduled_at ? new Date(item.scheduled_at) : null,
-    finalLinkUrl: finalLink,
-    // Routed at draft time and stored on the item, so the board shown in the
-    // queue is the board the pin lands on.
-    boardId: item.board_id ?? (job.payload.boardId as string | undefined) ?? null,
-    disclosureText: item.disclosure_text,
-    // Structured sponsorship metadata travels separately from caption copy.
-    // MomentCircuit/paid campaign jobs should set isSponsored explicitly. The
-    // fallback only recognizes an already-explicit disclosure; it never invents
-    // sponsorship from the subject or campaign name.
-    isSponsored:
-      typeof job.payload.isSponsored === 'boolean'
-        ? job.payload.isSponsored
-        : /(?:^|\s)(?:#?ad|sponsored|paid partnership)(?:\s|$)/i.test(
-            [item.disclosure_text ?? '', item.body ?? ''].join(' '),
-          ),
-    instagramSponsorIds: Array.isArray(job.payload.instagramSponsorIds)
-      ? job.payload.instagramSponsorIds.filter((v): v is string => typeof v === 'string' && v.length > 0)
-      : [],
-    requiresAiLabel: item.requires_ai_label ?? false,
-    /*
-     * §179. Carried, never computed. TikTok requires these to be a person's
-     * choices; a value the publisher derived would not be one, and the adapter
-     * refuses when they are absent rather than filling them in.
-     */
-    tiktokOptions: (item.tiktok_options as PublishItem['tiktokOptions']) ?? null,
-    /*
-     * §223. Chapter boundaries for a long-form upload.
-     *
-     * Resolved from the beat plan against the measured runtime of the file
-     * that is actually being uploaded, using the same `layoutScenes` the
-     * renderer used — so the timestamps point at the frames they name rather
-     * than at a plan's intentions. Null for everything that is not YouTube
-     * long-form, which is almost everything.
-     */
-    chapters: await chaptersForItem(
-      ctx.pool,
-      item.id,
-      assets.find((a) => a.kind === 'video')?.durationSeconds ?? 0,
-    ),
-  };
+  const publishItem = buildPublicationItem(item, {
+    finalLink,
+    jobPayload: job.payload,
+    chapters: await chaptersForItem(ctx.pool, item.id, assets.find((a) => a.kind === 'video')?.durationSeconds ?? 0),
+  });
 
   /*
    * §179. Re-checked here, against the creator_info the answers were given
@@ -636,6 +582,10 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
   // ── 4. Claim the publication row BEFORE the network call ─────────────────
   // If two workers reach here at once, the unique index rejects the loser and
   // no second API call is made.
+  const { rows: providerRows } = await ctx.pool.query<{ capabilities: ProviderCapabilities }>(
+    `select capabilities from provider_capabilities where provider = 'blotato'`,
+  );
+  const adapter = adapterForAccount({platform:item.platform,transport:accountRow.transport,provider_account_id:accountRow.provider_account_id},providerRows[0]?.capabilities??null,{allowUnverifiedFirstContact:allowUnverifiedUnifiedFirstContact});
   try {
     const readback = accountRow.rate_limit_config?.publication_identity;
     const identity = verifiedPublicationIdentity(readback, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
@@ -658,6 +608,14 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
       payload: { item: publishItem, assets, accountMeta: account.meta ?? {}, disclosures: { aiComponents: item.ai_components, disclosureText: item.disclosure_text, requiresAiLabel: item.requires_ai_label, tiktokOptions: item.tiktok_options, tiktokCreatorInfo: item.tiktok_creator_info } },
     };
     requireUnchangedPublication(ownerApproval, current, readback, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
+    await assertStudioPublication(ctx.pool, item as unknown as Record<string,unknown>, current);
+    if(item.generation_meta?.studio_import) {
+      requirePublicationDelivery(item.format,assets);
+      for(const asset of assets){const actual=media.find(m=>m.id===asset.id)!;const delivered=await readStoredAssetBytes({storagePath:null,publicUrl:asset.publicUrl},{supabaseUrl:process.env.SUPABASE_URL,publicDeliveryOnly:true});if(!delivered?.length||delivered.length!==actual.bytes||createHash('sha256').update(delivered).digest('hex')!==actual.sha256)throw new Error('Publication blocked: actual public delivery bytes differ from approved immutable media.');}
+      if(!usingUnified || identity.scopeKind!=='provider_user' || !('fetchPublicationReadback' in adapter) || typeof adapter.fetchPublicationReadback!=='function') throw new Error('Publication blocked: this imported source has no supported exact provider readback producer.');
+      const observed=await adapter.fetchPublicationReadback(account,identity.workspaceId);
+      if(observed.providerUserId!==identity.workspaceId||observed.providerAccountId!==identity.providerAccountId||observed.handle!==identity.handle||observed.platform!==identity.platform) throw new Error('Publication blocked: live exact provider user/account/handle changed after owner review.');
+    }
   } catch (error) {
     throw new PermanentJobFailure((error as Error).message, 'Refresh verified account readback and obtain owner reapproval for the current exact publication.');
   }
@@ -680,19 +638,6 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
   // Direct or unified, per account. The transport is the only thing this
   // chooses; everything above it — QC, scheduling, idempotency, routing safety —
   // has already run and does not know the difference.
-  const { rows: providerRows } = await ctx.pool.query<{ capabilities: ProviderCapabilities }>(
-    `select capabilities from provider_capabilities where provider = 'blotato'`,
-  );
-  const adapter = adapterForAccount(
-    {
-      platform: item.platform,
-      transport: accountRow.transport,
-      provider_account_id: accountRow.provider_account_id,
-    },
-    providerRows[0]?.capabilities ?? null,
-    { allowUnverifiedFirstContact: allowUnverifiedUnifiedFirstContact },
-  );
-
   try {
     if (allowUnverifiedUnifiedFirstContact) {
       await ctx.pool.query(
@@ -1034,78 +979,6 @@ async function refreshAccountToken(
  * Assets the operator picked out of the library, which have no render row and
  * therefore no slide index — they keep the order they were attached in.
  */
-async function loadAttachedAssets(
-  ctx: HandlerContext,
-  assetIds: string[],
-): Promise<PublishAsset[]> {
-  if (!assetIds || assetIds.length === 0) return [];
-  const { rows } = await ctx.pool.query<{
-    id: string;
-    public_url: string | null;
-    mime_type: string;
-    width: number | null;
-    height: number | null;
-    duration_seconds: string | null;
-    caption: string | null;
-    alt_text: string | null;
-  }>(
-    `select a.id, a.public_url, a.mime_type, a.width, a.height, a.duration_seconds,
-            a.caption, a.alt_text
-       from assets a
-      where a.id = any($1::uuid[]) and a.archived_at is null
-      order by array_position($1::uuid[], a.id)`,
-    [assetIds],
-  );
-
-  return rows.map((row) => ({
-    id: row.id,
-    publicUrl: row.public_url ?? '',
-    mimeType: row.mime_type,
-    kind: row.mime_type.startsWith('video')
-      ? ('video' as const)
-      : row.mime_type.startsWith('audio')
-        ? ('audio' as const)
-        : ('image' as const),
-    width: row.width ?? undefined,
-    height: row.height ?? undefined,
-    durationSeconds: row.duration_seconds ? Number(row.duration_seconds) : undefined,
-    altText: row.alt_text ?? row.caption,
-  }));
-}
-
-async function loadAssets(ctx: HandlerContext, renderIds: string[]): Promise<PublishAsset[]> {
-  if (!renderIds || renderIds.length === 0) return [];
-  const { rows } = await ctx.pool.query<{
-    id: string;
-    public_url: string | null;
-    mime_type: string;
-    width: number | null;
-    height: number | null;
-    duration_seconds: string | null;
-    caption: string | null;
-    render_index: number;
-  }>(
-    `select a.id, a.public_url, a.mime_type, a.width, a.height, a.duration_seconds, a.caption,
-            array_position($1::uuid[], r.id) as render_index
-       from renders r
-       join assets a on a.id = r.output_asset_id
-      where r.id = any($1::uuid[])
-      order by render_index`,
-    [renderIds],
-  );
-
-  return rows.map((row) => ({
-    id: row.id,
-    publicUrl: row.public_url ?? '',
-    mimeType: row.mime_type,
-    kind: row.mime_type.startsWith('video') ? 'video' : row.mime_type.startsWith('audio') ? 'audio' : 'image',
-    width: row.width ?? undefined,
-    height: row.height ?? undefined,
-    durationSeconds: row.duration_seconds ? Number(row.duration_seconds) : undefined,
-    altText: row.caption,
-  }));
-}
-
 async function auditDuplicate(
   ctx: HandlerContext,
   contentItemId: string,

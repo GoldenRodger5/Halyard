@@ -1,5 +1,6 @@
 'use server';
 
+import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { adjustmentById } from '@halyard/core';
 import { acceptProductionCalibration, rejectProductionCalibration } from '@halyard/db';
@@ -7,6 +8,22 @@ import { query, one, pool } from '@/lib/db';
 import { fromDatetimeLocalValue } from '@/lib/format';
 import { requireOperator } from '@/lib/auth';
 import { recordExactPublicationApproval } from '@/lib/publicationApproval';
+
+export async function prepareExactPublication(formData:FormData):Promise<void>{
+  await requireOperator();
+  const id=String(formData.get('id')??'');
+  const {preparePublicationPreview}=await import('@/lib/publicationPreview');
+  await preparePublicationPreview(id);
+  revalidatePath(`/gallery/${id}`);
+}
+export async function captureRegisteredPublicationEvidence(formData:FormData):Promise<void>{
+  await requireOperator();
+  const {produceRegisteredPublicationEvidence}=await import('@/lib/publicationEvidenceProducer');await produceRegisteredPublicationEvidence(formData);revalidatePath(`/gallery/${String(formData.get('id')??'')}`);
+}
+export async function grantOriginalPublicationComponent(formData:FormData):Promise<void>{
+  await requireOperator();
+  const {recordFirstPartyComponentGrant}=await import('@/lib/publicationEvidenceProducer');await recordFirstPartyComponentGrant(formData);revalidatePath(`/gallery/${String(formData.get('id')??'')}`);
+}
 import {
   emptyTikTokOptions,
   gatesAfterEdit,
@@ -972,4 +989,15 @@ export async function reconcileStudioSource(formData: FormData): Promise<void> {
   const { recordStudioSourceReview } = await import('@/lib/studioSourceReview');
   await recordStudioSourceReview(formData);
   revalidatePath(`/gallery/${String(formData.get('id') ?? '')}`);
+}
+
+/** Canonical qualification is separate from exact publication authorization. */
+export async function qualifyImportedStudioSource(formData: FormData): Promise<void> {
+  await requireOperator();
+  const id = String(formData.get('id') ?? '');
+  let error: string | undefined;
+  try { const { qualifyStudioSource } = await import('@/lib/studioQualification'); await qualifyStudioSource(formData); }
+  catch (cause) { error = (cause instanceof Error ? cause.message : 'Source qualification is blocked.').slice(0,800); }
+  revalidatePath(`/gallery/${id}`);
+  redirect(`/gallery/${encodeURIComponent(id)}${error ? `?sourceReviewError=${encodeURIComponent(error)}` : ''}`);
 }
