@@ -129,6 +129,7 @@ interface ContentRow {
   ai_components: AiComponent[];
   disclosure_text: string | null;
   requires_ai_label: boolean | null;
+  generation_meta?: Record<string, unknown> | null;
   tiktok_options: unknown;
   tiktok_creator_info: unknown;
   render_ids: string[];
@@ -181,6 +182,16 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
   if (!['approved', 'scheduled', 'publishing'].includes(item.status)) {
     ctx.log('skipping publish, item is not approved', { contentItemId, status: item.status });
     return;
+  }
+
+  // File intake preserves original rights/claim/disclosure holds verbatim.
+  // A status change cannot reconcile them into canonical publication fields.
+  // Keep this lane closed until a real reconciliation/approval producer exists.
+  if (item.generation_meta?.studio_import) {
+    throw new PermanentJobFailure(
+      'Imported Studio source rights and disclosures still require reconciliation.',
+      'Reconcile the original source holds and canonical disclosure fields before publication approval.',
+    );
   }
 
   // A status bit or a model's critique cannot authorize a live side effect.

@@ -338,9 +338,26 @@ export interface StageCreativeContentInput {
   category: string;
   scheduledAt?: Date | string | null;
   generationMeta?: Record<string, unknown>;
+  body?: string;
+}
+
+/** Verified, already materialised media; importing never schedules publication. */
+export interface CreativeSourceImport {
+  identity: string;
+  sha256: string;
+  snapshot: Record<string, unknown>;
+  media: Array<{
+    storagePath: string;
+    sha256: string;
+    bytes: number;
+    mimeType: string;
+    kind: 'photo' | 'video';
+    originalFilename: string;
+  }>;
 }
 
 export interface StageCreativeVariantInput {
+  sourceImport?: CreativeSourceImport;
   package: CreativePackageRecordInput;
   brief: Omit<CreativeBriefRecordInput, 'conceptId'>;
   content: StageCreativeContentInput;
@@ -375,6 +392,48 @@ export async function stageCreativeVariantRecord(
   try {
     await client.query('begin');
 
+    const imported = input.sourceImport;
+    if (imported) {
+      if (!imported.identity.trim() || !/^[a-f0-9]{64}$/.test(imported.sha256)) {
+        throw new Error('Invalid creative import identity or digest.');
+      }
+      if (input.package.productId !== input.content.productId ||
+          input.brief.productId !== input.content.productId ||
+          input.brief.accountId !== input.content.accountId ||
+          input.brief.platform !== input.content.platform) {
+        throw new Error('Creative import brand/account/platform disagree.');
+      }
+      // Identity is scoped to the product, never silently reassigned to another
+      // account or changed bytes. The transaction also contains every asset.
+      await client.query('select pg_advisory_xact_lock(hashtextextended($1, 0))',
+        [`studio-import:${input.content.productId}:${imported.identity}`]);
+      const account = await client.query(
+        'select id from social_accounts where id=$1 and product_id=$2 and platform=$3 and persona=$4 for share',
+        [input.content.accountId, input.content.productId, input.content.platform, input.content.persona],
+      );
+      if (!account.rowCount) throw new Error('Creative import target does not match the account.');
+      const previous = await client.query(
+        `select ci.id, ci.concept_id, ci.brief_id, ci.production_recipe_id,
+                ci.account_id, ci.platform, ci.generation_meta->'studio_import' as receipt,
+                pr.platform_variant_id, pr.revision
+           from content_items ci left join production_recipes pr on pr.id=ci.production_recipe_id
+          where ci.product_id=$1 and ci.generation_meta->'studio_import'->>'identity'=$2`,
+        [input.content.productId, imported.identity],
+      );
+      if (previous.rows.length) {
+        const row = previous.rows[0]!;
+        if (previous.rows.length !== 1 || row.receipt.sha256 !== imported.sha256 ||
+            row.account_id !== input.content.accountId || row.platform !== input.content.platform ||
+            !row.concept_id || !row.brief_id || !row.production_recipe_id || !row.platform_variant_id) {
+          throw new Error('Creative import identity conflicts with existing content; preserve and review both versions.');
+        }
+        await client.query('commit');
+        return { conceptId: row.concept_id, briefId: row.brief_id, contentItemId: row.id,
+          platformVariantId: row.platform_variant_id, productionRecipeId: row.production_recipe_id,
+          productionRecipeRevision: row.revision };
+      }
+    }
+
     const concept = await upsertCreativePackageRecord(client, input.package);
     const brief = await upsertCreativeBriefRecord(client, {
       ...input.brief,
@@ -386,7 +445,7 @@ export async function stageCreativeVariantRecord(
       `insert into content_items
          (product_id, campaign_id, account_id, platform, persona, format, category,
           body, status, scheduled_at, generation_meta, concept_id, brief_id)
-       values ($1,$2,$3,$4,$5,$6,$7,'','draft',$8,$9::jsonb,$10,$11)
+       values ($1,$2,$3,$4,$5,$6,$7,$12,'draft',$8,$9::jsonb,$10,$11)
        returning id`,
       [
         input.content.productId,
@@ -397,11 +456,29 @@ export async function stageCreativeVariantRecord(
         input.content.format,
         input.content.category,
         input.content.scheduledAt ?? null,
-        jsonParam(input.content.generationMeta ?? {}),
+        jsonParam({ ...input.content.generationMeta,
+          ...(imported ? { studio_import: imported } : {}),
+        }),
         concept.id,
         brief.id,
+        input.content.body ?? '',
       ],
     );
+
+    if (imported) {
+      const assetIds: string[] = [];
+      for (const media of imported.media) {
+        if (!/^[a-f0-9]{64}$/.test(media.sha256) || !Number.isSafeInteger(media.bytes) || media.bytes <= 0) {
+          throw new Error('Invalid imported media receipt.');
+        }
+        const asset = await one<{ id: string }>(client,
+          `insert into assets(product_id,kind,storage_path,mime_type,bytes,checksum,source,original_filename)
+           values($1,$2,$3,$4,$5,$6,'studio_import',$7) returning id`,
+          [input.content.productId, media.kind, media.storagePath, media.mimeType, media.bytes, media.sha256, media.originalFilename]);
+        assetIds.push(asset.id);
+      }
+      await client.query('update content_items set attached_asset_ids=$2::uuid[] where id=$1', [content.id, assetIds]);
+    }
 
     const variant = await upsertPlatformVariantRecord(client, {
       ...input.variant,
