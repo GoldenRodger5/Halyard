@@ -5,7 +5,8 @@ node_modules/
 
 # ── Next ───────────────────────────────────────────────────────────────────
 .next/
-.next-*/
+.next-*
+apps/web/bin/
 out/
 next-env.d.ts
 
