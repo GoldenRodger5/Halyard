@@ -85,9 +85,9 @@ export const CheeseMystery: React.FC<CheeseMysteryProps> = ({ beats, audio, capt
   const same = beats.filter((beat) => beat.id.startsWith(`${scene}-`));
   const start = same[0]?.from ?? 0, end = (same.at(-1)?.from ?? 0) + (same.at(-1)?.frames ?? 1);
   const p = clamp((frame - start) / Math.max(1, end - start));
-  const actualResearch = scene === 'scan' && researchPanels?.length === 6;
-  const panelIndex = Math.min(5, Math.floor(p * 6));
-  const title = { mystery: 'WHERE ARE THE HOLES?', gas: 'FOLLOW THE GAS.', lab: 'TEST THE MILK.', dose: 'THE TINY SUSPECT.', scan: 'LOOK INSIDE.', nucleus: 'A STARTING POINT.', test: 'TEST THE IDEA.', filter: 'WHAT CHANGED?', reveal: 'THE INVISIBLE INGREDIENT.' }[scene];
+  const actualResearch = researchPanels?.length === 6 && (scene === 'scan' || active?.id === 'mystery-1');
+  const panelIndex = scene === 'mystery' ? 5 : p < 0.18 ? 0 : p < 0.30 ? 1 : p < 0.42 ? 2 : p < 0.54 ? 3 : p < 0.66 ? 4 : 5;
+  const title = { mystery: 'HOW DO HOLES START?', gas: 'FOLLOW THE GAS.', lab: 'TEST THE MILK.', dose: 'THE TINY SUSPECT.', scan: 'LOOK INSIDE.', nucleus: 'A STARTING POINT.', test: 'TEST THE IDEA.', filter: 'WHAT CHANGED?', reveal: 'THE INVISIBLE INGREDIENT.' }[scene];
   return <AbsoluteFill style={{ background: BG }}>
     <style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
     <svg width="1080" height="1920" viewBox="0 0 1080 1920">
@@ -102,8 +102,8 @@ export const CheeseMystery: React.FC<CheeseMysteryProps> = ({ beats, audio, capt
     {actualResearch && <>
       <div style={{ position: 'absolute', left: 120, top: 420, width: 780, color: BLUE, fontFamily: 'Inter', fontSize: 38 }}>Experimental PEEK tubes · real X-rays</div>
       <Img src={staticFile(researchPanels![panelIndex]!)} style={{ position: 'absolute', left: 150, top: 482, width: 720, height: 676, objectFit: 'contain' }}/>
-      <div style={{ position: 'absolute', left: 120, top: 1165, width: 800, color: WHITE, fontFamily: 'Inter', fontSize: 30 }}>Arrows: tube sites · squares: enlarged regions{panelIndex === 5 && <><br/>Red circle: cracks, not eyes.</>}</div>
-      <div style={{ position: 'absolute', left: 120, top: 1210, width: 800, color: WHITE, fontFamily: 'Inter', fontSize: 28, lineHeight: '34px' }}>Guggisberg, Bisig &amp; Fröhlich-Wyder · 2026<br/>Figure 2a · CC BY 4.0 · cropped</div>
+      <div style={{ position: 'absolute', left: 120, top: 1162, width: 800, color: WHITE, fontFamily: 'Inter', fontSize: 26, lineHeight: '30px' }}>Arrows: tube sites · squares: enlarged regions{panelIndex === 5 && <><br/>Red circle: cracks, not eyes.</>}</div>
+      <div style={{ position: 'absolute', left: 120, top: 1228, width: 800, color: WHITE, fontFamily: 'Inter', fontSize: 26, lineHeight: '30px' }}>Guggisberg, Bisig &amp; Fröhlich-Wyder · 2026<br/>Figure 2a · CC BY 4.0 · cropped</div>
     </>}
     <SocialCaptions cues={captions ?? []} accent={BLUE} emphasis={['gas', 'air', 'nuclei']}/>
   </AbsoluteFill>;

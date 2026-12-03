@@ -148,7 +148,7 @@ export function alignScript(script: string[], heard: TimedWord[]): TimedWord[] {
   });
 }
 
-export interface CaptionCueOptions { maxWords?: number; maxChars?: number; natural?: boolean; fits?: (text: string) => boolean }
+export interface CaptionCueOptions { maxWords?: number; maxChars?: number; natural?: boolean; commaBreak?: boolean; fits?: (text: string) => boolean }
 export function captionCues(timed: TimedWord[], fps = FPS, opts: CaptionCueOptions = {}): Array<{ start: number; end: number; text: string }> {
   const groups: TimedWord[][] = [];
   let group: TimedWord[] = [];
@@ -158,7 +158,7 @@ export function captionCues(timed: TimedWord[], fps = FPS, opts: CaptionCueOptio
     const candidate = [...group, word];
     if (group.length && (candidate.map((item) => item.word).join(' ').length > (opts.maxChars ?? 26) || group.length >= (opts.maxWords ?? 4) || !fits(candidate))) flush();
     group.push(word);
-    if (opts.natural ? /[.;:?!]$/.test(word.word) || (/,$/.test(word.word) && group.length >= 2) : /[.,;:?]$/.test(word.word)) flush();
+    if (opts.natural ? /[.;:?!]$/.test(word.word) || (opts.commaBreak !== false && /,$/.test(word.word) && group.length >= 2) : /[.,;:?]$/.test(word.word)) flush();
   }
   flush();
   if (opts.natural) {

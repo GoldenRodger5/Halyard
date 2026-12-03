@@ -35,21 +35,30 @@ const Bowl: React.FC<{ x: number; y: number; fill?: number; mix?: number; angle?
   <path d="M-145 20 Q-136 75-98 98" stroke="#FFF" opacity="0.68" strokeWidth="14" fill="none" strokeLinecap="round"/>
 </g>;
 
+const Cleaver: React.FC = () => <g>
+  <path d="M0 120L0-145 Q90-154 97-95 L97 27 Q87 97 0 120Z" fill="#D6E5DF" stroke={INK} strokeWidth="8"/>
+  <rect x="-15" y="116" width="83" height="163" rx="25" fill="#E7A978" stroke={INK} strokeWidth="8"/>
+</g>;
+
 const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
   const f = useCurrentFrame();
   const p = Math.min(1, Math.max(0, f / Math.max(1, beat.frames - 1)));
   const entering = ease(f, [0, 15], [0, 1], EASE.settle);
-  const pose: EggPose = ({ notice: 'curious', panic: 'alarmed', dodge: 'dodge', idea: 'thinking', mix: 'whisking', divide: 'presenting', relief: 'relieved' } as const)[beat.id];
-  const jump = beat.id === 'dodge' ? Math.max(0, Math.sin(Math.min(1, Math.max(0, (f - 18) / 37)) * Math.PI)) : 0;
-  const x = beat.id === 'mix' ? 720 : beat.id === 'divide' ? 285 : beat.id === 'dodge' ? ease(f, [10, 52], [550, 590], EASE.inOut) : beat.id === 'notice' ? 480 : 530;
+  const openingDodge = beat.id === 'notice' && f < 28;
+  const pose: EggPose = openingDodge ? 'dodge' : ({ notice: 'curious', panic: 'alarmed', dodge: 'dodge', idea: 'thinking', mix: 'whisking', divide: 'presenting', relief: 'relieved' } as const)[beat.id];
+  const jump = openingDodge ? Math.max(0, Math.sin(Math.max(0, Math.min(1, (f - 4) / 20)) * Math.PI)) : beat.id === 'dodge' ? Math.max(0, Math.sin(Math.min(1, Math.max(0, (f - 18) / 37)) * Math.PI)) : 0;
+  const x = beat.id === 'mix' ? 720 : beat.id === 'divide' ? 285 : beat.id === 'dodge' ? ease(f, [10, 52], [550, 590], EASE.inOut) : beat.id === 'notice' ? 480 + ease(f, [3, 11], [0, 95], EASE.inOut) - ease(f, [18, 30], [0, 95], EASE.inOut) : 530;
   const y = beat.id === 'mix' ? 790 : 860 - jump * 175;
   const characterScale = beat.id === 'mix' ? 0.82 : beat.id === 'divide' ? 0.92 : 1.08;
   const camera = ({ notice: [1.8, 530, 800, 760], panic: [1.7, 520, 800, 760], dodge: [1.8, 505, 800 - jump * 100, 750], idea: [1.8, 600, 760, 700], mix: [1.55, 550, 780, 760], divide: [1.5, 510, 780, 740], relief: [1.75, 510, 800, 740] } as const)[beat.id];
   const CAMERA = `translate(510 ${camera[3]}) scale(${camera[0]}) translate(${-camera[1]} ${-camera[2]})`;
   const hand = eggHand(-1, eggWhiskArm(f));
-  const reliefHand = eggHand(1, 42);
+  const parkFrame = Math.min(f, 24);
+  const parkArm = ease(parkFrame, [0, 24], [42, 75], EASE.inOut);
+  const reliefHand = eggHand(1, parkArm);
+  const reliefArm = parkArm - ease(f, [31, 44], [0, 33], EASE.inOut);
   const shake = beat.id === 'panic' ? Math.sin(f * 0.8) * 3.5 : 0;
-  const lean = beat.id === 'notice' ? -10 : beat.id === 'dodge' ? ease(f, [4, 15], [0, -18]) + ease(f, [17, 31], [0, 32]) - ease(f, [47, 61], [0, 14]) : beat.id === 'relief' ? Math.sin(f * 0.12) * 3 * (1 - p) : 0;
+  const lean = beat.id === 'notice' ? -10 + jump * 22 : beat.id === 'dodge' ? ease(f, [4, 15], [0, -18]) + ease(f, [17, 31], [0, 32]) - ease(f, [47, 61], [0, 14]) : beat.id === 'relief' ? Math.sin(f * 0.12) * 3 * (1 - p) : 0;
   return <AbsoluteFill>
     <svg width="1080" height="1920" viewBox="0 0 1080 1920" aria-label={`Original animated egg comedy: ${beat.id}`}>
       <defs><linearGradient id="egg-room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#294C48"/><stop offset="1" stopColor="#193A38"/></linearGradient></defs>
@@ -61,7 +70,7 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
       <path d="M0 1026 Q550 996 1080 1030" stroke="#719C8D" strokeWidth="9"/>
       </g>
       <g transform={CAMERA}>
-      {beat.id === 'notice' && <Note x={650} scale={0.65} y={ease(f, [0, 27], [230, 530]) + Math.sin(f * 0.13) * Math.exp(-f / 30) * 18} angle={ease(f, [4, 35], [-18, 7])}/>}
+      {beat.id === 'notice' && f >= 24 && <Note x={650} scale={0.65} y={ease(f, [24, 48], [230, 530]) + Math.sin(f * 0.13) * Math.exp(-f / 30) * 18} angle={ease(f, [4, 35], [-18, 7])}/>}
       {beat.id === 'panic' && <g>
         <path d="M347 659H714" stroke="#E7B882" strokeWidth="7" strokeDasharray="15 11"/>
         <path d="M302 576V970" stroke="#E7B882" strokeWidth="17"/>
@@ -69,10 +78,9 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
         <text x="746" y="587" textAnchor="end" fontSize="46" fill={CREAM} fontFamily="Lilita One" transform={`rotate(8 746 587)`}>TOP?</text>
         <text x="660" y="1110" textAnchor="end" fontSize="40" fill={INK} fontFamily="Lilita One">BOTTOM?</text>
       </g>}
-      {beat.id === 'dodge' && <g transform={`translate(${ease(f, [0, 20], [278, 300])} 785) rotate(-24) scale(0.65)`}>
+      {(beat.id === 'dodge' || (beat.id === 'notice' && f < 31)) && <g transform={`translate(${beat.id === 'notice' ? ease(f, [0, 8], [85, 300], EASE.inOut) : ease(f, [0, 20], [278, 300])} 785) rotate(-24) scale(0.65)`} opacity={beat.id === 'notice' ? 1 - ease(f, [23, 31], [0, 1]) : 1}>
         <ellipse cx="38" cy="225" rx="155" ry="30" fill="#12342F" opacity="0.18"/>
-        <path d="M0 120L0-145 Q90-154 97-95 L97 27 Q87 97 0 120Z" fill="#D6E5DF" stroke={INK} strokeWidth="8"/>
-        <rect x="-15" y="116" width="83" height="163" rx="25" fill="#E7A978" stroke={INK} strokeWidth="8"/>
+        <Cleaver/>
       </g>}
       {beat.id === 'idea' && <g transform={`translate(715 ${760 - entering * 75}) rotate(${ease(f, [0, 25], [-60, 12])})`}>
         <Whisk x={0} y={85} scale={1.2}/>
@@ -101,12 +109,11 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
       </g>}
       <ellipse cx={x} cy="1050" rx={122 - jump * 36} ry={22 - jump * 8} fill="#213E35" opacity="0.18"/>
       <g transform={`translate(${x + shake} ${y}) rotate(${lean}) scale(${characterScale * (1 + jump * 0.06)} ${characterScale * (1 - jump * 0.04)})`}>
-        <EggCharacter pose={pose} frame={f} look={beat.id === 'notice' ? 1 : beat.id === 'divide' ? 1 : 0}/>
+        <EggCharacter pose={pose} frame={f} look={openingDodge ? -1 : beat.id === 'notice' || beat.id === 'divide' ? 1 : 0} rightArm={beat.id === 'relief' ? reliefArm : undefined}/>
       </g>
       {beat.id === 'relief' && <g>
-        <Note x={340} y={620} scale={0.75} angle={-8} tick/>
-        <Whisk x={x + characterScale * reliefHand.x} y={y + characterScale * reliefHand.y} angle={20 + Math.sin(f * 0.12) * 6} scale={0.85}/>
-        <text x="518" y="1080" textAnchor="middle" fontFamily="Lilita One" fontSize="45" fill={INK}>Zero shell surgery.</text>
+        <Note x={360} y={620} scale={0.6} angle={-8} tick/>
+        <g transform={`translate(${x + characterScale * reliefHand.x} ${y + characterScale * reliefHand.y + ease(f, [24, 32], [0, 35])}) rotate(${ease(parkFrame, [0, 24], [0, 90], EASE.inOut)}) scale(0.4) translate(-26 -200)`}><Cleaver/></g>
       </g>}
       </g>
     </svg>

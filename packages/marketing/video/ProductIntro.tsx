@@ -4,7 +4,7 @@ import { AbsoluteFill, Audio, Img, staticFile, useCurrentFrame } from 'remotion'
 import { FONTS } from './kit.js';
 import type { NarrationBeat } from '../src/localNarration.js';
 
-export const PRODUCT_INTRO_SCENES = ['hook', 'ingredients', 'source', 'method', 'payoff'] as const;
+export const PRODUCT_INTRO_SCENES = ['hook', 'method', 'source', 'ingredients', 'payoff'] as const;
 export interface ProductIntroProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions?: SocialCaptionCue[]; foodPhoto?: string; ingredient: string; originalMethod: string; rewrittenMethod: string }
 const INK = '#2C211B', PAPER = '#F7F3EA', RED = '#A74C2A';
 
@@ -33,9 +33,10 @@ export const ProductIntro: React.FC<ProductIntroProps> = ({ beats, audio, captio
   const beat = beats.find((value) => frame >= value.from && frame < value.from + value.frames) ?? beats.at(-1);
   const id = (beat?.id ?? 'hook') as (typeof PRODUCT_INTRO_SCENES)[number], f = frame - (beat?.from ?? 0), p = Math.min(1, f / Math.max(1, (beat?.frames ?? 1) - 1));
   const proof = id === 'ingredients' ? ingredient : id === 'source' ? originalMethod : rewrittenMethod;
-  const title = { hook: 'RECORDED RECIPE · SIX SERVINGS', ingredients: '01 · THE INGREDIENT CHANGE', source: '02 · THE ORIGINAL METHOD', method: '03 · THE REWRITTEN METHOD', payoff: 'ROOM FOR THE FULL BATCH' }[id];
+  const title = { hook: 'RECORDED RECIPE · SIX SERVINGS', ingredients: '03 · THE INGREDIENT CHANGE', source: '02 · THE ORIGINAL METHOD', method: '01 · THE REWRITTEN METHOD', payoff: 'ROOM FOR THE FULL BATCH' }[id];
   const ending = id === 'payoff' && p > 0.6;
-  const photoPhase = Boolean(foodPhoto) && (id === 'hook' ? f < 36 : id === 'payoff' && p > 0.55);
+  const hookSplit = Math.max(0, Math.min(1, (f - 18) / 32));
+  const photoPhase = Boolean(foodPhoto) && (id === 'hook' ? f < 12 : id === 'payoff' && p > 0.55);
   return <AbsoluteFill style={{ background: PAPER }}>
     <style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
     {foodPhoto && <><Img src={staticFile(foodPhoto)} style={{ position: 'absolute', inset: 0, width: 1080, height: 1920, objectFit: 'cover', filter: 'blur(22px)', transform: 'scale(1.08)' }}/><AbsoluteFill style={{ background: '#F7F3EAA8' }}/></>}
@@ -43,7 +44,7 @@ export const ProductIntro: React.FC<ProductIntroProps> = ({ beats, audio, captio
       <rect width="1080" height="1920" fill={PAPER} opacity={foodPhoto ? 0 : 1}/>
       <text x="510" y="300" textAnchor="middle" fontFamily="Inter" fontWeight="600" fontSize="36" fill={INK}>{title}</text>
       {id === 'hook' || id === 'payoff' ? <g>
-        <g opacity={photoPhase ? 0 : 1} transform={id === 'hook' ? 'translate(510 790) scale(1.5) translate(-510 -790)' : 'translate(510 790) scale(1.15) translate(-510 -790)'}><CutletRack x={510} y={790} crowded={id === 'hook'} split={id === 'payoff' ? Math.min(1, p * 2.2) : 0} frame={f}/></g>
+        <g opacity={photoPhase ? 0 : 1} transform={id === 'hook' ? `translate(510 790) scale(${1.5 - hookSplit * 0.5}) translate(-510 -790)` : 'translate(510 790) scale(1.15) translate(-510 -790)'}><CutletRack x={510} y={790} crowded={id === 'hook' && hookSplit < 0.1} split={id === 'payoff' ? Math.min(1, p * 2.2) : hookSplit} frame={f}/></g>
         <text x="510" y="1120" textAnchor="middle" fontFamily="Inter" fontSize="39" fill={RED}>{id === 'hook' ? 'Cooking illustration' : 'A second rack and sheet, if needed'}</text>
       </g> : <g>
         

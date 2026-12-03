@@ -14,13 +14,13 @@ export interface NarrationLine<Id extends string = string> { id: Id; text: strin
 export interface NarrationBeat<Id extends string = string> { id: Id; from: number; frames: number; caption: string }
 
 /** Reuses the existing local Whisper/script-alignment/cue pipeline; never a provider call. */
-export async function prepareSocialCaptions(studio: Studio, beats: readonly NarrationBeat[], audioFile: string): Promise<SocialCaptionCue[]> {
+export async function prepareSocialCaptions(studio: Studio, beats: readonly NarrationBeat[], audioFile: string, profile: { maxWords?: number; commaBreak?: boolean } = {}): Promise<SocialCaptionCue[]> {
   const audioSha256 = createHash('sha256').update(readFileSync(audioFile)).digest('hex');
   const model = WHISPER_MODEL;
   const modelStat = statSync(model);
   const modelIdentity = `${model}:${modelStat.size}:${modelStat.mtimeMs}`;
   const key = createHash('sha256').update(`${audioSha256}|${modelIdentity}|local-captions-v1`).digest('hex');
-  const cacheDir = process.env.MK_CAPTION_CACHE ?? path.join(os.tmpdir(), 'halyard-caption-cache');
+  const cacheDir = process.env.MK_CAPTION_CACHE || path.join(os.tmpdir(), 'halyard-caption-cache');
   mkdirSync(cacheDir, { recursive: true });
   const cacheFile = path.join(cacheDir, `${key}.json`);
   let heard: TimedWord[];
@@ -62,12 +62,12 @@ export async function prepareSocialCaptions(studio: Studio, beats: readonly Narr
     options.sort((a, b) => Math.abs(width(a[0]!) - width(a[1]!)) - Math.abs(width(b[0]!) - width(b[1]!)));
     return options[0] ?? null;
   };
-  const cues = captionCues(aligned, FPS, { maxWords: 6, maxChars: 80, natural: true, fits: (text) => lines(text) !== null }).map((cue) => {
+  const cues = captionCues(aligned, FPS, { maxWords: profile.maxWords ?? 6, maxChars: 80, natural: true, commaBreak: profile.commaBreak, fits: (text) => lines(text) !== null }).map((cue) => {
     const measured = lines(cue.text);
     if (!measured) throw new Error('Caption exceeds two measured lines; do not shrink it below the readable size.');
     return { ...cue, text: measured.join('\n'), start: Math.max(0, cue.start), end: Math.min(frames, Math.max(cue.start + 1, cue.end)) };
   });
-  const captionLayout = { fontFile, fontSha256: createHash('sha256').update(fontBytes).digest('hex'), fontPx: 74, maxLineWidth: 720, maxLines: 2, profile: 'natural-phrases-v1' };
+  const captionLayout = { fontFile, fontSha256: createHash('sha256').update(fontBytes).digest('hex'), fontPx: 74, maxLineWidth: 720, maxLines: 2, profile: 'natural-phrases-v1', maxWords: profile.maxWords ?? 6, commaBreak: profile.commaBreak ?? true };
   if (cues.some((cue) => cue.start >= frames || cue.end <= cue.start)) throw new Error('Caption alignment lies outside its actual narration timeline.');
   writeFileSync(path.join(studio.dir, 'caption-alignment.json'), JSON.stringify({ method: 'existing local Whisper, alignScript and captionCues', audioSha256, modelIdentity, cacheFile, captionLayout, wordMatchFraction, unmatched, discardedTimings, heard, aligned, cues, approval: 'Human listening and word-sync review required.' }, null, 2));
   return cues;
@@ -86,7 +86,7 @@ export function narrationTimeline<Id extends string>(script: readonly NarrationL
   return { beats, frames: cursor };
 }
 
-export async function prepareLocalNarration<Id extends string>(studio: Studio, script: readonly NarrationLine<Id>[], band: { minSeconds: number; maxSeconds: number }, opts: { name?: string; rate?: number } = {}) {
+export async function prepareLocalNarration<Id extends string>(studio: Studio, script: readonly NarrationLine<Id>[], band: { minSeconds: number; maxSeconds: number }, opts: { name?: string; rate?: number; captions?: { maxWords?: number; commaBreak?: boolean } } = {}) {
   const voiceDir = path.join(studio.dir, 'voice'); mkdirSync(voiceDir, { recursive: true });
   const audioDir = path.join(studio.pub, 'audio'); mkdirSync(audioDir, { recursive: true });
   const voices = script.map((line) => {
@@ -100,5 +100,5 @@ export async function prepareLocalNarration<Id extends string>(studio: Studio, s
   const filters = voices.map((_, i) => { const ms = Math.round((timeline.beats[i]!.from / FPS + 0.3) * 1000); return `[${i}:a]adelay=${ms}|${ms}[a${i}]`; });
   filters.push(`${voices.map((_, i) => `[a${i}]`).join('')}amix=inputs=${voices.length}:normalize=0,apad=whole_dur=${timeline.frames / FPS},atrim=0:${timeline.frames / FPS}[m]`);
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...voices.flatMap((voice) => ['-i', voice.file]), '-filter_complex', filters.join(';'), '-map', '[m]', '-ar', '48000', '-ac', '2', path.join(audioDir, 'narration.wav')]);
-  return { ...timeline, captions: await prepareSocialCaptions(studio, timeline.beats, path.join(audioDir, 'narration.wav')), audio: 'audio/narration.wav', voices };
+  return { ...timeline, captions: await prepareSocialCaptions(studio, timeline.beats, path.join(audioDir, 'narration.wav'), opts.captions), audio: 'audio/narration.wav', voices };
 }
