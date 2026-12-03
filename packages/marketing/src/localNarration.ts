@@ -32,7 +32,12 @@ export function prepareSocialCaptions(studio: Studio, beats: readonly NarrationB
     heard = transcribe(wav, path.join(cacheDir, `${key}.raw`), { threads: 2 });
     writeFileSync(cacheFile, JSON.stringify({ audioSha256, modelIdentity, heard }));
   }
-  if (!heard.length || heard.some((word) => !Number.isFinite(word.start) || !Number.isFinite(word.end) || word.start < 0 || word.end <= word.start)) throw new Error('Local caption transcription has no valid word timing.');
+  if (!heard.length || heard.some((word) => !Number.isFinite(word.start) || !Number.isFinite(word.end) || word.start < 0 || word.end < word.start)) throw new Error('Local caption transcription has no valid word timing.');
+  const discardedTimings = heard.filter((word) => word.end === word.start);
+  if (discardedTimings.length > heard.length * 0.2) throw new Error('Too many local caption words have no reliable timing; alignment held for review.');
+  // Whisper sometimes emits a zero-length token. Keep it in raw evidence, never as a timing anchor.
+  // The existing aligner retains every script word and interpolates its neighbouring span.
+  heard = heard.filter((word) => word.end > word.start);
   const scriptWords = beats.flatMap((beat) => beat.caption.split(/\s+/));
   const normalise = (word: string) => word.toLowerCase().replace(/[^a-z0-9]/g, '');
   const heardKeys = new Set(heard.map((word) => normalise(word.word)));
@@ -43,7 +48,7 @@ export function prepareSocialCaptions(studio: Studio, beats: readonly NarrationB
   const frames = beats.at(-1)!.from + beats.at(-1)!.frames;
   const cues = captionCues(aligned, FPS).map((cue) => ({ ...cue, start: Math.max(0, cue.start), end: Math.min(frames, Math.max(cue.start + 1, cue.end)) }));
   if (cues.some((cue) => cue.start >= frames || cue.end <= cue.start)) throw new Error('Caption alignment lies outside its actual narration timeline.');
-  writeFileSync(path.join(studio.dir, 'caption-alignment.json'), JSON.stringify({ method: 'existing local Whisper, alignScript and captionCues', audioSha256, modelIdentity, cacheFile, wordMatchFraction, unmatched, heard, aligned, cues, approval: 'Human listening and word-sync review required.' }, null, 2));
+  writeFileSync(path.join(studio.dir, 'caption-alignment.json'), JSON.stringify({ method: 'existing local Whisper, alignScript and captionCues', audioSha256, modelIdentity, cacheFile, wordMatchFraction, unmatched, discardedTimings, heard, aligned, cues, approval: 'Human listening and word-sync review required.' }, null, 2));
   return cues;
 }
 
