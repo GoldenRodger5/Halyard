@@ -1,7 +1,7 @@
 /** Original character comedy on the existing Remotion/FFmpeg production path. */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { EGG_BEATS, type EggBeatTiming, type EggComedyProps } from '../../video/EggComedy.js';
@@ -67,7 +67,13 @@ export async function makeEggComedy(opts: { outDir: string; date?: string; still
   const audio = path.join(audioDir, 'episode.wav');
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...inputs.flatMap((input) => ['-i', input.file]), '-filter_complex', filters.join(';'), '-map', '[m]', '-ar', '48000', '-ac', '2', audio]);
   const captions = await prepareSocialCaptions(st, timeline.beats, audio);
-  const props: EggComedyProps = { ...timeline, captions, audio: 'audio/episode.wav' };
+  const footageRoot = path.join(REPO_ROOT, 'packages/marketing/assets/footage');
+  const footage = JSON.parse(readFileSync(path.join(footageRoot, 'pexels-5379899.json'), 'utf8')) as { file: string; sha256: string; source: string; attribution: string; licence: string };
+  const footageBytes = readFileSync(path.join(footageRoot, footage.file));
+  if (sha(footageBytes) !== footage.sha256) throw new Error('Whisking footage hash mismatch.');
+  mkdirSync(path.join(st.pub, 'footage'), { recursive: true });
+  copyFileSync(path.join(footageRoot, footage.file), path.join(st.pub, 'footage', footage.file));
+  const props: EggComedyProps = { ...timeline, captions, audio: 'audio/episode.wav', whiskFootage: `footage/${footage.file}` };
   writeJson(path.join(st.dir, 'render-props.json'), props);
   writeFileSync(path.join(out, 'narration-script.txt'), EGG_SCRIPT.map((line) => line.text).join('\n'));
   const keyFrames = timeline.beats.flatMap((beat) => (beat.id === 'dodge' ? [12, 36, 65] : [Math.floor(beat.frames * 0.65)]).map((offset) => beat.from + Math.min(beat.frames - 1, offset)));
@@ -90,11 +96,11 @@ export async function makeEggComedy(opts: { outDir: string; date?: string; still
     outputs: { video, slides: stills },
     posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'Half an egg. Zero shell surgery. Whisk the whole egg, weigh the mixture, and use half by weight.', ai_voice: true } } : {},
     sources: [{ name: 'King Arthur Baking — reducing a recipe, accounting for eggs', url: EGG_SOURCE, quote: 'Whisk the whole egg and divide the mixed egg by weight; no fixed egg-weight assumption.' }],
-    claims: [], assets: sourceFiles, qa: { passed: checks.every((result) => result.passed), checks }, cost_usd: 0,
-    disclosures: { captions: 'Automatic local Whisper timing aligned to the exact script; interpolation and word sync require listening review.', voice: 'Synthetic macOS Samantha, local; human audio approval outstanding.', art: 'Original code-drawn characters and props, not product UI or real cooking footage.', fonts: 'Inter and Lilita One, existing SIL Open Font License assets; no new downloads.', foley: 'Original FFmpeg lavfi synthesized cues, no third-party recordings.', product_promotion: 'No RecipeFix name, logo, product claim or CTA appears in the film.', review: 'Unapproved. Technical checks do not establish creative quality, factual approval, audio performance or publication authorization.' },
+    claims: [], assets: [...sourceFiles, { id: footage.file, provenance: `${footage.attribution}; ${footage.source}; 2.5-second muted stock technique example, not a measured single-egg demonstration.`, licence: footage.licence, sha256: footage.sha256 }], qa: { passed: checks.every((result) => result.passed), checks }, cost_usd: 0,
+    disclosures: { captions: 'Automatic local Whisper timing aligned to the exact script; interpolation and word sync require listening review.', voice: 'Synthetic macOS Samantha, local; human audio approval outstanding.', art: 'Original code-drawn characters/props plus one labelled 2.5-second real stock whisking cutaway by KATRIN BOLOVTSOVA/Pexels. The stock quantity is not claimed to be one egg; no endorsement. Exact source, trim, encoding and hashes in asset manifest.', fonts: 'Inter and Lilita One, existing SIL Open Font License assets; no new downloads.', foley: 'Original FFmpeg lavfi synthesized cues, no third-party recordings.', product_promotion: 'No RecipeFix name, logo, product claim or CTA appears in the film.', review: 'Unapproved. Technical checks do not establish creative quality, factual approval, audio performance or publication authorization.' },
   };
   writeJson(path.join(out, 'record.json'), record);
   writeJson(path.join(st.dir, 'record.json'), record);
-  writeJson(path.join(out, 'render-receipt.json'), { sourceHead: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), sourceFiles, propsSha256: sha(Buffer.from(JSON.stringify(props))), frames: timeline.frames, keyFrames, playbackApproval: 'outstanding', files: [...stills, ...(video ? [video] : [])].map((file) => ({ file, sha256: sha(readFileSync(file)) })) });
+  writeJson(path.join(out, 'render-receipt.json'), { sourceHead: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), sourceFiles, assets: record.assets, propsSha256: sha(Buffer.from(JSON.stringify(props))), frames: timeline.frames, keyFrames, playbackApproval: 'outstanding', files: [...stills, ...(video ? [video] : [])].map((file) => ({ file, sha256: sha(readFileSync(file)) })) });
   return record;
 }

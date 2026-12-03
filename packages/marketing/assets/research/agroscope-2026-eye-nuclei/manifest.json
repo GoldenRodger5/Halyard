@@ -1,0 +1,78 @@
+{
+  "source": "https://doi.org/10.1016/j.idairyj.2026.106573",
+  "officialPdf": "https://ira.agroscope.ch/it-CH/Ajax/Einzelpublikation/Download?einzelpublikationId=67615",
+  "attribution": "Dominik Guggisberg, Walter Bisig, Marie-Therese Fröhlich-Wyder (2026), Nuclei carrying entrapped air are the most likely starting points for eye formation, International Dairy Journal176,106573, Figure2a",
+  "licence": "CC BY4.0 https://creativecommons.org/licenses/by/4.0/",
+  "licenceEvidence": "Article first-page copyright; no separate third-party credit on Figure2.",
+  "originalPdfSha256": "54216b5833c2cc871936a25b879501604b347dfe27e7510da400b43996b9d0f6",
+  "embeddedFigureSha256": "010a46f2579df1f6931ff77c9e96147d2bb054f7594d0ea5d6ef15cd80bb63de",
+  "modifications": "Individual week2–7 crops; lossless WebP. Labels/arrows/ROI preserved. Discrete chronological display, no interpolated experimental data. Squares identify Figure2b enlargements; red circle identifies cracks, not eyes. PEEK tubes are experimental, not edible ingredients.",
+  "panels": [
+    {
+      "file": "week-2.webp",
+      "week": 2,
+      "crop": {
+        "left": 0,
+        "top": 0,
+        "width": 650,
+        "height": 610
+      },
+      "sha256": "14b5b483970823d55786dcdbb208532f2391d595af8cd14e9d6bbe1b2a281d84"
+    },
+    {
+      "file": "week-3.webp",
+      "week": 3,
+      "crop": {
+        "left": 665,
+        "top": 0,
+        "width": 650,
+        "height": 610
+      },
+      "sha256": "408268d909fab05d5e0b9e0901792430cd372304e47187d1e2b87a8fdd108a19"
+    },
+    {
+      "file": "week-4.webp",
+      "week": 4,
+      "crop": {
+        "left": 1332,
+        "top": 0,
+        "width": 650,
+        "height": 610
+      },
+      "sha256": "306b1c644711b4c3c6739065db640a04f58bb3c6e829305ccdd56a0fcffc2a93"
+    },
+    {
+      "file": "week-5.webp",
+      "week": 5,
+      "crop": {
+        "left": 0,
+        "top": 640,
+        "width": 650,
+        "height": 610
+      },
+      "sha256": "b70b982f3f101741e5991d72ba6684a1c1f7289e89b9a96ce05d323d38f69a8b"
+    },
+    {
+      "file": "week-6.webp",
+      "week": 6,
+      "crop": {
+        "left": 665,
+        "top": 640,
+        "width": 650,
+        "height": 610
+      },
+      "sha256": "41a955e81b4f1b8b645e7c6401d1b2ddc598a5b54a6f565aa4bf21e8f8c4ebc0"
+    },
+    {
+      "file": "week-7.webp",
+      "week": 7,
+      "crop": {
+        "left": 1332,
+        "top": 640,
+        "width": 650,
+        "height": 610
+      },
+      "sha256": "342ae0d5f0d4f46728d154db846eaa5cc879e569c28dfd891d0601d349ae72a3"
+    }
+  ]
+}

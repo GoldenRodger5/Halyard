@@ -1,6 +1,6 @@
 import React from 'react';
 import { SocialCaptions, type SocialCaptionCue } from './SocialCaptions.js';
-import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from 'remotion';
 import { EggCharacter, Whisk, eggHand, eggWhiskArm, type EggPose } from './characters/EggCharacter.js';
 import { FONTS } from './kit.js';
 import { ease, EASE } from './premium/motion.js';
@@ -8,7 +8,7 @@ import { ease, EASE } from './premium/motion.js';
 export const EGG_BEATS = ['notice', 'panic', 'dodge', 'idea', 'mix', 'divide', 'relief'] as const;
 export type EggBeat = (typeof EGG_BEATS)[number];
 export interface EggBeatTiming { id: EggBeat; from: number; frames: number; caption: string }
-export interface EggComedyProps { beats: EggBeatTiming[]; frames: number; audio: string | null; captions?: SocialCaptionCue[] }
+export interface EggComedyProps { beats: EggBeatTiming[]; frames: number; audio: string | null; captions?: SocialCaptionCue[]; whiskFootage?: string }
 const INK = '#302238';
 const CREAM = '#FFF5DA';
 
@@ -113,9 +113,14 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
   </AbsoluteFill>;
 };
 
-export const EggComedy: React.FC<EggComedyProps> = ({ beats, audio, captions }) => <AbsoluteFill>
+export const EggComedy: React.FC<EggComedyProps> = ({ beats, audio, captions, whiskFootage }) => <AbsoluteFill>
   <style>{FONTS}</style>
   {audio && <Audio src={staticFile(audio)}/>}
   {beats.map((beat) => <Sequence key={beat.id} from={beat.from} durationInFrames={beat.frames}><BeatScene beat={beat}/></Sequence>)}
+  {whiskFootage && beats.filter((beat) => beat.id === 'mix').map((beat) => <Sequence key="real-whisk" from={beat.from + 24} durationInFrames={75}>
+    <AbsoluteFill style={{ background: '#F7F3EA' }}/>
+    <OffthreadVideo src={staticFile(whiskFootage)} muted style={{ position: 'absolute', left: 60, top: 140, width: 960, height: 1110, objectFit: 'cover', objectPosition: 'center 65%', borderRadius: 20 }}/>
+    <div style={{ position: 'absolute', left: 84, top: 1170, padding: '10px 18px', background: '#251B16', color: '#FFF9EC', font: '30px Inter' }}>Stock example · mixing technique</div>
+  </Sequence>)}
   <SocialCaptions cues={captions ?? []} emphasis={['half', 'whole', 'weight']}/>
 </AbsoluteFill>;

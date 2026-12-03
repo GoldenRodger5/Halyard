@@ -1,12 +1,12 @@
 import React from 'react';
 import { SocialCaptions, type SocialCaptionCue } from './SocialCaptions.js';
-import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Audio, Img, staticFile, useCurrentFrame } from 'remotion';
 import { FONTS } from './kit.js';
 import type { NarrationBeat } from '../src/localNarration.js';
 
 export const CHEESE_SCENES = ['mystery', 'gas', 'lab', 'dose', 'scan', 'nucleus', 'test', 'filter', 'reveal'] as const;
 type Scene = (typeof CHEESE_SCENES)[number];
-export interface CheeseMysteryProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions?: SocialCaptionCue[] }
+export interface CheeseMysteryProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions?: SocialCaptionCue[]; researchPanels?: string[] }
 const BG = '#111C2A', WHITE = '#FAF3E2', GOLD = '#F6C759', BLUE = '#8EE5E5';
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const points = [[-157,-104,32],[-65,-171,25],[70,-143,39],[171,-63,22],[-115,17,46],[19,-14,32],[125,60,48],[-105,137,29],[6,155,41],[176,160,18]];
@@ -78,13 +78,15 @@ const SceneArt: React.FC<{ scene: Scene; p: number; frame: number }> = ({ scene,
   </g>;
 };
 
-export const CheeseMystery: React.FC<CheeseMysteryProps> = ({ beats, audio, captions }) => {
+export const CheeseMystery: React.FC<CheeseMysteryProps> = ({ beats, audio, captions, researchPanels }) => {
   const frame = useCurrentFrame();
   const active = beats.find((beat) => frame >= beat.from && frame < beat.from + beat.frames) ?? beats.at(-1);
   const scene = (active?.id.split('-')[0] ?? 'mystery') as Scene;
   const same = beats.filter((beat) => beat.id.startsWith(`${scene}-`));
   const start = same[0]?.from ?? 0, end = (same.at(-1)?.from ?? 0) + (same.at(-1)?.frames ?? 1);
   const p = clamp((frame - start) / Math.max(1, end - start));
+  const actualResearch = scene === 'scan' && researchPanels?.length === 6;
+  const panelIndex = Math.min(5, Math.floor(p * 6));
   const title = { mystery: 'WHERE ARE THE HOLES?', gas: 'FOLLOW THE GAS.', lab: 'TEST THE MILK.', dose: 'THE TINY SUSPECT.', scan: 'LOOK INSIDE.', nucleus: 'A STARTING POINT.', test: 'TEST THE IDEA.', filter: 'WHAT CHANGED?', reveal: 'THE INVISIBLE INGREDIENT.' }[scene];
   return <AbsoluteFill style={{ background: BG }}>
     <style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
@@ -93,10 +95,16 @@ export const CheeseMystery: React.FC<CheeseMysteryProps> = ({ beats, audio, capt
       <rect width="1080" height="1920" fill={BG}/><ellipse cx="510" cy="825" rx="550" ry="650" fill="url(#lab-light)"/>
       <path d="M120 410H900" stroke="#4B626A" strokeWidth="2"/>
       <text x="510" y="350" textAnchor="middle" fontFamily="Inter" fontWeight="600" fontSize={scene === 'mystery' || scene === 'reveal' ? 53 : 65} fill={WHITE}>{title}</text>
-      <g transform="translate(510 730) scale(1.25) translate(-510 -800)"><SceneArt scene={scene} p={p} frame={frame - start}/></g>
-      <text x="120" y="1195" fill="#A7BDC0" fontFamily="Inter" fontSize="36">ILLUSTRATED EXPLANATION</text>
-      <text x="120" y="1237" fill="#A7BDC0" fontFamily="Inter" fontSize="31">Agroscope · research published 2015 / 2026</text>
+      <g transform="translate(510 730) scale(1.25) translate(-510 -800)">{!actualResearch && <SceneArt scene={scene} p={p} frame={frame - start}/>}</g>
+      <text x="120" y="1195" opacity={actualResearch ? 0 : 1} fill="#A7BDC0" fontFamily="Inter" fontSize="36">ILLUSTRATED EXPLANATION</text>
+      <text x="120" y="1237" opacity={actualResearch ? 0 : 1} fill="#A7BDC0" fontFamily="Inter" fontSize="31">Agroscope · research published 2015 / 2026</text>
     </svg>
+    {actualResearch && <>
+      <div style={{ position: 'absolute', left: 120, top: 420, width: 780, color: BLUE, fontFamily: 'Inter', fontSize: 38 }}>Experimental PEEK tubes · real X-rays</div>
+      <Img src={staticFile(researchPanels![panelIndex]!)} style={{ position: 'absolute', left: 150, top: 482, width: 720, height: 676, objectFit: 'contain' }}/>
+      <div style={{ position: 'absolute', left: 120, top: 1165, width: 800, color: WHITE, fontFamily: 'Inter', fontSize: 30 }}>Arrows: tube sites · squares: enlarged regions{panelIndex === 5 && <><br/>Red circle: cracks, not eyes.</>}</div>
+      <div style={{ position: 'absolute', left: 120, top: 1210, width: 800, color: WHITE, fontFamily: 'Inter', fontSize: 28, lineHeight: '34px' }}>Guggisberg, Bisig &amp; Fröhlich-Wyder · 2026<br/>Figure 2a · CC BY 4.0 · cropped</div>
+    </>}
     <SocialCaptions cues={captions ?? []} accent={BLUE} emphasis={['gas', 'air', 'nuclei']}/>
   </AbsoluteFill>;
 };

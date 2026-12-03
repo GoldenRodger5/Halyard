@@ -50,12 +50,12 @@ export const ProductIntro: React.FC<ProductIntroProps> = ({ beats, audio, captio
       </g>}
     </svg>
     {photoPhase && <><Img src={staticFile(foodPhoto!)} style={{ position: 'absolute', left: 0, top: 320, width: 1080, height: 810, objectFit: 'contain' }}/><div style={{ position: 'absolute', left: 120, top: 1146, width: 780, color: INK, textAlign: 'center', fontFamily: 'Inter', fontSize: 32 }}>Recipe example photo</div></>}
-    {id !== 'hook' && id !== 'payoff' && <div style={{ position: 'absolute', left: 120, top: id === 'ingredients' ? 440 : 350, width: 780, padding: 0, borderRadius: 12, overflow: 'hidden', boxShadow: '0 14px 38px #2c211b30', background: '#FCFAF4', transform: `translateY(${(1 - Math.min(1, f / 15)) * 28}px)` }}>
+    {id !== 'hook' && id !== 'payoff' && <div style={{ position: 'absolute', left: id === 'ingredients' ? 60 : 120, top: id === 'ingredients' ? 440 : 350, width: id === 'ingredients' ? 900 : 780, padding: 0, borderRadius: 12, overflow: 'hidden', boxShadow: '0 14px 38px #2c211b30', background: '#FCFAF4', transform: `translateY(${(1 - Math.min(1, f / 15)) * 28}px)` }}>
       <Img src={staticFile(proof)} style={{ width: '100%', height: 'auto', display: 'block' }}/>
     </div>}
-    {id !== 'hook' && id !== 'payoff' && <div style={{ position: 'absolute', left: 120, top: id === 'ingredients' ? 930 : id === 'source' ? 1090 : 1195, width: 780, color: INK, textAlign: 'center', fontFamily: 'Inter', fontSize: 32 }}>{id === 'ingredients' ? 'Recorded example · same recipe' : 'Web demo · same recipe'}</div>}
+    {id !== 'hook' && id !== 'payoff' && <div style={{ position: 'absolute', left: 120, top: id === 'ingredients' ? 1010 : id === 'source' ? 1090 : 1195, width: 780, color: INK, textAlign: 'center', fontFamily: 'Inter', fontSize: 32 }}>{id === 'ingredients' ? 'Recorded example · same recipe' : 'Web demo · same recipe'}</div>}
     {!photoPhase && <div style={{ position: 'absolute', left: 120, top: 1518, width: 780, color: INK, textAlign: 'center', fontFamily: 'Inter', fontSize: 26 }}>Recipe example photo backdrop</div>}
-    {ending && <div style={{ position: 'absolute', left: 120, top: 1245, width: 780, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18, color: RED, fontFamily: 'Inter', fontSize: 42, opacity: Math.min(1, (p - 0.6) * 6) }}><Img src={staticFile('brand/recipefix-mark-512.png')} style={{ width: 58, height: 58 }}/><span>recipefix.app</span></div>}
+    {ending && <div style={{ position: 'absolute', left: 120, top: 1245, width: 780, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18, color: INK, fontFamily: 'Inter', fontSize: 42, opacity: Math.min(1, (p - 0.6) * 6) }}><Img src={staticFile('brand/recipefix-mark-512.png')} style={{ width: 58, height: 58 }}/><span>recipefix.app</span></div>}
     <SocialCaptions cues={captions ?? []} accent="#F0B59A" emphasis={['flour', 'method', 'room']}/>
   </AbsoluteFill>;
 };
