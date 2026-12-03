@@ -371,7 +371,12 @@ export async function qaFilmCaptions(s: Studio, file: string, beats: ReadonlyArr
   const checks: GateCheck[] = [];
   for (const [i, beat] of beats.entries()) {
     const t = (beat.from + Math.min(12, beat.frames - 4)) / FPS;
-    checks.push(...await qaFrame(s, file, t, `caption-${i + 1}`, [beat.caption], undefined, { x0: 120, y0: 270, x1: 900, y1: 1560 }));
+    try {
+      checks.push(...await qaFrame(s, file, t, `caption-${i + 1}`, [beat.caption], undefined, { x0: 120, y0: 270, x1: 900, y1: 1560 }));
+    } catch (error) {
+      checks.push(check('captions.qa_available', false, `Caption ${i + 1} could not be checked: ${error instanceof Error ? error.message : String(error)}`));
+      break;
+    }
   }
   return checks;
 }

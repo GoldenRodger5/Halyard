@@ -108,7 +108,9 @@ export async function darkTextMask(png: Buffer): Promise<Buffer> {
  * Returns [] when the tool is not built, so Tesseract remains the floor.
  */
 const VISION_BIN = new URL('../../tools/vision-ocr', import.meta.url).pathname;
+let visionUnavailable = process.env.MK_VISION_OCR === '0';
 export function visionWords(png: Buffer): OcrWord[] {
+  if (visionUnavailable) return [];
   if (!existsSync(VISION_BIN)) {
     try {
       execFileSync('swiftc', ['-O', `${VISION_BIN}.swift`, '-o', VISION_BIN], { stdio: 'ignore' });
@@ -123,6 +125,11 @@ export function visionWords(png: Buffer): OcrWord[] {
   try {
     const out = JSON.parse(execFileSync(VISION_BIN, [file], { encoding: 'utf8' })) as Array<{ text: string; conf: number; x: number; y: number; w: number; h: number }>;
     return out.map((w) => ({ text: w.text, conf: w.conf, x: w.x, y: w.y, w: w.w, h: w.h }) as OcrWord);
+  } catch {
+    // Optional acceleration must not prevent the existing Tesseract read-back gates.
+    visionUnavailable = true;
+    console.warn('Apple Vision OCR unavailable; using Tesseract passes for actual read-back checks.');
+    return [];
   } finally {
     rmSync(file, { force: true });
   }
