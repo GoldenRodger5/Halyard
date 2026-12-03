@@ -6,7 +6,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { EGG_BEATS, type EggBeatTiming, type EggComedyProps } from '../../video/EggComedy.js';
 import { REPO_ROOT } from '../runContext.js';
-import { check, duration, FPS, loudnessChecked, openStudio, probe, renderStills, renderVideo, writeJson, type StudioRecord } from '../studio.js';
+import { check, duration, FPS, loudnessChecked, openStudio, probe, qaFilmCaptions, renderStills, renderVideo, writeJson, type StudioRecord } from '../studio.js';
 
 export const EGG_SOURCE = 'https://www.kingarthurbaking.com/blog/2020/11/23/how-to-reduce-a-recipe';
 export const EGG_SCRIPT = [
@@ -81,6 +81,7 @@ export async function makeEggComedy(opts: { outDir: string; date?: string; still
     check('delivery.video', Boolean(technical && technical.width === 1080 && technical.height === 1920 && technical.codec === 'h264' && technical.fps === '30/1' && technical.audio && Math.abs(technical.seconds - timeline.frames / FPS) < 0.2), video ? `${technical?.width}x${technical?.height}, ${technical?.codec}` : 'Still checkpoint only; video QA outstanding.'),
     check('audio.loudness', Boolean(loudness && Math.abs(loudness.lufs + 14) <= 1 && loudness.peak <= -1.5), loudness ? `${loudness.lufs} LUFS, ${loudness.peak} dBTP` : 'No video audio qualification.'),
   ];
+  if (video) checks.push(...await qaFilmCaptions(st, video, timeline.beats));
   const sourceFiles = ['video/EggComedy.tsx', 'video/characters/EggCharacter.tsx', 'src/formats/egg.ts'].map((file) => ({ id: file, provenance: 'Original SVG/React illustration and deterministic animation authored in Halyard.', licence: 'first-party original source', sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))) }));
   const record: StudioRecord = {
     schema: 1, id: st.id, brand: 'recipefix', format: 'original-character-comedy', summary: 'Pip encounters half an egg: a physical kitchen comedy with a practical answer.', made_at: new Date().toISOString(),

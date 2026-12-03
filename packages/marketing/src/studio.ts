@@ -366,6 +366,16 @@ export async function qaFrame(s: Studio, file: string, t: number, label: string,
   return r.checks.map((c) => ({ ...c, id: `${label}:${c.id}` }));
 }
 
+/** Read every narrated caption from the actual export, using the existing lead-film safe area. */
+export async function qaFilmCaptions(s: Studio, file: string, beats: ReadonlyArray<{ from: number; frames: number; caption: string }>) {
+  const checks: GateCheck[] = [];
+  for (const [i, beat] of beats.entries()) {
+    const t = (beat.from + Math.min(12, beat.frames - 4)) / FPS;
+    checks.push(...await qaFrame(s, file, t, `caption-${i + 1}`, [beat.caption], undefined, { x0: 120, y0: 270, x1: 900, y1: 1560 }));
+  }
+  return checks;
+}
+
 export function check(id: string, passed: boolean, detail: string, problems: string[] = []): GateCheck {
   return { id, passed, detail, problems: passed ? problems : problems.length ? problems : [detail] };
 }

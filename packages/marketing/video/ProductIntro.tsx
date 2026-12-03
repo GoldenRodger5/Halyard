@@ -47,7 +47,7 @@ export const ProductIntro: React.FC<ProductIntroProps> = ({ beats, audio, ingred
         <text x="510" y="1150" textAnchor="middle" fontFamily="Inter" fontSize="37" fill="#6A5A4B">{id === 'ingredients' ? 'Recorded build-140 example · same recipe' : 'Actual web fixture capture · same recipe'}</text>
       </g>}
     </svg>
-    {id !== 'hook' && id !== 'payoff' && <div style={{ position: 'absolute', left: 105, top: id === 'method' ? 610 : 665, width: 870, padding: 18, borderRadius: 18, boxShadow: '0 22px 60px #5c42251f', background: '#FCFAF4', transform: `translateY(${(1 - Math.min(1, f / 15)) * 28}px)` }}>
+    {id !== 'hook' && id !== 'payoff' && <div style={{ position: 'absolute', left: 120, top: id === 'method' ? 610 : 665, width: 744, padding: 18, borderRadius: 18, boxShadow: '0 22px 60px #5c42251f', background: '#FCFAF4', transform: `translateY(${(1 - Math.min(1, f / 15)) * 28}px)` }}>
       <Img src={staticFile(proof)} style={{ width: '100%', height: 'auto', display: 'block' }}/>
     </div>}
     {ending && <div style={{ position: 'absolute', left: 120, top: 1500, width: 780, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18, color: RED, fontFamily: 'Inter', fontSize: 42, opacity: Math.min(1, (p - 0.6) * 6) }}><Img src={staticFile('brand/recipefix-mark-512.png')} style={{ width: 58, height: 58 }}/><span>recipefix.app</span></div>}
