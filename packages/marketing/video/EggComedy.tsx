@@ -40,7 +40,7 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
   const entering = ease(f, [0, 15], [0, 1], EASE.settle);
   const pose: EggPose = ({ notice: 'curious', panic: 'alarmed', dodge: 'dodge', idea: 'thinking', mix: 'whisking', divide: 'presenting', relief: 'relieved' } as const)[beat.id];
   const jump = beat.id === 'dodge' ? Math.max(0, Math.sin(Math.min(1, Math.max(0, (f - 18) / 37)) * Math.PI)) : 0;
-  const x = beat.id === 'mix' ? 720 : beat.id === 'divide' ? 285 : beat.id === 'dodge' ? ease(f, [10, 52], [420, 720], EASE.inOut) : beat.id === 'notice' ? 330 : 530;
+  const x = beat.id === 'mix' ? 720 : beat.id === 'divide' ? 285 : beat.id === 'dodge' ? ease(f, [10, 52], [550, 650], EASE.inOut) : beat.id === 'notice' ? 420 : 530;
   const y = beat.id === 'mix' ? 790 : 860 - jump * 175;
   const characterScale = beat.id === 'mix' ? 0.82 : beat.id === 'divide' ? 0.92 : 1.08;
   const hand = eggHand(-1, eggWhiskArm(f));
@@ -66,9 +66,9 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
         <path d="M302 576V970" stroke="#E7B882" strokeWidth="17"/>
         {Array.from({ length: 10 }, (_, i) => <path key={i} d={`M302 ${590 + i * 35}h${i % 2 ? 23 : 38}`} stroke="#302238" strokeWidth="4"/>)}
         <text x="746" y="587" textAnchor="end" fontSize="46" fill={CREAM} fontFamily="Lilita One" transform={`rotate(8 746 587)`}>TOP?</text>
-        <text x="761" y="875" textAnchor="end" fontSize="40" fill={CREAM} fontFamily="Lilita One" transform="rotate(-8 761 875)">BOTTOM?</text>
+        <text x="660" y="1110" textAnchor="end" fontSize="40" fill={INK} fontFamily="Lilita One">BOTTOM?</text>
       </g>}
-      {beat.id === 'dodge' && <g transform={`translate(${ease(f, [0, 20], [-360, 170])} 785) rotate(-24)`}>
+      {beat.id === 'dodge' && <g transform={`translate(${ease(f, [0, 20], [278, 300])} 785) rotate(-24) scale(0.65)`}>
         <ellipse cx="38" cy="225" rx="155" ry="30" fill="#12342F" opacity="0.18"/>
         <path d="M0 120L0-145 Q90-154 97-95 L97 27 Q87 97 0 120Z" fill="#D6E5DF" stroke={INK} strokeWidth="8"/>
         <rect x="-15" y="116" width="83" height="163" rx="25" fill="#E7A978" stroke={INK} strokeWidth="8"/>
