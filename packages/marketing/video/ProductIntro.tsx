@@ -39,7 +39,7 @@ export const ProductIntro: React.FC<ProductIntroProps> = ({ beats, audio, captio
   return <AbsoluteFill style={{ background: PAPER }}>
     <style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
     {foodPhoto && <><Img src={staticFile(foodPhoto)} style={{ position: 'absolute', inset: 0, width: 1080, height: 1920, objectFit: 'cover', filter: 'blur(22px)', transform: 'scale(1.08)' }}/><AbsoluteFill style={{ background: '#F7F3EAA8' }}/></>}
-    <svg width="1080" height="1920" viewBox="0 0 1080 1920">
+    <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: 'relative' }}>
       <rect width="1080" height="1920" fill={PAPER} opacity={foodPhoto ? 0 : 1}/>
       <text x="510" y="300" textAnchor="middle" fontFamily="Inter" fontWeight="600" fontSize="36" fill={INK}>{title}</text>
       {id === 'hook' || id === 'payoff' ? <g>

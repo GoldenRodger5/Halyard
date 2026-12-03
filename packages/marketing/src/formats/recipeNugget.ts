@@ -19,7 +19,7 @@ export const RECIPE_NUGGET: CarouselCopy = {
     { role: 'cover', kicker: 'A small kitchen fix', headline: 'Six servings need room.', photo_label: 'Recipe example photo · not an adapted result' },
     { role: 'method', kicker: '01 · Equipment', headline: 'More flour is only half the story.', as_written_label: 'The original method', as_written: 'Set a wire rack over a rimmed baking sheet', as_written_struck: false, rewrite_label: 'The rewrite adds', rewrite: 'using a second rack and sheet if needed', why: 'Six cutlets need more rack space.', source: 'recorded.method,recorded.reason' },
     { role: 'proof', kicker: '02 · Read the real step', headline: 'Make room for the full batch.', recap: ['Six cutlets', 'A second rack, if needed', 'Without crowding'] },
-    { role: 'proof', kicker: '03 · Ingredient and amount', headline: 'Check both changes.', recap: ['Different ingredient', 'Scaled quantity', 'Same recorded example'] },
+    { role: 'proof', kicker: '03 · Ingredient and amount', headline: 'Check both changes.', recap: ['Different ingredient', 'Scaled quantity', 'Read before cooking'] },
     { role: 'proof', kicker: 'Before you cook', headline: 'Ingredients. Method. Space.', recap: ['Check ingredient amounts', 'Read the rewritten method', 'Check equipment and space'] },
   ],
   caption: 'More servings? Check the workspace as well as the ingredient amounts. This recorded RecipeFix parmesan example changes the flour and adds a second rack and sheet if needed for six cutlets. Recipe-example photograph; product proof combines an older native recording and an isolated web demo.',
