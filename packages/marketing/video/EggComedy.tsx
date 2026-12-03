@@ -5,6 +5,7 @@ import { EggCharacter, Whisk, eggHand, eggWhiskArm, type EggPose } from './chara
 import { FONTS } from './kit.js';
 import { ease, EASE } from './premium/motion.js';
 
+export const EGG_VISIBLE_COPY=['½ egg','TOP?','BOTTOM?','by weight','Stock example · mixing technique'];
 export const EGG_BEATS = ['notice', 'panic', 'dodge', 'idea', 'mix', 'divide', 'relief'] as const;
 export type EggBeat = (typeof EGG_BEATS)[number];
 export interface EggBeatTiming { id: EggBeat; from: number; frames: number; caption: string }
@@ -45,7 +46,8 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
   const p = Math.min(1, Math.max(0, f / Math.max(1, beat.frames - 1)));
   const entering = ease(f, [0, 15], [0, 1], EASE.settle);
   const openingDodge = beat.id === 'notice' && f < 28;
-  const pose: EggPose = openingDodge ? 'dodge' : ({ notice: 'curious', panic: 'alarmed', dodge: 'dodge', idea: 'thinking', mix: 'whisking', divide: 'presenting', relief: 'relieved' } as const)[beat.id];
+  const acting: EggPose | null = beat.id==='notice' && f>=28 && f<49 ? 'skeptical' : beat.id==='panic' && f<16 ? 'listening' : beat.id==='panic' && f>58 ? 'exhausted' : beat.id==='dodge' && f<12 ? 'determined' : beat.id==='dodge' && f>62 ? 'skeptical' : beat.id==='relief' && f<27 ? 'determined' : null;
+  const pose: EggPose = acting ?? (openingDodge ? 'dodge' : ({ notice: 'curious', panic: 'alarmed', dodge: 'dodge', idea: 'thinking', mix: 'whisking', divide: 'presenting', relief: 'relieved' } as const)[beat.id]);
   const jump = openingDodge ? Math.max(0, Math.sin(Math.max(0, Math.min(1, (f - 4) / 20)) * Math.PI)) : beat.id === 'dodge' ? Math.max(0, Math.sin(Math.min(1, Math.max(0, (f - 18) / 37)) * Math.PI)) : 0;
   const x = beat.id === 'mix' ? 720 : beat.id === 'divide' ? 285 : beat.id === 'dodge' ? ease(f, [10, 52], [550, 590], EASE.inOut) : beat.id === 'notice' ? 480 + ease(f, [3, 11], [0, 95], EASE.inOut) - ease(f, [18, 30], [0, 95], EASE.inOut) : 530;
   const y = beat.id === 'mix' ? 790 : 860 - jump * 175;
@@ -67,6 +69,7 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
       {[70, 350, 630, 910].map((col) => <path key={col} d={`M${col} 0V1030`} stroke="#477069" strokeWidth="3" opacity="0.25"/>)}
       <g transform={CAMERA}>
       <path d="M0 1005 Q550 976 1080 1009 L1080 1920H0Z" fill="#A7C1B1"/>
+      <path d="M0 1090Q550 1060 1080 1094V1200H0Z" fill="#719C8D" opacity="0.35"/>
       <path d="M0 1026 Q550 996 1080 1030" stroke="#719C8D" strokeWidth="9"/>
       </g>
       <g transform={CAMERA}>
@@ -109,7 +112,7 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
       </g>}
       <ellipse cx={x} cy="1050" rx={122 - jump * 36} ry={22 - jump * 8} fill="#213E35" opacity="0.18"/>
       <g transform={`translate(${x + shake} ${y}) rotate(${lean}) scale(${characterScale * (1 + jump * 0.06)} ${characterScale * (1 - jump * 0.04)})`}>
-        <EggCharacter pose={pose} frame={f} look={openingDodge ? -1 : beat.id === 'notice' || beat.id === 'divide' ? 1 : 0} rightArm={beat.id === 'relief' ? reliefArm : undefined}/>
+        <EggCharacter pose={pose} frame={f} look={openingDodge ? -1 : beat.id==='panic' ? (f<35?1:-1) : beat.id === 'notice' || beat.id === 'divide' ? 1 : 0} lookY={beat.id==='panic' ? (f<35?-1:1) : 0} eyesClosed={beat.id==='relief' && f>=28 && f<36} rightArm={beat.id === 'relief' ? reliefArm : undefined}/>
       </g>
       {beat.id === 'relief' && <g>
         <Note x={360} y={620} scale={0.6} angle={-8} tick/>

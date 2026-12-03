@@ -73,7 +73,6 @@ interface Beat {
 // ── Scripts ────────────────────────────────────────────────────────────────
 
 // The stage is centred in the safe box (y 270 to 1560); captions sit in the lower third (plate bottom 1480).
-const VIEW = { y: 330, h: 900 };
 const VIEW_B = { y: 430, h: 800 };
 
 export const INTRO: Beat[] = [
@@ -231,7 +230,7 @@ async function prepareCrops(st: ReturnType<typeof openStudio>, names: string[]):
     const srcFile = path.join(CAPTURES, `iphone140clean-fixture-${c.file}.png`);
     const src = readFileSync(srcFile);
     const cw = c.w ?? 1206;
-    let img = sharp(src).extract({ left: c.left ?? 0, top: c.top, width: cw, height: c.h });
+    const img = sharp(src).extract({ left: c.left ?? 0, top: c.top, width: cw, height: c.h });
     let buf = await img.png().toBuffer();
     if (c.mask?.length) {
       // the dish photo on the plan card is the rights-cleared stock photo of the NAMED dish (never a publisher image)

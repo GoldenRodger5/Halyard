@@ -459,7 +459,7 @@ export interface StudioRecord {
   outputs: { video?: string; slides?: string[]; tiktok_slides?: string[] };
   /** Keyed by post id (`tiktok`, `tiktok_photos`, `instagram_reel`, …). */
   posts: Record<string, PlatformPost>;
-  sources: Array<{ name: string; url: string; quote: string }>;
+  sources: Array<{ id?: string; name: string; url: string; quote: string }>;
   claims: string[];
   assets: Studio['assets'];
   qa: { passed: boolean; checks: GateCheck[] };

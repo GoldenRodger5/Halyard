@@ -4,6 +4,7 @@ import { AbsoluteFill, Audio, Img, staticFile, useCurrentFrame } from 'remotion'
 import { FONTS } from './kit.js';
 import type { NarrationBeat } from '../src/localNarration.js';
 
+export const CHEESE_VISIBLE_COPY=['HOW DO HOLES START?','FOLLOW THE GAS.','TEST THE MILK.','THE TINY SUSPECT.','LOOK INSIDE.','A STARTING POINT.','TEST THE IDEA.','WHAT CHANGED?','THE MISSING PIECE.','CO₂ during ripening','COULD IT HOLD AIR?','Schematic · not to scale','Possible starting point · illustration','Agroscope · 2015','microfiltered milk','+ hay microparticles','2026 · experimental capillaries','Illustrated model · not an edible ingredient','microparticles','filtered milk','Most likely: trapped air','A place for a bubble to begin.','ILLUSTRATED EXPLANATION','Agroscope · research published 2015 / 2026','Experimental PEEK tubes · real X-rays','Arrows: tube sites · squares: enlarged regions','Red circle: cracks, not eyes.','Guggisberg, Bisig & Fröhlich-Wyder · 2026','Figure 2a · CC BY 4.0 · cropped'];
 export const CHEESE_SCENES = ['mystery', 'gas', 'lab', 'dose', 'scan', 'nucleus', 'test', 'filter', 'reveal'] as const;
 type Scene = (typeof CHEESE_SCENES)[number];
 export interface CheeseMysteryProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions?: SocialCaptionCue[]; researchPanels?: string[] }
@@ -34,27 +35,39 @@ const Vessel: React.FC<{ x: number; y: number; particles?: number }> = ({ x, y, 
 </g>;
 
 const SceneArt: React.FC<{ scene: Scene; p: number; frame: number }> = ({ scene, p, frame }) => {
-  if (scene === 'mystery' || scene === 'reveal') return <g>
-    <CheeseSection x={510} y={805} growth={scene === 'mystery' ? 0.2 : p} scale={1.12}/>
-    {scene === 'mystery' && <g transform={`translate(${690 - p * 140} ${670 + p * 150})`}><circle r="90" fill="none" stroke={BLUE} strokeWidth="9"/><path d="M64 64l100 100" stroke={BLUE} strokeWidth="20" strokeLinecap="round"/></g>}
-    {scene === 'reveal' && <g><text x="510" y="1110" textAnchor="middle" fill={BLUE} fontSize="43" fontFamily="Inter">Gas + starting points + ripening</text><circle cx="510" cy="790" r={35 + p * 250} fill="none" stroke={WHITE} strokeWidth="2" opacity={1 - p}/></g>}
+  if (scene === 'reveal') return <g>
+    <g opacity={1-clamp((p-.2)*2.5)}><Capillary x={510} y={870} air={1} scale={1.55} angle={-12}/><text x="510" y="1060" textAnchor="middle" fill={BLUE} fontSize="46" fontFamily="Inter">A place for a bubble to begin.</text></g>
+    <g opacity={clamp((p-.16)*2)}><CheeseSection x={510} y={905} growth={.55+p*.45} scale={1.48}/><text x="510" y="455" textAnchor="middle" fill={WHITE} fontSize="42" fontFamily="Inter">Most likely: trapped air</text></g>
   </g>;
-  if (scene === 'gas' || scene === 'nucleus') return <g>
-    <circle cx="510" cy="795" r="298" fill="#A46E32" opacity="0.2"/>
-    <circle cx="510" cy="795" r={scene === 'nucleus' ? 35 + p * 142 : 44 + p * 55} fill={BG} stroke={GOLD} strokeWidth="6"/>
+  if (scene==='mystery') return <g><Vessel x={510} y={780}/><path d="M230 1060H790" stroke="#778B91" strokeWidth="13"/><text x="510" y="1120" textAnchor="middle" fill={WHITE} fontSize="44" fontFamily="Inter">Cleaner milk. Fewer starting points?</text></g>;
+  if (scene==='nucleus') return <g>
+    <path d="M105 530H915V1170H105Z" fill="#AA793B" opacity=".22"/>
+    <Capillary x={510} y={900} air={p} scale={1.9} angle={-15}/>
+    <path d="M590 620Q630 720 520 870" fill="none" stroke={BLUE} strokeWidth="7"/><path d="M508 851l11 30 28-14" fill="none" stroke={BLUE} strokeWidth="7"/>
+    <text x="560" y="580" textAnchor="middle" fill={BLUE} fontSize="45" fontFamily="Inter">COULD IT HOLD AIR?</text>
+    <text x="510" y="1120" textAnchor="middle" fill={WHITE} fontSize="42" fontFamily="Inter">Schematic · not to scale</text>
+  </g>;
+  if (scene==='dose') return <g>
+    <CheeseSection x={510} y={810} scale={1.35} growth={.18+p*.8}/>
+    <g transform={`translate(${290+p*75} ${650+p*85}) rotate(-28)`}><Capillary x={0} y={0} scale={.72} air={.65}/></g>
+    <text x="510" y="1130" textAnchor="middle" fill={WHITE} fontSize="40" fontFamily="Inter">Possible starting point · illustration</text>
+  </g>;
+  if (scene === 'gas') return <g>
+    <circle cx="510" cy="795" r="350" fill="#A46E32" opacity="0.42"/>
+    <circle cx="510" cy="795" r={44+p*55} fill={BG} stroke={GOLD} strokeWidth="6"/>
     {Array.from({ length: 18 }, (_, i) => {
       const a = i * 2.399; const travel = (frame / 85 + i / 18) % 1; const r = 290 - travel * 175;
-      return <g key={i} transform={`translate(${510 + Math.cos(a) * r} ${795 + Math.sin(a) * r})`}><circle r="8" fill={BLUE}/><circle cx="-12" r="5" fill={WHITE}/><circle cx="12" r="5" fill={WHITE}/></g>;
+      return <g key={i} transform={`translate(${510 + Math.cos(a) * r} ${795 + Math.sin(a) * r})`}><circle r="13" fill={BLUE}/><circle cx="-12" r="5" fill={WHITE}/><circle cx="12" r="5" fill={WHITE}/></g>;
     })}
-    {scene === 'nucleus' ? <Capillary x={475} y={804} air={p} scale={0.7} angle={-22}/> : <g fill={BLUE} opacity="0.6"><rect x="181" y="565" width="73" height="29" rx="15" transform="rotate(26 181 565)"/><rect x="730" y="947" width="83" height="29" rx="15" transform="rotate(-22 730 947)"/></g>}
-    <text x="510" y="1120" textAnchor="middle" fill={WHITE} fontSize="42" fontFamily="Inter">{scene === 'nucleus' ? 'Most likely: trapped air' : 'CO₂ during ripening'}</text>
+    {<g fill={BLUE} opacity="0.6"><rect x="181" y="565" width="73" height="29" rx="15" transform="rotate(26 181 565)"/><rect x="730" y="947" width="83" height="29" rx="15" transform="rotate(-22 730 947)"/></g>}
+    <text x="510" y="1120" textAnchor="middle" fill={WHITE} fontSize="42" fontFamily="Inter">CO₂ during ripening</text>
   </g>;
-  if (scene === 'lab' || scene === 'dose') return <g>
-    <Vessel x={310} y={830} particles={0}/><Vessel x={710} y={830} particles={scene === 'dose' ? 0.85 : p}/>
+  if (scene === 'lab') return <g>
+    <Vessel x={310} y={830} particles={0}/><Vessel x={710} y={830} particles={clamp((p-.62)*3)}/>
     <path d="M130 1020H890" stroke="#778B91" strokeWidth="11"/>
-    {Array.from({ length: 8 }, (_, i) => { const fall = (p * 2 + i * 0.13) % 1; return <g key={i} transform={`translate(${675 + (i % 3) * 28} ${500 + fall * 350}) rotate(${i * 20})`} opacity={p > 0.1 ? 1 : 0}><path d="M-16-3L16 3" stroke={GOLD} strokeWidth="7" strokeLinecap="round"/></g>; })}
+    {Array.from({ length: 8 }, (_, i) => { const fall = clamp((p-.62)*3-i*.09); return <g key={i} transform={`translate(${675 + (i % 3) * 28} ${500 + fall * 350}) rotate(${i * 20})`} opacity={p>.62&&fall<1?1:0}><path d="M-16-3L16 3" stroke={GOLD} strokeWidth="7" strokeLinecap="round"/></g>; })}
     <text x="310" y="1100" textAnchor="middle" fill={WHITE} fontSize="34" fontFamily="Inter">microfiltered milk</text><text x="710" y="1100" textAnchor="middle" fill={GOLD} fontSize="34" fontFamily="Inter">+ hay microparticles</text>
-    <text x="510" y="560" textAnchor="middle" fill={BLUE} fontFamily="Inter" fontSize="48">{scene === 'lab' ? 'Agroscope · 2015' : 'A trace can change the pattern'}</text>
+    <text x="510" y="560" textAnchor="middle" fill={BLUE} fontFamily="Inter" fontSize="48">Agroscope · 2015</text>
   </g>;
   if (scene === 'scan') return <g>
     <CheeseSection x={510} y={800} growth={p} scale={1.04}/>
@@ -63,9 +76,10 @@ const SceneArt: React.FC<{ scene: Scene; p: number; frame: number }> = ({ scene,
     <text x="510" y="1140" textAnchor="middle" fill={WHITE} fontSize="41" fontFamily="Inter">X-ray and CT imaging</text>
   </g>;
   if (scene === 'test') return <g>
-    <text x="510" y="550" textAnchor="middle" fill={BLUE} fontFamily="Inter" fontSize="43">2026 · experimental capillaries</text>
-    {[0,1,2].map((i) => <g key={i} transform={`translate(510 ${685 + i * 150})`}><circle r={25 + clamp(p * 2 - i * 0.2) * 62} fill="none" stroke={BLUE} strokeWidth="3" opacity="0.6"/><Capillary x={0} y={0} air={p} scale={0.83} angle={i * 5 - 5}/></g>)}
-    <text x="510" y="1140" textAnchor="middle" fill={WHITE} fontSize="37" fontFamily="Inter">Experimental model · hollow fibres / tubes</text>
+    <CheeseSection x={515} y={800} growth={.7} scale={1.15}/>
+    <g transform="rotate(-24 510 800)"><Capillary x={510} y={800} air={p} scale={1.45}/></g>
+    <text x="510" y="520" textAnchor="middle" fill={BLUE} fontFamily="Inter" fontSize="47">2026 · experimental capillaries</text>
+    <text x="510" y="1130" textAnchor="middle" fill={WHITE} fontSize="37" fontFamily="Inter">Illustrated model · not an edible ingredient</text>
   </g>;
   return <g>
     <path d="M520 500V1100M555 500V1100" stroke={BLUE} strokeWidth="10"/>
@@ -87,21 +101,22 @@ export const CheeseMystery: React.FC<CheeseMysteryProps> = ({ beats, audio, capt
   const p = clamp((frame - start) / Math.max(1, end - start));
   const actualResearch = researchPanels?.length === 6 && (scene === 'scan' || active?.id === 'mystery-1');
   const panelIndex = scene === 'mystery' ? 5 : p < 0.18 ? 0 : p < 0.30 ? 1 : p < 0.42 ? 2 : p < 0.54 ? 3 : p < 0.66 ? 4 : 5;
-  const title = { mystery: 'HOW DO HOLES START?', gas: 'FOLLOW THE GAS.', lab: 'TEST THE MILK.', dose: 'THE TINY SUSPECT.', scan: 'LOOK INSIDE.', nucleus: 'A STARTING POINT.', test: 'TEST THE IDEA.', filter: 'WHAT CHANGED?', reveal: 'THE INVISIBLE INGREDIENT.' }[scene];
+  const title = { mystery: 'HOW DO HOLES START?', gas: 'FOLLOW THE GAS.', lab: 'TEST THE MILK.', dose: 'THE TINY SUSPECT.', scan: 'LOOK INSIDE.', nucleus: 'A STARTING POINT.', test: 'TEST THE IDEA.', filter: 'WHAT CHANGED?', reveal: 'THE MISSING PIECE.' }[scene];
   return <AbsoluteFill style={{ background: BG }}>
     <style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
     <svg width="1080" height="1920" viewBox="0 0 1080 1920">
       <defs><radialGradient id="lab-light"><stop offset="0" stopColor="#315053" stopOpacity="0.55"/><stop offset="1" stopColor={BG} stopOpacity="0"/></radialGradient></defs>
-      <rect width="1080" height="1920" fill={BG}/><ellipse cx="510" cy="825" rx="550" ry="650" fill="url(#lab-light)"/>
+      <rect width="1080" height="1920" fill={scene==='lab'?'#172C30':scene==='dose'||scene==='reveal'?'#30281E':BG}/><ellipse cx="510" cy="825" rx="550" ry="650" fill="url(#lab-light)"/>
       <path d="M120 410H900" stroke="#4B626A" strokeWidth="2"/>
       <text x="510" y="350" textAnchor="middle" fontFamily="Inter" fontWeight="600" fontSize={scene === 'mystery' || scene === 'reveal' ? 53 : 65} fill={WHITE}>{title}</text>
-      <g transform="translate(510 730) scale(1.25) translate(-510 -800)">{!actualResearch && <SceneArt scene={scene} p={p} frame={frame - start}/>}</g>
+      <g transform={scene==='lab'?"translate(510 785) scale(1.05) translate(-510 -800)":scene==='nucleus'?"translate(510 800) scale(1.05) translate(-510 -800)":"translate(510 790) scale(1.05) translate(-510 -800)"}>{!actualResearch && <SceneArt scene={scene} p={p} frame={frame - start}/>}</g>
+      {!actualResearch&&<rect x="100" y="1148" width="850" height="110" rx="8" fill={BG} opacity=".94"/>}
       <text x="120" y="1195" opacity={actualResearch ? 0 : 1} fill="#A7BDC0" fontFamily="Inter" fontSize="36">ILLUSTRATED EXPLANATION</text>
       <text x="120" y="1237" opacity={actualResearch ? 0 : 1} fill="#A7BDC0" fontFamily="Inter" fontSize="31">Agroscope · research published 2015 / 2026</text>
     </svg>
     {actualResearch && <>
       <div style={{ position: 'absolute', left: 120, top: 420, width: 780, color: BLUE, fontFamily: 'Inter', fontSize: 38 }}>Experimental PEEK tubes · real X-rays</div>
-      <Img src={staticFile(researchPanels![panelIndex]!)} style={{ position: 'absolute', left: 150, top: 482, width: 720, height: 676, objectFit: 'contain' }}/>
+      <Img src={staticFile(researchPanels![panelIndex]!)} style={{ position: 'absolute', left: 120, top: 452, width: 780, height: 710, objectFit: 'contain' }}/>
       <div style={{ position: 'absolute', left: 120, top: 1162, width: 800, color: WHITE, fontFamily: 'Inter', fontSize: 26, lineHeight: '30px' }}>Arrows: tube sites · squares: enlarged regions{panelIndex === 5 && <><br/>Red circle: cracks, not eyes.</>}</div>
       <div style={{ position: 'absolute', left: 120, top: 1228, width: 800, color: WHITE, fontFamily: 'Inter', fontSize: 26, lineHeight: '30px' }}>Guggisberg, Bisig &amp; Fröhlich-Wyder · 2026<br/>Figure 2a · CC BY 4.0 · cropped</div>
     </>}

@@ -113,8 +113,9 @@ export function visionWords(png: Buffer): OcrWord[] {
   if (visionUnavailable) return [];
   if (!existsSync(VISION_BIN)) {
     try {
-      execFileSync('swiftc', ['-O', `${VISION_BIN}.swift`, '-o', VISION_BIN], { stdio: 'ignore' });
+      execFileSync('swiftc', ['-O', `${VISION_BIN}.swift`, '-o', VISION_BIN], { stdio: 'ignore', timeout:10_000 });
     } catch {
+      visionUnavailable=true;
       return [];
     }
   }

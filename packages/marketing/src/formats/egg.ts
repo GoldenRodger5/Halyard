@@ -1,3 +1,5 @@
+import { EGG_VISIBLE_COPY } from '../../video/EggComedy.js';
+import { studioFontAssets } from '../studioFonts.js';
 /** Original character comedy on the existing Remotion/FFmpeg production path. */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -8,9 +10,10 @@ import { EGG_BEATS, type EggBeatTiming, type EggComedyProps } from '../../video/
 import { cueChecks, prepareSocialCaptions, prepareNarrationVoices, narrationEvidence } from '../localNarration.js';
 import { REPO_ROOT } from '../runContext.js';
 import { socialCreativeReview } from './creativeReferences.js';
-import { check, duration, FPS, loudnessChecked, openStudio, probe, qaFilmCaptions, renderStills, renderVideo, writeJson, type StudioRecord } from '../studio.js';
+import { check, FPS, loudnessChecked, openStudio, probe, qaFilmCaptions, renderStills, renderVideo, writeJson, type StudioRecord } from '../studio.js';
 
-export const EGG_SOURCE = 'https://www.kingarthurbaking.com/blog/2020/11/23/how-to-reduce-a-recipe';
+import { EGG_SOURCE } from './culinarySources.js';
+export { EGG_SOURCE } from './culinarySources.js';
 export const EGG_SCRIPT = [
   { id: 'notice', text: 'The recipe said half an egg.', minSeconds: 3.2 },
   { id: 'panic', text: 'Pip had questions. Top half? Bottom half?', minSeconds: 4.1 },
@@ -92,8 +95,8 @@ export async function makeEggComedy(opts: { outDir: string; date?: string; still
     outputs: { video, slides: stills },
     posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'Half an egg. Zero shell surgery. Whisk the whole egg, weigh the mixture, and use half by weight.', ai_voice: true } } : {},
     sources: [{ name: 'King Arthur Baking — reducing a recipe, accounting for eggs', url: EGG_SOURCE, quote: 'Whisk the whole egg and divide the mixed egg by weight; no fixed egg-weight assumption.' }],
-    claims: [], assets: [...voiceEvidence.assets, ...sourceFiles, { id: footage.file, provenance: `${footage.attribution}; ${footage.source}; 2.5-second muted stock technique example, not a measured single-egg demonstration.`, licence: footage.licence, sha256: footage.sha256 }], qa: { passed: checks.every((result) => result.passed), checks }, cost_usd: 0,
-    disclosures: { ...voiceEvidence.disclosures, creativeReview: socialCreativeReview('egg'), captions: 'Automatic local Whisper timing aligned to the exact script; interpolation and word sync require listening review.', art: 'Original code-drawn characters/props plus one labelled 2.5-second real stock whisking cutaway by KATRIN BOLOVTSOVA/Pexels. The stock quantity is not claimed to be one egg; no endorsement. Exact source, trim, encoding and hashes in asset manifest.', fonts: 'Inter and Lilita One, existing SIL Open Font License assets; no new downloads.', foley: 'Original FFmpeg lavfi synthesized cues, no third-party recordings.', product_promotion: 'No RecipeFix name, logo, product claim or CTA appears in the film.', review: 'Unapproved. Technical checks do not establish creative quality, factual approval, audio performance or publication authorization.' },
+    claims: [], assets: [...studioFontAssets(st), ...voiceEvidence.assets, ...sourceFiles, { id: footage.file, provenance: `${footage.attribution}; ${footage.source}; 2.5-second muted stock technique example, not a measured single-egg demonstration.`, licence: footage.licence, sha256: footage.sha256 }], qa: { passed: checks.every((result) => result.passed), checks }, cost_usd: 0,
+    disclosures: { ...voiceEvidence.disclosures, creativeReview: socialCreativeReview('egg'), editorial:{scope:'original_education',hasProductPromotion:false,hasBrandMarks:false,scriptManifestSha256:voiceImport?.manifestSha256??'',script:EGG_SCRIPT.map(l=>({id:l.id,text:l.text})),visibleCopy:[...EGG_VISIBLE_COPY,...EGG_SCRIPT.map(l=>l.text)]}, factMap:EGG_SCRIPT.map(l=>({beat:l.id,kind:['idea','mix','divide'].includes(l.id)?'practical_fact':'original_fiction',sourceIds:['idea','mix','divide'].includes(l.id)?['halfEgg']:[]})), refinement:'Chikn seek-samples: prop causes the reaction, eye-lead before body motion, functional work shot and physical callback. New Pip side-eye, listening, determined/recoil/relief acting; existing character and footage retained. Reference audio and refreshed normal-rate playback were not established.', captions: 'Automatic local Whisper timing aligned to the exact script; interpolation and word sync require listening review.', art: 'Original code-drawn characters/props plus one labelled 2.5-second real stock whisking cutaway by KATRIN BOLOVTSOVA/Pexels. The stock quantity is not claimed to be one egg; no endorsement. Exact source, trim, encoding and hashes in asset manifest.', fonts: 'Inter and Lilita One, existing SIL Open Font License assets; no new downloads.', foley: 'Original FFmpeg lavfi synthesized cues, no third-party recordings.', product_promotion: 'No RecipeFix name, logo, product claim or CTA appears in the film.', review: 'Unapproved. Technical checks do not establish creative quality, factual approval, audio performance or publication authorization.' },
   };
   writeJson(path.join(out, 'record.json'), record);
   writeJson(path.join(st.dir, 'record.json'), record);

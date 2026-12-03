@@ -237,6 +237,12 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (cmd === 'garlic') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk garlic --out <new-directory> [--stills-only] [--narration-manifest <json>]');
+    const { makeGarlicComedy } = await import('./formats/garlic.js');
+    report(await makeGarlicComedy({outDir:flag('--out')!,narrationManifest:flag('--narration-manifest'),date:flag('--date'),stillsOnly:rest.includes('--stills-only'),scale:flag('--scale')?Number(flag('--scale')):0.5}));
+    return;
+  }
   if (cmd === 'egg') {
     if (!flag('--out')) throw new Error('usage: pnpm mk egg --out <new-directory> [--stills-only] [--scale 0.5] [--narration-manifest <json>]');
     const { makeEggComedy } = await import('./formats/egg.js');
