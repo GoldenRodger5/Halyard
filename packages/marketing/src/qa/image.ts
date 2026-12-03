@@ -11,6 +11,7 @@
  * Contrast is measured from rendered pixels behind the text.
  */
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -423,6 +424,28 @@ export async function qaStill(input: StillQaInput): Promise<{ passed: boolean; c
   });
 
   return { passed: checks.every((c) => c.passed), checks, readBack: rb };
+}
+
+/** Exact existing SocialCaptions plate, including padding; no scale/colour changes.
+ * Decorative duplicates elsewhere must not become the narrated caption's boxes.
+ */
+export const SOCIAL_CAPTION_ROI={left:120,top:1290,width:780,height:270} as const;
+export async function qaSocialCaption(png:Buffer,intended:Array<string|IntendedLine>,label:string){
+  const region=SOCIAL_CAPTION_ROI,meta=await sharp(png).metadata();
+  const cropped=await sharp(png).extract(region).png().toBuffer();
+  const measured=await qaStill({png:cropped,intended,label,safeBox:{x0:0,y0:0,x1:region.width,y1:region.height},canvas:{width:region.width,height:region.height},minWordHeight:22});
+  const readBack=measured.readBack.map(line=>({...line,boxes:line.boxes.map(box=>({...box,x:box.x+region.left,y:box.y+region.top}))}));
+  const boxes=readBack.flatMap(line=>line.boxes);
+  // Retain the prior whole-frame artefact scan; ROI is a text selector, not a
+  // way to hide broken scene serialization or change any acceptance threshold.
+  const artefacts=ocrWords(png).filter(w=>/\[?object|undefined|NaN|\{\{|\}\}|\$\{/.test(w.text));
+  const checks=measured.checks.map(c=>{
+    if(c.id==='still.canvas')return{...c,passed:meta.width===1080&&meta.height===1920,detail:`${meta.width}×${meta.height}; exact caption ROI ${region.width}×${region.height}`,problems:meta.width===1080&&meta.height===1920?[]:['Expected original 1080×1920 frame.']};
+    if(c.id==='still.no_artefacts')return{...c,passed:artefacts.length===0,detail:'Whole original frame retains the existing serialization-artefact scan.',problems:artefacts.map(w=>`read ${w.text} at ${w.x},${w.y}`)};
+    if(c.id==='still.safe_zone'){const safe=boxes.length>0&&boxes.every(b=>b.x>=120&&b.x+b.w<=900&&b.y>=270&&b.y+b.h<=1560);return{...c,passed:c.passed&&safe,detail:'Caption word boxes translated into original 1080×1920 safe coordinates.',problems:safe?c.problems:[...(c.problems??[]),'Caption boxes absent or outside original safe area.']};}
+    return c;
+  });
+  return{passed:checks.every(c=>c.passed),checks,readBack,region,sourceFrameSha256:createHash('sha256').update(png).digest('hex'),roiSha256:createHash('sha256').update(cropped).digest('hex'),operation:'Exact pixel extraction only; global boxes restored; original 0.95 readback, 22px median word height and4.5:1 contrast thresholds unchanged.'};
 }
 
 function median(xs: number[]): number {

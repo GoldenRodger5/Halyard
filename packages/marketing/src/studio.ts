@@ -20,7 +20,7 @@ import { sha256 } from './assets.js';
 import { Ledger } from './ledger.js';
 import { LEDGER_FILE, REPO_ROOT, RUNS_DIR, SPEND_CAP_USD } from './runContext.js';
 import { synthWithTimestamps, type TimedWord } from './makeShort.js';
-import { qaStill, tokens } from './qa/image.js';
+import { qaStill, qaSocialCaption, tokens } from './qa/image.js';
 import { wer } from './qa/video.js';
 import type { GateCheck } from './copyGate.js';
 import { marketingOpenAIKey } from './openaiKey.js';
@@ -367,12 +367,19 @@ export async function qaFrame(s: Studio, file: string, t: number, label: string,
 }
 
 /** Read every narrated caption from the actual export, using the existing lead-film safe area. */
+export async function qaCaptionFrame(s:Studio,file:string,t:number,label:string,intended:Array<string|{text:string;min?:number}>){
+  mkdirSync(path.join(s.dir,'qa-frames'),{recursive:true});
+  const png=file.endsWith('.mp4')?frameAt(file,t,path.join(s.dir,'qa-frames',`${label}.png`)):readFileSync(file);
+  const result=await qaSocialCaption(png,intended,label);
+  writeJson(path.join(s.dir,'qa-frames',`${label}.caption-roi.json`),{source:file,...result});
+  return result.checks.map(c=>({...c,id:`${label}:${c.id}`}));
+}
 export async function qaFilmCaptions(s: Studio, file: string, beats: ReadonlyArray<{ from: number; frames: number; caption: string }>) {
   const checks: GateCheck[] = [];
   for (const [i, beat] of beats.entries()) {
     const t = (beat.from + Math.max(0, Math.min(12, Math.floor(beat.frames / 2)))) / FPS;
     try {
-      checks.push(...await qaFrame(s, file, t, `caption-${i + 1}`, [beat.caption], undefined, { x0: 120, y0: 270, x1: 900, y1: 1560 }));
+      checks.push(...await qaCaptionFrame(s, file, t, `caption-${i + 1}`, [beat.caption]));
     } catch (error) {
       checks.push(check('captions.qa_available', false, `Caption ${i + 1} could not be checked: ${error instanceof Error ? error.message : String(error)}`));
       break;
