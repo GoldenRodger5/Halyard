@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import type { ProductIntroProps } from '../../video/ProductIntro.js';
 import { prepareLocalNarration } from '../localNarration.js';
 import { REPO_ROOT } from '../runContext.js';
-import { check, FPS, loudnessChecked, openStudio, probe, qaFilmCaptions, renderStills, renderVideo, writeJson, type StudioRecord } from '../studio.js';
+import { check, FPS, loudnessChecked, openStudio, probe, qaFilmCaptions, qaFrame, renderStills, renderVideo, writeJson, type StudioRecord } from '../studio.js';
 
 export const PRODUCT_INTRO_SCRIPT = [
   { id: 'hook', text: 'Six cutlets. One crowded tray.', minSeconds: 3.2 },
@@ -64,6 +64,18 @@ export async function makeProductIntro(opts: { capturesManifest: string; ingredi
   const metadata = video ? probe(video) : null, loud = video ? loudnessChecked(video) : null;
   const checks = [check('duration.band', narration.frames >= 15 * FPS && narration.frames <= 25 * FPS, `${narration.frames / FPS} seconds`), check('evidence.hashes', true, 'Actual source bytes verified before lossless proof crops.'), check('narration.fit', narration.voices.every((voice, i) => (voice.seconds + 0.3) * FPS <= narration.beats[i]!.frames), 'Each caption follows its measured narration phrase.'), check('delivery.video', Boolean(metadata && metadata.width === 1080 && metadata.height === 1920 && metadata.fps === '30/1' && metadata.audio), video ? 'Actual 1080x1920/30fps video and audio.' : 'Still checkpoint only.'), check('audio.loudness', Boolean(loud && Math.abs(loud.lufs + 14) <= 1 && loud.peak <= -1.5), loud ? `${loud.lufs} LUFS, ${loud.peak} dBTP` : 'Audio QA pending.')];
   if (video) checks.push(...await qaFilmCaptions(st, video, narration.beats));
+  if (video) {
+    const proofReadbacks = [
+      { id: 'ingredients', text: [{ text: '½ cup all-purpose flour', min: 0.8 }, { text: '¾ cup gluten-free all-purpose flour blend' }] },
+      { id: 'source', text: ['Heat the oven to 425°F (220°C) with a rack in the upper third. Set a wire rack over a rimmed baking sheet so the breaded chicken stays crisp underneath.'] },
+      { id: 'method', text: ['Heat the oven to 425°F (220°C) with a rack in the upper third, and set a wire rack over a 13×18-inch rimmed baking sheet, using a second rack and sheet if needed to hold six cutlets without crowding.'] },
+      { id: 'payoff', text: ['recipefix.app'] },
+    ];
+    for (const proof of proofReadbacks) {
+      const beat = narration.beats.find((entry) => entry.id === proof.id)!;
+      checks.push(...await qaFrame(st, video, (beat.from + Math.floor(beat.frames * 0.93)) / FPS, `proof-${proof.id}`, proof.text));
+    }
+  }
   const codeAssets = ['video/ProductIntro.tsx', 'src/formats/productIntro.ts', 'src/localNarration.ts'].map((file) => ({ id: file, provenance: 'Original cooking illustration/composition and local narration source.', licence: 'first-party original source; existing Inter/Instrument Serif SIL OFL fonts', sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))) }));
   const record: StudioRecord = { schema: 1, id: st.id, brand: 'recipefix', format: 'short-product-introduction', summary: 'Same parmesan example: the flour changes, then the rack-space method changes.', made_at: new Date().toISOString(), outputs: { video, slides: stills }, posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'The flour changes. The method changes too. Recorded RecipeFix parmesan example, adapted for six. Cooking illustrations; product evidence assembled from build-140 and web fixture captures.', ai_voice: true } } : {}, sources: [{ name: 'Product-owned same-recipe capture manifest', url: manifestFile, quote: source.limitations.join(' ') }, { name: 'Actual recorded build-140 ingredient change', url: nativeFile, quote: 'Same named parmesan adaptation; original and gluten-free flour line shown in actual interface.' }], claims: ['core.rewrites_steps'], assets: [...sourceAssets, ...codeAssets], qa: { passed: checks.every((result) => result.passed), checks }, cost_usd: 0, disclosures: { voice: 'Synthetic macOS Samantha, local; human audio approval outstanding.', imagery: 'Cutlets/racks are original explanatory illustration, not real cooking footage or tested results. UI is losslessly cropped from genuine fixtures.', sourceScope: source, sourceIdentity: `${source.sourceQualification ?? 'Web HEAD alone does not establish clean source; preserve product-owned dirty-tree limitations.'} Ingredient proof is older native build140. Not native-current/Dynamic-Type or complete release qualification.`, review: 'Unapproved. Product truth, playback/creative/rights review and exact owner approval remain required.' } };
   writeJson(path.join(out, 'record.json'), record); writeJson(path.join(st.dir, 'record.json'), record);
