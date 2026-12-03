@@ -86,19 +86,66 @@ export function narrationTimeline<Id extends string>(script: readonly NarrationL
   return { beats, frames: cursor };
 }
 
-export async function prepareLocalNarration<Id extends string>(studio: Studio, script: readonly NarrationLine<Id>[], band: { minSeconds: number; maxSeconds: number }, opts: { name?: string; rate?: number; captions?: { maxWords?: number; commaBreak?: boolean } } = {}) {
+export interface NarrationWavManifest {
+  schema: 1;
+  engine: string;
+  voice: string;
+  licence: string;
+  provenance: Record<string, unknown>;
+  lines: Array<{ id: string; text: string; file: string; sha256: string }>;
+}
+
+/** Explicit local WAV import; a file hash never substitutes for rights or listening review. */
+export function readNarrationWavs(file: string, script: readonly { id: string; text: string }[]) {
+  const bytes = readFileSync(file);
+  const manifest = JSON.parse(bytes.toString('utf8')) as NarrationWavManifest;
+  if (manifest.schema !== 1 || [manifest.engine, manifest.voice, manifest.licence].some((value) => typeof value !== 'string' || !value.trim()) || !manifest.provenance || typeof manifest.provenance !== 'object' || Array.isArray(manifest.provenance) || !Object.keys(manifest.provenance).length || !Array.isArray(manifest.lines) || manifest.lines.length !== script.length || new Set(manifest.lines.map((line) => line.id)).size !== script.length) throw new Error('Narration manifest needs exact unique script beats and source/licence provenance.');
+  const rows = script.map((line) => {
+    const supplied = manifest.lines.find((row) => row.id === line.id);
+    if (!supplied || supplied.text !== line.text) throw new Error(`Narration text differs from the actual script: ${line.id}`);
+    const source = path.resolve(path.dirname(file), supplied.file);
+    const wav = readFileSync(source);
+    if (createHash('sha256').update(wav).digest('hex') !== supplied.sha256 || wav.toString('ascii', 0, 4) !== 'RIFF' || wav.toString('ascii', 8, 12) !== 'WAVE') throw new Error(`Narration WAV bytes/hash do not match: ${line.id}`);
+    return { ...supplied, file: source };
+  });
+  return { ...manifest, lines: rows, manifestFile: file, manifestSha256: createHash('sha256').update(bytes).digest('hex'), listeningApproval: 'outstanding' };
+}
+
+export function narrationEvidence(studio: Studio, imported: ReturnType<typeof readNarrationWavs> | undefined, audio: string) {
+  const licence = imported?.licence ?? 'macOS System Voices: personal/noncommercial preview only; commercial use not cleared.';
+  return {
+    disclosures: {
+      voice: imported ? `${imported.engine}, voice ${imported.voice}, imported exact per-beat WAVs. Synthetic narration; pronunciation, performance and listening approval outstanding.` : 'macOS Samantha system voice, personal/noncommercial preview only; owner audio approval is not a commercial licence.',
+      voiceCommercialRights: imported ? `Source/licence provenance retained: ${licence}. Model/voice/producer hashes are in the exact imported manifest; this does not approve performance or publication.` : 'HOLD: installed macOS27.0.1 System Voices licence, SHA25648badb0bb42e0bcd72d84ddc51c45c37896ec5ec753201b381262745ec10ae63. Replace with licensed or authorized human narration before commercial publication.',
+      voiceSource: imported ?? { engine: 'macOS say', voice: 'Samantha', commercialRights: 'HOLD' },
+    },
+    assets: [{ id: audio, sha256: createHash('sha256').update(readFileSync(path.join(studio.pub, audio))).digest('hex'), provenance: imported ? `Mixed source audio from exact narration manifest ${imported.manifestFile}, SHA256${imported.manifestSha256}; human listening approval outstanding.` : 'Local Samantha source audio; preview only under the installed System Voices licence.', licence }],
+  };
+}
+
+export function prepareNarrationVoices(studio: Studio, script: readonly { id: string; text: string }[], opts: { name?: string; rate?: number; narrationManifest?: string } = {}) {
+  const imported = opts.narrationManifest ? readNarrationWavs(path.resolve(opts.narrationManifest), script) : undefined;
   const voiceDir = path.join(studio.dir, 'voice'); mkdirSync(voiceDir, { recursive: true });
-  const audioDir = path.join(studio.pub, 'audio'); mkdirSync(audioDir, { recursive: true });
   const voices = script.map((line) => {
     if (!/^[a-z0-9-]+$/.test(line.id)) throw new Error('Narration beat identity must be a safe filename.');
     const base = path.join(voiceDir, line.id);
-    execFileSync('say', ['-v', opts.name ?? 'Samantha', '-r', String(opts.rate ?? 166), '-o', `${base}.aiff`, line.text]);
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${base}.aiff`, '-ar', '48000', '-ac', '1', `${base}.wav`]);
+    let source = imported?.lines.find((row) => row.id === line.id)?.file;
+    if (!source) {
+      execFileSync('say', ['-v', opts.name ?? 'Samantha', '-r', String(opts.rate ?? 166), '-o', `${base}.aiff`, line.text]);
+      source = `${base}.aiff`;
+    }
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', source, '-ar', '48000', '-ac', '1', `${base}.wav`]);
     return { file: `${base}.wav`, seconds: duration(`${base}.wav`) };
   });
+  return { voices, voiceImport: imported };
+}
+
+export async function prepareLocalNarration<Id extends string>(studio: Studio, script: readonly NarrationLine<Id>[], band: { minSeconds: number; maxSeconds: number }, opts: { name?: string; rate?: number; narrationManifest?: string; captions?: { maxWords?: number; commaBreak?: boolean } } = {}) {
+  const { voices, voiceImport } = prepareNarrationVoices(studio, script, opts);
+  const audioDir = path.join(studio.pub, 'audio'); mkdirSync(audioDir, { recursive: true });
   const timeline = narrationTimeline(script, voices.map((voice) => voice.seconds), band);
   const filters = voices.map((_, i) => { const ms = Math.round((timeline.beats[i]!.from / FPS + 0.3) * 1000); return `[${i}:a]adelay=${ms}|${ms}[a${i}]`; });
   filters.push(`${voices.map((_, i) => `[a${i}]`).join('')}amix=inputs=${voices.length}:normalize=0,apad=whole_dur=${timeline.frames / FPS},atrim=0:${timeline.frames / FPS}[m]`);
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...voices.flatMap((voice) => ['-i', voice.file]), '-filter_complex', filters.join(';'), '-map', '[m]', '-ar', '48000', '-ac', '2', path.join(audioDir, 'narration.wav')]);
-  return { ...timeline, captions: await prepareSocialCaptions(studio, timeline.beats, path.join(audioDir, 'narration.wav'), opts.captions), audio: 'audio/narration.wav', voices };
+  return { ...timeline, captions: await prepareSocialCaptions(studio, timeline.beats, path.join(audioDir, 'narration.wav'), opts.captions), audio: 'audio/narration.wav', voices, voiceImport };
 }

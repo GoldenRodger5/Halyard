@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "recipe": "Crispy Gluten-Free Chicken Parmesan",
+  "sourceServings": 4,
+  "adaptedServings": 6,
+  "sourceCommit": "8958b5e388674e48a5073ab28e5852c82f4a9e92",
+  "sourceFile": "src/data/landingRealResult.ts",
+  "sourceFileSha256": "7695eccc525c716ea2b03c5248eb6c8d22382e53f479f50c5f36694b913ba4e0",
+  "rawOriginal": "1/2 cup all-purpose flour",
+  "original": "1/2 cup all-purpose flour",
+  "adapted": "3/4 cup gluten-free all-purpose flour blend",
+  "normalization": "Fraction notation normalized to ASCII1/2 and3/4 for unambiguous reading; ingredient wording and quantities unchanged.",
+  "nativeCaptureSha256": "3155fa46925fe9f532ebb0f8de8bc9d3532b8f99ded1083d00229b54011ea6e5",
+  "captureReceiptSha256": "0c60f4d44292296d72181799f821c23c8773a0620ba03144f113c411705e1196",
+  "scope": "Editorial quote from the same recorded4→6-serving Parmesan example, not recreated UI or a current-native release claim. Original pinned capture remains unchanged and HOLD for4.31:1 contrast/safe margin.",
+  "rawAdapted": "¾ cup gluten-free all-purpose flour blend"
+}

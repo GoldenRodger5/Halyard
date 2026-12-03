@@ -5,7 +5,7 @@ import { FONTS } from './kit.js';
 import type { NarrationBeat } from '../src/localNarration.js';
 
 export const PRODUCT_INTRO_SCENES = ['hook', 'method', 'source', 'ingredients', 'payoff'] as const;
-export interface ProductIntroProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions?: SocialCaptionCue[]; foodPhoto?: string; ingredient: string; originalMethod: string; rewrittenMethod: string }
+export interface ProductIntroProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions?: SocialCaptionCue[]; foodPhoto?: string; ingredient: string; originalMethod: string; rewrittenMethod: string; ingredientQuote?: { original: string; adapted: string } }
 const INK = '#2C211B', PAPER = '#F7F3EA', RED = '#A74C2A';
 
 /** Original cooking illustration, never presented as captured preparation footage. */
@@ -28,21 +28,25 @@ export const CutletRack: React.FC<{ x: number; y: number; split?: number; crowde
   })}
 </g>;
 
-export const ProductIntro: React.FC<ProductIntroProps> = ({ beats, audio, captions, foodPhoto, ingredient, originalMethod, rewrittenMethod }) => {
+const IngredientWords: React.FC<{ text: string }> = ({ text }) => <>{text.split(' ').map((word, i) => <React.Fragment key={i}><span style={{ whiteSpace: 'nowrap' }}>{word}</span>{i < text.split(' ').length - 1 ? ' ' : ''}</React.Fragment>)}</>;
+
+export const ProductIntro: React.FC<ProductIntroProps> = ({ beats, audio, captions, foodPhoto, ingredient, originalMethod, rewrittenMethod, ingredientQuote }) => {
   const frame = useCurrentFrame();
   const beat = beats.find((value) => frame >= value.from && frame < value.from + value.frames) ?? beats.at(-1);
   const id = (beat?.id ?? 'hook') as (typeof PRODUCT_INTRO_SCENES)[number], f = frame - (beat?.from ?? 0), p = Math.min(1, f / Math.max(1, (beat?.frames ?? 1) - 1));
   const proof = id === 'ingredients' ? ingredient : id === 'source' ? originalMethod : rewrittenMethod;
   const title = { hook: 'RECORDED RECIPE · SIX SERVINGS', ingredients: '03 · THE INGREDIENT CHANGE', source: '02 · THE ORIGINAL METHOD', method: '01 · THE REWRITTEN METHOD', payoff: 'ROOM FOR THE FULL BATCH' }[id];
+  const quotedIngredient = id === 'ingredients' && ingredientQuote;
   const ending = id === 'payoff' && p > 0.6;
   const hookSplit = Math.max(0, Math.min(1, (f - 18) / 32));
   const photoPhase = Boolean(foodPhoto) && (id === 'hook' ? f < 12 : id === 'payoff' && p > 0.55);
   return <AbsoluteFill style={{ background: PAPER }}>
     <style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
     {foodPhoto && <><Img src={staticFile(foodPhoto)} style={{ position: 'absolute', inset: 0, width: 1080, height: 1920, objectFit: 'cover', filter: 'blur(22px)', transform: 'scale(1.08)' }}/><AbsoluteFill style={{ background: '#F7F3EAA8' }}/></>}
+    {quotedIngredient && <AbsoluteFill style={{ background: PAPER }}/> }
     <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: 'relative' }}>
       <rect width="1080" height="1920" fill={PAPER} opacity={foodPhoto ? 0 : 1}/>
-      <text x="510" y="300" textAnchor="middle" fontFamily="Inter" fontWeight="600" fontSize="36" fill={INK}>{title}</text>
+      <text x="510" y="300" textAnchor="middle" fontFamily="Inter" fontWeight="600" fontSize="36" fill={INK}>{quotedIngredient ? 'QUOTED INGREDIENT CHANGE' : title}</text>
       {id === 'hook' || id === 'payoff' ? <g>
         <g opacity={photoPhase ? 0 : 1} transform={id === 'hook' ? `translate(510 790) scale(${1.5 - hookSplit * 0.5}) translate(-510 -790)` : 'translate(510 790) scale(1.15) translate(-510 -790)'}><CutletRack x={510} y={790} crowded={id === 'hook' && hookSplit < 0.1} split={id === 'payoff' ? Math.min(1, p * 2.2) : hookSplit} frame={f}/></g>
         <text x="510" y="1120" textAnchor="middle" fontFamily="Inter" fontSize="39" fill={RED}>{id === 'hook' ? 'Cooking illustration' : 'A second rack and sheet, if needed'}</text>
@@ -51,11 +55,12 @@ export const ProductIntro: React.FC<ProductIntroProps> = ({ beats, audio, captio
       </g>}
     </svg>
     {photoPhase && <><Img src={staticFile(foodPhoto!)} style={{ position: 'absolute', left: 0, top: 320, width: 1080, height: 810, objectFit: 'contain' }}/><div style={{ position: 'absolute', left: 120, top: 1146, width: 780, color: INK, textAlign: 'center', fontFamily: 'Inter', fontSize: 32 }}>Recipe example photo</div></>}
-    {id !== 'hook' && id !== 'payoff' && <div style={{ position: 'absolute', left: id === 'ingredients' ? 60 : 120, top: id === 'ingredients' ? 440 : 350, width: id === 'ingredients' ? 900 : 780, padding: 0, borderRadius: 12, overflow: 'hidden', boxShadow: '0 14px 38px #2c211b30', background: '#FCFAF4', transform: `translateY(${(1 - Math.min(1, f / 15)) * 28}px)` }}>
+    {id !== 'hook' && id !== 'payoff' && !quotedIngredient && <div style={{ position: 'absolute', left: id === 'ingredients' ? 60 : 120, top: id === 'ingredients' ? 440 : 350, width: id === 'ingredients' ? 900 : 780, padding: 0, borderRadius: 12, overflow: 'hidden', boxShadow: '0 14px 38px #2c211b30', background: '#FCFAF4', transform: `translateY(${(1 - Math.min(1, f / 15)) * 28}px)` }}>
       <Img src={staticFile(proof)} style={{ width: '100%', height: 'auto', display: 'block' }}/>
     </div>}
-    {id !== 'hook' && id !== 'payoff' && <div style={{ position: 'absolute', left: 120, top: id === 'ingredients' ? 1010 : id === 'source' ? 1090 : 1195, width: 780, color: INK, textAlign: 'center', fontFamily: 'Inter', fontSize: 32 }}>{id === 'ingredients' ? 'Recorded example · same recipe' : 'Web demo · same recipe'}</div>}
-    {!photoPhase && <div style={{ position: 'absolute', left: 120, top: 1518, width: 780, color: INK, textAlign: 'center', fontFamily: 'Inter', fontSize: 26 }}>Recipe example photo backdrop</div>}
+    {quotedIngredient && <div style={{ position: 'absolute', left: 120, top: 420, width: 780, color: INK, fontFamily: 'Inter' }}><div style={{ fontSize: 34 }}>Original</div><p style={{ fontSize: 70, fontWeight: 600, lineHeight: 1.14, margin: '16px 0 40px', textWrap: 'balance' }}><IngredientWords text={ingredientQuote!.original}/></p><div style={{ fontSize: 34 }}>Adapted for six</div><p style={{ fontSize: 70, fontWeight: 600, lineHeight: 1.14, margin: '16px 0', textWrap: 'balance' }}><IngredientWords text={ingredientQuote!.adapted}/></p></div>}
+    {id !== 'hook' && id !== 'payoff' && <div style={{ position: 'absolute', left: 120, top: id === 'ingredients' ? 1010 : id === 'source' ? 1090 : 1195, width: 780, color: INK, textAlign: 'center', fontFamily: 'Inter', fontSize: 32 }}>{id === 'ingredients' ? (quotedIngredient ? 'Quoted recorded example · same recipe' : 'Recorded example · same recipe') : 'Web demo · same recipe'}</div>}
+    {!photoPhase && !quotedIngredient && <div style={{ position: 'absolute', left: 120, top: 1518, width: 780, color: INK, textAlign: 'center', fontFamily: 'Inter', fontSize: 26 }}>Recipe example photo backdrop</div>}
     {ending && <div style={{ position: 'absolute', left: 120, top: 1245, width: 780, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18, color: INK, fontFamily: 'Inter', fontSize: 42, opacity: Math.min(1, (p - 0.6) * 6) }}><Img src={staticFile('brand/recipefix-mark-512.png')} style={{ width: 58, height: 58 }}/><span>recipefix.app</span></div>}
     <SocialCaptions cues={captions ?? []} accent="#F0B59A" emphasis={['flour', 'method', 'room']}/>
   </AbsoluteFill>;

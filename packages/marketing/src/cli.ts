@@ -238,9 +238,9 @@ async function main(): Promise<void> {
   }
 
   if (cmd === 'egg') {
-    if (!flag('--out')) throw new Error('usage: pnpm mk egg --out <new-directory> [--stills-only] [--scale 0.5]');
+    if (!flag('--out')) throw new Error('usage: pnpm mk egg --out <new-directory> [--stills-only] [--scale 0.5] [--narration-manifest <json>]');
     const { makeEggComedy } = await import('./formats/egg.js');
-    report(await makeEggComedy({ outDir: flag('--out')!, date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : 0.5 }));
+    report(await makeEggComedy({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : 0.5 }));
     return;
   }
 
@@ -254,16 +254,16 @@ async function main(): Promise<void> {
   }
 
   if (cmd === 'cheese') {
-    if (!flag('--out')) throw new Error('usage: pnpm mk cheese --out <new-directory> [--stills-only]');
+    if (!flag('--out')) throw new Error('usage: pnpm mk cheese --out <new-directory> [--stills-only] [--narration-manifest <json>]');
     const { makeCheeseMystery } = await import('./formats/cheese.js');
-    report(await makeCheeseMystery({ outDir: flag('--out')!, date: flag('--date'), stillsOnly: rest.includes('--stills-only'), brand: flag('--brand') }));
+    report(await makeCheeseMystery({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), brand: flag('--brand') }));
     return;
   }
 
   if (cmd === 'product-intro') {
-    if (!flag('--captures') || !flag('--ingredient-capture') || !flag('--out')) throw new Error('usage: pnpm mk product-intro --captures <manifest> --ingredient-capture <build-140-parmesan.png> --out <new-directory> [--stills-only]');
+    if (!flag('--captures') || !flag('--ingredient-capture') || !flag('--out')) throw new Error('usage: pnpm mk product-intro --captures <manifest> --ingredient-capture <build-140-parmesan.png> --out <new-directory> [--stills-only] [--narration-manifest <json>]');
     const { makeProductIntro } = await import('./formats/productIntro.js');
-    report(await makeProductIntro({ capturesManifest: flag('--captures')!, ingredientCapture: flag('--ingredient-capture')!, outDir: flag('--out')!, date: flag('--date'), stillsOnly: rest.includes('--stills-only') }));
+    report(await makeProductIntro({ capturesManifest: flag('--captures')!, ingredientCapture: flag('--ingredient-capture')!, outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only') }));
     return;
   }
 

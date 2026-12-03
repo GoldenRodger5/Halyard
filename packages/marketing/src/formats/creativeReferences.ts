@@ -121,12 +121,12 @@ const critiques = {
     "hold": "No factual/creative/audio owner approval from technical QA or a still; current full playback remains required."
   },
   "intro": {
-    "changes": "Brief real recipe-example photo, crowded tray to two trays by1.67seconds, then the genuine second-rack method proof as the second scene. The qualifier stays with the instruction in a measured two-line caption.",
+    "changes": "Brief real recipe-example photo, crowded tray to two trays by1.67seconds, then the genuine second-rack method proof as the second scene. Ingredient change is clearly labelled editorial typography from hashed recorded data, not recreated UI. The qualifier stays with the instruction in a measured two-line caption.",
     "hook": "Giselle presents the finished food and hands-on action immediately. Our labelled complete recipe-example photo and physical crowded-tray problem are more concrete than an empty title card.",
     "pacing": "The actual source/rewrite evidence must stay readable without turning the middle into a slow document tour. Each proof shot needs one clear takeaway.",
     "payoff": "The two-rack reveal answers the six-serving space problem; the photograph is a catalog example, not photographed evidence of an adapted result.",
     "referenceLimit": "Scrub Daddy has a physical setup, anticipation and product reveal, but its primary metadata flags isAd:true; it does not establish organic success for this approach.",
-    "hold": "Preserved full intro has three technical holds; updated native-proof/CTA presentation needs actual QA. No product effectiveness or viral claim beyond the recorded example."
+    "hold": "The original native screenshot retains contrast/safe-margin holds. Its public-cut replacement is a separately verified editorial ingredient quote; current full exported-film/audio/creative approval remains open. No product effectiveness or viral claim beyond the recorded example."
   }
 } as const;
 
