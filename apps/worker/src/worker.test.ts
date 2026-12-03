@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import type pg from 'pg';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProviderUnavailable } from '@halyard/core';
 import { sealToken } from '../../../packages/core/src/crypto/tokenCrypto.js';
 import {
@@ -25,6 +25,7 @@ import {
 } from './poller.js';
 import { DuplicatePublishAbort, PublishingDisabled, notify, publishHandler } from './handlers/publish.js';
 import { testContext } from './testContext.js';
+import { approveTextFixture, PUBLICATION_FIXTURE_KEY } from './publishApproval.testHelpers.js';
 
 const available = await databaseAvailable();
 const d = available ? describe : describe.skip;
@@ -54,6 +55,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
+  vi.stubEnv('HALYARD_PUBLICATION_APPROVAL_KEY', PUBLICATION_FIXTURE_KEY);
   if (!available) return;
   await pool.query('delete from publications');
   await pool.query('delete from notifications');
@@ -62,6 +64,8 @@ beforeEach(async () => {
   await pool.query('delete from jobs');
   await pool.query('update settings set publishing_enabled = true');
 });
+
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 async function makeItem(over: Record<string, unknown> = {}): Promise<string> {
   const { rows } = await pool.query<{ id: string }>(
@@ -77,7 +81,11 @@ async function makeItem(over: Record<string, unknown> = {}): Promise<string> {
       (over.disclosure_text as string | null) ?? null,
     ],
   );
-  return rows[0]!.id;
+  const id = rows[0]!.id;
+  if (['approved', 'scheduled', 'publishing'].includes(String(over.status ?? 'approved'))) {
+    await approveTextFixture(pool, id);
+  }
+  return id;
 }
 
 function context(): HandlerContext {
@@ -101,10 +109,11 @@ function context(): HandlerContext {
 }
 
 function job(contentItemId: string, attempts = 1): Job {
+  vi.stubGlobal('fetch', currentFetch ?? (() => { throw new Error('Unexpected fixture network call'); }));
   return {
     id: randomBytes(16).toString('hex'),
     kind: 'publish',
-    payload: { contentItemId, accountMeta: { fetchImpl: currentFetch } },
+    payload: { contentItemId },
     attempts,
     max_attempts: 3,
     dedupe_key: null,
@@ -152,6 +161,7 @@ d('accounts with no API path', () => {
       account.rows[0]!.id,
       itemId,
     ]);
+    await approveTextFixture(pool, itemId);
 
     // No fetch stub: reaching the network at all would be the bug.
     currentFetch = (() => {
@@ -203,6 +213,7 @@ d('a link nobody can open', () => {
       `update content_items set status = 'approved', link_url = $2 where id = $1`,
       [itemId, 'http://localhost:3200/r/abc'],
     );
+    await approveTextFixture(pool, itemId);
 
     currentFetch = (() => {
       throw new Error('the adapter must not be reached with an unpublishable link');
@@ -225,6 +236,7 @@ d('a link nobody can open', () => {
       [itemId],
     );
     currentFetch = okFetch();
+    await approveTextFixture(pool, itemId);
 
     await expect(publishHandler(job(itemId), context())).resolves.toBeUndefined();
   });
@@ -362,6 +374,7 @@ d('compliance is a code path — v2 C.3', () => {
       `update content_items set status = 'approved', disclosure_text = '#AIvoiceover' where id = $1`,
       [itemId],
     );
+    await approveTextFixture(pool, itemId);
 
     await expect(publishHandler(job(itemId), context())).rejects.toThrow(/Refusing to publish/);
     expect(postCount).toBe(0);
@@ -378,6 +391,7 @@ d('compliance is a code path — v2 C.3', () => {
       `update content_items set status = 'approved', disclosure_text = '#AIvoiceover' where id = $1`,
       [itemId],
     );
+    await approveTextFixture(pool, itemId);
     await expect(publishHandler(job(itemId), context())).resolves.toBeUndefined();
   });
 });
@@ -462,6 +476,7 @@ d('follow-on work', () => {
     await pool.query(`update content_items set link_url = 'https://recipefix.app/adapt' where id = $1`, [
       itemId,
     ]);
+    await approveTextFixture(pool, itemId);
     await publishHandler(job(itemId), context());
 
     const { rows } = await pool.query<{ final_link_url: string }>(
