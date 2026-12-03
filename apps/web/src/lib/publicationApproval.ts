@@ -7,7 +7,7 @@ import { one, query } from './db';
 export async function recordExactPublicationApproval(id: string, formData: FormData, opts: { dueNow?: boolean } = {}): Promise<PublicationSnapshot> {
   const operator = await requireOperator();
   const ownerEmail = operator.email;
-  if (!ownerEmail) throw new Error('An authenticated owner identity is required for exact publication approval.');
+  if (!ownerEmail || operator.isDevBypass) throw new Error('An authenticated owner identity is required for exact publication approval.');
   const row = await one<{ snapshot: PublicationSnapshot | null; readback: unknown; product_id: string; platform: string; account_id: string; scheduled_at: string | Date | null; body: string }>(
     `select ci.generation_meta->'publication_review_request' as snapshot,
             sa.rate_limit_config->'publication_identity' as readback,

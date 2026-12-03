@@ -8,6 +8,12 @@ vi.mock('./db', () => ({ one: mocks.one, query: mocks.query }));
 afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks(); });
 
 describe('authenticated exact-approval writer', () => {
+  it('does not authorize real publication through development bypass', async () => {
+    mocks.operator.mockResolvedValue({ email: 'dev@localhost', isDevBypass: true });
+    await expect(recordExactPublicationApproval('item-a', new FormData())).rejects.toThrow(/owner identity/);
+    expect(mocks.one).not.toHaveBeenCalled();
+    expect(mocks.query).not.toHaveBeenCalled();
+  });
   it('blocks a missing authenticated owner identity before writing an approval', async () => {
     mocks.operator.mockResolvedValue({ email: null });
     await expect(recordExactPublicationApproval('item-a', new FormData())).rejects.toThrow(/owner identity/);

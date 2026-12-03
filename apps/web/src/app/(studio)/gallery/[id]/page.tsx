@@ -19,6 +19,7 @@
  * `docs/STUDIO_BUILD_PLAN.md` is the list this was checked against.
  */
 import Link from 'next/link';
+import { ImportedSourceReview } from '@/components/ImportedSourceReview';
 import { notFound } from 'next/navigation';
 import { adjustmentsFor, type GateStatus } from '@halyard/core';
 import { PLATFORM_LABELS } from '@halyard/ui';
@@ -768,6 +769,8 @@ export default async function GalleryPiece({ params }: { params: Promise<{ id: s
             </form>
           </Sheet>
         ) : null}
+
+        <ImportedSourceReview id={item.id} />
 
         {item.status === 'pending_approval' ? (
           <>

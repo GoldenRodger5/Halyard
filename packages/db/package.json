@@ -6,6 +6,7 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
+    "./localDatabase": "./src/localDatabase.ts",
     ".": "./src/index.ts",
     "./types": "./src/types.ts",
     "./client": "./src/client.ts"

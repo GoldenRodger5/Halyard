@@ -965,3 +965,11 @@ export async function markOverflowPosted(formData: FormData): Promise<void> {
   await audit('overflow_posted', id, {});
   revalidatePath(`/gallery/${id}`);
 }
+
+/** Preserve imported holds in the existing audited owner review workflow. */
+export async function reconcileStudioSource(formData: FormData): Promise<void> {
+  await requireOperator();
+  const { recordStudioSourceReview } = await import('@/lib/studioSourceReview');
+  await recordStudioSourceReview(formData);
+  revalidatePath(`/gallery/${String(formData.get('id') ?? '')}`);
+}
