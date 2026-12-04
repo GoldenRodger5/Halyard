@@ -18,6 +18,7 @@
     "./storedAssetBytes": "./src/storedAssetBytes.ts",
     "./publicationPayload": "./src/publicationPayload.ts",
     "./publicationEvidence": "./src/publicationEvidence.ts",
+    "./productionReview": "./src/productionReview.ts",
     "./studioQualification": "./src/studioQualification.ts",
     "./studioSourceReview": "./src/studioSourceReview.ts",
     "./observability": "./src/observability/index.ts",

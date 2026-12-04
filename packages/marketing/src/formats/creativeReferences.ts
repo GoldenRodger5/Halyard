@@ -112,6 +112,13 @@ const critiques = {
     "payoff": "Whisk the whole egg and use half by weight is useful. The relief line needs listening review and a readable visual reaction.",
     "hold": "No comedy score or viral claim; full current playback/audio and owner judgement required."
   },
+  "garlic": {
+    "changes": "Shared original kitchen environment and named establishing/reaction/workbench/detail direction. Cart arrival establishes geography; the close hand target causes clove extraction and skin removal; final cart/bulb exit is the callback.",
+    "hook": "The oversized bulb/cart makes the literal one-clove misunderstanding visible before explanation.",
+    "pacing": "Saved Chikn0/2/5/9/13/17-second samples show face/prop, room geography, changed partner/tool scale and physical consequence. Apply shot purpose and changed prop state, not copied artwork or its character design.",
+    "payoff": "One peeled clove stays while the bulb leaves; distinguish useful factual instruction from original comic fiction.",
+    "hold": "Sampled frames establish only composition and contact readability. Full-speed viewing, human listening, factual/creative judgement and owner publication approval remain required. Fresh primary web access was unavailable December4."
+  },
   "cheese": {
     "changes": "Question plus genuine experimental week7 X-ray in the first beat, then a discrete labelled weeks2–7 reveal. Final week held longer for the experimental context and crack legend. No interpolated scientific data.",
     "hook": "Our original opening states a familiar fact before the mystery. The actual X-ray evidence is more interesting than the schematic scanning effect.",

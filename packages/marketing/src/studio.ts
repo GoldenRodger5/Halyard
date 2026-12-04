@@ -44,7 +44,7 @@ export interface Studio {
 /** Local calendar date: a run made at 8 pm is today's run, not tomorrow's UTC one. */
 export const localDate = () => new Date().toLocaleDateString('en-CA');
 
-export function openStudio(kind: string, id: string, date = localDate(), runsRoot = RUNS_DIR): Studio {
+export function openStudio(kind: string, id: string, date = localDate(), runsRoot = RUNS_DIR, opts: { brandMark?: 'recipefix' | null } = {}): Studio {
   const runId = `${kind}-${id}`;
   const dir = path.join(runsRoot, date, runId);
   const pub = path.join(dir, 'public');
@@ -58,6 +58,7 @@ export function openStudio(kind: string, id: string, date = localDate(), runsRoo
   // Instrument Serif Italic (SIL OFL), the hand the RecipeFix app writes its replacements and step notes in: the red pen.
   copyFileSync(path.join(path.dirname(require.resolve('@fontsource/instrument-serif/package.json')), 'files/instrument-serif-latin-400-italic.woff2'), path.join(pub, 'fonts', 'InstrumentSerif-Italic.woff2'));
   const s: Studio = { id: runId, dir, pub, ledger: new Ledger(runsRoot === RUNS_DIR ? LEDGER_FILE : path.join(runsRoot, 'ledger.jsonl'), SPEND_CAP_USD), assets: [] };
+  if (opts.brandMark === null) return s;
   const mark = gitBytes('LAUNCH_KIT/assets/brand/recipefix-mark-512.png');
   writeFileSync(path.join(pub, 'brand/recipefix-mark-512.png'), mark);
   s.assets.push({ id: 'brand/recipefix-mark-512.png', provenance: `recipe-fix ${RECIPEFIX_REF.slice(0, 8)}:LAUNCH_KIT/assets/brand/recipefix-mark-512.png`, licence: 'first-party brand mark', sha256: sha256(mark) });

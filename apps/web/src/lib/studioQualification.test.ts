@@ -1,3 +1,4 @@
+import { productionReviewFixture } from '../../../../test/productionReviewFixture.js';
 import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sealPublicationEvidence } from '@halyard/core/publicationEvidence';
@@ -12,7 +13,7 @@ vi.mock('@halyard/db/publicationAssets', () => ({ publicationAssets: mocks.asset
 afterEach(() => { vi.clearAllMocks(); vi.unstubAllEnvs(); });
 const movie = Buffer.from('exact fixture movie'); const document = Buffer.from('public licence terms fixture');
 const hash = (b: Buffer) => createHash('sha256').update(b).digest('hex');
-const source = { identity: 'fixture-pip', sha256: 'a'.repeat(64), media: [{ sha256: hash(movie), bytes: movie.length }], snapshot: { claims:[],disclosures:{voiceSource:{manifestSha256:'e'.repeat(64),lines:[{id:'line',text:'Pip brought a whole bulb.'}]},editorial:{scope:'original_education',hasProductPromotion:false,hasBrandMarks:false,scriptManifestSha256:'e'.repeat(64),script:[{id:'line',text:'Pip brought a whole bulb.'}],visibleCopy:['Pip','One clove']},factMap:[{beat:'line',kind:'practical_fact',sourceIds:['halfEgg']}]},format: 'original-character-comedy', assets: [{ sha256: hash(movie) }], qa: { passed: true }, sources:[{url:'https://www.kingarthurbaking.com/blog/2020/11/23/how-to-reduce-a-recipe'}], posts: {} } };
+const source = { identity: 'fixture-pip', sha256: 'a'.repeat(64), media: [{ sha256: hash(movie), bytes: movie.length }], snapshot: { claims:[],disclosures:{productionReview:productionReviewFixture([{sha256:hash(movie),bytes:movie.length}]),voiceSource:{manifestSha256:'e'.repeat(64),lines:[{id:'line',text:'Pip brought a whole bulb.'}]},editorial:{scope:'original_education',hasProductPromotion:false,hasBrandMarks:false,scriptManifestSha256:'e'.repeat(64),script:[{id:'line',text:'Pip brought a whole bulb.'}],visibleCopy:['Pip','One clove']},factMap:[{beat:'line',kind:'practical_fact',sourceIds:['halfEgg']}]},format: 'original-character-comedy', assets: [{ sha256: hash(movie) }], qa: { passed: true }, sources:[{url:'https://www.kingarthurbaking.com/blog/2020/11/23/how-to-reduce-a-recipe'}], posts: {} } };
 const row = { id: 'item-a', status: 'draft', product_id: 'recipefix', platform: 'tiktok', account_id: 'account-a', body: 'Pip brought a whole bulb.', ai_components: [], generation_meta: { studio_import: source }, attached_asset_ids: ['movie-a'], render_ids: [] };
 const key='fixture-typed-source-key-at-least-thirty-two';
 const licenceBody='Synthetic fixture owner grant; not real commercial rights.';

@@ -163,8 +163,8 @@ export async function publishRun(runDir: string, opts: { live: boolean; only?: s
   }), opts.at, REPO_ROOT);
   const file = path.join(dir, 'publication-request.json');
   writeFileSync(file, JSON.stringify(request, null, 2));
-  console.log(`DRY RUN · ${record.id} · ${wanted.length} posts · ${request.requestSha256}`);
-  console.log(`Review request: ${file}. Owner approval and verified provider workspace/account/handle/time remain required. No publication queued or submitted.`);
+  process.stdout.write(`DRY RUN · ${record.id} · ${wanted.length} posts · ${request.requestSha256}\n`);
+  process.stdout.write(`Review request: ${file}. Owner approval and verified provider workspace/account/handle/time remain required. No publication queued or submitted.\n`);
 }
 
 export async function pollAll(ledgerFile: string, timeoutMs = 10 * 60_000): Promise<void> {
@@ -178,7 +178,7 @@ export async function pollAll(ledgerFile: string, timeoutMs = 10 * 60_000): Prom
     }
     writeFileSync(ledgerFile, JSON.stringify(subs, null, 2));
     if (!subs.some((s) => s.status === 'in-progress') || Date.now() > deadline) {
-      for (const s of subs) console.log(`  ${s.post.padEnd(18)} ${s.status.padEnd(11)} ${s.publicUrl ?? s.errorMessage ?? ''}`);
+      for (const s of subs) process.stdout.write(`  ${s.post.padEnd(18)} ${s.status.padEnd(11)} ${s.publicUrl ?? s.errorMessage ?? ''}\n`);
       return;
     }
     await new Promise((r) => setTimeout(r, 10_000));

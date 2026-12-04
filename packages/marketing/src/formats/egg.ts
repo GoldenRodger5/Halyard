@@ -1,3 +1,6 @@
+import { readProductionReview } from '../productionReviewIntake.js';
+import { planProduction } from '@halyard/core';
+import { EGG_DIRECTION } from '../../video/sets/pipDirection.js';
 import { EGG_VISIBLE_COPY } from '../../video/EggComedy.js';
 import { studioFontAssets } from '../studioFonts.js';
 /** Original character comedy on the existing Remotion/FFmpeg production path. */
@@ -39,12 +42,15 @@ export function eggTimeline(voiceDurations: number[]): { beats: EggBeatTiming[];
 
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
-export async function makeEggComedy(opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> {
+export const EGG_PRODUCTION_SOURCES = ["video/EggComedy.tsx", "video/characters/EggCharacter.tsx", "video/sets/KitchenSet.tsx", "video/sets/pipDirection.ts", "src/formats/egg.ts", "src/localNarration.ts", "src/makeShort.ts", "src/formats/creativeReferences.ts", "video/SocialCaptions.tsx", "src/studio.ts", "src/productionReviewIntake.ts", "video/kit.tsx", "video/premium/motion.ts"] as const;
+
+export async function makeEggComedy(opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string; reviewManifest?: string }): Promise<StudioRecord> {
+  const productionReview = opts.stillsOnly && !opts.reviewManifest ? undefined : readProductionReview(opts.reviewManifest, { episode: 'half-an-egg', script: EGG_SCRIPT, direction: EGG_DIRECTION, sourceFiles: EGG_PRODUCTION_SOURCES });
   const out = path.resolve(opts.outDir);
   if (existsSync(path.join(out, 'record.json'))) throw new Error('Preserve the existing episode; choose a new output directory for a revision.');
   if (!Number.isFinite(opts.scale ?? 0.5) || (opts.scale ?? 0.5) <= 0 || (opts.scale ?? 0.5) > 1) throw new Error('Still scale must be greater than 0 and at most 1.');
   mkdirSync(out, { recursive: true });
-  const st = openStudio('original', 'half-an-egg', opts.date, path.join(out, '_work'));
+  const st = openStudio('original', 'half-an-egg', opts.date, path.join(out, '_work'), { brandMark: null });
   const audioDir = path.join(st.pub, 'audio'); mkdirSync(audioDir, { recursive: true });
   const { voices, voiceImport } = prepareNarrationVoices(st, EGG_SCRIPT, { narrationManifest: opts.narrationManifest });
   const timeline = eggTimeline(voices.map((voice) => voice.seconds));
@@ -71,7 +77,7 @@ export async function makeEggComedy(opts: { outDir: string; date?: string; still
   if (sha(footageBytes) !== footage.sha256) throw new Error('Whisking footage hash mismatch.');
   mkdirSync(path.join(st.pub, 'footage'), { recursive: true });
   copyFileSync(path.join(footageRoot, footage.file), path.join(st.pub, 'footage', footage.file));
-  const props: EggComedyProps = { ...timeline, captions, audio: 'audio/episode.wav', whiskFootage: `footage/${footage.file}` };
+  const props: EggComedyProps = { direction: EGG_DIRECTION, ...timeline, captions, audio: 'audio/episode.wav', whiskFootage: `footage/${footage.file}` };
   writeJson(path.join(st.dir, 'render-props.json'), props);
   writeFileSync(path.join(out, 'narration-script.txt'), EGG_SCRIPT.map((line) => line.text).join('\n'));
   const keyFrames = timeline.beats.flatMap((beat) => (beat.id === 'dodge' ? [12, 36, 65] : [Math.floor(beat.frames * 0.65)]).map((offset) => beat.from + Math.min(beat.frames - 1, offset)));
@@ -88,15 +94,15 @@ export async function makeEggComedy(opts: { outDir: string; date?: string; still
     check('audio.loudness', Boolean(loudness && Math.abs(loudness.lufs + 14) <= 1 && loudness.peak <= -1.5), loudness ? `${loudness.lufs} LUFS, ${loudness.peak} dBTP` : 'No video audio qualification.'),
   ];
   if (video) checks.push(...await qaFilmCaptions(st, video, cueChecks(captions)));
-  const sourceFiles = ['video/EggComedy.tsx', 'video/characters/EggCharacter.tsx', 'src/formats/egg.ts', 'src/localNarration.ts', 'src/makeShort.ts', 'src/formats/creativeReferences.ts', 'video/SocialCaptions.tsx'].map((file) => ({ id: file, provenance: 'Original SVG/React illustration and deterministic animation authored in Halyard.', licence: 'first-party original source', sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))) }));
+  const sourceFiles = EGG_PRODUCTION_SOURCES.map((file) => ({ id: file, provenance: 'Original SVG/React illustration and deterministic animation authored in Halyard.', licence: 'first-party original source', sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))) }));
   const voiceEvidence = narrationEvidence(st, voiceImport, 'audio/episode.wav');
   const record: StudioRecord = {
     schema: 1, id: st.id, brand: 'recipefix', format: 'original-character-comedy', summary: 'Pip encounters half an egg: a physical kitchen comedy with a practical answer.', made_at: new Date().toISOString(),
     outputs: { video, slides: stills },
-    posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'Half an egg. Zero shell surgery. Whisk the whole egg, weigh the mixture, and use half by weight.', ai_voice: true } } : {},
+    posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'Half an egg. Zero shell surgery. Whisk the whole egg, weigh the mixture, and use half by weight. Original illustration and labelled stock mixing example. Synthetic narration. #AIvoiceover', ai_voice: true } } : {},
     sources: [{ name: 'King Arthur Baking — reducing a recipe, accounting for eggs', url: EGG_SOURCE, quote: 'Whisk the whole egg and divide the mixed egg by weight; no fixed egg-weight assumption.' }],
     claims: [], assets: [...studioFontAssets(st), ...voiceEvidence.assets, ...sourceFiles, { id: footage.file, provenance: `${footage.attribution}; ${footage.source}; 2.5-second muted stock technique example, not a measured single-egg demonstration.`, licence: footage.licence, sha256: footage.sha256 }], qa: { passed: checks.every((result) => result.passed), checks }, cost_usd: 0,
-    disclosures: { ...voiceEvidence.disclosures, creativeReview: socialCreativeReview('egg'), editorial:{scope:'original_education',hasProductPromotion:false,hasBrandMarks:false,scriptManifestSha256:voiceImport?.manifestSha256??'',script:EGG_SCRIPT.map(l=>({id:l.id,text:l.text})),visibleCopy:[...EGG_VISIBLE_COPY,...EGG_SCRIPT.map(l=>l.text)]}, factMap:EGG_SCRIPT.map(l=>({beat:l.id,kind:['idea','mix','divide'].includes(l.id)?'practical_fact':'original_fiction',sourceIds:['idea','mix','divide'].includes(l.id)?['halfEgg']:[]})), refinement:'Chikn seek-samples: prop causes the reaction, eye-lead before body motion, functional work shot and physical callback. New Pip side-eye, listening, determined/recoil/relief acting; existing character and footage retained. Reference audio and refreshed normal-rate playback were not established.', captions: 'Automatic local Whisper timing aligned to the exact script; interpolation and word sync require listening review.', art: 'Original code-drawn characters/props plus one labelled 2.5-second real stock whisking cutaway by KATRIN BOLOVTSOVA/Pexels. The stock quantity is not claimed to be one egg; no endorsement. Exact source, trim, encoding and hashes in asset manifest.', fonts: 'Inter and Lilita One, existing SIL Open Font License assets; no new downloads.', foley: 'Original FFmpeg lavfi synthesized cues, no third-party recordings.', product_promotion: 'No RecipeFix name, logo, product claim or CTA appears in the film.', review: 'Unapproved. Technical checks do not establish creative quality, factual approval, audio performance or publication authorization.' },
+    disclosures: { productionReview, productionPlan: planProduction({channel:'short_video',media:'video',sourced:true}), ...voiceEvidence.disclosures, creativeReview: socialCreativeReview('egg'), editorial:{scope:'original_education',hasProductPromotion:false,hasBrandMarks:false,scriptManifestSha256:voiceImport?.manifestSha256??'',script:EGG_SCRIPT.map(l=>({id:l.id,text:l.text})),visibleCopy:[...EGG_VISIBLE_COPY,...EGG_SCRIPT.map(l=>l.text)]}, factMap:EGG_SCRIPT.map(l=>({beat:l.id,kind:['idea','mix','divide'].includes(l.id)?'practical_fact':'original_fiction',sourceIds:['idea','mix','divide'].includes(l.id)?['halfEgg']:[]})), refinement:'Chikn seek-samples: prop causes the reaction, eye-lead before body motion, functional work shot and physical callback. New Pip side-eye, listening, determined/recoil/relief acting; existing character and footage retained. Reference audio and refreshed normal-rate playback were not established.', captions: 'Automatic local Whisper timing aligned to the exact script; interpolation and word sync require listening review.', art: 'Original code-drawn characters/props plus one labelled 2.5-second real stock whisking cutaway by KATRIN BOLOVTSOVA/Pexels. The stock quantity is not claimed to be one egg; no endorsement. Exact source, trim, encoding and hashes in asset manifest.', fonts: 'Inter and Lilita One, existing SIL Open Font License assets; no new downloads.', foley: 'Original FFmpeg lavfi synthesized cues, no third-party recordings.', product_promotion: 'No RecipeFix name, logo, product claim or CTA appears in the film.', review: 'Unapproved. Technical checks do not establish creative quality, factual approval, audio performance or publication authorization.' },
   };
   writeJson(path.join(out, 'record.json'), record);
   writeJson(path.join(st.dir, 'record.json'), record);

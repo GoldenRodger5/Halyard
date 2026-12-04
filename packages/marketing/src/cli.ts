@@ -17,6 +17,7 @@
  *   pnpm mk cheese --out <new-dir> [--stills-only]  sourced 65–90s culinary investigation, original art ($0)
  *   pnpm mk product-intro --captures <manifest> --ingredient-capture <png> --out <new-dir>  short genuine-proof introduction ($0)
  *   pnpm mk transform [id] [--voice]  list transforms, or make a before/after video from a stored real result
+ *   pnpm mk attach-review <run> --manifest <final-review.json> --platform <platform> --out <new-dir>  immutable post-render critique
  *   pnpm mk critique <run>            automated viewer critique, never owner approval
  *   pnpm mk plan-week [--start D] [--per-day N]  7-day varied slate → runs/schedule/D.json
  *   pnpm mk run-plan <plan>          make, QA, critique and export review requests
@@ -240,13 +241,13 @@ async function main(): Promise<void> {
   if (cmd === 'garlic') {
     if (!flag('--out')) throw new Error('usage: pnpm mk garlic --out <new-directory> [--stills-only] [--narration-manifest <json>]');
     const { makeGarlicComedy } = await import('./formats/garlic.js');
-    report(await makeGarlicComedy({outDir:flag('--out')!,narrationManifest:flag('--narration-manifest'),date:flag('--date'),stillsOnly:rest.includes('--stills-only'),scale:flag('--scale')?Number(flag('--scale')):0.5}));
+    report(await makeGarlicComedy({reviewManifest:flag('--review-manifest'),outDir:flag('--out')!,narrationManifest:flag('--narration-manifest'),date:flag('--date'),stillsOnly:rest.includes('--stills-only'),scale:flag('--scale')?Number(flag('--scale')):0.5}));
     return;
   }
   if (cmd === 'egg') {
     if (!flag('--out')) throw new Error('usage: pnpm mk egg --out <new-directory> [--stills-only] [--scale 0.5] [--narration-manifest <json>]');
     const { makeEggComedy } = await import('./formats/egg.js');
-    report(await makeEggComedy({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : 0.5 }));
+    report(await makeEggComedy({ reviewManifest: flag('--review-manifest'), outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : 0.5 }));
     return;
   }
 
@@ -287,6 +288,15 @@ async function main(): Promise<void> {
       return;
     }
     report(await makeTransform(id, { voice: rest.includes('--voice'), date: flag('--date') }));
+    return;
+  }
+
+  if (cmd === 'attach-review') {
+    const runDir=rest[0],manifest=flag('--manifest'),outDir=flag('--out'),platform=flag('--platform');
+    if (!runDir || !manifest || !outDir || !platform) throw new Error('usage: pnpm mk attach-review <run> --manifest <final-review.json> --platform <platform> --out <new-dir>');
+    const { attachProductionReview } = await import('./productionReviewAttachment.js');
+    const result=attachProductionReview({runDir,manifest,outDir,platform});
+    console.log(`${result.recordFile}: ${result.finalAccepted ? 'independent creative review accepted; owner publication approval required' : result.blockingReason}`);
     return;
   }
 

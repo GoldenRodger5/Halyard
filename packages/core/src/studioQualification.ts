@@ -5,6 +5,7 @@ import { studioCanonicalDigest, type StudioImportEvidence } from './studioSource
 import { publicationCopyLines, type PublicationPublicCopy } from './publicationPayload.js';
 import { disclosureSatisfied, type AiComponent } from './qc/index.js';
 import { verifyPublicationEvidence } from './publicationEvidence.js';
+import { requireProductionReview } from './creative/productionReview.js';
 export interface StudioRightsProof {
   subjectSha256: string;
   licence: 'first_party_owned' | 'CC-BY-4.0' | 'CC0-1.0' | 'MIT' | 'Apache-2.0' | 'SIL-OFL-1.1' | 'Pexels' | 'specific_commercial_grant';
@@ -35,6 +36,12 @@ function sign(value: unknown, key: string | undefined) {
 }
 export function studioQualificationProblems(item: Record<string, unknown>, source: StudioImportEvidence): string[] {
   const problems: string[] = [];
+  try {
+    const disclosures = source.snapshot.disclosures as Record<string, unknown> | undefined;
+    const posts = Object.values((source.snapshot.posts ?? {}) as Record<string, { kind?: string }>);
+    const moving = posts.some(p => p.kind === 'video') || /comedy|investigation|film|short|video/i.test(String(source.snapshot.format));
+    requireProductionReview(disclosures?.productionReview,'final_media',{ media: source.media as Array<{sha256:string;bytes:number}>,moving });
+  } catch (error) { problems.push((error as Error).message); }
   if ((source.snapshot.assets as Array<{ licence?: string }> | undefined)?.some(a => /personal.?use|non.?commercial|no commercial|not licensed for (advertising|commercial)/i.test(a.licence ?? ''))) problems.push('An original component has restricted commercial rights; a checkbox cannot grant a licence.');
   const intake = source.snapshot.intake as Record<string, unknown> | undefined;
   if (intake && /conditional|claim.gated/i.test([intake.sourceTier, intake.sourceStatus].join(' '))) problems.push('Original placement is conditional/claim-gated. Preserve it and create a qualified replacement; a review checkbox cannot promote it.');

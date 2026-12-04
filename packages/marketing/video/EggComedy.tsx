@@ -3,13 +3,15 @@ import { SocialCaptions, type SocialCaptionCue } from './SocialCaptions.js';
 import { AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from 'remotion';
 import { EggCharacter, Whisk, eggHand, eggWhiskArm, type EggPose } from './characters/EggCharacter.js';
 import { FONTS } from './kit.js';
+import { KitchenSet, kitchenCamera } from './sets/KitchenSet.js';
+import { directKitchenShot, EGG_DIRECTION, type KitchenDirection } from './sets/pipDirection.js';
 import { ease, EASE } from './premium/motion.js';
 
 export const EGG_VISIBLE_COPY=['½ egg','TOP?','BOTTOM?','by weight','Stock example · mixing technique'];
 export const EGG_BEATS = ['notice', 'panic', 'dodge', 'idea', 'mix', 'divide', 'relief'] as const;
 export type EggBeat = (typeof EGG_BEATS)[number];
 export interface EggBeatTiming { id: EggBeat; from: number; frames: number; caption: string }
-export interface EggComedyProps { beats: EggBeatTiming[]; frames: number; audio: string | null; captions?: SocialCaptionCue[]; whiskFootage?: string }
+export interface EggComedyProps { beats: EggBeatTiming[]; frames: number; audio: string | null; captions?: SocialCaptionCue[]; whiskFootage?: string; direction?: Record<string, KitchenDirection> }
 const INK = '#302238';
 const CREAM = '#FFF5DA';
 
@@ -41,7 +43,7 @@ const Cleaver: React.FC = () => <g>
   <rect x="-15" y="116" width="83" height="163" rx="25" fill="#E7A978" stroke={INK} strokeWidth="8"/>
 </g>;
 
-const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
+const BeatScene: React.FC<{ beat: EggBeatTiming; direction: Record<string, KitchenDirection> }> = ({ beat, direction }) => {
   const f = useCurrentFrame();
   const p = Math.min(1, Math.max(0, f / Math.max(1, beat.frames - 1)));
   const entering = ease(f, [0, 15], [0, 1], EASE.settle);
@@ -52,8 +54,8 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
   const x = beat.id === 'mix' ? 720 : beat.id === 'divide' ? 285 : beat.id === 'dodge' ? ease(f, [10, 52], [550, 590], EASE.inOut) : beat.id === 'notice' ? 480 + ease(f, [3, 11], [0, 95], EASE.inOut) - ease(f, [18, 30], [0, 95], EASE.inOut) : 530;
   const y = beat.id === 'mix' ? 790 : 860 - jump * 175;
   const characterScale = beat.id === 'mix' ? 0.82 : beat.id === 'divide' ? 0.92 : 1.08;
-  const camera = ({ notice: [1.8, 530, 800, 760], panic: [1.7, 520, 800, 760], dodge: [1.8, 505, 800 - jump * 100, 750], idea: [1.8, 600, 760, 700], mix: [1.55, 550, 780, 760], divide: [1.5, 510, 780, 740], relief: [1.75, 510, 800, 740] } as const)[beat.id];
-  const CAMERA = `translate(510 ${camera[3]}) scale(${camera[0]}) translate(${-camera[1]} ${-camera[2]})`;
+  const shot = directKitchenShot(direction[beat.id]!, beat.id === 'dodge' ? -jump * 100 : 0);
+  const CAMERA = kitchenCamera(shot);
   const hand = eggHand(-1, eggWhiskArm(f));
   const parkFrame = Math.min(f, 24);
   const parkArm = ease(parkFrame, [0, 24], [42, 75], EASE.inOut);
@@ -63,15 +65,7 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
   const lean = beat.id === 'notice' ? -10 + jump * 22 : beat.id === 'dodge' ? ease(f, [4, 15], [0, -18]) + ease(f, [17, 31], [0, 32]) - ease(f, [47, 61], [0, 14]) : beat.id === 'relief' ? Math.sin(f * 0.12) * 3 * (1 - p) : 0;
   return <AbsoluteFill>
     <svg width="1080" height="1920" viewBox="0 0 1080 1920" aria-label={`Original animated egg comedy: ${beat.id}`}>
-      <defs><linearGradient id="egg-room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#294C48"/><stop offset="1" stopColor="#193A38"/></linearGradient></defs>
-      <rect width="1080" height="1920" fill="url(#egg-room)"/>
-      {[200, 480, 760, 1040].map((row) => <path key={row} d={`M0 ${row}H1080`} stroke="#477069" strokeWidth="3" opacity="0.25"/>)}
-      {[70, 350, 630, 910].map((col) => <path key={col} d={`M${col} 0V1030`} stroke="#477069" strokeWidth="3" opacity="0.25"/>)}
-      <g transform={CAMERA}>
-      <path d="M0 1005 Q550 976 1080 1009 L1080 1920H0Z" fill="#A7C1B1"/>
-      <path d="M0 1090Q550 1060 1080 1094V1200H0Z" fill="#719C8D" opacity="0.35"/>
-      <path d="M0 1026 Q550 996 1080 1030" stroke="#719C8D" strokeWidth="9"/>
-      </g>
+      <KitchenSet id="egg" shot={shot} workbench={beat.id==='divide'||beat.id==='mix'}/>
       <g transform={CAMERA}>
       {beat.id === 'notice' && f >= 24 && <Note x={650} scale={0.65} y={ease(f, [24, 48], [230, 530]) + Math.sin(f * 0.13) * Math.exp(-f / 30) * 18} angle={ease(f, [4, 35], [-18, 7])}/>}
       {beat.id === 'panic' && <g>
@@ -108,12 +102,13 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
         <path d="M562 725H777L759 879H580Z" fill="#EFF6E6" stroke={INK} strokeWidth="7"/>
         <path d={`M573 ${862 - ease(f, [14, 64], [0, 70])}H767L759 879H580Z`} fill="#F1C556"/>
         {f >= 14 && f <= 64 && <path d="M690 598 Q705 680 700 791" stroke="#F1C556" strokeWidth="19" fill="none" strokeLinecap="round"/>}
-        <text x="675" y="1080" textAnchor="middle" fontSize="44" fontFamily="Inter" fill={INK}>by weight</text>
+        <text x="675" y="1050" textAnchor="middle" fontSize="44" fontFamily="Inter" fill={INK}>by weight</text>
       </g>}
-      <ellipse cx={x} cy="1050" rx={122 - jump * 36} ry={22 - jump * 8} fill="#213E35" opacity="0.18"/>
+      {beat.id !== 'divide' && <><ellipse cx={x} cy="1050" rx={122 - jump * 36} ry={22 - jump * 8} fill="#213E35" opacity="0.18"/>
       <g transform={`translate(${x + shake} ${y}) rotate(${lean}) scale(${characterScale * (1 + jump * 0.06)} ${characterScale * (1 - jump * 0.04)})`}>
-        <EggCharacter pose={pose} frame={f} look={openingDodge ? -1 : beat.id==='panic' ? (f<35?1:-1) : beat.id === 'notice' || beat.id === 'divide' ? 1 : 0} lookY={beat.id==='panic' ? (f<35?-1:1) : 0} eyesClosed={beat.id==='relief' && f>=28 && f<36} rightArm={beat.id === 'relief' ? reliefArm : undefined}/>
+        <EggCharacter pose={pose} frame={f} look={openingDodge ? -1 : beat.id==='panic' ? (f<35?1:-1) : beat.id === 'notice' ? 1 : 0} lookY={beat.id==='panic' ? (f<35?-1:1) : 0} eyesClosed={beat.id==='relief' && f>=28 && f<36} rightArm={beat.id === 'relief' ? reliefArm : undefined}/>
       </g>
+      </>}
       {beat.id === 'relief' && <g>
         <Note x={360} y={620} scale={0.6} angle={-8} tick/>
         <g transform={`translate(${x + characterScale * reliefHand.x} ${y + characterScale * reliefHand.y + ease(f, [24, 32], [0, 35])}) rotate(${ease(parkFrame, [0, 24], [0, 90], EASE.inOut)}) scale(0.4) translate(-26 -200)`}><Cleaver/></g>
@@ -123,10 +118,10 @@ const BeatScene: React.FC<{ beat: EggBeatTiming }> = ({ beat }) => {
   </AbsoluteFill>;
 };
 
-export const EggComedy: React.FC<EggComedyProps> = ({ beats, audio, captions, whiskFootage }) => <AbsoluteFill>
+export const EggComedy: React.FC<EggComedyProps> = ({ beats, audio, captions, whiskFootage, direction = EGG_DIRECTION }) => <AbsoluteFill>
   <style>{FONTS}</style>
   {audio && <Audio src={staticFile(audio)}/>}
-  {beats.map((beat) => <Sequence key={beat.id} from={beat.from} durationInFrames={beat.frames}><BeatScene beat={beat}/></Sequence>)}
+  {beats.map((beat) => <Sequence key={beat.id} from={beat.from} durationInFrames={beat.frames}><BeatScene beat={beat} direction={direction}/></Sequence>)}
   {whiskFootage && beats.filter((beat) => beat.id === 'mix').map((beat) => <Sequence key="real-whisk" from={beat.from + 24} durationInFrames={75}>
     <AbsoluteFill style={{ background: '#F7F3EA' }}/>
     <OffthreadVideo src={staticFile(whiskFootage)} muted style={{ position: 'absolute', left: 60, top: 140, width: 960, height: 1110, objectFit: 'cover', objectPosition: 'center 65%', borderRadius: 20 }}/>

@@ -3,11 +3,13 @@ import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from 'remo
 import { EggCharacter, type EggPose } from './characters/EggCharacter.js';
 import { SocialCaptions, type SocialCaptionCue } from './SocialCaptions.js';
 import { FONTS } from './kit.js';
+import { KitchenSet, kitchenCamera } from './sets/KitchenSet.js';
+import { directKitchenShot, GARLIC_DIRECTION, type KitchenDirection } from './sets/pipDirection.js';
 import { ease, EASE } from './premium/motion.js';
 import type { NarrationBeat } from '../src/localNarration.js';
 export const GARLIC_BEATS=['delivery','confidence','struggle','reveal','peel','payoff'] as const;
-export const GARLIC_VISIBLE_COPY=['ONE CLOVE','ONE BULB','Pip','Original cooking illustration'];
-export interface GarlicComedyProps { beats:NarrationBeat[];frames:number;audio:string|null;captions:SocialCaptionCue[] }
+export const GARLIC_VISIBLE_COPY=['ONE CLOVE','ONE BULB','Pip'];
+export interface GarlicComedyProps { beats:NarrationBeat[];frames:number;audio:string|null;captions:SocialCaptionCue[];direction?:Record<string,KitchenDirection> }
 const INK='#302238',CREAM='#FFF5DA';
 /** Original food props, not a photograph, stock rig or measured food quantity. */
 export const GarlicClove:React.FC<{x:number;y:number;scale?:number;angle?:number;peeled?:number}>=({x,y,scale=1,angle=0,peeled=0})=><g transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
@@ -28,7 +30,7 @@ const Cart:React.FC<{x:number;frame:number}>=({x,frame})=><g transform={`transla
   <path d="M-245-88V0H222" stroke={INK} strokeWidth="14" strokeLinejoin="round" fill="none"/><rect x="-218" y="-15" width="450" height="28" rx="9" fill="#D29B68" stroke={INK} strokeWidth="6"/>
   {[-167,177].map(w=><g key={w} transform={`translate(${w} 42) rotate(${frame*6})`}><circle r="31" fill="#41585B" stroke={INK} strokeWidth="7"/><path d="M-20 0H20M0-20V20" stroke="#B2C8BE" strokeWidth="5"/><circle r="7" fill={CREAM}/></g>)}
 </g>;
-const GarlicScene:React.FC<{beat:NarrationBeat}>=({beat})=>{
+const GarlicScene:React.FC<{beat:NarrationBeat;direction:Record<string,KitchenDirection>}>=({beat,direction})=>{
   const f=useCurrentFrame(),id=beat.id as typeof GARLIC_BEATS[number];
   const arriving=id==='delivery';
   const cartX=arriving?ease(f,[0,41],[850,650],EASE.inOut):id==='struggle'?650+ease(f,[52,75],[0,50],EASE.settle):id==='reveal'?700+ease(f,[16,57],[0,140],EASE.inOut):id==='peel'?840:id==='payoff'?840+ease(f,[8,60],[0,450],EASE.inOut):650;
@@ -37,7 +39,7 @@ const GarlicScene:React.FC<{beat:NarrationBeat}>=({beat})=>{
   const pull=id==='reveal'?ease(f,[10,52],[0,1],EASE.inOut):id==='peel'||id==='payoff'?1:0;
   const peel=id==='peel'?ease(f,[10,55],[0,1],EASE.inOut):id==='payoff'?1:0;
   const pose:EggPose=arriving?(f<34?'determined':'exhausted'):id==='confidence'?(f<30?'proud':'skeptical'):id==='struggle'?(f<65?'determined':'alarmed'):id==='reveal'?'presenting':id==='peel'?'determined':'relieved';
-  const camera:readonly[number,number,number,number]=id==='confidence'?[1.65,440,815,780]:id==='peel'?[1.8,570,845,780]:id==='reveal'?[1.3,565,820,780]:[1.18,510,810,790];
+  const shot=directKitchenShot(direction[id]!);
   const cloveX=625*(1-pull)+650*pull,cloveY=817*(1-pull)+957*pull;
   const cloveVisible=pull>0;
   const local=(x:number,y:number)=>({x:(x-actorX)/1.05,y:(y-foot)/1.05});
@@ -46,10 +48,8 @@ const GarlicScene:React.FC<{beat:NarrationBeat}>=({beat})=>{
   const leftTarget=id==='peel'?local(cloveX-30-peel*67-skinRelease,cloveY-4+peel*24):undefined;
   const lean=id==='struggle'?(f<80?ease(f,[0,17],[0,24],EASE.inOut):ease(f,[80,104],[24,-9],EASE.settle)):arriving?8:0;
   return <AbsoluteFill><svg width="1080" height="1920" viewBox="0 0 1080 1920">
-    <defs><linearGradient id="garlic-room" x2="0" y2="1"><stop stopColor="#304B61"/><stop offset="1" stopColor="#172F43"/></linearGradient><linearGradient id="garlic-counter" x2="0" y2="1"><stop stopColor="#A8C5B2"/><stop offset="1" stopColor="#5D887E"/></linearGradient></defs>
-    <rect width="1080" height="1920" fill="url(#garlic-room)"/>
-    <path d="M0 1020Q540 970 1080 1020V1920H0Z" fill="url(#garlic-counter)"/>
-    <g transform={`translate(510 ${camera[3]}) scale(${camera[0]}) translate(${-camera[1]} ${-camera[2]})`}>
+    <KitchenSet id="garlic" shot={shot} palette="midnight" workbench={id==='peel'||id==='reveal'}/>
+    <g transform={kitchenCamera(shot)}>
       <ellipse cx={cartX} cy="1070" rx="250" ry="27" fill="#183E38" opacity=".32"/>
       <Cart x={cartX} frame={arriving?f:0}/>
       <g transform={`rotate(${id==='struggle'&&f>52?Math.sin((f-52)*.25)*3:0} ${cartX} 990)`}><GarlicBulb x={cartX} y={850} frame={f} scale={1.03} gap={pull}/></g>
@@ -64,7 +64,6 @@ const GarlicScene:React.FC<{beat:NarrationBeat}>=({beat})=>{
       {id==='struggle'&&<g opacity={Math.max(0,1-f/32)}><path d="M800 625l50-35M826 667l57-4" stroke={CREAM} strokeWidth="7" strokeLinecap="round"/></g>}
       {id==='confidence'&&<text x="520" y="570" textAnchor="middle" fill={CREAM} fontSize="45" fontFamily="Lilita One">ONE BULB</text>}
     </g>
-    <text x="510" y="1205" textAnchor="middle" fill={CREAM} fontSize="25" fontFamily="Inter" opacity=".82">Original cooking illustration</text>
   </svg></AbsoluteFill>;
 };
-export const GarlicComedy:React.FC<GarlicComedyProps>=({beats,audio,captions})=><AbsoluteFill><style>{FONTS}</style>{audio&&<Audio src={staticFile(audio)}/>} {beats.map(b=><Sequence key={b.id} from={b.from} durationInFrames={b.frames}><GarlicScene beat={b}/></Sequence>)}<SocialCaptions cues={captions} emphasis={['clove','whole','one']}/></AbsoluteFill>;
+export const GarlicComedy:React.FC<GarlicComedyProps>=({beats,audio,captions,direction=GARLIC_DIRECTION})=><AbsoluteFill><style>{FONTS}</style>{audio&&<Audio src={staticFile(audio)}/>} {beats.map(b=><Sequence key={b.id} from={b.from} durationInFrames={b.frames}><GarlicScene beat={b} direction={direction}/></Sequence>)}<SocialCaptions cues={captions} emphasis={['clove','whole','one']}/></AbsoluteFill>;
