@@ -1,0 +1,10 @@
+{
+  "scope": "Exact unchanged 780x270 caption pixels from a first-party original Halyard export; regression fixture, not a new creative asset or approval.",
+  "source": "/Volumes/T9/Halyard-media/codex-20261204-kitchen-garlic-full/_work/2026-12-04/original-one-clove/qa-frames/caption-6.png",
+  "sourceFrameSha256": "086e70a0f9cc14852df2f1ff60efa2a289a447217122a98b0c76f3e652ff2fe5",
+  "rendererHead": "f1fd842a7aa25c8944404af2e31d851e64058ac2",
+  "crop": {"left":120,"top":1290,"width":780,"height":270},
+  "intended": "Pull one free.",
+  "defect": "Pure-white OCR mask reads Pull/free but drops actual yellow-highlighted one.",
+  "rights": "First-party original kitchen artwork/caption plate; Inter font under existing SIL-OFL-1.1. No third-party reference media."
+}

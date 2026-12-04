@@ -103,6 +103,19 @@ export async function darkTextMask(png: Buffer): Promise<Buffer> {
   return sharp(out, { raw: { width: info.width, height: info.height, channels: 1 } }).png().toBuffer();
 }
 
+/** Light caption glyphs, including yellow emphasis, as black on white.
+ * Only used inside the exact social-caption ROI. Geometry and contrast are
+ * still measured from the original pixels, never from this OCR-only mask.
+ */
+async function captionLightTextMask(png: Buffer): Promise<Buffer> {
+  const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const out = Buffer.alloc(info.width * info.height);
+  for (let p = 0, i = 0; p < out.length; p++, i += info.channels) {
+    out[p] = luminance(data[i]!, data[i + 1]!, data[i + 2]!) >= 0.56 ? 0 : 255;
+  }
+  return sharp(out, { raw: { width: info.width, height: info.height, channels: 1 } }).png().toBuffer();
+}
+
 /**
  * Apple Vision text recognition (tools/vision-ocr, built from vision-ocr.swift with swiftc).
  * Tesseract cannot read dark type hugged by thick card borders (the quiz template); Vision can.
@@ -138,7 +151,7 @@ export function visionWords(png: Buffer): OcrWord[] {
 }
 
 /** OCR passes merged: the file as is, inverted (light text on colour), and rules removed. */
-export async function ocrAllPasses(png: Buffer): Promise<{ words: OcrWord[]; passes: string[] }> {
+export async function ocrAllPasses(png: Buffer, profile?: 'social-caption'): Promise<{ words: OcrWord[]; passes: string[] }> {
   const inverted = await sharp(png).removeAlpha().negate().greyscale().png().toBuffer();
   const ruled = await withoutRules(png);
   const whiteText = await whiteTextMask(png);
@@ -151,6 +164,7 @@ export async function ocrAllPasses(png: Buffer): Promise<{ words: OcrWord[]; pas
     ['white-text mask', ocrWords(whiteText)],
     ['dark-text mask', ocrWords(await darkTextMask(png))],
   ];
+  if (profile === 'social-caption') passes.push(['caption light-text mask', ocrWords(await captionLightTextMask(png), [], '6')]);
   const merged: OcrWord[] = [];
   for (const [, ws] of passes) {
     for (const w of ws) {
@@ -284,6 +298,8 @@ export interface StillQaInput {
   /** Minimum OCR word-box height (px) for the smallest permitted type on this canvas. */
   minWordHeight: number;
   label: string;
+  /** Extra glyph-color readback only; no change to the original-image gates. */
+  ocrProfile?: 'social-caption';
 }
 
 export async function qaStill(input: StillQaInput): Promise<{ passed: boolean; checks: GateCheck[]; readBack: LineReadBack[] }> {
@@ -296,7 +312,7 @@ export async function qaStill(input: StillQaInput): Promise<{ passed: boolean; c
     problems: meta.width === input.canvas.width && meta.height === input.canvas.height ? [] : [`expected ${input.canvas.width}×${input.canvas.height}`],
   });
 
-  const { words, passes } = await ocrAllPasses(input.png);
+  const { words, passes } = await ocrAllPasses(input.png, input.ocrProfile);
   const lines = input.intended.map((l) => (typeof l === 'string' ? { text: l, min: 0.95 } : { text: l.text, min: l.min ?? 0.95 }));
   const rb = readBack(lines.map((l) => l.text), words);
   const low = rb.filter((r, i) => r.similarity < lines[i]!.min);
@@ -433,7 +449,7 @@ export const SOCIAL_CAPTION_ROI={left:120,top:1290,width:780,height:270} as cons
 export async function qaSocialCaption(png:Buffer,intended:Array<string|IntendedLine>,label:string){
   const region=SOCIAL_CAPTION_ROI,meta=await sharp(png).metadata();
   const cropped=await sharp(png).extract(region).png().toBuffer();
-  const measured=await qaStill({png:cropped,intended,label,safeBox:{x0:0,y0:0,x1:region.width,y1:region.height},canvas:{width:region.width,height:region.height},minWordHeight:22});
+  const measured=await qaStill({png:cropped,intended,label,safeBox:{x0:0,y0:0,x1:region.width,y1:region.height},canvas:{width:region.width,height:region.height},minWordHeight:22,ocrProfile:'social-caption'});
   const readBack=measured.readBack.map(line=>({...line,boxes:line.boxes.map(box=>({...box,x:box.x+region.left,y:box.y+region.top}))}));
   const boxes=readBack.flatMap(line=>line.boxes);
   // Retain the prior whole-frame artefact scan; ROI is a text selector, not a

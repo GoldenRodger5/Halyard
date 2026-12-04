@@ -14,6 +14,21 @@ import type { StudioRecord } from './studio.js';
 import type { CampaignIntake } from './importCampaign.js';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+/** Recorded critique is visible without inventing the legacy paid critic's scores. */
+export function productionReviewDetails(value: unknown): string {
+  if (!value || typeof value !== 'object') return '';
+  const packet = value as { reviews?: Array<{ stage?: string; reviewer?: string; verdict?: string; scope?: string; findings?: string[] }> };
+  if (!Array.isArray(packet.reviews)) return '';
+  const reviews = packet.reviews.filter(review => review && typeof review.stage === 'string');
+  const final = reviews.find(review => review.stage === 'final_media');
+  const status = typeof final?.verdict === 'string' ? final.verdict : 'unreviewed';
+  const stages = ['concept', 'storyboard', 'rendered_scene', 'final_media'];
+  const rows = stages.map(stage => {
+    const review = reviews.find(entry => entry.stage === stage);
+    return `<li><strong>${esc(stage.replace(/_/g, ' '))}: ${esc(String(review?.verdict ?? 'unreviewed'))}</strong>${review ? `<p>${esc(String(review.reviewer ?? ''))} · ${esc(String(review.scope ?? ''))}</p><ul>${(review.findings ?? []).filter(f => typeof f === 'string').map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}</li>`;
+  }).join('');
+  return `<section class="production-review"><p class="leave">Final creative review: ${esc(status.toUpperCase())}. Owner publication approval is still required.</p><details><summary>Independent concept, storyboard, scene and final critiques</summary><p>Frame review cannot establish smooth motion, comedy timing, natural narration or synchronized captions. Human full-speed viewing/listening and the canonical rubric remain separate acceptance requirements. No automatic approval from technical QA.</p><ol>${rows}</ol></details></section>`;
+}
 function creativeReferenceDetails(value: unknown): string {
   if (!value || typeof value !== 'object') return '';
   const review = value as { references?: { url: string; publishedUtc: string; observedUtc: string; statsObserved: unknown; isAdFlag: boolean; historicalReference: boolean }[]; selfCritique?: Record<string, string> };
@@ -25,11 +40,12 @@ function creativeReferenceDetails(value: unknown): string {
 const KEYS = ['stop', 'stay', 'engage', 'human'] as const;
 const LABEL = { stop: 'Stops the scroll', stay: 'Watches to the end', engage: 'Comments or saves', human: 'Looks made by a person' };
 
-export function buildReviewPage(runDirs: string[], opts: { title: string; outDir: string; reuseMedia?: boolean; compareRuns?: Record<string, string[]> }): string {
+export function buildReviewPage(runDirs: string[], opts: { title: string; outDir: string; reuseMedia?: boolean; compareRuns?: Record<string, string[]>; relatedLinks?: Array<{label:string;href:string}> }): string {
   const out = opts.outDir;
   mkdirSync(path.join(out, 'v'), { recursive: true });
   mkdirSync(path.join(out, 'fonts'), { recursive: true });
   for (const font of ['Inter-Regular.woff', 'Inter-SemiBold.woff', 'InstrumentSerif-Regular.ttf']) copyFileSync(path.join(REPO_ROOT, 'packages/render/assets/fonts', font), path.join(out, 'fonts', font));
+  const related = (opts.relatedLinks ?? []).filter(link => /^(https?:\/\/|\/|\.\.?\/)/.test(link.href)).map(link => `<a href="${esc(link.href)}">${esc(link.label)}</a>`).join(' · ');
   const cards: string[] = [];
   for (const dir of runDirs) {
     const r = JSON.parse(readFileSync(path.join(dir, 'record.json'), 'utf8')) as StudioRecord & { series?: { name: string }; intake?: CampaignIntake };
@@ -60,7 +76,7 @@ export function buildReviewPage(runDirs: string[], opts: { title: string; outDir
           const dots = (c.samples ?? []).map((s) => `<span class="dot" style="left:${(((s.scores[k] - 1) / 9) * 100).toFixed(1)}%"></span>`).join('');
           return `<div class="score"><div class="score-head"><span>${LABEL[k]}</span><b class="${ok ? 'ok' : 'under'}">${v}</b></div><div class="track" role="img" aria-label="${LABEL[k]}: median ${v} of 10, bar ${POST_BAR[k]}"><span class="fill ${ok ? 'ok' : 'under'}" style="width:${v * 10}%"></span><span class="bar" style="left:${POST_BAR[k] * 10}%"></span>${dots}</div></div>`;
         }).join('')
-      : '<p class="leave">Not reviewed yet.</p>';
+      : r.disclosures?.productionReview ? '<p class="leave">Independent stage critique recorded below; no legacy visual-critic score invented.</p>' : '<p class="leave">Not reviewed yet.</p>';
     const notes = c ? [...(c.cringe ?? []).slice(0, 2), ...c.problems.slice(0, 3)].map((n) => `<li>${esc(n)}</li>`).join('') : '';
     const srcs = (r.sources ?? []).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>${s.quote ? `<p>${esc(s.quote)}</p>` : ''}</li>`).join('');
     const checks = r.qa.checks ?? [];
@@ -85,7 +101,7 @@ export function buildReviewPage(runDirs: string[], opts: { title: string; outDir
     }).join('');
     const verdict = c ? (c.verdict === 'post' ? '<span class="pill ok">Automated critique passed</span>' : '<span class="pill under">Revise</span>') : '';
     const intake = r.intake ? `<p class="leave">Source: ${esc(r.intake.sourceTier)} · ${esc(r.intake.sourceStatus)}. ${esc(r.intake.sourceApproval)}.</p>${r.intake.outstandingDecision ? `<p class="leave">Claim/acceptance gate: ${esc(r.intake.outstandingDecision)}</p>` : ''}` : '';
-    cards.push(`<article class="reel" data-kind="${esc(kinds)}" id="${esc(id)}"><div class="preview">${media}${deck}${storyboard}</div><div class="body"><p class="series">${esc(r.series?.name ?? r.format)} ${verdict}</p><h2>${esc(r.summary)}</h2>${takeaway}${download}${captionPreview}<p class="pill under">Owner approval required</p>${creativeHold}${intake}<div class="scores">${rows}</div>${c ? `<p class="impression">“${esc(c.first_impression)}”</p><p class="leave">Would stop watching: <span>${esc(c.would_leave_at)}</span></p><details><summary>Reviewer notes</summary><ul>${notes}</ul></details>` : ''}${captureLinks}${comparisons}${creativeReferenceDetails(r.disclosures?.creativeReview)}${technical}<details><summary>Full platform copy</summary><pre>${esc(r.posts.tiktok?.text ?? Object.values(r.posts)[0]?.text ?? '')}</pre></details><details><summary>Claims and rights</summary><pre>${esc(r.claims.join(', '))}\n${esc(r.assets.map((asset) => asset.licence).filter((value, i, all) => all.indexOf(value) === i).join('\n'))}</pre></details><details><summary>Sources (${(r.sources ?? []).length})</summary><ul class="src">${srcs}</ul></details></div></article>`);
+    cards.push(`<article class="reel" data-kind="${esc(kinds)}" id="${esc(id)}"><div class="preview">${media}${deck}${storyboard}</div><div class="body"><p class="series">${esc(r.series?.name ?? r.format)} ${verdict}</p><h2>${esc(r.summary)}</h2>${takeaway}${download}${captionPreview}<p class="pill under">Owner approval required</p>${creativeHold}${productionReviewDetails(r.disclosures?.productionReview)}${intake}<div class="scores">${rows}</div>${c ? `<p class="impression">“${esc(c.first_impression)}”</p><p class="leave">Would stop watching: <span>${esc(c.would_leave_at)}</span></p><details><summary>Reviewer notes</summary><ul>${notes}</ul></details>` : ''}${captureLinks}${comparisons}${creativeReferenceDetails(r.disclosures?.creativeReview)}${technical}<details><summary>Full platform copy</summary><pre>${esc(r.posts.tiktok?.text ?? Object.values(r.posts)[0]?.text ?? '')}</pre></details><details><summary>Claims and rights</summary><pre>${esc(r.claims.join(', '))}\n${esc(r.assets.map((asset) => asset.licence).filter((value, i, all) => all.indexOf(value) === i).join('\n'))}</pre></details><details><summary>Sources (${(r.sources ?? []).length})</summary><ul class="src">${srcs}</ul></details></div></article>`);
   }
   const page = `<!doctype html><html lang="en" data-layout="review"><title>${esc(opts.title)}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -123,7 +139,7 @@ details ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--muted)} p
 </style>
 <div class="wrap"><header><h1>${esc(opts.title)}</h1>
 <p>Actual media and platform copy for owner review. Automated critique scores appear only where recorded; they do not establish claim accuracy, rights or approval.</p>
-<p>Source states and claim gates are preserved. No content is approved, scheduled or published by this gallery.</p></header>
+<p>Source states and claim gates are preserved. No content is approved, scheduled or published by this gallery.</p>${related ? `<p>${related}</p>` : ''}</header>
 <nav class="toolbar" aria-label="Review filters"><div><button data-filter="all" aria-pressed="true">All</button><button data-filter="video">Videos</button><button data-filter="carousel">Carousels</button><button data-filter="nugget">Nuggets</button><button data-filter="evidence">Source evidence</button><button data-filter="text">Text</button></div><div><button data-layout="review" aria-pressed="true">Phone preview</button><button data-layout="contact">Contact sheet</button></div></nav>
 <div class="grid">${cards.join('')}</div></div>
 <script>

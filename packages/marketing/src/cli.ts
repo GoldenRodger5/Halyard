@@ -17,6 +17,7 @@
  *   pnpm mk cheese --out <new-dir> [--stills-only]  sourced 65–90s culinary investigation, original art ($0)
  *   pnpm mk product-intro --captures <manifest> --ingredient-capture <png> --out <new-dir>  short genuine-proof introduction ($0)
  *   pnpm mk transform [id] [--voice]  list transforms, or make a before/after video from a stored real result
+ *   pnpm mk recheck-captions <run> --props <original-props.json> --platform <platform> --out <new-dir>  immutable all-cue QA recheck
  *   pnpm mk attach-review <run> --manifest <final-review.json> --platform <platform> --out <new-dir>  immutable post-render critique
  *   pnpm mk critique <run>            automated viewer critique, never owner approval
  *   pnpm mk plan-week [--start D] [--per-day N]  7-day varied slate → runs/schedule/D.json
@@ -288,6 +289,15 @@ async function main(): Promise<void> {
       return;
     }
     report(await makeTransform(id, { voice: rest.includes('--voice'), date: flag('--date') }));
+    return;
+  }
+
+  if (cmd === 'recheck-captions') {
+    const runDir=rest[0],propsFile=flag('--props'),outDir=flag('--out'),platform=flag('--platform');
+    if (!runDir || !propsFile || !outDir || !platform) throw new Error('usage: pnpm mk recheck-captions <run> --props <original-render-props.json> --platform <platform> --out <new-dir>');
+    const { recheckCaptionRun } = await import('./captionRecheck.js');
+    const result=await recheckCaptionRun({runDir,propsFile,outDir,platform});
+    report(result.record);
     return;
   }
 
