@@ -1,3 +1,8 @@
+## December 4 next execution — qualification and creative shortlist
+
+Read [current creative direction and acceptance](CREATIVE_DIRECTION_AND_ACCEPTANCE_20261202.md) and latest creative HANDOFF_CODEX. Creative4748280 has four refined films, two carousels, poster/three X drafts and 51 durable drafts, actual local trusted approval workflow. Do not repeat foundation, intake, second Pip or carousel creation. Close remaining H0 full integrated evidence/hosted history/branch recovery and four-role consolidation; H2 targeted scene/pacing/voice refinement plus owner playback shortlist, H3 actual RF14 coherent evidence or hold, H4 product-approved pack, H5 real identity/evidence/public-serving dry-run, H6 blocked pending publication. No mass remake, new renderer or unapproved live migration/publication/spend. Preserve exact artifacts. Two workers across projects.
+
+
 ## Current completion receipt — December 3, refined candidates
 
 This section supersedes earlier 41-draft/43-item and missing-producer checkpoints; historical receipts and raw failures below remain unchanged. No publication or paid call occurred.

@@ -1,3 +1,8 @@
+## December 4 independent checkpoint
+
+Creative4748280 synchronized, main b0f0e65 unchanged; four refined films, two five-card carousels, poster/three X, 51 durable drafts/53 review items/zero approved. Latest handoff reports 4622/4632 integrated pass then affected30/30 recovery, not fresh whole-suite green; genuine local foundation and trusted producers implemented, hosted schema/real accounts/public serving and branch consolidation pending. Actual four film contact sheets and carousel contact sheets independently inspected; stronger Pip and real proof but composition/pacing/audio not fully approved. See [creative direction](CREATIVE_DIRECTION_AND_ACCEPTANCE_20261202.md). No new runtime, publication or spending. RecipeFix remains draft498, background job rollout OFF.
+
+
 ## Current completion receipt — December 3, refined candidates
 
 This section supersedes earlier 41-draft/43-item and missing-producer checkpoints; historical receipts and raw failures below remain unchanged. No publication or paid call occurred.

@@ -1,3 +1,6 @@
+> **December 4 execution precedence:** [Current creative direction and acceptance](CREATIVE_DIRECTION_AND_ACCEPTANCE_20261202.md) records the refined four-film/51-draft checkpoint and specific next quality gates. Prioritize actual creative selection, bounded refinements, integrated reliability and exact owner approval over generating more formats. Distinct original editorial/creator and acquisition tracks remain; no automatic approval from muted playback or technical QA.
+
+
 ## Current completion receipt — December 3, refined candidates
 
 This section supersedes earlier 41-draft/43-item and missing-producer checkpoints; historical receipts and raw failures below remain unchanged. No publication or paid call occurred.
