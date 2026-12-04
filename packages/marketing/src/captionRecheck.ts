@@ -1,5 +1,6 @@
 /** Re-run shared caption QC on immutable movie bytes; never re-render or edit a raw run. */
 import { createHash } from 'node:crypto';
+import { publicationDigest } from '@halyard/core/publicationApproval';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { cueChecks } from './localNarration.js';
@@ -42,9 +43,10 @@ export async function recheckCaptionRun(options:{runDir:string;propsFile:string;
   const coverage={id:'caption-recheck.coverage',passed:fresh.filter(c=>/^caption-\d+:still.text_readback$/.test(c.id)).length===props.captions.length,detail:`All ${props.captions.length} original cues checked on the unchanged movie.`,problems:[] as string[]};
   if (!coverage.passed) coverage.problems=['Some original cues were not checked.'];
   const checks=[...carried,...fresh,coverage];
-  const derived:StudioRecord={...record,id:`${record.id}-caption-recheck-${movieHash.slice(0,10)}-${sha(Buffer.from(JSON.stringify(checks))).slice(0,10)}`,made_at:new Date().toISOString(),posts:{[options.platform]:{...post,media:[movie]}},cost_usd:0,qa:{passed:checks.every(c=>c.passed),checks},disclosures:{...record.disclosures,captionRecheck:{parentRecord:path.join(source,'record.json'),parentRecordSha256:sha(raw),movieSha256:movieHash,propsSha256:propsHash,originalPropsHashBound:Boolean(receipt.propsSha256),originalQaPassed:record.qa.passed,originalFailures:record.qa.checks.filter(c=>!c.passed)},review:'Caption-only technical requalification; full-speed audiovisual, creative and owner publication approval remain outstanding.'}};
   const readerFiles=['src/qa/image.ts','src/studio.ts','src/captionRecheck.ts'].map(file=>({file,sha256:sha(readFileSync(path.join(REPO_ROOT,'packages/marketing',file)))}));
-  const result={schema:1,parentRecordSha256:sha(raw),renderReceiptSha256:sha(receiptBytes),movie:{file:movie,sha256:movieHash,bytes:movieBytes.length},props:{file:propsFile,sha256:propsHash,originalHashBound:Boolean(receipt.propsSha256)},readerFiles,originalChecks:record.qa.checks,carriedChecks:carried,freshChecks:fresh,coverage,passed:derived.qa.passed,publicationApproved:false};
+  const value:StudioRecord={...record,made_at:record.made_at,posts:{[options.platform]:{...post,media:[movie]}},cost_usd:0,qa:{passed:checks.every(c=>c.passed),checks},disclosures:{...record.disclosures,captionRecheck:{parentRecord:path.join(source,'record.json'),parentRecordSha256:sha(raw),movieSha256:movieHash,propsSha256:propsHash,readerFiles,originalPropsHashBound:Boolean(receipt.propsSha256),originalQaPassed:record.qa.passed,originalFailures:record.qa.checks.filter(c=>!c.passed)},review:'Caption-only technical requalification; full-speed audiovisual, creative and owner publication approval remain outstanding.'}};
+  const derived:StudioRecord={...value,id:`${record.id}-caption-recheck-v2-${publicationDigest(value).slice(0,20)}`};
+  const result={schema:1,checkedAt:new Date().toISOString(),parentRecordSha256:sha(raw),renderReceiptSha256:sha(receiptBytes),movie:{file:movie,sha256:movieHash,bytes:movieBytes.length},props:{file:propsFile,sha256:propsHash,originalHashBound:Boolean(receipt.propsSha256)},readerFiles,originalChecks:record.qa.checks,carriedChecks:carried,freshChecks:fresh,coverage,passed:derived.qa.passed,publicationApproved:false};
   writeFileSync(path.join(out,'record.json'),`${JSON.stringify(derived,null,2)}\n`,{flag:'wx'});
   writeFileSync(path.join(out,'render-receipt.json'),receiptBytes,{flag:'wx'});
   writeFileSync(path.join(out,'caption-recheck.json'),`${JSON.stringify(result,null,2)}\n`,{flag:'wx'});

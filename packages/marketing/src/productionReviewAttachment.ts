@@ -38,18 +38,34 @@ export function attachProductionReview(options: { runDir: string; manifest: stri
   let finalAccepted = false, blockingReason: string | null = null;
   try { requireProductionReview(review,'final_media',{media,moving:post.kind === 'video'});finalAccepted=true; }
   catch (error) { blockingReason=(error as Error).message; }
-  const record: StudioRecord = {
+  // The canonical importer requires an exact output-byte asset receipt, not
+  // only the source components. This describes the composite; it grants no
+  // rights and never replaces the separate component licence evidence.
+  const assets = [...original.assets];
+  for (const output of media) {
+    const matches = assets.filter(asset => asset.id === output.file);
+    if (matches.some(asset => asset.sha256 !== output.sha256)) throw new Error('Rendered media asset receipt conflicts with the verified output bytes.');
+    if (matches.some(asset => !asset.licence?.trim() || !asset.provenance?.trim())) throw new Error('Rendered media asset receipt lacks provenance or component licence context.');
+    if (!matches.length) assets.push({ id:output.file,sha256:output.sha256,
+      provenance:`Verified rendered composite from ${originalFile}, parent record SHA256 ${sha(originalBytes)}; exact original render receipt retained.`,
+      licence:'Composite of the separately documented first-party and licensed components; component licences and existing holds remain authoritative. This output receipt is not a rights grant or publication approval.',
+    });
+  }
+  const finalAt=review.reviews.find(r=>r.stage==='final_media')!.at;
+  if (!Number.isFinite(Date.parse(finalAt))) throw new Error('Final critique needs its actual recorded timestamp.');
+  const value: StudioRecord = {
     ...original,
-    id: `${original.id}-review-${sha(originalBytes).slice(0,10)}-${publicationDigest(review).slice(0,10)}-${options.platform}`,
-    made_at: new Date().toISOString(),
+    made_at: new Date(finalAt).toISOString(),
     posts: { [options.platform]: { ...post,media:media.map(m => m.file) } },
     cost_usd: 0,
+    assets,
     disclosures: { ...original.disclosures,productionReview:review,
       reviewParent: { file:originalFile,sha256:sha(originalBytes),manifestSha256:sha(manifestBytes),renderReceiptSha256:sha(renderReceiptBytes),priorCostUsd:original.cost_usd },
       finalCreativeAcceptance: finalAccepted ? 'independent_creative_review_only' : 'held',
       review: 'Owner publication approval is still required. This derivative reuses the original media bytes; no rendering or publication occurred.',
     },
   };
+  const record:StudioRecord={...value,id:`${original.id}-review-v2-${publicationDigest(value).slice(0,20)}`};
   mkdirSync(out,{recursive:true});
   const recordFile=path.join(out,'record.json'),receiptFile=path.join(out,'review-attachment.json');
   writeFileSync(path.join(out,'render-receipt.json'),renderReceiptBytes,{flag:'wx'});

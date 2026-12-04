@@ -23,8 +23,28 @@ describe('immutable post-render critique attachment',()=>{
     expect(result.finalAccepted).toBe(true);
     expect(result.record.id).not.toBe(f.record.id);
     expect(result.record.posts.tiktok?.text).toBe('Exact fixture copy');
+    for (const file of result.record.posts.tiktok!.media) {
+      const asset=result.record.assets.find(a=>a.id===file);
+      expect(asset).toMatchObject({id:f.movie,sha256:f.media[0]!.sha256});
+      expect(asset?.provenance).toContain('parent record SHA256');
+      expect(asset?.licence).toContain('not a rights grant');
+    }
     expect(readFileSync(path.join(f.run,'record.json'))).toEqual(before);
     expect(JSON.parse(readFileSync(result.receiptFile,'utf8'))).toMatchObject({ownerPublicationApproval:false,media:f.media.map(m=>({...m,file:f.movie}))});
+  });
+  it('repeats the same input into a new directory with identical record bytes and binds metadata changes to a new ID',()=>{
+    const f=setup();const first=attachProductionReview(f.options);
+    const second=attachProductionReview({...f.options,outDir:path.join(f.root,'second')});
+    expect(readFileSync(first.recordFile)).toEqual(readFileSync(second.recordFile));
+    const original=JSON.parse(readFileSync(path.join(f.run,'record.json'),'utf8'));original.summary='Metadata-only revision';writeFileSync(path.join(f.run,'record.json'),JSON.stringify(original));
+    const changed=attachProductionReview({...f.options,outDir:path.join(f.root,'changed')});
+    expect(changed.record.id).not.toBe(first.record.id);
+  });
+  it('refuses conflicting output receipts instead of silently replacing their source or rights',()=>{
+    const f=setup();const original=JSON.parse(readFileSync(path.join(f.run,'record.json'),'utf8'));
+    original.assets=[{id:f.movie,sha256:'0'.repeat(64),licence:'Original restriction must be preserved',provenance:'Existing evidence'}];
+    writeFileSync(path.join(f.run,'record.json'),JSON.stringify(original));
+    expect(()=>attachProductionReview(f.options)).toThrow(/asset receipt conflicts/);
   });
   it('records honest final HOLD as a draft and never fabricates a rubric/audio pass',()=>{
     const f=setup();f.review.reviews[3]!.verdict='hold';f.review.reviews[3]!.scope='sampled_frames';delete f.review.reviews[3]!.scores;

@@ -30,6 +30,14 @@ describe('immutable all-caption technical recheck',()=>{
     expect(readFileSync(path.join(f.run,'record.json'))).toEqual(before);
     expect(result.record.disclosures?.captionRecheck).toMatchObject({originalQaPassed:false,originalFailures:[{problems:['one']}]});
   });
+  it('repeats successful QC without record-byte drift and changes ID when parent metadata changes',async()=>{
+    const f=fixture();const first=await recheckCaptionRun(f.options);
+    const second=await recheckCaptionRun({...f.options,outDir:path.join(f.root,'second')});
+    expect(readFileSync(first.recordFile)).toEqual(readFileSync(second.recordFile));
+    const original=JSON.parse(readFileSync(path.join(f.run,'record.json'),'utf8'));original.summary='Metadata-only revision';writeFileSync(path.join(f.run,'record.json'),JSON.stringify(original));
+    const changed=await recheckCaptionRun({...f.options,outDir:path.join(f.root,'changed')});
+    expect(changed.record.id).not.toBe(first.record.id);
+  });
   it('refuses changed movies, changed bound props or removed script words before QC',async()=>{
     const f=fixture();writeFileSync(f.movie,'edited');await expect(recheckCaptionRun(f.options)).rejects.toThrow(/movie bytes/);
     const p=fixture();writeFileSync(p.propsFile,'{}');await expect(recheckCaptionRun(p.options)).rejects.toThrow(/props changed/);
