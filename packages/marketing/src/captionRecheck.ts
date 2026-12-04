@@ -22,8 +22,13 @@ export async function recheckCaptionRun(options:{runDir:string;propsFile:string;
   const movie=path.resolve(REPO_ROOT,post.media[0]!),movieBytes=readFileSync(movie),movieHash=sha(movieBytes);
   if (!receipt.files?.some(file=>path.resolve(REPO_ROOT,file.file)===movie && file.sha256===movieHash)) throw new Error('Original movie bytes changed or lack a render receipt.');
   const propsBytes=readFileSync(propsFile),propsHash=sha(propsBytes);
-  if (receipt.propsSha256 && receipt.propsSha256!==propsHash) throw new Error('Original render props changed.');
   const props=JSON.parse(propsBytes.toString('utf8')) as {frames:number;captions:SocialCaptionCue[]};
+  // Existing producers hash JSON.stringify(props), while writeJson persists
+  // pretty JSON. Bind those exact semantic bytes without mislabelling them as
+  // an original file-byte hash; both identities remain in the new receipt.
+  const compactPropsHash=sha(Buffer.from(JSON.stringify(props)));
+  if (receipt.propsSha256 && receipt.propsSha256!==propsHash && receipt.propsSha256!==compactPropsHash) throw new Error('Original render props changed.');
+  const propsBinding=receipt.propsSha256 ? (receipt.propsSha256===propsHash ? 'file_bytes' : 'compact_json') : 'legacy_alignment';
   const script=(record.disclosures?.editorial as {script?:Array<{text:string}>}|undefined)?.script;
   if (!script?.length || !Array.isArray(props.captions) || !props.captions.length || props.captions.length>200 || !Number.isInteger(props.frames) || props.frames<=0) throw new Error('Original script and complete bounded caption timeline are required.');
   if (words(props.captions.map(c=>c.text).join(' '))!==words(script.map(s=>s.text).join(' '))) throw new Error('Recheck cannot remove or rewrite original script words.');
@@ -44,9 +49,9 @@ export async function recheckCaptionRun(options:{runDir:string;propsFile:string;
   if (!coverage.passed) coverage.problems=['Some original cues were not checked.'];
   const checks=[...carried,...fresh,coverage];
   const readerFiles=['src/qa/image.ts','src/studio.ts','src/captionRecheck.ts'].map(file=>({file,sha256:sha(readFileSync(path.join(REPO_ROOT,'packages/marketing',file)))}));
-  const value:StudioRecord={...record,made_at:record.made_at,posts:{[options.platform]:{...post,media:[movie]}},cost_usd:0,qa:{passed:checks.every(c=>c.passed),checks},disclosures:{...record.disclosures,captionRecheck:{parentRecord:path.join(source,'record.json'),parentRecordSha256:sha(raw),movieSha256:movieHash,propsSha256:propsHash,readerFiles,originalPropsHashBound:Boolean(receipt.propsSha256),originalQaPassed:record.qa.passed,originalFailures:record.qa.checks.filter(c=>!c.passed)},review:'Caption-only technical requalification; full-speed audiovisual, creative and owner publication approval remain outstanding.'}};
+  const value:StudioRecord={...record,made_at:record.made_at,posts:{[options.platform]:{...post,media:[movie]}},cost_usd:0,qa:{passed:checks.every(c=>c.passed),checks},disclosures:{...record.disclosures,captionRecheck:{parentRecord:path.join(source,'record.json'),parentRecordSha256:sha(raw),movieSha256:movieHash,propsSha256:propsHash,compactPropsSha256:compactPropsHash,originalPropsHashBinding:propsBinding,readerFiles,originalPropsHashBound:Boolean(receipt.propsSha256),originalQaPassed:record.qa.passed,originalFailures:record.qa.checks.filter(c=>!c.passed)},review:'Caption-only technical requalification; full-speed audiovisual, creative and owner publication approval remain outstanding.'}};
   const derived:StudioRecord={...value,id:`${record.id}-caption-recheck-v2-${publicationDigest(value).slice(0,20)}`};
-  const result={schema:1,checkedAt:new Date().toISOString(),parentRecordSha256:sha(raw),renderReceiptSha256:sha(receiptBytes),movie:{file:movie,sha256:movieHash,bytes:movieBytes.length},props:{file:propsFile,sha256:propsHash,originalHashBound:Boolean(receipt.propsSha256)},readerFiles,originalChecks:record.qa.checks,carriedChecks:carried,freshChecks:fresh,coverage,passed:derived.qa.passed,publicationApproved:false};
+  const result={schema:1,checkedAt:new Date().toISOString(),parentRecordSha256:sha(raw),renderReceiptSha256:sha(receiptBytes),movie:{file:movie,sha256:movieHash,bytes:movieBytes.length},props:{file:propsFile,sha256:propsHash,compactSha256:compactPropsHash,originalBinding:propsBinding,originalHashBound:Boolean(receipt.propsSha256)},readerFiles,originalChecks:record.qa.checks,carriedChecks:carried,freshChecks:fresh,coverage,passed:derived.qa.passed,publicationApproved:false};
   writeFileSync(path.join(out,'record.json'),`${JSON.stringify(derived,null,2)}\n`,{flag:'wx'});
   writeFileSync(path.join(out,'render-receipt.json'),receiptBytes,{flag:'wx'});
   writeFileSync(path.join(out,'caption-recheck.json'),`${JSON.stringify(result,null,2)}\n`,{flag:'wx'});

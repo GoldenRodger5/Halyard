@@ -30,6 +30,15 @@ describe('immutable all-caption technical recheck',()=>{
     expect(readFileSync(path.join(f.run,'record.json'))).toEqual(before);
     expect(result.record.disclosures?.captionRecheck).toMatchObject({originalQaPassed:false,originalFailures:[{problems:['one']}]});
   });
+  it('accepts existing compact-JSON receipts with pretty persisted props and still rejects semantic edits',async()=>{
+    const f=fixture();const props=JSON.parse(readFileSync(f.propsFile,'utf8'));
+    writeFileSync(f.propsFile,JSON.stringify(props,null,2));
+    const result=await recheckCaptionRun(f.options);
+    expect(result.record.qa.passed).toBe(true);
+    expect(result.record.disclosures?.captionRecheck).toMatchObject({originalPropsHashBound:true,originalPropsHashBinding:'compact_json'});
+    const changed=fixture();const different=JSON.parse(readFileSync(changed.propsFile,'utf8'));different.frames+=1;writeFileSync(changed.propsFile,JSON.stringify(different,null,2));
+    await expect(recheckCaptionRun(changed.options)).rejects.toThrow(/props changed/);
+  });
   it('repeats successful QC without record-byte drift and changes ID when parent metadata changes',async()=>{
     const f=fixture();const first=await recheckCaptionRun(f.options);
     const second=await recheckCaptionRun({...f.options,outDir:path.join(f.root,'second')});
