@@ -11,6 +11,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import { localDatabaseConfig } from '../packages/db/src/localDatabase.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIGRATIONS = path.join(ROOT, 'supabase/migrations');
@@ -23,13 +24,10 @@ async function main(): Promise<void> {
   const fresh = process.argv.includes('--fresh');
   const seed = process.argv.includes('--seed');
 
-  if (fresh && !/localhost|127\.0\.0\.1|\/tmp|host\.docker\.internal/.test(url)) {
-    throw new Error(
-      `Refusing to --fresh a non-local database. URL host looks remote: ${url.replace(/:[^:@]+@/, ':***@')}`,
-    );
-  }
-
-  const client = new pg.Client({ connectionString: url });
+  // This script replays legacy operational SQL as well as schema DDL. It is
+  // deliberately local-only even without --fresh; hosted upgrades require an
+  // owner-reviewed forward migration/history reconciliation instead.
+  const client = new pg.Client(localDatabaseConfig(url));
   await client.connect();
 
   if (fresh) {

@@ -181,13 +181,24 @@ begin
 end
 $function$;
 
-select cron.alter_job(
-  job_id := (select jobid from cron.job where jobname='momentcircuit-trend-cloud'),
-  schedule := '*/15 * * * *',
-  active := false
-);
-select cron.alter_job(
-  job_id := (select jobid from cron.job where jobname='momentcircuit-campaign-deep-read-cloud'),
-  schedule := '*/10 * * * *',
-  active := false
-);
+-- Fresh vanilla Postgres has no optional pg_cron integration; a fresh Supabase
+-- project may have pg_cron but neither existing MC job. Never fabricate jobs or
+-- call alter_job(NULL). Existing deployments keep the exact disabling schedules.
+do $optional_jobs$
+declare j record;
+begin
+  if to_regclass('cron.job') is not null then
+    for j in execute $query$
+      select jobid, case jobname
+        when 'momentcircuit-trend-cloud' then '*/15 * * * *'
+        else '*/10 * * * *' end as schedule
+      from cron.job where jobname in (
+        'momentcircuit-trend-cloud', 'momentcircuit-campaign-deep-read-cloud'
+      )
+    $query$ loop
+      execute 'select cron.alter_job(job_id := $1, schedule := $2, active := false)'
+        using j.jobid, j.schedule;
+    end loop;
+  end if;
+end
+$optional_jobs$;

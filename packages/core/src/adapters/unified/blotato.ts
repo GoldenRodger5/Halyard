@@ -30,6 +30,7 @@
  * What this adapter will *not* do is publish to a platform whose capability has
  * never been verified. Unknown is not permission.
  */
+import { publicationDigest } from '../../publicationApproval.js';
 import {
   PublishError,
   composeCaption,
@@ -201,6 +202,8 @@ export class UnifiedAdapter implements PlatformAdapter {
   }
 
   async fetchIdentity(account: PublishAccount): Promise<PlatformIdentity> {
+    const providerAccountId = String(account.meta?.providerAccountId ?? account.platformUserId ?? '').trim();
+    if (!providerAccountId) throw new PublishError('An exact provider account id is required for identity readback.', 'permanent');
     // `/users/me/accounts`, not `/accounts`. The response carries `fullname`
     // rather than `displayName`, and no avatar at all.
     const accounts = (await this.get('/users/me/accounts')) as {
@@ -212,15 +215,12 @@ export class UnifiedAdapter implements PlatformAdapter {
       }>;
     };
 
-    const providerAccountId = String(account.meta?.providerAccountId ?? account.platformUserId ?? '');
-    const match =
-      (accounts.items ?? []).find((a) => a.id === providerAccountId) ??
-      (accounts.items ?? []).find((a) => a.platform === TARGET_TYPE[this.platform]);
-
-    if (!match) {
+    const matches = (accounts.items ?? []).filter((a) => a.id === providerAccountId);
+    const match = matches[0];
+    if (matches.length !== 1 || !match || match.platform !== TARGET_TYPE[this.platform] || !match.username?.trim()) {
       throw new PublishError(
-        `No ${this.platform} account is connected in the provider dashboard. ` +
-          'Connect it at my.blotato.com/settings first.',
+        `The exact ${this.platform} provider account and handle could not be verified. ` +
+          'Refresh the configured account; another account on this platform cannot substitute.',
         'auth',
       );
     }
@@ -235,11 +235,28 @@ export class UnifiedAdapter implements PlatformAdapter {
 
     return {
       platformUserId: match.id,
-      handle: match.username ?? match.id,
+      handle: match.username,
       displayName: match.fullname,
       detail: 'Connected through the unified provider, which holds the platform token.',
       alternatives: alternatives.length > 0 ? alternatives : undefined,
     };
+  }
+
+  /** Read-only provider-user scope, not a workspace or native platform-owner ID.
+   * Official response contract: https://help.blotato.com/rest-api-reference/accounts/users
+   * /users/me may contain apiKey; retain ONLY id and the exact matched account.
+   */
+  async fetchPublicationReadback(account: PublishAccount, expectedProviderUserId: string) {
+    if (!expectedProviderUserId?.trim() || !String(account.meta?.providerAccountId ?? account.platformUserId ?? '').trim()) {
+      throw new PublishError('Explicit expected provider user and exact account are required before verification.', 'permanent');
+    }
+    const user = await this.get('/users/me') as { id?: string };
+    if (typeof user.id !== 'string' || user.id !== expectedProviderUserId) throw new PublishError('Provider user scope differs from the configured owner context.', 'permanent');
+    const identity = await this.fetchIdentity(account);
+    const observed = { userId: user.id, accountId: identity.platformUserId, platform: TARGET_TYPE[this.platform], username: identity.handle };
+    return { providerUserId: user.id, providerAccountId: identity.platformUserId, platform: this.platform,
+      handle: identity.handle, scopeKind: 'provider_user' as const, platformIdentityKind: 'provider_account' as const,
+      observedAt: new Date().toISOString(), responseSha256: publicationDigest(observed) };
   }
 
   async verifyCapabilities(account: PublishAccount): Promise<CapabilityReport> {

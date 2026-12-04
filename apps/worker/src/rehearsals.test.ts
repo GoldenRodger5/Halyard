@@ -12,7 +12,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import type pg from 'pg';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sealToken } from '../../../packages/core/src/crypto/tokenCrypto.js';
 import {
   ConnectorUnavailableError,
@@ -24,6 +24,7 @@ import {
 import { createIsolatedPool, databaseAvailable } from '../../../packages/db/src/__tests__/testDb.js';
 import type { HandlerContext, Job } from './poller.js';
 import { DuplicatePublishAbort, publishHandler } from './handlers/publish.js';
+import { approveTextFixture, PUBLICATION_FIXTURE_KEY } from './publishApproval.testHelpers.js';
 
 const available = await databaseAvailable();
 const d = available ? describe : describe.skip;
@@ -57,6 +58,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
+  vi.stubEnv('HALYARD_PUBLICATION_APPROVAL_KEY', PUBLICATION_FIXTURE_KEY);
   if (!available) return;
   await pool.query('delete from publications');
   await pool.query('delete from notifications');
@@ -72,6 +74,8 @@ beforeEach(async () => {
   delete process.env.X_CLIENT_SECRET;
 });
 
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
 async function makeItem(status = 'approved'): Promise<string> {
   const { rows } = await pool.query<{ id: string }>(
     `insert into content_items (product_id, account_id, platform, persona, format, category,
@@ -81,7 +85,9 @@ async function makeItem(status = 'approved'): Promise<string> {
      returning id`,
     [accountId, status],
   );
-  return rows[0]!.id;
+  const id = rows[0]!.id;
+  if (['approved', 'scheduled', 'publishing'].includes(status)) await approveTextFixture(pool, id);
+  return id;
 }
 
 function context(): HandlerContext {
@@ -105,10 +111,11 @@ function context(): HandlerContext {
 }
 
 function job(contentItemId: string, fetchImpl: typeof fetch, attempts = 1): Job {
+  vi.stubGlobal('fetch', fetchImpl);
   return {
     id: randomBytes(16).toString('hex'),
     kind: 'publish',
-    payload: { contentItemId, accountMeta: { fetchImpl } },
+    payload: { contentItemId },
     attempts,
     max_attempts: 3,
     dedupe_key: null,

@@ -12,10 +12,20 @@ import { HistoryShort } from './HistoryShort.js';
 import { VersusShort } from './VersusShort.js';
 import { RecipeFixFilm } from './premium/RecipeFixFilm.js';
 import { IngredientSettle } from './premium/IngredientSettle.js';
+import { LeadFilm } from './lead/LeadFilm.js';
+import type { LeadProps } from './lead/types.js';
 import type { FilmProps } from './premium/types.js';
+import { GarlicComedy, type GarlicComedyProps } from './GarlicComedy.js';
+import { EggComedy, type EggComedyProps } from './EggComedy.js';
+import { CheeseMystery, type CheeseMysteryProps } from './CheeseMystery.js';
+import { ProductIntro, type ProductIntroProps } from './ProductIntro.js';
 
 const Root: React.FC = () => (
   <>
+  <Composition id="GarlicClove" component={GarlicComedy as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*25} defaultProps={{beats:[],frames:30*25,audio:null,captions:[]} satisfies GarlicComedyProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as GarlicComedyProps).frames))})}/>
+  <Composition id="EggComedy" component={EggComedy as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 30} defaultProps={{ beats: [], frames: 30 * 30, audio: null } satisfies EggComedyProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as EggComedyProps).frames)) })}/>
+  <Composition id="CheeseMystery" component={CheeseMystery as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 75} defaultProps={{ beats: [], frames: 30 * 75, audio: null } satisfies CheeseMysteryProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as CheeseMysteryProps).frames)) })}/>
+  <Composition id="ProductIntro" component={ProductIntro as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 20} defaultProps={{ beats: [], frames: 30 * 20, audio: null, ingredient: '', originalMethod: '', rewrittenMethod: '' } satisfies ProductIntroProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as ProductIntroProps).frames)) })}/>
   <Composition
     id="ScreenShort"
     component={ScreenShort as unknown as React.FC<Record<string, unknown>>}
@@ -67,6 +77,17 @@ const Root: React.FC = () => (
     durationInFrames={30 * 4}
     defaultProps={{ width: 1080, height: 1920, title: '', lines: [] }}
     calculateMetadata={({ props }) => ({ width: Number(props.width), height: Number(props.height) })}
+  />
+  {/* H2 lead films (mk lead): one component, scenes + captions + audio come from the props. */}
+  <Composition
+    id="LeadFilm"
+    component={LeadFilm as unknown as React.FC<Record<string, unknown>>}
+    width={1080}
+    height={1920}
+    fps={30}
+    durationInFrames={30 * 40}
+    defaultProps={{ scenes: [], captions: [], audio: null, frames: 30 * 40 } satisfies LeadProps}
+    calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as LeadProps).frames)) })}
   />
   </>
 );

@@ -90,10 +90,26 @@ begin
 end;
 $$;
 
-revoke all on function public.set_momentcircuit_cr_cookie_bundle(text) from public, anon, authenticated;
-revoke all on function public.get_momentcircuit_cr_cookie_bundle() from public, anon, authenticated;
-grant execute on function public.set_momentcircuit_cr_cookie_bundle(text) to service_role;
-grant execute on function public.get_momentcircuit_cr_cookie_bundle() to service_role;
+revoke all on function public.set_momentcircuit_cr_cookie_bundle(text) from public;
+revoke all on function public.get_momentcircuit_cr_cookie_bundle() from public;
+-- Match 0020: preserve exact Supabase ACLs without requiring its API roles on
+-- a fresh vanilla Postgres server. PUBLIC stays unconditionally revoked.
+do $api_roles$
+begin
+  if exists(select 1 from pg_roles where rolname='anon') then
+    revoke all on function public.set_momentcircuit_cr_cookie_bundle(text) from anon;
+    revoke all on function public.get_momentcircuit_cr_cookie_bundle() from anon;
+  end if;
+  if exists(select 1 from pg_roles where rolname='authenticated') then
+    revoke all on function public.set_momentcircuit_cr_cookie_bundle(text) from authenticated;
+    revoke all on function public.get_momentcircuit_cr_cookie_bundle() from authenticated;
+  end if;
+  if exists(select 1 from pg_roles where rolname='service_role') then
+    grant execute on function public.set_momentcircuit_cr_cookie_bundle(text) to service_role;
+    grant execute on function public.get_momentcircuit_cr_cookie_bundle() to service_role;
+  end if;
+end
+$api_roles$;
 
 create or replace function public.invoke_momentcircuit_submission_job()
 returns trigger

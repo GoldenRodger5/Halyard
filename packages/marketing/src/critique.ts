@@ -38,6 +38,7 @@ export interface Critique {
   cost_usd: number;
   at: string;
   /** Every individual review behind the verdict (median of several; one review moves ±1). */
+  evidenceScope?: 'sampled_frames_no_audio';
   samples?: Array<Pick<Critique, 'scores' | 'cringe' | 'pro_team_would_post'>>;
 }
 
@@ -80,14 +81,14 @@ function frames(dir: string, record: StudioRecord): Frame[] {
   return files;
 }
 
-const RUBRIC = `You are reviewing a short social post BEFORE it is published, as a sharp, honest viewer scrolling TikTok / Reels / Shorts, not as its maker.
+export const RUBRIC = `You are reviewing a short social post BEFORE it is published, as a sharp, honest viewer scrolling TikTok / Reels / Shorts, not as its maker.
 Look at the frames in order. Each is labelled: the cover, then one frame per second of video, so consecutive frames of the same shot are that shot continuing (not a duplicate), and a frame caught mid-transition is motion (not a blank slide). Judge only what a viewer watching the whole video sees and feels.
 Score 1-10:
 - stop: would you stop scrolling on the first frame?
 - stay: would you watch to the end (or swipe to the last slide)?
 - engage: would you comment, save or share it?
 - human: does it look made by a person with taste (10) or like templated AI slop (1)? Penalise: text blocked by other text or by platform buttons, squashed or distorted images, tiny type, dead empty space, repetitive layouts, stiff stock phrasing, anything that looks like an ad.
-Context for your scores: this account cannot film live cooking footage or show a presenter. Its videos are still photos with on-screen text, motion and sound. Score against the best posts of THAT kind in the food, diet and allergy niche (a 10 is the best such post you have seen), not against live-action creators.
+Judge the declared format against excellent examples of that format. Original character comedy needs readable physical acting and an earned joke; footage needs motivated cuts and sensory detail; product films need immediate genuine proof; educational stories need curiosity, substantive evidence and a reveal; carousels need visual progression and useful takeaways. Do not assume the available media is limited to still photos or lower the standard because a piece is templated. These are sampled frames, not a full movie or audio audition: identify visible evidence, avoid claiming smooth motion, timing, natural narration or synchronized captions are established, and explicitly request full-speed viewing/listening where needed. A post verdict here is a visual advisory only, never owner approval or satisfaction of the canonical five-dimension 8.5/10 creative rubric.
 Then, the owner's bar: list anything dumb, cringe, try-hard, preachy or obviously AI-made (empty list if none), and answer honestly whether the social team at a well-known food brand would publish this exactly as is (pro_team_would_post).
 Then: the exact moment you would leave (or "never"), your first impression in one sentence, concrete problems, and concrete fixes a designer could act on today.
 verdict: "post" only if stop>=7, stay>=7, engage>=6, human>=7 and cringe is empty; "reject" if the concept itself is weak; otherwise "revise".
@@ -132,6 +133,7 @@ export async function critique(runDir: string, opts: { samples?: number } = {}):
   out.cost_usd = Number(runs.reduce((a, x) => a + x.usd, 0).toFixed(5));
   out.model = MODEL;
   out.at = new Date().toISOString();
+  out.evidenceScope = 'sampled_frames_no_audio';
   writeFileSync(path.join(dir, 'critique.json'), `${JSON.stringify(out, null, 2)}\n`);
   return out;
 }

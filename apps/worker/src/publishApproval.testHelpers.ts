@@ -1,0 +1,71 @@
+import type pg from 'pg';
+import { stampUtm } from '@halyard/core';
+import {
+  createOwnerPublicationApproval,
+  publicationDigest,
+  signPublicationIdentityReadback,
+  type PublicationSnapshot,
+} from '@halyard/core/publicationApproval';
+
+/** Test credentials and provider readback only; never imported by worker runtime. */
+export const PUBLICATION_FIXTURE_KEY = 'fixture-only-publication-approval-key-at-least-32-bytes';
+
+/** Explicit owner confirmation of one current text fixture, never a publish wrapper. */
+export async function approveTextFixture(pool: pg.Pool, contentItemId: string): Promise<void> {
+  await pool.query('update content_items set scheduled_at = coalesce(scheduled_at, now()) where id = $1', [contentItemId]);
+  const { rows } = await pool.query<{
+    id: string; product_id: string; platform: string; format: string; status: string;
+    body: string; title: string | null; alt_text: string | null; hashtags: string[];
+    format_subtype: string | null; category: string; scheduled_at: Date;
+    link_url: string | null; final_link_url: string | null; board_id: string | null;
+    disclosure_text: string | null; ai_components: string[]; requires_ai_label: boolean;
+    tiktok_options: unknown; tiktok_creator_info: unknown; render_ids: string[]; attached_asset_ids: string[];
+    account_id: string; handle: string; platform_user_id: string | null; provider_account_id: string | null;
+  }>(`select ci.*, sa.handle, sa.platform_user_id, sa.provider_account_id
+       from content_items ci join social_accounts sa on sa.id = ci.account_id where ci.id = $1`, [contentItemId]);
+  const item = rows[0];
+  if (!item || !['approved', 'scheduled', 'publishing'].includes(item.status) || item.format !== 'text' ||
+      item.render_ids.length || item.attached_asset_ids.length) {
+    throw new Error('Explicit text approval fixture requires an approval-ready, media-free text item.');
+  }
+  const platformUserId = item.platform_user_id || `fixture-platform-user:${item.account_id}`;
+  const identity = {
+    provider: `direct:${item.platform}`, workspaceId: `fixture-workspace:${item.product_id}`,
+    accountId: item.account_id, providerAccountId: platformUserId, platform: item.platform,
+    handle: item.handle, platformUserId,
+  };
+  const readback = signPublicationIdentityReadback({
+    ...identity, source: 'provider_readback', observedAt: new Date().toISOString(),
+    responseSha256: publicationDigest({ fixtureProviderResponse: identity }),
+  }, PUBLICATION_FIXTURE_KEY);
+  await pool.query(`update social_accounts set platform_user_id = $2,
+    rate_limit_config = coalesce(rate_limit_config, '{}'::jsonb) || jsonb_build_object('publication_identity', $3::jsonb)
+    where id = $1`, [item.account_id, platformUserId, JSON.stringify(readback)]);
+  const scheduledAt = new Date(item.scheduled_at).toISOString();
+  const snapshot: PublicationSnapshot = {
+    schema: 1, contentItemId, brand: item.product_id, platform: item.platform, scheduledAt, identity,
+    // These suites exercise text delivery. Non-text fixtures must supply real byte hashes separately.
+    media: [],
+    payload: {
+      item: {
+        id: contentItemId, platform: item.platform, format: item.format, body: item.body,
+        title: item.title, altText: item.alt_text, hashtags: item.hashtags ?? [],
+        formatSubtype: item.format_subtype, category: item.category, scheduledAt,
+        finalLinkUrl: item.final_link_url || (item.link_url ? stampUtm(item.link_url, {
+          platform: item.platform, category: item.category, contentItemId,
+        }) : null),
+        boardId: item.board_id ?? null, disclosureText: item.disclosure_text,
+        isSponsored: /(?:^|\s)(?:#?ad|sponsored|paid partnership)(?:\s|$)/i.test([item.disclosure_text ?? '', item.body].join(' ')),
+        instagramSponsorIds: [], requiresAiLabel: item.requires_ai_label ?? false,
+        tiktokOptions: item.tiktok_options ?? null, chapters: null,
+      },
+      assets: [], accountMeta: { providerAccountId: item.provider_account_id },
+      disclosures: { aiComponents: item.ai_components, disclosureText: item.disclosure_text,
+        requiresAiLabel: item.requires_ai_label, tiktokOptions: item.tiktok_options, tiktokCreatorInfo: item.tiktok_creator_info },
+    },
+  };
+  const approval = createOwnerPublicationApproval(snapshot, 'fixture-owner@example.test', readback, PUBLICATION_FIXTURE_KEY);
+  await pool.query(`delete from audit_log where entity_id = $1 and action = 'publication_owner_approved'`, [contentItemId]);
+  await pool.query(`insert into audit_log (actor, action, entity_type, entity_id, detail)
+    values ('human', 'publication_owner_approved', 'content_item', $1, $2)`, [contentItemId, { approval }]);
+}

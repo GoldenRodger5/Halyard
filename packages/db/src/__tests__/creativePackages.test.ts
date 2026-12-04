@@ -93,6 +93,19 @@ function input(account = accountId) {
 }
 
 d('stageCreativeVariantRecord', () => {
+  it('rolls back imported lineage and attachments together when media metadata is invalid', async () => {
+    const staged = input();
+    staged.package.originRef = 'invalid-import-media';
+    await expect(stageCreativeVariantRecord(pool, { ...staged, sourceImport: {
+      identity: 'invalid-import-media', sha256: 'a'.repeat(64), snapshot: { approval: 'required' },
+      media: [{ storagePath: 'invalid', sha256: 'invalid', bytes: 1, mimeType: 'image/png', kind: 'photo', originalFilename: 'invalid.png' }],
+    } })).rejects.toThrow('media receipt');
+    const result = await pool.query(`select
+      (select count(*)::int from concepts where origin_ref='invalid-import-media') as concepts,
+      (select count(*)::int from content_items where generation_meta->'studio_import'->>'identity'='invalid-import-media') as content`);
+    expect(result.rows[0]).toEqual({ concepts: 0, content: 0 });
+  });
+
   it('writes one complete lineage in one transaction', async () => {
     const ids = await stageCreativeVariantRecord(pool, input());
     const { rows } = await pool.query<{

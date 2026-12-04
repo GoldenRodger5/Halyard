@@ -5,6 +5,8 @@ node_modules/
 
 # ── Next ───────────────────────────────────────────────────────────────────
 .next/
+.next-*
+apps/web/bin/
 out/
 next-env.d.ts
 
@@ -54,7 +56,7 @@ supabase/.temp/
 client_secret_*.apps.googleusercontent.com.json
 
 # Downloaded production media for human review. Regenerable; not source.
-media-review/
+/media-review/
 
 # Video tooling experiments: renders and per-tool installs stay local
 packages/marketing/experiments/video-tooling/out/

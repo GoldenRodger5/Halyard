@@ -20,7 +20,7 @@ import { sha256 } from './assets.js';
 import { Ledger } from './ledger.js';
 import { LEDGER_FILE, REPO_ROOT, RUNS_DIR, SPEND_CAP_USD } from './runContext.js';
 import { synthWithTimestamps, type TimedWord } from './makeShort.js';
-import { qaStill, tokens } from './qa/image.js';
+import { qaStill, qaSocialCaption, tokens } from './qa/image.js';
 import { wer } from './qa/video.js';
 import type { GateCheck } from './copyGate.js';
 import { marketingOpenAIKey } from './openaiKey.js';
@@ -44,9 +44,9 @@ export interface Studio {
 /** Local calendar date: a run made at 8 pm is today's run, not tomorrow's UTC one. */
 export const localDate = () => new Date().toLocaleDateString('en-CA');
 
-export function openStudio(kind: string, id: string, date = localDate()): Studio {
+export function openStudio(kind: string, id: string, date = localDate(), runsRoot = RUNS_DIR, opts: { brandMark?: 'recipefix' | null } = {}): Studio {
   const runId = `${kind}-${id}`;
-  const dir = path.join(RUNS_DIR, date, runId);
+  const dir = path.join(runsRoot, date, runId);
   const pub = path.join(dir, 'public');
   mkdirSync(path.join(pub, 'fonts'), { recursive: true });
   mkdirSync(path.join(pub, 'brand'), { recursive: true });
@@ -57,7 +57,8 @@ export function openStudio(kind: string, id: string, date = localDate()): Studio
   copyFileSync(path.join(path.dirname(require.resolve('@fontsource/lilita-one/package.json')), 'files/lilita-one-latin-400-normal.woff2'), path.join(pub, 'fonts', 'LilitaOne.woff2'));
   // Instrument Serif Italic (SIL OFL), the hand the RecipeFix app writes its replacements and step notes in: the red pen.
   copyFileSync(path.join(path.dirname(require.resolve('@fontsource/instrument-serif/package.json')), 'files/instrument-serif-latin-400-italic.woff2'), path.join(pub, 'fonts', 'InstrumentSerif-Italic.woff2'));
-  const s: Studio = { id: runId, dir, pub, ledger: new Ledger(LEDGER_FILE, SPEND_CAP_USD), assets: [] };
+  const s: Studio = { id: runId, dir, pub, ledger: new Ledger(runsRoot === RUNS_DIR ? LEDGER_FILE : path.join(runsRoot, 'ledger.jsonl'), SPEND_CAP_USD), assets: [] };
+  if (opts.brandMark === null) return s;
   const mark = gitBytes('LAUNCH_KIT/assets/brand/recipefix-mark-512.png');
   writeFileSync(path.join(pub, 'brand/recipefix-mark-512.png'), mark);
   s.assets.push({ id: 'brand/recipefix-mark-512.png', provenance: `recipe-fix ${RECIPEFIX_REF.slice(0, 8)}:LAUNCH_KIT/assets/brand/recipefix-mark-512.png`, licence: 'first-party brand mark', sha256: sha256(mark) });
@@ -203,6 +204,7 @@ async function serveUrl(pub: string): Promise<string> {
       await bundle({
         entryPoint: path.join(REPO_ROOT, 'packages/marketing/video/entry.tsx'),
         publicDir: pub,
+        outDir: path.join(path.dirname(pub), 'bundle'),
         // The webpack cache served a stale component once (2026-10-26): a render must use the code on disk.
         enableCaching: false,
         webpackOverride: (config) => ({
@@ -265,13 +267,15 @@ export async function renderVideo(s: Studio, compositionId: string, props: Recor
   return file;
 }
 
-export async function renderStills(s: Studio, compositionId: string, props: Record<string, unknown>, frames: number[], prefix: string): Promise<string[]> {
+export async function renderStills(s: Studio, compositionId: string, props: Record<string, unknown>, frames: number[], prefix: string, opts: { scale?: number; outDir?: string } = {}): Promise<string[]> {
+  if (opts.scale !== undefined && (!Number.isFinite(opts.scale) || opts.scale <= 0 || opts.scale > 1)) throw new Error('Still scale must be greater than 0 and at most 1.');
   const url = await serveUrl(s.pub);
   const composition = await selectComposition({ serveUrl: url, id: compositionId, inputProps: props });
   const files: string[] = [];
   for (const [i, frame] of frames.entries()) {
-    const png = path.join(s.dir, `${prefix}-${i + 1}.png`);
-    await renderStill({ serveUrl: url, composition: { ...composition, durationInFrames: Math.max(frame + 1, composition.durationInFrames) }, frame, output: png, inputProps: props, chromiumOptions: { gl: 'swangle' } });
+    const png = path.join(opts.outDir ?? s.dir, `${prefix}-${i + 1}.png`);
+    mkdirSync(path.dirname(png), { recursive: true });
+    await renderStill({ serveUrl: url, composition: { ...composition, durationInFrames: Math.max(frame + 1, composition.durationInFrames) }, frame, output: png, inputProps: props, scale: opts.scale, chromiumOptions: { gl: 'swangle' } });
     // Instagram publishing takes JPEG only.
     const jpg = png.replace(/\.png$/, '.jpg');
     await sharp(png).jpeg({ quality: 93, chromaSubsampling: '4:4:4' }).toFile(jpg);
@@ -363,6 +367,28 @@ export async function qaFrame(s: Studio, file: string, t: number, label: string,
   return r.checks.map((c) => ({ ...c, id: `${label}:${c.id}` }));
 }
 
+/** Read every narrated caption from the actual export, using the existing lead-film safe area. */
+export async function qaCaptionFrame(s:Studio,file:string,t:number,label:string,intended:Array<string|{text:string;min?:number}>){
+  mkdirSync(path.join(s.dir,'qa-frames'),{recursive:true});
+  const png=file.endsWith('.mp4')?frameAt(file,t,path.join(s.dir,'qa-frames',`${label}.png`)):readFileSync(file);
+  const result=await qaSocialCaption(png,intended,label);
+  writeJson(path.join(s.dir,'qa-frames',`${label}.caption-roi.json`),{source:file,...result});
+  return result.checks.map(c=>({...c,id:`${label}:${c.id}`}));
+}
+export async function qaFilmCaptions(s: Studio, file: string, beats: ReadonlyArray<{ from: number; frames: number; caption: string }>) {
+  const checks: GateCheck[] = [];
+  for (const [i, beat] of beats.entries()) {
+    const t = (beat.from + Math.max(0, Math.min(12, Math.floor(beat.frames / 2)))) / FPS;
+    try {
+      checks.push(...await qaCaptionFrame(s, file, t, `caption-${i + 1}`, [beat.caption]));
+    } catch (error) {
+      checks.push(check('captions.qa_available', false, `Caption ${i + 1} could not be checked: ${error instanceof Error ? error.message : String(error)}`));
+      break;
+    }
+  }
+  return checks;
+}
+
 export function check(id: string, passed: boolean, detail: string, problems: string[] = []): GateCheck {
   return { id, passed, detail, problems: passed ? problems : problems.length ? problems : [detail] };
 }
@@ -429,6 +455,8 @@ export interface PlatformPost {
 export interface StudioRecord {
   schema: 1;
   id: string;
+  /** Which brand's accounts this run may post to; publish refuses without it (publish.ts accountFor). */
+  brand?: string;
   format: string;
   /** Named, numbered series this post belongs to (keywords.ts). */
   series?: { name: string; n: number };
@@ -439,7 +467,7 @@ export interface StudioRecord {
   outputs: { video?: string; slides?: string[]; tiktok_slides?: string[] };
   /** Keyed by post id (`tiktok`, `tiktok_photos`, `instagram_reel`, …). */
   posts: Record<string, PlatformPost>;
-  sources: Array<{ name: string; url: string; quote: string }>;
+  sources: Array<{ id?: string; name: string; url: string; quote: string }>;
   claims: string[];
   assets: Studio['assets'];
   qa: { passed: boolean; checks: GateCheck[] };

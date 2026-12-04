@@ -1,0 +1,32 @@
+version: 1
+verified_against:
+  source_commit: 4bedfa57c2ac43e96325c677c465cc16778f8cd1
+  source_inspected_at: 2026-12-03
+  scope: pinned_source_only_not_current_live
+  note: No current hosted, installed-native, account or commercial asset audit. Not the product-owned canonical pack.
+claims:
+  - id: core.diary_watchlist
+    status: implemented
+    needs_review: true
+    notes: November source canon describes Diary and Watchlist. Current live acceptance is unverified here.
+    evidence:
+      - 4bedfa57:docs/KINOLOG_PRODUCT_HUNT_COMPLETION_CANON_2026-11-18.md
+  - id: core.personal_prediction
+    status: unverified
+    needs_review: true
+    notes: Source distinguishes baseline from unreleased evidence-gated v2; no current prospective uplift established.
+    evidence:
+      - 4bedfa57:docs/KINOLOG_TMDB_EXIT_AND_TASTE_PREDICTION_STATUS_2026-11-19.md
+  - id: core.tmdb_independence
+    status: in_flight
+    needs_review: true
+    notes: Source explicitly identifies current-main TMDB dependencies and unreleased catalogue/art branches.
+    evidence:
+      - 4bedfa57:docs/KINOLOG_TMDB_EXIT_AND_TASTE_PREDICTION_STATUS_2026-11-19.md
+  - id: forbidden.proven_uplift
+    status: forbidden
+    reason: No verified prospective challenger uplift or live catalogue cutover was established by this source review.
+    examples:
+      - Proven more accurate personal predictions
+      - Completely independent of TMDB
+      - Every film poster is cleared for commercial social use

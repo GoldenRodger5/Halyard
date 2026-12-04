@@ -14,11 +14,12 @@
  */
 import { randomBytes } from 'node:crypto';
 import type pg from 'pg';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sealToken } from '../../../packages/core/src/crypto/tokenCrypto.js';
 import { createIsolatedPool, databaseAvailable } from '../../../packages/db/src/__tests__/testDb.js';
 import { DuplicatePublishAbort, publishHandler } from './handlers/publish.js';
 import { testContext } from './testContext.js';
+import { approveTextFixture, PUBLICATION_FIXTURE_KEY } from './publishApproval.testHelpers.js';
 import { PermanentJobFailure, type HandlerContext, type Job } from './poller.js';
 
 const available = await databaseAvailable();
@@ -108,6 +109,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
+  vi.stubEnv('HALYARD_PUBLICATION_APPROVAL_KEY', PUBLICATION_FIXTURE_KEY);
   if (!available) return;
   requests = 0;
   await pool.query('delete from publications');
@@ -119,6 +121,8 @@ beforeEach(async () => {
     [accountId],
   );
 });
+
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 function context(): HandlerContext {
   /*
@@ -139,10 +143,11 @@ function context(): HandlerContext {
 }
 
 function job(contentItemId: string, attempts = 1, fetchImpl: typeof fetch = countingFetch): Job {
+  vi.stubGlobal('fetch', fetchImpl);
   return {
     id: randomBytes(16).toString('hex'),
     kind: 'publish',
-    payload: { contentItemId, accountMeta: { fetchImpl } },
+    payload: { contentItemId },
     attempts,
     max_attempts: 3,
     dedupe_key: null,
@@ -157,7 +162,9 @@ async function item(status: string, account = accountId, product = 'recipefix'):
      returning id`,
     [product, account, product === 'founder' ? 'founder' : 'brand', status],
   );
-  return rows[0]!.id;
+  const id = rows[0]!.id;
+  if (['approved', 'scheduled', 'publishing'].includes(status)) await approveTextFixture(pool, id);
+  return id;
 }
 
 const published = async (id: string): Promise<number> =>
@@ -283,7 +290,6 @@ d('routing cannot be redirected by anything in the payload', () => {
         contentItemId: id,
         accountId: otherAccountId,
         account_id: otherAccountId,
-        accountMeta: { fetchImpl: countingFetch },
       },
     } as unknown as Job;
 

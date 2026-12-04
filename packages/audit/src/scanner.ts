@@ -93,6 +93,7 @@ export interface FactBase {
 }
 
 const IGNORED_DIRS = new Set(['node_modules', '.next', 'dist', '.git', '.turbo', 'coverage']);
+const ignoredDirectory = (name: string) => IGNORED_DIRS.has(name) || name.startsWith('.next-');
 
 /** A test or spec file. Never counts as a caller. */
 export function isTestFile(file: string): boolean {
@@ -101,10 +102,15 @@ export function isTestFile(file: string): boolean {
 
 function walkDir(root: string, dir: string, out: string[]): void {
   const entries = ts.sys.readDirectory(dir, ['.ts', '.tsx'], undefined, undefined, 1);
-  for (const entry of entries) out.push(entry);
+  // readDirectory(depth=1) can already include immediate child files. Filter
+  // them as well as recursive descent so isolated Next builds never become
+  // apparent source callers just because a build has completed locally.
+  for (const entry of entries) {
+    if (!path.relative(root, entry).split(path.sep).slice(0, -1).some(ignoredDirectory)) out.push(entry);
+  }
 
   for (const child of ts.sys.getDirectories(dir)) {
-    if (IGNORED_DIRS.has(path.basename(child))) continue;
+    if (ignoredDirectory(path.basename(child))) continue;
     walkDir(root, path.join(dir, child), out);
   }
 }

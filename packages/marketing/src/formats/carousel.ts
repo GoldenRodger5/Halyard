@@ -53,6 +53,7 @@ export interface CarouselCopy {
         headline: string;
         /** The Original's own words, quoted (director review 2026-10-26: never an invented counterfactual). */
         as_written: string;
+        as_written_label?: string;
         /** Strike only when the rewrite replaces it; false when RecipeFix only added the reason. */
         as_written_struck?: boolean;
         rewrite_label?: string;
@@ -146,6 +147,7 @@ export function carouselShapeProblems(
     }
     if (s.role === 'method') {
       len(`${at} as_written`, s.as_written, LIMITS.as_written);
+      if (s.as_written_label !== undefined) len(`${at} as_written_label`, s.as_written_label, LIMITS.kicker);
       len(`${at} rewrite`, s.rewrite, LIMITS.rewrite);
       len(`${at} why`, s.why, LIMITS.why);
       const support = supportedBy(`${s.rewrite} ${s.why}`, s.source, proof);
@@ -189,6 +191,8 @@ export function supportedBy(claim: string, sources: string, proof: Record<string
 export interface SlideAssets {
   /** JPEG data URI, already cropped to W×H. */
   coverPhoto: string;
+  /** Preserve a complete4:3photo above a separate copy area. */
+  coverMode?: 'complete';
   /** Real product screen crops per slide index (0-based), already sized to render width. */
   shots: Record<number, Array<{ uri: string; width: number; height: number }>>;
 }
@@ -264,9 +268,9 @@ export function slideElement(
       intended: [s.kicker.toUpperCase(), s.headline, s.photo_label],
       element: box(
         { width: W, height: H, position: 'relative', backgroundColor: PALETTE.ink },
-        { type: 'img', props: { src: assets.coverPhoto, style: { position: 'absolute', top: 0, left: 0, width: W, height: H, objectFit: 'cover' } } } as SatoriElement,
+        { type: 'img', props: { src: assets.coverPhoto, style: { position: 'absolute', top: 0, left: 0, width: W, height: assets.coverMode === 'complete' ? 810 : H, objectFit: assets.coverMode === 'complete' ? 'contain' : 'cover' } } } as SatoriElement,
         box({
-          position: 'absolute', left: 0, bottom: 0, width: W, height: 900,
+          position: 'absolute', left: 0, bottom: 0, width: W, height: assets.coverMode === 'complete' ? 540 : 900,
           backgroundImage: 'linear-gradient(to bottom, rgba(20,14,10,0) 0%, rgba(20,14,10,0.78) 42%, rgba(20,14,10,0.92) 100%)',
         }),
         box(
@@ -321,11 +325,11 @@ export function slideElement(
     // Dense layout: the Original's words, the rewrite, then the app's own changed step as proof (≥ 40% of the slide).
     return {
       ground: PALETTE.cream,
-      intended: [s.kicker.toUpperCase(), s.headline, AS_WRITTEN_LABEL, s.as_written_struck === false ? s.as_written : { text: s.as_written, min: STRUCK_MIN }, `In short: ${s.rewrite}`, provenance, `${n}/${total}`],
+      intended: [s.kicker.toUpperCase(), s.headline, s.as_written_label ?? AS_WRITTEN_LABEL, s.as_written_struck === false ? s.as_written : { text: s.as_written, min: STRUCK_MIN }, `In short: ${s.rewrite}`, provenance, `${n}/${total}`],
       element: cream([
         kickerText(s.kicker, PALETTE.terracotta),
         headline(s.headline, 76),
-        text(AS_WRITTEN_LABEL, { fontFamily: 'Inter', fontWeight: 600, fontSize: SIZES.label, color: PALETTE.secondary, letterSpacing: 1, marginTop: 26 }),
+        text(s.as_written_label ?? AS_WRITTEN_LABEL, { fontFamily: 'Inter', fontWeight: 600, fontSize: SIZES.label, color: PALETTE.secondary, letterSpacing: 1, marginTop: 26 }),
         text(`“${s.as_written}”`, {
           fontFamily: 'Inter', fontSize: 40, lineHeight: 1.28, color: s.as_written_struck === false ? PALETTE.ink : PALETTE.secondary,
           textDecoration: s.as_written_struck === false ? 'none' : 'line-through', marginTop: 6,
@@ -357,13 +361,13 @@ export function slideElement(
   if (s.role === 'method') {
     return {
       ground: PALETTE.cream,
-      intended: [s.kicker.toUpperCase(), s.headline, AS_WRITTEN_LABEL, s.as_written_struck === false ? s.as_written : { text: s.as_written, min: STRUCK_MIN }, s.rewrite_label ?? 'The rewritten step', s.rewrite, s.why, provenance, `${n}/${total}`],
+      intended: [s.kicker.toUpperCase(), s.headline, s.as_written_label ?? AS_WRITTEN_LABEL, s.as_written_struck === false ? s.as_written : { text: s.as_written, min: STRUCK_MIN }, s.rewrite_label ?? 'The rewritten step', s.rewrite, s.why, provenance, `${n}/${total}`],
       element: cream([
         kickerText(s.kicker, PALETTE.terracotta),
         headline(s.headline),
         box(
           { flexDirection: 'column', marginTop: 52 },
-          text(AS_WRITTEN_LABEL, { fontFamily: 'Inter', fontWeight: 600, fontSize: SIZES.label, color: PALETTE.secondary, letterSpacing: 1 }),
+          text(s.as_written_label ?? AS_WRITTEN_LABEL, { fontFamily: 'Inter', fontWeight: 600, fontSize: SIZES.label, color: PALETTE.secondary, letterSpacing: 1 }),
           text(`“${s.as_written}”`, {
             fontFamily: 'Inter', fontSize: SIZES.struck, lineHeight: 1.3, color: s.as_written_struck === false ? PALETTE.ink : PALETTE.secondary,
             textDecoration: s.as_written_struck === false ? 'none' : 'line-through', marginTop: 8,
