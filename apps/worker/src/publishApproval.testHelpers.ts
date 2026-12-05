@@ -1,4 +1,6 @@
 import type pg from 'pg';
+import {createGeneratedProductionReview,generatedProductionBinding,needsGeneratedProductionReview} from '../../../packages/core/src/generatedProductionReview.js';
+import {productionReviewFixture} from '../../../test/productionReviewFixture.js';
 import { stampUtm } from '@halyard/core';
 import {
   createOwnerPublicationApproval,
@@ -64,6 +66,13 @@ export async function approveTextFixture(pool: pg.Pool, contentItemId: string): 
         requiresAiLabel: item.requires_ai_label, tiktokOptions: item.tiktok_options, tiktokCreatorInfo: item.tiktok_creator_info },
     },
   };
+  if (needsGeneratedProductionReview(item)) {
+    const binding=generatedProductionBinding(item,snapshot),review=productionReviewFixture(binding.media,binding.moving);
+    review.artifacts={concept:binding.concept,storyboard:binding.storyboard,rendered_scene:binding.rendered_scene,final_media:binding.final_media};
+    for(const r of review.reviews) for(const stage of Object.keys(r.inputs)) r.inputs[stage as keyof typeof r.inputs]=review.artifacts[stage as keyof typeof review.artifacts];
+    const evidence=createGeneratedProductionReview(item,snapshot,review,'fixture-owner@example.test',PUBLICATION_FIXTURE_KEY);
+    await pool.query("insert into audit_log(actor,action,entity_type,entity_id,detail) values('human','generated_production_reviewed','content_item',$1,$2)",[contentItemId,{review:evidence}]);
+  }
   const approval = createOwnerPublicationApproval(snapshot, 'fixture-owner@example.test', readback, PUBLICATION_FIXTURE_KEY);
   await pool.query(`delete from audit_log where entity_id = $1 and action = 'publication_owner_approved'`, [contentItemId]);
   await pool.query(`insert into audit_log (actor, action, entity_type, entity_id, detail)

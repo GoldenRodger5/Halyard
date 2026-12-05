@@ -22,7 +22,7 @@ export const GARLIC_SCRIPT=[
 ] as const;
 const sha=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex');
 /** A second episode uses the same Pip rig and existing narration/render/QC contracts. */
-export const GARLIC_PRODUCTION_SOURCES = ["video/GarlicComedy.tsx", "video/characters/EggCharacter.tsx", "video/sets/KitchenSet.tsx", "video/sets/pipDirection.ts", "src/formats/garlic.ts", "src/localNarration.ts", "src/formats/creativeReferences.ts", "video/SocialCaptions.tsx", "src/studio.ts", "src/productionReviewIntake.ts", "video/kit.tsx", "video/premium/motion.ts"] as const;
+export const GARLIC_PRODUCTION_SOURCES = ["video/GarlicComedy.tsx", "video/GarlicPeelInsert.tsx", "video/characters/actionGrammar.ts", "video/sets/OverheadWorkbench.tsx", "video/characters/EggCharacter.tsx", "video/sets/KitchenSet.tsx", "video/sets/pipDirection.ts", "src/formats/garlic.ts", "src/localNarration.ts", "src/formats/creativeReferences.ts", "video/SocialCaptions.tsx", "src/studio.ts", "src/productionReviewIntake.ts", "video/kit.tsx", "video/premium/motion.ts"] as const;
 
 export async function makeGarlicComedy(opts:{outDir:string;date?:string;stillsOnly?:boolean;scale?:number;narrationManifest?:string;reviewManifest?:string}):Promise<StudioRecord>{
   const productionReview = opts.stillsOnly && !opts.reviewManifest ? undefined : readProductionReview(opts.reviewManifest, { episode: 'one-clove', script: GARLIC_SCRIPT, direction: GARLIC_DIRECTION, sourceFiles: GARLIC_PRODUCTION_SOURCES });

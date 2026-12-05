@@ -1,5 +1,6 @@
 /** Shared review/execution consumer. No scheduler, provider writes or approval creation. */
 import type { Pool } from 'pg';
+import { needsGeneratedProductionReview, requireGeneratedProductionReview } from '../../../packages/core/src/generatedProductionReview.js';
 import { publicationPublicCopy } from '@halyard/core/publicationPayload';
 import { revalidateStudioQualification, type StudioQualification } from '@halyard/core/studioQualification';
 import type { StudioImportEvidence } from '@halyard/core/studioSourceReview';
@@ -8,7 +9,12 @@ import type { PublishItem } from '@halyard/core';
 import { produceCanonicalClaimProof, type ConfiguredClaimSource } from '../../../packages/marketing/src/canonicalClaimProof.js';
 export async function assertStudioPublication(db: Pick<Pool,'query'>, item: Record<string,unknown>, snapshot: PublicationSnapshot): Promise<void> {
   const source=(item.generation_meta as {studio_import?:StudioImportEvidence}|undefined)?.studio_import;
-  if(!source) return;
+  if(!source) {
+    if (!needsGeneratedProductionReview(item,snapshot)) return;
+    const {rows}=await db.query<{detail:{review?:unknown}}>("select detail from audit_log where actor='human' and action='generated_production_reviewed' and entity_type='content_item' and entity_id=$1 order by created_at desc,id desc limit 1",[item.id]);
+    requireGeneratedProductionReview(rows[0]?.detail.review,item,snapshot,process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
+    return;
+  }
   const {rows}=await db.query<{detail:{qualification?:StudioQualification}}>("select detail from audit_log where actor='human' and action='studio_source_qualified' and entity_type='content_item' and entity_id=$1 order by created_at desc,id desc limit 1",[item.id]);
   const copy=publicationPublicCopy(snapshot.payload.item as PublishItem);
   await revalidateStudioQualification(rows[0]?.detail.qualification,item,source,process.env.HALYARD_PUBLICATION_APPROVAL_KEY,{media:snapshot.media,publicCopy:copy},{

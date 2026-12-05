@@ -1,4 +1,5 @@
 import React from 'react';
+import { PanCapacityStudy } from './PanCapacityStudy.js';
 import { Composition, registerRoot } from 'remotion';
 import { MethodShort, type MethodShortProps } from './MethodShort.js';
 import { ScreenShort } from './ScreenShort.js';
@@ -22,6 +23,7 @@ import { ProductIntro, type ProductIntroProps } from './ProductIntro.js';
 
 const Root: React.FC = () => (
   <>
+  <Composition id="PanCapacityStudy" component={PanCapacityStudy} width={1080} height={1920} fps={30} durationInFrames={150} defaultProps={{}}/>
   <Composition id="GarlicClove" component={GarlicComedy as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*25} defaultProps={{beats:[],frames:30*25,audio:null,captions:[]} satisfies GarlicComedyProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as GarlicComedyProps).frames))})}/>
   <Composition id="EggComedy" component={EggComedy as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 30} defaultProps={{ beats: [], frames: 30 * 30, audio: null } satisfies EggComedyProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as EggComedyProps).frames)) })}/>
   <Composition id="CheeseMystery" component={CheeseMystery as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 75} defaultProps={{ beats: [], frames: 30 * 75, audio: null } satisfies CheeseMysteryProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as CheeseMysteryProps).frames)) })}/>

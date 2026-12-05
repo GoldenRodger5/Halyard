@@ -1,4 +1,6 @@
 import React from 'react';
+import { GarlicPeelInsert } from './GarlicPeelInsert.js';
+import { actionPhase } from './characters/actionGrammar.js';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from 'remotion';
 import { EggCharacter, type EggPose } from './characters/EggCharacter.js';
 import { SocialCaptions, type SocialCaptionCue } from './SocialCaptions.js';
@@ -36,7 +38,7 @@ const GarlicScene:React.FC<{beat:NarrationBeat;direction:Record<string,KitchenDi
   const cartX=arriving?ease(f,[0,41],[850,650],EASE.inOut):id==='struggle'?650+ease(f,[52,75],[0,50],EASE.settle):id==='reveal'?700+ease(f,[16,57],[0,140],EASE.inOut):id==='peel'?840:id==='payoff'?840+ease(f,[8,60],[0,450],EASE.inOut):650;
   const actorX=arriving?cartX-320:id==='reveal'?ease(f,[8,46],[330,480],EASE.inOut):id==='peel'?530:id==='payoff'?480:330;
   const foot=860;
-  const pull=id==='reveal'?ease(f,[10,52],[0,1],EASE.inOut):id==='peel'||id==='payoff'?1:0;
+  const pull=id==='reveal'?actionPhase(f,{anticipation:10,contact:52,release:70,settle:88}).reach:id==='peel'||id==='payoff'?1:0;
   const peel=id==='peel'?ease(f,[10,55],[0,1],EASE.inOut):id==='payoff'?1:0;
   const pose:EggPose=arriving?(f<34?'determined':'exhausted'):id==='confidence'?(f<30?'proud':'skeptical'):id==='struggle'?(f<65?'determined':'alarmed'):id==='reveal'?'presenting':id==='peel'?'determined':'relieved';
   const shot=directKitchenShot(direction[id]!);
@@ -47,20 +49,22 @@ const GarlicScene:React.FC<{beat:NarrationBeat;direction:Record<string,KitchenDi
   const skinRelease=Math.max(0,(peel-.75)/.25)*30;
   const leftTarget=id==='peel'?local(cloveX-30-peel*67-skinRelease,cloveY-4+peel*24):undefined;
   const lean=id==='struggle'?(f<80?ease(f,[0,17],[0,24],EASE.inOut):ease(f,[80,104],[24,-9],EASE.settle)):arriving?8:0;
+  if(id==='peel') return <AbsoluteFill><svg width="1080" height="1920" viewBox="0 0 1080 1920"><GarlicPeelInsert frame={f}/></svg></AbsoluteFill>;
   return <AbsoluteFill><svg width="1080" height="1920" viewBox="0 0 1080 1920">
-    <KitchenSet id="garlic" shot={shot} palette="midnight" workbench={id==='peel'||id==='reveal'}/>
+    <KitchenSet id="garlic" shot={shot} palette="midnight" workbench={id==='reveal'}/>
     <g transform={kitchenCamera(shot)}>
       <ellipse cx={cartX} cy="1070" rx="250" ry="27" fill="#183E38" opacity=".32"/>
       <Cart x={cartX} frame={arriving?f:0}/>
       <g transform={`rotate(${id==='struggle'&&f>52?Math.sin((f-52)*.25)*3:0} ${cartX} 990)`}><GarlicBulb x={cartX} y={850} frame={f} scale={1.03} gap={pull}/></g>
-      {id!=='confidence'&&id!=='peel'&&<g transform="rotate(-6 580 400)"><rect x="410" y="365" width="350" height="93" rx="10" fill={CREAM} stroke={INK} strokeWidth="5"/><text x="585" y="429" textAnchor="middle" fontFamily="Lilita One" fontSize="54" fill={INK}>ONE CLOVE</text></g>}
+      {id!=='confidence'&&<g transform="rotate(-6 580 400)"><rect x="410" y="365" width="350" height="93" rx="10" fill={CREAM} stroke={INK} strokeWidth="5"/><text x="585" y="429" textAnchor="middle" fontFamily="Lilita One" fontSize="54" fill={INK}>ONE CLOVE</text></g>}
       <ellipse cx={actorX} cy="1060" rx="114" ry="21" fill="#183E38" opacity=".28"/>
-      {(id==='reveal'||id==='peel'||id==='payoff')&&<g><ellipse cx="650" cy="1025" rx="158" ry="24" fill="#183E38" opacity=".3"/><path d="M500 1000Q650 973 800 1000L781 1022H519Z" fill="#D6B28A" stroke={INK} strokeWidth="5"/><path d="M525 986Q650 967 775 986L752 1006H548Z" fill="#F2EFE1" stroke={INK} strokeWidth="5"/></g>}
+      {(id==='reveal'||id==='payoff')&&<g><ellipse cx="650" cy="1025" rx="158" ry="24" fill="#183E38" opacity=".3"/><path d="M500 1000Q650 973 800 1000L781 1022H519Z" fill="#D6B28A" stroke={INK} strokeWidth="5"/><path d="M525 986Q650 967 775 986L752 1006H548Z" fill="#F2EFE1" stroke={INK} strokeWidth="5"/></g>}
       <g transform={`translate(${actorX} ${foot}) scale(1.05)`}>
-        <EggCharacter pose={pose} frame={f} look={1} lookY={id==='peel'?1:id==='confidence'?-1:0} stride={arriving?f*.45:0} bodyLean={lean} braced={id==='struggle'} rightArm={id==='payoff'?ease(f,[23,40],[-25,-62],EASE.inOut):undefined} leftHandTarget={leftTarget} rightHandTarget={rightTarget} eyesClosed={id==='struggle'&&f>77&&f<86}>
-          {cloveVisible&&<><GarlicClove x={(cloveX-actorX)/1.05} y={(cloveY-foot)/1.05} scale={.65/1.05} angle={76} peeled={peel}/>{peel>0&&<path d={`M${(cloveX-18-skinRelease-actorX)/1.05} ${(cloveY-12-foot)/1.05}q${-87*peel} 8 ${-67*peel} ${24*peel}q15 27 31 16`} fill="#E5D2DB" stroke="#B79BAE" strokeWidth="3"/>}</>}
+        <EggCharacter pose={pose} frame={f} look={1} lookY={id==='confidence'?-1:0} stride={arriving?f*.45:0} bodyLean={lean} braced={id==='struggle'} rightArm={id==='payoff'?ease(f,[23,40],[-25,-62],EASE.inOut):undefined} leftHandTarget={leftTarget} rightHandTarget={rightTarget} eyesClosed={id==='struggle'&&f>77&&f<86}>
+
         </EggCharacter>
       </g>
+      {cloveVisible&&<GarlicClove x={cloveX} y={cloveY} scale={.65} angle={76} peeled={id==='payoff'?1:0}/>}
       {id==='struggle'&&<g opacity={Math.max(0,1-f/32)}><path d="M800 625l50-35M826 667l57-4" stroke={CREAM} strokeWidth="7" strokeLinecap="round"/></g>}
       {id==='confidence'&&<text x="520" y="570" textAnchor="middle" fill={CREAM} fontSize="45" fontFamily="Lilita One">ONE BULB</text>}
     </g>
