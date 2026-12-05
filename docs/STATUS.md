@@ -1,3 +1,7 @@
+## December 4 evening independent creative review
+
+Creative645b34d, runtime52d425d, latest reported fresh full4660/4660; 53 drafts, zero approved/published. Actual sampled new Pip films and saved Chikn/ScrubDaddy/food/science reference frames reviewed: richer kitchen and genuine character premise, still repeated frontal countertop, cabinet-heavy composition, distinct episode-specific actions; visual ~7.5–8, no full audio acceptance. See [updated creative direction](CREATIVE_DIRECTION_AND_ACCEPTANCE_20261202.md). Remaining work creative selection/shot-action reuse, legacy review parity, actual starter campaign and operational/hosted/branch holds. Preserve all current artifacts. No new runtime or publication by review.
+
 ## December 4 independent checkpoint
 
 Creative4748280 synchronized, main b0f0e65 unchanged; four refined films, two five-card carousels, poster/three X, 51 durable drafts/53 review items/zero approved. Latest handoff reports 4622/4632 integrated pass then affected30/30 recovery, not fresh whole-suite green; genuine local foundation and trusted producers implemented, hosted schema/real accounts/public serving and branch consolidation pending. Actual four film contact sheets and carousel contact sheets independently inspected; stronger Pip and real proof but composition/pacing/audio not fully approved. See [creative direction](CREATIVE_DIRECTION_AND_ACCEPTANCE_20261202.md). No new runtime, publication or spending. RecipeFix remains draft498, background job rollout OFF.
