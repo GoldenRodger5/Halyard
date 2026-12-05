@@ -1,3 +1,5 @@
+> **December5 continuation:** [Actual bounded correction, four-stage legacy parity and precise remaining limits](CREATIVE_ACCEPTANCE_20261205.md). New garlic film plus five-card/cover candidates exist; canonical53 drafts remain unchanged. Current full attempt4668/1failure/0skip with exact failedfile recovery1/1; do not misread the historical4660 receipt below as current or claim a cleanfreshwholepass. Human audiovisual/canonical rubric/publication acceptance stays HOLD.
+
 # Creative repeatability audit — December 4, 2026
 
 This audit extends the final release assignment beyond the four saved movies. The existing studio is reusable at several technical boundaries; it is **not yet a qualified general premium-content factory**. An export, muted browser playback, a frame critic or a successful import cannot establish entertainment, natural narration, an 8.5 creative score or publication approval. The canonical five-dimension rubric and source/licence/owner gates remain unchanged.

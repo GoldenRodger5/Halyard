@@ -1,3 +1,5 @@
+> **December5 current shortlist:** [Exact new garlic/deck/cover and preserved alternatives](OWNER_CREATIVE_SHORTLIST_20261205.md), with human/source/owner HOLDs. This December4 packet remains historical comparison evidence.
+
 # Prioritized owner creative review — December 4
 
 [Open the current two-film review gallery](/Volumes/T9/Halyard-media/codex-20261204-repeatability-review-final/index.html). It includes full-size movies, audio controls, downloads, preserved comparisons, sources and the exact independent final HOLD.
