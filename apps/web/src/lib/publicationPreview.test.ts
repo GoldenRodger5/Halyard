@@ -5,6 +5,8 @@ import {createHash} from 'node:crypto';
 import {afterEach,expect,it,vi} from 'vitest';
 import {buildPublicationItem,type PublicationItemSource} from '@halyard/core/publicationPayload';
 import {publicationDigest,requireUnchangedPublication,verifiedPublicationIdentity,type PublicationSnapshot,type PublicationIdentityReadback,type OwnerPublicationApproval} from '@halyard/core/publicationApproval';
+import {createGeneratedProductionReview,generatedProductionBinding,type GeneratedProductionReview} from '../../../../packages/core/src/generatedProductionReview';
+import {productionReviewFixture} from '../../../../test/productionReviewFixture';
 import {preparePublicationPreview} from './publicationPreview';
 import {recordExactPublicationApproval} from './publicationApproval';
 const m=vi.hoisted(()=>({query:vi.fn(),readback:vi.fn(),selection:vi.fn(),owner:vi.fn()}));
@@ -21,11 +23,12 @@ it('actual prepare → displayed digest → owner seal → worker payload roundt
   const key=process.env.HALYARD_PUBLICATION_APPROVAL_KEY;
   const item={id:'fixture-item',status:'pending_approval',product_id:'recipefix',platform:'instagram',account_id:'account-a',format:'image',body:'Original fixture copy',title:null,alt_text:'Exact alt',hashtags:[],format_subtype:null,category:'fixture',scheduled_at:'2026-12-04T12:00:00.000Z',board_id:null,disclosure_text:null,requires_ai_label:false,ai_components:[],tiktok_options:null,tiktok_creator_info:null,render_ids:[],attached_asset_ids:['movie-a'],generation_meta:{}};
   const account={id:'account-a',platform:'instagram',transport:'unified',provider_account_id:'provider-account-a',platform_user_id:'provider-account-a',handle:'fixture_handle',capability_state:'ready'};
-  const assets=[{id:'movie-a',kind:'video',publicUrl:null as string|null,altText:'Exact alt'}];let snapshot:PublicationSnapshot|undefined,readback:PublicationIdentityReadback|undefined,approval:OwnerPublicationApproval|undefined;
+  const assets=[{id:'movie-a',kind:'video',publicUrl:null as string|null,altText:'Exact alt'}];const independentEvidence:{receipt?:GeneratedProductionReview}={};let snapshot:PublicationSnapshot|undefined,readback:PublicationIdentityReadback|undefined,approval:OwnerPublicationApproval|undefined;
   m.owner.mockResolvedValue({id:'synthetic-owner',email:'owner@example.test',isDevBypass:false});
   m.readback.mockResolvedValue({providerUserId:'provider-user-a',providerAccountId:'provider-account-a',platform:'instagram',handle:'fixture_handle',observedAt:new Date().toISOString(),responseSha256:'a'.repeat(64)});
   m.selection.mockResolvedValue({assets,stored:[{id:'movie-a',storage_path:`studio_import/${hash}.mp4`,public_url:null}]});
   m.query.mockImplementation(async(sql:string,args:unknown[]=[])=>{
+    if(sql.includes("action='generated_production_reviewed'"))return{rows:independentEvidence.receipt?[{detail:{review:independentEvidence.receipt}}]:[]};
     if(sql.startsWith('select * from content_items'))return{rows:[item]};if(sql.startsWith('select * from social_accounts'))return{rows:[account]};if(sql.includes('select capabilities'))return{rows:[{capabilities:{}}]};
     if(sql.startsWith('update social_accounts'))readback=JSON.parse(String(args[1]));if(sql.startsWith('update content_items'))snapshot=JSON.parse(String(args[1]));
     if(sql.includes("as snapshot")&&sql.includes('join social_accounts'))return{rows:[{snapshot,readback,product_id:item.product_id,platform:item.platform,account_id:item.account_id,scheduled_at:item.scheduled_at,body:item.body}]};
@@ -34,6 +37,13 @@ it('actual prepare → displayed digest → owner seal → worker payload roundt
   });
   await expect(preparePublicationPreview(item.id)).rejects.toThrow(/private preview media/);expect(snapshot).toBeUndefined();
   assets[0]!.publicUrl='https://storage.example.org/storage/v1/object/public/halyard-assets/approved-fixture.mp4';
+  await expect(preparePublicationPreview(item.id)).rejects.toThrow(/four-stage review is missing/);expect(snapshot).toBeUndefined();
+  // Explicit synthetic independent evidence for this boundary fixture only. No real media acceptance.
+  const fixtureSnapshot={payload:{item:buildPublicationItem(item as PublicationItemSource,{finalLink:null,chapters:[]}),assets,accountMeta:{providerAccountId:account.provider_account_id},disclosures:{aiComponents:[],disclosureText:null,requiresAiLabel:false,tiktokOptions:null,tiktokCreatorInfo:null}},media:[{id:'movie-a',sha256:hash,bytes:bytes.length}]} as unknown as PublicationSnapshot;
+  const binding=generatedProductionBinding(item,fixtureSnapshot),review=productionReviewFixture(binding.media,binding.moving);
+  review.artifacts={concept:binding.concept,storyboard:binding.storyboard,rendered_scene:binding.rendered_scene,final_media:binding.final_media};
+  for(const r of review.reviews) for(const stage of Object.keys(r.inputs)) r.inputs[stage as keyof typeof r.inputs]=review.artifacts[stage as keyof typeof review.artifacts];
+  independentEvidence.receipt=createGeneratedProductionReview(item,fixtureSnapshot,review,'fixture-owner@example.test',key);
   await preparePublicationPreview(item.id);const displayed=publicationDigest(snapshot);const form=new FormData();form.set('confirmExactPublication','yes');form.set('publicationSnapshotSha256',displayed);
   await recordExactPublicationApproval(item.id,form);
   const worker={schema:1 as const,contentItemId:item.id,brand:item.product_id,platform:item.platform,scheduledAt:item.scheduled_at,identity:verifiedPublicationIdentity(readback,key),media:[{id:'movie-a',sha256:hash,bytes:bytes.length}],payload:{item:buildPublicationItem(item as PublicationItemSource,{finalLink:null,chapters:[]}),assets,accountMeta:{providerAccountId:account.provider_account_id},disclosures:{aiComponents:[],disclosureText:null,requiresAiLabel:false,tiktokOptions:null,tiktokCreatorInfo:null}}};
