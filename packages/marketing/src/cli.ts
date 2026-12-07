@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /* eslint-disable no-console -- a CLI: stdout is its interface */
 /**
- * `pnpm mk <command>` — the lean marketing lane. Local and file-based; posts only with `publish --live`.
+ * `pnpm mk <command>` — local creative production and publication review exports.
  *
  *   pnpm mk brief                     print the assembled brief and the pack's state
  *   pnpm mk plan                      list ideas, check every cited claim against the pack
@@ -12,17 +12,25 @@
  *   pnpm mk list [id] [--voice]       list video: a claim, then one sourced item every ~2.5 s
  *   pnpm mk app                       RecipeFix intro video from real screen recordings
  *   pnpm mk film [--cut appstore,wide] [--out dir]  premium product film from a real iOS capture (silent, $0)
+ *   pnpm mk lead [--film intro,trivia,story] [--out dir] [--stills-only --scale 0.5]  real captures + original SVG, local narration ($0)
+ *   pnpm mk egg --out <new-dir> [--stills-only]  original half-an-egg character comedy, local narration ($0)
+ *   pnpm mk cheese --out <new-dir> [--stills-only]  sourced 65–90s culinary investigation, original art ($0)
+ *   pnpm mk product-intro --captures <manifest> --ingredient-capture <png> --out <new-dir>  short genuine-proof introduction ($0)
  *   pnpm mk transform [id] [--voice]  list transforms, or make a before/after video from a stored real result
- *   pnpm mk critique <run>            viewer review (vision model): stop/stay/engage/human scores; publish needs "post"
+ *   pnpm mk recheck-captions <run> --props <original-props.json> --platform <platform> --out <new-dir>  immutable all-cue QA recheck
+ *   pnpm mk attach-review <run> --manifest <final-review.json> --platform <platform> --out <new-dir>  immutable post-render critique
+ *   pnpm mk critique <run>            automated viewer critique, never owner approval
  *   pnpm mk plan-week [--start D] [--per-day N]  7-day varied slate → runs/schedule/D.json
- *   pnpm mk run-plan <plan> [--live]  make, QA, review, queue (scheduled) the items that pass
+ *   pnpm mk run-plan <plan>          make, QA, critique and export review requests
  *   pnpm mk slides quiz <set>         quiz as an Instagram carousel + TikTok photo slideshow + X/Threads posts
  *   pnpm mk slides swaps <topic>      ingredient swap guide carousel from a stored real RecipeFix result
  *   pnpm mk image <fact-id>           one 4:5 question image (X/Threads/Instagram) + an X text-only variant
  *   pnpm mk history [story-id]        list stories, or make a narrated food-history video + posts
  *   pnpm mk versus [set] [--no-voice] list this-or-that sets, or make a 3-round split-screen video + posts
  *   pnpm mk accounts                  Blotato accounts the lane posts to (read-only)
- *   pnpm mk publish <run> [--only a,b] [--live] [--at ISO]  dry run by default; --live posts via Blotato
+ *   pnpm mk publish <run> --brand <b> [--only a,b] [--at ISO]  dry-run review export; live publication uses the durable worker
+ *   pnpm mk import-campaign <source-dir> --brand <b> --out <dir>  verify and import existing files; no media generation
+ *   pnpm mk import-captures <manifest> --brand <b> --out <dir>  import product-owned image evidence with its limitations
  *   pnpm mk status <run>              re-check submitted posts
  *   pnpm mk ledger                    the spend ledger and the cap
  *
@@ -106,6 +114,13 @@ async function main(): Promise<void> {
       return;
     }
     report(await makeRecipe(id, { voice: rest.includes('--voice'), date: flag('--date') }));
+    return;
+  }
+
+  if (cmd === 'slides' && rest[0] === 'nugget') {
+    if (!flag('--captures') || !flag('--ingredient-capture') || !flag('--out')) throw new Error('usage: pnpm mk slides nugget --captures <manifest> --ingredient-capture <png> --out <new-directory>');
+    const { makeRecipeNugget } = await import('./formats/recipeNugget.js');
+    report(await makeRecipeNugget({ capturesManifest: flag('--captures')!, ingredientCapture: flag('--ingredient-capture')!, outDir: flag('--out')! }));
     return;
   }
 
@@ -198,6 +213,68 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (cmd === 'lead') {
+    // H2 lead films for RecipeFix: --film intro,trivia,story (default all), --out <dir>. Local narration, no paid calls.
+    const { makeLead, makeLeadStills } = await import('./formats/lead.js');
+    const films = (flag('--film') ?? 'intro,trivia,story').split(',') as Array<'intro' | 'trivia' | 'story'>;
+    if (films.some((film) => !['intro', 'trivia', 'story'].includes(film))) throw new Error('Unknown lead film; choose intro, trivia or story.');
+    if (rest.includes('--stills-only')) {
+      if (!flag('--out')) throw new Error('--stills-only requires --out so work files and frames have an explicit location.');
+      for (const film of films) {
+        const receipt = await makeLeadStills(film, { date: flag('--date'), outDir: path.resolve(flag('--out')!), scale: flag('--scale') ? Number(flag('--scale')) : 0.5 });
+        console.log(`${film}: ${receipt.files.length} checkpoint stills, ${receipt.durationSeconds.toFixed(2)} s timeline; full video/audio QA and approval remain outstanding.`);
+      }
+    } else {
+      for (const f of films) report(await makeLead(f, { date: flag('--date'), outDir: flag('--out') ? path.resolve(flag('--out')!) : undefined }));
+    }
+    return;
+  }
+
+  if (cmd === 'import-campaign') {
+    const source = rest.find((value) => !value.startsWith('--'));
+    if (!source || !flag('--brand') || !flag('--out')) throw new Error('usage: pnpm mk import-campaign <source-dir> --brand <brand> --out <new-directory>');
+    const { importCampaign } = await import('./importCampaign.js');
+    const receipt = await importCampaign(source, { brand: flag('--brand')!, outDir: flag('--out')! });
+    console.log(`${receipt.filesVerified} files verified · ${receipt.placements} placements imported · 0 approved/scheduled/published\n${receipt.gallery}`);
+    return;
+  }
+
+  if (cmd === 'garlic') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk garlic --out <new-directory> [--stills-only] [--narration-manifest <json>]');
+    const { makeGarlicComedy } = await import('./formats/garlic.js');
+    report(await makeGarlicComedy({reviewManifest:flag('--review-manifest'),outDir:flag('--out')!,narrationManifest:flag('--narration-manifest'),date:flag('--date'),stillsOnly:rest.includes('--stills-only'),scale:flag('--scale')?Number(flag('--scale')):0.5}));
+    return;
+  }
+  if (cmd === 'egg') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk egg --out <new-directory> [--stills-only] [--scale 0.5] [--narration-manifest <json>]');
+    const { makeEggComedy } = await import('./formats/egg.js');
+    report(await makeEggComedy({ reviewManifest: flag('--review-manifest'), outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : 0.5 }));
+    return;
+  }
+
+  if (cmd === 'import-captures') {
+    const manifest = rest.find((value) => !value.startsWith('--'));
+    if (!manifest || !flag('--brand') || !flag('--out')) throw new Error('usage: pnpm mk import-captures <manifest> --brand <brand> --out <new-directory>');
+    const { importCaptureSet } = await import('./importCampaign.js');
+    const receipt = await importCaptureSet(manifest, { brand: flag('--brand')!, outDir: flag('--out')! });
+    console.log(`${receipt.images.length} actual capture hashes verified · ${receipt.native ? 'native' : 'non-native'} · 0 approved\n${receipt.gallery}`);
+    return;
+  }
+
+  if (cmd === 'cheese') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk cheese --out <new-directory> [--stills-only] [--narration-manifest <json>]');
+    const { makeCheeseMystery } = await import('./formats/cheese.js');
+    report(await makeCheeseMystery({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), brand: flag('--brand') }));
+    return;
+  }
+
+  if (cmd === 'product-intro') {
+    if (!flag('--captures') || !flag('--ingredient-capture') || !flag('--out')) throw new Error('usage: pnpm mk product-intro --captures <manifest> --ingredient-capture <build-140-parmesan.png> --out <new-directory> [--stills-only] [--narration-manifest <json>]');
+    const { makeProductIntro } = await import('./formats/productIntro.js');
+    report(await makeProductIntro({ capturesManifest: flag('--captures')!, ingredientCapture: flag('--ingredient-capture')!, outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only') }));
+    return;
+  }
+
   if (cmd === 'app') {
     const { makeApp } = await import('./formats/app.js');
     report(await makeApp({ date: flag('--date'), voice: rest.includes('--voice') }));
@@ -212,6 +289,24 @@ async function main(): Promise<void> {
       return;
     }
     report(await makeTransform(id, { voice: rest.includes('--voice'), date: flag('--date') }));
+    return;
+  }
+
+  if (cmd === 'recheck-captions') {
+    const runDir=rest[0],propsFile=flag('--props'),outDir=flag('--out'),platform=flag('--platform');
+    if (!runDir || !propsFile || !outDir || !platform) throw new Error('usage: pnpm mk recheck-captions <run> --props <original-render-props.json> --platform <platform> --out <new-dir>');
+    const { recheckCaptionRun } = await import('./captionRecheck.js');
+    const result=await recheckCaptionRun({runDir,propsFile,outDir,platform});
+    report(result.record);
+    return;
+  }
+
+  if (cmd === 'attach-review') {
+    const runDir=rest[0],manifest=flag('--manifest'),outDir=flag('--out'),platform=flag('--platform');
+    if (!runDir || !manifest || !outDir || !platform) throw new Error('usage: pnpm mk attach-review <run> --manifest <final-review.json> --platform <platform> --out <new-dir>');
+    const { attachProductionReview } = await import('./productionReviewAttachment.js');
+    const result=attachProductionReview({runDir,manifest,outDir,platform});
+    console.log(`${result.recordFile}: ${result.finalAccepted ? 'independent creative review accepted; owner publication approval required' : result.blockingReason}`);
     return;
   }
 
@@ -237,7 +332,8 @@ async function main(): Promise<void> {
   }
 
   if (cmd === 'run-plan') {
-    // make → QA → viewer review → (with --live) queue in Blotato at the planned time.
+    if (rest.includes('--live')) throw new Error('Lean live publication is disabled; use the existing durable worker after exact owner approval.');
+    // make → QA → automated critique → unapproved review request.
     const file = rest.find((r) => !r.startsWith('--'));
     if (!file) throw new Error('usage: pnpm mk run-plan <runs/schedule/DATE.json> [--live] [--tz -04:00]');
     const { readFileSync, existsSync } = await import('node:fs');
@@ -257,7 +353,7 @@ async function main(): Promise<void> {
       const c = await critique(dir);
       console.log(`${it.day} ${it.slot} ${it.command}: ${c.verdict} ${JSON.stringify(c.scores)}`);
       if (c.verdict !== 'post') continue;
-      await publishRun(dir, { live: rest.includes('--live'), only: it.posts, at: `${it.day}T${it.slot}:00${tz}` });
+      await publishRun(dir, { live: rest.includes('--live'), only: it.posts, at: `${it.day}T${it.slot}:00${tz}`, brand: flag('--brand') });
     }
     return;
   }
@@ -266,10 +362,17 @@ async function main(): Promise<void> {
     const { listAccounts, accountFor } = await import('./publish.js');
     const all = await listAccounts();
     for (const a of all) console.log(`${a.platform.padEnd(10)} ${a.id.padEnd(8)} ${a.username ?? a.fullname ?? ''}`);
-    for (const p of ['tiktok', 'instagram', 'x', 'threads', 'youtube', 'pinterest'] as const) {
-      const id = accountFor(p);
-      const ok = all.some((a) => a.id === id);
-      console.log(`  mk uses ${p.padEnd(9)} → ${id ?? '(none)'} ${ok ? 'ok' : 'NOT CONNECTED'}`);
+    const brand = flag('--brand');
+    if (!brand) console.log("\n  pass --brand <name> to check that brand's BLOTATO_ACCOUNT_<BRAND>_<PLATFORM> mapping");
+    else {
+      for (const p of ['tiktok', 'instagram', 'x', 'threads', 'youtube', 'pinterest'] as const) {
+        try {
+          const id = accountFor(p, brand);
+          console.log(`  ${brand} ${p.padEnd(9)} → ${id} ${all.some((a) => a.id === id) ? 'ok' : 'NOT CONNECTED'}`);
+        } catch (e) {
+          console.log(`  ${brand} ${p.padEnd(9)} → unmapped (${(e as Error).message.split(':')[0]})`);
+        }
+      }
     }
     return;
   }
@@ -278,7 +381,7 @@ async function main(): Promise<void> {
     const dir = rest.find((r) => !r.startsWith('--') && r !== flag('--only') && r !== flag('--at'));
     if (!dir) throw new Error('usage: pnpm mk publish <run-dir> [--only tiktok,x] [--live] [--at 2026-10-27T17:00:00-04:00]');
     const { publishRun } = await import('./publish.js');
-    await publishRun(dir, { live: rest.includes('--live'), only: flag('--only')?.split(','), at: flag('--at') });
+    await publishRun(dir, { live: rest.includes('--live'), only: flag('--only')?.split(','), at: flag('--at'), brand: flag('--brand') });
     return;
   }
 

@@ -1,4 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { createHash } from 'node:crypto';
+import { getOperator } from '@/lib/auth';
+import { readStoredAssetBytes } from '@halyard/core/storedAssetBytes';
 import { one } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -40,11 +43,33 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
     return new NextResponse('Not found', { status: 404 });
   }
 
-  const asset = await one<{ storage_path: string | null; mime_type: string }>(
-    'select storage_path, mime_type from assets where id = $1',
+  const asset = await one<{ storage_path: string | null; public_url: string | null; mime_type: string; bytes: string | number | null }>(
+    'select storage_path, public_url, mime_type, bytes from assets where id = $1 and archived_at is null',
     [id],
   );
   if (!asset?.storage_path) return new NextResponse('Not found', { status: 404 });
+
+  // Canonical Studio drafts have no public URL. Preview their actual bytes
+  // only for an authenticated operator; this does not host/approve them publicly.
+  if (!asset.public_url && asset.storage_path.startsWith('studio_import/')) {
+    if (!await getOperator()) return new NextResponse('Sign in to review this draft.', { status: 401 });
+    if (!Number.isSafeInteger(Number(asset.bytes)) || Number(asset.bytes) <= 0 || Number(asset.bytes) > 100 * 1024 * 1024) return new NextResponse('Draft preview exceeds its bounded media limit.', { status: 413 });
+    const bytes = await readStoredAssetBytes({ storagePath: asset.storage_path, publicUrl: null }, { localDir: process.env.HALYARD_LOCAL_ASSET_DIR, supabaseUrl: process.env.SUPABASE_URL, serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY });
+    if (!bytes || bytes.length !== Number(asset.bytes) || createHash('sha256').update(bytes).digest('hex') !== /^studio_import\/([a-f0-9]{64})\./.exec(asset.storage_path)?.[1]) return new NextResponse('Draft bytes do not match their recorded size.', { status: 404 });
+    let start = 0, end = bytes.length - 1;
+    const range = _request.headers.get('range');
+    if (range) {
+      const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+      if (!match || (!match[1] && !match[2])) return new NextResponse(null, { status: 416, headers: { 'content-range': `bytes */${bytes.length}` } });
+      start = match[1] ? Number(match[1]) : Math.max(0, bytes.length - Number(match[2]));
+      end = match[1] && match[2] ? Math.min(end, Number(match[2])) : end;
+      if (start > end || start >= bytes.length) return new NextResponse(null, { status: 416, headers: { 'content-range': `bytes */${bytes.length}` } });
+    }
+    return new NextResponse(new Uint8Array(bytes.subarray(start, end + 1)), { status: range ? 206 : 200, headers: {
+      'content-type': asset.mime_type, 'cache-control': 'private, no-store', 'accept-ranges': 'bytes',
+      'content-length': String(end - start + 1), ...(range ? { 'content-range': `bytes ${start}-${end}/${bytes.length}` } : {}),
+    } });
+  }
 
   const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, '');
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

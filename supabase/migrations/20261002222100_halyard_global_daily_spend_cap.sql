@@ -23,13 +23,26 @@ create index if not exists halyard_spend_reservations_day_state_idx
   on public.halyard_spend_reservations(spend_day,state,created_at);
 
 alter table public.halyard_spend_reservations enable row level security;
-revoke all on table public.halyard_spend_reservations from public, anon, authenticated;
-grant select on table public.halyard_spend_reservations to service_role;
+revoke all on table public.halyard_spend_reservations from public;
+do $api_table_roles$
+declare r text;
+begin
+  foreach r in array array['anon','authenticated'] loop
+    if exists(select 1 from pg_roles where rolname=r) then
+      execute format('revoke all on table public.halyard_spend_reservations from %I',r);
+    end if;
+  end loop;
+  if exists(select 1 from pg_roles where rolname='service_role') then
+    grant select on table public.halyard_spend_reservations to service_role;
+  end if;
+end
+$api_table_roles$;
 
 update public.settings
-set daily_budget_usd=10.00,
+-- Tighten the global maximum without raising an operator's lower/zero cap.
+set daily_budget_usd=least(coalesce(daily_budget_usd,10.00),10.00),
     updated_at=now()
-where id=true;
+where id=true and (daily_budget_usd is null or daily_budget_usd>10.00);
 
 create or replace function public.halyard_spend_status()
 returns jsonb
@@ -294,12 +307,27 @@ begin
 end
 $function$;
 
-revoke all on function public.halyard_spend_status() from public, anon, authenticated;
-revoke all on function public.halyard_reserve_spend(text,text,numeric,text,jsonb) from public, anon, authenticated;
-revoke all on function public.halyard_settle_spend(uuid,numeric,jsonb) from public, anon, authenticated;
-revoke all on function public.halyard_release_spend(uuid,text) from public, anon, authenticated;
-
-grant execute on function public.halyard_spend_status() to service_role;
-grant execute on function public.halyard_reserve_spend(text,text,numeric,text,jsonb) to service_role;
-grant execute on function public.halyard_settle_spend(uuid,numeric,jsonb) to service_role;
-grant execute on function public.halyard_release_spend(uuid,text) to service_role;
+revoke all on function public.halyard_spend_status() from public;
+revoke all on function public.halyard_reserve_spend(text,text,numeric,text,jsonb) from public;
+revoke all on function public.halyard_settle_spend(uuid,numeric,jsonb) from public;
+revoke all on function public.halyard_release_spend(uuid,text) from public;
+do $api_function_roles$
+declare r text; f text;
+begin
+  foreach f in array array[
+    'public.halyard_spend_status()',
+    'public.halyard_reserve_spend(text,text,numeric,text,jsonb)',
+    'public.halyard_settle_spend(uuid,numeric,jsonb)',
+    'public.halyard_release_spend(uuid,text)'
+  ] loop
+    foreach r in array array['anon','authenticated'] loop
+      if exists(select 1 from pg_roles where rolname=r) then
+        execute format('revoke all on function %s from %I',f,r);
+      end if;
+    end loop;
+    if exists(select 1 from pg_roles where rolname='service_role') then
+      execute format('grant execute on function %s to service_role',f);
+    end if;
+  end loop;
+end
+$api_function_roles$;

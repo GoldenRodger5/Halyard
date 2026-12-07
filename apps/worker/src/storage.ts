@@ -5,8 +5,9 @@
  * publish time and signed URLs with a short expiry fail (v2 A.3). The bucket
  * holds rendered output only — never tokens, never source material.
  */
+import { readStoredAssetBytes } from '@halyard/core/storedAssetBytes';
 import { createHash } from 'node:crypto';
-import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { HandlerContext } from './poller.js';
@@ -199,33 +200,6 @@ function extensionFor(mimeType: string): string {
  * null: there is genuinely nothing to read, and pretending otherwise would
  * produce a video muxed against a file that does not exist.
  */
-export async function readAssetBytes(
-  storagePath: string | null,
-  publicUrl: string | null,
-): Promise<Buffer | null> {
-  const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, '');
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (supabaseUrl && serviceKey && storagePath) {
-    const response = await fetch(
-      `${supabaseUrl}/storage/v1/object/${ASSET_BUCKET}/${storagePath}`,
-      { headers: { authorization: `Bearer ${serviceKey}` } },
-    );
-    if (!response.ok) {
-      throw new Error(
-        `Could not read the voiceover back from storage (${storagePath}): HTTP ${response.status}. ` +
-          'Rendering would otherwise produce a silent video from an item that has audio.',
-      );
-    }
-    return Buffer.from(await response.arrayBuffer());
-  }
-
-  // The local fallback flattens the storage path into one filename, so the
-  // basename of the URL is the filename on disk.
-  const localDir = localAssetDir();
-  if (localDir && publicUrl?.startsWith('/dev-assets/')) {
-    return readFile(path.join(localDir, path.basename(publicUrl))).catch(() => null);
-  }
-
-  return null;
+export async function readAssetBytes(storagePath: string | null, publicUrl: string | null): Promise<Buffer | null> {
+  return readStoredAssetBytes({ storagePath, publicUrl }, { localDir: localAssetDir(), supabaseUrl: process.env.SUPABASE_URL, serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY });
 }

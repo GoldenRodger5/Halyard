@@ -68,12 +68,12 @@ export const FilmCaption: React.FC<{
           {kicker}
         </div>
       ) : null}
-      <div style={{ fontFamily: 'Instrument Serif', fontSize: size, lineHeight: 1.04, color, letterSpacing: -0.5 }}>
+      <div style={{ fontFamily: 'Instrument Serif', fontSize: size, lineHeight: 1.04, color, letterSpacing: -0.5, wordSpacing: Math.round(size * 0.16), WebkitTextStroke: `${Math.max(2, size * 0.04).toFixed(2)}px currentColor` }}>
         {words.map((t, i) => {
           if (t.space) return <span key={i}> </span>;
           const p = springIn(f, fps, at + lead + wi++ * 2.2, 'settle', 22);
           return (
-            <span key={i} style={{ display: 'inline-block', opacity: p, transform: `translateY(${(1 - p) * size * 0.28}px)`, fontStyle: t.em ? 'italic' : 'normal', color: t.em ? PEN : undefined }}>
+            <span key={i} style={{ display: 'inline-block', opacity: p, transform: `translateY(${(1 - p) * size * 0.28}px)`, fontStyle: t.em ? 'italic' : 'normal', color: t.em ? "#76301A" : undefined, WebkitTextStroke: t.em ? `${Math.max(3, size * 0.052).toFixed(2)}px currentColor` : undefined, paintOrder: "stroke fill" }}>
               {t.w}
             </span>
           );

@@ -542,7 +542,7 @@ const QUEUE_SELECT = `
        where rr.content_item_id = ci.id and rr.quality = 'final'
     ) r on true
     left join lateral (
-      select array_remove(array_agg(a.public_url order by array_position(ci.attached_asset_ids, a.id)), null) as urls
+      select array_remove(array_agg(coalesce(a.public_url, case when a.storage_path like 'studio_import/%' then '/media/' || a.id::text || case when a.mime_type like 'video/%' then '?format=video' else '' end end) order by array_position(ci.attached_asset_ids, a.id)), null) as urls
         from assets a
        where a.id = any(ci.attached_asset_ids)
     ) att on true

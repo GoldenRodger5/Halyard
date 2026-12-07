@@ -1,0 +1,11 @@
+{
+  "file": "pexels-5379899-whisk-2.5s.mp4",
+  "sha256": "a5c3d76b6684fbcba40828350dd75adfcb38c9773b54c8ea4b2dab2a6da00e36",
+  "source": "https://www.pexels.com/video/mixing-egg-on-a-bowl-5379899/",
+  "download": "https://videos.pexels.com/video-files/5379899/5379899-uhd_2160_4096_30fps.mp4",
+  "attribution": "KATRIN BOLOVTSOVA / Pexels, Mixing Egg on a Bowl,2020",
+  "licence": "Pexels License https://www.pexels.com/license/",
+  "licenceChecked": "2026-12-02; free edited commercial use, no implied endorsement; not public domain or CC0.",
+  "originalSha256": "d868abd412567323af608b3b52c356f2bffb19c54608d88f8e321634b4fc6c8b",
+  "modifications": "Source0–2.5s, muted, downscaled720x1366, H264crf20; stock mixing-technique example, not measured single egg. No stock audio."
+}
