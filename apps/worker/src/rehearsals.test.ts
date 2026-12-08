@@ -24,7 +24,7 @@ import {
 import { createIsolatedPool, databaseAvailable } from '../../../packages/db/src/__tests__/testDb.js';
 import type { HandlerContext, Job } from './poller.js';
 import { DuplicatePublishAbort, publishHandler } from './handlers/publish.js';
-import { approveTextFixture, PUBLICATION_FIXTURE_KEY } from './publishApproval.testHelpers.js';
+import { approveTextFixture, identityAwareFetch, PUBLICATION_FIXTURE_KEY } from './publishApproval.testHelpers.js';
 
 const available = await databaseAvailable();
 const d = available ? describe : describe.skip;
@@ -111,7 +111,7 @@ function context(): HandlerContext {
 }
 
 function job(contentItemId: string, fetchImpl: typeof fetch, attempts = 1): Job {
-  vi.stubGlobal('fetch', fetchImpl);
+  vi.stubGlobal('fetch', identityAwareFetch(pool, fetchImpl));
   return {
     id: randomBytes(16).toString('hex'),
     kind: 'publish',

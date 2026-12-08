@@ -35,7 +35,7 @@ Before the switch, read-only SQL by the owner or coordinator, and stop on any su
 1. Exactly one `content_items` row is `approved|scheduled` with a `publication_owner_approved` row AND a `critique_ledger_owner_attested` row; no other row due now has either.
 2. No unfinished `publish` job other than the target.
 3. `HALYARD_PUBLICATION_APPROVAL_KEY` present on web and worker (name only), `HALYARD_TOKEN_REFRESH=off` on the Railway worker AND the Vercel project.
-4. The account's signed identity readback is fresh (under five minutes).
+4. The account's identity is re-read by the worker just before submission and must match the approved identity (see step 7 of section 7).
 
 ## 5. Idempotency and readback
 
@@ -51,8 +51,12 @@ Before the switch, read-only SQL by the owner or coordinator, and stop on any su
 ## 6. Rollback
 
 1. `publishing_enabled = false` on `/master/system` (blocks all later jobs; an in-flight job finishes).
-2. Delete the post. No adapter declares delete support today, so `pnpm tsx scripts/publication-control.ts delete <publicationId> --by <owner email> --execute` is refused with `delete_unsupported` before any credential is read, and nothing is sent. Delete it natively in X with your own session, then record that: `... delete <publicationId> --by <owner email> --native --execute`. That makes no provider call, needs no switch, and marks the row `deleted` with who and when. (When an adapter later declares `deletePost`, the same command without `--native` calls it, only with publishing ON.) Both paths are dry runs without `--execute`.
-3. The `publications` row stays as the record: it keeps its post id, claim and audit history and gains `raw_response.outcome = 'deleted'` plus a `publication_deleted` audit row. The metrics collector skips it. Never delete drafts or placements. Re-approval is needed for any edit.
+2. Delete the post. X can be deleted by the system, behind its own authorization that does NOT need `publishing_enabled` (added 2026-12-08, owner decision). Two steps, both by a named operator (`--by <your email>`, plus `HALYARD_PUBLICATION_APPROVAL_KEY` in the environment):
+   - `pnpm tsx scripts/publication-control.ts authorize-delete <publicationId> --by <owner email>` prints a signed authorization naming this exact account and post. It lives at most 10 minutes and works once.
+   - `pnpm tsx scripts/publication-control.ts delete <publicationId> --by <owner email> --authorization <that JSON file or string> --confirm <the post id or @handle, retyped> --execute`. One `DELETE /2/tweets/:id` is sent. Audit rows: `publication_delete_requested`, then `publication_deleted`, `publication_delete_failed` or `publication_delete_unknown`.
+   - A timeout or 5xx is NEVER retried. It records `delete_unknown` (`needs_reconciliation`). Look at the account's timeline yourself, then settle it with `reconcile <publicationId> --by <owner email> --decision deleted|published|still_unknown` (`published` here means the post is still live).
+   - Only one delete can be in flight per post, and a used or expired authorization is refused. No other platform has a delete: those are `delete_unsupported` (delete natively, then `delete ... --native`). The X delete cost and rate limit are unknown in this repo.
+3. The `publications` row stays as the record: it keeps its post id, claim and audit history, and gains `outcome = 'deleted'`, `deleted_at`, `deleted_by` (and `raw_response.outcome = 'deleted'` for old readers) plus a `publication_deleted` audit row. The metrics collector skips it. Never delete drafts or placements. Re-approval is needed for any edit.
 
 ## 7. Owner approvals needed, in order (all explicit, none implied by this document)
 
@@ -86,13 +90,16 @@ only one in which every step can succeed, checked against the code:
 6. **Queue isolation check** (section 4), read-only, then switch `publishing_enabled` on for the canary only.
    Both rows from steps 4 and 5 must exist before the slot: the worker checks the attestation at publish
    time and a missing one is a permanent failure for that item.
-7. **Within five minutes before the slot**, refresh the account's signed provider identity readback
-   (`accounts.rate_limit_config.publication_identity`). The worker re-checks it at publish time with the
-   same five-minute rule (`verifiedPublicationIdentity`, `apps/worker/src/handlers/publish.ts`), so a
-   readback taken at step 4 has expired by a slot 30 minutes later and the publish is blocked. This is a
-   provider read, so it counts against the authorisation in step 2. If the job starts more than five minutes
-   after the refresh (a busy poller), it is blocked, not posted: refresh again and re-queue. Then watch the
-   job and switch `publishing_enabled` off.
+7. **Identity refresh (automatic, owner decision 2026-12-08).** You no longer refresh the readback by hand before
+   the slot. Just before submission the worker makes ONE read-only identity read for the account (for X,
+   `GET /2/users/me`), compares it field by field with the identity inside your signed approval (account id,
+   platform, handle, provider account id, platform user id, provider) and only then proceeds. It runs after every
+   local gate and before the claim row is written. A mismatch is a permanent refusal
+   (`publication_identity_refresh_refused`); a read failure is a retriable refusal that never submits
+   (`publication_identity_refresh_unavailable`). It is one provider read per job attempt and counts against the
+   authorisation in step 2. The five-minute window is unchanged: it now applies to the fresh readback. The
+   exact-snapshot approval in step 4 still needs a readback under five minutes old at approval time. Watch the job,
+   then switch `publishing_enabled` off.
 8. **Confirm** the public permalink yourself and say "keep" or "delete". An `unknown` outcome
    (`publish_outcome_unknown`) means check the account timeline before anything else and then settle it with the reconcile command in section 5; nothing is retried. To remove the post, see section 6.
 

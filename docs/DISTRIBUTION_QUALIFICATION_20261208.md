@@ -166,3 +166,69 @@ Built and tested, nothing run against a provider. Generation, publishing and tok
 | C. Status quo, refresh by hand | Operator refreshes within five minutes of every slot | Safe, and acceptable for ONE canary post; unusable for a schedule. |
 
 Recommendation: C for the first canary, then B for a bounded schedule (a window of at most the approval's own lifetime, signed into the snapshot so changing it forces reapproval), with the account-row comparison kept. Do not do A until the owner wants the worker to make provider reads in the publish path; it is the larger change and it needs its own authorisation. No code was changed for D3.
+
+## 9. Owner decisions of 2026-12-08, implemented (branch `control/round2-20261208`)
+
+Built and tested against mocks. Nothing was run against a provider, no hosted database was touched, and generation, publishing and token refresh stay off.
+
+### D3 is resolved: Option A (identity refresh inside the worker)
+
+The owner chose Option A. The five-minute rule is unchanged and the window is not widened. What changed is who supplies a fresh readback: `publishHandler` now performs ONE bounded, READ-ONLY identity read per job attempt, after every local gate has passed and before the claim row is written (`apps/worker/src/publicationIdentity.ts`).
+
+- It compares the live identity field by field with the identity inside the signed owner approval snapshot: account id, platform, handle (case and a leading "@" ignored), provider account id, platform user id, provider (and the Blotato workspace user where one is reported).
+- Any difference is a permanent refusal (`publication_identity_refresh_refused` audit row, then `PermanentJobFailure`). The audit row names the fields, never the values of a credential.
+- A read that fails (timeout after 20 s, 5xx, 401, malformed answer) is `IdentityRefreshUnavailable`: a plain retriable error, audited as `publication_identity_refresh_unavailable`. No claim exists and nothing was submitted.
+- Only when every field agrees does the worker sign a fresh readback of the APPROVED identity, and the existing `requireUnchangedPublication` (including its five-minute window) then runs against it. So the gate is not self-attestation: a changed account fails the comparison, and a stale approval fails the unchanged-snapshot check, which runs first.
+- Unified (Blotato) reuses the single provider readback that the imported-Studio gate already makes in the same attempt, so the provider is read once.
+- Cost to the owner: one extra provider read per publish attempt. A retry after an unavailable read reads again (once per attempt, not once per retry loop).
+
+Per platform, the read the refresh makes, and what this repo can and cannot say about its limit and cost:
+
+| Platform | Read (as coded in the adapter) | Rate limit | Cost |
+|---|---|---|---|
+| X | `GET https://api.x.com/2/users/me` (`readLiveIdentity`, no optional fields) | Unknown in this repo; not documented in any file here. Check the X developer portal before activation. | About $0.005 per call, measured once for the X capability probe (`docs/CREATIVE_ITERATION_LOG.md` line 176). Treat as indicative. |
+| Instagram | Facebook Login: `GET /me/accounts?fields=...instagram_business_account{...}`; Instagram Login: `/me` (`fetchIdentity`) | Unknown here. | Unknown here; the Graph API is not billed per call in anything this repo cites. |
+| Threads | `GET https://graph.threads.net/v1.0/me?fields=id,username,name,...` (`fetchIdentity`) | Unknown here. | Unknown here. |
+| TikTok | `GET https://open.tiktokapis.com/v2/user/info/?fields=open_id,...,username` (`fetchIdentity`) | Unknown here. | Unknown here. |
+| YouTube | `GET https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true` (`fetchIdentity`) | Daily quota bucket; the adapter header notes the June 2026 split into an upload bucket (about 100 calls) and a shared 10,000-unit bucket. The unit price of `channels.list` is not stated in this repo. | Unknown here. |
+| Blotato (unified) | `GET /v2/users/me/accounts` via `fetchPublicationReadback` (`packages/core/src/adapters/unified/blotato.ts`) | Only post creation is documented: 30 requests a minute (`docs/UNIFIED_PROVIDER.md`). Reads: unknown. | Unknown here. |
+
+Only the X adapter has a dedicated `readLiveIdentity`; the others reuse `fetchIdentity`, which may return extra profile fields the refresh ignores.
+
+### X deletion, behind its own authorization
+
+`deletePost` for X sends `DELETE https://api.x.com/2/tweets/:id` (digits-only id enforced). Every other platform stays `delete_unsupported`; unified (Blotato) posts are refused because the platform credential belongs to the provider. Deletion does NOT require `publishing_enabled`, because a wrong post must be removable while publishing is off. Its own gates:
+
+- A signed, single-use, short-lived `owner-deletion-v1` authorization (`packages/core/src/publicationDeletionAuth.ts`), signed with the approval key, naming the exact publication, account id, platform and platform post id. Lifetime at most 15 minutes (default 10). Refused codes: `authorization_required`, `authorization_invalid`, `authorization_expired`, `authorization_mismatch`.
+- Single use is enforced by the database: `publication_delete_attempts.nonce` is unique, so a replay is `authorization_already_used`.
+- Concurrency: the partial unique index `publication_delete_one_in_flight` allows one `requested` attempt per publication; a second is `delete_in_flight`. A claim abandoned by a crash is swept to `delete_unknown` after 30 minutes.
+- Confirmation: the operator must retype the platform post id or the account handle (`--confirm`).
+- Audit rows: `publication_delete_requested`, then exactly one of `publication_deleted`, `publication_delete_failed`, `publication_delete_unknown`.
+- An ambiguous result (timeout or 5xx) records outcome `delete_unknown` with `needs_reconciliation`, is never retried automatically, and is settled by the same reconcile path (`deleted`, `published` meaning still live, or `still_unknown`).
+- No bulk or automatic deletion exists; a source scan test enforces that `deletePublishedPost` has no caller other than the operator paths.
+- The X delete rate limit and cost are unknown in this repo.
+
+### Typed outcome state (migration `20261208170000`)
+
+`publications` gains `outcome` (pending, published, unknown, not_published, deleted, delete_unknown, with a check constraint), `submission_id` (separate from `platform_post_id`), `deleted_at`, `deleted_by`; `content_items` gains `replaces_publication_id`; new table `publication_delete_attempts`. `raw_response` and `audit_log` are never rewritten; the backfill reads `raw_response`. Readers tolerate a null outcome by falling back to `raw_response.outcome`. Rollback: `docs/production/HALYARD_TYPED_OUTCOME_ROLLBACK_20261208.sql`, tested on a throwaway database.
+
+Hosted-database safety: neither this migration nor `20261208150000` calls `public.apply_admin_rls()`. That function forces RLS and adds `admin_all` on EVERY public table lacking forced RLS, which would have hit the 28 `momentcircuit_*` tables on the hosted database. Both now enable and force RLS on their own tables only, and a test fails if any migration after `20261208003309` calls the function.
+
+### Reconcile, permalinks, operators, replacement
+
+- Reconcile `published` with a verified permalink, verified account and verified publication time enqueues the same windowed metrics jobs (same dedupe keys `metrics:<publicationId>:<window>h`), anchored to the VERIFIED time. Windows already past are recorded in `post_metric_unavailable` with reason `window_passed_before_reconcile`, never as zero.
+- Permalink validation refuses with `permalink_not_https`, `permalink_platform_unsupported`, `permalink_host_mismatch`, `permalink_shape_unrecognized`, `permalink_account_mismatch`, `permalink_post_id_mismatch`. Limits: Instagram and Threads links carry a shortcode, not the Graph media id, so such a post is recorded but its metrics are recorded unavailable; a YouTube link carries no account, so it needs `--account-confirmed` (or the web checkbox) to enter metrics.
+- Operator authority: web actions require the existing operator sign-in (a development bypass or an email-less session is refused). The CLI requires `HALYARD_PUBLICATION_APPROVAL_KEY` (at least 32 bytes) AND a named actor (an email, not a role or default such as `admin` or `system@...`). Library functions take an authority object only the two constructors can create; a bare actor string is refused.
+- Replacement linkage: `linkReplacement` (CLI `replace`) records `content_items.replaces_publication_id` and two audit rows, only for a placement whose outcome is unknown or not_published, the same brand, platform and account, and a replacement the owner has already approved. Never automatic.
+
+### Legacy blended-score readers (`performance_scores.score`)
+
+| Reader | Decision |
+|---|---|
+| `apps/worker/src/handlers/newsletter.ts` (ranking) | Switched to the attention family at 72 h (`performance_family_scores`). |
+| `apps/worker/src/handlers/concepts.ts` (`hasMeasuredHistory`) | Switched to family rows that are not low confidence. |
+| `apps/worker/src/handlers/generate.ts` (conversion history) | Switched to the acquisition family at 72 h via `historicalConversion.ts`. |
+| `apps/web/src/lib/queries.ts` `getLibrary` | Switched to the three family scores (the function has no caller today). |
+| `apps/worker/src/handlers/learn.ts` | Already read family scores. |
+| Repost cooldown, explorer | Not readers: cooldown is time-based (`eligible_for_repost_at`); no explorer reads the score. |
+| `handlers/index.ts` writer | Kept. `performance_scores` is not deleted. |

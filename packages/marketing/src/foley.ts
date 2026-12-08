@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-export type FoleyKind = 'tick' | 'tock' | 'ding' | 'sizzle' | 'thump' | 'whoosh' | 'slice' | 'growl' | 'pop' | 'boing' | 'clack' | 'gulp' | 'stamp' | 'riser' | 'swell' | 'plink' | 'whistle' | 'pour' | 'splash' | 'slosh' | 'gasp' | 'squeak' | 'glug' | 'room';
+export type FoleyKind = 'tick' | 'tock' | 'ding' | 'sizzle' | 'thump' | 'whoosh' | 'slice' | 'growl' | 'pop' | 'boing' | 'clack' | 'gulp' | 'stamp' | 'riser' | 'swell' | 'plink' | 'whistle' | 'pour' | 'splash' | 'slosh' | 'gasp' | 'squeak' | 'glug' | 'room' | 'hum' | 'creak' | 'chew' | 'click' | 'clink';
 export interface FoleyCue { kind: FoleyKind; at: number; gain?: number; seconds?: number }
 
 /** [lavfi source, optional filter chain, default seconds] — generated, never sampled. */
@@ -38,6 +38,16 @@ const RECIPES: Record<FoleyKind, { src: (d: number) => string; af?: string; seco
   squeak: { src: (d) => `aevalsrc=sin(2*PI*(1500+1400*t/${d})*t)*exp(-9*t)*0.7:s=48000:d=${d}`, seconds: 0.14 },
   /** A quiet room: low brown noise, so silence between gags is a place and not a hole. */
   room: { src: (d) => `anoisesrc=d=${d}:c=brown:r=48000:a=0.9`, af: 'lowpass=f=420,volume=0.5', seconds: 9.6 },
+  /** A refrigerator's compressor: 60 Hz with two harmonics, steady and low. */
+  hum: { src: (d) => `aevalsrc=(sin(2*PI*60*t)+0.5*sin(2*PI*120*t)+0.2*sin(2*PI*180*t))*0.55:s=48000:d=${d}`, af: 'afade=t=in:d=0.4,afade=t=out:st=0.1:d=0.4', seconds: 5 },
+  /** A hinge: pink noise through a narrow band, shuddering. */
+  creak: { src: (d) => `anoisesrc=d=${d}:c=pink:r=48000:a=0.9`, af: 'bandpass=f=720:w=260,tremolo=f=15:d=0.95,afade=t=in:d=0.1,afade=t=out:st=0.4:d=0.4', seconds: 0.8 },
+  /** One soft chew: low-passed noise, a short muffled burst. */
+  chew: { src: (d) => `anoisesrc=d=${d}:c=brown:r=48000:a=0.9`, af: 'lowpass=f=900,tremolo=f=9:d=1,afade=t=in:d=0.02,afade=t=out:st=0.12:d=0.2', seconds: 0.35 },
+  /** A light switch. */
+  click: { src: (d) => `aevalsrc=(sin(2*PI*3200*t)+0.5*sin(2*PI*1500*t))*exp(-380*t):s=48000:d=${d}`, seconds: 0.08 },
+  /** A fork against a plate. */
+  clink: { src: (d) => `aevalsrc=(sin(2*PI*3100*t)+0.6*sin(2*PI*4700*t))*exp(-18*t):s=48000:d=${d}`, seconds: 0.5 },
   glug: { src: (d) => `aevalsrc=sin(2*PI*(170+260*t)*t)*exp(-7*t)*(0.65+0.35*sin(2*PI*22*t)):s=48000:d=${d}`, seconds: 0.35 },
 };
 

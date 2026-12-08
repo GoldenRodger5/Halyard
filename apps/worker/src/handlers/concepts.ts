@@ -92,7 +92,7 @@ export const generateConceptsHandler: JobHandler = async (job, ctx) => {
       where kind in ('generated','screenshot') and archived_at is null`,
   );
   const measured = await ctx.pool.query<{ n: string }>(
-    'select count(*)::text as n from performance_scores where low_confidence is not true',
+    'select count(*)::text as n from performance_family_scores where low_confidence is not true',
   );
 
   const capabilities: ConceptCapabilities = {
