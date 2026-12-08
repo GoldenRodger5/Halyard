@@ -31,7 +31,8 @@ the cover), and at least 1 s of hold after the last spoken word.
 
 ## 3. Inventory against the set (2026-12-08, end of day)
 
-All 33 pieces exist. The owner gallery
+All 33 pieces exist and all 33 passed independent review (8.5 or more, every dimension 1.5 or
+more) on 2026-12-08. None is approved: the owner has not listened to any film. The owner gallery
 (`/Volumes/T9/Halyard-media/claude-20261208-owner-gallery/index.html`, regenerate with
 `critique gallery`) is the live inventory: scores, open findings and owner gates per piece.
 
@@ -48,6 +49,11 @@ because no genuine capture of a four-dinner merged list exists (planning is gate
 the eval account has no Plus). The concept was replaced with "plan your dinners": four planned
 dinners, tonight's dish, its own free list, Cook Mode. A genuine merged-list film needs a
 capture from a Plus account and is an owner decision.
+
+Capture rule learned here: a product screen is genuine only when the app's own taps produced the
+data on it. Rows inserted by script, even with the product's helpers, are not (one such capture
+was made and rejected; the shipped one came from Save, then Add to shopping list, on the eval
+account, which was restored afterwards).
 
 ## 4. Order (three videos a week; product never two days running)
 
