@@ -1,4 +1,8 @@
-import {afterEach,describe,expect,it} from 'vitest';
+import {afterEach,describe,expect,it,vi} from 'vitest';
+// These tests pin input validation at the HTTP boundary, so the global generation
+// switch is held ON here. The switch-OFF refusal (503 after auth, before any claim)
+// is pinned for every route in ../../killSwitches.test.ts.
+vi.mock('@/lib/switchGates',()=>({generationRefusal:async()=>null}));
 import {NextRequest} from 'next/server';
 import {POST} from './route';
 
