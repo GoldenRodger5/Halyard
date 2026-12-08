@@ -1,3 +1,7 @@
+## December 8 evening - integration candidate, deployment packet, classifications
+
+Candidate `integration/20261208` (66a7c1da) holds PRs #149 to #158. Production is unchanged: web 5ffd2216, worker 097a80c6, database marker `20261208003309`. The deployment decision packet (`production/HALYARD_DEPLOYMENT_PACKET_20261208.md`) gives the only safe order (migrations 150000 and 170000, then the worker within minutes because the old `learn` upsert targets the index 150000 replaces, then the web via the merge to main), per-layer verification and rollback. Owner approval pending; nothing executed. Generation, publishing and token refresh remain OFF. Exit-criteria classification: `NEXT_PHASE_EXECUTION_20261208.md` section 11.
+
 ## December 8 - second-brand proof: one KinoLog asset through the shared pipeline by explicit product id
 
 Branch `brand/kinolog-proof-20261208`, into `integration/20261208`. Nothing was published, deployed, scheduled or paid for: no model, voice, image or stock call, no token refresh, no account touched. Evidence is local tests, mutation runs and files under `/Volumes/T9/Halyard-media/claude-20261208-kinolog-proof/`.

@@ -1,3 +1,7 @@
+## December 8 evening - integration candidate and deployment packet
+
+Current authority for what is done: `NEXT_PHASE_EXECUTION_20261208.md` section 11 (classified exit criteria) and `production/HALYARD_DEPLOYMENT_PACKET_20261208.md` (deploy order, verification, rollback; owner approval pending). Production unchanged. Publishing, generation and token refresh OFF.
+
 ## December 8 — scoped next execution program
 
 Read [detailed next-phase plan](NEXT_PHASE_EXECUTION_20261208.md) for owner-directed execution, acceptance criteria and priorities. This expands the morning reconciliation; historical records below remain evidence, not current instructions. No runtime or publication authorization is implied.

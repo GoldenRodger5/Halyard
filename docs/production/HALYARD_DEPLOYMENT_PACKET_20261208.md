@@ -7,7 +7,7 @@ packet has been executed. Publishing, generation and token refresh stay OFF thro
 
 | Surface | Production now | Candidate |
 |---|---|---|
-| Web (Vercel `prj_6NKqOZjpRM7WxjJUgL5OnH7jQXnY`) | `main` 5ffd2216, deployment `dpl_FW5cs5aJxDqBG6sBMbZqcy9g7BA5` | `integration/20261208` HEAD (ee42bd6d or later), merged to `main` |
+| Web (Vercel `prj_6NKqOZjpRM7WxjJUgL5OnH7jQXnY`) | `main` 5ffd2216, deployment `dpl_FW5cs5aJxDqBG6sBMbZqcy9g7BA5` | `integration/20261208` at 66a7c1da, merged to `main` |
 | Worker (Railway service `8119f081`, env `8a9df53d`) | 097a80c6, deployment `5ca3f97c` | same commit as web |
 | Database (Supabase `aleiahgcxhglnsvaajzn`) | marker `20261208003309` | `20261208150000` then `20261208170000` |
 
@@ -90,5 +90,15 @@ forward instead.
 
 ## 7. Qualification receipt
 
-Filled in after the full run on the exact SHA (throwaway Postgres, migrations applied from
-scratch, worker + web + core + db + marketing suites, typecheck of every workspace).
+Candidate SHA: **66a7c1da** (`integration/20261208` after #158). It differs from ee42bd6d only in
+five test files.
+
+| Check | Result |
+|---|---|
+| Full vitest suite on ee42bd6d, throwaway Postgres 16 with every migration applied from scratch, `HALYARD_REQUIRE_DB=1` (database suites cannot report green without a database) | 460 files, 5,427 tests: 5,422 pass, 5 fail |
+| The 5 failures | v4 MomentCircuit boundary tests expected 400 for a malformed request; #150's generation gate answers 503 first when the switch is off. Route behaviour is the intended fail-closed design; the tests now hold the switch on (#158), and `killSwitches.test.ts` still pins the off path for all five routes. Rerun on 66a7c1da: 13 files, 85/85. |
+| Typecheck, `tsc --noEmit` in each of 8 workspaces (web, worker, audit, core, db, marketing, render, ui) | all exit 0 |
+| `npm run typecheck` (turbo) | could not run in a linked worktree: turbo invokes `pnpm install`, which refuses a `node_modules` symlinked from another checkout. Environment, not code; CI runs it on a clean checkout. |
+
+Not covered by this receipt: the hosted database (read-only checks only, section 3), any
+provider call, Vercel and Railway builds, and the turbo pipeline on a clean checkout.
