@@ -1,3 +1,5 @@
+> **Current execution authority (2026-12-02 UTC):** [CANON.md](CANON.md) and [BUILD-PLAN.md](BUILD-PLAN.md) now govern Halyard portfolio creative production. Start with H0 consolidation and four active branches, then qualify individual media stages, premium formats, integrated workflow, second brand and distribution. Keep the historical programme below as context, not a competing execution sequence. Existing safety and engineering requirements remain in force.
+
 # Plan of record — 7 September 2026
 
 The one document to read first. **`docs/production/` is now the canonical
