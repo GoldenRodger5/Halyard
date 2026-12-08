@@ -29,12 +29,12 @@ export const PUZZLE_PRODUCTION_SOURCES = ['video/FoodPuzzle.tsx', 'video/trivia/
 export function puzzleFoley(beats: ReadonlyArray<{ id: string; from: number; frames: number }>): FoleyCue[] {
   const at = (id: string, frame: number) => (beats.find((b) => b.id === id)!.from + frame) / FPS;
   const bf = (id: string) => beats.find((b) => b.id === id)!.frames;
-  const start = Math.max(40, bf('pause') - 100);
+  const start = Math.max(40, bf('pause') - 110);
   const cues: FoleyCue[] = [];
   [0, 4, 8, 12].forEach((f) => cues.push({ kind: 'pop', at: at('hook', f), gain: 0.3 }));
   cues.push({ kind: 'plink', at: at('hook', 56), gain: 0.2 });
   cues.push({ kind: 'whoosh', at: at('clue1', 0), gain: 0.25 }, { kind: 'pop', at: at('clue1', 26), gain: 0.35 }, { kind: 'riser', at: at('clue1', 46), gain: 0.14, seconds: 0.7 }, { kind: 'plink', at: at('clue1', 66), gain: 0.28 });
-  cues.push({ kind: 'whoosh', at: at('clue2', 0), gain: 0.25 }); [20, 28, 36, 44].forEach((f) => cues.push({ kind: 'pop', at: at('clue2', f), gain: 0.3 })); cues.push({ kind: 'plink', at: at('clue2', 62), gain: 0.28 });
+  cues.push({ kind: 'whoosh', at: at('clue2', 0), gain: 0.25 }); [8, 13, 18, 23].forEach((f) => cues.push({ kind: 'pop', at: at('clue2', f), gain: 0.3 })); cues.push({ kind: 'plink', at: at('clue2', 44), gain: 0.28 });
   cues.push({ kind: 'riser', at: at('pause', start), gain: 0.1, seconds: 3 }); [0, 30, 60].forEach((f, i) => cues.push({ kind: i % 2 ? 'tock' : 'tick', at: at('pause', start + f), gain: 0.55 })); cues.push({ kind: 'ding', at: at('pause', start + 92), gain: 0.4 });
   cues.push({ kind: 'swell', at: at('reveal', 0), gain: 0.14, seconds: 1.6 }, { kind: 'stamp', at: at('reveal', 14), gain: 0.6 }, { kind: 'plink', at: at('reveal', 22), gain: 0.22 }, { kind: 'plink', at: at('reveal', 30), gain: 0.2 });
   cues.push({ kind: 'pop', at: at('explain', 12), gain: 0.35 }, { kind: 'pop', at: at('explain', 66), gain: 0.35 });

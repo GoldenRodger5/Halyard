@@ -59,23 +59,23 @@ const Clue1: React.FC = () => {
 
 const Clue2: React.FC = () => {
   const f = useCurrentFrame();
-  const ring = ease(f, [58, 76], [0, 1], EASE.settle) * (0.65 + 0.35 * Math.sin(f * 0.25));
+  const ring = ease(f, [40, 56], [0, 1], EASE.settle) * (0.65 + 0.35 * Math.sin(f * 0.25));
   return <Frame>
     <Badge text="CLUE 2" at={0}/>
     <KineticType y={560} size={92} lines={[[{ t: 'SEEDS', at: 8, color: LIME }, { t: 'INSIDE', at: 12, color: LIME }], [{ t: 'THE', at: 18 }, { t: 'FLESH', at: 22 }]]}/>
-    {PUZZLE_FRUITS.map((id, i) => <Card key={id} id={id} x={[326, 754, 326, 754][i]!} y={[864, 864, 1152, 1152][i]!} w={396} h={262} mode="cut" ring={ring} at={20 + i * 8} label={false}/>)}
-    {PUZZLE_FRUITS.map((id, i) => <text key={id} x={[326, 754, 326, 754][i]!} y={[864, 864, 1152, 1152][i]! + 104} textAnchor="middle" fontFamily="Lilita One" fontSize="34" fill={CREAM} opacity={Math.min(1, (f - 28 - i * 8) / 6)}>{FRUIT_LABEL[id]}</text>)}
+    {PUZZLE_FRUITS.map((id, i) => <Card key={id} id={id} x={[326, 754, 326, 754][i]!} y={[864, 864, 1152, 1152][i]!} w={396} h={262} mode="cut" ring={ring} at={8 + i * 5} label={false}/>)}
+    {PUZZLE_FRUITS.map((id, i) => <text key={id} x={[326, 754, 326, 754][i]!} y={[864, 864, 1152, 1152][i]! + 104} textAnchor="middle" fontFamily="Lilita One" fontSize="34" fill={CREAM} opacity={Math.min(1, (f - 14 - i * 5) / 6)}>{FRUIT_LABEL[id]}</text>)}
   </Frame>;
 };
 
 const Pause: React.FC<{ bf: number }> = ({ bf }) => {
   const f = useCurrentFrame();
-  const start = Math.max(40, bf - 100);
+  const start = Math.max(40, bf - 110);
   return <Frame glow="#2A3555">
-    <KineticType y={470} size={118} lines={[[{ t: 'PICK', at: 0 }, { t: 'ONE.', at: 6, color: AMBER }]]}/>
-    <CountdownRing x={540} y={880} r={190} start={start} seconds={3}/>
-    {f > start + 92 && <text x="540" y="900" textAnchor="middle" fontFamily="Lilita One" fontSize="130" fill={LIME}>TIME!</text>}
-    {PUZZLE_FRUITS.map((id, i) => <g key={id}><Card id={id} x={[183, 421, 659, 897][i]!} y={1168} w={220} h={190} label={false} at={4 + i * 3}/></g>)}
+    <KineticType y={440} size={104} lines={[[{ t: 'PICK', at: 0 }, { t: 'ONE.', at: 6, color: AMBER }]]}/>
+    <CountdownRing x={540} y={640} r={96} start={start} seconds={3}/>
+    {f > start + 92 && <text x="540" y="672" textAnchor="middle" fontFamily="Lilita One" fontSize="92" fill={LIME}>TIME!</text>}
+    {PUZZLE_FRUITS.map((id, i) => <Card key={id} id={id} x={[326, 754, 326, 754][i]!} y={[880, 880, 1150, 1150][i]!} w={396} h={250} at={2 + i * 3} bob={f > start ? 3 : 0}/>)}
   </Frame>;
 };
 
@@ -126,5 +126,5 @@ const Close: React.FC = () => {
 const SCENES: Record<string, React.FC<{ bf: number }>> = { hook: () => <Hook/>, clue1: () => <Clue1/>, clue2: () => <Clue2/>, pause: ({ bf }) => <Pause bf={bf}/>, reveal: () => <Reveal/>, explain: () => <Explain/>, close: () => <Close/> };
 export const FoodPuzzle: React.FC<FoodPuzzleProps> = ({ beats, audio, captions }) => <AbsoluteFill><style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
   {beats.map((b) => { const Scene = SCENES[b.id]!; return <Sequence key={b.id} from={b.from} durationInFrames={b.frames}><Scene bf={b.frames}/></Sequence>; })}
-  <KineticCaptions cues={captions} accent={AMBER}/>
+  <KineticCaptions cues={captions} accent={AMBER} pop={false} wordGap={0.3}/>
 </AbsoluteFill>;
