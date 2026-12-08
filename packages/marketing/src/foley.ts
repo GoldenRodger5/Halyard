@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-export type FoleyKind = 'tick' | 'tock' | 'ding' | 'sizzle' | 'thump' | 'whoosh' | 'slice' | 'growl' | 'pop' | 'boing' | 'clack' | 'gulp' | 'stamp' | 'riser' | 'swell' | 'plink' | 'whistle';
+export type FoleyKind = 'tick' | 'tock' | 'ding' | 'sizzle' | 'thump' | 'whoosh' | 'slice' | 'growl' | 'pop' | 'boing' | 'clack' | 'gulp' | 'stamp' | 'riser' | 'swell' | 'plink' | 'whistle' | 'pour' | 'splash' | 'slosh' | 'gasp' | 'squeak' | 'glug' | 'room';
 export interface FoleyCue { kind: FoleyKind; at: number; gain?: number; seconds?: number }
 
 /** [lavfi source, optional filter chain, default seconds] — generated, never sampled. */
@@ -30,6 +30,15 @@ const RECIPES: Record<FoleyKind, { src: (d: number) => string; af?: string; seco
   swell: { src: (d) => `aevalsrc=(sin(2*PI*196*t)+sin(2*PI*247*t)+sin(2*PI*294*t))*0.3*sin(PI*t/${d}):s=48000:d=${d}`, seconds: 1.6 },
   plink: { src: (d) => `aevalsrc=(sin(2*PI*1320*t)+0.4*sin(2*PI*1980*t))*exp(-14*t):s=48000:d=${d}`, seconds: 0.4 },
   whistle: { src: (d) => `aevalsrc=sin(2*PI*(1300+500*sin(2*PI*5*t))*t)*0.5*sin(PI*t/${d}):s=48000:d=${d}`, seconds: 0.7 },
+  /** Liquid leaving a cup: pink noise through a band, amplitude-modulated into a burble, fading in and out. */
+  pour: { src: (d) => `anoisesrc=d=${d}:c=pink:r=48000:a=0.9`, af: 'bandpass=f=1500:w=1800,tremolo=f=37:d=0.55,afade=t=in:d=0.08,afade=t=out:st=0.55:d=0.35', seconds: 0.9 },
+  splash: { src: (d) => `anoisesrc=d=${d}:c=white:r=48000:a=0.9`, af: 'highpass=f=1400,lowpass=f=7000,afade=t=in:d=0.005,afade=t=out:st=0.03:d=0.22', seconds: 0.26 },
+  slosh: { src: (d) => `anoisesrc=d=${d}:c=pink:r=48000:a=0.9`, af: 'bandpass=f=420:w=500,tremolo=f=6:d=0.8,afade=t=in:d=0.05,afade=t=out:st=0.25:d=0.35', seconds: 0.6 },
+  gasp: { src: (d) => `aevalsrc=(sin(2*PI*(520+520*t/${d})*t)+0.4*sin(2*PI*(1040+1040*t/${d})*t))*sin(PI*t/${d})*0.7:s=48000:d=${d}`, seconds: 0.2 },
+  squeak: { src: (d) => `aevalsrc=sin(2*PI*(1500+1400*t/${d})*t)*exp(-9*t)*0.7:s=48000:d=${d}`, seconds: 0.14 },
+  /** A quiet room: low brown noise, so silence between gags is a place and not a hole. */
+  room: { src: (d) => `anoisesrc=d=${d}:c=brown:r=48000:a=0.9`, af: 'lowpass=f=420,volume=0.5', seconds: 9.6 },
+  glug: { src: (d) => `aevalsrc=sin(2*PI*(170+260*t)*t)*exp(-7*t)*(0.65+0.35*sin(2*PI*22*t)):s=48000:d=${d}`, seconds: 0.35 },
 };
 
 const sha = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
