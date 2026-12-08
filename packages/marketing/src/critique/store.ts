@@ -1,6 +1,6 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { type Finding, type LedgerEvent, type Review, STATES, oneOf } from './schema.js';
+import { type CheckRun, type Finding, type LedgerEvent, type Review, STATES, oneOf } from './schema.js';
 
 export const DEFAULT_LEDGER_PATH = '/Volumes/T9/Halyard-media/critique-ledger/ledger.jsonl';
 
@@ -22,7 +22,7 @@ export function readEvents(file: string): LedgerEvent[] {
     if (!line.trim()) return;
     try {
       const e = JSON.parse(line) as LedgerEvent;
-      if (e.type !== 'review' && e.type !== 'finding' && e.type !== 'state') throw new Error('unknown event type');
+      if (e.type !== 'review' && e.type !== 'finding' && e.type !== 'state' && e.type !== 'check') throw new Error('unknown event type');
       events.push(e);
     } catch (err) {
       throw new Error(`ledger ${file} line ${i + 1} is not a valid event: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
@@ -34,14 +34,17 @@ export function readEvents(file: string): LedgerEvent[] {
 export interface LedgerView {
   findings: Finding[];
   reviews: Review[];
+  checks: CheckRun[];
 }
 
 /** The reducer: replay events in order; a state event changes the finding's current state, never its history. */
 export function reduce(events: LedgerEvent[]): LedgerView {
   const byId = new Map<string, Finding>();
   const reviews: Review[] = [];
+  const checks: CheckRun[] = [];
   for (const e of events) {
     if (e.type === 'review') reviews.push(e.review);
+    else if (e.type === 'check') checks.push(e.run);
     else if (e.type === 'finding') {
       if (!byId.has(e.finding.id)) byId.set(e.finding.id, { ...e.finding });
     } else {
@@ -58,7 +61,7 @@ export function reduce(events: LedgerEvent[]): LedgerView {
       }
     }
   }
-  return { findings: [...byId.values()], reviews };
+  return { findings: [...byId.values()], reviews, checks };
 }
 
 export function loadView(file: string): LedgerView {

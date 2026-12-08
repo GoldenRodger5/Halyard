@@ -30,8 +30,16 @@ export type Category = (typeof CATEGORIES)[number];
 export const SEVERITIES = ['blocker', 'major', 'minor'] as const;
 export type Severity = (typeof SEVERITIES)[number];
 
-export const STATES = ['open', 'fixed_verified', 'waived'] as const;
+export const STATES = ['open', 'fixed_verified', 'waived', 'superseded'] as const;
 export type FindingState = (typeof STATES)[number];
+
+/**
+ * Owner gates are not defects in the film: only a person can clear them (listen to the audio,
+ * decide on a disclosure), so they are reported as "awaiting owner" and never make an asset
+ * "not ready for owner review".
+ */
+export const OWNER_GATE_CATEGORIES: readonly Category[] = ['audio_unverified', 'missing_disclosure'];
+export const isOwnerGate = (f: { category: Category }): boolean => OWNER_GATE_CATEGORIES.includes(f.category);
 
 export interface AssetVersion {
   file: string;
@@ -69,10 +77,19 @@ export interface Review {
   createdAt: string;
 }
 
-/** The three line shapes in the JSONL file. */
+/** One run of the automated checks on one file version: which checks ran and whether each passed. */
+export interface CheckRun {
+  assetId: string;
+  assetVersion: AssetVersion;
+  results: Array<{ check: string; passed: boolean; method?: string }>;
+  at: string;
+}
+
+/** The line shapes in the JSONL file. */
 export type LedgerEvent =
   | { type: 'review'; review: Review }
   | { type: 'finding'; finding: Finding }
+  | { type: 'check'; run: CheckRun }
   | { type: 'state'; findingId: string; state: FindingState; reason?: string; at: string };
 
 export const PASS_TOTAL = 8.5;

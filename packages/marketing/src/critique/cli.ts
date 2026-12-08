@@ -1,6 +1,6 @@
 /* eslint-disable no-console -- a CLI: stdout is its interface */
 import { readFileSync } from 'node:fs';
-import { type ReviewInput, addReview, assetIdOf, assetVersionOf, briefFor, openFindings, patterns, resolveFinding, resolveFolder, status } from './ops.js';
+import { type ReviewInput, addReview, assetIdOf, assetVersionOf, briefFor, openCheckFinding, openFindings, patterns, recordCheckRun, resolveFinding, resolveFolder, status } from './ops.js';
 import { runChecks } from './checks.js';
 import { SEVERITIES, type FindingState, STATES, oneOf } from './schema.js';
 import { ledgerPath, loadView } from './store.js';
@@ -12,12 +12,12 @@ export const isLedgerCommand = (arg: string | undefined): boolean => !!arg && (L
 
 const USAGE = `usage: pnpm mk critique <add|list|resolve|brief|patterns|status|check> ...
   add <review.json> [--asset <folder>]       append a review (scores + findings) for one asset
-  list [--asset X] [--open]                  current findings
-  resolve --id F... --state fixed_verified|waived|open --reason "..."
-  brief --asset X                            targeted-fix brief: that asset's open findings, worst first
+  list [--asset X] [--open] [--all]          current findings (superseded ones are hidden unless --all)
+  resolve --id F... --state fixed_verified|waived|superseded|open --reason "..."
+  brief --asset X                            targeted-fix brief: open findings, current version first, worst first
   patterns                                   categories open or raised on 2+ assets (check candidates)
-  status                                     per asset: scores, pass, open blockers; campaign readiness
-  check <final-folder> [--dry]               run finalHold, coverFrame, frameUse, dashes; append automated findings on fail
+  status                                     per asset: scores, open defects, awaiting owner, readiness (ready_for_owner, approved)
+  check <final-folder> [--file <name>] [--dry]  run finalHold, coverFrame, frameUse, dashes on the current final (record.json final.file, else --file, else the only mp4); append automated findings on fail, supersede older-version ones
   common: --ledger <file> (default $HALYARD_CRITIQUE_LEDGER or /Volumes/T9/Halyard-media/critique-ledger/ledger.jsonl)`;
 
 export function runCritiqueCli(args: string[], out: (s: string) => void = console.log): number {
@@ -25,7 +25,7 @@ export function runCritiqueCli(args: string[], out: (s: string) => void = consol
   const flag = (n: string) => { const i = rest.indexOf(n); return i >= 0 ? rest[i + 1] : undefined; };
   const has = (n: string) => rest.includes(n);
   const ledger = ledgerPath(flag('--ledger'));
-  const positional = rest.filter((a, i) => !a.startsWith('--') && !(i > 0 && rest[i - 1]!.startsWith('--') && !['--open', '--dry'].includes(rest[i - 1]!)));
+  const positional = rest.filter((a, i) => !a.startsWith('--') && !(i > 0 && rest[i - 1]!.startsWith('--') && !['--open', '--dry', '--all'].includes(rest[i - 1]!)));
 
   if (cmd === 'add') {
     const file = positional[0];
@@ -36,7 +36,7 @@ export function runCritiqueCli(args: string[], out: (s: string) => void = consol
       const assetArg = flag('--asset') ?? item.assetId;
       const id = assetIdOf(assetArg);
       let version = item.assetVersion;
-      if (!version) version = assetVersionOf(resolveFolder(assetArg));
+      if (!version) version = assetVersionOf(resolveFolder(assetArg), flag('--file'));
       const r = addReview(ledger, { ...item, assetId: id }, { version });
       out(`${id}: ${r.addedFindings} findings added, ${r.skipped} already present${r.review ? `; scores ${r.review.total} ${r.review.pass ? 'PASS' : 'FAIL'}` : ''}`);
     }
@@ -45,7 +45,7 @@ export function runCritiqueCli(args: string[], out: (s: string) => void = consol
   if (cmd === 'list') {
     const view = loadView(ledger);
     const asset = flag('--asset');
-    const fs = (has('--open') ? openFindings(view, asset && assetIdOf(asset)) : view.findings.filter((f) => !asset || f.assetId === assetIdOf(asset)));
+    const fs = has('--open') ? openFindings(view, asset && assetIdOf(asset)) : view.findings.filter((f) => (!asset || f.assetId === assetIdOf(asset)) && (has('--all') || f.state !== 'superseded'));
     for (const f of fs) out(`${f.id} ${f.state.padEnd(14)} ${f.severity.padEnd(7)} ${f.category.padEnd(24)} ${f.assetId} @${f.timestampSec ?? '-'}  ${f.detail.slice(0, 90)}`);
     out(`${fs.length} findings`);
     return 0;
@@ -71,8 +71,9 @@ export function runCritiqueCli(args: string[], out: (s: string) => void = consol
   }
   if (cmd === 'status') {
     const s = status(loadView(ledger));
-    for (const a of s.assets) out(`${a.assetId.padEnd(46)} ${a.scores ? `total ${a.total!.toFixed(1)} ${a.pass ? 'PASS' : 'FAIL'}` : 'no scores     '}  open ${a.openTotal} (blockers ${a.openBlockers}, major ${a.openMajors})  ${a.ready ? 'READY' : 'not ready'}`);
-    out(`campaign readiness: ${s.ready} of ${s.reviewed} reviewed assets ready (passing scores, no open blocker or major finding). The full v1 set is 13 videos, 4 carousels, 4 images, 12 text posts.`);
+    out(`${'asset'.padEnd(46)} ${'scores'.padEnd(15)} ${'open defects'.padEnd(26)} ${'awaiting owner'.padEnd(14)} ${'checks'.padEnd(7)} readiness`);
+    for (const a of s.assets) out(`${a.assetId.padEnd(46)} ${(a.scores ? `${a.total!.toFixed(1)} ${a.pass ? 'PASS' : 'FAIL'}` : 'no scores').padEnd(15)} ${`${a.openTotal} (blockers ${a.openBlockers}, major ${a.openMajors})`.padEnd(26)} ${String(a.awaitingOwner).padEnd(14)} ${a.checks.replace('_', ' ').padEnd(7)} ${a.level}`);
+    out(`campaign readiness: ${s.readyForOwner} of ${s.reviewed} reviewed assets ready_for_owner (passing scores, automated checks pass on the current version, no open blocker or major apart from owner gates), ${s.approved} approved (owner gates resolved too). The full v1 set is 13 videos, 4 carousels, 4 images, 12 text posts.`);
     return 0;
   }
   if (cmd === 'check') {
@@ -80,18 +81,27 @@ export function runCritiqueCli(args: string[], out: (s: string) => void = consol
     if (!dir) throw new Error(USAGE);
     const folder = resolveFolder(dir);
     const assetId = assetIdOf(dir);
-    const version = assetVersionOf(folder);
-    const { results } = runChecks(folder);
+    const { picked, results } = runChecks(folder, flag('--file'));
+    const version = assetVersionOf(folder, picked.name);
+    out(`checking ${picked.name} (${picked.via === 'override' ? '--file' : picked.via === 'record' ? 'record.json final.file' : 'the only mp4 in the folder'})`);
+    if (picked.via === 'override' && picked.recordFinal && picked.recordFinal !== picked.name && !has('--dry')) throw new Error(`--file ${picked.name} is not record.json final.file (${picked.recordFinal}); refusing to write to the ledger. Use --dry to look, or fix record.json.`);
     for (const r of results) out(`${r.passed ? 'PASS' : 'FAIL'} ${r.check}: ${r.detail}`);
     const failed = results.filter((r) => !r.passed);
-    if (failed.length && !has('--dry')) {
+    if (has('--dry')) { out(`${assetId}: ${failed.length ? `${failed.length} failed` : 'all checks passed'} (dry run, nothing written)`); return failed.length ? 2 : 0; }
+    let line = `${assetId}: ${failed.length ? `${failed.length} failed` : 'all checks passed'}`;
+    const view0 = loadView(ledger);
+    const fresh = failed.filter((f) => !openCheckFinding(view0, assetId, version, f.check));
+    if (failed.length) {
       const reviewId = `automated-check-${version.sha256.slice(0, 8)}`;
       const r = addReview(ledger, {
         assetId, reviewId, reviewerKind: 'automated',
-        findings: failed.map((f) => ({ dimension: f.dimension, category: f.category, severity: oneOf(SEVERITIES, f.severity, 'severity'), ...(f.timestampSec !== undefined ? { timestampSec: f.timestampSec } : {}), detail: `[${f.check}] ${f.detail}`, requestedFix: f.requestedFix })),
+        findings: fresh.map((f) => ({ dimension: f.dimension, category: f.category, severity: oneOf(SEVERITIES, f.severity, 'severity'), ...(f.timestampSec !== undefined ? { timestampSec: f.timestampSec } : {}), detail: `[${f.check}] ${f.detail}`, requestedFix: f.requestedFix })),
       }, { version });
-      out(`${assetId}: ${failed.length} failed; ${r.addedFindings} automated findings appended, ${r.skipped} already on file`);
-    } else out(`${assetId}: ${failed.length ? `${failed.length} failed (dry run, nothing written)` : 'all checks passed'}`);
+      line += `; ${r.addedFindings} automated findings appended, ${failed.length - fresh.length + r.skipped} already on file`;
+    }
+    const { superseded } = recordCheckRun(ledger, assetId, version, results.map((r) => ({ check: r.check, passed: r.passed, ...(r.method ? { method: r.method } : {}) })));
+    for (const x of superseded) out(`superseded ${x.id}: ${x.reason}`);
+    out(`${line}; ${superseded.length} older-version findings superseded`);
     return failed.length ? 2 : 0;
   }
   out(USAGE);

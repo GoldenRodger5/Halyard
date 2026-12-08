@@ -6,6 +6,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import { pickFinalFile, type PickedFinal } from './final.js';
 import type { Category, Dimension, Severity } from './schema.js';
 
 export interface CheckResult {
@@ -17,6 +18,8 @@ export interface CheckResult {
   severity: Severity;
   timestampSec?: number;
   requestedFix: string;
+  /** How the check decided, when it has more than one way (finalHold: caption or silence). */
+  method?: string;
 }
 
 function ff(bin: 'ffmpeg' | 'ffprobe', args: string[]): { status: number | null; stdout: Buffer; stderr: string } {
@@ -49,48 +52,103 @@ export function parseSilences(stderr: string): Silence[] {
   return out;
 }
 
+export interface CaptionTiming { end: number; source: string }
+
 /**
- * Pure. The last spoken moment is the start of a silence that runs to the end of the file, or the
- * end of the file when there is none. `captionEnd` (when the pipeline wrote caption timing) pushes it later.
+ * Pure. Two ways to find the last spoken or captioned moment, tried in this order:
+ *  1. caption/narration timing the pipeline wrote (`caption`): authoritative, because it is the
+ *     script's own timing and cannot be fooled by a music or foley tail;
+ *  2. silence detection on the audio: the start of a silence that runs to the end of the file, or
+ *     the end of the file when there is none. A music bed or foley after the last word defeats it
+ *     (it is counted as speech), so the detail says which method decided.
+ * A caption end outside the file (negative, or past the end by over 0.25 s) is ignored, with a note.
  */
-export function evaluateFinalHold(duration: number, silences: Silence[], captionEnd?: number, minHold = MIN_FINAL_HOLD_SEC): CheckResult {
-  const tail = [...silences].reverse().find((s) => s.end === undefined || s.end >= duration - 0.05);
-  const speechEnd = tail ? tail.start : duration;
-  const lastEnd = Math.max(speechEnd, captionEnd ?? 0);
+export function evaluateFinalHold(duration: number, silences: Silence[], caption?: CaptionTiming, minHold = MIN_FINAL_HOLD_SEC): CheckResult {
+  const usable = caption && Number.isFinite(caption.end) && caption.end >= 0 && caption.end <= duration + 0.25 ? caption : undefined;
+  let lastEnd: number, method: string, what: string;
+  if (usable) {
+    lastEnd = Math.min(usable.end, duration);
+    method = `caption timing, ${usable.source}`;
+    what = 'caption/narration';
+  } else {
+    const tail = [...silences].reverse().find((s) => s.end === undefined || s.end >= duration - 0.05);
+    lastEnd = tail ? tail.start : duration;
+    method = `silence detection${caption ? `; ignored caption timing ${caption.end} s from ${caption.source} because it is outside the ${duration.toFixed(2)} s file` : '; no caption timing in the folder, so a music or foley tail after the last word would count as speech'}`;
+    what = 'narration';
+  }
   const hold = duration - lastEnd;
   const passed = hold >= minHold;
   return {
-    check: 'finalHold', passed, category: 'ending_clipped', dimension: 'craft', severity: 'major',
+    check: 'finalHold', passed, category: 'ending_clipped', dimension: 'craft', severity: 'major', method: usable ? 'caption' : 'silence',
     timestampSec: Number(Math.max(0, duration - 1.5).toFixed(1)),
-    detail: `last ${captionEnd !== undefined ? 'caption/narration' : 'narration'} ends ${lastEnd.toFixed(2)} s into a ${duration.toFixed(2)} s file: ${hold.toFixed(2)} s of hold (need ${minHold.toFixed(1)} s)`,
+    detail: `method ${method}: last ${what} ends ${lastEnd.toFixed(2)} s into a ${duration.toFixed(2)} s file: ${hold.toFixed(2)} s of hold (need ${minHold.toFixed(1)} s)`,
     requestedFix: `Extend the end of the film so the last spoken word and caption are followed by at least ${minHold.toFixed(1)} s of hold on a finished frame.`,
   };
 }
 
-/** Caption timing sidecar written by a pipeline, if any: caption-alignment.json {aligned:[{end}]} or captions.json {cues:[{end}]} (seconds). */
-export function captionEndFromFolder(folder: string): number | undefined {
+const CAPTION_END_KEYS = ['lastCaptionEnd', 'captionEnd', 'narrationEnd'] as const;
+
+function numberKey(o: unknown, keys: readonly string[]): { key: string; value: number } | undefined {
+  if (!o || typeof o !== 'object') return undefined;
+  for (const key of keys) { const v = (o as Record<string, unknown>)[key]; if (typeof v === 'number' && Number.isFinite(v)) return { key, value: v }; }
+  return undefined;
+}
+
+function readJson(file: string): unknown {
+  try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return undefined; }
+}
+
+/** Latest cue end in an SRT or WebVTT file, in seconds. */
+export function lastCueEnd(text: string): number | undefined {
+  let best: number | undefined;
+  for (const m of text.matchAll(/-->\s*(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})/g)) {
+    const t = Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4]!.padEnd(3, '0')) / 1000;
+    if (best === undefined || t > best) best = t;
+  }
+  return best;
+}
+
+/**
+ * Caption timing a pipeline wrote, if any, in this order: record.json `final.lastCaptionEnd` (or
+ * `captionEnd`, `narrationEnd`), the same keys at the top of render-receipt.json,
+ * caption-alignment.json {aligned:[{end}]} or captions.json {cues:[{end}]}, then an .srt/.vtt named
+ * for the final (or the folder's only one). All in seconds. Undefined means: fall back to silence.
+ */
+export function captionTimingFromFolder(folder: string, finalName?: string): CaptionTiming | undefined {
+  const rec = existsSync(path.join(folder, 'record.json')) ? numberKey((readJson(path.join(folder, 'record.json')) as { final?: unknown } | undefined)?.final, CAPTION_END_KEYS) : undefined;
+  if (rec) return { end: rec.value, source: `record.json final.${rec.key}` };
+  const rr = existsSync(path.join(folder, 'render-receipt.json')) ? numberKey(readJson(path.join(folder, 'render-receipt.json')), CAPTION_END_KEYS) : undefined;
+  if (rr) return { end: rr.value, source: `render-receipt.json ${rr.key}` };
   for (const name of ['caption-alignment.json', 'captions.json']) {
     const f = path.join(folder, name);
     if (!existsSync(f)) continue;
-    try {
-      const j = JSON.parse(readFileSync(f, 'utf8')) as { aligned?: Array<{ end: number }>; cues?: Array<{ end: number }> };
-      const ends = (j.aligned ?? j.cues ?? []).map((c) => c.end).filter((x) => Number.isFinite(x));
-      if (ends.length) return Math.max(...ends);
-    } catch { /* unreadable sidecar: fall back to audio */ }
+    const j = readJson(f) as { aligned?: Array<{ end: number }>; cues?: Array<{ end: number }> } | undefined;
+    const ends = (j?.aligned ?? j?.cues ?? []).map((c) => c.end).filter((x) => Number.isFinite(x));
+    if (ends.length) return { end: Math.max(...ends), source: name };
+  }
+  const subs = readdirSync(folder).filter((f) => /\.(srt|vtt)$/i.test(f));
+  const base = finalName ? finalName.replace(/\.mp4$/i, '').toLowerCase() : undefined;
+  const named = subs.filter((f) => base && f.replace(/\.(srt|vtt)$/i, '').toLowerCase() === base);
+  const pick = named.length === 1 ? named[0] : subs.length === 1 ? subs[0] : undefined;
+  if (pick) {
+    const end = lastCueEnd(readFileSync(path.join(folder, pick), 'utf8'));
+    if (end !== undefined) return { end, source: pick };
   }
   return undefined;
 }
 
-export function finalHold(mp4: string, opts: { captionEnd?: number; minHold?: number } = {}): CheckResult {
+export function finalHold(mp4: string, opts: { caption?: CaptionTiming; minHold?: number } = {}): CheckResult {
   const duration = durationOf(mp4);
+  const usable = opts.caption && Number.isFinite(opts.caption.end) && opts.caption.end >= 0 && opts.caption.end <= duration + 0.25;
+  if (usable) return evaluateFinalHold(duration, [], opts.caption, opts.minHold); // timing decides; the audio is not read
   const hasAudio = ff('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', mp4]).stdout.toString().trim() !== '';
   if (!hasAudio) {
-    const r = evaluateFinalHold(duration, [{ start: 0 }], opts.captionEnd, opts.minHold);
-    return { ...r, passed: opts.captionEnd !== undefined ? r.passed : false, detail: 'no audio stream, so the end of narration cannot be measured' };
+    const r = evaluateFinalHold(duration, [{ start: 0 }], opts.caption, opts.minHold);
+    return { ...r, passed: false, method: 'none', detail: 'no audio stream and no usable caption timing, so the end of narration cannot be measured' };
   }
   const r = ff('ffmpeg', ['-i', mp4, '-vn', '-af', 'silencedetect=noise=-38dB:d=0.15', '-f', 'null', '-']);
   if (r.status !== 0) throw new Error(`ffmpeg could not analyse the audio of ${mp4}`);
-  return evaluateFinalHold(duration, parseSilences(r.stderr), opts.captionEnd, opts.minHold);
+  return evaluateFinalHold(duration, parseSilences(r.stderr), opts.caption, opts.minHold);
 }
 
 // ---------- raw frame sampling ----------
@@ -221,10 +279,9 @@ export function evaluateDashes(sources: Array<{ file: string; text: string }>): 
 
 export const dashes = (folder: string): CheckResult => evaluateDashes(dashSources(folder));
 
-/** Run all four on one final folder. */
-export function runChecks(folder: string): { mp4: string; results: CheckResult[] } {
-  const mp4s = readdirSync(folder).filter((f) => f.toLowerCase().endsWith('.mp4'));
-  if (mp4s.length !== 1) throw new Error(`${folder} must hold exactly one .mp4 (found ${mp4s.length})`);
-  const file = path.join(folder, mp4s[0]!);
-  return { mp4: file, results: [finalHold(file, { captionEnd: captionEndFromFolder(folder) }), coverFrame(file), frameUse(file), dashes(folder)] };
+/** Run all four on one final folder. `file` overrides which MP4 is the current final (see pickFinalFile). */
+export function runChecks(folder: string, file?: string): { mp4: string; picked: PickedFinal; results: CheckResult[] } {
+  const picked = pickFinalFile(folder, file);
+  const mp4 = path.join(folder, picked.name);
+  return { mp4, picked, results: [finalHold(mp4, { caption: captionTimingFromFolder(folder, picked.name) }), coverFrame(mp4), frameUse(mp4), dashes(folder)] };
 }

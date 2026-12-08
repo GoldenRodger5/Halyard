@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { COVER, dashes, coverFrame, emptyLowerHalf, evaluateCoverFrame, evaluateDashes, evaluateFinalHold, evaluateFrameUse, findDashes, finalHold, frameUse, parseSilences } from './checks.js';
+import { COVER, captionTimingFromFolder, dashes, coverFrame, emptyLowerHalf, evaluateCoverFrame, evaluateDashes, evaluateFinalHold, evaluateFrameUse, findDashes, finalHold, frameUse, lastCueEnd, parseSilences } from './checks.js';
 
 const dir = mkdtempSync(path.join(tmpdir(), 'critique-checks-'));
 const mk = (name: string, args: string[]) => {
@@ -28,9 +28,51 @@ describe('finalHold (pure)', () => {
     expect(r.passed).toBe(false);
     expect(r.detail).toContain('0.00 s of hold');
   });
-  it('lets a later caption end override a quiet tail', () => {
-    expect(evaluateFinalHold(10, [{ start: 5 }], 9.5).passed).toBe(false);
-    expect(evaluateFinalHold(10, [{ start: 5 }], 8.5).passed).toBe(true);
+  it('caption timing decides when present: a music or foley tail (no silence) cannot hide a clipped ending, nor fake a hold', () => {
+    const caption = (end: number) => ({ end, source: 'record.json final.lastCaptionEnd' });
+    expect(evaluateFinalHold(10, [{ start: 5 }], caption(9.5)).passed).toBe(false); // quiet from 5 s, but the last caption ends at 9.5 s
+    expect(evaluateFinalHold(10, [], caption(8.5)).passed).toBe(true); // sound runs to the end (music bed), captions ended at 8.5 s
+    expect(evaluateFinalHold(10, [], caption(9.0)).passed).toBe(true); // exactly 1.0 s
+    const r = evaluateFinalHold(10, [], caption(8.5));
+    expect(r.method).toBe('caption');
+    expect(r.detail).toContain('method caption timing, record.json final.lastCaptionEnd');
+  });
+  it('without caption timing it falls back to silence detection and says so', () => {
+    const r = evaluateFinalHold(10, [{ start: 5 }]);
+    expect(r.method).toBe('silence');
+    expect(r.passed).toBe(true);
+    expect(r.detail).toContain('method silence detection');
+    expect(r.detail).toContain('music or foley tail');
+  });
+  it('ignores a caption end that is outside the file and falls back, naming why', () => {
+    const r = evaluateFinalHold(10, [{ start: 5 }], { end: 99, source: 'captions.json' });
+    expect(r.method).toBe('silence');
+    expect(r.passed).toBe(true);
+    expect(r.detail).toContain('ignored caption timing 99 s from captions.json');
+  });
+});
+
+describe('caption timing from a final folder', () => {
+  const mkFolder = (files: Record<string, string>) => {
+    const f = mkdtempSync(path.join(dir, 'cap-'));
+    for (const [n, c] of Object.entries(files)) writeFileSync(path.join(f, n), c);
+    return f;
+  };
+  it('reads record.json final, then render-receipt.json, then alignment, then subtitles; none means undefined', () => {
+    expect(captionTimingFromFolder(mkFolder({ 'record.json': JSON.stringify({ final: { file: '/x/a.mp4', lastCaptionEnd: 27.1 } }) }))).toEqual({ end: 27.1, source: 'record.json final.lastCaptionEnd' });
+    expect(captionTimingFromFolder(mkFolder({ 'record.json': JSON.stringify({ final: { file: '/x/a.mp4' } }), 'render-receipt.json': JSON.stringify({ narrationEnd: 12.5 }) }))).toEqual({ end: 12.5, source: 'render-receipt.json narrationEnd' });
+    expect(captionTimingFromFolder(mkFolder({ 'caption-alignment.json': JSON.stringify({ aligned: [{ end: 3 }, { end: 8.25 }] }) }))).toEqual({ end: 8.25, source: 'caption-alignment.json' });
+    expect(captionTimingFromFolder(mkFolder({ 'film.srt': '1\n00:00:01,000 --> 00:00:02,500\nHi\n\n2\n00:00:03,000 --> 00:00:09,750\nBye\n' }), 'film.mp4')).toEqual({ end: 9.75, source: 'film.srt' });
+    expect(captionTimingFromFolder(mkFolder({ 'record.json': JSON.stringify({ final: { file: 'a.mp4' } }), 'post.txt': 'x' }))).toBeUndefined();
+  });
+  it('does not guess between several subtitle files', () => {
+    const f = mkFolder({ 'a.srt': '00:00:01,000 --> 00:00:02,000', 'b.srt': '00:00:01,000 --> 00:00:05,000' });
+    expect(captionTimingFromFolder(f, 'film.mp4')).toBeUndefined();
+    expect(captionTimingFromFolder(f, 'b.mp4')).toEqual({ end: 5, source: 'b.srt' });
+  });
+  it('parses SRT and VTT cue ends, hours included', () => {
+    expect(lastCueEnd('00:00:01,000 --> 00:00:02,500\n00:01:03.200 --> 01:02:03.040')).toBeCloseTo(3723.04, 2);
+    expect(lastCueEnd('no cues')).toBeUndefined();
   });
 });
 
@@ -105,6 +147,16 @@ describe('checks on synthetic MP4s', () => {
     const bad = finalHold(holdBad);
     expect(bad.passed).toBe(false);
     expect(bad.category).toBe('ending_clipped');
+    expect(bad.method).toBe('silence');
+  });
+  it('finalHold with caption timing ignores a music bed that runs to the end of the file', () => {
+    // holdBad has tone to the very end: silence detection fails it; the caption timing (2 s of a 4 s file) passes it
+    const r = finalHold(holdBad, { caption: { end: 2, source: 'record.json final.lastCaptionEnd' } });
+    expect(r.passed).toBe(true);
+    expect(r.method).toBe('caption');
+    expect(finalHold(blank, { caption: { end: 0.5, source: 'record.json final.lastCaptionEnd' } }).passed).toBe(true); // no audio stream at all: the timing alone measures it
+    expect(finalHold(blank).passed).toBe(false); // ...and without timing a silent film cannot be measured
+    expect(finalHold(holdOk, { caption: { end: 3.8, source: 'record.json final.lastCaptionEnd' } }).passed).toBe(false); // captions run on though the sound stops
   });
   it('coverFrame fails a blank frame 0 and a mid-transition frame 0, passes a steady detailed one', () => {
     expect(coverFrame(blank).passed).toBe(false);
