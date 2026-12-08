@@ -39,6 +39,7 @@ import { ShadowFair, type ShadowFairProps } from './ShadowFair.js';
 import { RfMethodChange, type RfMethodChangeProps } from './RfMethodChange.js';
 import { RfPanDeck, type RfPanDeckProps } from './RfPanDeck.js';
 import { RfNumberDeck, type RfNumberDeckProps } from './RfNumberDeck.js';
+import { RfNumberDeckV4, type RfNumberDeckV4Props } from './RfNumberDeckV4.js';
 import { RfWideImage, type RfWideImageProps } from './RfWideImage.js';
 
 import { PipLightsOutOverlay, type PipLightsOutOverlayProps } from './PipLightsOutOverlay.js';
@@ -137,6 +138,7 @@ const Root: React.FC = () => (
   {/* Pilot decks: one composition frame per slide, 1080x1350 (frame index = slide index). */}
   <Composition id="RfPanDeck" component={RfPanDeck as unknown as React.FC<Record<string, unknown>>} width={1080} height={1350} fps={30} durationInFrames={7} defaultProps={{} satisfies RfPanDeckProps} />
   <Composition id="RfNumberDeck" component={RfNumberDeck as unknown as React.FC<Record<string, unknown>>} width={1080} height={1350} fps={30} durationInFrames={7} defaultProps={{} satisfies RfNumberDeckProps} />
+  <Composition id="RfNumberDeckV4" component={RfNumberDeckV4 as unknown as React.FC<Record<string, unknown>>} width={1080} height={1350} fps={30} durationInFrames={6} defaultProps={{} satisfies RfNumberDeckV4Props} />
   <Composition id="RfWideImage" component={RfWideImage as unknown as React.FC<Record<string, unknown>>} width={1600} height={900} fps={30} durationInFrames={1} defaultProps={{} satisfies RfWideImageProps} />
   </>
 );

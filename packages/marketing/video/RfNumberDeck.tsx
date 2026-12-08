@@ -34,6 +34,8 @@ export const CHEAT_ROWS: Array<[number | null, string, string[], number | null]>
   [160, 'Egg dishes', ['like frittata and quiche; whole eggs: cook until the yolk and white are firm'], 4],
   [165, 'Leftovers and casseroles', [], 5],
 ];
+/** v4 cheat sheet rows: the 145 row names every species on the chart (F0287c62f). Same chart, same numbers. */
+export const CHEAT_ROWS_V4: typeof CHEAT_ROWS = CHEAT_ROWS.map((r) => (r[1] === 'Steaks, chops, roasts' ? [145, 'Steaks, chops, roasts', ['beef, pork, veal, lamb, bison, goat, raw ham; rest 3 minutes'], 2] : r));
 
 const X0 = 270, X1 = 1000, T0 = 100, T1 = 180;
 const px = (t: number) => X0 + ((t - T0) / (T1 - T0)) * (X1 - X0);
@@ -102,7 +104,7 @@ const PosterSlide: React.FC<{ p: Poster }> = ({ p }) => (
   </AbsoluteFill>
 );
 
-const Cheat: React.FC = () => (
+export const Cheat: React.FC<{ rows?: typeof CHEAT_ROWS }> = ({ rows = CHEAT_ROWS }) => (
   <AbsoluteFill style={{ background: '#F5EDE4', color: '#1F1A17' }}>
     <div style={{ position: 'absolute', left: 70, top: 56, width: 940 }}>
       <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, letterSpacing: 3.4, color: '#A65336', textTransform: 'uppercase' }}>Save this</div>
@@ -110,8 +112,8 @@ const Cheat: React.FC = () => (
     </div>
     <div style={{ position: 'absolute', right: 70, top: 52 }}><Brand wordmark="RecipeFix" mark="brand/recipefix-mark-512.png" size={50} color="#1F1A17" /></div>
     <div style={{ position: 'absolute', left: 70, top: 278, width: 940, ...NUM }}>
-      {CHEAT_ROWS.map(([t, food, notes, bar], i) => (
-        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 24, minHeight: 104, padding: '10px 0', borderTop: i === 0 ? '4px solid #1F1A17' : '2px solid rgba(31,26,23,0.3)', borderBottom: i === CHEAT_ROWS.length - 1 ? '4px solid #1F1A17' : undefined }}>
+      {rows.map(([t, food, notes, bar], i) => (
+        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 24, minHeight: 104, padding: '10px 0', borderTop: i === 0 ? '4px solid #1F1A17' : '2px solid rgba(31,26,23,0.3)', borderBottom: i === rows.length - 1 ? '4px solid #1F1A17' : undefined }}>
           <div style={{ width: 22, alignSelf: 'stretch', background: bar === null ? 'transparent' : POSTERS[bar]!.bg, opacity: t === null ? 0.5 : 1, borderRadius: 4 }} />
           {t === null
             ? <div style={{ width: 214, fontFamily: SERIF, fontSize: 56, lineHeight: 1, color: '#A65336' }}>no °F</div>
