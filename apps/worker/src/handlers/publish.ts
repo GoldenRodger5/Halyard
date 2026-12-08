@@ -34,6 +34,7 @@ import {
   sealToken,
   stampUtm,
   tiktokMediaUrl,
+  tokenRefreshDisabled,
   validateTikTokPost,
   type AiComponent,
   type PlatformId,
@@ -663,7 +664,22 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
       if (failure.kind !== 'auth' || usingUnified) throw err;
 
       const refreshed = await refreshAccountToken(ctx, accountRow, account);
-      if (!refreshed) throw err;
+      if (!refreshed) {
+        // Say why, rather than surfacing the bare provider 401: an operator who
+        // set HALYARD_TOKEN_REFRESH=off must be able to tell that the refusal to
+        // refresh was deliberate. Same `auth` kind, so the failure policy is unchanged.
+        if (tokenRefreshDisabled(process.env)) {
+          throw new PublishError(
+            'Access token was rejected and token refresh is off (HALYARD_TOKEN_REFRESH=off); ' +
+              'not refreshing mid-publish. Reconnect the account or turn refresh on deliberately.',
+            'auth',
+            failure.status,
+            undefined,
+            failure.raw,
+          );
+        }
+        throw err;
+      }
 
       ctx.log('token refreshed mid-publish, retrying once', {
         contentItemId: item.id,
@@ -911,11 +927,24 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
  * path, which marks the account and pauses its queue rather than retrying
  * against a dead credential.
  */
-async function refreshAccountToken(
+export async function refreshAccountToken(
   ctx: HandlerContext,
   accountRow: AccountRow,
   account: PublishAccount,
 ): Promise<PublishAccount | null> {
+  /*
+   * HALYARD_TOKEN_REFRESH=off means this environment does not own the tokens
+   * (see `tokenRefreshDisabled`). Rotating one here would cut off the
+   * environment that does, and cannot be rolled back. Checked first, before any
+   * credential is read, the same as the scheduled `refreshDueTokens`.
+   */
+  if (tokenRefreshDisabled(process.env)) {
+    ctx.log('token refresh is off (HALYARD_TOKEN_REFRESH=off), not refreshing mid-publish', {
+      platform: accountRow.platform,
+    });
+    return null;
+  }
+
   if (!accountRow.refresh_token_enc) return null;
 
   /*

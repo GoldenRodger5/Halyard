@@ -9,6 +9,7 @@ import {
   parseBlotatoSchedules,
   resolveBlotatoSchedule
 } from './logic';
+import {publishingGate} from './publishingGate';
 
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
@@ -210,6 +211,22 @@ export async function POST(request:NextRequest){
     }
 
     if(action==='publish'){
+      // The global kill switch, before anything else and before any outbound
+      // call. `cancel_schedule` and the read-only actions are deliberately not
+      // gated: they cannot create a post, and cancelling is what an operator
+      // wants while publishing is off.
+      const gate=await publishingGate();
+      if(!gate.open){
+        return gate.reason==='disabled'
+          ?NextResponse.json({
+            error:'PUBLISHING_DISABLED',
+            provider_mutation_occurred:false
+          },{status:409})
+          :NextResponse.json({
+            error:'PUBLISHING_STATE_UNAVAILABLE',
+            provider_mutation_occurred:false
+          },{status:503});
+      }
       const actionId=String(body.action_id??'').toLowerCase();
       const readyId=String(body.v4_ready_asset_id??'').toLowerCase();
       const sha=String(body.media_sha256??'').toLowerCase();
