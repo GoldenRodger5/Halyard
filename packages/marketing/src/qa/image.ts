@@ -31,10 +31,16 @@ export function ocrWords(png: Buffer, extraArgs: string[] = [], psm = '11'): Ocr
   const dir = mkdtempSync(path.join(os.tmpdir(), 'mk-ocr-'));
   const file = path.join(dir, 'in.png');
   writeFileSync(file, png);
-  const tsv = execFileSync('tesseract', [file, 'stdout', '--psm', psm, ...extraArgs, 'tsv'], {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'ignore'],
-  });
+  // The directory must go even when tesseract throws: this leaked one folder per call and filled the system disk (19,845 folders, 13 GB, 2026-12-08).
+  let tsv: string;
+  try {
+    tsv = execFileSync('tesseract', [file, 'stdout', '--psm', psm, ...extraArgs, 'tsv'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
   return tsv
     .split('\n')
     .slice(1)
