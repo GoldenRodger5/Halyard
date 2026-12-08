@@ -271,7 +271,7 @@ const S6: React.FC = () => {
       </div>
       <div style={{ position: 'absolute', left: 70, right: 70, bottom: 58, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ fontFamily: SANS, fontSize: 27, lineHeight: 1.3, color: 'rgba(11,35,80,0.8)', maxWidth: 640 }}>× 0.7 means about 70 percent of the batter. Same depth assumed. Check doneness early.</div>
-        <div style={{ filter: 'none' }}><Brand size={54} color={INK} /></div>
+        <div style={{ filter: 'none' }}><Brand wordmark="RecipeFix" mark="brand/recipefix-mark-512.png" size={54} color={INK} /></div>
       </div>
     </>
   );

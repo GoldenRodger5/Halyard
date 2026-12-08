@@ -114,7 +114,7 @@ async function main() {
   const out = path.join(ROOT, p.slug), work = path.join(ROOT, '_work-ab', p.slug);
   cleanCheck(p.caps.map((c) => c.text));
   mkdirSync(work, { recursive: true });
-  const st = openStudio('original', `pilot-ab-${which}`, '2026-12-08', work);
+  const st = openStudio('original', `pilot-ab-${which}`, '2026-12-08', work, { brand: 'recipefix' });
   mkdirSync(path.join(st.pub, 'audio'), { recursive: true });
   const soundDir = path.join(work, 'sound');
   const foley = renderFoley(path.join(soundDir, 'foley'), p.cues);

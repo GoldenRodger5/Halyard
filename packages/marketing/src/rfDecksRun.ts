@@ -14,7 +14,7 @@ async function main() {
   if (!job) throw new Error('usage: rfDecksRun.ts <pan|num|wide>');
   const out = path.join(ROOT, job.out);
   mkdirSync(out, { recursive: true });
-  const st = openStudio('original', `rf-${job.out}`, '2026-12-08', path.join(ROOT, '_work-decks'), { brandMark: undefined });
+  const st = openStudio('original', `rf-${job.out}`, '2026-12-08', path.join(ROOT, '_work-decks'), { brand: 'recipefix' });
   const files = await renderStills(st, job.comp, {}, Array.from({ length: job.frames }, (_, i) => i), job.prefix, { outDir: out });
   for (const f of files) rmSync(f, { force: true }); // the jpeg twin renderStills writes; the deliverable is the PNG
   console.log(readdirSync(out).filter((n) => n.endsWith('.png')).join(' '));
