@@ -61,6 +61,15 @@ Paths that do NOT consult the switches (flag these):
 4. The Vercel cron `/api/cron/refresh_tokens` (`apps/web/vercel.json`, daily 04:00, `CRON_SECRET`) calls the same `refreshDueTokens` with the WEB process env. The OFF setting is evidenced only for the Railway worker. UNVERIFIED whether `HALYARD_TOKEN_REFRESH=off` exists in the Vercel project env (name-only check by the owner); if absent, the cron can refresh and rotate tokens daily.
 5. `reconcile_schedule` (`apps/worker/src/handlers/reconcile.ts`) runs regardless of the switches. With publishing OFF it only enqueues `publish` jobs that then fail on the gate; it can also `expire` or `reschedule` items whose `scheduled_at` has passed, changing draft state. Check no preserved draft has a past `scheduled_at` before the next reconcile tick (UNVERIFIED).
 
+### Bypass paths closed on `security/bypass-gates-20261208`
+
+- Path 1 (`blotato-tiktok` publish) was already gated by `publishingGate`; that gate now lives in `apps/web/src/lib/switchGates.ts` with a `generationGate` beside it.
+- Path 2: `tiktok-selfonly-test.mts`, `youtube-private-test.mts`, `youtube-variant-test.mts` and `scripts/verify-provider.ts --publish / --verify-platform` call `assertPublishingOn` (`packages/core/src/accounts/switches.ts`, the query `publishHandler` runs, which now uses the same helper) and refuse when publishing is off. Read-only and rehearsal scripts are unchanged.
+- Also gated by the switches: the nine MomentCircuit routes that call OpenAI directly (generation), Content Rewards cloud `submit` and the v2 bridge `join` / `submit` (publishing).
+- The two bootstrap routes (`momentcircuit/bootstrap`, `content-rewards/bootstrap-once`) were unauthenticated; they now require `x-momentcircuit-render-secret`.
+- `verify_feature` skips any replay whose steps would run a paid RecipeFix action (adapt, generate, refine, rescale) unless `HALYARD_VERIFY_PAID_ACTIONS=on` (default off). The claim keeps its status.
+- Paths 3 and 4 were already closed in the base (`publish.ts` mid-publish refresh and `/api/cron/refresh_tokens` both honour `HALYARD_TOKEN_REFRESH=off`). Path 5, `reconcile_schedule`, is unchanged and still open.
+
 ## 4. Go / no-go for a future, owner-approved, bounded activation
 
 | Platform | Call | Why |

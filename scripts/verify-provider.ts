@@ -17,12 +17,14 @@
  *   3. Metrics — what actually comes back, against what a direct adapter would
  *      have given. The gap is named per platform in /analytics.
  *
- * Read-only by default. `--publish` sends real posts and says so first.
+ * Read-only by default. `--publish` and `--verify-platform` send real posts, say
+ * so first, and refuse to run unless `settings.publishing_enabled` is on.
  */
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import pg from 'pg';
 import {
+  assertPublishingOn,
   DIRECT_METRICS,
   TARGET_TYPE,
   missingMetrics,
@@ -662,6 +664,20 @@ async function main(): Promise<void> {
   );
 
   const pool = new pg.Pool({ connectionString, max: 2 });
+
+  // `--publish` and `--verify-platform` send real posts through the provider.
+  // The global publishing switch governs them like any other post: the same
+  // settings row the worker's publish handler reads. The read-only run is
+  // ungated.
+  if (allowPublish || verifyPlatformArg) {
+    try {
+      await assertPublishingOn(pool);
+    } catch (err) {
+      console.error(`\n${(err as Error).message}`);
+      await pool.end();
+      process.exit(1);
+    }
+  }
 
   heading('0. Connection');
   let accounts: ConnectedAccount[] = [];

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'node:crypto';
+import { publishingRefusal } from '@/lib/switchGates';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -330,6 +331,10 @@ async function execute(id: string) {
 export async function POST(request: NextRequest) {
   try {
     authorize(request);
+    // A submission is the reader-facing act of entering a published clip into a
+    // paid campaign: it is governed by the global publishing kill switch.
+    const switchRefusal = await publishingRefusal();
+    if (switchRefusal) return switchRefusal;
     const body = (await request.json()) as { id?: string };
     if (!body.id) return NextResponse.json({ error: 'id_required' }, { status: 400 });
     return NextResponse.json({ ok: true, ...(await execute(body.id)) });
