@@ -369,6 +369,11 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (cmd === 'critique' && (await import('./critique/cli.js')).isLedgerCommand(rest[0])) {
+    // the pre-publish critique ledger (docs/CRITIQUE_LEDGER.md); `critique <run-dir>` below is the older viewer review
+    process.exitCode = (await import('./critique/cli.js')).runCritiqueCli(rest);
+    return;
+  }
   if (cmd === 'critique') {
     const dir = rest[0];
     if (!dir) throw new Error('usage: pnpm mk critique <run-dir>');
