@@ -28,6 +28,7 @@ import { GarlicComedy, type GarlicComedyProps } from './GarlicComedy.js';
 import { EggComedy, type EggComedyProps } from './EggComedy.js';
 import { CheeseMystery, type CheeseMysteryProps } from './CheeseMystery.js';
 import { RfProduct, RfCarousel, type RfProductProps, type RfCarouselProps } from './RfProduct.js';
+import { RfDeck, RfImage, type RfDeckProps, type RfImageProps } from './RfStills.js';
 import { ProductIntro, type ProductIntroProps } from './ProductIntro.js';
 
 const Root: React.FC = () => (
@@ -46,6 +47,9 @@ const Root: React.FC = () => (
   <Composition id="CheeseMystery" component={CheeseMystery as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 75} defaultProps={{ beats: [], frames: 30 * 75, audio: null } satisfies CheeseMysteryProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as CheeseMysteryProps).frames)) })}/>
   <Composition id="RfProduct" component={RfProduct as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 40} defaultProps={{ beats: [], frames: 30 * 40, audio: null, captions: [], scenes: [] } satisfies RfProductProps}/>
   <Composition id="RfCarousel" component={RfCarousel as unknown as React.FC<Record<string, unknown>>} width={1080} height={1350} fps={30} durationInFrames={8} defaultProps={{ slides: [], total: 0 } satisfies RfCarouselProps}/>
+  <Composition id="RfDeck" component={RfDeck as unknown as React.FC<Record<string, unknown>>} width={1080} height={1350} fps={30} durationInFrames={8} defaultProps={{ slides: [], total: 0 } satisfies RfDeckProps}/>
+  <Composition id="RfImage" component={RfImage as unknown as React.FC<Record<string, unknown>>} width={1080} height={1350} fps={30} durationInFrames={1} defaultProps={{ spec: { kind: 'pair', kicker: '', old: '', next: '', why: '', context: '', band: [] }, wide: false } satisfies RfImageProps}/>
+  <Composition id="RfImageWide" component={RfImage as unknown as React.FC<Record<string, unknown>>} width={1600} height={900} fps={30} durationInFrames={1} defaultProps={{ spec: { kind: 'pair', kicker: '', old: '', next: '', why: '', context: '', band: [] }, wide: true } satisfies RfImageProps}/>
   <Composition id="ProductIntro" component={ProductIntro as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 20} defaultProps={{ beats: [], frames: 30 * 20, audio: null, ingredient: '', originalMethod: '', rewrittenMethod: '' } satisfies ProductIntroProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as ProductIntroProps).frames)) })}/>
   <Composition
     id="ScreenShort"

@@ -66,7 +66,7 @@ export const CP_PAIRS = [
 export const CP_STEP_BEFORE = 'Heat 2 tablespoons of the olive oil in a large skillet over medium-high heat. When the oil shimmers, add two cutlets and cook for 2 to 3 minutes a side, until the coating is deep golden. Move them to the rack and repeat with the remaining oil and cutlets.';
 export const CP_STEP_AFTER = 'Heat 1½ tablespoons of the olive oil in a large skillet over medium-high heat until shimmering, then cook two cutlets for 2 to 3 minutes per side until golden, transfer them to the prepared rack, and repeat for two more batches with fresh oil divided evenly between them.';
 export const CP_STEP_HI = ['1½ tablespoons', 'two more batches'];
-export const CP_STEP_NOTE = 'Plan on three batches rather than two. Check the coating early and lower the heat if the gluten-free crumbs brown too quickly.';
+export const CP_STEP_NOTE = 'Plan on three batches rather than two, keeping the same time per batch; check the coating early and lower the heat if the gluten-free crumbs brown too quickly.';
 
 const FINE_APP = 'Voiceover is synthetic. Screens recorded from the real app (example kitchen). Gluten-free example: a recorded result from Nov 13, 2026.';
 const claimsAll = { C1: 'Ingredients and steps, rewritten.', C2: 'Adapt a recipe for your diet, servings and substitutions.', C5: 'A shopping list comes with every recipe.', C6: 'Plan your week and turn it into one grocery list.', C7: 'Cook Mode, step by step.', C16: 'Free, no account to start.' };

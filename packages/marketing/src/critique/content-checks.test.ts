@@ -8,7 +8,7 @@ import type { OcrLine, OcrRead } from './ocr.js';
 import { linesOf } from './ocr.js';
 import {
   type OcrFrame, brokenFractions, checkXPosts, disclosureSizeVideo, evaluateDisclosureSize, evaluateSlideFrameUse, evaluateVisibleText, evaluateXPosts,
-  findTextHits, hasNumberedPosts, lineHeightPx, loadForbiddenPhrases, parseNumberedPosts, phraseMatches, slideFrameUse, visibleTextSlides, visibleTextVideo, xPosts,
+  findTextHits, hasNumberedPosts, lineHeightPx, loadForbiddenPhrases, parseNumberedPosts, phraseMatches, slideFrameUse, slidesOf, visibleTextSlides, visibleTextVideo, xPosts,
 } from './content-checks.js';
 
 // Tesseract only, so a machine with Apple Vision working and one without read the same pixels the same way.
@@ -282,3 +282,26 @@ describe('real OCR on a video end card', () => {
 
 // keep mkdirSync referenced for fixtures that need nested folders
 void mkdirSync;
+
+describe('slidesOf: record.json final.slides names the current set', () => {
+  const folderWith = (files: string[], record?: unknown) => {
+    const d = mkdtempSync(path.join(tmpdir(), 'slides-'));
+    for (const f of files) writeFileSync(path.join(d, f), 'x');
+    if (record !== undefined) writeFileSync(path.join(d, 'record.json'), JSON.stringify(record));
+    return d;
+  };
+  const both = ['slide-01.png', 'slide-02.png', 'slide-v2-01.png', 'slide-v2-02.png', 'slide-v2-01.jpg'];
+
+  it('lists every top-level png when the record declares nothing', () => {
+    expect(slidesOf(folderWith(both))).toEqual(['slide-01.png', 'slide-02.png', 'slide-v2-01.png', 'slide-v2-02.png']);
+    expect(slidesOf(folderWith(both, { final: {} }))).toHaveLength(4);
+  });
+  it('lists only the declared set, with or without the extension', () => {
+    expect(slidesOf(folderWith(both, { final: { slides: ['slide-v2-01', 'slide-v2-02.png'] } }))).toEqual(['slide-v2-01.png', 'slide-v2-02.png']);
+  });
+  it('drops a declared slide that is not on disk and falls back on a malformed declaration', () => {
+    expect(slidesOf(folderWith(both, { final: { slides: ['slide-v2-01', 'slide-v2-09'] } }))).toEqual(['slide-v2-01.png']);
+    expect(slidesOf(folderWith(both, { final: { slides: [1, 2] } }))).toHaveLength(4);
+    expect(slidesOf(folderWith(both, { final: { slides: [] } }))).toHaveLength(4);
+  });
+});

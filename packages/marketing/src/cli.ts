@@ -274,6 +274,14 @@ async function main(): Promise<void> {
     console.log(`${r.files.length} slides in ${r.out}; QA ${rec.qa.passed ? 'pass' : 'FAIL'}`);
     return;
   }
+  if (cmd === 'rf-stills') {
+    const which = rest.find((value) => !value.startsWith('--')) ?? 'all';
+    if (!flag('--work')) throw new Error('usage: pnpm mk rf-stills <all|c1,c2,c3,c4,i1,i2,i3,i4,x> --work <scratch-directory>');
+    const { makeAllStills } = await import('./formats/recipefixStills.js');
+    const only = which === 'all' ? ['c1', 'c2', 'c3', 'c4', 'i1', 'i2', 'i3', 'i4', 'x'] : which.split(',');
+    for (const line of await makeAllStills(only, flag('--work')!)) console.log(line);
+    return;
+  }
   if (cmd === 'food-puzzle') {
     if (!flag('--out')) throw new Error('usage: pnpm mk food-puzzle --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
     const { makeFoodPuzzle } = await import('./formats/foodPuzzle.js');

@@ -146,6 +146,10 @@ the rule, so the maker meets it before the reviewer does.
 fails with the list; it never guesses. `--file` naming something other than `record.json` `final.file` is allowed
 with `--dry` only, so an old version can be looked at without writing to the ledger.
 
+For still images the same idea is `record.json` `final.slides`, an array of slide base names (`slide-v2-01`, with or
+without `.png`). When present, only those slides are checked and hashed, so a `-v2` slide set can sit beside the `v1`
+files in one folder. Without it, every top-level `.png` is a slide. A listed slide missing on disk is dropped from the set.
+
 ## Versions: superseded, not double counted
 
 Every automated finding carries the file name and sha256 it was found on. `check` also records one `check`
