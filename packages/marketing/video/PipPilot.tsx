@@ -3,7 +3,7 @@ import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from 'remo
 import { eggHand, Whisk } from './characters/EggCharacter.js';
 import { KineticCaptions, type KineticCue } from './KineticCaptions.js';
 import { FONTS } from './kit.js';
-import { directKitchenShot, PILOT_STORYBOARD, segmentAt, type Storyboard } from './sets/pipDirection.js';
+import { directKitchenShot, KITCHEN_LENSES, PILOT_STORYBOARD, segmentAt, type Storyboard } from './sets/pipDirection.js';
 import { PipStage, kf, pick, pipBase, pipLocal, wob, type PipAct } from './PipStage.js';
 import { Bulb, Burst } from './PipEgg.js';
 import { CREAM, INK, KitchenTimer, HangingSign, Sparkle, SweatDrop, Steam } from './props/KitchenProps.js';
@@ -34,26 +34,30 @@ const Fly: React.FC<{ kind: 'flour' | 'sugar' | 'butter' | 'chips'; f: number; t
   return <g transform={`rotate(${a.rot} ${a.x} ${a.y - 60})`}><Staple x={a.x} y={a.y} kind={kind} scale={0.9}/></g>;
 };
 const Dust: React.FC<{ d: number }> = ({ d }) => <g opacity={d}>{[[-62, -96, 30, 17], [52, -126, 36, 20], [-22, 8, 42, 22], [72, 58, 28, 15], [-84, 82, 26, 13], [18, -44, 24, 12]].map(([x, y, rx, ry], i) => <ellipse key={i} cx={x} cy={y} rx={rx} ry={ry} fill="#F6F0E2" stroke="#E4D9C0" strokeWidth="3" opacity=".92"/>)}</g>;
-const CardWall: React.FC<{ x?: number; y?: number; s?: number } & Partial<React.ComponentProps<typeof RecipeCard>>> = ({ x = CARD_X, y = CARD_Y, s = CARD_S, ...rest }) => <RecipeCard x={x} y={y} scale={s} {...rest}/>;
+/** The wall card lives in the world; in a tight lens it would leave the frame, so it is pulled left until its right edge is at least 40 px inside. */
+const ShotLens = React.createContext<{ zoom: number; fx: number } | null>(null);
+const keepCardInFrame = (x: number, s: number, lens: { zoom: number; fx: number } | null) => (lens ? Math.min(x, lens.fx + (1080 - 40 - 510) / lens.zoom - 228 * s) : x);
+const CardWall: React.FC<{ x?: number; y?: number; s?: number } & Partial<React.ComponentProps<typeof RecipeCard>>> = ({ x = CARD_X, y = CARD_Y, s = CARD_S, ...rest }) => { const lens = React.useContext(ShotLens); return <RecipeCard x={keepCardInFrame(x, s, lens)} y={y} scale={s} {...rest}/>; };
 
 /** Cold open: the giant cookie, on screen from frame 0, then the three cookies Pip meant to bake. */
 function cold(f: number): Out {
   const a = pipBase(300);
   a.pose = f < 50 ? 'exhausted' : f < 84 ? 'curious' : 'exhausted'; a.look = 1; a.lean = wob(f, 0.12, 2); a.squash = 0.03 * Math.sin(f * 0.2); a.L = { x: -70, y: 70 }; a.R = { x: 70, y: 70 };
   const pop = (t0: number) => kf(f, [[t0, 0], [t0 + 6, 1.2], [t0 + 12, 1]], EASE.settle);
-  const bubble = kf(f, [[56, 0], [60, 1]], EASE.settle);
+  const bubble = kf(f, [[44, 0], [50, 1]], EASE.settle);
   return { act: a,
     front: <><g transform={`translate(690 1040) scale(${0.78 * (1 + 0.012 * Math.sin(f * 0.3))})`}><Tray x={0} y={0} w={800}/><GiantCookie x={0} y={0} t={1}/></g>
       <Steam x={690} y={900} frame={f} count={3} opacity={0.6}/>
-      {f >= 56 && <g transform={`translate(${a.x + 40} 560) scale(${bubble})`}><rect x="-170" y="-70" width="340" height="140" rx="40" fill={CREAM} stroke={INK} strokeWidth="6"/>
-        {[-100, 0, 100].map((cx, i) => <g key={cx} transform={`scale(${pop(60 + i * 7)})`}><Cookie x={cx} y={0} r={36}/></g>)}</g>}
-      {f >= 60 && [0, 1].map((i) => <Sparkle key={i} x={[a.x - 150, a.x + 190][i]!} y={[500, 520][i]!} s={1.1} t={((f - 60 + i * 12) % 36) / 36}/>)}</> };
+      {f >= 44 && <g transform={`translate(${a.x + 40} 560) scale(${bubble})`}><rect x="-170" y="-70" width="340" height="140" rx="40" fill={CREAM} stroke={INK} strokeWidth="6"/>
+        {[-100, 0, 100].map((cx) => <circle key={`g${cx}`} cx={cx} cy={0} r={36} fill="none" stroke="#B9AA8F" strokeWidth="5" strokeDasharray="9 9"/>)}
+        {[-100, 0, 100].map((cx, i) => <g key={cx} transform={`scale(${pop(54 + i * 6)})`}><Cookie x={cx} y={0} r={36}/></g>)}</g>}
+      {f >= 50 && [0, 1].map((i) => <Sparkle key={i} x={[a.x - 150, a.x + 190][i]!} y={[500, 520][i]!} s={1.1} t={((f - 60 + i * 12) % 36) / 36}/>)}</> };
 }
 
 function hook(f: number): Out {
   const a = pipBase(430);
   if (f < 66) {
-    a.x = kf(f, [[0, 190], [34, 440], [48, 430]], EASE.camera); a.stride = f < 36 ? f * 1.05 : 0; a.pose = 'determined'; a.pupil = 1.1;
+    a.x = kf(f, [[0, 310], [34, 440], [48, 430]], EASE.camera); a.stride = f < 36 ? f * 1.05 : 0; a.pose = 'determined'; a.pupil = 1.1;
     a.squash = f >= 34 && f < 48 ? 0.14 * Math.sin((f - 34) / 14 * Math.PI) : 0; a.lean = f < 34 ? 14 : kf(f, [[34, 14], [48, 0]]);
     a.rightArm = -100 + wob(f, 0.5, 5);
   } else {
@@ -168,9 +172,9 @@ function reset(f: number): Out {
   const a = pipBase(500);
   if (f < 80) {
     const rp = kf(f, [[8, 0], [70, 6.95]], EASE.camera);
-    const tip = { x: CARD2.x - 120 * CARD2.s + 40, y: lineY(rp) };
-    a.pose = 'thinking'; a.look = 1; a.lookY = -0.3; a.lean = 3; a.R = pipLocal(tip.x + 34, tip.y - 49, a.x); a.L = { x: -64, y: 84 };
-    return { act: a, behind: <CardWall x={CARD2.x} y={CARD2.y} s={CARD2.s} read={f < 8 ? -1 : rp} checked={0}/>, front: <Pencil x={tip.x} y={tip.y} angle={35} scale={0.9}/> };
+    const tip = { x: CARD2.x - 176 * CARD2.s, y: lineY(rp) };
+    a.pose = 'thinking'; a.look = 1; a.lookY = -0.3; a.lean = 3; a.R = pipLocal(tip.x - 34, tip.y - 49, a.x); a.L = { x: -64, y: 84 };
+    return { act: a, behind: <CardWall x={CARD2.x} y={CARD2.y} s={CARD2.s} read={f < 8 ? -1 : rp} checked={0}/>, front: <Pencil x={tip.x} y={tip.y} angle={-35} scale={0.9}/> };
   }
   const u = f - 80; a.x = 500; a.pose = u < 20 ? 'curious' : 'determined'; a.lean = wob(u, 0.18, 3); a.look = 1; a.R = { x: 74, y: 60 }; a.squash = u === 24 ? 0.08 : 0;
   return { act: a, behind: <CardWall x={CARD2.x} y={CARD2.y} s={CARD2.s} checked={0}/>, front: <>{<Pencil x={a.x + 74 * 1.05} y={860 + 60 * 1.05} angle={-10} scale={0.9}/>}<Bulb x={a.x + 10} y={600} s={kf(u, [[20, 0], [28, 1.2], [36, 1]], EASE.settle) * (u > 60 ? kf(u, [[60, 1], [70, 0]]) : 1)} f={f}/></> };
@@ -257,7 +261,7 @@ function close(f: number): Out {
   const chips = [0, 1, 2, 3, 4, 5].map((i) => { const p = clamp01((u - 36) / 26), ang = -2.7 + i * 0.52; return p > 0 ? <ellipse key={i} cx={cx + Math.cos(ang) * 150 * p} cy={cy - 20 + Math.sin(ang) * 120 * p + 150 * p * p} rx="13" ry="8" fill="#4A2A1E" stroke="#2E1812" strokeWidth="2" transform={`rotate(${p * 400} ${cx} ${cy})`} opacity={1 - p * 0.25}/> : null; });
   return { act: a, behind: <CardWall checked={7} circled={1}/>, front: <><Cookie x={cx} y={cy + 60} r={64}/>{chips}
     {u >= 40 && <g transform={`translate(${cx - 10} ${cy - 215}) rotate(-6) scale(${kf(u, [[40, 0], [48, 1.15], [56, 1]], EASE.settle)})`}><text textAnchor="middle" fontFamily="Lilita One" fontSize="62" fill="#FFD76A" stroke={INK} strokeWidth="10" paintOrder="stroke">SURPRISE!</text></g>}
-    {u >= 38 && [0, 1, 2, 3].map((i) => <Sparkle key={i} x={[cx - 90, cx + 120, cx + 30, cx - 20][i]!} y={[cy - 80, cy - 60, cy - 150, cy + 20][i]!} s={1.2} t={((u - 38 + i * 6) % 30) / 30}/>)}</> };
+    {u >= 38 && [0, 1, 2, 3].map((i) => <Sparkle key={i} x={[cx + 150, cx + 200, cx + 120, cx + 215][i]!} y={[cy - 20, cy + 70, cy + 150, cy + 190][i]!} s={1.2} t={((u - 38 + i * 6) % 30) / 30}/>)}</> };
 }
 
 const SCENES: Record<PilotBeat, (f: number) => Out> = { cold, hook, skip, mess, turn, clock, shortcut, result, reset, plan, calm, payoff, close };
@@ -289,10 +293,11 @@ const PilotScene: React.FC<{ beat: NarrationBeat; board: Storyboard }> = ({ beat
   if (seg.kind === 'insert') return <Insert beat={id} f={f}/>;
   const out = SCENES[id](f);
   const day2 = DAY2.includes(id);
-  return <>
+  const lens = { zoom: KITCHEN_LENSES[seg.shot!.shot], fx: seg.shot!.focus[0] };
+  return <ShotLens.Provider value={lens}>
     <PipStage id={`pilot-${id}`} shot={directKitchenShot(seg.shot!)} palette={day2 ? 'sage' : 'midnight'} frame={f} act={out.act} behind={out.behind} front={out.front} held={out.held} hidePip={(id === 'plan' && f < 62) || (id === 'calm' && f >= 92)}/>
     {id === 'reset' && f < 60 && <AbsoluteFill><div style={{ position: 'absolute', top: 150, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: kf(f, [[0, 0], [8, 1], [46, 1], [60, 0]]) }}><div style={{ padding: '8px 30px 12px', background: '#FFD76A', color: '#12141C', fontFamily: 'Lilita One', fontSize: 44, letterSpacing: 4, borderRadius: 30 }}>NEXT DAY</div></div></AbsoluteFill>}
-  </>;
+  </ShotLens.Provider>;
 };
 
 export const PipPilot: React.FC<PilotProps> = ({ beats, audio, captions, direction = PILOT_STORYBOARD }) => <AbsoluteFill><style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}

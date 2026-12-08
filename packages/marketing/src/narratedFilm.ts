@@ -5,7 +5,7 @@ import path from 'node:path';
 import { planProduction } from '@halyard/core';
 import type { KineticCue } from '../video/KineticCaptions.js';
 import { renderFoley, mixTimeline, type FoleyCue } from './foley.js';
-import { attachWordTimings, cueChecks, narrationEvidence, prepareLocalNarration, type NarrationBeat, type NarrationLine } from './localNarration.js';
+import { attachWordTimings, cueChecks, finalBlock, lastCaptionEndSeconds, narrationEvidence, prepareLocalNarration, type NarrationBeat, type NarrationLine } from './localNarration.js';
 import { motionChecks } from './motionQa.js';
 import { REPO_ROOT } from './runContext.js';
 import { studioFontAssets } from './studioFonts.js';
@@ -53,7 +53,7 @@ export async function makeNarratedFilm(spec: NarratedFilmSpec, opts: { outDir: s
   const foleyCues = spec.foley(narration.beats);
   const foley = renderFoley(path.join(st.pub, 'audio', 'foley'), foleyCues);
   const inputs = [...narration.voices.map((voice, i) => ({ file: voice.file, at: narration.beats[i]!.from / FPS + 0.3, gain: 1 })), ...foley.inputs];
-  mixTimeline({ inputs, seconds: narration.frames / FPS, out: path.join(st.pub, 'audio', 'episode.wav') });
+  mixTimeline({ inputs, seconds: narration.frames / FPS, out: path.join(st.pub, 'audio', 'episode.wav'), lastWordEnd: lastCaptionEndSeconds(narration) });
   const props = spec.props({ beats: narration.beats, frames: narration.frames, audio: 'audio/episode.wav', captions });
   writeJson(path.join(st.dir, 'render-props.json'), props);
   writeFileSync(path.join(out, 'narration-script.txt'), spec.script.map((l) => l.text).join('\n'));
@@ -79,7 +79,7 @@ export async function makeNarratedFilm(spec: NarratedFilmSpec, opts: { outDir: s
     outputs: { video, slides: [] },
     posts: video ? Object.fromEntries((spec.platforms ?? ['tiktok' as PlatformKey]).map((platform) => [platform === 'instagram' ? 'instagram_reel' : platform, { platform, kind: 'video' as const, media: [video], text: spec.postText, ai_voice: true }])) : {},
     sources: [...spec.sources], claims: [...spec.claims],
-    assets: [...studioFontAssets(st), ...staged, ...sources, ...foley.assets, ...voices.assets], qa: { passed: checks.every((c) => c.passed), checks }, cost_usd: 0,
+    assets: [...studioFontAssets(st), ...staged, ...sources, ...foley.assets, ...voices.assets], qa: { passed: checks.every((c) => c.passed), checks }, cost_usd: 0, final: finalBlock(video, narration, narration.frames),
     disclosures: {
       productionPlan: planProduction({ channel: 'short_video', media: 'video', sourced: spec.sources.length > 0 }), ...voices.disclosures,
       productionReview: 'PENDING: no independent concept/storyboard/final-media review is attached. Producer self-critique only; an independent reviewer attaches review via attach-review.',

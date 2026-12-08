@@ -298,6 +298,24 @@ async function main(): Promise<void> {
     report(await makeTomatoCourt({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
     return;
   }
+  if (cmd === 'pip-board') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk pip-board --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makePipBoard } = await import('./formats/pipBoard.js');
+    report(await makePipBoard({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
+  if (cmd === 'nut-puzzle') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk nut-puzzle --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makeNutPuzzle } = await import('./formats/nutPuzzle.js');
+    report(await makeNutPuzzle({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
+  if (cmd === 'pop-story') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk pop-story --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makePopStory } = await import('./formats/popStory.js');
+    report(await makePopStory({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
   if (cmd === 'pip-pilot') {
     if (!flag('--out')) throw new Error('usage: pnpm mk pip-pilot --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
     const { makePipPilot } = await import('./formats/pipPilot.js');

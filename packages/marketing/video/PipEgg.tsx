@@ -50,7 +50,7 @@ function hook(f: number): Out {
   return {
     act: a,
     behind: <>
-      <g><Note x={790} y={640} scale={noteS} angle={kf(f, [[0, 8], [8, -3]], EASE.settle)}/></g>
+      <g><Note x={f >= 46 ? 700 : 790} y={640} scale={f >= 46 ? noteS * 0.875 : noteS} angle={kf(f, [[0, 8], [8, -3]], EASE.settle)}/></g>
       <CuttingBoard x={BOARD_X - 30} y={BOARD_Y} w={440}/>
     </>,
     front: <><Cleaver x={BOARD_X - 30} y={edge} angle={jig}/><Burst x={BOARD_X - 30} y={1018} t={t / 12}/></>,

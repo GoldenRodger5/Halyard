@@ -48,7 +48,7 @@ export function pilotFoley(beats: ReadonlyArray<{ id: string; from: number; fram
 export const PILOT_PRODUCTION_SOURCES = ['video/PipPilot.tsx', 'video/PipStage.tsx', 'video/PipEgg.tsx', 'video/props/PipProps.tsx', 'video/props/KitchenProps.tsx', 'video/KineticCaptions.tsx', 'video/characters/EggCharacter.tsx', 'video/sets/KitchenSet.tsx', 'video/sets/pipDirection.ts', 'src/formats/pipPilot.ts', 'src/narratedFilm.ts', 'src/motionQa.ts', 'src/foley.ts', 'src/localNarration.ts', 'src/studio.ts', 'video/kit.tsx', 'video/premium/motion.ts'] as const;
 
 export const PILOT_SPEC: NarratedFilmSpec = {
-  studioId: 'pip-reads-the-recipe', compositionId: 'PipPilot', outName: 'pip-reads-the-whole-recipe-v2', format: 'original-character-pilot',
+  studioId: 'pip-reads-the-recipe', compositionId: 'PipPilot', outName: 'pip-reads-the-whole-recipe-v3', format: 'original-character-pilot',
   script: PILOT_SCRIPT, band: { minSeconds: 65, maxSeconds: 90 }, foley: pilotFoley,
   props: (n) => ({ ...n, direction: PILOT_STORYBOARD } satisfies PilotProps),
   keyFrames: (beats) => beats.flatMap((b) => (PILOT_STORYBOARD[b.id] ?? []).map((s, i, all) => { const a = s.from < 0 ? b.frames + s.from : s.from; const nx = all[i + 1]; const e = nx ? (nx.from < 0 ? b.frames + nx.from : nx.from) : b.frames; return b.from + Math.min(b.frames - 1, Math.round(a + (e - a) * 0.6)); })),

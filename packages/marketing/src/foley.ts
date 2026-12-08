@@ -56,9 +56,12 @@ export function renderFoley(dir: string, cues: readonly FoleyCue[]) {
 }
 
 /** Mixes narration lines and foley cues onto one timeline; trims/pads to the film length. */
-export function mixTimeline(opts: { inputs: ReadonlyArray<{ file: string; at: number; gain: number }>; seconds: number; out: string }) {
+/** The mix tail: foley may ring for `ring` seconds after the last spoken word, then everything fades to silence over `fade` seconds, so the final hold is quiet. */
+export const TAIL_RING_SECONDS = 0.35, TAIL_FADE_SECONDS = 0.5;
+export const tailFade = (lastWordEnd: number) => `afade=t=out:st=${(lastWordEnd + TAIL_RING_SECONDS).toFixed(3)}:d=${TAIL_FADE_SECONDS}`;
+export function mixTimeline(opts: { inputs: ReadonlyArray<{ file: string; at: number; gain: number }>; seconds: number; out: string; lastWordEnd?: number }) {
   const filters = opts.inputs.map((input, i) => `[${i}:a]aformat=sample_rates=48000:channel_layouts=mono,volume=${input.gain},adelay=${Math.round(input.at * 1000)}|${Math.round(input.at * 1000)}[a${i}]`);
-  filters.push(`${opts.inputs.map((_, i) => `[a${i}]`).join('')}amix=inputs=${opts.inputs.length}:normalize=0:dropout_transition=0,apad=whole_dur=${opts.seconds},atrim=0:${opts.seconds},aformat=channel_layouts=stereo[m]`);
+  filters.push(`${opts.inputs.map((_, i) => `[a${i}]`).join('')}amix=inputs=${opts.inputs.length}:normalize=0:dropout_transition=0,apad=whole_dur=${opts.seconds},atrim=0:${opts.seconds},${opts.lastWordEnd === undefined ? '' : tailFade(opts.lastWordEnd) + ','}aformat=channel_layouts=stereo[m]`);
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...opts.inputs.flatMap((input) => ['-i', input.file]), '-filter_complex', filters.join(';'), '-map', '[m]', '-ar', '48000', '-ac', '2', opts.out]);
   return opts.out;
 }

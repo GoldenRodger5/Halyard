@@ -33,7 +33,7 @@ export function courtFoley(beats: ReadonlyArray<{ id: string; from: number; fram
 export const COURT_PRODUCTION_SOURCES = ['video/TomatoCourt.tsx', 'video/trivia/kinetic.tsx', 'video/trivia/FruitArt.tsx', 'video/KineticCaptions.tsx', 'video/props/KitchenProps.tsx', 'src/formats/tomatoCourt.ts', 'src/narratedFilm.ts', 'src/motionQa.ts', 'src/foley.ts', 'src/localNarration.ts', 'src/studio.ts', 'video/kit.tsx', 'video/premium/motion.ts'] as const;
 const SOURCED = ['hook', 'tax', 'sue', 'botany', 'twist', 'verdict', 'close'];
 export const COURT_SPEC: NarratedFilmSpec = {
-  studioId: 'tomato-court', compositionId: 'TomatoCourt', outName: 'the-tomato-that-went-to-court-v2', format: 'food-history',
+  studioId: 'tomato-court', compositionId: 'TomatoCourt', outName: 'the-tomato-that-went-to-court-v3', format: 'food-history',
   script: COURT_SCRIPT, band: { minSeconds: 30, maxSeconds: 45 }, foley: courtFoley,
   props: (n) => ({ ...n } satisfies TomatoCourtProps),
   keyFrames: (beats) => beats.map((b) => b.from + Math.round(b.frames * 0.62)),
