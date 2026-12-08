@@ -11,7 +11,7 @@ import { ease, EASE } from './premium/motion.js';
 import type { NarrationBeat } from '../src/localNarration.js';
 
 export const REST_BEATS = ['hook', 'rule', 'calm', 'fight', 'hands', 'ding', 'takeaway'] as const;
-export const REST_VISIBLE_COPY = ['3:00', 'REST 3 MIN', '145°F', 'then REST 3 MIN', 'GRRR', 'USDA FSIS safe temperature chart'];
+export const REST_VISIBLE_COPY = ['3:00', 'REST 3 MIN', '145°F', 'then REST 3 MIN', 'GRRR', 'USDA FSIS safe temperature chart', 'measured with a food thermometer'];
 export interface PipRestProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[]; direction?: Storyboard }
 
 const S = 1.05, FOOT = 860, PIP_X = 330, STEAK_X = 770, BOARD_Y = 1018, TIMER_X = 570, TIMER_Y = 1040, TIMER_S = 0.9;
@@ -43,7 +43,7 @@ function act(beat: string, seg: string, f: number, bf: number): Act {
   const end = bf - f;
   if (beat === 'hook') {
     a.pose = 'tempted'; a.pupil = 1.35;
-    if (seg === 'a') { a.lean = ease(f, [0, 46], [0, 9], EASE.inOut); a.squash = -0.02 * Math.sin(f * 0.5); a.extra = <path d={`M10 108Q14 ${122 + f * 0.7} 10 ${130 + f * 0.9}`} stroke="#9CDCD9" strokeWidth="9" strokeLinecap="round" fill="none"/>; }
+    if (seg === 'a') { a.x = 485; a.lean = ease(f, [0, 46], [0, 9], EASE.inOut); a.squash = -0.02 * Math.sin(f * 0.5); a.extra = <path d={`M10 108Q14 ${122 + f * 0.7} 10 ${130 + f * 0.9}`} stroke="#9CDCD9" strokeWidth="9" strokeLinecap="round" fill="none"/>; }
     else {
       const t = f - 46; const up = ease(t, [0, 14], [0, 1], EASE.settle);
       a.pose = t < 30 ? 'tempted' : 'determined';
@@ -204,6 +204,7 @@ const PipRestScene: React.FC<{ beat: NarrationBeat; board: Storyboard }> = ({ be
     <g transform={kitchenCamera(shot)}>
       <CuttingBoard x={STEAK_X - 50} y={BOARD_Y} w={450}/>
       <g transform={`translate(0 ${sizzle})`}><Steak x={STEAK_X} y={BOARD_Y} cut={A.cut} cutAt={40}/></g>
+      {(id === 'hook' || id === 'rule') && <g transform={`translate(${STEAK_X - 60} ${BOARD_Y - 70})`} stroke={INK} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"><path d="M0 0L-62 -150" stroke="#B9C3C9" strokeWidth="11"/><path d="M0 0L-62 -150" stroke="#E8EEF1" strokeWidth="5"/><rect x="-128" y="-218" width="124" height="68" rx="14" fill="#1B2A31"/><text x="-66" y="-168" textAnchor="middle" fontFamily="Lilita One" fontSize="38" fill="#9BF2C3" stroke="none">145°F</text></g>}
       <Steam x={STEAK_X - 10} y={BOARD_Y - 118} frame={f} count={id === 'hands' ? 3 : 4} opacity={0.5 + 0.4 * (id === 'hook' ? 1 : 0.7) + steamBurst}/>
       {steamBurst > 0 && <Steam x={STEAK_X + 40} y={BOARD_Y - 80} frame={f * 2} count={5} opacity={steamBurst} rise={230}/>}
       {id === 'calm' && seg === 'b' && f > 44 && <path d="M770 900C700 830 600 900 520 840S420 812 392 800" fill="none" stroke={CREAM} strokeWidth="9" strokeLinecap="round" strokeDasharray="1200" strokeDashoffset={1200 * (1 - ease(f, [46, 66], [0, 1], EASE.settle)) + (f > bf - 24 ? 1200 * ease(f, [bf - 24, bf - 16], [0, 1], EASE.exit) : 0)} opacity=".55"/>}
@@ -213,10 +214,11 @@ const PipRestScene: React.FC<{ beat: NarrationBeat; board: Storyboard }> = ({ be
       </g>
       <g transform={`translate(${TIMER_X + (timerFlash ? wob(f, 3, 3) : 0)} ${TIMER_Y})`}><KitchenTimer x={0} y={0} scale={TIMER_S} text={timerText} frame={f} ringing={ringing} fill={fillBar}/></g>
       {id === 'hands' && seg === 'a' && (f % 52 < 26) && f > 10 && <g transform={`translate(${PIP_X + wob(f, 2.1, 3)} 955) rotate(-8) scale(${1 + 0.08 * Math.sin(f * 1.4)})`}><text textAnchor="middle" fontFamily="Lilita One" fontSize="64" fill={CREAM} stroke={INK} strokeWidth="9" paintOrder="stroke" letterSpacing="3">GRRR</text></g>}
-      {id === 'takeaway' && <g transform={`translate(0 ${(1 - signIn) * -420})`}><HangingSign x={720} y={520} w={470} h={236} angle={Math.sin(f * 0.1) * 1.3 * (1 - Math.min(1, (f - 20) / 40))}>
-        <text x="0" y="-10" textAnchor="middle" fontFamily="Lilita One" fontSize="112" fill="#C1432E">145°F</text>
-        <text x="0" y="52" textAnchor="middle" fontFamily="Lilita One" fontSize="50" fill={INK}>then REST 3 MIN</text>
-        <text x="0" y="92" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="26" fill="#5A4A60">USDA FSIS safe temperature chart</text>
+      {id === 'takeaway' && <g transform={`translate(0 ${(1 - signIn) * -420})`}><HangingSign x={700} y={520} w={580} h={310} angle={Math.sin(f * 0.1) * 1.3 * (1 - Math.min(1, (f - 20) / 40))}>
+        <text x="0" y="-34" textAnchor="middle" fontFamily="Lilita One" fontSize="108" fill="#C1432E">145°F</text>
+        <text x="0" y="14" textAnchor="middle" fontFamily="Lilita One" fontSize="34" fill="#2F6FD0">measured with a food thermometer</text>
+        <text x="0" y="70" textAnchor="middle" fontFamily="Lilita One" fontSize="50" fill={INK}>then REST 3 MIN</text>
+        <text x="0" y="116" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="26" fill="#5A4A60">USDA FSIS safe temperature chart</text>
       </HangingSign></g>}
     </g>
   </svg></AbsoluteFill>;

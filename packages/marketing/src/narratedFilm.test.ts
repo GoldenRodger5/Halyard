@@ -8,6 +8,8 @@ import { COURT_SPEC, COURT_SCRIPT, courtFoley } from './formats/tomatoCourt.js';
 import { HALF_EGG_SPEC, HALF_EGG_SCRIPT, halfEggFoley } from './formats/pipEgg.js';
 import { PILOT_SPEC, PILOT_SCRIPT, pilotFoley } from './formats/pipPilot.js';
 import { FPS } from './studio.js';
+import { BERRY_SOURCES, BERRY_SCRIPT } from './formats/foodPuzzle.js';
+import { REST_SCRIPT } from './formats/pipRest.js';
 
 const specs = [
   { name: 'half egg', spec: HALF_EGG_SPEC, script: HALF_EGG_SCRIPT, beats: HALF_EGG_BEATS, foley: halfEggFoley },
@@ -37,13 +39,26 @@ describe('2026-12-08 narrated films', () => {
     expect(PILOT_SPEC.commercial).toBeUndefined();
     expect(PILOT_SPEC.sources).toEqual([]);
     expect(fakeBeats(PILOT_SCRIPT).reduce((n, b) => n + b.frames, 0) / FPS).toBeGreaterThan(65);
-    for (const id of PILOT_BEATS) expect(PILOT_STORYBOARD[id]?.length, id).toBeGreaterThanOrEqual(2);
+    // The cold open is one continuous held take on the giant cookie; every other beat cuts.
+    for (const id of PILOT_BEATS.filter((b) => b !== 'cold')) expect(PILOT_STORYBOARD[id]?.length, id).toBeGreaterThanOrEqual(2);
+    expect(PILOT_STORYBOARD.cold?.length).toBe(1);
     for (const id of HALF_EGG_BEATS) expect(HALF_EGG_STORYBOARD[id]?.length, id).toBeGreaterThanOrEqual(2);
   });
   it('the tomato film cites two fetched sources and states their limits', () => {
     expect(COURT_SPEC.sources.map((s) => s.id)).toEqual(['nixHeddenLoc', 'nixHeddenCornell']);
     expect(COURT_SPEC.sources.every((s) => s.url.startsWith('https://') && s.quote.length > 40)).toBe(true);
     expect(COURT_SPEC.uncertainty).toContain('same opinion');
+  });
+  it('review fixes 2026-12-08: wording that the reviewer flagged stays fixed', () => {
+    expect(PILOT_SCRIPT[0]!.id).toBe('cold');
+    expect(PILOT_SCRIPT.map((l) => l.id)).not.toContain('go');
+    expect(COURT_SCRIPT.find((l) => l.id === 'botany')!.text).not.toMatch(/court agreed/i);
+    expect(COURT_SCRIPT.find((l) => l.id === 'botany')!.text).toMatch(/accepted/);
+    expect(HALF_EGG_SCRIPT.find((l) => l.id === 'weigh')!.text).toMatch(/without the shell/);
+    expect(HALF_EGG_SPEC.postText).toMatch(/without the shell/);
+    expect(REST_SCRIPT.find((l) => l.id === 'takeaway')!.text).toMatch(/thermometer/);
+    expect(BERRY_SOURCES.map((s) => s.id)).toContain('leewardBotany');
+    expect(BERRY_SCRIPT.find((l) => l.id === 'clue1')!.text).toMatch(/ovary/);
   });
   it('kf eases between keys and holds both ends', () => {
     expect(kf(-5, [[0, 10], [10, 20]])).toBe(10);

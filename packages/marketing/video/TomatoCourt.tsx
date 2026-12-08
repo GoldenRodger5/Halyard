@@ -12,7 +12,7 @@ import type { NarrationBeat } from '../src/localNarration.js';
  * Facts are taken from the opinion's own text (Cornell LII transcription; Library of Congress U.S. Reports scan).
  */
 export const COURT_BEATS = ['hook', 'tax', 'sue', 'botany', 'twist', 'verdict', 'close'] as const;
-export const COURT_VISIBLE_COPY = ['FOOD HISTORY', '1893', 'WHAT IS A TOMATO?', 'TARIFF ACT OF 1883', 'VEGETABLES', '10% TAX', 'FRUIT', 'FREE', 'WEST INDIES', 'NEW YORK', '1886', 'DUTY PAID', 'SUED 1887', 'FRUIT?', 'FRUIT OF A VINE', 'BOTANICALLY SPEAKING', 'EVERYDAY WORDS', 'DINNER', 'DESSERT', 'VEGETABLE', 'MAY 10, 1893', 'NIX v. HEDDEN', '149 U.S. 304', 'BOTANY', 'TARIFF LAW', 'Sources: Nix v. Hedden, 149 U.S. 304 (1893), Library of Congress and Cornell LII'];
+export const COURT_VISIBLE_COPY = ['SOURCES', 'Library of Congress, Cornell LII', 'FOOD HISTORY', '1893', 'WHAT IS A TOMATO?', 'TARIFF ACT OF 1883', 'VEGETABLES', '10% TAX', 'FRUIT', 'FREE', 'WEST INDIES', 'NEW YORK', '1886', 'DUTY PAID', 'SUED 1887', 'FRUIT?', 'FRUIT OF A VINE', 'BOTANICALLY SPEAKING', 'EVERYDAY WORDS', 'DINNER', 'DESSERT', 'VEGETABLE', 'MAY 10, 1893', 'NIX v. HEDDEN', '149 U.S. 304', 'BOTANY', 'TARIFF LAW', 'Sources: Nix v. Hedden, 149 U.S. 304 (1893), Library of Congress and Cornell LII'];
 export interface TomatoCourtProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[] }
 
 const CREAM = '#FFF5DA', GOLD = '#FFD76A', RED = '#E5483B', GREEN = '#8FE388', INK = '#2A2433', PAPER = '#F3EBD7';
@@ -22,7 +22,7 @@ const Frame: React.FC<{ children: React.ReactNode; glow?: string; tag?: string }
 const pop = (f: number, at: number) => spring({ frame: f - at, fps: 30, config: POP });
 
 const Courthouse: React.FC<{ x: number; y: number; s?: number; f: number }> = ({ x, y, s = 1, f }) => {
-  const rise = ease(f, [0, 22], [0, 1], EASE.settle);
+  const rise = ease(f, [-30, -8], [0, 1], EASE.settle);
   return <g transform={`translate(${x} ${y + (1 - rise) * 80}) scale(${s})`} opacity={rise} stroke={INK} strokeWidth="6" strokeLinejoin="round">
     <path d="M-310-230L0-340L310-230Z" fill={PAPER}/><rect x="-320" y="-232" width="640" height="40" fill="#E4D8BB"/>
     {[-240, -80, 80, 240].map((cx) => <g key={cx}><rect x={cx - 30} y="-192" width="60" height="192" fill="#F7F0DE"/><path d={`M${cx - 10} -180V-10M${cx + 10} -180V-10`} stroke="#D8CBA8" strokeWidth="4"/></g>)}
@@ -42,15 +42,15 @@ const Apple: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) 
 
 const Hook: React.FC = () => {
   const f = useCurrentFrame();
-  const drop = ease(f, [40, 54], [-700, 0], EASE.exit), bounce = f > 54 ? Math.max(0, 22 * Math.exp(-(f - 54) / 6) * Math.sin((f - 54) * 0.9)) : 0;
-  const q = pop(f, 66);
+  const hop = 70 * Math.abs(Math.sin(f * 0.13)), squash = 1 - 0.07 * Math.max(0, Math.cos(f * 0.26));
+  const q = pop(f, 30);
   return <Frame>
-    <KineticType y={470} size={170} lines={[[{ t: '1893', at: -8, color: GOLD }]]}/>
-    <KineticType y={640} size={82} lines={[[{ t: 'WHAT', at: 6 }, { t: 'IS', at: 9 }, { t: 'A', at: 12 }, { t: 'TOMATO?', at: 16, color: RED }]]}/>
+    <KineticType y={470} size={170} lines={[[{ t: '1893', at: -40, color: GOLD }]]}/>
+    <KineticType y={640} size={82} lines={[[{ t: 'WHAT', at: -40 }, { t: 'IS', at: -40 }, { t: 'A', at: -40 }, { t: 'TOMATO?', at: -40, color: RED }]]}/>
     <Courthouse x={540} y={1120} s={1.15} f={f}/>
-    <g transform={`translate(540 ${960 + drop - bounce}) scale(${1.9 - 0.15 * Math.max(0, Math.sin((f - 54) * 0.3))})`}><FruitArt id="tomato"/></g>
-    {f > 54 && <g transform={`translate(850 ${860}) scale(${q})`}><text textAnchor="middle" fontFamily="Lilita One" fontSize="150" fill={GOLD} stroke={INK} strokeWidth="14" paintOrder="stroke">?</text></g>}
-    {[0, 1, 2].map((i) => <Sparkle key={i} x={[360, 760, 560][i]!} y={[880, 900, 760][i]!} s={1.3} t={(f - 58 - i * 4) / 22}/>)}
+    <g transform={`translate(540 ${1010 - hop}) scale(${1.9 * (2 - squash)} ${1.9 * squash})`}><FruitArt id="tomato"/></g>
+    {f > 30 && <g transform={`translate(850 ${860}) scale(${q})`}><text textAnchor="middle" fontFamily="Lilita One" fontSize="150" fill={GOLD} stroke={INK} strokeWidth="14" paintOrder="stroke">?</text></g>}
+    {[0, 1, 2].map((i) => <Sparkle key={i} x={[360, 760, 560][i]!} y={[880, 900, 760][i]!} s={1.3} t={(f - 34 - i * 4) / 22}/>)}
   </Frame>;
 };
 
@@ -159,10 +159,12 @@ const Close: React.FC = () => {
   const l = pop(f, 4), r = pop(f, 40), line = ease(f, [76, 92], [0, 1], EASE.settle);
   return <Frame glow="#2A3A4A">
     <KineticType y={450} size={84} lines={[[{ t: 'TWO', at: 0 }, { t: 'ANSWERS', at: 4 }]]}/>
-    <g transform={`translate(300 ${870 + 9 * Math.sin(f / 9)}) scale(${l})`}><rect x="-210" y="-250" width="420" height="500" rx="30" fill="#1E2331" stroke={GREEN} strokeWidth="7"/><g transform="translate(0 -30) scale(1.2)"><FruitArt id="tomato" mode="cut"/></g><text y="200" textAnchor="middle" fontFamily="Lilita One" fontSize="50" fill={GREEN}>BOTANY: FRUIT</text></g>
-    <g transform={`translate(780 ${870 + 9 * Math.sin(f / 9 + 2)}) scale(${r})`}><rect x="-210" y="-250" width="420" height="500" rx="30" fill="#1E2331" stroke={GOLD} strokeWidth="7"/><g transform="translate(0 -30) scale(1.2)"><FruitArt id="tomato"/></g><text y="200" textAnchor="middle" fontFamily="Lilita One" fontSize="50" fill={GOLD}>LAW: VEGETABLE</text></g>
-    <text x="540" y="1230" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="28" fill="#A7AEC4" opacity={line}>Sources: Nix v. Hedden, 149 U.S. 304 (1893)</text>
-    <text x="540" y="1268" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="28" fill="#A7AEC4" opacity={line}>Library of Congress and Cornell LII</text>
+    <g transform={`translate(300 ${790 + 9 * Math.sin(f / 9)}) scale(${l})`}><rect x="-210" y="-250" width="420" height="500" rx="30" fill="#1E2331" stroke={GREEN} strokeWidth="7"/><g transform="translate(0 -30) scale(1.2)"><FruitArt id="tomato" mode="cut"/></g><text y="200" textAnchor="middle" fontFamily="Lilita One" fontSize="50" fill={GREEN}>BOTANY: FRUIT</text></g>
+    <g transform={`translate(780 ${790 + 9 * Math.sin(f / 9 + 2)}) scale(${r})`}><rect x="-210" y="-250" width="420" height="500" rx="30" fill="#1E2331" stroke={GOLD} strokeWidth="7"/><g transform="translate(0 -30) scale(1.2)"><FruitArt id="tomato"/></g><text y="200" textAnchor="middle" fontFamily="Lilita One" fontSize="50" fill={GOLD}>LAW: VEGETABLE</text></g>
+    <g opacity={line}><rect x="70" y="1090" width="940" height="170" rx="26" fill="#1E2331" stroke="#3A4157" strokeWidth="5"/>
+      <text x="540" y="1140" textAnchor="middle" fontFamily="Lilita One" fontSize="40" fill={GOLD} letterSpacing="3">SOURCES</text>
+      <text x="540" y="1190" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="40" fill="#E4E8F4">Nix v. Hedden, 149 U.S. 304 (1893)</text>
+      <text x="540" y="1238" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="40" fill="#E4E8F4">Library of Congress, Cornell LII</text></g>
   </Frame>;
 };
 

@@ -14,7 +14,7 @@ import type { NarrationBeat } from '../src/localNarration.js';
  * (whisk, weigh, pour half by weight: King Arthur Baking), and the ending pays the gag off with a tick and a white flag.
  */
 export const HALF_EGG_BEATS = ['hook', 'panic', 'idea', 'mix', 'weigh', 'divide', 'relief'] as const;
-export const HALF_EGG_VISIBLE_COPY = ['RECIPE SAYS', '½ an egg', 'TOP?', 'BOTTOM?', 'NEITHER!', '0 g', '25 g', '50 g', 'LARGE EGG, ABOUT 50 g', 'HALF OF 50 g', 'King Arthur Baking', 'sorry'];
+export const HALF_EGG_VISIBLE_COPY = ['RECIPE SAYS', '½ an egg', 'TOP?', 'BOTTOM?', 'NEITHER!', '0 g', '25 g', '50 g', 'LARGE EGG, ABOUT 50 g', 'WITHOUT THE SHELL', 'HALF OF 50 g', 'King Arthur Baking', 'sorry'];
 export interface HalfEggProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[]; direction?: Storyboard }
 
 interface Out { act: PipAct; behind?: React.ReactNode; front?: React.ReactNode; held?: React.ReactNode }
@@ -46,11 +46,11 @@ function hook(f: number): Out {
     a.R = { x: kf(u, [[0, 120], [9, 74]], EASE.settle), y: kf(u, [[0, 10], [9, 104]], EASE.settle) };
     a.look = f < 66 ? 1 : f < 88 ? -0.2 : 1; a.lean = kf(u, [[0, 0], [10, -7], [60, -7]]); a.squash = 0.04 * Math.sin(u * 0.6);
   }
-  const noteS = kf(f, [[0, 1.55], [5, 0.8], [9, 0.9], [15, 0.8]], EASE.settle);
+  const noteS = kf(f, [[0, 0.8], [5, 0.98], [9, 0.9], [15, 0.8]], EASE.settle);
   return {
     act: a,
     behind: <>
-      <g opacity={Math.min(1, (f + 5) / 5)}><Note x={830} y={640} scale={noteS} angle={kf(f, [[0, 8], [8, -3]], EASE.settle)}/></g>
+      <g><Note x={790} y={640} scale={noteS} angle={kf(f, [[0, 8], [8, -3]], EASE.settle)}/></g>
       <CuttingBoard x={BOARD_X - 30} y={BOARD_Y} w={440}/>
     </>,
     front: <><Cleaver x={BOARD_X - 30} y={edge} angle={jig}/><Burst x={BOARD_X - 30} y={1018} t={t / 12}/></>,
@@ -205,12 +205,14 @@ const Insert: React.FC<{ beat: string; f: number; bf: number }> = ({ beat, f, bf
   const grams = beat === 'weigh' ? 50 : 25;
   const pop = kf(f, [[0, 0.85], [8, 1.06], [14, 1]], EASE.settle);
   const label = beat === 'weigh' ? 'LARGE EGG, ABOUT 50 g' : 'HALF OF 50 g';
+  const shell = beat === 'weigh' ? 'WITHOUT THE SHELL' : '';
   void bf;
   return <AbsoluteFill><svg width="1080" height="1920" viewBox="0 0 1080 1920">
     <rect width="1080" height="1920" fill="#1B2A31"/><circle cx="540" cy="760" r="520" fill="#2B4650" opacity=".7"/>
     <g transform={`translate(540 ${1000 + wob(f, 0.3, 2)}) scale(${pop})`}><g transform="scale(3.1)"><KScale x={0} y={0} scale={1} text={`${grams} g`} glow={1}/></g></g>
     <text x="540" y="1120" textAnchor="middle" fontFamily="Lilita One" fontSize="62" fill={CREAM} letterSpacing="2" opacity={Math.min(1, f / 8)}>{label}</text>
-    <text x="540" y="1180" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="30" fill="#A7C4C1" opacity={Math.min(1, Math.max(0, (f - 6) / 8))}>King Arthur Baking</text>
+    {shell && <text x="540" y="1190" textAnchor="middle" fontFamily="Lilita One" fontSize="52" fill="#FFD76A" letterSpacing="2" opacity={Math.min(1, Math.max(0, (f - 3) / 8))}>{shell}</text>}
+    <text x="540" y={shell ? 1252 : 1180} textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="30" fill="#A7C4C1" opacity={Math.min(1, Math.max(0, (f - 6) / 8))}>King Arthur Baking</text>
     {beat === 'divide' && <path d="M410 700L470 760L600 620" stroke="#9BF2C3" strokeWidth="26" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="400" strokeDashoffset={400 * (1 - Math.min(1, Math.max(0, (f - 10) / 12)))} transform="translate(0 -240)"/>}
   </svg></AbsoluteFill>;
 };

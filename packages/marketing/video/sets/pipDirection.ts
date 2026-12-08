@@ -58,7 +58,7 @@ export function segmentStart(board: Storyboard, beat: string, id: string, beatFr
 /** "Three minutes": temptation versus patience. Six distinct setups; none repeats the front-on counter twice in a row. */
 export const REST_STORYBOARD: Storyboard = {
   hook: [
-    { id: 'a', from: 0, kind: 'world', purpose: 'Close two-shot: Pip\'s dilated eyes against the steaming steak (the craving).', shot: { shot: 'workbench', focus: [585, 905], screenY: 770 } },
+    { id: 'a', from: 0, kind: 'world', purpose: 'Two-shot, Pip fully in frame: his dilated eyes against the steaming steak and its thermometer (the craving).', shot: { shot: 'action', focus: [545, 880], screenY: 780 } },
     { id: 'b', from: 46, kind: 'world', purpose: 'Establishing: kitchen, board, timer, Pip armed with knife and fork.', shot: { shot: 'establishing', focus: [560, 810], screenY: 790 } },
   ],
   rule: [
@@ -124,20 +124,19 @@ export const HALF_EGG_STORYBOARD: Storyboard = {
  * Act two (sage palette): the same recipe, read first. Every beat changes setup at least once.
  */
 export const PILOT_STORYBOARD: Storyboard = {
+  cold: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'Cold open: one giant cookie and a deadpan Pip, then the three cookies he meant to bake.', shot: { shot: 'establishing', focus: [560, 820], screenY: 790 } },
+  ],
   hook: [
     { id: 'a', from: 0, kind: 'world', purpose: 'Pip skids in with a whisk, past the recipe card on the wall.', shot: { shot: 'establishing', focus: [560, 810], screenY: 790 } },
     { id: 'b', from: 66, kind: 'world', purpose: 'Impatience close-up: foot tap, drumming fingers.', shot: { shot: 'reaction', focus: [500, 820], screenY: 770 } },
   ],
   skip: [
-    { id: 'a', from: 0, kind: 'world', purpose: 'He reads the first line, then waves the card away.', shot: { shot: 'action', focus: [660, 820], screenY: 770 } },
+    { id: 'a', from: 0, kind: 'world', purpose: 'He reads the first line, then waves the card away.', shot: { shot: 'action', focus: [570, 820], screenY: 770 } },
     { id: 'b', from: 78, kind: 'world', purpose: 'His stomach answers for him.', shot: { shot: 'reaction', focus: [500, 820], screenY: 770 } },
   ],
-  go: [
-    { id: 'a', from: 0, kind: 'world', purpose: 'Ingredients fly into the bowl; the card ticks over.', shot: { shot: 'action', focus: [610, 880], screenY: 780 } },
-    { id: 'b', from: 90, kind: 'world', purpose: 'Workbench: whisking at full speed.', shot: { shot: 'workbench', focus: [640, 910], screenY: 790 } },
-  ],
   mess: [
-    { id: 'a', from: 0, kind: 'world', purpose: 'Flour, dough and chips everywhere; Pip does not notice.', shot: { shot: 'action', focus: [610, 880], screenY: 780 } },
+    { id: 'a', from: 0, kind: 'world', purpose: 'Flour, dough and chips everywhere; Pip does not notice.', shot: { shot: 'action', focus: [560, 880], screenY: 780 } },
     { id: 'b', from: 88, kind: 'world', purpose: 'Ta-da: the dough ball held high. Pip feels like a professional.', shot: { shot: 'reaction', focus: [560, 800], screenY: 770 } },
   ],
   turn: [
@@ -153,27 +152,23 @@ export const PILOT_STORYBOARD: Storyboard = {
     { id: 'b', from: 70, kind: 'world', purpose: 'Hoping: eyes closed, hands clasped at the oven window.', shot: { shot: 'workbench', focus: [770, 910], screenY: 790 } },
   ],
   result: [
-    { id: 'a', from: 0, kind: 'world', purpose: 'Through the oven window the dough spreads into one giant cookie.', shot: { shot: 'workbench', focus: [880, 900], screenY: 790 } },
+    { id: 'a', from: 0, kind: 'world', purpose: 'Through the oven window the dough spreads into one giant cookie.', shot: { shot: 'workbench', focus: [800, 900], screenY: 790 } },
     { id: 'b', from: 86, kind: 'world', purpose: 'Deadpan: Pip and the giant cookie. Technically, a cookie.', shot: { shot: 'reaction', focus: [610, 810], screenY: 770 } },
   ],
   reset: [
-    { id: 'a', from: 0, kind: 'world', purpose: 'Next day, daylight: Pip reads the card line by line with a pencil.', shot: { shot: 'action', focus: [680, 760], screenY: 770 } },
+    { id: 'a', from: 0, kind: 'world', purpose: 'Next day, daylight: Pip reads the card line by line with a pencil.', shot: { shot: 'action', focus: [630, 760], screenY: 770 } },
     { id: 'b', from: 80, kind: 'world', purpose: 'Reaction: he understands.', shot: { shot: 'reaction', focus: [540, 800], screenY: 770 } },
   ],
   plan: [
     { id: 'a', from: 0, kind: 'world', purpose: 'Detail: the pencil circles step six and notes START FIRST.', shot: { shot: 'detail', focus: [800, 660], screenY: 800 } },
     { id: 'b', from: 62, kind: 'world', purpose: 'The dough goes in the fridge first; the clock starts.', shot: { shot: 'establishing', focus: [620, 820], screenY: 800 } },
   ],
-  prep: [
-    { id: 'a', from: 0, kind: 'world', purpose: 'Ingredients hop into a numbered row.', shot: { shot: 'action', focus: [560, 900], screenY: 780 } },
-    { id: 'b', from: 86, kind: 'world', purpose: 'Pip taps each with the pencil; hands on hips.', shot: { shot: 'establishing', focus: [560, 830], screenY: 800 } },
-  ],
   calm: [
-    { id: 'a', from: 0, kind: 'world', purpose: 'The same steps, calm and tidy.', shot: { shot: 'action', focus: [640, 890], screenY: 780 } },
+    { id: 'a', from: 0, kind: 'world', purpose: 'The same steps, calm and tidy.', shot: { shot: 'action', focus: [540, 890], screenY: 780 } },
     { id: 'b', from: 92, kind: 'world', purpose: 'Macro: the timer is bored.', shot: { shot: 'detail', focus: [560, 940], screenY: 790 } },
   ],
   payoff: [
-    { id: 'a', from: 0, kind: 'world', purpose: 'The oven opens on round, golden cookies.', shot: { shot: 'workbench', focus: [820, 920], screenY: 790 } },
+    { id: 'a', from: 0, kind: 'world', purpose: 'The oven opens on round, golden cookies.', shot: { shot: 'workbench', focus: [780, 920], screenY: 790 } },
     { id: 'b', from: 74, kind: 'world', purpose: 'Doorbell: Pip lifts the tray to the guests.', shot: { shot: 'reaction', focus: [580, 800], screenY: 770 } },
   ],
   close: [

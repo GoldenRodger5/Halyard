@@ -8,15 +8,17 @@ import { renderFoley, mixTimeline, type FoleyCue } from '../foley.js';
 import { REPO_ROOT } from '../runContext.js';
 import { studioFontAssets } from '../studioFonts.js';
 import { check, contactSheet, FPS, loudnessChecked, openStudio, probe, qaFilmCaptions, renderStills, renderVideo, writeJson, type StudioRecord } from '../studio.js';
+import { motionChecks } from '../motionQa.js';
 import { planProduction } from '@halyard/core';
 
 export const BERRY_SOURCES = [
   { id: 'ucanrStrawberry', name: 'UC Agriculture and Natural Resources, strawberry biology', url: 'https://ucanr.edu/node/116390', quote: 'The true botanical fruits are the achenes, the small hardened "seeds", distributed on the outside of the ripened receptacle, the fleshy part we eat.' },
+  { id: 'leewardBotany', name: 'Leeward Community College (University of Hawaii system), Botany in Hawaii, Flowers, fruits and seeds: Fruits (LibreTexts)', url: 'https://bio.libretexts.org/Bookshelves/Botany/Botany_in_Hawaii_(Daniela_Dutra_Elliott_and_Paula_Mejia_Velasquez)/05%3A_Flowers_fruits_and_seeds/5.03%3A_Fruits', quote: 'If we follow the botanical definition, then lilikoi (passion fruit), tomato and bananas are berries. ... Squashes, watermelons, and cucumbers are all examples of pepos ... modified berries with a hard rim (exocarp).' },
   { id: 'scienceNotesBerry', name: 'Science Notes, Is a Strawberry a Berry?', url: 'https://sciencenotes.org/is-a-strawberry-a-berry-why-the-answer-is-surprisingly-no/', quote: 'A berry is a simple fleshy fruit that develops from a single ovary of one flower; banana, tomato and grape are true berries; watermelon belongs to a special type of berry called a pepo; the strawberry flesh develops primarily from the receptacle.' },
 ] as const;
 export const BERRY_SCRIPT = [
   { id: 'hook', text: 'Botanically, three of these are berries. One is not.', minSeconds: 3.4 },
-  { id: 'clue1', text: "Clue one. A berry grows from one flower's ovary.", minSeconds: 4.2 },
+  { id: 'clue1', text: "Clue one. The flesh you eat grows from the flower's ovary.", minSeconds: 4.6 },
   { id: 'clue2', text: "Clue two. A berry's seeds sit inside.", minSeconds: 3.8 },
   { id: 'pause', text: 'Lock in your guess.', minSeconds: 5.4 },
   { id: 'reveal', text: 'The strawberry.', minSeconds: 3.2 },
@@ -59,7 +61,7 @@ export async function makeFoodPuzzle(opts: { outDir: string; date?: string; stil
   writeFileSync(path.join(out, 'narration-script.txt'), BERRY_SCRIPT.map((l) => l.text).join('\n'));
   const keyFrames = narration.beats.map((b) => b.from + Math.min(b.frames - 1, b.id === 'pause' ? Math.round(b.frames * 0.7) : Math.round(b.frames * 0.7)));
   const stills = await renderStills(st, 'FoodPuzzle', props as unknown as Record<string, unknown>, keyFrames, 'scene', { scale: opts.scale ?? 0.5, outDir: out });
-  const video = opts.stillsOnly ? undefined : await renderVideo(st, 'FoodPuzzle', props as unknown as Record<string, unknown>, narration.frames, 'which-isnt-a-berry', { outDir: out, audio: 'normalise', crf: 17 });
+  const video = opts.stillsOnly ? undefined : await renderVideo(st, 'FoodPuzzle', props as unknown as Record<string, unknown>, narration.frames, 'which-isnt-a-berry-v2', { outDir: out, audio: 'normalise', crf: 17 });
   const metadata = video ? probe(video) : null, loud = video ? loudnessChecked(video) : null;
   if (video) contactSheet(video, path.join(out, 'contact-sheet-2s.jpg'), 2);
   const checks = [
@@ -69,23 +71,23 @@ export async function makeFoodPuzzle(opts: { outDir: string; date?: string; stil
     check('delivery.video', Boolean(metadata && metadata.width === 1080 && metadata.height === 1920 && metadata.codec === 'h264' && metadata.audio), video ? `${metadata?.width}x${metadata?.height} ${metadata?.codec}` : 'stills only'),
     check('audio.loudness', Boolean(loud && Math.abs(loud.lufs + 14) <= 1 && loud.peak <= -1.5), loud ? `${loud.lufs} LUFS, ${loud.peak} dBTP` : 'pending'),
   ];
-  if (video) checks.push(...await qaFilmCaptions(st, video, cueChecks(narration.captions)));
+  if (video) { checks.push(...await qaFilmCaptions(st, video, cueChecks(narration.captions))); checks.push(...motionChecks(video)); }
   const voices = narrationEvidence(st, narration.voiceImport, 'audio/episode.wav');
   const sources = PUZZLE_PRODUCTION_SOURCES.map((file) => ({ id: file, sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))), licence: 'first-party original source; Inter/Lilita One SIL OFL fonts', provenance: 'Original editorial motion graphics and vector fruit art authored in Halyard.' }));
   const script = BERRY_SCRIPT.map((l) => ({ id: l.id, text: l.text }));
   const record: StudioRecord = {
     schema: 1, id: st.id, brand: 'recipefix', format: 'food-puzzle', summary: 'Food puzzle: which of four fruits is not a botanical berry? Fair clues, a countdown pause, an earned reveal and a one-line explanation.', made_at: new Date().toISOString(),
     outputs: { video, slides: stills },
-    posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'Which of these four is NOT a berry? Banana, tomato, watermelon, strawberry. Two clues, a three-second guess, then the answer. Botanical definition: a berry is a fleshy fruit from one flower\'s single ovary. Synthetic narration. #AIvoiceover #foodtrivia', ai_voice: true } } : {},
-    sources: [...BERRY_SOURCES], claims: ['In botany a berry is a simple fleshy fruit that develops from a single ovary of one flower.', 'Banana and tomato are botanical berries; watermelon is a berry of the special type called a pepo.', 'The strawberry is not a botanical berry: its flesh is mostly the flower receptacle and the "seeds" on its surface are separate dry fruits (achenes).'],
+    posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'Which of these four is NOT a berry? Banana, tomato, watermelon, strawberry. Two clues, a three-second guess, then the answer. Botanical clue: a berry\'s flesh grows from the flower\'s ovary. Synthetic narration. #AIvoiceover #foodtrivia', ai_voice: true } } : {},
+    sources: [...BERRY_SOURCES], claims: ['In botany a berry is a simple fleshy fruit that develops from a single ovary of one flower.', 'Banana and tomato are botanical berries; watermelon is a berry of the special type called a pepo (Leeward Community College, Science Notes).', 'The strawberry is not a botanical berry: its flesh is mostly the flower receptacle and the "seeds" on its surface are separate dry fruits (achenes).'],
     assets: [...studioFontAssets(st), ...sources, ...foley.assets, ...voices.assets], qa: { passed: checks.every((c) => c.passed), checks }, cost_usd: 0,
     disclosures: {
       productionPlan: planProduction({ channel: 'short_video', media: 'video', sourced: true }), ...voices.disclosures,
       productionReview: 'PENDING: no independent review attached. Producer self-critique only.',
       imagery: 'Original vector illustration and kinetic type; no photographs, footage, stock or product UI.', commercial: 'No product logo, feature claim or CTA.',
       syntheticMedia: 'Synthetic narration (Kokoro, af_heart voice). Illustrated fruit, not photographs.',
-      uncertainty: 'Berry classification depends on the botanical definition used. Science Notes states seed number alone does not decide fruit type; some sources add a multi-seed requirement. A ScienceABC page claims only blueberries are true berries, which contradicts the standard definition and was not used. The two cited pages were read through an automated fetch; Britannica and USDA pages returned HTTP 403 and were not used as citations. Re-verify against a botany reference before publication.',
-      factMap: script.map((l) => ({ beat: l.id, kind: ['clue1', 'clue2', 'explain', 'close'].includes(l.id) ? 'sourced_fact' : 'game_framing', sourceIds: ['clue1', 'clue2', 'explain', 'close'].includes(l.id) ? ['scienceNotesBerry', 'ucanrStrawberry'] : [] })),
+      uncertainty: 'Berry classification depends on the botanical definition used. Science Notes states seed number alone does not decide fruit type; some sources add a multi-seed requirement. A ScienceABC page claims only blueberries are true berries, which contradicts the standard definition and was not used. The three cited pages were read through an automated fetch (the Leeward Community College page on 2026-12-08: it supports banana and tomato as berries and watermelon as a pepo, a modified berry, but does not itself state the single-ovary clause, which still rests on Science Notes and the UC ANR strawberry page); Britannica and USDA pages returned HTTP 403 and were not used as citations. Re-verify against a botany reference before publication.',
+      factMap: script.map((l) => ({ beat: l.id, kind: ['clue1', 'clue2', 'explain', 'close'].includes(l.id) ? 'sourced_fact' : 'game_framing', sourceIds: ['clue1', 'clue2', 'explain', 'close'].includes(l.id) ? ['scienceNotesBerry', 'ucanrStrawberry', 'leewardBotany'] : [] })),
       editorial: { scope: 'original_education', hasProductPromotion: false, hasBrandMarks: false, scriptManifestSha256: narration.voiceImport?.manifestSha256 ?? '', script, visibleCopy: [...PUZZLE_VISIBLE_COPY, ...script.map((l) => l.text)] },
       review: 'Producer cannot hear audio. Human normal-speed viewing, listening and independent rubric review remain open.',
     },
