@@ -20,6 +20,8 @@ import { FoodPuzzle, type FoodPuzzleProps } from './FoodPuzzle.js';
 import { PipRest, type PipRestProps } from './PipRest.js';
 import { PipEgg, type HalfEggProps } from './PipEgg.js';
 import { PipBoard, type PipBoardProps } from './PipBoard.js';
+import { PipPour, type PipPourProps } from './PipPour.js';
+import { PipPourEditorial, type PipPourEditorialProps } from './PipPourEditorial.js';
 import { NutPuzzle, type NutPuzzleProps } from './NutPuzzle.js';
 import { PopStory, type PopStoryProps } from './PopStory.js';
 import { TomatoCourt, type TomatoCourtProps } from './TomatoCourt.js';
@@ -36,6 +38,8 @@ const Root: React.FC = () => (
   <Composition id="PanCapacityStudy" component={PanCapacityStudy} width={1080} height={1920} fps={30} durationInFrames={150} defaultProps={{}}/>
   <Composition id="FoodPuzzle" component={FoodPuzzle as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*32} defaultProps={{beats:[],frames:30*32,audio:null,captions:[]} satisfies FoodPuzzleProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as FoodPuzzleProps).frames))})}/>
   <Composition id="PipRest" component={PipRest as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*28} defaultProps={{beats:[],frames:30*28,audio:null,captions:[]} satisfies PipRestProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as PipRestProps).frames))})}/>
+  <Composition id="PipPour" component={PipPour as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={288} defaultProps={{ audio: null } satisfies PipPourProps} />
+  <Composition id="PipPourEditorial" component={PipPourEditorial as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={288} defaultProps={{ audio: null } satisfies PipPourEditorialProps} />
   <Composition id="PipBoard" component={PipBoard as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*30} defaultProps={{beats:[],frames:30*30,audio:null,captions:[]} satisfies PipBoardProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as PipBoardProps).frames))})}/>
   <Composition id="NutPuzzle" component={NutPuzzle as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*32} defaultProps={{beats:[],frames:30*32,audio:null,captions:[]} satisfies NutPuzzleProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as NutPuzzleProps).frames))})}/>
   <Composition id="PopStory" component={PopStory as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*35} defaultProps={{beats:[],frames:30*35,audio:null,captions:[]} satisfies PopStoryProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as PopStoryProps).frames))})}/>
