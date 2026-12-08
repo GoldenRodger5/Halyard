@@ -154,11 +154,11 @@ const StepDiff: React.FC<{ s: Extract<RfScene, { kind: 'stepdiff' }> }> = ({ s }
     <div style={{ position: 'absolute', left: LAYOUT.left, width: LAYOUT.width, top: LAYOUT.contentTop, display: 'flex', flexDirection: 'column', gap }}>
       <div style={{ ...card, boxShadow: '0 0 0 2px #E2D5C1', opacity: a1, transform: `translateY(${(1 - a1) * 30}px)` }}>
         <div style={{ ...label, color: MUTED }}>{s.beforeLabel}</div>
-        <div style={{ marginTop: 8, fontFamily: SANS, fontSize: body, lineHeight: 1.3, color: MUTED }}>{s.before}</div>
+        <div style={{ marginTop: 8, fontFamily: SANS, fontSize: body, lineHeight: 1.3, color: MUTED }}>{tf(s.before)}</div>
       </div>
       <div style={{ ...card, boxShadow: `0 0 0 3px ${TERRA}`, opacity: a2, transform: `translateY(${(1 - a2) * 40}px)` }}>
         <div style={{ ...label, color: TERRA }}>{s.afterLabel}</div>
-        <div style={{ marginTop: 8, fontFamily: SANS, fontSize: body, lineHeight: 1.3, color: INK }}><Marked text={s.after} hi={s.hi} at={28}/></div>
+        <div style={{ marginTop: 8, fontFamily: SANS, fontSize: body, lineHeight: 1.3, color: INK }}><Marked text={tf(s.after)} hi={s.hi.map(tf)} at={28}/></div>
       </div>
       <div style={{ display: 'flex', gap: 18, alignItems: 'flex-start', opacity: a3, transform: `translateY(${(1 - a3) * 20}px)` }}>
         <svg width="46" height="46" viewBox="0 0 46 46" style={{ flex: '0 0 46px', marginTop: 4 }}><path d="M6 24 L18 36 L40 8" fill="none" stroke={TERRA} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="70" strokeDashoffset={70 * (1 - ease(f, [62, 78], [0, 1], EASE.pen))}/></svg>
@@ -256,18 +256,18 @@ export const RfCarousel: React.FC<RfCarouselProps> = ({ slides, total }) => {
       </div>}
       {s.kind === 'redpen' && <div style={{ position: 'absolute', left: 90, right: 90, top: 230, display: 'flex', flexDirection: 'column', gap: 56 }}>
         {s.pairs.map((p, i) => <div key={i}>
-          <div style={{ position: 'relative', display: 'inline-block', fontFamily: SERIF, fontSize: 56, lineHeight: 1.12, color: MUTED }}>{p.old}<div style={{ position: 'absolute', left: 0, right: 0, top: '52%', height: 6, background: TERRA, borderRadius: 3 }}/></div>
-          <div style={{ marginTop: 10, fontFamily: SERIF, fontStyle: 'italic', fontSize: 70, lineHeight: 1.06, color: TERRA }}>{p.next}</div>
+          <div style={{ position: 'relative', display: 'inline-block', fontFamily: SERIF, fontSize: 56, lineHeight: 1.12, color: MUTED }}>{tf(p.old)}<div style={{ position: 'absolute', left: 0, right: 0, top: '52%', height: 6, background: TERRA, borderRadius: 3 }}/></div>
+          <div style={{ marginTop: 10, fontFamily: SERIF, fontStyle: 'italic', fontSize: 70, lineHeight: 1.06, color: TERRA }}>{tf(p.next)}</div>
         </div>)}
         {s.foot && <div style={{ fontFamily: SANS, fontSize: 30, color: MUTED }}>{s.foot}</div>}
       </div>}
       {s.kind === 'text' && <div style={{ position: 'absolute', left: 90, right: 90, top: 200, display: 'flex', flexDirection: 'column', gap: 28 }}>
         {s.before && <div style={{ padding: '24px 30px', borderRadius: 26, background: PAPER, boxShadow: '0 0 0 2px #E2D5C1' }}>
           <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 24, letterSpacing: 3, color: MUTED, textTransform: 'uppercase' }}>{s.beforeLabel}</div>
-          <div style={{ marginTop: 10, fontFamily: SANS, fontSize: 40, lineHeight: 1.34, color: MUTED }}>{s.before}</div></div>}
+          <div style={{ marginTop: 10, fontFamily: SANS, fontSize: 40, lineHeight: 1.34, color: MUTED }}>{tf(s.before)}</div></div>}
         {s.after && <div style={{ padding: '24px 30px', borderRadius: 26, background: PAPER, boxShadow: `0 0 0 3px ${TERRA}` }}>
           <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 24, letterSpacing: 3, color: TERRA, textTransform: 'uppercase' }}>{s.afterLabel}</div>
-          <div style={{ marginTop: 10, fontFamily: SANS, fontSize: 40, lineHeight: 1.34, color: INK }}>{s.hi ? s.after.split(new RegExp(`(${s.hi.map((h) => h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g')).map((p, i) => s.hi!.includes(p) ? <span key={i} style={{ background: `${TERRA}33`, color: TERRA, fontWeight: 600 }}>{p}</span> : <React.Fragment key={i}>{p}</React.Fragment>) : s.after}</div></div>}
+          <div style={{ marginTop: 10, fontFamily: SANS, fontSize: 40, lineHeight: 1.34, color: INK }}>{s.hi ? tf(s.after).split(new RegExp(`(${s.hi.map((h) => tf(h).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g')).map((p, i) => s.hi!.map(tf).includes(p) ? <span key={i} style={{ background: `${TERRA}33`, color: TERRA, fontWeight: 600 }}>{p}</span> : <React.Fragment key={i}>{p}</React.Fragment>) : tf(s.after)}</div></div>}
         {s.note && <div style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 54, lineHeight: 1.12, color: TERRA }}>{s.note}</div>}
       </div>}
       {s.kind === 'shot' && (() => {

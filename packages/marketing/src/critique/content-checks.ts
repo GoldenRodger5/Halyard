@@ -206,7 +206,29 @@ export function evaluateSlideFrameUse(slides: SlideGray[], lim = FRAME_USE): Che
   };
 }
 
-export const slidesOf = (folder: string): string[] => readdirSync(folder).filter((f) => /\.png$/i.test(f)).sort();
+/**
+ * The slides of a folder. `record.json` `final.slides` (base names, with or without `.png`) names the CURRENT set,
+ * the way `final.file` names the current MP4, so a `-v2` slide set can sit beside the `v1` files without both being
+ * checked. A listed slide that is not on disk is dropped here and the folder then fails on the missing file by name
+ * elsewhere (`missingSlides`). With no `final.slides`, every top-level .png is a slide, as before.
+ */
+export const slidesOf = (folder: string): string[] => {
+  const all = readdirSync(folder).filter((f) => /\.png$/i.test(f)).sort();
+  const named = declaredSlides(folder);
+  if (!named) return all;
+  return named.filter((n) => all.includes(n));
+};
+
+/** `final.slides` from record.json as file names ending in .png, or null when the record does not declare any. */
+export function declaredSlides(folder: string): string[] | null {
+  const file = path.join(folder, 'record.json');
+  if (!existsSync(file)) return null;
+  try {
+    const slides = (JSON.parse(readFileSync(file, 'utf8')) as { final?: { slides?: unknown } }).final?.slides;
+    if (!Array.isArray(slides) || !slides.length || !slides.every((x) => typeof x === 'string')) return null;
+    return (slides as string[]).map((n) => path.basename(n).replace(/(\.png)?$/i, '.png'));
+  } catch { return null; }
+}
 
 export function slideFrameUse(folder: string): CheckResult {
   const w = 108;
