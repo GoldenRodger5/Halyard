@@ -1,3 +1,7 @@
+## December 8 — scoped next execution program
+
+Read [detailed next-phase plan](NEXT_PHASE_EXECUTION_20261208.md) for owner-directed execution, acceptance criteria and priorities. This expands the morning reconciliation; historical records below remain evidence, not current instructions. No runtime or publication authorization is implied.
+
 ## December 7 late review — current execution authority
 
 See [current reconciled plan](NEXT_CREATIVE_ACCEPTANCE_20261207.md). This checkpoint supersedes older pending-release/creative statements only where the new evidence establishes completion; historical receipts are retained.
