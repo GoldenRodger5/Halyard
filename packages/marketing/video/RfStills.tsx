@@ -25,12 +25,13 @@ export type Block =
   | { t: 'sub'; text: string; size?: number; color?: string; mt?: number }
   | { t: 'pair'; old: string; next: string; oldSize?: number; nextSize?: number; mt?: number }
   | { t: 'card'; label: string; text: string; hi?: string[]; tone?: 'plain' | 'terra'; size?: number; mt?: number }
-  | { t: 'rows'; rows: Array<{ qty: string; name: string; from: string }>; mt?: number }
+  | { t: 'rows'; rows: Array<{ qty: string; name: string; from: string }>; mt?: number; size?: number; fromSize?: number; gap?: number }
+  | { t: 'aisles'; aisles: Array<{ name: string; lines: string[]; col?: 0 | 1 }>; mt?: number; size?: number }
   | { t: 'shot'; shot: Shot; mt?: number }
   | { t: 'point'; n: number; head: string; body: string; mt?: number; hs?: number }
   | { t: 'note'; text: string; size?: number; mt?: number }
   | { t: 'fine'; text: string; size?: number; mt?: number }
-  | { t: 'pill'; text: string; mt?: number }
+  | { t: 'pill'; text: string; mt?: number; size?: number }
   | { t: 'logo'; mark: string; mt?: number }
   | { t: 'wordmark'; size?: number; mt?: number }
   | { t: 'big'; text: string; size: number; caption?: string; mt?: number }
@@ -86,13 +87,21 @@ const BlockView: React.FC<{ b: Block }> = ({ b }) => {
         <div style={{ marginTop: 10, fontFamily: SANS, fontSize: b.size ?? 38, lineHeight: 1.34, color: terra ? INK : MUTED }}><Marked text={b.text} hi={b.hi}/></div>
       </div>;
     }
-    case 'rows': return <div style={{ marginTop: mt, display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {b.rows.map((r, i) => <div key={i} style={{ padding: '20px 30px 22px', borderRadius: 24, background: PAPER, boxShadow: `0 0 0 2px ${LINE}` }}>
+    case 'aisles': return <div style={{ marginTop: mt, display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+      {[0, 1].map((c) => <div key={c} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {b.aisles.filter((a) => (a.col ?? 0) === c).map((a, i) => <div key={i} style={{ padding: '10px 20px 12px', borderRadius: 20, background: PAPER, boxShadow: `0 0 0 2px ${LINE}` }}>
+          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 26, letterSpacing: 3, textTransform: 'uppercase', color: TERRA }}>{a.name} · {a.lines.length}</div>
+          <div style={{ marginTop: 4, fontFamily: SANS, fontSize: b.size ?? 28, lineHeight: 1.18, color: INK }}>{a.lines.map((l, k) => <div key={k} style={{ marginTop: k ? 3 : 0 }}>{tf(l)}</div>)}</div>
+        </div>)}
+      </div>)}
+    </div>;
+    case 'rows': return <div style={{ marginTop: mt, display: 'flex', flexDirection: 'column', gap: b.gap ?? 18 }}>
+      {b.rows.map((r, i) => <div key={i} style={{ padding: b.size ? '14px 30px 16px' : '20px 30px 22px', borderRadius: 24, background: PAPER, boxShadow: `0 0 0 2px ${LINE}` }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 22 }}>
-          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 52, color: INK }}>{tf(r.qty)}</div>
-          <div style={{ fontFamily: SANS, fontSize: 52, color: INK }}>{r.name}</div>
+          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: b.size ?? 52, color: INK }}>{tf(r.qty)}</div>
+          <div style={{ fontFamily: SANS, fontSize: b.size ?? 52, color: INK }}>{r.name}</div>
         </div>
-        {r.from && <div style={{ marginTop: 6, fontFamily: SANS, fontSize: 38, lineHeight: 1.28, color: TERRA, fontWeight: 600 }}>{r.from}</div>}
+        {r.from && <div style={{ marginTop: 6, fontFamily: SANS, fontSize: b.fromSize ?? 38, lineHeight: 1.28, color: TERRA, fontWeight: 600 }}>{r.from}</div>}
       </div>)}
     </div>;
     case 'shot': return <div style={{ marginTop: mt }}><ShotWindow shot={b.shot}/></div>;
@@ -105,7 +114,7 @@ const BlockView: React.FC<{ b: Block }> = ({ b }) => {
     </div>;
     case 'note': return <div style={{ marginTop: mt, fontFamily: SERIF, fontStyle: 'italic', fontSize: b.size ?? 52, lineHeight: 1.12, color: TERRA }}>{tf(b.text)}</div>;
     case 'fine': return <div style={{ marginTop: mt, fontFamily: SANS, fontSize: b.size ?? 32, lineHeight: 1.38, color: MUTED }}>{tf(b.text)}</div>;
-    case 'pill': return <div style={{ marginTop: mt }}><span style={{ display: 'inline-block', padding: '10px 30px', borderRadius: 999, background: TERRA, color: '#fff', fontFamily: SANS, fontWeight: 600, fontSize: 36 }}>{tf(b.text)}</span></div>;
+    case 'pill': return <div style={{ marginTop: mt }}><span style={{ display: 'inline-block', padding: b.size ? '12px 34px' : '10px 30px', borderRadius: 999, background: TERRA, color: '#fff', fontFamily: SANS, fontWeight: 600, fontSize: b.size ?? 36 }}>{tf(b.text)}</span></div>;
     case 'wordmark': return <div style={{ marginTop: mt }}><Wordmark color={INK} em={TERRA} size={b.size ?? 140}/></div>;
     case 'big': return <div style={{ marginTop: mt }}>
       <div style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: b.size, lineHeight: 0.95, color: TERRA }}>{tf(b.text)}</div>

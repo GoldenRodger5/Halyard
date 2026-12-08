@@ -5,6 +5,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { isLedgerCommand, runCritiqueCli } from './cli.js';
 import { MEDIA_ROOT, addReview, assetVersionOf } from './ops.js';
+import { folderVersion } from './folder.js';
 import { loadView } from './store.js';
 
 describe('critique CLI', () => {
@@ -102,4 +103,21 @@ describe('critique CLI', () => {
     expect(run('brief', '--asset', 'final-v', ...L).text).not.toContain('[coverFrame]');
     expect(run('status', ...L).text).toMatch(/final-v\s+no scores/);
   }, 60_000);
+
+  it('add resolves the version of a slide, image or post folder (no .mp4) the way check does', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'critique-add-'));
+    const ledger = path.join(root, 'ledger.jsonl');
+    const posts = path.join(root, 'posts-a');
+    mkdirSync(posts);
+    writeFileSync(path.join(posts, 'post.txt'), '[x01]\nA post.\n');
+    const review = (assetId: string) => path.join(root, `${path.basename(assetId)}.json`);
+    writeFileSync(review(posts), JSON.stringify({ assetId: posts, reviewId: 'rev-p', reviewerKind: 'independent', scores: { hook: 2, story: 2, craft: 2, truth: 2, brand: 2 }, findings: [{ dimension: 'truth', category: 'weak_hook', severity: 'minor', detail: 'x', requestedFix: 'y' }] }));
+    const lines: string[] = [];
+    expect(runCritiqueCli(['add', review(posts), '--ledger', ledger], (s) => lines.push(s))).toBe(0);
+    expect(lines.join('\n')).toContain('1 findings added');
+    const v = loadView(ledger).findings[0]!.assetVersion;
+    expect(v.file).toBe('post.txt');
+    expect(v.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(v).toEqual(folderVersion(posts, 'posts'));
+  });
 });
