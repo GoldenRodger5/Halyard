@@ -1,3 +1,7 @@
+## December 8 — owner opens paid creative generation
+
+[Paid-enabled hybrid creative studio](PAID_HYBRID_CREATIVE_STUDIO_20261208.md) supersedes the previous blanket no-paid-generation restriction for bounded authorized creative work. Use quality-first model/asset/voice/video routing with existing budgets and isolated reservations; no cap increase, subscription, publication or global switch activation implied. The earlier pipeline gates, historical evidence and other phase plans remain in force.
+
 # Halyard creative pipeline convergence and quality recovery — 2026-12-08
 
 Status: owner requested implementation scope after independent pipeline and rendered-frame audit. This is the active creative H1/H2/H3 refinement of NEXT_PHASE_EXECUTION_20261208.md, not a replacement for H0/H4/H5/H6 or RecipeFix R1–R7. Preserve the current engineering integration and all earlier media. No publication, provider spending, subscription, account mutation, new large installation or runtime deployment is authorized here.
