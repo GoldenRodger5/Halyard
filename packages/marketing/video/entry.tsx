@@ -34,6 +34,8 @@ import { RfDeck, RfImage, type RfDeckProps, type RfImageProps } from './RfStills
 import { ProductIntro, type ProductIntroProps } from './ProductIntro.js';
 import { OnionMissingStep, type OnionProps } from './OnionMissingStep.js';
 import { ShadowPlay, type ShadowPlayProps } from './ShadowPlay.js';
+import { OnionCut, type OnionCutProps } from './OnionCut.js';
+import { ShadowFair, type ShadowFairProps } from './ShadowFair.js';
 import { RfMethodChange, type RfMethodChangeProps } from './RfMethodChange.js';
 import { RfPanDeck, type RfPanDeckProps } from './RfPanDeck.js';
 import { RfNumberDeck, type RfNumberDeckProps } from './RfNumberDeck.js';
@@ -128,6 +130,8 @@ const Root: React.FC = () => (
     calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as LeadProps).frames)) })}
   />
   <Composition id="OnionMissingStep" component={OnionMissingStep as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 66} defaultProps={{ audio: null } satisfies OnionProps} />
+  <Composition id="OnionCut" component={OnionCut as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 36} defaultProps={{ audio: null } satisfies OnionCutProps} />
+  <Composition id="ShadowFair" component={ShadowFair as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 38} defaultProps={{ audio: null } satisfies ShadowFairProps} />
   <Composition id="ShadowPlay" component={ShadowPlay as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 33} defaultProps={{ audio: null } satisfies ShadowPlayProps} />
   <Composition id="RfMethodChange" component={RfMethodChange as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={1200} defaultProps={{ audio: null } satisfies RfMethodChangeProps} />
   {/* Pilot decks: one composition frame per slide, 1080x1350 (frame index = slide index). */}

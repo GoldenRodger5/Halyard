@@ -32,14 +32,14 @@ const GRATER_BODY = (() => {
 const GRATER_RIM = 'M-100 0H100V-16H-100Z';
 const GRATER_HANDLE = 'M-54 -338C-54 -432 54 -432 54 -338';
 
-const Tool: React.FC<{ id: 'whisk' | 'spoon' | 'grater'; mode: 'shadow' | 'lit' }> = ({ id, mode }) => {
+export const Tool: React.FC<{ id: 'whisk' | 'spoon' | 'grater'; mode: 'shadow' | 'lit'; pot?: boolean }> = ({ id, mode, pot = true }) => {
   const sh = mode === 'shadow';
   const F = (lit: string) => (sh ? '#0A0705' : lit);
   const steel = 'url(#steel)';
   if (id === 'whisk') {
     return (
       <g>
-        <path d={CROCK} fill={F('url(#ceramic)')} stroke={sh ? 'none' : '#4A2A17'} strokeWidth={4} />
+        {pot && <path d={CROCK} fill={F('url(#ceramic)')} stroke={sh ? 'none' : '#4A2A17'} strokeWidth={4} />}
         <path d={WHISK_HANDLE} fill={F('#8B5A34')} /><rect x={-19} y={-264} width={38} height={16} rx={5} fill={F(steel)} />
         {WHISK_LOOPS.map((d, i) => <path key={i} d={d} fill="none" stroke={F('#F3EDE0')} strokeWidth={7} strokeLinejoin="round" />)}
         <path d="M0 -256V-400" stroke={F('#F3EDE0')} strokeWidth={6} />
@@ -49,7 +49,7 @@ const Tool: React.FC<{ id: 'whisk' | 'spoon' | 'grater'; mode: 'shadow' | 'lit' 
   if (id === 'spoon') {
     return (
       <g>
-        <path d={CROCK} fill={F('url(#ceramic)')} stroke={sh ? 'none' : '#4A2A17'} strokeWidth={4} />
+        {pot && <path d={CROCK} fill={F('url(#ceramic)')} stroke={sh ? 'none' : '#4A2A17'} strokeWidth={4} />}
         <path d={SPOON_HANDLE} fill={F(steel)} /><path d={SPOON_BOWL} fill={F(steel)} fillRule="evenodd" />
       </g>
     );

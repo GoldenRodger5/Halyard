@@ -79,6 +79,20 @@ def set_tube(obj, pts, radii, sides=10, cap=True):
     me.from_pydata([tuple(v) for v in verts], [], faces); me.update()
     for p in me.polygons: p.use_smooth = True
 
+def set_ribbon(obj, pts, widths, up=(0, 0, 1)):
+    """A flat strip along a path (a headband tail, a scarf): width across `up`'s cross with the path tangent, so the strip faces the camera when `up` is the view axis."""
+    me = obj.data; me.clear_geometry()
+    if not pts or len(pts) < 2: return
+    verts, faces = [], []; U = Vector(up)
+    for i, p in enumerate(pts):
+        t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized(); side = t.cross(U)
+        side = side.normalized() if side.length > 1e-6 else Vector((1, 0, 0))
+        verts.append(p + side * widths[i] / 2); verts.append(p - side * widths[i] / 2)
+    for i in range(len(pts) - 1):
+        a = 2 * i; faces.append((a, a + 1, a + 3, a + 2))
+    me.from_pydata([tuple(v) for v in verts], [], faces); me.update()
+    for q in me.polygons: q.use_smooth = True
+
 def polygon(name, pts, m, loc=(0, 0, 0), extrude=0.004):
     """A flat extruded polygon in the XZ plane (x right, z up), for silhouettes and cutouts."""
     bm = bmesh.new(); vs = [bm.verts.new((x, 0, z)) for x, z in pts]; bm.faces.new(vs)
