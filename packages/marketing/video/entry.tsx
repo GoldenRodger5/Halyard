@@ -16,6 +16,8 @@ import { IngredientSettle } from './premium/IngredientSettle.js';
 import { LeadFilm } from './lead/LeadFilm.js';
 import type { LeadProps } from './lead/types.js';
 import type { FilmProps } from './premium/types.js';
+import { FoodPuzzle, type FoodPuzzleProps } from './FoodPuzzle.js';
+import { PipRest, type PipRestProps } from './PipRest.js';
 import { GarlicComedy, type GarlicComedyProps } from './GarlicComedy.js';
 import { EggComedy, type EggComedyProps } from './EggComedy.js';
 import { CheeseMystery, type CheeseMysteryProps } from './CheeseMystery.js';
@@ -24,6 +26,8 @@ import { ProductIntro, type ProductIntroProps } from './ProductIntro.js';
 const Root: React.FC = () => (
   <>
   <Composition id="PanCapacityStudy" component={PanCapacityStudy} width={1080} height={1920} fps={30} durationInFrames={150} defaultProps={{}}/>
+  <Composition id="FoodPuzzle" component={FoodPuzzle as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*32} defaultProps={{beats:[],frames:30*32,audio:null,captions:[]} satisfies FoodPuzzleProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as FoodPuzzleProps).frames))})}/>
+  <Composition id="PipRest" component={PipRest as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*28} defaultProps={{beats:[],frames:30*28,audio:null,captions:[]} satisfies PipRestProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as PipRestProps).frames))})}/>
   <Composition id="GarlicClove" component={GarlicComedy as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*25} defaultProps={{beats:[],frames:30*25,audio:null,captions:[]} satisfies GarlicComedyProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as GarlicComedyProps).frames))})}/>
   <Composition id="EggComedy" component={EggComedy as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 30} defaultProps={{ beats: [], frames: 30 * 30, audio: null } satisfies EggComedyProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as EggComedyProps).frames)) })}/>
   <Composition id="CheeseMystery" component={CheeseMystery as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 75} defaultProps={{ beats: [], frames: 30 * 75, audio: null } satisfies CheeseMysteryProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as CheeseMysteryProps).frames)) })}/>

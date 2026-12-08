@@ -245,6 +245,18 @@ async function main(): Promise<void> {
     report(await makeGarlicComedy({reviewManifest:flag('--review-manifest'),outDir:flag('--out')!,narrationManifest:flag('--narration-manifest'),date:flag('--date'),stillsOnly:rest.includes('--stills-only'),scale:flag('--scale')?Number(flag('--scale')):0.5}));
     return;
   }
+  if (cmd === 'food-puzzle') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk food-puzzle --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makeFoodPuzzle } = await import('./formats/foodPuzzle.js');
+    report(await makeFoodPuzzle({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
+  if (cmd === 'pip-rest') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk pip-rest --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makePipRest } = await import('./formats/pipRest.js');
+    report(await makePipRest({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
   if (cmd === 'egg') {
     if (!flag('--out')) throw new Error('usage: pnpm mk egg --out <new-directory> [--stills-only] [--scale 0.5] [--narration-manifest <json>]');
     const { makeEggComedy } = await import('./formats/egg.js');
