@@ -19,10 +19,12 @@ import {
   toTokenSet,
   type TokenResponse,
 } from './oauth.js';
+import { preflightPublish } from './preflight.js';
 import {
   PublishError,
   composeCaption,
   platformFetch,
+  submitStep,
   type CapabilityReport,
   type MetricSnapshot,
   type OAuthClientOptions,
@@ -183,6 +185,8 @@ export class XAdapter implements PlatformAdapter {
     assets: PublishAsset[],
     account: PublishAccount,
   ): Promise<PublishResult> {
+    // H5: refuse what X cannot take (video, >4 images, bad format/size, long text) before any call.
+    preflightPublish(item, assets, { transport: 'direct' }, this.constraints);
     const { text, linkForReply } = composeCaption(item, this.constraints);
 
     const mediaIds: string[] = [];
@@ -193,7 +197,7 @@ export class XAdapter implements PlatformAdapter {
     const payload: Record<string, unknown> = { text };
     if (mediaIds.length > 0) payload.media = { media_ids: mediaIds };
 
-    const posted = (await this.post('/tweets', payload, account)) as {
+    const posted = (await submitStep(() => this.post('/tweets', payload, account), 'X POST /tweets')) as {
       data?: { id?: string; text?: string };
     };
 
@@ -205,13 +209,20 @@ export class XAdapter implements PlatformAdapter {
     }
 
     let linkReplyPostId: string | undefined;
+    let linkReplyError: string | undefined;
     if (linkForReply) {
-      const reply = (await this.post(
-        '/tweets',
-        { text: linkForReply, reply: { in_reply_to_tweet_id: postId } },
-        account,
-      )) as { data?: { id?: string } };
-      linkReplyPostId = reply?.data?.id;
+      // The post is already live. A failed reply must never throw out of publish():
+      // the worker would release the claim and retry, posting the same tweet twice.
+      try {
+        const reply = (await this.post(
+          '/tweets',
+          { text: linkForReply, reply: { in_reply_to_tweet_id: postId } },
+          account,
+        )) as { data?: { id?: string } };
+        linkReplyPostId = reply?.data?.id;
+      } catch (err) {
+        linkReplyError = (err as Error).message.slice(0, 300);
+      }
     }
 
     return {
@@ -219,7 +230,7 @@ export class XAdapter implements PlatformAdapter {
       platformPostId: postId,
       permalink: `https://x.com/${account.handle.replace(/^@/, '')}/status/${postId}`,
       linkReplyPostId,
-      raw: posted,
+      raw: linkReplyError ? { ...(posted as object), linkReplyError } : posted,
     };
   }
 

@@ -50,6 +50,13 @@ export interface TikTokPostOptions {
   musicConfirmedAt: string | null;
   /** ISO timestamp of the creator_info this panel was rendered from. */
   creatorInfoFetchedAt: string | null;
+  /**
+   * `draft` sends the video to the creator's TikTok inbox to finish in the app;
+   * `direct` asks TikTok to post it. Chosen explicitly, never defaulted: absent
+   * means the adapter refuses. An accepted submission is NOT a publication in
+   * either mode.
+   */
+  deliveryMode?: 'draft' | 'direct';
 }
 
 /** The state a fresh panel opens in: nothing chosen, nothing consented. */

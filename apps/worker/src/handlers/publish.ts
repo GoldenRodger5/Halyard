@@ -46,7 +46,9 @@ import {
 import { chaptersForItem } from '../chapters.js';
 import { PermanentJobFailure, type Job, type HandlerContext } from '../poller.js';
 import { createHash } from 'node:crypto';
-import { requireOwnerPublicationApproval, requireUnchangedPublication, verifiedPublicationIdentity, type PublicationSnapshot } from '@halyard/core/publicationApproval';
+import { requireLedgerOwnerApproval, requireOwnerPublicationApproval, requireUnchangedPublication, verifiedPublicationIdentity, type PublicationSnapshot } from '@halyard/core/publicationApproval';
+import { assertPlacementIsolation } from '@halyard/core/placementIsolation';
+import { placementIdempotencyKey } from '@halyard/core';
 import { readAssetBytes } from '../storage.js';
 
 /**
@@ -147,6 +149,7 @@ interface ContentRow {
 
 interface AccountRow {
   id: string;
+  product_id: string;
   platform: PlatformId;
   handle: string;
   platform_user_id: string | null;
@@ -208,6 +211,21 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
     ownerApproval = requireOwnerPublicationApproval(approvalRows[0]?.detail?.approval, item.id, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
   } catch (error) {
     throw new PermanentJobFailure((error as Error).message, 'Obtain owner approval for exact media, copy, target, time and disclosures.');
+  }
+
+  // H5. The critique ledger is an ADDITIONAL required condition inside the same
+  // authority: the owner must also have cleared the exact media sha256 and the
+  // exact copy in the ledger. A reviewer score or an automated waiver never does.
+  try {
+    const { rows: ledgerRows } = await ctx.pool.query<{ detail: { attestation?: unknown } }>(
+      `select detail from audit_log where actor = 'human'
+         and action = 'critique_ledger_owner_attested' and entity_type = 'content_item'
+         and entity_id = $1 order by created_at desc, id desc limit 50`,
+      [item.id],
+    );
+    requireLedgerOwnerApproval(ledgerRows.map((r) => r.detail?.attestation), ownerApproval.snapshot, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
+  } catch (error) {
+    throw new PermanentJobFailure((error as Error).message, 'Record the owner critique-ledger attestation for the exact current media and copy.');
   }
 
   /**
@@ -415,6 +433,25 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
     );
   }
 
+  // H5. Brand and account isolation against what the owner approved, not only the
+  // database's routing scope: a placement resolves to its own brand's account id.
+  try {
+    assertPlacementIsolation({
+      brand: item.product_id,
+      persona: item.persona,
+      account: { id: accountRow.id, productId: accountRow.product_id, persona: accountRow.persona },
+      approvedAccountId: ownerApproval.snapshot.identity.accountId,
+      approvedBrand: ownerApproval.snapshot.brand,
+    });
+  } catch (error) {
+    await ctx.pool.query(
+      `insert into audit_log (actor, action, entity_type, entity_id, detail)
+       values ('system', 'routing_violation', 'content_item', $1, $2)`,
+      [item.id, { reason: (error as Error).message, accountId: accountRow.id }],
+    );
+    throw new PermanentJobFailure((error as Error).message, 'A placement may only resolve to its own brand\'s account.');
+  }
+
   // ── 2. Compliance, as a code path rather than a habit (v2 C.3) ───────────
   const disclosure = disclosureSatisfied({
     aiComponents: item.ai_components ?? [],
@@ -587,6 +624,7 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
     `select capabilities from provider_capabilities where provider = 'blotato'`,
   );
   const adapter = adapterForAccount({platform:item.platform,transport:accountRow.transport,provider_account_id:accountRow.provider_account_id},providerRows[0]?.capabilities??null,{allowUnverifiedFirstContact:allowUnverifiedUnifiedFirstContact});
+  const approvedBytes = new Map<string, number>();
   try {
     const readback = accountRow.rate_limit_config?.publication_identity;
     const identity = verifiedPublicationIdentity(readback, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
@@ -602,6 +640,7 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
       const bytes = await readAssetBytes(rows[0].storage_path, rows[0].public_url);
       if (!bytes?.length) throw new Error('Publication blocked: exact media bytes cannot be verified.');
       media.push({ id: asset.id, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
+      approvedBytes.set(asset.id, bytes.length);
     }
     const current: PublicationSnapshot = {
       schema: 1, contentItemId: item.id, brand: item.product_id, platform: item.platform,
@@ -621,12 +660,20 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
     throw new PermanentJobFailure((error as Error).message, 'Refresh verified account readback and obtain owner reapproval for the current exact publication.');
   }
   let publicationId: string;
+  // One key per placement and exact approved snapshot. Providers do not honour it, so
+  // the unique claim row below is what enforces it, and it is KEPT after an ambiguous
+  // outcome, so a retry meets the claim and stops (see the catch below).
+  const placementKey = placementIdempotencyKey({
+    contentItemId: item.id,
+    accountId: item.account_id,
+    snapshotSha256: ownerApproval.snapshotSha256,
+  });
   try {
     const claim = await ctx.pool.query<{ id: string }>(
-      `insert into publications (content_item_id, account_id, platform, publish_mode)
-       values ($1, $2, $3, 'direct')
+      `insert into publications (content_item_id, account_id, platform, publish_mode, raw_response)
+       values ($1, $2, $3, 'direct', $4)
        returning id`,
-      [item.id, item.account_id, item.platform],
+      [item.id, item.account_id, item.platform, { idempotencyKey: placementKey }],
     );
     publicationId = claim.rows[0]!.id;
   } catch (err) {
@@ -648,9 +695,12 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
       );
     }
 
+    // Exact approved byte lengths for the adapters' size limits. The approval digest was
+    // computed on `assets` without them, so they are added only on this adapter-bound copy.
+    const adapterAssets = assets.map((a) => ({ ...a, bytes: approvedBytes.get(a.id) }));
     let result: Awaited<ReturnType<typeof adapter.publish>>;
     try {
-      result = await adapter.publish(publishItem, assets, account);
+      result = await adapter.publish(publishItem, adapterAssets, account);
     } catch (err) {
       // ── Token expiry mid-publish (build pack §3) ─────────────────────────
       //
@@ -685,7 +735,7 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
         contentItemId: item.id,
         platform: item.platform,
       });
-      result = await adapter.publish(publishItem, assets, refreshed);
+      result = await adapter.publish(publishItem, adapterAssets, refreshed);
     }
 
     if (result.pending) {
@@ -850,6 +900,36 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
     });
   } catch (err) {
     const error = err as PublishError;
+
+    // H5. An ambiguous outcome (timeout, dropped connection, 5xx after the final
+    // submit) is NOT a failure we may retry: the post may exist. Record it as
+    // `unknown`, keep the claim so a retry hits the unique index and stops, and hand
+    // it to a person (or a provider readback) to reconcile. Never release, never retry.
+    if (error?.ambiguous === true) {
+      const message = scrubString(error.message).slice(0, 2000);
+      await ctx.pool.query(
+        `update publications
+            set needs_reconciliation = true, error = $2,
+                raw_response = $3
+          where id = $1`,
+        [publicationId, message, { outcome: 'unknown', idempotencyKey: placementKey, status: error.status ?? null, reason: message }],
+      );
+      await ctx.pool.query(
+        `insert into audit_log (actor, action, entity_type, entity_id, detail)
+         values ('worker', 'publish_outcome_unknown', 'content_item', $1, $2)`,
+        [item.id, { platform: item.platform, idempotencyKey: placementKey, status: error.status ?? null, worker: ctx.workerId }],
+      );
+      await notify(
+        ctx,
+        'duplicate_publish_abort',
+        'critical',
+        `${item.platform} publish outcome unknown`,
+        'The provider did not give a usable answer after the final submit. The post may be live. It will not be retried; check the account, then reconcile.',
+        item.id,
+      );
+      throw new PermanentJobFailure(`${message} (outcome unknown; not retried)`, 'Outcome unknown: verify on the platform before any retry. The claim is kept so nothing posts twice.');
+    }
+
     const kind =
       error.kind === 'auth' ||
       error.kind === 'rate_limit' ||

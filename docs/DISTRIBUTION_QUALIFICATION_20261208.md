@@ -98,3 +98,41 @@ Do not run first-contact, the manual scripts, or the Moment Circuit route during
 ## 6. Not verified here
 
 Unified capability rows and Blotato account map (DB), per-account `capability_state`, the Meta and TikTok review states, X video upload acceptance, whether any preserved draft has a past `scheduled_at`, Vercel env contents, and any behaviour that needs a live call. Test suites were not run.
+
+## 7. H5 status (branch `dist/adapter-fixes-20261208`, 2026-12-08)
+
+Code and tests only. No provider was called, no switch changed, no token refreshed, nothing deployed. Provider behaviour is tested against recorded fixtures built from the providers' own docs (URLs in `packages/core/src/adapters/preflight.ts` and the test file headers). Docs read 2026-12-08: Meta content publishing and media reference, TikTok direct post and get-status, X chunked media upload, Blotato publish-post. Mutation check: each fix was reverted and its test failed (23 of 23).
+
+| # | Defect (section 2 to 3) | Status | Test | Where fixed |
+|---|---|---|---|---|
+| 1 | X silently truncated text, accepted any asset count and any video | fixed with test | `h5Transport.test.ts` defect 1 | `preflight.ts` `preflightX`, `x.ts` (video marked `x_video_unqualified`; 5th image, GIF, over 5 MB, over 280 weighted chars refused with a named code) |
+| 2 | Instagram carousel children and parent not polled; AI label only on Reels; no ratio/format/duration/count checks | fixed with test | `h5Transport.test.ts` defect 2 | `instagram.ts` (children, then parent, each polled to FINISHED; ERROR/EXPIRED fail before publish; `is_ai_generated` on Reel, image and carousel parent only; video children sent as VIDEO), `preflight.ts` (2 to 20 children, JPEG only, 4:5 to 1.91:1 images, Reels 3 s to 15 min and 0.01:1 to 10:1, size caps) |
+| 3 | TikTok accepted submission recorded as published, `publish_id` stored as a post id, unified defaulted to PUBLIC, no draft/direct choice | fixed with test (adapter); worker settlement untested without a database | `h5Transport.test.ts` defect 3, `unified.test.ts` | `tiktok.ts` (returns `pending`; `fetchDeliveryStatus` stores a post id only if `publicaly_available_post_id` is reported, read from text so an int64 is not rounded; draft uses the inbox endpoint and needs `video.upload`), `preflight.ts` (`TIKTOK_APP_AUDITED = false` refuses any non-SELF_ONLY direct post), `blotato.ts` (no privacy default; `isDraft` from the explicit `deliveryMode`), `reconcileDelivery.ts` (settles direct TikTok, treats draft/private as delivered not published), web TikTok panel and action carry `deliveryMode` |
+| 4 | Unified YouTube hard-coded `public`; Threads posted only the first of several assets | fixed with test | `h5Transport.test.ts` defect 4, `unified.test.ts` | `preflight.ts` `youtubePrivacyFor` (default private; public only if explicit AND the provider is verified public), `threads_multi_asset_unsupported` on both transports |
+| 5 | Pinterest video sent a Halyard id as a Pinterest media id; Bluesky video became text, images beyond four dropped | fixed with test (reject only, no new feature) | `h5Transport.test.ts` defect 5 | `preflight.ts`, `pinterest.ts`, `bluesky.ts` |
+| 6 | 5xx or timeout after submit released the claim and retried, so a live post could be posted twice | fixed with test (pure); handler path needs a database to run | `h5Transport.test.ts` "across all"; `apps/worker/src/h5PublishGates.test.ts` (DB, skipped here) | `types.ts` `submitStep` marks the final-submit call ambiguous (X, Instagram, Threads, TikTok, Pinterest, Bluesky, Blotato), `publish.ts` records `unknown`, keeps the claim, sets `needs_reconciliation`, throws a permanent failure. 120 s timeout on every provider call. X link-reply failure no longer throws after the post is live |
+| 7 | No idempotency key | fixed (key + claim); providers do not honour it | `h5Transport.test.ts` key test, DB test | `placementIdempotencyKey`, stored in `publications.raw_response` at claim time |
+| 8 | Brand/account isolation only by routing scope | fixed with test | `ledgerGate.test.ts` | `placementIsolation.ts`, called in `publish.ts` against the signed approval (brand, account id, persona, product) |
+| 9 | Ledger readiness not part of the approval path | fixed with test | `ledgerGate.test.ts`, `ownerAttestation.test.ts` | `publicationApproval.ts` `requireLedgerOwnerApproval` (same key, same module), `publish.ts`, `critique/ownerAttestation.ts` + `pnpm mk critique attest`, `scripts/record-ledger-attestation.ts` |
+| 10 | Studio PNG slides are refused by Instagram direct and unified | still open, owner action | `h5Transport.test.ts` | Meta documents JPEG only. Export carousel slides as JPEG and re-approve before an Instagram carousel is attempted |
+| 11 | No automated reconciler for `unknown` outcomes; no delete-post path | still open | n/a | Needs provider readback by account timeline; manual until built |
+| 12 | Unified `platform_post_id` is the submission id; real post id not stored | still open | n/a | Needs a column or a readback; analytics currently key on the submission id |
+| 13 | Blotato Instagram has no AI-label field; X video chunked upload; Pinterest video; Bluesky video | still open (documented unsupported, refused) | refusal tests | Not features to add in H5 |
+| 14 | Section 3 bypass paths (Moment Circuit route, manual scripts, Vercel refresh cron, reconcile_schedule) | still open, owner/coordinator | n/a | Not touched by H5 (scoped to adapters and the publish path) |
+| 15 | Live Blotato capability rows, Meta/TikTok review state, X video | owner action | n/a | Requires live calls the brief forbids |
+
+### Capability matrix as now enforced in code
+
+Refusals happen before any network call, with a named code on `PublishError.code`.
+
+| Platform | Allowed | Refused (code) |
+|---|---|---|
+| X | text, 1 to 4 JPEG/PNG/WebP images of at most 5 MB, at most 280 weighted chars | video `x_video_unqualified`; 5+ images `x_too_many_images`; GIF/other `x_image_format_unsupported`; `x_image_too_large`; `x_text_too_long` |
+| Instagram | one JPEG (4:5 to 1.91:1, 8 MB); one Reel (3 s to 15 min, 300 MB); carousel of 2 to 20 children, uniform ratio | `instagram_carousel_too_few` / `_too_many` / `_mixed_aspect`; `instagram_image_format_unsupported` (PNG); `instagram_reel_duration`; `instagram_duration_unknown`; aspect and size codes |
+| Threads | text, one image or one video | `threads_multi_asset_unsupported` |
+| TikTok | one video, explicit `deliveryMode` draft or direct, explicit privacy; direct posts SELF_ONLY only while `TIKTOK_APP_AUDITED` is false | `tiktok_delivery_mode_missing`, `tiktok_privacy_missing`, `tiktok_public_unaudited`, `tiktok_inbox_scope_missing`, `tiktok_direct_carousel_unimplemented` |
+| YouTube | one video; unified is private unless explicitly public and verified public | `youtube_public_unqualified`, `youtube_single_video_required` |
+| Pinterest | one image | `pinterest_video_unsupported`, `pinterest_multi_asset_unsupported` |
+| Bluesky | up to 4 images of at most 1 MB | `bluesky_video_unsupported`, `bluesky_too_many_images`, `bluesky_image_too_large` |
+
+Publication also now requires, in addition to the signed exact-bytes owner approval: a signed `critique_ledger_owner_attested` row covering every media sha256 and the exact copy, issued only when the OWNER's review cleared the current version with no automated waiver.

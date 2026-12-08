@@ -142,3 +142,69 @@ export function requireUnchangedPublication(approval: OwnerPublicationApproval, 
   required(publicationDigest(verifiedPublicationIdentity(identityReadback, key, now)) === publicationDigest(current.identity), 'actual target and provider readback differ');
   required(publicationDigest(current) === approval.snapshotSha256, 'media, copy, brand, target, time or disclosures changed; owner reapproval is required');
 }
+
+// ── H5: critique-ledger owner attestation ────────────────────────────────────
+//
+// The signed owner approval above proves the owner confirmed exact bytes, copy,
+// target and time. It does not prove the critique ledger agrees the asset is
+// ready. This adds the ledger as an ADDITIONAL required condition inside the same
+// authority (same key, same module), not a second publication authority.
+//
+// "Approved" in the ledger means no gate is open. It is not enough on its own:
+// a local reviewer score, or an automated check passed by waiver, can reach
+// `approved`. An attestation therefore exists only when the clearing review is
+// the OWNER's, no automated finding was waived on the current version, and the
+// exact sha256 of every approved byte (and of the copy) is listed.
+
+export interface LedgerOwnerAttestation {
+  schema: 1;
+  assetId: string;
+  /** The ledger's own version hash for the asset (video sha, or the slide-set hash). */
+  versionSha256: string;
+  /** sha256 of every exact file approved, plus the sha256 of the exact post copy. */
+  approvedSha256: string[];
+  readiness: 'approved';
+  /** Must be 'owner'. A reviewer's or an automaton's pass never produces an attestation. */
+  clearedBy: 'owner';
+  ownerReviewId: string;
+  attestedAt: string;
+  signature: string;
+}
+
+export const copySha256 = (copy: string): string => createHash('sha256').update(copy, 'utf8').digest('hex');
+
+export function signLedgerOwnerAttestation(value: Omit<LedgerOwnerAttestation, 'signature'>, key: string | undefined): LedgerOwnerAttestation {
+  required(value.schema === 1 && value.readiness === 'approved' && value.clearedBy === 'owner', 'a ledger attestation must be an owner-cleared approved asset');
+  required(typeof value.ownerReviewId === 'string' && value.ownerReviewId.trim(), 'the owner review id is missing');
+  required(hashPattern.test(value.versionSha256) && Array.isArray(value.approvedSha256) && value.approvedSha256.length > 0 && value.approvedSha256.every((h) => hashPattern.test(h)), 'attested sha256 values are malformed');
+  return { ...value, signature: sign('critique-ledger-owner-v1', value, key) };
+}
+
+/** Every exact hash a publication depends on: each media sha256 and the sha256 of the copy. */
+export function requiredLedgerHashes(snapshot: PublicationSnapshot): string[] {
+  const body = (snapshot.payload.item as { body?: unknown } | undefined)?.body;
+  required(typeof body === 'string', 'exact adapter copy is missing');
+  return [...new Set([...snapshot.media.map((m) => m.sha256), copySha256(body as string)])];
+}
+
+/**
+ * Refuses unless every media sha256 AND the exact copy are covered by a valid,
+ * signed, owner-cleared `approved` attestation. Reviewer-only, automated or
+ * stale (different bytes or different copy) evidence covers nothing.
+ */
+export function requireLedgerOwnerApproval(attestations: unknown, snapshot: PublicationSnapshot, key: string | undefined): void {
+  signingKey(key);
+  const valid: LedgerOwnerAttestation[] = [];
+  for (const candidate of Array.isArray(attestations) ? attestations : []) {
+    if (!candidate || typeof candidate !== 'object') continue;
+    const { signature, ...value } = candidate as LedgerOwnerAttestation;
+    if (value.schema !== 1 || value.readiness !== 'approved' || value.clearedBy !== 'owner' || !value.ownerReviewId || !Array.isArray(value.approvedSha256)) continue;
+    try {
+      if (sameSignature(signature, sign('critique-ledger-owner-v1', value, key))) valid.push(candidate as LedgerOwnerAttestation);
+    } catch { /* malformed values are simply not evidence */ }
+  }
+  required(valid.length > 0, 'the critique ledger has no owner-approved attestation for this placement; a reviewer score or an automated waiver is not owner approval');
+  const covered = new Set(valid.flatMap((a) => a.approvedSha256));
+  const missing = requiredLedgerHashes(snapshot).filter((h) => !covered.has(h));
+  required(missing.length === 0, `the critique ledger owner approval does not cover the exact bytes or copy being published (uncovered sha256 ${missing.map((h) => h.slice(0, 12)).join(', ')}); re-review the current version`);
+}
