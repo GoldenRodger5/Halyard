@@ -9,6 +9,7 @@
  * running timer). Every line maps to a live claim in the knowledge pack.
  */
 import { copyFileSync } from 'node:fs';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import path from 'node:path';
 import { forbiddenMatches, type GateCheck } from '../copyGate.js';
 import { claimById, forbiddenClaims, isQuotable, loadKnowledgePack, productPostsPaused } from '../knowledge.js';
@@ -26,13 +27,14 @@ const BEATS = [
 const TIE = 'Paste a recipe link, paste the text, or snap a photo.';
 const NOTE = 'Real RecipeFix result, screen-recorded';
 
-export async function makeApp(opts: { date?: string; voice?: boolean }): Promise<StudioRecord> {
-  const ideas = loadIdeas();
+export async function makeApp(opts: { brand: BrandId; date?: string; voice?: boolean }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('app', 'recipefix', opts.brand);
+  const ideas = loadIdeas(brand);
   const pack = loadKnowledgePack({ kind: 'git', repo: ideas.product_repo, ref: ideas.knowledge.ref, path: ideas.knowledge.path });
   const claims = [...new Set(['core.intake', ...BEATS.flatMap((b) => b.claims)])];
   for (const id of claims) if (!isQuotable(claimById(pack, id))) throw new Error(`${id} not quotable at ${pack.commit}`);
   const paused = productPostsPaused(pack);
-  const s = openStudio('app', 'dairy-free-tikka', opts.date);
+  const s = openStudio('app', 'dairy-free-tikka', opts.date, undefined, { brand });
   const fx = sfx(s);
   const photo = await originalPhoto(s, 'chicken-tikka-masala');
   // Narration sets the pace when voiced: each beat lasts its line plus a breath.
@@ -81,6 +83,7 @@ export async function makeApp(opts: { date?: string; voice?: boolean }): Promise
   checks.push(check('knowledge.product_posts', !paused, paused ? `paused: ${paused}` : 'release receipt present'));
 
   const record: StudioRecord = {
+  brand,
     schema: 1,
     id: s.id,
     format: 'app',

@@ -104,15 +104,15 @@ export const Pill: React.FC<{ children: React.ReactNode; bg?: string; color?: st
 );
 
 /** The app mark plus wordmark, white, for dark grounds. */
-export const Brand: React.FC<{ size?: number; color?: string }> = ({ size = 76, color = C.white }) => (
+export const Brand: React.FC<{ wordmark: string; mark: string | null; size?: number; color?: string }> = ({ wordmark, mark, size = 76, color = C.white }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: size * 0.28 }}>
-    <Img src={staticFile('brand/recipefix-mark-512.png')} style={{ width: size, height: size, borderRadius: size * 0.22 }} />
-    <span style={{ fontFamily: 'Inter', fontWeight: 600, fontSize: size * 0.62, color, letterSpacing: -0.5 }}>RecipeFix</span>
+    {mark ? <Img src={staticFile(mark)} style={{ width: size, height: size, borderRadius: size * 0.22 }} /> : null}
+    <span style={{ fontFamily: 'Inter', fontWeight: 600, fontSize: size * 0.62, color, letterSpacing: -0.5 }}>{wordmark}</span>
   </div>
 );
 
 /** Brand sign-off: a line worth saving, the product line, the mark. */
-export const SignOff: React.FC<{ at: number; headline: string; product: string; url?: string; dy?: number }> = ({ at, headline, product, url = 'recipefix.app', dy = 0 }) => {
+export const SignOff: React.FC<{ at: number; headline: string; product: string; brand: { wordmark: string; mark: string | null }; url: string | null; dy?: number }> = ({ at, headline, product, brand, url, dy = 0 }) => {
   const f = useCurrentFrame();
   const p = usePop(at);
   const t2 = fadeIn(f, at + 14, 12);
@@ -121,10 +121,10 @@ export const SignOff: React.FC<{ at: number; headline: string; product: string; 
     <div style={{ position: 'absolute', left: TX, top: SAFE.y0 + 120 + dy, width: SAFE_W }}>
       <div style={{ fontFamily: 'Instrument Serif', fontSize: 96, lineHeight: 1.02, color: C.white, opacity: p, transform: `translateY(${(1 - p) * 30}px)` }}>{headline}</div>
       <div style={{ marginTop: 56, opacity: t2, transform: `translateY(${(1 - t2) * 20}px)` }}>
-        <Brand />
+        <Brand wordmark={brand.wordmark} mark={brand.mark} />
       </div>
       <div style={{ marginTop: 30, fontFamily: 'Inter', fontSize: 40, lineHeight: 1.3, color: 'rgba(255,255,255,0.92)', opacity: t2 }}>{product}</div>
-      <div style={{ marginTop: 26, fontFamily: 'Inter', fontWeight: 600, fontSize: 40, color: C.peach, opacity: t3 }}>{url}</div>
+      {url ? <div style={{ marginTop: 26, fontFamily: 'Inter', fontWeight: 600, fontSize: 40, color: C.peach, opacity: t3 }}>{url}</div> : null}
     </div>
   );
 };

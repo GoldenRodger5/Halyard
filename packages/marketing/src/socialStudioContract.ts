@@ -7,6 +7,7 @@
  * Pure, offline validation only. This file cannot publish or approve content.
  * Provider APIs and actual account authority must be separately verified.
  */
+import { brandKit, type BrandId } from './brandKit.js';
 import { createHash } from 'node:crypto';
 
 export const CORE_PLATFORMS = ['tiktok', 'instagram', 'youtube', 'x'] as const;
@@ -84,7 +85,9 @@ export type PlatformVariant = {
   pollOptions?: string[];
   targetUrl?: string;
   cta?: string;
-  account?: { id: string; ownerBrand: 'recipefix'; verified: boolean };
+  account?: { id: string; ownerBrand: BrandId; verified: boolean };
+  /** The product this variant is for. Required: an account is checked against it, never against a fixed brand. */
+  brand: BrandId;
   /** ISO with timezone, no guessing about posting-time locality. */
   scheduledAt?: string;
   disclosure?: string;
@@ -174,7 +177,7 @@ export function validateVariant(variant: PlatformVariant): string[] {
   if (fmt === 'story' && variant.media.length !== 1) errors.push('Story needs one image or video');
   if (variant.platform === 'youtube' && !nonBlank(variant.title)) errors.push('YouTube needs an explicit video title');
 
-  if (variant.account && variant.account.ownerBrand !== 'recipefix') errors.push('account brand must be RecipeFix');
+  if (variant.account && variant.account.ownerBrand !== variant.brand) errors.push(`account brand must be ${brandKit(variant.brand, 'validateVariant').displayName}`);
   if (variant.scheduledAt && (!/T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/.test(variant.scheduledAt) || Number.isNaN(Date.parse(variant.scheduledAt)))) errors.push('scheduledAt must be ISO with timezone');
   return errors;
 }
@@ -208,7 +211,7 @@ export function checkQueueReadiness(
 ): Readiness {
   const reasons = validateVariant(variant);
   if (!variant.scheduledAt) reasons.push('a concrete schedule time is missing');
-  if (!variant.account?.verified || variant.account?.ownerBrand !== 'recipefix') reasons.push('RecipeFix-owned account unverified');
+  if (!variant.account?.verified || variant.account?.ownerBrand !== variant.brand) reasons.push(`${brandKit(variant.brand, 'checkQueueReadiness').displayName}-owned account unverified`);
   if (!review || review.variantId !== variant.id || review.founderDecision !== 'approved') reasons.push('founder creative verdict missing');
   if (review) {
     const reviewed = review.mediaHashes.join('|');

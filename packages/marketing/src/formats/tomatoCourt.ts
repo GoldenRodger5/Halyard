@@ -1,6 +1,7 @@
 import { COURT_VISIBLE_COPY, type TomatoCourtProps } from '../../video/TomatoCourt.js';
 import type { FoleyCue } from '../foley.js';
 import { FPS, type StudioRecord } from '../studio.js';
+import type { BrandId } from '../brandKit.js';
 import { makeNarratedFilm, type NarratedFilmSpec } from '../narratedFilm.js';
 
 export const COURT_SOURCES = [
@@ -52,4 +53,4 @@ export const COURT_SPEC: NarratedFilmSpec = {
   syntheticMedia: 'Synthetic narration (Kokoro, af_heart voice). Illustrated, not documentary footage; the ship, crates and courthouse are generic illustrations.',
   uncertainty: 'Both cited pages were fetched on 2026-12-08 (Library of Congress PDF: HTTP 200, text confirmed; Cornell LII: HTTP 200). They reproduce the same opinion, so they are one fact chain with two copies, not two independent analyses. Smithsonian, Britannica, Justia and History.com were not fetchable (403/404) and are not cited. Wording is simplified: the film says "the court agreed" about the botanical point because the opinion itself says botanically tomatoes are the fruit of a vine; it does not claim a ruling about botany. "Importer" stands for the plaintiff firm named Nix.',
 };
-export const makeTomatoCourt = (opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> => makeNarratedFilm(COURT_SPEC, opts);
+export const makeTomatoCourt = (opts: { brand: BrandId; outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> => makeNarratedFilm(COURT_SPEC, opts);

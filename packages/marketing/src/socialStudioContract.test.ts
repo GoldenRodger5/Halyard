@@ -22,7 +22,7 @@ const idea: CreativeIdea = {
   authoringStatus: 'founder_review',
 };
 const variant: PlatformVariant = {
-  id: 'ig-headcount-v1', ideaId: idea.id, platform: 'instagram', format: 'carousel',
+  id: 'ig-headcount-v1', ideaId: idea.id, brand: 'recipefix', platform: 'instagram', format: 'carousel',
   caption: 'Cooking for six? The broiler is still the same size.',
   media: [image, { ...image, path: 'approved/slide-2.png', sha256: 'b'.repeat(64), altText: 'Second slide' }],
   account: { id: 'recipefix-verified-ig', ownerBrand: 'recipefix', verified: true },

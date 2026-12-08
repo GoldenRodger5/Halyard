@@ -1,5 +1,6 @@
 import { readProductionReview } from '../productionReviewIntake.js';
 import { planProduction } from '@halyard/core';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import { EGG_DIRECTION } from '../../video/sets/pipDirection.js';
 import { EGG_VISIBLE_COPY } from '../../video/EggComedy.js';
 import { studioFontAssets } from '../studioFonts.js';
@@ -44,13 +45,14 @@ const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
 export const EGG_PRODUCTION_SOURCES = ["video/EggComedy.tsx", "video/characters/EggCharacter.tsx", "video/sets/KitchenSet.tsx", "video/sets/pipDirection.ts", "src/formats/egg.ts", "src/localNarration.ts", "src/makeShort.ts", "src/formats/creativeReferences.ts", "video/SocialCaptions.tsx", "src/studio.ts", "src/productionReviewIntake.ts", "video/kit.tsx", "video/premium/motion.ts"] as const;
 
-export async function makeEggComedy(opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string; reviewManifest?: string }): Promise<StudioRecord> {
+export async function makeEggComedy(opts: { brand: BrandId; outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string; reviewManifest?: string }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('eggcomedy', 'recipefix', opts.brand);
   const productionReview = opts.stillsOnly && !opts.reviewManifest ? undefined : readProductionReview(opts.reviewManifest, { episode: 'half-an-egg', script: EGG_SCRIPT, direction: EGG_DIRECTION, sourceFiles: EGG_PRODUCTION_SOURCES });
   const out = path.resolve(opts.outDir);
   if (existsSync(path.join(out, 'record.json'))) throw new Error('Preserve the existing episode; choose a new output directory for a revision.');
   if (!Number.isFinite(opts.scale ?? 0.5) || (opts.scale ?? 0.5) <= 0 || (opts.scale ?? 0.5) > 1) throw new Error('Still scale must be greater than 0 and at most 1.');
   mkdirSync(out, { recursive: true });
-  const st = openStudio('original', 'half-an-egg', opts.date, path.join(out, '_work'), { brandMark: null });
+  const st = openStudio('original', 'half-an-egg', opts.date, path.join(out, '_work'), { brand, brandMark: false });
   const audioDir = path.join(st.pub, 'audio'); mkdirSync(audioDir, { recursive: true });
   const { voices, voiceImport } = prepareNarrationVoices(st, EGG_SCRIPT, { narrationManifest: opts.narrationManifest });
   const timeline = eggTimeline(voices.map((voice) => voice.seconds));
@@ -97,7 +99,7 @@ export async function makeEggComedy(opts: { outDir: string; date?: string; still
   const sourceFiles = EGG_PRODUCTION_SOURCES.map((file) => ({ id: file, provenance: 'Original SVG/React illustration and deterministic animation authored in Halyard.', licence: 'first-party original source', sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))) }));
   const voiceEvidence = narrationEvidence(st, voiceImport, 'audio/episode.wav');
   const record: StudioRecord = {
-    schema: 1, id: st.id, brand: 'recipefix', format: 'original-character-comedy', summary: 'Pip encounters half an egg: a physical kitchen comedy with a practical answer.', made_at: new Date().toISOString(),
+    schema: 1, id: st.id, brand, format: 'original-character-comedy', summary: 'Pip encounters half an egg: a physical kitchen comedy with a practical answer.', made_at: new Date().toISOString(),
     outputs: { video, slides: stills },
     posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'Half an egg. Zero shell surgery. Whisk the whole egg, weigh the mixture, and use half by weight. Original illustration and labelled stock mixing example. Synthetic narration. #AIvoiceover', ai_voice: true } } : {},
     sources: [{ name: 'King Arthur Baking — reducing a recipe, accounting for eggs', url: EGG_SOURCE, quote: 'Whisk the whole egg and divide the mixed egg by weight; no fixed egg-weight assumption.' }],

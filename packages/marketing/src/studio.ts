@@ -24,6 +24,7 @@ import { qaStill, qaSocialCaption, tokens } from './qa/image.js';
 import { wer } from './qa/video.js';
 import type { GateCheck } from './copyGate.js';
 import { marketingOpenAIKey } from './openaiKey.js';
+import { assertCompositionBrand, brandKit, needLogo, needVoice, requireBrand, requireFormatOwner, type BrandId } from './brandKit.js';
 
 export const FPS = 30;
 export const SAFE = { x0: 120, y0: 270, x1: 900, y1: 1250 };
@@ -35,6 +36,8 @@ const VO_CACHE = path.join(RUNS_DIR, '_cache', 'vo');
 
 export interface Studio {
   id: string;
+  /** The product this run is for. Required: nothing downstream may assume one. */
+  brand: BrandId;
   dir: string;
   pub: string;
   ledger: Ledger;
@@ -44,7 +47,14 @@ export interface Studio {
 /** Local calendar date: a run made at 8 pm is today's run, not tomorrow's UTC one. */
 export const localDate = () => new Date().toLocaleDateString('en-CA');
 
-export function openStudio(kind: string, id: string, date = localDate(), runsRoot = RUNS_DIR, opts: { brandMark?: 'recipefix' | null } = {}): Studio {
+/**
+ * `opts.brand` is REQUIRED: a studio is one product's, and the mark it stages is that product's
+ * (or none, when the kit has no logo, as with KinoLog). `brandMark: false` stages no mark for
+ * original work that carries no logo. There is no default product.
+ */
+export function openStudio(kind: string, id: string, date = localDate(), runsRoot = RUNS_DIR, opts: { brand: BrandId; brandMark?: boolean }): Studio {
+  const brand = requireBrand(opts?.brand, `openStudio(${kind}/${id})`);
+  const kit = brandKit(brand);
   const runId = `${kind}-${id}`;
   const dir = path.join(runsRoot, date, runId);
   const pub = path.join(dir, 'public');
@@ -57,11 +67,12 @@ export function openStudio(kind: string, id: string, date = localDate(), runsRoo
   copyFileSync(path.join(path.dirname(require.resolve('@fontsource/lilita-one/package.json')), 'files/lilita-one-latin-400-normal.woff2'), path.join(pub, 'fonts', 'LilitaOne.woff2'));
   // Instrument Serif Italic (SIL OFL), the hand the RecipeFix app writes its replacements and step notes in: the red pen.
   copyFileSync(path.join(path.dirname(require.resolve('@fontsource/instrument-serif/package.json')), 'files/instrument-serif-latin-400-italic.woff2'), path.join(pub, 'fonts', 'InstrumentSerif-Italic.woff2'));
-  const s: Studio = { id: runId, dir, pub, ledger: new Ledger(runsRoot === RUNS_DIR ? LEDGER_FILE : path.join(runsRoot, 'ledger.jsonl'), SPEND_CAP_USD), assets: [] };
-  if (opts.brandMark === null) return s;
-  const mark = gitBytes('LAUNCH_KIT/assets/brand/recipefix-mark-512.png');
-  writeFileSync(path.join(pub, 'brand/recipefix-mark-512.png'), mark);
-  s.assets.push({ id: 'brand/recipefix-mark-512.png', provenance: `recipe-fix ${RECIPEFIX_REF.slice(0, 8)}:LAUNCH_KIT/assets/brand/recipefix-mark-512.png`, licence: 'first-party brand mark', sha256: sha256(mark) });
+  const s: Studio = { id: runId, brand, dir, pub, ledger: new Ledger(runsRoot === RUNS_DIR ? LEDGER_FILE : path.join(runsRoot, 'ledger.jsonl'), SPEND_CAP_USD), assets: [] };
+  if (opts.brandMark === false || !kit.logo) return s;
+  const logo = needLogo(kit);
+  const mark = gitBytes(logo.repoPath);
+  writeFileSync(path.join(pub, logo.file), mark);
+  s.assets.push({ id: logo.file, provenance: `recipe-fix ${RECIPEFIX_REF.slice(0, 8)}:${logo.repoPath}`, licence: 'first-party brand mark', sha256: sha256(mark) });
   return s;
 }
 
@@ -74,6 +85,7 @@ export function gitBytes(file: string, ref = RECIPEFIX_REF): Buffer {
  * 1600² master (centre column; no upscale beyond the cover fit).
  */
 export async function originalPhoto(s: Studio, originalId: string, shape: 'tall' | 'wide' = 'tall'): Promise<string> {
+  requireFormatOwner('originalPhoto (a RecipeFix Original)', 'recipefix', s.brand);
   if (shape === 'wide') {
     const out = `photo-${originalId}-16x9.jpg`;
     const file = path.join(s.pub, out);
@@ -117,6 +129,7 @@ const IMAGE_USD = Number(process.env.MK_IMAGE_USD || 0.05);
 /** The model RecipeFix's own recipe-image function uses (supabase/functions/recipe-image). */
 const IMAGE_MODEL = process.env.MK_IMAGE_MODEL || 'gpt-image-2.5-sunburst';
 export async function generatedPhoto(s: Studio, prompt: string, name: string, shape: 'wide' | 'tall' = 'wide'): Promise<string> {
+  requireFormatOwner('generatedPhoto (RecipeFix ingredient stills)', 'recipefix', s.brand);
   const size = shape === 'tall' ? '1024x1536' : '1536x1024';
   mkdirSync(IMG_CACHE, { recursive: true });
   const key = sha256(`${IMAGE_MODEL}|${size}|candid-v2|${prompt}`).slice(0, 24);
@@ -151,13 +164,15 @@ export interface Voice {
 /** ElevenLabs, cached by exact text: the same words are never paid for twice. */
 export async function voice(s: Studio, text: string, name: string): Promise<Voice> {
   mkdirSync(VO_CACHE, { recursive: true });
-  const key = sha256(`${process.env.ELEVENLABS_VOICE_ID}|eleven_multilingual_v2|${text}`).slice(0, 24);
+  // needVoice throws for a brand with no approved voice. The cache key is unchanged for RecipeFix so existing cached narration still hits.
+  const voiceEnv = needVoice(brandKit(s.brand)).voiceIdEnv;
+  const key = sha256(`${process.env[voiceEnv]}|eleven_multilingual_v2|${text}`).slice(0, 24);
   const mp3 = path.join(VO_CACHE, `${key}.mp3`);
   const align = path.join(VO_CACHE, `${key}.json`);
   if (!existsSync(mp3) || !existsSync(align)) {
     const est = (text.length / 1000) * ELEVENLABS_USD_PER_1K;
     s.ledger.assertCanSpend(est);
-    const { audio, words } = await synthWithTimestamps(text);
+    const { audio, words } = await synthWithTimestamps(text, s.brand);
     writeFileSync(mp3, audio);
     writeFileSync(align, JSON.stringify({ text, words }));
     s.ledger.record({
@@ -232,6 +247,7 @@ export interface RenderOptions {
 
 /** Render, then normalise loudness to −14 LUFS / −2 dBTP (video re-encoded once at CRF 17). */
 export async function renderVideo(s: Studio, compositionId: string, props: Record<string, unknown>, frames: number, out: string, opts: RenderOptions = {}): Promise<string> {
+  assertCompositionBrand(s.brand, compositionId);
   const url = await serveUrl(s.pub);
   const composition = await selectComposition({ serveUrl: url, id: compositionId, inputProps: props });
   const raw = path.join(s.dir, `${out}.raw.mp4`);
@@ -268,6 +284,7 @@ export async function renderVideo(s: Studio, compositionId: string, props: Recor
 }
 
 export async function renderStills(s: Studio, compositionId: string, props: Record<string, unknown>, frames: number[], prefix: string, opts: { scale?: number; outDir?: string } = {}): Promise<string[]> {
+  assertCompositionBrand(s.brand, compositionId);
   if (opts.scale !== undefined && (!Number.isFinite(opts.scale) || opts.scale <= 0 || opts.scale > 1)) throw new Error('Still scale must be greater than 0 and at most 1.');
   const url = await serveUrl(s.pub);
   const composition = await selectComposition({ serveUrl: url, id: compositionId, inputProps: props });
@@ -467,8 +484,8 @@ export interface PlatformPost {
 export interface StudioRecord {
   schema: 1;
   id: string;
-  /** Which brand's accounts this run may post to; publish refuses without it (publish.ts accountFor). */
-  brand?: string;
+  /** Which brand's accounts this run may post to; required, and publish refuses a record without it (publish.ts accountFor). */
+  brand: BrandId;
   format: string;
   /** Named, numbered series this post belongs to (keywords.ts). */
   series?: { name: string; n: number };

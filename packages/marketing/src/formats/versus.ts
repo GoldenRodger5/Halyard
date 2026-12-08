@@ -9,6 +9,7 @@
  * copy is then checked against the computed ratio.
  */
 import { readFileSync, statSync } from 'node:fs';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import type { GateCheck } from '../copyGate.js';
@@ -105,18 +106,19 @@ export function ratioLabel(a: number, b: number): string {
   return `${r < 3 ? r.toFixed(1) : Math.round(r)}×`;
 }
 
-export async function makeVersus(setName: string, opts: { date?: string; voice?: boolean } = {}): Promise<StudioRecord> {
+export async function makeVersus(setName: string, opts: { brand: BrandId; date?: string; voice?: boolean }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('versus', 'recipefix', opts.brand);
   const doc = loadVersus();
   const set = doc.sets[setName];
   if (!set) throw new Error(`unknown set ${setName}; known: ${Object.keys(doc.sets).join(', ')}`);
   const chosen = set.rounds.map((id) => doc.rounds.find((r) => r.id === id)!);
-  const ideas = loadIdeas();
+  const ideas = loadIdeas(brand);
   const pack = loadKnowledgePack({ kind: 'git', repo: ideas.product_repo, ref: ideas.knowledge.ref, path: ideas.knowledge.path });
   const paused = productPostsPaused(pack);
   for (const c of set.claims) if (!isQuotable(claimById(pack, c))) throw new Error(`${c} is not quotable in the pack at ${pack.commit}`);
   const useVoice = opts.voice !== false;
 
-  const s = openStudio('versus', setName, opts.date);
+  const s = openStudio('versus', setName, opts.date, undefined, { brand });
   const fx = sfx(s);
   const fxThud = thud(s);
   const sec = (x: number) => Math.ceil(x * FPS);
@@ -240,6 +242,7 @@ export async function makeVersus(setName: string, opts: { date?: string; voice?:
   checks.push(check('knowledge.product_posts', !paused, paused ? `product posts paused: ${paused}` : `pack ${(pack.commit ?? '?').slice(0, 8)} has a release receipt`));
 
   const record: StudioRecord = {
+  brand,
     schema: 1,
     id: s.id,
     format: 'versus',

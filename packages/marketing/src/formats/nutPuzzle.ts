@@ -1,6 +1,7 @@
 import { NUT_VISIBLE_COPY, type NutPuzzleProps } from '../../video/NutPuzzle.js';
 import { FPS, type StudioRecord } from '../studio.js';
 import type { FoleyCue } from '../foley.js';
+import type { BrandId } from '../brandKit.js';
 import { makeNarratedFilm, type NarratedFilmSpec } from '../narratedFilm.js';
 import { puzzleFoley } from './foodPuzzle.js';
 
@@ -44,4 +45,4 @@ export const NUT_SPEC: NarratedFilmSpec = {
   syntheticMedia: 'Synthetic narration (Kokoro, af_heart voice). Illustrated, not documentary footage.',
   uncertainty: 'Fetched 2026-12-08 (HTTP 200, text read): WSU Extension (Skagit County Master Gardeners PDF), Oregon State Extension EM 9074, University of Illinois Extension blog, NC State Plant Toolbox. Definitions of a true nut vary: the narration says "by strict botany" and WSU lists hazelnuts, chestnuts and acorns; walnuts and pecans are classed differently by different authors and are not in the puzzle. The WSU piece is a master gardener article, less formal than a peer-reviewed source; the Oregon State glossary supports the hazelnut ovary-wall fact. No Wikipedia source is cited. A New Zealand Journal of Botany paper (403) was not fetched and is not cited.',
 };
-export const makeNutPuzzle = (opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> => makeNarratedFilm(NUT_SPEC, opts);
+export const makeNutPuzzle = (opts: { brand: BrandId; outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> => makeNarratedFilm(NUT_SPEC, opts);

@@ -11,6 +11,7 @@
  * price, intake claim or medical claim; a photo in a capture is masked, never shown.
  */
 import { createHash } from 'node:crypto';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -382,8 +383,9 @@ function asr(wav: string, txt: string): string {
 
 // ── Make ───────────────────────────────────────────────────────────────────
 
-async function prepareLead(film: FilmId, opts: { date?: string; outDir?: string; runsRoot?: string }) {
-  const st = openStudio('lead', film, opts.date, opts.runsRoot ?? (opts.outDir ? path.join(opts.outDir, '_work') : undefined));
+async function prepareLead(film: FilmId, opts: { brand: BrandId; date?: string; outDir?: string; runsRoot?: string }) {
+  const brand = requireFormatOwner('lead', 'recipefix', opts.brand);
+  const st = openStudio('lead', film, opts.date, opts.runsRoot ?? (opts.outDir ? path.join(opts.outDir, '_work') : undefined), { brand });
   const deliver = path.join(opts.outDir ?? DELIVER_ROOT, film);
   mkdirSync(deliver, { recursive: true });
 
@@ -406,7 +408,8 @@ async function prepareLead(film: FilmId, opts: { date?: string; outDir?: string;
 }
 
 /** Current script and artwork through the existing renderer, with bounded output. */
-export async function makeLeadStills(film: FilmId, opts: { date?: string; outDir: string; scale?: number }) {
+export async function makeLeadStills(film: FilmId, opts: { brand: BrandId; date?: string; outDir: string; scale?: number }) {
+  requireFormatOwner('leadstills', 'recipefix', opts.brand);
   if (!Number.isFinite(opts.scale ?? 0.5) || (opts.scale ?? 0.5) <= 0 || (opts.scale ?? 0.5) > 1) throw new Error('Still scale must be greater than 0 and at most 1.');
   const { st, deliver, timed, total, props } = await prepareLead(film, { ...opts, runsRoot: path.join(opts.outDir, '_work') });
   const frames = pickKeyTimes(timed).map((time) => Math.min(total - 1, Math.round(time * FPS)));
@@ -429,7 +432,8 @@ export async function makeLeadStills(film: FilmId, opts: { date?: string; outDir
   return receipt;
 }
 
-export async function makeLead(film: FilmId, opts: { date?: string; outDir?: string } = {}): Promise<StudioRecord> {
+export async function makeLead(film: FilmId, opts: { brand: BrandId; date?: string; outDir?: string }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('lead', 'recipefix', opts.brand);
   const def = FILMS[film];
   const { st, deliver, timed, total, props, used } = await prepareLead(film, opts);
 
@@ -482,7 +486,7 @@ export async function makeLead(film: FilmId, opts: { date?: string; outDir?: str
   const texts = [...script.split('\n'), ...onScreen.map((x) => x.replace(/\*/g, ''))];
   const problems = copyProblems(texts);
   try {
-    const ideas = loadIdeas();
+    const ideas = loadIdeas(brand);
     const pack = loadKnowledgePack({ kind: 'git', repo: ideas.product_repo, ref: ideas.knowledge.ref, path: ideas.knowledge.path });
     for (const fc of forbiddenClaims(pack)) for (const ex of fc.examples ?? []) for (const t of texts) if (forbiddenMatches(t, ex)) problems.push(`forbidden (${fc.id}) "${ex}"`);
   } catch (e) {
@@ -497,7 +501,7 @@ export async function makeLead(film: FilmId, opts: { date?: string; outDir?: str
   const record: StudioRecord = {
     schema: 1,
     id: st.id,
-    brand: 'recipefix',
+    brand,
     format: 'lead-film',
     summary: `RecipeFix lead film (${film}): ${def.summary}`,
     made_at: new Date().toISOString(),

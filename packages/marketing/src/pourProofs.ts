@@ -6,6 +6,7 @@ import path from 'node:path';
 import { BEAT_FRAMES, FPS } from '../video/choreo/pourBeat.js';
 import { renderPourBeatSound } from './pourBeatSound.js';
 import { REPO_ROOT } from './runContext.js';
+import { requireFormatOwner, type BrandId } from './brandKit.js';
 import { contactSheet, loudnessChecked, openStudio, probe, renderVideo } from './studio.js';
 
 /** Calibration proofs for the "half a cup" beat. A and C render through Remotion; B is encoded from Blender frames.
@@ -35,11 +36,12 @@ const SPECS: Record<string, ProofSpec> = {
 function args() {
   const [which, out, ...rest] = process.argv.slice(2);
   const get = (n: string) => (rest.includes(n) ? rest[rest.indexOf(n) + 1] : undefined);
-  if (!which || !out || !SPECS[which === 'b-encode' ? 'b' : which]) throw new Error('usage: tsx pourProofs.ts <a|c|b-encode> <outDir> [--framesDir D] [--renderSeconds N]');
-  return { spec: SPECS[which === 'b-encode' ? 'b' : which]!, out: path.resolve(out), framesDir: get('--framesDir'), renderSeconds: get('--renderSeconds') ? Number(get('--renderSeconds')) : undefined };
+  if (!which || !out || !SPECS[which === 'b-encode' ? 'b' : which]) throw new Error('usage: tsx pourProofs.ts <a|c|b-encode> <outDir> --brand recipefix [--framesDir D] [--renderSeconds N]');
+  const brand = requireFormatOwner('pourProofs', 'recipefix', get('--brand'));
+  return { brand, spec: SPECS[which === 'b-encode' ? 'b' : which]!, out: path.resolve(out), framesDir: get('--framesDir'), renderSeconds: get('--renderSeconds') ? Number(get('--renderSeconds')) : undefined };
 }
 
-function finish(spec: ProofSpec, out: string, video: string, renderSeconds: number, loadBefore: number[], notes: string[]) {
+function finish(brand: BrandId, spec: ProofSpec, out: string, video: string, renderSeconds: number, loadBefore: number[], notes: string[]) {
   const meta = probe(video), loud = loudnessChecked(video);
   contactSheet(video, path.join(out, 'contact-sheet-0.5s.jpg'), 0.5);
   const sources = spec.sources.map((f) => ({ id: f, sha256: sha(path.join(REPO_ROOT, 'packages/marketing', f)), licence: 'first-party original source', provenance: 'Authored in this repository for the 2026-12-08 premium calibration.' }));
@@ -51,7 +53,7 @@ function finish(spec: ProofSpec, out: string, video: string, renderSeconds: numb
   };
   writeFileSync(path.join(out, 'render-receipt.json'), JSON.stringify(receipt, null, 2));
   const record = {
-    schema: 1, id: spec.id, brand: 'recipefix', format: 'calibration-proof', title: spec.title, made_at: new Date().toISOString(),
+    schema: 1, id: spec.id, brand, format: 'calibration-proof', title: spec.title, made_at: new Date().toISOString(),
     summary: 'Original story beat: Pip is about to pour a whole measuring cup, notices the recipe says 1/2, freezes, the cup tips anyway, he lunges and catches most of it, and looks at the camera. 9.6 s, 1080x1920, 30 fps. Calibration only; not for publication.',
     outputs: { video, contactSheet: path.join(out, 'contact-sheet-0.5s.jpg') }, sources: [], claims: [], cost_usd: 0, publication: 'none; internal calibration proof',
     assets: [...spec.assets, ...sources, { id: 'episode.wav', licence: 'first-party original; synthesized by ffmpeg lavfi expressions', provenance: 'src/foley.ts recipes mixed by src/pourBeatSound.ts; no sample, no voice, no third-party audio.' }],
@@ -62,25 +64,25 @@ function finish(spec: ProofSpec, out: string, video: string, renderSeconds: numb
 }
 
 async function main() {
-  const { spec, out, framesDir, renderSeconds } = args();
+  const { brand, spec, out, framesDir, renderSeconds } = args();
   mkdirSync(out, { recursive: true });
   const work = path.join(out, '_work');
   const loadBefore = os.loadavg();
   const name = spec.key === 'a' ? 'pip-pour-a-refined-2d' : spec.key === 'b' ? 'pip-pour-b-blender-3d' : 'pip-pour-c-editorial';
   try {
     if (spec.composition) {
-      const st = openStudio('original', `premium-${spec.key}`, '2026-12-08', work, { brandMark: null });
+      const st = openStudio('original', `premium-${spec.key}`, '2026-12-08', work, { brand, brandMark: false });
       mkdirSync(path.join(st.pub, 'audio'), { recursive: true });
       copyFileSync(renderPourBeatSound(path.join(work, 'sound'), { treatment: spec.treatment }), path.join(st.pub, 'audio', 'episode.wav'));
       const t0 = Date.now();
       const video = await renderVideo(st, spec.composition, { audio: 'audio/episode.wav' }, BEAT_FRAMES, name, { outDir: out, audio: 'normalise', crf: 17 });
-      finish(spec, out, video, (Date.now() - t0) / 1000, loadBefore, []);
+      finish(brand, spec, out, video, (Date.now() - t0) / 1000, loadBefore, []);
     } else {
       if (!framesDir || !existsSync(framesDir)) throw new Error('b-encode needs --framesDir with f_0001.jpg ...');
       const wav = renderPourBeatSound(path.join(work, 'sound'), { treatment: 'acting' });
       const video = path.join(out, `${name}.mp4`);
       execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(framesDir, 'f_%04d.jpg'), '-i', wav, '-af', 'loudnorm=I=-14:TP=-2:LRA=11', '-c:v', 'libx264', '-crf', '16', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', video]);
-      finish(spec, out, video, renderSeconds ?? 0, loadBefore, ['Render seconds are Blender frame time only (GPU-assisted EEVEE on Apple silicon); encode time is excluded.']);
+      finish(brand, spec, out, video, renderSeconds ?? 0, loadBefore, ['Render seconds are Blender frame time only (GPU-assisted EEVEE on Apple silicon); encode time is excluded.']);
     }
   } finally {
     rmSync(work, { recursive: true, force: true });

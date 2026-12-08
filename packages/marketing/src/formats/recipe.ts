@@ -8,6 +8,7 @@
  * so it can shorten a step and cannot invent one.
  */
 import { readFileSync } from 'node:fs';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import path from 'node:path';
 import { OpenAiLlmClient } from '@halyard/core/generation';
 import { forbiddenMatches, type GateCheck } from '../copyGate.js';
@@ -79,15 +80,16 @@ interface StepCopy {
   lines: Array<{ section: string; line: string }>;
 }
 
-export async function makeRecipe(originalId: string, opts: { voice: boolean; date?: string }): Promise<StudioRecord> {
+export async function makeRecipe(originalId: string, opts: { brand: BrandId; voice: boolean; date?: string }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('recipe', 'recipefix', opts.brand);
   const { commit, originals } = loadOriginals();
   const r = originals.find((o) => o.id === originalId);
   if (!r) throw new Error(`unknown Original ${originalId}; known: ${originals.map((o) => o.id).join(', ')}`);
-  const ideas = loadIdeas();
+  const ideas = loadIdeas(brand);
   const pack = loadKnowledgePack({ kind: 'git', repo: ideas.product_repo, ref: ideas.knowledge.ref, path: ideas.knowledge.path });
   for (const id of CLAIMS) if (!isQuotable(claimById(pack, id))) throw new Error(`${id} not quotable at ${pack.commit}`);
   const paused = productPostsPaused(pack);
-  const s = openStudio('recipe', r.id, opts.date);
+  const s = openStudio('recipe', r.id, opts.date, undefined, { brand });
   const forbidden = forbiddenClaims(pack).flatMap((c) => (c.examples ?? []).map((ex) => ({ id: c.id, ex })));
 
   // ── One spoken line per method section (model, gated) ──
@@ -226,6 +228,7 @@ export async function makeRecipe(originalId: string, opts: { voice: boolean; dat
   checks.push(check('knowledge.product_posts', !paused, paused ? `product posts paused: ${paused}` : `pack ${(pack.commit ?? "?").slice(0, 8)} has a release receipt`));
 
   const record: StudioRecord = {
+  brand,
     schema: 1,
     id: s.id,
     format: 'recipe',

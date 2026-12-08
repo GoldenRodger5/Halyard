@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { REST_BEATS, REST_VISIBLE_COPY, type PipRestProps } from '../../video/PipRest.js';
@@ -44,11 +45,12 @@ export function restFoley(beats: ReadonlyArray<{ id: string; from: number; frame
   return cues;
 }
 
-export async function makePipRest(opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string; reviewManifest?: string }): Promise<StudioRecord> {
+export async function makePipRest(opts: { brand: BrandId; outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string; reviewManifest?: string }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('piprest', 'recipefix', opts.brand);
   const out = path.resolve(opts.outDir);
   if (existsSync(path.join(out, 'record.json'))) throw new Error('Preserve the existing episode; choose a new output directory.');
   mkdirSync(out, { recursive: true });
-  const st = openStudio('original', 'pip-rest', opts.date, path.join(out, '_work'), { brandMark: null });
+  const st = openStudio('original', 'pip-rest', opts.date, path.join(out, '_work'), { brand, brandMark: false });
   const narration = await prepareLocalNarration(st, REST_SCRIPT, { minSeconds: 20, maxSeconds: 38 }, { narrationManifest: opts.narrationManifest, captions: { maxWords: 5, commaBreak: true } });
   const alignment = JSON.parse(readFileSync(path.join(st.dir, 'caption-alignment.json'), 'utf8')) as { aligned: Array<{ word: string; start: number; end: number }> };
   const captions = attachWordTimings(narration.captions, alignment.aligned);
@@ -77,7 +79,7 @@ export async function makePipRest(opts: { outDir: string; date?: string; stillsO
   const sources = REST_PRODUCTION_SOURCES.map((file) => ({ id: file, sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))), licence: 'first-party original source; Inter/Lilita One SIL OFL fonts', provenance: 'Original Pip episode authored in Halyard: shared KitchenSet, Pip rig, new props and foley.' }));
   const script = REST_SCRIPT.map((l) => ({ id: l.id, text: l.text }));
   const record: StudioRecord = {
-    schema: 1, id: st.id, brand: 'recipefix', format: 'original-character-comedy', summary: 'Pip versus the three-minute rest: temptation, a wrestled knife hand and a sourced steak-safety takeaway.', made_at: new Date().toISOString(),
+    schema: 1, id: st.id, brand, format: 'original-character-comedy', summary: 'Pip versus the three-minute rest: temptation, a wrestled knife hand and a sourced steak-safety takeaway.', made_at: new Date().toISOString(),
     outputs: { video, slides: stills },
     posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'Pip vs. the three-minute rest. USDA: cook beef steak to 145°F (measured with a food thermometer), then rest it at least 3 minutes. Original kitchen comedy. Synthetic narration. #AIvoiceover', ai_voice: true } } : {},
     sources: [{ id: 'usdaFsis', name: 'USDA FSIS, Safe Minimum Internal Temperature Chart', url: REST_SOURCE, quote: 'Beef steaks, roasts, chops: 145°F (63°C) as measured with a food thermometer, with a rest time of at least 3 minutes before carving or consuming.' }],

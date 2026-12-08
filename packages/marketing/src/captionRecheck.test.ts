@@ -14,7 +14,7 @@ function fixture() {
   const propsFile=path.join(run,'render-props.json'),props=JSON.stringify({frames:60,captions});writeFileSync(propsFile,props);
   const original={schema:1,id:'fixture',brand:'fixture',format:'video',made_at:'2026-12-01',outputs:{video:movie},posts:{tiktok:{kind:'video',media:[movie],text:'Exact original copy'}},assets:[],sources:[],claims:[],cost_usd:0,qa:{passed:false,checks:[{id:'audio.loudness',passed:true,detail:'Actual original audio check',problems:[]},{id:'caption-1:still.text_readback',passed:false,detail:'Original missed word',problems:['one']}]},disclosures:{editorial:{script:[{text:'Pull one free.'},{text:'Then peel it.'}]}}};
   writeFileSync(path.join(run,'record.json'),JSON.stringify(original));writeFileSync(path.join(run,'render-receipt.json'),JSON.stringify({propsSha256:hash(props),files:[{file:movie,sha256:hash('synthetic movie')}]}));
-  return {root,run,movie,propsFile,original,options:{runDir:run,propsFile,outDir:path.join(root,'qc'),platform:'tiktok'}};
+  return {root,run,movie,propsFile,original,options:{brand:'recipefix' as const,runDir:run,propsFile,outDir:path.join(root,'qc'),platform:'tiktok'}};
 }
 beforeEach(()=>{
   vi.clearAllMocks();mocks.open.mockReturnValue({dir:'unused-mock'});

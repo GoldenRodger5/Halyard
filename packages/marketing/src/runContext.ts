@@ -5,6 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
+import { brandKit, needIdeasFile, type BrandId } from './brandKit.js';
 import { assembleBrief, loadKnowledgePack, productPostsPaused, type KnowledgePack } from './knowledge.js';
 import { Ledger } from './ledger.js';
 import { loadStoredOutput, type AssetRecord, type GitRef } from './assets.js';
@@ -64,11 +65,14 @@ export interface IdeasFile {
   ideas: Idea[];
 }
 
-export function loadIdeas(file = path.join(REPO_ROOT, 'packages/marketing/ideas/recipefix.yaml')): IdeasFile {
+/** A brand's ideas file. The brand is required: there is no default file, and a brand with none is refused. */
+export function loadIdeas(brand: BrandId): IdeasFile {
+  const file = path.join(REPO_ROOT, 'packages/marketing', needIdeasFile(brandKit(brand, 'loadIdeas')));
   return yaml.load(readFileSync(file, 'utf8')) as IdeasFile;
 }
 
 export interface RunContext {
+  brand: BrandId;
   ideas: IdeasFile;
   idea: Idea;
   pack: KnowledgePack;
@@ -83,8 +87,8 @@ export interface RunContext {
   dir: string;
 }
 
-export function openRun(ideaId: string, date = new Date().toISOString().slice(0, 10)): RunContext {
-  const ideas = loadIdeas();
+export function openRun(ideaId: string, brand: BrandId, date = new Date().toISOString().slice(0, 10)): RunContext {
+  const ideas = loadIdeas(brand);
   const idea = ideas.ideas.find((i) => i.id === ideaId);
   if (!idea) throw new Error(`No idea '${ideaId}'. Known: ${ideas.ideas.map((i) => i.id).join(', ')}`);
   const pack = loadKnowledgePack({ kind: 'git', repo: ideas.product_repo, ref: ideas.knowledge.ref, path: ideas.knowledge.path });
@@ -94,6 +98,7 @@ export function openRun(ideaId: string, date = new Date().toISOString().slice(0,
   const dir = path.join(RUNS_DIR, date, runId);
   mkdirSync(dir, { recursive: true });
   return {
+    brand,
     ideas,
     idea,
     pack,

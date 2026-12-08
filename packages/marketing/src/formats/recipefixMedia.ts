@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -292,7 +293,7 @@ export const WEEK_SPEC = mk({
 
 export const FILM_SPECS = { intro: INTRO_SPEC, 'before-after': BA_SPEC, reel: REEL_SPEC, 'cook-with-ai': CWAI_SPEC, week: WEEK_SPEC } as const;
 export type RfFilmKey = keyof typeof FILM_SPECS;
-export const makeRfFilm = (key: RfFilmKey, opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> => makeNarratedFilm(FILM_SPECS[key], opts);
+export const makeRfFilm = (key: RfFilmKey, opts: { brand: BrandId; outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> => makeNarratedFilm(FILM_SPECS[key], opts);
 
 /** scripts.json for tools/kokoro-batch.py: one batch holds every film's lines so the text is single-sourced. */
 export function writeNarrationScripts(dir: string, only?: readonly string[]) {
@@ -333,6 +334,7 @@ const CAROUSEL_META = {
 } as const;
 
 export function finishRfCarousel(key: 'a' | 'b', r: Awaited<ReturnType<typeof makeRfCarousel>>) {
+  const brand = r.brand;
   const meta = CAROUSEL_META[key];
   const texts = r.slides.flatMap((s) => Object.values(s).flatMap((v) => typeof v === 'string' ? [v] : Array.isArray(v) ? JSON.stringify(v).match(/"(?:t|old|next)":"([^"]*)"/g) ?? [] : []));
   const dash = [...texts, meta.post].filter((t) => /[–—]/.test(t));
@@ -343,7 +345,7 @@ export function finishRfCarousel(key: 'a' | 'b', r: Awaited<ReturnType<typeof ma
     { id: 'copy.no_dashes', passed: dash.length === 0, detail: `${texts.length} strings scanned`, problems: dash },
   ];
   const record = {
-    schema: 1, id: meta.id, brand: 'recipefix', format: 'product-carousel', summary: meta.summary, made_at: new Date().toISOString(),
+    schema: 1, id: meta.id, brand, format: 'product-carousel', summary: meta.summary, made_at: new Date().toISOString(),
     outputs: { slides: r.files },
     posts: { instagram_carousel: { platform: 'instagram', kind: 'carousel', media: r.files, text: meta.post } },
     sources: SOURCES.filter((x) => (meta.sourceIds as readonly string[]).includes(x.id)), claims: [...meta.claims],
@@ -377,13 +379,14 @@ export const X_POSTS: ReadonlyArray<{ id: string; text: string; claims: string[]
   { id: 'x09', text: 'In a recorded example, Cook with AI was asked for at least 35g protein, under 650 cal. It estimated 38 g protein and 641 calories for that recipe. An estimate for one example, not a promise. Test images, web app recording.', claims: ['C13', 'C3'], basis: 'Section 5 real recorded example and its caveat; C13; C3' },
   { id: 'x10', text: 'See what you can cook from what you have. Looking is free. Putting the missing items on your list in one tap is Plus. {link}', claims: ['C9'], basis: 'C9 approved wording and tier note' },
 ];
-export function writeRfPosts(outDir: string) {
+export function writeRfPosts(outDir: string, brandId: BrandId) {
+  const brand = requireFormatOwner('rf-posts', 'recipefix', brandId);
   const out = path.resolve(outDir); mkdirSync(out, { recursive: true });
   const bad = X_POSTS.flatMap((p) => [p.text.length >= 280 ? `${p.id}: ${p.text.length} chars` : '', /[–—]/.test(p.text) ? `${p.id}: dash` : '', (p.text.match(/\{link\}/g) ?? []).length > 1 ? `${p.id}: links` : '', /#/.test(p.text) ? `${p.id}: hashtag` : ''].filter(Boolean));
   if (bad.length) throw new Error(bad.join('; '));
   writeFileSync(path.join(out, 'post.txt'), X_POSTS.map((p) => `[${p.id}] ${p.text}`).join('\n\n') + '\n');
   const record = {
-    schema: 1, id: 'recipefix-x-posts', brand: 'recipefix', format: 'x-posts', summary: `${X_POSTS.length} text posts for X, each resting on named evidence-pack claims.`, made_at: new Date().toISOString(),
+    schema: 1, id: 'recipefix-x-posts', brand, format: 'x-posts', summary: `${X_POSTS.length} text posts for X, each resting on named evidence-pack claims.`, made_at: new Date().toISOString(),
     outputs: { slides: [] }, posts: Object.fromEntries(X_POSTS.map((p) => [p.id, { platform: 'x', kind: 'text', media: [], text: p.text }])),
     sources: SOURCES.filter((x) => ['evidencePack', 'cpResult', 'cwaiDemo'].includes(x.id)), claims: Object.values(claimsAll),
     claimMap: X_POSTS.map((p) => ({ post: p.id, claims: p.claims, basis: p.basis, characters: p.text.length })),
@@ -393,11 +396,12 @@ export function writeRfPosts(outDir: string) {
   writeJson(path.join(out, 'record.json'), record);
   return record;
 }
-export async function makeRfCarousel(key: 'a' | 'b', opts: { outDir: string; date?: string }) {
+export async function makeRfCarousel(key: 'a' | 'b', opts: { brand: BrandId; outDir: string; date?: string }) {
+  const brand = requireFormatOwner('rfcarousel', 'recipefix', opts.brand);
   const slides = key === 'a' ? CAROUSEL_A : CAROUSEL_B;
   const out = path.resolve(opts.outDir);
   mkdirSync(out, { recursive: true });
-  const st = openStudio('original', `recipefix-carousel-${key}`, opts.date, path.join(out, '_work'), { brandMark: null });
+  const st = openStudio('original', `recipefix-carousel-${key}`, opts.date, path.join(out, '_work'), { brand, brandMark: false });
   const staged = stageScreens(st, false);
   const props = { slides, total: slides.length };
   const frames = slides.map((_, i) => i);
@@ -406,6 +410,6 @@ export async function makeRfCarousel(key: 'a' | 'b', opts: { outDir: string; dat
   const pngs = files.map((f) => f.replace(/\.jpg$/, '.png'));
   for (const f of files) execFileSync('rm', ['-f', f]);
   const named = pngs.map((f, i) => { const to = path.join(out, `slide-${String(i + 1).padStart(2, '0')}.png`); execFileSync('mv', [f, to]); return to; });
-  return { out, files: named, staged, slides, studioFonts: studioFontAssets(st), root: REPO_ROOT };
+  return { brand, out, files: named, staged, slides, studioFonts: studioFontAssets(st), root: REPO_ROOT };
 }
 export { claimsAll };

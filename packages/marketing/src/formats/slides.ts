@@ -12,6 +12,7 @@
  * hooks and captions are written by a person in facts/slides.yaml.
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import sharp from 'sharp';
@@ -214,8 +215,8 @@ function copyChecks(pack: KnowledgePack, posts: Record<string, PlatformPost>, on
   return [check('copy.platform_rules', problems.length === 0, 'lengths, X titles, no link in the X post, 3–5 hashtags incl. #recipefix, no forbidden claims, no bait, reads human', problems)];
 }
 
-function packFor(claims: string[]): { pack: KnowledgePack; checks: GateCheck[] } {
-  const ideas = loadIdeas();
+function packFor(brand: BrandId, claims: string[]): { pack: KnowledgePack; checks: GateCheck[] } {
+  const ideas = loadIdeas(brand);
   const pack = loadKnowledgePack({ kind: 'git', repo: ideas.product_repo, ref: ideas.knowledge.ref, path: ideas.knowledge.path });
   const bad = claims.filter((id) => !isQuotable(claimById(pack, id)));
   if (bad.length) throw new Error(`not quotable in the pack at ${pack.commit}: ${bad.join(', ')}`);
@@ -223,8 +224,8 @@ function packFor(claims: string[]): { pack: KnowledgePack; checks: GateCheck[] }
   return { pack, checks: [check('knowledge.product_posts', !paused, paused ? `product posts paused: ${paused}` : `pack ${(pack.commit ?? '?').slice(0, 8)} has a release receipt`)] };
 }
 
-function finish(s: Studio, r: Omit<StudioRecord, 'schema' | 'id' | 'made_at' | 'assets' | 'cost_usd'>): StudioRecord {
-  const record: StudioRecord = { schema: 1, id: s.id, made_at: new Date().toISOString(), assets: s.assets, cost_usd: runCost(s), ...r };
+function finish(s: Studio, r: Omit<StudioRecord, 'schema' | 'id' | 'brand' | 'made_at' | 'assets' | 'cost_usd'>): StudioRecord {
+  const record: StudioRecord = { schema: 1, id: s.id, brand: s.brand, made_at: new Date().toISOString(), assets: s.assets, cost_usd: runCost(s), ...r };
   writeJson(path.join(s.dir, 'record.json'), record);
   writeStudioPreview(s, record);
   rmSync(path.join(s.dir, 'qa-frames'), { recursive: true, force: true });
@@ -307,7 +308,8 @@ async function quizPlan(s: Studio, deck: QuizDeckCopy, facts: Fact[], tie: strin
   return plan;
 }
 
-export async function makeQuizSlides(setName: string, opts: { date?: string } = {}): Promise<StudioRecord> {
+export async function makeQuizSlides(setName: string, opts: { brand: BrandId; date?: string }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('quizslides', 'recipefix', opts.brand);
   const sets = loadSets();
   const set = sets[setName];
   const decks = loadSlidesFile().quiz_decks;
@@ -315,8 +317,8 @@ export async function makeQuizSlides(setName: string, opts: { date?: string } = 
   if (!set || !deck) throw new Error(`unknown quiz set ${setName}; with slide copy: ${Object.keys(decks).join(', ')}`);
   const all = loadFacts();
   const facts = set.facts.map((id) => all.find((f) => f.id === id) ?? (() => { throw new Error(`unknown fact ${id}`); })());
-  const { pack, checks: packChecks } = packFor([...new Set([...set.claims, ...facts.flatMap((f) => f.claims)])]);
-  const s = openStudio('slides-quiz', setName, opts.date);
+  const { pack, checks: packChecks } = packFor(brand, [...new Set([...set.claims, ...facts.flatMap((f) => f.claims)])]);
+  const s = openStudio('slides-quiz', setName, opts.date, undefined, { brand });
   rmSync(path.join(s.dir, 'slides'), { recursive: true, force: true });
   const photoChecks: GateCheck[] = [];
   const feedPlan = await quizPlan(s, deck, facts, set.tie, 'feed', photoChecks);
@@ -386,11 +388,12 @@ function quote(proof: Record<string, unknown>, ref: ProofRef, problems: string[]
 
 const prettyDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
-export async function makeSwapSlides(topic: string, opts: { date?: string } = {}): Promise<StudioRecord> {
+export async function makeSwapSlides(topic: string, opts: { brand: BrandId; date?: string }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('swapslides', 'recipefix', opts.brand);
   const guides = loadSlidesFile().swap_guides;
   const g = guides[topic];
   if (!g) throw new Error(`unknown swap guide ${topic}; known: ${Object.keys(guides).join(', ')}`);
-  const { pack, checks: packChecks } = packFor(g.claims);
+  const { pack, checks: packChecks } = packFor(brand, g.claims);
   const ref = { repo: RECIPEFIX_REPO, commit: RECIPEFIX_REF };
   const stored = loadStoredOutput(ref, g.proof.file, g.proof.export);
   const proof = stored.data;
@@ -398,7 +401,7 @@ export async function makeSwapSlides(topic: string, opts: { date?: string } = {}
   const proofProblems: string[] = [];
   const servesFrom = Number(proof.originalServings);
   const servesTo = Number(proof.servings);
-  const s = openStudio('slides-swaps', topic, opts.date);
+  const s = openStudio('slides-swaps', topic, opts.date, undefined, { brand });
   s.assets.push({ id: stored.record.id, provenance: `${stored.record.location}: ${stored.record.provenance}`, licence: stored.record.licence, sha256: stored.record.sha256 });
   rmSync(path.join(s.dir, 'slides'), { recursive: true, force: true });
   const footer = `Real RecipeFix result, captured ${prettyDate(g.proof.captured)}`;
@@ -516,11 +519,12 @@ export async function makeSwapSlides(topic: string, opts: { date?: string } = {}
 
 // ─────────────────────────────── single image ───────────────────────────────
 
-export async function makeFactImage(factId: string, opts: { date?: string } = {}): Promise<StudioRecord> {
+export async function makeFactImage(factId: string, opts: { brand: BrandId; date?: string }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('factimage', 'recipefix', opts.brand);
   const f = loadFacts().find((x) => x.id === factId);
   if (!f) throw new Error(`unknown fact ${factId}`);
-  const { pack, checks: packChecks } = packFor(f.claims);
-  const s = openStudio('image', factId, opts.date);
+  const { pack, checks: packChecks } = packFor(brand, f.claims);
+  const s = openStudio('image', factId, opts.date, undefined, { brand });
   rmSync(path.join(s.dir, 'slides'), { recursive: true, force: true });
   const myth = f.format === 'myth';
   const topic = TOPIC[f.topic] ?? { label: 'Food quiz', color: '#E07A3F' };

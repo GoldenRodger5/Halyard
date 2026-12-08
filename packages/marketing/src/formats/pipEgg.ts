@@ -2,6 +2,7 @@ import { HALF_EGG_BEATS, HALF_EGG_VISIBLE_COPY, type HalfEggProps } from '../../
 import { HALF_EGG_STORYBOARD, segmentStart } from '../../video/sets/pipDirection.js';
 import type { FoleyCue } from '../foley.js';
 import { FPS, type StudioRecord } from '../studio.js';
+import type { BrandId } from '../brandKit.js';
 import { makeNarratedFilm, type NarratedFilmSpec } from '../narratedFilm.js';
 import { EGG_SOURCE } from './culinarySources.js';
 
@@ -57,5 +58,5 @@ export const HALF_EGG_SPEC: NarratedFilmSpec = {
   syntheticMedia: 'Synthetic narration (Kokoro, af_heart voice). Animated illustration. Not a real kitchen.',
   uncertainty: 'King Arthur Baking page fetched 2026-12-08 (HTTP 200). The 50 g figure is their stated average for a standard large egg without shell; real eggs vary, so the film teaches halving by weight, not a fixed 25 g. This replaces the stock whisking clip used in the first edition.',
 };
-export const makeHalfEggV2 = (opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> => makeNarratedFilm(HALF_EGG_SPEC, opts);
+export const makeHalfEggV2 = (opts: { brand: BrandId; outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> => makeNarratedFilm(HALF_EGG_SPEC, opts);
 void HALF_EGG_BEATS;

@@ -2,6 +2,7 @@ import { BOARD_STORYBOARD, BOARD_VISIBLE_COPY, type PipBoardProps } from '../../
 import { segmentStart } from '../../video/sets/pipDirection.js';
 import type { FoleyCue } from '../foley.js';
 import { FPS, type StudioRecord } from '../studio.js';
+import type { BrandId } from '../brandKit.js';
 import { makeNarratedFilm, type NarratedFilmSpec } from '../narratedFilm.js';
 
 export const BOARD_SOURCE = { id: 'nswKnife', name: 'NSW Health, Illawarra Shoalhaven Local Health District, Cooking terms and knife safety', url: 'https://www.islhd.health.nsw.gov.au/sites/default/files/Health_Promotion/Cookbooks/Cooking_terms_and_knife_safety.pdf', quote: 'Secure cutting boards. With a damp cloth or damp paper towel so the board does not move when cutting.' };
@@ -45,4 +46,4 @@ export const BOARD_SPEC: NarratedFilmSpec = {
   syntheticMedia: 'Synthetic narration (Kokoro, af_heart voice). Animated illustration. Not a real kitchen.',
   uncertainty: 'NSW Health PDF fetched 2026-12-08 (HTTP 200, text confirmed). It is a short safety handout; the film states only what it states (a damp cloth or damp paper towel so the board does not move) and makes no injury-prevention claim. A Michigan State University Extension page says the same, but its page did not render to the fetch client, so it is not cited. No health claim.',
 };
-export const makePipBoard = (opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> => makeNarratedFilm(BOARD_SPEC, opts);
+export const makePipBoard = (opts: { brand: BrandId; outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> => makeNarratedFilm(BOARD_SPEC, opts);

@@ -3,6 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import type { BandLine, Block, DeckSlide, RfImageSpec, Shot } from '../../video/RfStills.js';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import { gitBytes, openStudio, renderStills, writeJson, type Studio } from '../studio.js';
 import { studioFontAssets } from '../studioFonts.js';
 import { REPO_ROOT } from '../runContext.js';
@@ -255,13 +256,13 @@ const DECK_META: Record<'c1' | 'c2' | 'c3' | 'c4', DeckMeta & { deck: DeckSlide[
 const moveFile = (from: string, to: string) => { copyFileSync(from, to); rmSync(from, { force: true }); };
 function readFinal(folder: string): string[] | undefined { try { return JSON.parse(readFileSync(path.join(folder, 'record.json'), 'utf8')).final?.slides; } catch { return undefined; } }
 
-function writeDeckRecord(key: keyof typeof DECK_META, out: string, files: string[], staged: Array<{ id: string; sha256: string; licence: string; provenance: string }>, fonts: Array<unknown>, version: 'v2' | 'v1') {
+function writeDeckRecord(brand: BrandId, key: keyof typeof DECK_META, out: string, files: string[], staged: Array<{ id: string; sha256: string; licence: string; provenance: string }>, fonts: Array<unknown>, version: 'v2' | 'v1') {
   const m = DECK_META[key];
   const names = files.map((f) => path.basename(f));
   const sources = m.sources.map((k) => SRC[k]);
   const factMap = m.deck.map((_, i) => ({ slide: i + 1, sourceIds: m.sources, claims: m.claims.map((c) => c.split(' ')[0]) }));
   const record = {
-    schema: 1, id: m.id, brand: 'recipefix', format: m.format, summary: m.summary, made_at: new Date().toISOString(),
+    schema: 1, id: m.id, brand, format: m.format, summary: m.summary, made_at: new Date().toISOString(),
     final: { slides: names },
     outputs: { slides: files },
     posts: { instagram_carousel: { platform: 'instagram', kind: 'carousel', media: files, text: m.post } },
@@ -295,7 +296,7 @@ export async function makeDeck(key: keyof typeof DECK_META, st: Studio, staged: 
     moveFile(j.replace(/\.jpg$/, '.png'), to);
     return to;
   });
-  const record = writeDeckRecord(key, out, files, staged, studioFontAssets(st), 'v2');
+  const record = writeDeckRecord(st.brand, key, out, files, staged, studioFontAssets(st), 'v2');
   writeJson(path.join(out, 'render-receipt.json'), { sourceHead: execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), slides: files.map((f) => ({ file: f, sha256: sha(readFileSync(f)) })), fullPlaybackApproval: false });
   return { out, files, record };
 }
@@ -320,7 +321,7 @@ export async function makeImage(n: 1 | 2 | 3 | 4, st: Studio, staged: ReturnType
   const files = [[a!, 'image-1080x1350.png'], [b!, 'image-1600x900.png']].map(([j, name]) => { rmSync(j!, { force: true }); const to = path.join(out, name!); moveFile(j!.replace(/\.jpg$/, '.png'), to); return to; });
   const sources = meta.sources.map((k) => SRC[k]);
   const record = {
-    schema: 1, id: `recipefix-image-${n}`, brand: 'recipefix', format: 'single-image', summary: meta.summary, made_at: new Date().toISOString(),
+    schema: 1, id: `recipefix-image-${n}`, brand: st.brand, format: 'single-image', summary: meta.summary, made_at: new Date().toISOString(),
     final: { slides: files.map((f) => path.basename(f)) }, outputs: { slides: files },
     posts: { instagram_image: { platform: 'instagram', kind: 'image', media: [files[0]], text: meta.post }, x_image: { platform: 'x', kind: 'image', media: [files[1]], text: meta.post }, threads_image: { platform: 'threads', kind: 'image', media: [files[0]], text: meta.post } },
     sources, claims: meta.claims,
@@ -363,7 +364,8 @@ const XPOST_V2: Record<string, { text?: string; claims?: string[]; basis?: strin
     basis: 'C2, C5, C7 (free tiers); C6 and C8 (Plus only); C16. No numbers, no price (C15 not used).' },
 };
 const XPOST_ORDER = ['x01', 'x02', 'x03', 'x04', 'x05', 'x06', 'x07', 'x08', 'x09', 'x10', 'x11', 'x12'];
-export function makeXPostsV2(): { out: string; count: number } {
+export function makeXPostsV2(brandId: BrandId): { out: string; count: number } {
+  const brand = requireFormatOwner('rf-x-posts-v2', 'recipefix', brandId);
   const out = path.join(MEDIA, 'claude-20261208-recipefix-x-posts-v2');
   mkdirSync(out, { recursive: true });
   const base = new Map(X_POSTS.map((p) => [p.id, p]));
@@ -379,7 +381,7 @@ export function makeXPostsV2(): { out: string; count: number } {
   const claimText: Record<string, string> = { ...claimsAll, C3: 'Nutrition estimates. Always say "estimate".', C8: 'Ask about a recipe while you cook, or have it changed.', C13: 'When you ask for numbers it reports what it reached, including when it falls short.' };
   const used = [...new Set(posts.flatMap((p) => p.claims))].sort();
   const record = {
-    schema: 1, id: 'recipefix-x-posts-v2', brand: 'recipefix', format: 'x-posts', summary: `${posts.length} text posts for X (v2). x05 and x09 use the independent review's exact rewrites, x04 quotes the recorded note verbatim, x11 and x12 are new, and every post names the media it goes out with.`, made_at: new Date().toISOString(),
+    schema: 1, id: 'recipefix-x-posts-v2', brand, format: 'x-posts', summary: `${posts.length} text posts for X (v2). x05 and x09 use the independent review's exact rewrites, x04 quotes the recorded note verbatim, x11 and x12 are new, and every post names the media it goes out with.`, made_at: new Date().toISOString(),
     outputs: { slides: [] },
     posts: Object.fromEntries(posts.map((p) => [p.id, { platform: 'x', kind: p.media === 'text only' ? 'text' : 'image', media: p.media === 'text only' ? [] : [p.media.replace(/^[a-z ]+: /, '')], mediaNote: p.media, text: p.text }])),
     sources: [SRC.evidencePack, SRC.cpResult, SRC.cwaiDemo].filter(Boolean), claims: used.map((c) => `${c} ${claimText[c] ?? ''}`.trim()),
@@ -392,15 +394,16 @@ export function makeXPostsV2(): { out: string; count: number } {
 }
 
 /** One studio, one bundle for the whole run (the bundle is the slow part). */
-export async function makeAllStills(only: string[], workRoot: string) {
-  const st = openStudio('original', 'recipefix-stills', '2026-12-08', workRoot, { brandMark: null });
+export async function makeAllStills(only: string[], workRoot: string, brandId: BrandId) {
+  const brand = requireFormatOwner('rf-stills', 'recipefix', brandId);
+  const st = openStudio('original', 'recipefix-stills', '2026-12-08', workRoot, { brand, brandMark: false });
   const staged = stageStills(st);
   const gitMark = gitBytes('LAUNCH_KIT/assets/brand/recipefix-mark-512.png');
   mkdirSync(path.join(st.pub, 'brand'), { recursive: true });
   writeFileSync(path.join(st.pub, MARK), gitMark);
   const done: string[] = [];
   for (const k of only) {
-    if (k === 'x') { const r = makeXPostsV2(); done.push(`x: ${r.count} posts in ${r.out}`); continue; }
+    if (k === 'x') { const r = makeXPostsV2(brand); done.push(`x: ${r.count} posts in ${r.out}`); continue; }
     if (k === 'c1' || k === 'c2' || k === 'c3' || k === 'c4') { const r = await makeDeck(k, st, staged); done.push(`${k}: ${r.files.length} slides in ${r.out}`); }
     else if (/^i[1-4]$/.test(k)) { const r = await makeImage(Number(k[1]) as 1 | 2 | 3 | 4, st, staged); done.push(`${k}: ${r.files.length} images in ${r.out}`); }
   }
