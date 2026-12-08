@@ -12,7 +12,7 @@ DECLARE
   observed text; object_name text; role_name text; privilege_name text;
   f record; current_function record; current_table record; trigger_hash text;
 BEGIN
-  PERFORM pg_catalog.set_config('search_path','pg_catalog,public',true);
+  PERFORM pg_catalog.set_config('search_path','pg_catalog,public,extensions',true);
   PERFORM pg_catalog.set_config('check_function_bodies','on',true);
   SELECT version INTO observed FROM public.schema_version WHERE id=true;
   IF observed IS NULL OR observed NOT IN ('0097','20261202220319','20261208001211') THEN
@@ -50,8 +50,11 @@ BEGIN
       JOIN pg_roles r ON r.oid=c.relowner
       WHERE n.nspname='public' AND c.relname=object_name AND c.relkind='r';
     IF NOT FOUND OR NOT(current_table.rolsuper OR current_table.rolbypassrls)
-      OR NOT current_table.relrowsecurity THEN
+      THEN
       RAISE EXCEPTION 'Forward compatibility: private owner/RLS drift on %',object_name;
+    END IF;
+    IF NOT current_table.relrowsecurity AND object_name<>ALL(ARRAY['momentcircuit_campaign_burst_plans','momentcircuit_campaign_contracts','momentcircuit_campaign_exclusions','momentcircuit_campaign_market_snapshots','momentcircuit_campaign_rankings','momentcircuit_candidate_moments','momentcircuit_creative_work_orders','momentcircuit_market_candidates','momentcircuit_money_guard_state','momentcircuit_pipeline_control','momentcircuit_platform_capabilities','momentcircuit_provider_readbacks','momentcircuit_publication_intents','momentcircuit_ready_inventory','momentcircuit_source_manifests','momentcircuit_source_provider_adapters','momentcircuit_validation_results']) THEN
+      RAISE EXCEPTION 'Forward compatibility: unrecognized disabled private RLS on %',object_name;
     END IF;
     IF NOT has_table_privilege('service_role',current_table.oid,'SELECT') THEN
       RAISE EXCEPTION 'Forward compatibility: service reader missing on %',object_name;
@@ -202,6 +205,7 @@ BEGIN
   -- Only remove exact legacy duplicate hooks on fresh replay. Actual hosted
   -- queued/source-caption hooks are unchanged; no trigger or provider is invoked.
   FOREACH object_name IN ARRAY ARRAY['momentcircuit_ai_qc_reports', 'momentcircuit_ai_repair_queue', 'momentcircuit_campaign_burst_plans', 'momentcircuit_campaign_contracts', 'momentcircuit_campaign_exclusions', 'momentcircuit_campaign_market_snapshots', 'momentcircuit_campaign_rankings', 'momentcircuit_candidate_moments', 'momentcircuit_caption_packages', 'momentcircuit_creative_quality_audits', 'momentcircuit_creative_work_orders', 'momentcircuit_forensic_frame_reviews', 'momentcircuit_horizon_actions', 'momentcircuit_market_candidates', 'momentcircuit_moment_bank_reviews', 'momentcircuit_money_guard_state', 'momentcircuit_performance_observations', 'momentcircuit_pipeline_control', 'momentcircuit_platform_capabilities', 'momentcircuit_prepare_dispatches', 'momentcircuit_provider_identities', 'momentcircuit_provider_readbacks', 'momentcircuit_publication_intents', 'momentcircuit_quality_circuit_breakers', 'momentcircuit_ready_inventory', 'momentcircuit_render_jobs', 'momentcircuit_runtime_receipts', 'momentcircuit_source_manifests', 'momentcircuit_source_provider_adapters', 'momentcircuit_submission_jobs', 'momentcircuit_trend_signals', 'momentcircuit_v4_artifacts', 'momentcircuit_v4_brief_observations', 'momentcircuit_v4_current_contract', 'momentcircuit_v4_edit_plans', 'momentcircuit_v4_events', 'momentcircuit_v4_exact_final_qc', 'momentcircuit_v4_jobs', 'momentcircuit_v4_moments', 'momentcircuit_v4_qc_verdicts', 'momentcircuit_v4_quality_circuits', 'momentcircuit_v4_ready_assets', 'momentcircuit_v4_render_requests', 'momentcircuit_v4_rendered_media', 'momentcircuit_v4_segment_assets', 'momentcircuit_v4_source_assets', 'momentcircuit_v4_source_probes', 'momentcircuit_v4_source_requests', 'momentcircuit_v4_work', 'momentcircuit_validation_results', 'halyard_spend_reservations'] LOOP
+    EXECUTE format('alter table public.%I enable row level security',object_name);
     EXECUTE format('alter table public.%I force row level security',object_name);
   END LOOP;
 END

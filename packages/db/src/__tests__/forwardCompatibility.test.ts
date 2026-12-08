@@ -24,6 +24,7 @@ d('guarded hosted forward compatibility',()=>{
  it.each([
   ['unknown marker',"update schema_version set version='20990101000000'",/unknown schema marker/],
   ['non-bypassing service','alter role service_role nobypassrls',/service_role BYPASSRLS/],
+  ['unexpected disabled RLS','alter table public.halyard_spend_reservations disable row level security',/unrecognized disabled private RLS/],
   ['unknown column','alter table public.products add column unreviewed_forward_probe text',/canonical columns drift/],
   ['unknown RPC body',"create or replace function public.product_content_share(p_product_id text,p_persona text,p_days integer default 14)returns numeric language sql stable as $$select 0::numeric$$",/RPC metadata|unrecognized/],
   ['public private-RPC grant','grant execute on function public.set_momentcircuit_vercel_bypass(text) to public',/unexpected private RPC access/],
