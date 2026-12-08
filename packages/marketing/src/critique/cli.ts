@@ -6,7 +6,6 @@ import { SEVERITIES, type FindingState, STATES, oneOf } from './schema.js';
 import { DEFAULT_GALLERY_DIR, writeGallery } from './gallery.js';
 import { ledgerPath, loadView } from './store.js';
 import { buildOwnerAttestation } from './ownerAttestation.js';
-import { copySha256 } from '@halyard/core/publicationApproval';
 
 export const LEDGER_COMMANDS = ['add', 'list', 'resolve', 'brief', 'patterns', 'status', 'check', 'gallery', 'attest'] as const;
 
@@ -23,8 +22,9 @@ const USAGE = `usage: pnpm mk critique <add|list|resolve|brief|patterns|status|c
   check <folder> [--file <name>] [--phrases <file>] [--dry]  video folder: finalHold, coverFrame, frameUse, dashes, visibleText, disclosureSize on the current final (record.json final.file, else --file, else the only mp4);
                                               slide folder (png, no mp4): dashes, visibleText, frameUse; numbered posts (post.txt [x01]): xPosts.
                                               Appends automated findings on fail, supersedes older-version ones
-  attest --asset X --version <sha256> --sha <sha256>... [--copy-file <post.txt>]  print the signed owner attestation (JSON) the publish path requires; refuses unless the OWNER's review cleared the
-                                              current bytes with no automated waiver. Key: $HALYARD_PUBLICATION_APPROVAL_KEY. Never publishes.
+  attest --asset X [--copy-file <post.txt>] [--version <sha256>]  print the signed owner attestation (JSON) the publish path requires; refuses unless the OWNER's review cleared the
+                                              current bytes with no automated waiver. EVERY approved hash is computed from the asset folder: its own files, the ig-jpeg/derivation.json
+                                              JPEGs proven to come from them, and the exact copy. --sha is refused. --version only asserts the expected version. Key: $HALYARD_PUBLICATION_APPROVAL_KEY. Never publishes.
   gallery [--out <dir>]                      write index.html: the owner review gallery, every campaign slot in posting order (default out /Volumes/T9/Halyard-media/claude-20261208-owner-gallery/)
   common: --ledger <file> (default $HALYARD_CRITIQUE_LEDGER or /Volumes/T9/Halyard-media/critique-ledger/ledger.jsonl)`;
 
@@ -55,12 +55,17 @@ export function runCritiqueCli(args: string[], out: (s: string) => void = consol
     return 0;
   }
   if (cmd === 'attest') {
-    const asset = flag('--asset'); const version = flag('--version');
-    const shas = rest.flatMap((a, i) => (a === '--sha' && rest[i + 1] ? [rest[i + 1]!] : []));
+    const asset = flag('--asset');
     const copyFile = flag('--copy-file');
-    if (!asset || !version || (shas.length === 0 && !copyFile)) throw new Error(USAGE);
-    const approved = [...shas, ...(copyFile ? [copySha256(readFileSync(copyFile, 'utf8'))] : [])];
-    out(JSON.stringify(buildOwnerAttestation(loadView(ledger), assetIdOf(asset), { versionSha256: version, approvedSha256: approved }, process.env.HALYARD_PUBLICATION_APPROVAL_KEY), null, 2));
+    // Every approved hash is COMPUTED from the asset folder (its files, the proven Instagram JPEG derivatives, the copy).
+    if (rest.includes('--sha')) throw new Error('--sha is refused: an attestation covers only hashes computed from the asset folder, never ones a caller supplies.');
+    if (!asset) throw new Error(USAGE);
+    const attestation = buildOwnerAttestation(loadView(ledger), assetIdOf(asset), {
+      folder: resolveFolder(asset),
+      copy: copyFile ? readFileSync(copyFile, 'utf8') : undefined,
+      expectVersionSha256: flag('--version'),
+    }, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
+    out(JSON.stringify(attestation, null, 2));
     return 0;
   }
   if (cmd === 'list') {
