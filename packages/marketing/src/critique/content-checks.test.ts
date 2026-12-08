@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { tmpDir } from './tmpDirs.js';
 import type { OcrLine, OcrRead } from './ocr.js';
 import { linesOf } from './ocr.js';
 import {
@@ -205,7 +205,7 @@ describe('xPosts', () => {
 
 // ---------- OCR on real pixels (Tesseract through the repo helpers) ----------
 
-const root = mkdtempSync(path.join(tmpdir(), 'critique-content-'));
+const root = tmpDir('critique-content-');
 function mkFolder(files: Record<string, string>): string {
   const d = mkdtempSync(path.join(root, 'f-'));
   for (const [n, c] of Object.entries(files)) writeFileSync(path.join(d, n), c);
@@ -285,7 +285,7 @@ void mkdirSync;
 
 describe('slidesOf: record.json final.slides names the current set', () => {
   const folderWith = (files: string[], record?: unknown) => {
-    const d = mkdtempSync(path.join(tmpdir(), 'slides-'));
+    const d = tmpDir('slides-');
     for (const f of files) writeFileSync(path.join(d, f), 'x');
     if (record !== undefined) writeFileSync(path.join(d, 'record.json'), JSON.stringify(record));
     return d;

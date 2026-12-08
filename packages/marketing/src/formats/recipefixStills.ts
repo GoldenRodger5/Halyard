@@ -134,7 +134,6 @@ export const DECK_C2: DeckSlide[] = [
 ];
 
 const POINT = (n: number, head: string, body: string, mt = 28): Block => ({ t: 'point', n, head, body, mt });
-const KA_FINE = 'Source: King Arthur Baking, How to reduce a recipe.';
 export const DECK_C3: DeckSlide[] = [
   { kicker: 'Kitchen maths', blocks: [
     { t: 'head', lines: [[{ t: 'How to' }], [{ t: 'halve a recipe' }], [{ t: 'properly', em: true }]], size: 136, mt: 0 },

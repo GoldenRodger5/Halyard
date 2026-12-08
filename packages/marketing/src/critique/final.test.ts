@@ -1,11 +1,11 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { pickFinalFile } from './final.js';
+import { tmpDir } from './tmpDirs.js';
 
 const folderWith = (files: string[], record?: unknown) => {
-  const d = mkdtempSync(path.join(tmpdir(), 'final-'));
+  const d = tmpDir('final-');
   for (const f of files) writeFileSync(path.join(d, f), '');
   if (record !== undefined) writeFileSync(path.join(d, 'record.json'), JSON.stringify(record));
   return d;

@@ -1,11 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { COVER, captionTimingFromFolder, dashes, coverFrame, emptyLowerHalf, evaluateCoverFrame, evaluateDashes, evaluateFinalHold, evaluateFrameUse, findDashes, finalHold, frameUse, lastCueEnd, parseSilences } from './checks.js';
+import { tmpDir } from './tmpDirs.js';
 
-const dir = mkdtempSync(path.join(tmpdir(), 'critique-checks-'));
+const dir = tmpDir('critique-checks-');
 const mk = (name: string, args: string[]) => {
   const out = path.join(dir, name);
   execFileSync('nice', ['-n', '10', 'ffmpeg', '-v', 'error', '-y', ...args, '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-preset', 'ultrafast', '-r', '30', '-c:a', 'aac', out]);

@@ -1,16 +1,16 @@
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
 import { runCritiqueCli } from './cli.js';
 import { folderKind, folderVersion } from './folder.js';
 import { loadView } from './store.js';
+import { tmpDir } from './tmpDirs.js';
 
 vi.hoisted(() => { process.env.MK_VISION_OCR = '0'; });
 
-const root = mkdtempSync(path.join(tmpdir(), 'critique-folder-'));
+const root = tmpDir('critique-folder-');
 const mk = (name: string): string => { const d = mkdtempSync(path.join(root, `${name}-`)); return d; };
 const slide = (t: string, y = 200) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350"><rect width="100%" height="100%" fill="#f6f1e7"/><text x="60" y="${y}" font-family="Helvetica, Arial, sans-serif" font-size="64" fill="#2a2420">${t}</text><text x="60" y="700" font-family="Helvetica, Arial, sans-serif" font-size="64" fill="#2a2420">Plan your week</text><text x="60" y="1000" font-family="Helvetica, Arial, sans-serif" font-size="64" fill="#2a2420">Free to start</text><text x="60" y="1250" font-family="Helvetica, Arial, sans-serif" font-size="64" fill="#2a2420">RecipeFix</text></svg>`)).png().toBuffer();
 const run = (ledger: string, ...a: string[]) => { const lines: string[] = []; const code = runCritiqueCli([...a, '--ledger', ledger], (s) => lines.push(s)); return { code, text: lines.join('\n') }; };

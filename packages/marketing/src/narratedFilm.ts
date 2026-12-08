@@ -59,7 +59,7 @@ export async function makeNarratedFilm(spec: NarratedFilmSpec, opts: { outDir: s
   writeFileSync(path.join(out, 'narration-script.txt'), spec.script.map((l) => l.text).join('\n'));
   writeFileSync(path.join(out, 'post.txt'), `${spec.postText}\n`);
   const keyFrames = spec.keyFrames(narration.beats);
-  const stills = await renderStills(st, spec.compositionId, props, keyFrames, 'scene', { scale: opts.scale ?? 0.5, outDir: path.join(st.dir, 'stills') });
+  await renderStills(st, spec.compositionId, props, keyFrames, 'scene', { scale: opts.scale ?? 0.5, outDir: path.join(st.dir, 'stills') });
   const video = opts.stillsOnly ? undefined : await renderVideo(st, spec.compositionId, props, narration.frames, spec.outName, { outDir: out, audio: 'normalise', crf: 17 });
   const metadata = video ? probe(video) : null, loud = video ? loudnessChecked(video) : null;
   if (video) contactSheet(video, path.join(out, 'contact-sheet-2s.jpg'), 2);

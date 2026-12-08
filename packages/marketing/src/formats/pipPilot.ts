@@ -56,7 +56,7 @@ export const PILOT_SPEC: NarratedFilmSpec = {
   postText: 'Pip skips the recipe, finds step six too late, and bakes one giant cookie. The next day he reads the whole recipe first. Original kitchen story. Synthetic narration. #AIvoiceover',
   sources: [], claims: [],
   productionSources: PILOT_PRODUCTION_SOURCES, visibleCopy: PILOT_VISIBLE_COPY,
-  factMap: (id) => ({ kind: 'original_fiction', sourceIds: [] }),
+  factMap: (_id) => ({ kind: 'original_fiction', sourceIds: [] }),
   imagery: 'Original Pip rig, props, kitchen set and synthesized foley; no footage, stock, product UI or brand marks.',
   syntheticMedia: 'Synthetic narration (Kokoro, af_heart voice). Animated illustration; fictional character and events.',
   uncertainty: 'Fiction with one general cooking idea (read a recipe all the way through, and start any long chill early). No statistics, health, safety or sourced factual claim is made, so no source is cited. The comedic outcome (warm dough spreads into one giant cookie) is a cartoon exaggeration of a familiar baking behaviour, not a tested result.',

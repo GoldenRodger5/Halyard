@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BA_SCRIPT, CAROUSEL_A, CAROUSEL_B, CWAI_SCRIPT, FILM_SPECS, INTRO_SCRIPT, REEL_SCRIPT, VISIBLE, X_POSTS, baScenes, introScenes, reelScenes, cwaiScenes } from './formats/recipefixMedia.js';
 import { repairBeatAlignment } from './localNarration.js';
-import { FPS } from './studio.js';
 
 const dash = /[–—]/;
-const fake = (script: ReadonlyArray<{ id: string; minSeconds: number }>) => { let at = 0; return script.map((l) => { const frames = Math.round(l.minSeconds * FPS); const b = { id: l.id, from: at, frames, caption: l.id }; at += frames; return b; }); };
 
 describe('RecipeFix product media (2026-12-08)', () => {
   const films = [

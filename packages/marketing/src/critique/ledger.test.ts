@@ -1,13 +1,13 @@
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { addReview, briefFor, currentVersion, patterns, recordCheckRun, resolveFinding, status, type ReviewInput } from './ops.js';
 import { loadView, readEvents } from './store.js';
 import { passes, totalOf, type Scores } from './schema.js';
+import { tmpDir } from './tmpDirs.js';
 
 const V = (n: string) => ({ file: `${n}.mp4`, sha256: `${n}`.padEnd(64, '0') });
-const tmpLedger = () => path.join(mkdtempSync(path.join(tmpdir(), 'ledger-')), 'ledger.jsonl');
+const tmpLedger = () => path.join(tmpDir('ledger-'), 'ledger.jsonl');
 const scores = (h: number, s: number, c: number, t: number, b: number): Scores => ({ hook: h, story: s, craft: c, truth: t, brand: b });
 const finding = (category: string, severity: string, extra: Record<string, unknown> = {}) => ({ dimension: 'craft', category, severity, detail: `${category} ${severity} ${JSON.stringify(extra)}`, requestedFix: 'fix it', ...extra });
 const review = (assetId: string, findings: ReviewInput['findings'], sc?: Scores, reviewId = 'r1'): ReviewInput => ({ assetId, reviewId, reviewerKind: 'independent', scores: sc, findings });

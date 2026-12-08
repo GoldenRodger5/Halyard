@@ -1,5 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { CampaignSlot } from './campaign-manifest.js';
@@ -7,6 +6,7 @@ import { type SlotData, blockersOf, collectSlots, esc, findingAppliesToPost, isR
 import { type AssetStatus, buildReview, status } from './ops.js';
 import type { LedgerEvent } from './schema.js';
 import { reduce } from './store.js';
+import { tmpDir } from './tmpDirs.js';
 
 // ---- factories: every test builds its own objects (no shared fixture, no mutation between tests)
 
@@ -163,7 +163,7 @@ describe('renderGallery', () => {
 describe('collectSlots (temp folders and a built ledger view)', () => {
   const png1x1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg==', 'base64');
   const build = () => {
-    const root = mkdtempSync(path.join(tmpdir(), 'gallery-'));
+    const root = tmpDir('gallery-');
     const film = path.join(root, 'film-folder'); mkdirSync(film);
     writeFileSync(path.join(film, 'film-v1.mp4', ), 'old'); writeFileSync(path.join(film, 'film-v2.mp4'), '12345678');
     writeFileSync(path.join(film, 'record.json'), JSON.stringify({ final: { file: 'film-v2.mp4', durationSeconds: 28.5 }, disclosures: { audioListened: false } }));

@@ -1,14 +1,14 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { isLedgerCommand, runCritiqueCli } from './cli.js';
 import { MEDIA_ROOT, addReview, applyWaivers, assetVersionOf, resolveFinding } from './ops.js';
 import { folderVersion } from './folder.js';
 import { loadView } from './store.js';
+import { tmpDir } from './tmpDirs.js';
 
-const tmpLedgerFile = () => path.join(mkdtempSync(path.join(tmpdir(), 'critique-ledger-')), 'ledger.jsonl');
+const tmpLedgerFile = () => path.join(tmpDir('critique-ledger-'), 'ledger.jsonl');
 
 describe('critique CLI', () => {
   it('routes only the ledger subcommands, leaving `critique <run-dir>` to the older viewer review', () => {
@@ -19,7 +19,7 @@ describe('critique CLI', () => {
   });
 
   it('add, list, brief, resolve, status and check work end to end on a temp ledger and folder', () => {
-    const root = mkdtempSync(path.join(tmpdir(), 'critique-cli-'));
+    const root = tmpDir('critique-cli-');
     const ledger = path.join(root, 'sub', 'ledger.jsonl');
     const folder = path.join(root, 'final-a');
     mkdirSync(folder);
@@ -64,7 +64,7 @@ describe('critique CLI', () => {
   }, 30_000);
 
   it('check picks the current final from record.json, honours --file, refuses to guess, and supersedes the older version', () => {
-    const root = mkdtempSync(path.join(tmpdir(), 'critique-ver-'));
+    const root = tmpDir('critique-ver-');
     const ledger = path.join(root, 'ledger.jsonl');
     const folder = path.join(root, 'final-v');
     mkdirSync(folder);
@@ -107,7 +107,7 @@ describe('critique CLI', () => {
   }, 60_000);
 
   it('a waived automated finding suppresses the same check on the same version only, and says so', () => {
-    const root = mkdtempSync(path.join(tmpdir(), 'critique-waive-'));
+    const root = tmpDir('critique-waive-');
     const ledger = path.join(root, 'ledger.jsonl');
     const folder = path.join(root, 'waive-v');
     mkdirSync(folder);
@@ -153,7 +153,7 @@ describe('critique CLI', () => {
     expect(applyWaivers(loadView(ledger), 'asset', v1, [{ check: 'visibleText', passed: true, detail: 'ok' }])[0]!.detail).toBe('ok'); // a pass is left alone
   });
   it('add resolves the version of a slide, image or post folder (no .mp4) the way check does', () => {
-    const root = mkdtempSync(path.join(tmpdir(), 'critique-add-'));
+    const root = tmpDir('critique-add-');
     const ledger = path.join(root, 'ledger.jsonl');
     const posts = path.join(root, 'posts-a');
     mkdirSync(posts);

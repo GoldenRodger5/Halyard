@@ -213,7 +213,6 @@ function foleyFor(beats: ReadonlyArray<{ id: string; from: number; frames: numbe
   return c;
 }
 const visibleOf = (scenes: RfScene[]) => scenes.flatMap((s) => s.kind === 'shot' ? [s.kicker ?? '', s.note ?? '', s.strap ?? '', s.pair?.old ?? '', s.pair?.next ?? '', ...(s.head ?? []).flatMap((l) => l.map((w) => w.t))] : s.kind === 'redpen' ? [s.kicker, s.foot ?? '', ...s.pairs.flatMap((p) => [p.old, p.next])] : s.kind === 'stepdiff' ? [s.kicker, s.before, s.after, s.note, s.beforeLabel, s.afterLabel] : [s.line, s.sub, s.plus ?? '', s.fine, 'RecipeFix', 'recipefix.app']).filter(Boolean);
-const FAKE_BEATS = (script: ReadonlyArray<{ id: string; minSeconds: number }>) => { let at = 0; return script.map((l) => { const frames = Math.round(l.minSeconds * FPS); const b = { id: l.id, from: at, frames }; at += frames; return b; }); };
 export const VISIBLE = { intro: () => visibleOf(introScenes()), ba: () => visibleOf(baScenes()), reel: () => visibleOf(reelScenes()), cwai: () => visibleOf(cwaiScenes()), week: () => visibleOf(weekScenes()) };
 
 const SOURCES = [
