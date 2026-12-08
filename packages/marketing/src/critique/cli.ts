@@ -1,16 +1,17 @@
 /* eslint-disable no-console -- a CLI: stdout is its interface */
 import { readFileSync } from 'node:fs';
-import { type ReviewInput, addReview, assetIdOf, briefFor, openCheckFinding, openFindings, patterns, recordCheckRun, resolveFinding, resolveFolder, status } from './ops.js';
+import { MEDIA_ROOT, type ReviewInput, addReview, assetIdOf, briefFor, openCheckFinding, openFindings, patterns, recordCheckRun, resolveFinding, resolveFolder, status } from './ops.js';
 import { folderKind, folderVersion, runFolderChecks } from './folder.js';
 import { SEVERITIES, type FindingState, STATES, oneOf } from './schema.js';
+import { DEFAULT_GALLERY_DIR, writeGallery } from './gallery.js';
 import { ledgerPath, loadView } from './store.js';
 
-export const LEDGER_COMMANDS = ['add', 'list', 'resolve', 'brief', 'patterns', 'status', 'check'] as const;
+export const LEDGER_COMMANDS = ['add', 'list', 'resolve', 'brief', 'patterns', 'status', 'check', 'gallery'] as const;
 
 /** `critique <run-dir>` is the older viewer review; the ledger subcommands are routed here by name. */
 export const isLedgerCommand = (arg: string | undefined): boolean => !!arg && (LEDGER_COMMANDS as readonly string[]).includes(arg);
 
-const USAGE = `usage: pnpm mk critique <add|list|resolve|brief|patterns|status|check> ...
+const USAGE = `usage: pnpm mk critique <add|list|resolve|brief|patterns|status|check|gallery> ...
   add <review.json> [--asset <folder>]       append a review (scores + findings) for one asset
   list [--asset X] [--open] [--all]          current findings (superseded ones are hidden unless --all)
   resolve --id F... --state fixed_verified|waived|superseded|open --reason "..."
@@ -20,6 +21,7 @@ const USAGE = `usage: pnpm mk critique <add|list|resolve|brief|patterns|status|c
   check <folder> [--file <name>] [--phrases <file>] [--dry]  video folder: finalHold, coverFrame, frameUse, dashes, visibleText, disclosureSize on the current final (record.json final.file, else --file, else the only mp4);
                                               slide folder (png, no mp4): dashes, visibleText, frameUse; numbered posts (post.txt [x01]): xPosts.
                                               Appends automated findings on fail, supersedes older-version ones
+  gallery [--out <dir>]                      write index.html: the owner review gallery, every campaign slot in posting order (default out /Volumes/T9/Halyard-media/claude-20261208-owner-gallery/)
   common: --ledger <file> (default $HALYARD_CRITIQUE_LEDGER or /Volumes/T9/Halyard-media/critique-ledger/ledger.jsonl)`;
 
 export function runCritiqueCli(args: string[], out: (s: string) => void = console.log): number {
@@ -80,6 +82,15 @@ export function runCritiqueCli(args: string[], out: (s: string) => void = consol
     out(`${'asset'.padEnd(46)} ${'scores'.padEnd(15)} ${'open defects'.padEnd(26)} ${'awaiting owner'.padEnd(14)} ${'checks'.padEnd(7)} readiness`);
     for (const a of s.assets) out(`${a.assetId.padEnd(46)} ${(a.scores ? `${a.total!.toFixed(1)} ${a.pass ? 'PASS' : 'FAIL'}` : 'no scores').padEnd(15)} ${`${a.openTotal} (blockers ${a.openBlockers}, major ${a.openMajors})`.padEnd(26)} ${String(a.awaitingOwner).padEnd(14)} ${a.checks.replace('_', ' ').padEnd(7)} ${a.level}`);
     out(`campaign readiness: ${s.readyForOwner} of ${s.reviewed} reviewed assets ready_for_owner (passing scores, automated checks pass on the current version, no open blocker or major apart from owner gates), ${s.approved} approved (owner gates resolved too). The full v1 set is 13 videos, 4 carousels, 4 images, 12 text posts.`);
+    return 0;
+  }
+  if (cmd === 'gallery') {
+    const outDir = flag('--out') ?? DEFAULT_GALLERY_DIR;
+    const { file, summary } = writeGallery(loadView(ledger), { outDir, ledgerPath: ledger, mediaRoot: MEDIA_ROOT });
+    const t = summary.total;
+    out(`wrote ${file}`);
+    for (const r of summary.byType) out(`${r.type.padEnd(9)} plan ${String(r.plan).padStart(2)}  in page ${String(r.slots).padStart(2)}  ready ${String(r.ready).padStart(2)}  not ready ${String(r.notReady).padStart(2)}`);
+    out(`${'total'.padEnd(9)} plan ${String(t.plan).padStart(2)}  in page ${String(t.slots).padStart(2)}  ready ${String(t.ready).padStart(2)}  not ready ${String(t.notReady).padStart(2)}; ${summary.filmsToListenTo} films still to listen to`);
     return 0;
   }
   if (cmd === 'check') {
