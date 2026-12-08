@@ -1,6 +1,6 @@
 /* eslint-disable no-console -- a CLI: stdout is its interface */
 import { readFileSync } from 'node:fs';
-import { MEDIA_ROOT, type ReviewInput, addReview, assetIdOf, briefFor, openCheckFinding, openFindings, patterns, recordCheckRun, resolveFinding, resolveFolder, status } from './ops.js';
+import { MEDIA_ROOT, type ReviewInput, addReview, applyWaivers, assetIdOf, briefFor, openCheckFinding, openFindings, patterns, recordCheckRun, resolveFinding, resolveFolder, status } from './ops.js';
 import { folderKind, folderVersion, runFolderChecks } from './folder.js';
 import { SEVERITIES, type FindingState, STATES, oneOf } from './schema.js';
 import { DEFAULT_GALLERY_DIR, writeGallery } from './gallery.js';
@@ -98,7 +98,10 @@ export function runCritiqueCli(args: string[], out: (s: string) => void = consol
     if (!dir) throw new Error(USAGE);
     const folder = resolveFolder(dir);
     const assetId = assetIdOf(dir);
-    const { picked, results, version, label } = runFolderChecks(folder, { file: flag('--file'), phrasesFile: flag('--phrases') });
+    const run = runFolderChecks(folder, { file: flag('--file'), phrasesFile: flag('--phrases') });
+    const { picked, version, label } = run;
+    // a failure a reviewer waived for this exact version (an OCR false positive) counts as a pass; a new version is checked afresh
+    const results = applyWaivers(loadView(ledger), assetId, version, run.results);
     out(`checking ${label}`);
     if (picked && picked.via === 'override' && picked.recordFinal && picked.recordFinal !== picked.name && !has('--dry')) throw new Error(`--file ${picked.name} is not record.json final.file (${picked.recordFinal}); refusing to write to the ledger. Use --dry to look, or fix record.json.`);
     for (const r of results) out(`${r.passed ? 'PASS' : 'FAIL'} ${r.check}: ${r.detail}`);

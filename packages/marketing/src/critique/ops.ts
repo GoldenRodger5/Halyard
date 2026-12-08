@@ -146,6 +146,29 @@ export function openCheckFinding(view: LedgerView, assetId: string, version: Ass
 }
 
 /**
+ * A WAIVED automated finding for this asset, version and check: a reviewer looked at the frame the
+ * check flagged and judged it a false positive (OCR noise) rather than a defect. The match is the
+ * same three keys as `openCheckFinding`, so a waiver never carries to a new file: a new version is
+ * checked afresh.
+ */
+export function waivedCheckFinding(view: LedgerView, assetId: string, version: AssetVersion, check: string): Finding | undefined {
+  return view.findings.find((f) => f.assetId === assetId && f.state === 'waived' && checkOf(f) === check && sameVersion(f.assetVersion, version));
+}
+
+/**
+ * Turn a failed check into a pass when a waived automated finding covers it (same asset, same
+ * version, same check). The result keeps the measurement and names the waiver, so the run line
+ * still shows what was read and who waived it, and `status` grades the run as passed.
+ */
+export function applyWaivers<R extends { check: string; passed: boolean; detail: string }>(view: LedgerView, assetId: string, version: AssetVersion, results: R[]): R[] {
+  return results.map((r) => {
+    if (r.passed) return r;
+    const w = waivedCheckFinding(view, assetId, version, r.check);
+    return w ? { ...r, passed: true, detail: `waived by ${w.id} for this version: ${r.detail}` } : r;
+  });
+}
+
+/**
  * The version of an asset that is current: the file of the most recent record about it (a check
  * run, a review or a finding; the later one wins a tie). A check run counts even when every check
  * passed, so a clean new version still becomes current.

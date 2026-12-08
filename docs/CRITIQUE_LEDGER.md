@@ -162,6 +162,17 @@ open one. `list`, `patterns`, `status` and `brief` therefore count one defect on
 findings are never superseded by a machine run; resolve them by hand after re-review. The asset's current
 version is the file of its most recent review, finding or check run.
 
+## Waived automated findings: a false positive stays waived for that version only
+
+OCR is noisy (`visibleText` once read a dash between two words off a frame that has no dash in it). When a reviewer
+resolves an automated finding as `waived`, `check` treats that check as passing on the SAME asset, the SAME
+version (sha256) and the SAME check name, and says so on the line (`PASS visibleText: waived by F658783f5 for
+this version: <original detail>`), so `check` and `status` stop failing on a defect a person has already looked
+at. Nothing new is filed for it. The match is exact: another check on the same file still fails, another asset
+is unaffected, and a NEW version (any new sha256) is checked afresh, so a waiver never covers a changed film.
+Only `waived` counts: an open, fixed_verified or superseded finding does not suppress anything. The rule is
+`applyWaivers` in `src/critique/ops.ts`; its tests are in `src/critique/cli.test.ts`.
+
 ## Readiness: ready_for_owner and approved
 
 Owner gates (`audio_unverified`, `missing_disclosure`) are not defects in the film: only a person can clear

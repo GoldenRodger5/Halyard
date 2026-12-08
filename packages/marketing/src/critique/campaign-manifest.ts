@@ -94,7 +94,7 @@ export const CAMPAIGN_SLOTS: readonly CampaignSlot[] = [
   video('w3-mon-pip-board', 3, 'Mon', 'A', 'Pip and the board that would not stay', 'claude-20261208-pip-board', 'New Pip technique'),
   carousel('w3-tue-carousel-grocery', 3, 'One grocery list for the week', 'claude-20261208-recipefix-carousel-grocery', 'Carousel: one grocery list'),
   text(3, 'Tue', 'x06', 'A shopping list with every recipe; plan the week is Plus'),
-  video('w3-wed-one-week-one-list', 3, 'Wed', 'B', 'One week, one list', 'claude-20261208-recipefix-week', 'One week, one list'),
+  video('w3-wed-one-week-one-list', 3, 'Wed', 'B', 'Plan your dinners', 'claude-20261208-recipefix-week', 'Plan your dinners'),
   text(3, 'Thu', 'x07', 'Sample week: four dinners, one shorter list'),
   video('w3-fri-nut-puzzle', 3, 'Fri', 'A', 'Which one is a true nut', 'claude-20261208-nut-puzzle', 'New trivia'),
   text(3, 'Sat', 'x10', 'Cook from what you have'),

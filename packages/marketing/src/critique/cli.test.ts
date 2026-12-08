@@ -4,9 +4,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { isLedgerCommand, runCritiqueCli } from './cli.js';
-import { MEDIA_ROOT, addReview, assetVersionOf } from './ops.js';
+import { MEDIA_ROOT, addReview, applyWaivers, assetVersionOf, resolveFinding } from './ops.js';
 import { folderVersion } from './folder.js';
 import { loadView } from './store.js';
+
+const tmpLedgerFile = () => path.join(mkdtempSync(path.join(tmpdir(), 'critique-ledger-')), 'ledger.jsonl');
 
 describe('critique CLI', () => {
   it('routes only the ledger subcommands, leaving `critique <run-dir>` to the older viewer review', () => {
@@ -104,6 +106,52 @@ describe('critique CLI', () => {
     expect(run('status', ...L).text).toMatch(/final-v\s+no scores/);
   }, 60_000);
 
+  it('a waived automated finding suppresses the same check on the same version only, and says so', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'critique-waive-'));
+    const ledger = path.join(root, 'ledger.jsonl');
+    const folder = path.join(root, 'waive-v');
+    mkdirSync(folder);
+    const mp4 = (name: string, seconds: number) => execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', `color=c=0xf2efe6:s=216x384:d=${seconds}`, '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-preset', 'ultrafast', '-r', '30', '-an', '-t', String(seconds), path.join(folder, name)]);
+    mp4('film-v1.mp4', 2); // blank cover: coverFrame fails
+    mp4('film-v2.mp4', 3); // a different file (different bytes, so a different version), still blank
+    const setFinal = (file: string) => writeFileSync(path.join(folder, 'record.json'), JSON.stringify({ final: { file: `/elsewhere/${file}` } }));
+    const lines: string[] = [];
+    const out = (s: string) => lines.push(s);
+    const L = ['--ledger', ledger];
+    const run = (...a: string[]) => { lines.length = 0; const code = runCritiqueCli(a, out); return { code, text: lines.join('\n') }; };
+
+    setFinal('film-v1.mp4');
+    expect(run('check', folder, ...L).code).toBe(2); // fails and files an automated finding
+    const filed = loadView(ledger).findings.filter((f) => f.state === 'open' && f.detail.startsWith('[coverFrame]'));
+    expect(filed).toHaveLength(1);
+    expect(run('resolve', '--id', filed[0]!.id, '--state', 'waived', '--reason', 'reviewer looked at the frame: false positive', ...L).code).toBe(0);
+
+    // same version, same check, waived: the check line passes and names the waiver, and nothing new is filed (the blank test film fails other checks, so the exit code stays 2)
+    const again = run('check', folder, ...L);
+    expect(again.text).toContain(`PASS coverFrame: waived by ${filed[0]!.id} for this version`);
+    expect(loadView(ledger).findings.filter((f) => f.detail.startsWith('[coverFrame]'))).toHaveLength(1);
+
+    // a new version is checked afresh: the waiver does not carry
+    setFinal('film-v2.mp4');
+    const next = run('check', folder, ...L);
+    expect(next.code).toBe(2);
+    expect(next.text).toMatch(/FAIL coverFrame/);
+    expect(next.text).not.toContain('waived by');
+  }, 60_000);
+  it('applyWaivers matches asset, version, check and the waived state, nothing looser', () => {
+    const ledger = tmpLedgerFile();
+    const v1 = { file: 'a.mp4', sha256: 'a'.padEnd(64, '0') }, v2 = { file: 'b.mp4', sha256: 'b'.padEnd(64, '0') };
+    addReview(ledger, { assetId: 'asset', reviewId: 'auto', reviewerKind: 'automated', findings: [{ dimension: 'craft', category: 'other', severity: 'major', detail: '[visibleText] one match', requestedFix: 'x' }] }, { version: v1 });
+    const base = [{ check: 'visibleText', passed: false, detail: 'one match' }, { check: 'dashes', passed: false, detail: 'a dash' }];
+    const id = loadView(ledger).findings[0]!.id;
+    // still open: nothing is suppressed
+    expect(applyWaivers(loadView(ledger), 'asset', v1, base).map((r) => r.passed)).toEqual([false, false]);
+    resolveFinding(ledger, id, 'waived', 'false positive');
+    expect(applyWaivers(loadView(ledger), 'asset', v1, base).map((r) => r.passed)).toEqual([true, false]); // only the named check
+    expect(applyWaivers(loadView(ledger), 'asset', v2, base).map((r) => r.passed)).toEqual([false, false]); // not another version
+    expect(applyWaivers(loadView(ledger), 'other', v1, base).map((r) => r.passed)).toEqual([false, false]); // not another asset
+    expect(applyWaivers(loadView(ledger), 'asset', v1, [{ check: 'visibleText', passed: true, detail: 'ok' }])[0]!.detail).toBe('ok'); // a pass is left alone
+  });
   it('add resolves the version of a slide, image or post folder (no .mp4) the way check does', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'critique-add-'));
     const ledger = path.join(root, 'ledger.jsonl');

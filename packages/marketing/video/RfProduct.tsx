@@ -17,14 +17,14 @@ import { typesetFractions as tf } from './rfTypeset.js';
 export const CREAM = '#F7F1E6', PAPER = '#FFFDF8', TERRA = '#B4502B', INK = '#2B1F19', MUTED = '#7A6A5E', LINE = '#E2D5C1';
 
 export interface Crop { x: number; y: number; w: number }
-export interface Mark { x: number; y: number; w: number; h: number; at: number; /** frame, relative to the part's start, where the mark fades out (the recording scrolls on) */ to?: number }
+export interface Mark { x: number; y: number; w: number; h: number; at: number; /** frame, relative to the part's start, where the mark fades out (the recording scrolls on) */ to?: number; /** appear by fading in whole instead of drawing on left to right (a half-drawn box can cross text) */ fade?: boolean }
 export interface HeadWord { t: string; em?: boolean }
 /** A real screen peeking up from the bottom edge of a typeset scene (so the lower half carries the app, not empty cream). */
 export interface Strip { src: string; srcW: number; srcH: number; crop: Crop; top: number }
 /** A second real screen cut in part-way through a shot (frame `at` of the scene), so one beat can show two captures honestly. */
 export interface ShotPart { at: number; src: string; srcW: number; srcH: number; crop0: Crop; crop1: Crop; marks?: Mark[]; kicker?: string; video?: { start: number; rate: number }; h?: number }
 export type RfScene =
-  | { id: string; kind: 'shot'; kicker?: string; head?: HeadWord[][]; pair?: { old: string; next: string }; big?: boolean; note?: string; strap?: string; h?: number; then?: ShotPart; src: string; srcW: number; srcH: number; video?: { start: number; rate: number }; crop0: Crop; crop1: Crop; marks?: Mark[] }
+  | { id: string; kind: 'shot'; kicker?: string; head?: HeadWord[][]; pair?: { old: string; next: string }; big?: boolean; note?: string; strap?: string; h?: number; /** a 1000 px window (left 40) so app text renders larger; a number sets the width (centred on the 1080 frame) */ wide?: boolean | number; then?: ShotPart; src: string; srcW: number; srcH: number; video?: { start: number; rate: number }; crop0: Crop; crop1: Crop; marks?: Mark[] }
   | { id: string; kind: 'redpen'; kicker: string; pairs: Array<{ old: string; next: string }>; foot?: string }
   | { id: string; kind: 'stepdiff'; kicker: string; before: string; after: string; hi: string[]; note: string; beforeLabel: string; afterLabel: string; strip?: Strip }
   | { id: string; kind: 'end'; mark: string; line: string; sub: string; plus?: string; fine: string; strip?: Strip; lowStrip?: Strip; quick?: boolean };
@@ -84,7 +84,7 @@ const StripWindow: React.FC<{ strip: Strip }> = ({ strip }) => {
 
 const Shot: React.FC<{ s: Extract<RfScene, { kind: 'shot' }>; frames: number }> = ({ s, frames }) => {
   const f = useCurrentFrame();
-  const under = Boolean(s.head || s.pair), wy = under ? LAYOUT.windowTopUnderHead : LAYOUT.windowTop, WW = LAYOUT.width;
+  const under = Boolean(s.head || s.pair), wy = under ? LAYOUT.windowTopUnderHead : LAYOUT.windowTop, WW = typeof s.wide === 'number' ? s.wide : s.wide ? 1000 : LAYOUT.width, WL = s.wide ? Math.round((1080 - WW) / 2) : LAYOUT.left;
   // a second real capture can be cut in part-way; each part pans on its own clock
   const cut = Boolean(s.then && f >= s.then.at);
   const part = cut ? s.then! : s;
@@ -104,12 +104,12 @@ const Shot: React.FC<{ s: Extract<RfScene, { kind: 'shot' }>; frames: number }> 
     {s.head && <Head lines={s.head} y={296} size={92}/>}
     {s.pair && <PairHead old={s.pair.old} next={s.pair.next} y={292} big={s.big}/>}
     {s.note && <div style={{ position: 'absolute', left: LAYOUT.left, right: 120, top: LAYOUT.windowTopUnderHead - 52, fontFamily: SANS, fontWeight: 600, fontSize: 34, lineHeight: 1.2, color: MUTED }}>{s.note}</div>}
-    <div style={{ position: 'absolute', left: LAYOUT.left, top: wy + lift, width: WW, height: wh, borderRadius: part.h ? 34 : '34px 34px 0 0', overflow: 'hidden', background: PAPER, boxShadow: '0 -10px 50px #2B1F1930, 0 0 0 2px #E2D5C1', opacity: inA }}>
+    <div style={{ position: 'absolute', left: WL, top: wy + lift, width: WW, height: wh, borderRadius: part.h ? 34 : '34px 34px 0 0', overflow: 'hidden', background: PAPER, boxShadow: '0 -10px 50px #2B1F1930, 0 0 0 2px #E2D5C1', opacity: inA }}>
       {(cut ? part.video : s.video) ? <OffthreadVideo src={staticFile(part.src)} startFrom={Math.round((cut ? part.video! : s.video!).start * 30)} playbackRate={(cut ? part.video! : s.video!).rate} muted style={media}/> : <Img src={staticFile(part.src)} style={media}/>}
       {(part.marks ?? []).map((m, i) => {
         const a = ease(f, [lo + m.at, lo + m.at + 14], [0, 1], EASE.pen) * (m.to === undefined ? 1 : 1 - ease(f, [lo + m.to, lo + m.to + 8], [0, 1], EASE.settle));
         if (a <= 0) return null;
-        return <div key={i} style={{ position: 'absolute', left: (m.x - c.x) * k - 10, top: (m.y - c.y) * k - 8, width: (m.w * k + 20) * a, height: m.h * k + 16, border: `5px solid ${TERRA}`, borderRadius: 14, background: '#B4502B14', boxSizing: 'border-box' }}/>;
+        return <div key={i} style={{ position: 'absolute', left: (m.x - c.x) * k - 10, top: (m.y - c.y) * k - 8, width: (m.w * k + 20) * (m.fade ? 1 : a), opacity: m.fade ? a : 1, height: m.h * k + 16, border: `5px solid ${TERRA}`, borderRadius: 14, background: '#B4502B14', boxSizing: 'border-box' }}/>;
       })}
     </div>
     {s.strap && <div style={{ position: 'absolute', left: 150, width: 780, top: 1384, boxSizing: 'border-box', padding: '16px 26px', borderRadius: 26, background: '#10161AEE', color: '#FFE9A8', fontFamily: SANS, fontWeight: 700, fontSize: 46, lineHeight: 1.18, textAlign: 'center', opacity: inA }}>{s.strap}</div>}
