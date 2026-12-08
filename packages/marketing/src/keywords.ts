@@ -9,6 +9,7 @@
  *
  * Deterministic given the cache; no model involved.
  */
+import { brandKit, type BrandId } from './brandKit.js';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { RUNS_DIR } from './runContext.js';
@@ -95,7 +96,7 @@ export async function searchPhrase(f: { topic: string; question: string; options
   return f.search?.[0] ?? '';
 }
 
-/** Hashtag tiers per topic: niche, rotating specifics, community; #recipefix is always last. */
+/** Hashtag tiers per topic: niche, rotating specifics, community; the brand's own tag is always last. */
 const TAGS: Record<string, { niche: string; specific: string[]; community: string[] }> = {
   'gluten-free': { niche: 'glutenfree', specific: ['glutenfreetips', 'celiacfriendly', 'glutenfreecooking', 'glutenfreeliving'], community: ['foodtok', 'cookingtips'] },
   allergies: { niche: 'foodallergies', specific: ['allergenfree', 'foodlabels', 'allergymom'], community: ['foodtok', 'foodfacts'] },
@@ -126,8 +127,8 @@ function recentTagSets(n = 7): string[][] {
   return out.sort((a, b) => b.at.localeCompare(a.at)).slice(0, n).map((x) => x.tags);
 }
 
-/** 4–5 tags: niche + the least-recently-used specific + one community + recipefix. */
-export function hashtags(topic: string, extra: string[] = []): string[] {
+/** 4 to 5 tags: niche + the least-recently-used specific + one community + the brand's own tag. The brand is required: there is no default tag. */
+export function hashtags(brand: BrandId, topic: string, extra: string[] = []): string[] {
   const t = TAGS[topic] ?? { niche: 'foodfacts', specific: ['cookingtips'], community: ['foodtok'] };
   const recent = recentTagSets().flat();
   const lastUse = (tag: string) => {
@@ -136,7 +137,7 @@ export function hashtags(topic: string, extra: string[] = []): string[] {
   };
   const specific = [...t.specific].sort((a, b) => lastUse(b) - lastUse(a))[0]!;
   const community = [...t.community].sort((a, b) => lastUse(b) - lastUse(a))[0]!;
-  return [...new Set([t.niche, specific, ...extra, community, 'recipefix'])].slice(0, 5);
+  return [...new Set([t.niche, specific, ...extra, community, brandKit(brand, 'hashtags').hashtag])].slice(0, 5);
 }
 
 /** Next number in a named series ("Label Detective #3"), from records on disk. */

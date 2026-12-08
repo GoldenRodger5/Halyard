@@ -17,6 +17,7 @@ import { loadLocalAsset, loadProvenancedPhoto, sha256, type AssetRecord } from '
 import sharp from 'sharp';
 import { supportedBy } from './formats/carousel.js';
 import { buildRecord, diffCopy, writeBrief } from './makeCarousel.js';
+import { brandKit, needVoice, type BrandId } from './brandKit.js';
 import { openRun, proofExcerpts, readJsonIfExists, REPO_ROOT, writeJson, type ShotSpec } from './runContext.js';
 import { writePreview } from './preview.js';
 import { qaVideo } from './qa/video.js';
@@ -182,10 +183,12 @@ export function captionCues(timed: TimedWord[], fps = FPS, opts: CaptionCueOptio
  * the synthesiser's own clock rather than a transcription of it (whisper
  * base.en word times jitter 0.3–0.7 s between passes on the same audio).
  */
-export async function synthWithTimestamps(script: string): Promise<{ audio: Buffer; words: TimedWord[] }> {
+export async function synthWithTimestamps(script: string, brand: BrandId): Promise<{ audio: Buffer; words: TimedWord[] }> {
+  // The voice is the BRAND's: needVoice throws for a brand with none, and the id is read from the variable the kit names.
+  const voiceEnv = needVoice(brandKit(brand)).voiceIdEnv;
   const key = process.env.ELEVENLABS_API_KEY;
-  const voice = process.env.ELEVENLABS_VOICE_ID;
-  if (!key || !voice) throw new Error('ELEVENLABS_API_KEY / ELEVENLABS_VOICE_ID not set');
+  const voice = process.env[voiceEnv];
+  if (!key || !voice) throw new Error(`ELEVENLABS_API_KEY / ${voiceEnv} not set`);
   const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}/with-timestamps?output_format=mp3_44100_128`, {
     method: 'POST',
     headers: { 'xi-api-key': key, 'content-type': 'application/json' },
@@ -266,8 +269,8 @@ const PROOF_NOTES = [
   { file: 'recipefix-adapt-b1-tomato-sauce-note.png', step: 3, crop: { left: 175, top: 1045, width: 960, height: 410 } },
 ];
 
-export async function makeShort(ideaId: string, opts: { copyFile?: string; date?: string; voice: boolean }): Promise<void> {
-  const ctx = openRun(ideaId, opts.date);
+export async function makeShort(ideaId: string, opts: { brand: BrandId; copyFile?: string; date?: string; voice: boolean }): Promise<void> {
+  const ctx = openRun(ideaId, opts.brand, opts.date);
   const { idea } = ctx;
   writeBrief(ctx);
   const roles = (idea.beats ?? []).map((b) => b.role);
@@ -350,7 +353,7 @@ export async function makeShort(ideaId: string, opts: { copyFile?: string; date?
     if (!same) {
       const est = (script.length / 1000) * ELEVENLABS_USD_PER_1K;
       ctx.ledger.assertCanSpend(est);
-      const { audio, words: aligned } = await synthWithTimestamps(script);
+      const { audio, words: aligned } = await synthWithTimestamps(script, ctx.brand);
       writeFileSync(voMp3, audio);
       writeFileSync(scriptFile, script);
       writeJson(alignFile, aligned);

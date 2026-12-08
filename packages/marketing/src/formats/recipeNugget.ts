@@ -1,5 +1,6 @@
 /** A five-slide useful product nugget, using the existing verified carousel renderer. */
 import { createHash } from 'node:crypto';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -30,7 +31,8 @@ export function validateRecipeNugget() {
   return carouselShapeProblems(RECIPE_NUGGET, ['cover', 'method', 'proof', 'proof', 'proof'], PROOF, []);
 }
 
-export async function makeRecipeNugget(opts: { capturesManifest: string; ingredientCapture: string; outDir: string }): Promise<StudioRecord> {
+export async function makeRecipeNugget(opts: { brand: BrandId; capturesManifest: string; ingredientCapture: string; outDir: string }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('recipenugget', 'recipefix', opts.brand);
   const problems = validateRecipeNugget();
   if (problems.length) throw new Error(problems.join('\n'));
   const out = path.resolve(opts.outDir);
@@ -71,7 +73,7 @@ export async function makeRecipeNugget(opts: { capturesManifest: string; ingredi
     checks.push(...qa.checks.map((entry) => ({ ...entry, id: `slide-${slide.index}:${entry.id}` })));
   }
   for (const file of ['src/formats/recipeNugget.ts', 'src/formats/carousel.ts']) assets.push({ id: file, sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))), licence: 'first-party original composition; existing bundled Inter/Instrument Serif SIL OFL fonts', provenance: 'Existing Satori carousel pipeline and source-grounded nugget copy.' });
-  const record: StudioRecord = { schema: 1, id: 'recipefix-nugget-room-for-six', brand: 'recipefix', format: 'educational-carousel-nugget', summary: 'A useful kitchen nugget: scaling portions also changes the workspace.', made_at: new Date().toISOString(), outputs: { slides: files }, posts: { instagram: { platform: 'instagram', kind: 'carousel', media: files, text: `${RECIPE_NUGGET.caption}\n\n${RECIPE_NUGGET.hashtags.join(' ')}` } }, sources: [{ name: 'Exact product-owned capture manifest', url: manifestFile, quote: source.limitations.join(' ') }, { name: 'Existing RecipeFix photograph rights', url: path.join(REPO_ROOT, 'packages/marketing/assets/photos/PROVENANCE.md'), quote: 'Existing Unsplash-licensed catalog photograph; illustrates the named dish, not a tested or photographed adaptation.' }], claims: ['core.rewrites_steps'], assets, qa: { passed: checks.every((entry) => entry.passed), checks }, cost_usd: 0, disclosures: { takeaway: 'When you scale portions, check the method and equipment too.', photo: 'Complete catalog recipe-example photograph, not a photographed adaptation or tested cooking result.', evidence: `${source.sourceQualification ?? source.kind} Ingredient proof is older native140; no current native or hosted-authentication claim.`, review: 'Owner approval required; factual/creative acceptance remains open.' } };
+  const record: StudioRecord = { schema: 1, id: 'recipefix-nugget-room-for-six', brand, format: 'educational-carousel-nugget', summary: 'A useful kitchen nugget: scaling portions also changes the workspace.', made_at: new Date().toISOString(), outputs: { slides: files }, posts: { instagram: { platform: 'instagram', kind: 'carousel', media: files, text: `${RECIPE_NUGGET.caption}\n\n${RECIPE_NUGGET.hashtags.join(' ')}` } }, sources: [{ name: 'Exact product-owned capture manifest', url: manifestFile, quote: source.limitations.join(' ') }, { name: 'Existing RecipeFix photograph rights', url: path.join(REPO_ROOT, 'packages/marketing/assets/photos/PROVENANCE.md'), quote: 'Existing Unsplash-licensed catalog photograph; illustrates the named dish, not a tested or photographed adaptation.' }], claims: ['core.rewrites_steps'], assets, qa: { passed: checks.every((entry) => entry.passed), checks }, cost_usd: 0, disclosures: { takeaway: 'When you scale portions, check the method and equipment too.', photo: 'Complete catalog recipe-example photograph, not a photographed adaptation or tested cooking result.', evidence: `${source.sourceQualification ?? source.kind} Ingredient proof is older native140; no current native or hosted-authentication claim.`, review: 'Owner approval required; factual/creative acceptance remains open.' } };
   writeJson(path.join(out, 'record.json'), record); writeJson(path.join(out, 'copy.json'), RECIPE_NUGGET);
   writeJson(path.join(out, 'render-receipt.json'), { sourceHead: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), sourceManifestSha256: sha(manifestBytes), assets, files: files.map((file) => ({ file, sha256: sha(readFileSync(file)) })), approved: 0 });
   return record;

@@ -38,7 +38,7 @@ export function captionBoxes(): { captions: CaptionBox[]; window: Rect } {
 }
 
 function stage() {
-  const st = openStudio('original', 'rf-method-change', '2026-12-08', path.join(WORK, 'runs'));
+  const st = openStudio('original', 'rf-method-change', '2026-12-08', path.join(WORK, 'runs'), { brand: 'recipefix' });
   mkdirSync(path.join(st.pub, 'cap'), { recursive: true });
   mkdirSync(path.join(st.pub, 'audio'), { recursive: true });
   const used = new Set(BEATS.map((b) => b.still));

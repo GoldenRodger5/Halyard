@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { requireFormatOwner, type BrandId } from './brandKit.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { planProduction } from '@halyard/core';
@@ -41,11 +42,12 @@ export interface NarratedFilmSpec {
   captionTopAt?: (frame: number, beats: ReadonlyArray<NarrationBeat>) => number;
 }
 
-export async function makeNarratedFilm(spec: NarratedFilmSpec, opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> {
+export async function makeNarratedFilm(spec: NarratedFilmSpec, opts: { brand: BrandId; outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('narratedfilm', 'recipefix', opts.brand);
   const out = path.resolve(opts.outDir);
   if (existsSync(path.join(out, 'record.json'))) throw new Error('Preserve the existing film; choose a new output directory.');
   mkdirSync(out, { recursive: true });
-  const st = openStudio('original', spec.studioId, opts.date, path.join(out, '_work'), { brandMark: null });
+  const st = openStudio('original', spec.studioId, opts.date, path.join(out, '_work'), { brand, brandMark: false });
   const staged = spec.stage ? spec.stage(st) : [];
   const narration = await prepareLocalNarration(st, spec.script, spec.band, { narrationManifest: opts.narrationManifest, captions: { maxWords: 5, commaBreak: true } });
   const alignment = JSON.parse(readFileSync(path.join(st.dir, 'caption-alignment.json'), 'utf8')) as { aligned: Array<{ word: string; start: number; end: number }> };
@@ -75,7 +77,7 @@ export async function makeNarratedFilm(spec: NarratedFilmSpec, opts: { outDir: s
   const sources = spec.productionSources.map((file) => ({ id: file, sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))), licence: 'first-party original source; Inter/Lilita One SIL OFL fonts', provenance: 'Original illustration, kinetic type and animation authored in Halyard.' }));
   const script = spec.script.map((l) => ({ id: l.id, text: l.text }));
   const record: StudioRecord = {
-    schema: 1, id: st.id, brand: 'recipefix', format: spec.format, summary: spec.summary, made_at: new Date().toISOString(),
+    schema: 1, id: st.id, brand, format: spec.format, summary: spec.summary, made_at: new Date().toISOString(),
     outputs: { video, slides: [] },
     posts: video ? Object.fromEntries((spec.platforms ?? ['tiktok' as PlatformKey]).map((platform) => [platform === 'instagram' ? 'instagram_reel' : platform, { platform, kind: 'video' as const, media: [video], text: spec.postText, ai_voice: true }])) : {},
     sources: [...spec.sources], claims: [...spec.claims],

@@ -41,7 +41,7 @@ async function main() {
   const holds = deadHolds(channelsPerFrame, FPS, 1.2, 0.004);
   console.log('dead holds in the bake (over 1.2 s, eps 0.004):', JSON.stringify(holds));
 
-  const st = openStudio('original', 'pip-lights-out', '2026-12-08', work, { brandMark: null });
+  const st = openStudio('original', 'pip-lights-out', '2026-12-08', work, { brand: 'recipefix', brandMark: false });
   mkdirSync(path.join(st.pub, 'audio'), { recursive: true });
   copyFileSync(renderLightsOutSound(path.join(work, 'sound')), path.join(st.pub, 'audio', 'episode.wav'));
   const base = path.join(st.pub, 'base.mp4');

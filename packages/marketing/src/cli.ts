@@ -3,6 +3,11 @@
 /**
  * `pnpm mk <command>` — local creative production and publication review exports.
  *
+ * EVERY command that renders or writes copy takes --brand <recipefix|kinolog>; a missing id is an error and
+ * a RecipeFix-only format refuses any other brand (cliBrand.ts). Examples below omit it for width.
+ *
+ *   pnpm mk audit-brand <dir> --brand <id>  fail if the finished files carry another brand's name, URL, palette, character or CTA
+ *   pnpm mk deck --brand <id> --spec <deck.json> --out <dir>  brand-kit Instagram carousel (PNG master + JPEG), $0
  *   pnpm mk brief                     print the assembled brief and the pack's state
  *   pnpm mk plan                      list ideas, check every cited claim against the pack
  *   pnpm mk make <idea-id> [--copy f] render + QA one idea (model copy, or a reviewed copy file)
@@ -41,6 +46,7 @@ import { loadIdeas, LEDGER_FILE, openRun, REPO_ROOT, SPEND_CAP_USD } from './run
 import { localDate, relRepo } from './studio.js';
 import { claimById, isQuotable, loadKnowledgePack, productPostsPaused } from './knowledge.js';
 import { Ledger } from './ledger.js';
+import { commandBrand } from './cliBrand.js';
 
 function report(r: { id: string; qa: { passed: boolean; checks: Array<{ id: string; passed: boolean; detail: string; problems: string[] }> }; cost_usd: number; outputs: unknown }): void {
   console.log(`${r.id}: ${r.qa.passed ? 'QA PASS' : 'QA FAIL'} · $${r.cost_usd.toFixed(3)} · runs/…/${r.id}/preview.html`);
@@ -53,18 +59,20 @@ async function main(): Promise<void> {
     const i = rest.indexOf(name);
     return i >= 0 ? rest[i + 1] : undefined;
   };
+  // The product id, resolved ONCE and refused when missing: no command below may assume a brand.
+  const brand = commandBrand(cmd, flag('--brand'));
 
   if (cmd === 'brief') {
-    const ideas = loadIdeas();
+    const ideas = loadIdeas(brand!);
     const id = rest[0] ?? ideas.ideas[0]!.id;
-    const ctx = openRun(id);
+    const ctx = openRun(id, brand!);
     console.log(ctx.brief);
     console.log(`\n---\nknowledge commit ${ctx.pack.commit}; product posts paused: ${ctx.paused ?? 'no'}`);
     return;
   }
 
   if (cmd === 'plan') {
-    const ideas = loadIdeas();
+    const ideas = loadIdeas(brand!);
     const pack = loadKnowledgePack({ kind: 'git', repo: ideas.product_repo, ref: ideas.knowledge.ref, path: ideas.knowledge.path });
     console.log(`Knowledge ${pack.commit} · product posts paused: ${productPostsPaused(pack) ?? 'no'}`);
     for (const idea of ideas.ideas) {
@@ -79,15 +87,15 @@ async function main(): Promise<void> {
   if (cmd === 'make') {
     const id = rest[0];
     if (!id) throw new Error('usage: pnpm mk make <idea-id> [--copy <reviewed copy.json>]');
-    const idea = loadIdeas().ideas.find((i) => i.id === id);
+    const idea = loadIdeas(brand!).ideas.find((i) => i.id === id);
     if (!idea) throw new Error(`unknown idea ${id}`);
     const copyFile = flag('--copy') ? path.resolve(flag('--copy')!) : undefined;
     if (idea.format === 'ig_carousel') {
       const { makeCarousel } = await import('./makeCarousel.js');
-      await makeCarousel(id, { copyFile, date: flag('--date') });
+      await makeCarousel(id, { brand: brand!, copyFile, date: flag('--date') });
     } else {
       const { makeShort } = await import('./makeShort.js');
-      await makeShort(id, { copyFile, date: flag('--date'), voice: !rest.includes('--no-voice') });
+      await makeShort(id, { brand: brand!, copyFile, date: flag('--date'), voice: !rest.includes('--no-voice') });
     }
     return;
   }
@@ -101,7 +109,7 @@ async function main(): Promise<void> {
       for (const [k, v] of Object.entries(loadSets())) console.log(`set:${k.padEnd(18)} ${v.label}: ${v.facts.join(', ')}`);
       return;
     }
-    const r = await makeQuiz(ids, { voice: rest.includes('--voice'), date: flag('--date') });
+    const r = await makeQuiz(ids, { brand: brand!, voice: rest.includes('--voice'), date: flag('--date') });
     report(r);
     return;
   }
@@ -113,22 +121,22 @@ async function main(): Promise<void> {
       for (const o of loadOriginals().originals) console.log(`${o.id.padEnd(32)} ${o.totalMinutes} min · serves ${o.servings}`);
       return;
     }
-    report(await makeRecipe(id, { voice: rest.includes('--voice'), date: flag('--date') }));
+    report(await makeRecipe(id, { brand: brand!, voice: rest.includes('--voice'), date: flag('--date') }));
     return;
   }
 
   if (cmd === 'slides' && rest[0] === 'nugget') {
     if (!flag('--captures') || !flag('--ingredient-capture') || !flag('--out')) throw new Error('usage: pnpm mk slides nugget --captures <manifest> --ingredient-capture <png> --out <new-directory>');
     const { makeRecipeNugget } = await import('./formats/recipeNugget.js');
-    report(await makeRecipeNugget({ capturesManifest: flag('--captures')!, ingredientCapture: flag('--ingredient-capture')!, outDir: flag('--out')! }));
+    report(await makeRecipeNugget({ brand: brand!, capturesManifest: flag('--captures')!, ingredientCapture: flag('--ingredient-capture')!, outDir: flag('--out')! }));
     return;
   }
 
   if (cmd === 'slides') {
     const [kind, name] = rest.filter((r) => !r.startsWith('--') && r !== flag('--date'));
     const { makeQuizSlides, makeSwapSlides, loadSlidesFile } = await import('./formats/slides.js');
-    if (kind === 'quiz' && name) report(await makeQuizSlides(name, { date: flag('--date') }));
-    else if (kind === 'swaps' && name) report(await makeSwapSlides(name, { date: flag('--date') }));
+    if (kind === 'quiz' && name) report(await makeQuizSlides(name, { brand: brand!, date: flag('--date') }));
+    else if (kind === 'swaps' && name) report(await makeSwapSlides(name, { brand: brand!, date: flag('--date') }));
     else {
       const f = loadSlidesFile();
       console.log(`usage: pnpm mk slides quiz <${Object.keys(f.quiz_decks).join('|')}> | slides swaps <${Object.keys(f.swap_guides).join('|')}>`);
@@ -141,7 +149,7 @@ async function main(): Promise<void> {
     const id = rest.find((r) => !r.startsWith('--') && r !== flag('--date'));
     const { makeFactImage } = await import('./formats/slides.js');
     if (!id) throw new Error('usage: pnpm mk image <fact-id> (pnpm mk quiz lists them)');
-    report(await makeFactImage(id, { date: flag('--date') }));
+    report(await makeFactImage(id, { brand: brand!, date: flag('--date') }));
     return;
   }
 
@@ -152,7 +160,7 @@ async function main(): Promise<void> {
       for (const [k, v] of Object.entries(loadLists())) console.log(`${k.padEnd(16)} ${v.hook}`);
       return;
     }
-    report(await makeList(id, { voice: rest.includes('--voice'), date: flag('--date'), look: flag('--look') as 'sticker' | 'editorial' | 'magazine' | 'native' | undefined }));
+    report(await makeList(id, { brand: brand!, voice: rest.includes('--voice'), date: flag('--date'), look: flag('--look') as 'sticker' | 'editorial' | 'magazine' | 'native' | undefined }));
     return;
   }
 
@@ -168,7 +176,7 @@ async function main(): Promise<void> {
     const dirs: string[] = [];
     const rows: string[] = [];
     for (const id of ids) {
-      const rec = await makeList(id, { voice: rest.includes('--voice'), date: flag('--date'), look: flag('--look') as 'sticker' | 'editorial' | 'magazine' | 'native' | undefined });
+      const rec = await makeList(id, { brand: brand!, voice: rest.includes('--voice'), date: flag('--date'), look: flag('--look') as 'sticker' | 'editorial' | 'magazine' | 'native' | undefined });
       const dir = path.dirname(path.resolve(REPO_ROOT, rec.outputs.video!));
       dirs.push(dir);
       const c = rec.qa.passed ? await critique(dir) : null;
@@ -188,7 +196,7 @@ async function main(): Promise<void> {
       for (const st of loadStories()) console.log(`${st.id.padEnd(18)} ${st.year} ${st.beats[0]!.screen}`);
       return;
     }
-    report(await makeHistory(id, { date: flag('--date') }));
+    report(await makeHistory(id, { brand: brand!, date: flag('--date') }));
     return;
   }
 
@@ -200,7 +208,7 @@ async function main(): Promise<void> {
       for (const [k, v] of Object.entries(doc.sets)) console.log(`${k.padEnd(12)} ${v.rounds.join(', ')}`);
       return;
     }
-    report(await makeVersus(id, { date: flag('--date'), voice: !rest.includes('--no-voice') }));
+    report(await makeVersus(id, { brand: brand!, date: flag('--date'), voice: !rest.includes('--no-voice') }));
     return;
   }
 
@@ -208,7 +216,7 @@ async function main(): Promise<void> {
     // Premium product film from a real capture. Silent, no paid calls. --cut appstore|wide (default both), --out <dir>.
     const { makeFilm } = await import('./formats/film.js');
     const cut = flag('--cut');
-    const records = await makeFilm({ cuts: cut ? (cut.split(',') as Array<'appstore' | 'wide'>) : undefined, date: flag('--date'), footage: flag('--footage'), outDir: flag('--out') ? path.resolve(flag('--out')!) : undefined });
+    const records = await makeFilm({ brand: brand!, cuts: cut ? (cut.split(',') as Array<'appstore' | 'wide'>) : undefined, date: flag('--date'), footage: flag('--footage'), outDir: flag('--out') ? path.resolve(flag('--out')!) : undefined });
     for (const r of records) report(r);
     return;
   }
@@ -221,12 +229,32 @@ async function main(): Promise<void> {
     if (rest.includes('--stills-only')) {
       if (!flag('--out')) throw new Error('--stills-only requires --out so work files and frames have an explicit location.');
       for (const film of films) {
-        const receipt = await makeLeadStills(film, { date: flag('--date'), outDir: path.resolve(flag('--out')!), scale: flag('--scale') ? Number(flag('--scale')) : 0.5 });
+        const receipt = await makeLeadStills(film, { brand: brand!, date: flag('--date'), outDir: path.resolve(flag('--out')!), scale: flag('--scale') ? Number(flag('--scale')) : 0.5 });
         console.log(`${film}: ${receipt.files.length} checkpoint stills, ${receipt.durationSeconds.toFixed(2)} s timeline; full video/audio QA and approval remain outstanding.`);
       }
     } else {
-      for (const f of films) report(await makeLead(f, { date: flag('--date'), outDir: flag('--out') ? path.resolve(flag('--out')!) : undefined }));
+      for (const f of films) report(await makeLead(f, { brand: brand!, date: flag('--date'), outDir: flag('--out') ? path.resolve(flag('--out')!) : undefined }));
     }
+    return;
+  }
+
+  if (cmd === 'deck') {
+    if (!flag('--spec') || !flag('--out')) throw new Error('usage: pnpm mk deck --brand <id> --spec <deck.json> --out <new-directory>');
+    const { makeBrandDeck } = await import('./formats/brandDeck.js');
+    const r = await makeBrandDeck({ brand: brand!, specFile: path.resolve(flag('--spec')!), outDir: flag('--out')! });
+    console.log(`${String(r.record.id)}: ${r.passed ? 'QA PASS' : 'QA FAIL'} · $0.000 · ${r.outDir}`);
+    for (const c of (r.record.qa as { checks: Array<{ id: string; passed: boolean; problems: string[] }> }).checks) if (!c.passed) console.log(`  FAIL ${c.id}: ${c.problems.join(' | ')}`);
+    return;
+  }
+
+  if (cmd === 'audit-brand') {
+    const dir = rest.find((value) => !value.startsWith('--'));
+    if (!dir) throw new Error('usage: pnpm mk audit-brand <asset-dir> --brand <id>');
+    const { auditBrandOutput } = await import('./brandAudit.js');
+    const a = await auditBrandOutput(path.resolve(dir), brand!);
+    console.log(`${a.brand}: ${a.passed ? 'NO LEAK' : 'LEAK'} · ${a.slides} slides · ${a.checks.length} checks`);
+    for (const c of a.checks) if (!c.passed) console.log(`  FAIL ${c.id}: ${c.problems.join(' | ')}`);
+    process.exitCode = a.passed ? 0 : 1;
     return;
   }
 
@@ -242,7 +270,7 @@ async function main(): Promise<void> {
   if (cmd === 'garlic') {
     if (!flag('--out')) throw new Error('usage: pnpm mk garlic --out <new-directory> [--stills-only] [--narration-manifest <json>]');
     const { makeGarlicComedy } = await import('./formats/garlic.js');
-    report(await makeGarlicComedy({reviewManifest:flag('--review-manifest'),outDir:flag('--out')!,narrationManifest:flag('--narration-manifest'),date:flag('--date'),stillsOnly:rest.includes('--stills-only'),scale:flag('--scale')?Number(flag('--scale')):0.5}));
+    report(await makeGarlicComedy({ brand: brand!,reviewManifest:flag('--review-manifest'),outDir:flag('--out')!,narrationManifest:flag('--narration-manifest'),date:flag('--date'),stillsOnly:rest.includes('--stills-only'),scale:flag('--scale')?Number(flag('--scale')):0.5}));
     return;
   }
   if (cmd === 'rf-scripts') {
@@ -255,20 +283,20 @@ async function main(): Promise<void> {
     const key = rest.find((value) => !value.startsWith('--'));
     if (!key || !flag('--out') || !flag('--narration-manifest')) throw new Error('usage: pnpm mk rf-film <intro|before-after|cook-with-ai|reel|week> --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
     const { makeRfFilm } = await import('./formats/recipefixMedia.js');
-    report(await makeRfFilm(key as never, { outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    report(await makeRfFilm(key as never, { brand: brand!, outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
     return;
   }
   if (cmd === 'rf-posts') {
     if (!flag('--out')) throw new Error('usage: pnpm mk rf-posts --out <new-directory>');
     const { writeRfPosts } = await import('./formats/recipefixMedia.js');
-    console.log(`${writeRfPosts(flag('--out')!).claimMap.length} posts written`);
+    console.log(`${writeRfPosts(flag('--out')!, brand!).claimMap.length} posts written`);
     return;
   }
   if (cmd === 'rf-carousel') {
     const key = rest.find((value) => !value.startsWith('--'));
     if (!key || !flag('--out')) throw new Error('usage: pnpm mk rf-carousel <a|b> --out <new-directory>');
     const { makeRfCarousel } = await import('./formats/recipefixMedia.js');
-    const r = await makeRfCarousel(key as 'a' | 'b', { outDir: flag('--out')!, date: flag('--date') });
+    const r = await makeRfCarousel(key as 'a' | 'b', { brand: brand!, outDir: flag('--out')!, date: flag('--date') });
     const { finishRfCarousel } = await import('./formats/recipefixMedia.js');
     const rec = finishRfCarousel(key as 'a' | 'b', r);
     console.log(`${r.files.length} slides in ${r.out}; QA ${rec.qa.passed ? 'pass' : 'FAIL'}`);
@@ -279,61 +307,61 @@ async function main(): Promise<void> {
     if (!flag('--work')) throw new Error('usage: pnpm mk rf-stills <all|c1,c2,c3,c4,i1,i2,i3,i4,x> --work <scratch-directory>');
     const { makeAllStills } = await import('./formats/recipefixStills.js');
     const only = which === 'all' ? ['c1', 'c2', 'c3', 'c4', 'i1', 'i2', 'i3', 'i4', 'x'] : which.split(',');
-    for (const line of await makeAllStills(only, flag('--work')!)) console.log(line);
+    for (const line of await makeAllStills(only, flag('--work')!, brand!)) console.log(line);
     return;
   }
   if (cmd === 'food-puzzle') {
     if (!flag('--out')) throw new Error('usage: pnpm mk food-puzzle --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
     const { makeFoodPuzzle } = await import('./formats/foodPuzzle.js');
-    report(await makeFoodPuzzle({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    report(await makeFoodPuzzle({ brand: brand!, outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
     return;
   }
   if (cmd === 'pip-rest') {
     if (!flag('--out')) throw new Error('usage: pnpm mk pip-rest --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
     const { makePipRest } = await import('./formats/pipRest.js');
-    report(await makePipRest({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    report(await makePipRest({ brand: brand!, outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
     return;
   }
   if (cmd === 'half-egg-v2') {
     if (!flag('--out')) throw new Error('usage: pnpm mk half-egg-v2 --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
     const { makeHalfEggV2 } = await import('./formats/pipEgg.js');
-    report(await makeHalfEggV2({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    report(await makeHalfEggV2({ brand: brand!, outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
     return;
   }
   if (cmd === 'tomato-court') {
     if (!flag('--out')) throw new Error('usage: pnpm mk tomato-court --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
     const { makeTomatoCourt } = await import('./formats/tomatoCourt.js');
-    report(await makeTomatoCourt({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    report(await makeTomatoCourt({ brand: brand!, outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
     return;
   }
   if (cmd === 'pip-board') {
     if (!flag('--out')) throw new Error('usage: pnpm mk pip-board --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
     const { makePipBoard } = await import('./formats/pipBoard.js');
-    report(await makePipBoard({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    report(await makePipBoard({ brand: brand!, outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
     return;
   }
   if (cmd === 'nut-puzzle') {
     if (!flag('--out')) throw new Error('usage: pnpm mk nut-puzzle --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
     const { makeNutPuzzle } = await import('./formats/nutPuzzle.js');
-    report(await makeNutPuzzle({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    report(await makeNutPuzzle({ brand: brand!, outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
     return;
   }
   if (cmd === 'pop-story') {
     if (!flag('--out')) throw new Error('usage: pnpm mk pop-story --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
     const { makePopStory } = await import('./formats/popStory.js');
-    report(await makePopStory({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    report(await makePopStory({ brand: brand!, outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
     return;
   }
   if (cmd === 'pip-pilot') {
     if (!flag('--out')) throw new Error('usage: pnpm mk pip-pilot --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
     const { makePipPilot } = await import('./formats/pipPilot.js');
-    report(await makePipPilot({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    report(await makePipPilot({ brand: brand!, outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
     return;
   }
   if (cmd === 'egg') {
     if (!flag('--out')) throw new Error('usage: pnpm mk egg --out <new-directory> [--stills-only] [--scale 0.5] [--narration-manifest <json>]');
     const { makeEggComedy } = await import('./formats/egg.js');
-    report(await makeEggComedy({ reviewManifest: flag('--review-manifest'), outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : 0.5 }));
+    report(await makeEggComedy({ brand: brand!, reviewManifest: flag('--review-manifest'), outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : 0.5 }));
     return;
   }
 
@@ -349,20 +377,20 @@ async function main(): Promise<void> {
   if (cmd === 'cheese') {
     if (!flag('--out')) throw new Error('usage: pnpm mk cheese --out <new-directory> [--stills-only] [--narration-manifest <json>]');
     const { makeCheeseMystery } = await import('./formats/cheese.js');
-    report(await makeCheeseMystery({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), brand: flag('--brand') }));
+    report(await makeCheeseMystery({ brand: brand!, outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only') }));
     return;
   }
 
   if (cmd === 'product-intro') {
     if (!flag('--captures') || !flag('--ingredient-capture') || !flag('--out')) throw new Error('usage: pnpm mk product-intro --captures <manifest> --ingredient-capture <build-140-parmesan.png> --out <new-directory> [--stills-only] [--narration-manifest <json>]');
     const { makeProductIntro } = await import('./formats/productIntro.js');
-    report(await makeProductIntro({ capturesManifest: flag('--captures')!, ingredientCapture: flag('--ingredient-capture')!, outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only') }));
+    report(await makeProductIntro({ brand: brand!, capturesManifest: flag('--captures')!, ingredientCapture: flag('--ingredient-capture')!, outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only') }));
     return;
   }
 
   if (cmd === 'app') {
     const { makeApp } = await import('./formats/app.js');
-    report(await makeApp({ date: flag('--date'), voice: rest.includes('--voice') }));
+    report(await makeApp({ brand: brand!, date: flag('--date'), voice: rest.includes('--voice') }));
     return;
   }
 
@@ -373,7 +401,7 @@ async function main(): Promise<void> {
       for (const t of loadTransforms()) console.log(`${t.id.padEnd(24)} Recipe Fixed #${t.number}  ${t.keyword}`);
       return;
     }
-    report(await makeTransform(id, { voice: rest.includes('--voice'), date: flag('--date') }));
+    report(await makeTransform(id, { brand: brand!, voice: rest.includes('--voice'), date: flag('--date') }));
     return;
   }
 
@@ -381,7 +409,7 @@ async function main(): Promise<void> {
     const runDir=rest[0],propsFile=flag('--props'),outDir=flag('--out'),platform=flag('--platform');
     if (!runDir || !propsFile || !outDir || !platform) throw new Error('usage: pnpm mk recheck-captions <run> --props <original-render-props.json> --platform <platform> --out <new-dir>');
     const { recheckCaptionRun } = await import('./captionRecheck.js');
-    const result=await recheckCaptionRun({runDir,propsFile,outDir,platform});
+    const result=await recheckCaptionRun({brand:brand!,runDir,propsFile,outDir,platform});
     report(result.record);
     return;
   }
@@ -415,7 +443,7 @@ async function main(): Promise<void> {
   if (cmd === 'plan-week') {
     const { planWeek } = await import('./schedule.js');
     const start = flag('--start') ?? new Date(Date.now() + 86400_000).toLocaleDateString('en-CA');
-    const items = planWeek({ start, perDay: Number(flag('--per-day') ?? 2) });
+    const items = planWeek({ brand: brand!, start, perDay: Number(flag('--per-day') ?? 2) });
     for (const it of items) console.log(`${it.day} ${it.slot}  ${it.format.padEnd(9)} ${it.command}`);
     console.log(`→ runs/schedule/${start}.json`);
     return;
@@ -491,11 +519,11 @@ async function main(): Promise<void> {
     const doc = JSON.parse(readFileSync(file, 'utf8')) as {
       drafts: Array<{ id: string; idea: string; platform: 'x' | 'instagram' | 'tiktok'; text: string; hashtags: string[]; claim_ids: string[]; fact_ids: string[]; media: string }>;
     };
-    const ideas = loadIdeas();
+    const ideas = loadIdeas(brand!);
     const pack = loadKnowledgePack({ kind: 'git', repo: ideas.product_repo, ref: ideas.knowledge.ref, path: ideas.knowledge.path });
     const results = doc.drafts.map((d) => {
       const idea = ideas.ideas.find((i) => i.id === d.idea)!;
-      const ctx = openRun(d.idea);
+      const ctx = openRun(d.idea, brand!);
       const g = runCopyGate({
         pack,
         lines: [],

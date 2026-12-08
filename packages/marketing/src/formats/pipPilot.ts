@@ -2,6 +2,7 @@ import { PILOT_VISIBLE_COPY, type PilotProps } from '../../video/PipPilot.js';
 import { PILOT_STORYBOARD } from '../../video/sets/pipDirection.js';
 import type { FoleyCue } from '../foley.js';
 import { FPS, type StudioRecord } from '../studio.js';
+import type { BrandId } from '../brandKit.js';
 import { makeNarratedFilm, type NarratedFilmSpec } from '../narratedFilm.js';
 
 /** Nonpromotional pilot. One cooking idea (read the whole recipe before you start) told as one story with Pip. */
@@ -62,4 +63,4 @@ export const PILOT_SPEC: NarratedFilmSpec = {
   uncertainty: 'Fiction with one general cooking idea (read a recipe all the way through, and start any long chill early). No statistics, health, safety or sourced factual claim is made, so no source is cited. The comedic outcome (warm dough spreads into one giant cookie) is a cartoon exaggeration of a familiar baking behaviour, not a tested result.',
   motionFloor: 0.5,
 };
-export const makePipPilot = (opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> => makeNarratedFilm(PILOT_SPEC, opts);
+export const makePipPilot = (opts: { brand: BrandId; outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> => makeNarratedFilm(PILOT_SPEC, opts);

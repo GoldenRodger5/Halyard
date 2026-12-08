@@ -104,7 +104,7 @@ const EndCard: React.FC = () => {
       <div style={{ marginTop: 16, fontFamily: SERIF, fontSize: 96, lineHeight: 1.0, color: CREAM, opacity: a, transform: `translateY(${(1 - a) * 24}px)` }}>{END_LINES.head1}</div>
       <div style={{ marginTop: 22, fontFamily: SERIF, fontStyle: 'italic', fontSize: 76, lineHeight: 1.04, color: CORAL, opacity: b, transform: `translateY(${(1 - b) * 24}px)` }}>Adapting a recipe<br />is free to start.</div>
       <div style={{ marginTop: 36, display: 'flex', alignItems: 'center', gap: 34, opacity: c }}>
-        <Brand size={82} />
+        <Brand wordmark="RecipeFix" mark="brand/recipefix-mark-512.png" size={82} />
         <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: 40, color: CREAM }}>{END_LINES.url}</span>
       </div>
       <div style={{ marginTop: 16, fontFamily: SANS, fontSize: 36, color: 'rgba(245,237,228,0.88)', opacity: c }}>{END_LINES.product}</div>

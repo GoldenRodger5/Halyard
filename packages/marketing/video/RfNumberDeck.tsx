@@ -104,7 +104,7 @@ const Cheat: React.FC = () => (
     </div>
     <div style={{ position: 'absolute', left: 70, right: 70, bottom: 54, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 30 }}>
       <div style={{ fontFamily: SANS, fontSize: 28, lineHeight: 1.32, color: 'rgba(31,26,23,0.86)', maxWidth: 640 }}>Source: USDA FSIS, Safe Minimum Internal Temperature Chart (fsis.usda.gov). Temperatures as measured with a food thermometer.</div>
-      <Brand size={54} color="#1F1A17" />
+      <Brand wordmark="RecipeFix" mark="brand/recipefix-mark-512.png" size={54} color="#1F1A17" />
     </div>
   </AbsoluteFill>
 );

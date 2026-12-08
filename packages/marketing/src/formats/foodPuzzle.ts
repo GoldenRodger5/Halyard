@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { PUZZLE_VISIBLE_COPY, type FoodPuzzleProps } from '../../video/FoodPuzzle.js';
@@ -44,11 +45,12 @@ export function puzzleFoley(beats: ReadonlyArray<{ id: string; from: number; fra
   return cues;
 }
 
-export async function makeFoodPuzzle(opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> {
+export async function makeFoodPuzzle(opts: { brand: BrandId; outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('foodpuzzle', 'recipefix', opts.brand);
   const out = path.resolve(opts.outDir);
   if (existsSync(path.join(out, 'record.json'))) throw new Error('Preserve the existing film; choose a new output directory.');
   mkdirSync(out, { recursive: true });
-  const st = openStudio('original', 'berry-puzzle', opts.date, path.join(out, '_work'), { brandMark: null });
+  const st = openStudio('original', 'berry-puzzle', opts.date, path.join(out, '_work'), { brand, brandMark: false });
   const narration = await prepareLocalNarration(st, BERRY_SCRIPT, { minSeconds: 20, maxSeconds: 40 }, { narrationManifest: opts.narrationManifest, captions: { maxWords: 5, commaBreak: true } });
   const alignment = JSON.parse(readFileSync(path.join(st.dir, 'caption-alignment.json'), 'utf8')) as { aligned: Array<{ word: string; start: number; end: number }> };
   const captions = attachWordTimings(narration.captions, alignment.aligned);
@@ -76,7 +78,7 @@ export async function makeFoodPuzzle(opts: { outDir: string; date?: string; stil
   const sources = PUZZLE_PRODUCTION_SOURCES.map((file) => ({ id: file, sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))), licence: 'first-party original source; Inter/Lilita One SIL OFL fonts', provenance: 'Original editorial motion graphics and vector fruit art authored in Halyard.' }));
   const script = BERRY_SCRIPT.map((l) => ({ id: l.id, text: l.text }));
   const record: StudioRecord = {
-    schema: 1, id: st.id, brand: 'recipefix', format: 'food-puzzle', summary: 'Food puzzle: which of four fruits is not a botanical berry? Fair clues, a countdown pause, an earned reveal and a one-line explanation.', made_at: new Date().toISOString(),
+    schema: 1, id: st.id, brand, format: 'food-puzzle', summary: 'Food puzzle: which of four fruits is not a botanical berry? Fair clues, a countdown pause, an earned reveal and a one-line explanation.', made_at: new Date().toISOString(),
     outputs: { video, slides: stills },
     posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'Which of these four is NOT a berry? Banana, tomato, watermelon, strawberry. Two clues, a three-second guess, then the answer. Botanical clue: a berry\'s flesh grows from the flower\'s ovary. Synthetic narration. #AIvoiceover #foodtrivia', ai_voice: true } } : {},
     sources: [...BERRY_SOURCES], claims: ['In botany a berry is a simple fleshy fruit that develops from a single ovary of one flower.', 'Banana and tomato are botanical berries; watermelon is a berry of the special type called a pepo (Leeward Community College, Science Notes).', 'The strawberry is not a botanical berry: its flesh is mostly the flower receptacle and the "seeds" on its surface are separate dry fruits (achenes).'],
