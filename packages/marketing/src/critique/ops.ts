@@ -269,6 +269,13 @@ export function patterns(view: LedgerView): PatternRow[] {
   return rows.sort((a, b) => b.distinctAssets - a.distinctAssets || b.open - a.open || a.category.localeCompare(b.category));
 }
 
+/** The latest automated check run on the asset's CURRENT version (the run `status` grades), or undefined when none has run on it. */
+export function latestCheckRun(view: LedgerView, assetId: string): CheckRun | undefined {
+  const cur = currentVersion(view, assetId);
+  const runs = view.checks.filter((c) => c.assetId === assetId && cur && sameVersion(c.assetVersion, cur));
+  return runs.length ? runs.reduce((a, b) => (b.at >= a.at ? b : a)) : undefined;
+}
+
 export type ReadinessLevel = 'approved' | 'ready_for_owner' | 'not_ready';
 export type ChecksState = 'pass' | 'fail' | 'not_run';
 
@@ -304,9 +311,7 @@ export function status(view: LedgerView): { assets: AssetStatus[]; readyForOwner
     const awaitingOwner = open.length - defects.length;
     const openBlockers = defects.filter((f) => f.severity === 'blocker').length;
     const openMajors = defects.filter((f) => f.severity === 'major').length;
-    const cur = currentVersion(view, assetId);
-    const runs = view.checks.filter((c) => c.assetId === assetId && cur && sameVersion(c.assetVersion, cur));
-    const lastRun: CheckRun | undefined = runs.length ? runs.reduce((a, b) => (b.at >= a.at ? b : a)) : undefined;
+    const lastRun = latestCheckRun(view, assetId);
     const checks: ChecksState = !lastRun ? 'not_run' : lastRun.results.every((x) => x.passed) ? 'pass' : 'fail';
     const readyForOwner = !!r?.pass && checks === 'pass' && openBlockers === 0 && openMajors === 0;
     const level: ReadinessLevel = readyForOwner ? (awaitingOwner === 0 ? 'approved' : 'ready_for_owner') : 'not_ready';

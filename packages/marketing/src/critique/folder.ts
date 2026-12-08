@@ -15,7 +15,8 @@ import { type PickedFinal, pickFinalFile } from './final.js';
 import { sha256File } from './ops.js';
 import type { AssetVersion } from './schema.js';
 
-export type FolderKind = 'video' | 'images' | 'posts';
+export const FOLDER_KINDS = ['video', 'images', 'posts'] as const;
+export type FolderKind = (typeof FOLDER_KINDS)[number];
 
 export function folderKind(folder: string, file?: string): FolderKind {
   const names = readdirSync(folder);
