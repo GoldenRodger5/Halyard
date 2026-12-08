@@ -14,7 +14,29 @@ export interface NarrationLine<Id extends string = string> { id: Id; text: strin
 export interface NarrationBeat<Id extends string = string> { id: Id; from: number; frames: number; caption: string }
 
 /** Reuses the existing local Whisper/script-alignment/cue pipeline; never a provider call. */
-export async function prepareSocialCaptions(studio: Studio, beats: readonly NarrationBeat[], audioFile: string, profile: { maxWords?: number; commaBreak?: boolean } = {}): Promise<SocialCaptionCue[]> {
+/** Whisper sometimes mishears a short line and piles several words onto one span. The script itself says which beat each word lives in,
+ * and the measured speech length says how long that beat is spoken, so any beat whose aligned words leave its own window (or collapse)
+ * gets proportional-by-letters timings across its measured speech instead. Returns the repaired words and which beats were repaired. */
+export function repairBeatAlignment(aligned: TimedWord[], beats: readonly NarrationBeat[], speech: readonly number[], lead = 0.3, fps = FPS) {
+  const out = aligned.map((w) => ({ ...w })), repaired: string[] = [];
+  let at = 0;
+  beats.forEach((beat, bi) => {
+    const n = beat.caption.split(/\s+/).filter(Boolean).length, words = out.slice(at, at + n);
+    const t0 = beat.from / fps + lead, t1 = t0 + (speech[bi] ?? 0);
+    const bad = words.some((w, i) => !(w.start >= t0 - 0.25 && w.start <= t1 + 0.2 && w.end > w.start && (i === 0 || w.start >= words[i - 1]!.start - 0.001))) ||
+      words.length > 2 && new Set(words.map((w) => w.start.toFixed(2))).size < words.length * 0.7;
+    if (!bad) words.forEach((w) => { w.end = Math.min(w.end, Math.max(w.start + 0.05, t1 + 0.3)); });
+    if (bad && speech[bi]) {
+      const total = words.reduce((a, w) => a + w.word.length + 2, 0); let cursor = t0;
+      words.forEach((w) => { const span = (w.word.length + 2) / total * (t1 - t0); w.start = cursor; w.end = cursor + span; cursor += span; });
+      repaired.push(beat.id);
+    }
+    at += n;
+  });
+  return { aligned: out, repaired };
+}
+
+export async function prepareSocialCaptions(studio: Studio, beats: readonly NarrationBeat[], audioFile: string, profile: { maxWords?: number; commaBreak?: boolean; speech?: readonly number[] } = {}): Promise<SocialCaptionCue[]> {
   const audioSha256 = createHash('sha256').update(readFileSync(audioFile)).digest('hex');
   const model = WHISPER_MODEL;
   const modelStat = statSync(model);
@@ -46,7 +68,8 @@ export async function prepareSocialCaptions(studio: Studio, beats: readonly Narr
   const unmatched = scriptWords.filter((word) => !heardKeys.has(normalise(word)));
   const wordMatchFraction = 1 - unmatched.length / scriptWords.length;
   if (wordMatchFraction < 0.8) throw new Error(`Actual narration/script word match is ${wordMatchFraction.toFixed(2)}; automatic caption alignment held for review.`);
-  const aligned = alignScript(scriptWords, heard);
+  const rawAligned = alignScript(scriptWords, heard);
+  const { aligned, repaired } = profile.speech ? repairBeatAlignment(rawAligned, beats, profile.speech) : { aligned: rawAligned, repaired: [] as string[] };
   const frames = beats.at(-1)!.from + beats.at(-1)!.frames;
   const fontFile = path.join(REPO_ROOT, 'packages/render/assets/fonts/Inter-SemiBold.woff');
   const fontBytes = readFileSync(fontFile);
@@ -69,7 +92,7 @@ export async function prepareSocialCaptions(studio: Studio, beats: readonly Narr
   });
   const captionLayout = { fontFile, fontSha256: createHash('sha256').update(fontBytes).digest('hex'), fontPx: 74, maxLineWidth: 720, maxLines: 2, profile: 'natural-phrases-v1', maxWords: profile.maxWords ?? 6, commaBreak: profile.commaBreak ?? true };
   if (cues.some((cue) => cue.start >= frames || cue.end <= cue.start)) throw new Error('Caption alignment lies outside its actual narration timeline.');
-  writeFileSync(path.join(studio.dir, 'caption-alignment.json'), JSON.stringify({ method: 'existing local Whisper, alignScript and captionCues', audioSha256, modelIdentity, cacheFile, captionLayout, wordMatchFraction, unmatched, discardedTimings, heard, aligned, cues, approval: 'Human listening and word-sync review required.' }, null, 2));
+  writeFileSync(path.join(studio.dir, 'caption-alignment.json'), JSON.stringify({ method: 'existing local Whisper, alignScript and captionCues', audioSha256, modelIdentity, cacheFile, captionLayout, wordMatchFraction, unmatched, discardedTimings, heard, aligned, rawAligned, repairedBeats: repaired, cues, approval: 'Human listening and word-sync review required.' }, null, 2));
   return cues;
 }
 
@@ -147,7 +170,7 @@ export async function prepareLocalNarration<Id extends string>(studio: Studio, s
   const filters = voices.map((_, i) => { const ms = Math.round((timeline.beats[i]!.from / FPS + 0.3) * 1000); return `[${i}:a]adelay=${ms}|${ms}[a${i}]`; });
   filters.push(`${voices.map((_, i) => `[a${i}]`).join('')}amix=inputs=${voices.length}:normalize=0,apad=whole_dur=${timeline.frames / FPS},atrim=0:${timeline.frames / FPS}[m]`);
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...voices.flatMap((voice) => ['-i', voice.file]), '-filter_complex', filters.join(';'), '-map', '[m]', '-ar', '48000', '-ac', '2', path.join(audioDir, 'narration.wav')]);
-  return { ...timeline, captions: await prepareSocialCaptions(studio, timeline.beats, path.join(audioDir, 'narration.wav'), opts.captions), audio: 'audio/narration.wav', voices, voiceImport };
+  return { ...timeline, captions: await prepareSocialCaptions(studio, timeline.beats, path.join(audioDir, 'narration.wav'), { ...opts.captions, speech: voices.map((voice) => voice.seconds) }), audio: 'audio/narration.wav', voices, voiceImport };
 }
 
 /** Gives each caption cue its words' measured start/end frames, from the same local Whisper alignment that cut the cues.

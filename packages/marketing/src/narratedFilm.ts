@@ -9,7 +9,7 @@ import { attachWordTimings, cueChecks, narrationEvidence, prepareLocalNarration,
 import { motionChecks } from './motionQa.js';
 import { REPO_ROOT } from './runContext.js';
 import { studioFontAssets } from './studioFonts.js';
-import { check, contactSheet, FPS, loudnessChecked, openStudio, probe, qaFilmCaptions, renderStills, renderVideo, writeJson, type StudioRecord } from './studio.js';
+import { check, contactSheet, FPS, loudnessChecked, openStudio, probe, qaFilmCaptions, renderStills, renderVideo, writeJson, type PlatformKey, type Studio, type StudioRecord } from './studio.js';
 
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
@@ -29,6 +29,14 @@ export interface NarratedFilmSpec {
   factMap: (id: string) => { kind: string; sourceIds: string[] };
   imagery: string; syntheticMedia: string; uncertainty: string; commercial?: string;
   motionFloor?: number; hookFloor?: number; pause?: { beat: string; minSeconds: number };
+  /** Product films: stage real screens into the studio's public dir before bundling, and return their asset records. */
+  stage?: (st: Studio) => Array<{ id: string; sha256: string; licence: string; provenance: string }>;
+  /** Product films may promote RecipeFix; the original-education default stays unless a spec says otherwise. */
+  editorial?: { scope: string; hasProductPromotion: boolean; hasBrandMarks: boolean };
+  /** Extra disclosure keys merged into the record (for example the on-screen recording disclosure). */
+  extraDisclosures?: Record<string, unknown>;
+  /** Platforms the post text is written for; default is a single TikTok-shaped video post. */
+  platforms?: PlatformKey[];
 }
 
 export async function makeNarratedFilm(spec: NarratedFilmSpec, opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> {
@@ -36,6 +44,7 @@ export async function makeNarratedFilm(spec: NarratedFilmSpec, opts: { outDir: s
   if (existsSync(path.join(out, 'record.json'))) throw new Error('Preserve the existing film; choose a new output directory.');
   mkdirSync(out, { recursive: true });
   const st = openStudio('original', spec.studioId, opts.date, path.join(out, '_work'), { brandMark: null });
+  const staged = spec.stage ? spec.stage(st) : [];
   const narration = await prepareLocalNarration(st, spec.script, spec.band, { narrationManifest: opts.narrationManifest, captions: { maxWords: 5, commaBreak: true } });
   const alignment = JSON.parse(readFileSync(path.join(st.dir, 'caption-alignment.json'), 'utf8')) as { aligned: Array<{ word: string; start: number; end: number }> };
   const captions = attachWordTimings(narration.captions, alignment.aligned);
@@ -66,15 +75,16 @@ export async function makeNarratedFilm(spec: NarratedFilmSpec, opts: { outDir: s
   const record: StudioRecord = {
     schema: 1, id: st.id, brand: 'recipefix', format: spec.format, summary: spec.summary, made_at: new Date().toISOString(),
     outputs: { video, slides: [] },
-    posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: spec.postText, ai_voice: true } } : {},
+    posts: video ? Object.fromEntries((spec.platforms ?? ['tiktok' as PlatformKey]).map((platform) => [platform === 'instagram' ? 'instagram_reel' : platform, { platform, kind: 'video' as const, media: [video], text: spec.postText, ai_voice: true }])) : {},
     sources: [...spec.sources], claims: [...spec.claims],
-    assets: [...studioFontAssets(st), ...sources, ...foley.assets, ...voices.assets], qa: { passed: checks.every((c) => c.passed), checks }, cost_usd: 0,
+    assets: [...studioFontAssets(st), ...staged, ...sources, ...foley.assets, ...voices.assets], qa: { passed: checks.every((c) => c.passed), checks }, cost_usd: 0,
     disclosures: {
       productionPlan: planProduction({ channel: 'short_video', media: 'video', sourced: spec.sources.length > 0 }), ...voices.disclosures,
       productionReview: 'PENDING: no independent concept/storyboard/final-media review is attached. Producer self-critique only; an independent reviewer attaches review via attach-review.',
       imagery: spec.imagery, commercial: spec.commercial ?? 'No product logo, feature claim or CTA.', syntheticMedia: spec.syntheticMedia, uncertainty: spec.uncertainty,
       factMap: script.map((l) => ({ beat: l.id, ...spec.factMap(l.id) })),
-      editorial: { scope: 'original_education', hasProductPromotion: false, hasBrandMarks: false, scriptManifestSha256: narration.voiceImport?.manifestSha256 ?? '', script, visibleCopy: [...spec.visibleCopy, ...script.map((l) => l.text)] },
+      editorial: { ...(spec.editorial ?? { scope: 'original_education', hasProductPromotion: false, hasBrandMarks: false }), scriptManifestSha256: narration.voiceImport?.manifestSha256 ?? '', script, visibleCopy: [...spec.visibleCopy, ...script.map((l) => l.text)] },
+      ...spec.extraDisclosures,
       review: 'PENDING. Producer cannot hear audio. Human normal-speed viewing, listening and independent rubric review remain open.',
     },
   };

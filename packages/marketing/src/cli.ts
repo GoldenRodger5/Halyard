@@ -245,6 +245,35 @@ async function main(): Promise<void> {
     report(await makeGarlicComedy({reviewManifest:flag('--review-manifest'),outDir:flag('--out')!,narrationManifest:flag('--narration-manifest'),date:flag('--date'),stillsOnly:rest.includes('--stills-only'),scale:flag('--scale')?Number(flag('--scale')):0.5}));
     return;
   }
+  if (cmd === 'rf-scripts') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk rf-scripts --out <new-batch-directory>');
+    const { writeNarrationScripts } = await import('./formats/recipefixMedia.js');
+    console.log(writeNarrationScripts(path.resolve(flag('--out')!), flag('--only') ? flag('--only')!.split(',') : undefined));
+    return;
+  }
+  if (cmd === 'rf-film') {
+    const key = rest.find((value) => !value.startsWith('--'));
+    if (!key || !flag('--out') || !flag('--narration-manifest')) throw new Error('usage: pnpm mk rf-film <intro|before-after|cook-with-ai|reel> --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makeRfFilm } = await import('./formats/recipefixMedia.js');
+    report(await makeRfFilm(key as never, { outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
+  if (cmd === 'rf-posts') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk rf-posts --out <new-directory>');
+    const { writeRfPosts } = await import('./formats/recipefixMedia.js');
+    console.log(`${writeRfPosts(flag('--out')!).claimMap.length} posts written`);
+    return;
+  }
+  if (cmd === 'rf-carousel') {
+    const key = rest.find((value) => !value.startsWith('--'));
+    if (!key || !flag('--out')) throw new Error('usage: pnpm mk rf-carousel <a|b> --out <new-directory>');
+    const { makeRfCarousel } = await import('./formats/recipefixMedia.js');
+    const r = await makeRfCarousel(key as 'a' | 'b', { outDir: flag('--out')!, date: flag('--date') });
+    const { finishRfCarousel } = await import('./formats/recipefixMedia.js');
+    const rec = finishRfCarousel(key as 'a' | 'b', r);
+    console.log(`${r.files.length} slides in ${r.out}; QA ${rec.qa.passed ? 'pass' : 'FAIL'}`);
+    return;
+  }
   if (cmd === 'food-puzzle') {
     if (!flag('--out')) throw new Error('usage: pnpm mk food-puzzle --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
     const { makeFoodPuzzle } = await import('./formats/foodPuzzle.js');
