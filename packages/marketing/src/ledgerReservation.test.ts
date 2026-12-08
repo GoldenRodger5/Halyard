@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,4 +79,34 @@ try {
     expect(results.filter((r) => r === 'LOST')).toHaveLength(3);
     expect(new Ledger(file, 1).openReservations()).toHaveLength(1);
   }, 30_000);
+});
+
+describe('stale lock recovery', () => {
+  const oldLock = (file: string, holder: string) => {
+    const lock = `${file}.lock`;
+    writeFileSync(lock, holder);
+    const past = new Date(Date.now() - 120_000);
+    utimesSync(lock, past, past);
+    return lock;
+  };
+
+  it('never breaks a lock whose holder process is alive, however old the lock is', () => {
+    const file = path.join(tmp(), 'ledger.jsonl');
+    // This test process is alive by definition.
+    const lock = oldLock(file, `${process.pid}:live-holder`);
+    const ledger = new Ledger(file, 1, { staleLockMs: 10, lockTimeoutMs: 200 });
+    expect(() => ledger.reserve(0.1, meta('x'))).toThrow(/lock .* is held/);
+    expect(readFileSync(lock, 'utf8')).toBe(`${process.pid}:live-holder`);
+    expect(ledger.reserved()).toBe(0);
+  });
+
+  it('breaks a lock left by a process that no longer exists', () => {
+    const file = path.join(tmp(), 'ledger.jsonl');
+    // Pid 2^22 - 1 is above the default macOS and Linux pid ceilings, so nothing holds it.
+    oldLock(file, `4194303:dead-holder`);
+    const ledger = new Ledger(file, 1, { staleLockMs: 10, lockTimeoutMs: 200 });
+    const r = ledger.reserve(0.1, meta('y'));
+    expect(ledger.openReservations().map((o) => o.id)).toEqual([r.id]);
+    expect(existsSync(`${file}.lock`)).toBe(false);
+  });
 });

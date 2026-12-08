@@ -230,8 +230,10 @@ export class Ledger {
     let age: number;
     try { held = readFileSync(lock, 'utf8'); age = Date.now() - statSync(lock).mtimeMs; } catch { return; }
     const pid = Number(held.split(':')[0]);
+    // A holder whose pid we can read is stale only when that process is gone: a live but slow
+    // holder keeps its lock however old it is. Age decides only when no pid can be read.
     const dead = Number.isInteger(pid) && pid > 0 ? !alive(pid) : age > this.options.staleLockMs;
-    if (!dead && age <= this.options.staleLockMs) return;
+    if (!dead) return;
     // Move it aside atomically, then confirm we moved the lock we judged stale and not a new one.
     const tomb = `${lock}.stale-${process.pid}-${randomUUID()}`;
     try { renameSync(lock, tomb); } catch { return; }
