@@ -245,6 +245,91 @@ async function main(): Promise<void> {
     report(await makeGarlicComedy({reviewManifest:flag('--review-manifest'),outDir:flag('--out')!,narrationManifest:flag('--narration-manifest'),date:flag('--date'),stillsOnly:rest.includes('--stills-only'),scale:flag('--scale')?Number(flag('--scale')):0.5}));
     return;
   }
+  if (cmd === 'rf-scripts') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk rf-scripts --out <new-batch-directory>');
+    const { writeNarrationScripts } = await import('./formats/recipefixMedia.js');
+    console.log(writeNarrationScripts(path.resolve(flag('--out')!), flag('--only') ? flag('--only')!.split(',') : undefined));
+    return;
+  }
+  if (cmd === 'rf-film') {
+    const key = rest.find((value) => !value.startsWith('--'));
+    if (!key || !flag('--out') || !flag('--narration-manifest')) throw new Error('usage: pnpm mk rf-film <intro|before-after|cook-with-ai|reel|week> --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makeRfFilm } = await import('./formats/recipefixMedia.js');
+    report(await makeRfFilm(key as never, { outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
+  if (cmd === 'rf-posts') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk rf-posts --out <new-directory>');
+    const { writeRfPosts } = await import('./formats/recipefixMedia.js');
+    console.log(`${writeRfPosts(flag('--out')!).claimMap.length} posts written`);
+    return;
+  }
+  if (cmd === 'rf-carousel') {
+    const key = rest.find((value) => !value.startsWith('--'));
+    if (!key || !flag('--out')) throw new Error('usage: pnpm mk rf-carousel <a|b> --out <new-directory>');
+    const { makeRfCarousel } = await import('./formats/recipefixMedia.js');
+    const r = await makeRfCarousel(key as 'a' | 'b', { outDir: flag('--out')!, date: flag('--date') });
+    const { finishRfCarousel } = await import('./formats/recipefixMedia.js');
+    const rec = finishRfCarousel(key as 'a' | 'b', r);
+    console.log(`${r.files.length} slides in ${r.out}; QA ${rec.qa.passed ? 'pass' : 'FAIL'}`);
+    return;
+  }
+  if (cmd === 'rf-stills') {
+    const which = rest.find((value) => !value.startsWith('--')) ?? 'all';
+    if (!flag('--work')) throw new Error('usage: pnpm mk rf-stills <all|c1,c2,c3,c4,i1,i2,i3,i4,x> --work <scratch-directory>');
+    const { makeAllStills } = await import('./formats/recipefixStills.js');
+    const only = which === 'all' ? ['c1', 'c2', 'c3', 'c4', 'i1', 'i2', 'i3', 'i4', 'x'] : which.split(',');
+    for (const line of await makeAllStills(only, flag('--work')!)) console.log(line);
+    return;
+  }
+  if (cmd === 'food-puzzle') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk food-puzzle --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makeFoodPuzzle } = await import('./formats/foodPuzzle.js');
+    report(await makeFoodPuzzle({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
+  if (cmd === 'pip-rest') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk pip-rest --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makePipRest } = await import('./formats/pipRest.js');
+    report(await makePipRest({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
+  if (cmd === 'half-egg-v2') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk half-egg-v2 --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makeHalfEggV2 } = await import('./formats/pipEgg.js');
+    report(await makeHalfEggV2({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
+  if (cmd === 'tomato-court') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk tomato-court --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makeTomatoCourt } = await import('./formats/tomatoCourt.js');
+    report(await makeTomatoCourt({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
+  if (cmd === 'pip-board') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk pip-board --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makePipBoard } = await import('./formats/pipBoard.js');
+    report(await makePipBoard({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
+  if (cmd === 'nut-puzzle') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk nut-puzzle --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makeNutPuzzle } = await import('./formats/nutPuzzle.js');
+    report(await makeNutPuzzle({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
+  if (cmd === 'pop-story') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk pop-story --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makePopStory } = await import('./formats/popStory.js');
+    report(await makePopStory({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
+  if (cmd === 'pip-pilot') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk pip-pilot --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makePipPilot } = await import('./formats/pipPilot.js');
+    report(await makePipPilot({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
   if (cmd === 'egg') {
     if (!flag('--out')) throw new Error('usage: pnpm mk egg --out <new-directory> [--stills-only] [--scale 0.5] [--narration-manifest <json>]');
     const { makeEggComedy } = await import('./formats/egg.js');
@@ -310,6 +395,11 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (cmd === 'critique' && (await import('./critique/cli.js')).isLedgerCommand(rest[0])) {
+    // the pre-publish critique ledger (docs/CRITIQUE_LEDGER.md); `critique <run-dir>` below is the older viewer review
+    process.exitCode = (await import('./critique/cli.js')).runCritiqueCli(rest);
+    return;
+  }
   if (cmd === 'critique') {
     const dir = rest[0];
     if (!dir) throw new Error('usage: pnpm mk critique <run-dir>');

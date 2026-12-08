@@ -31,10 +31,16 @@ export function ocrWords(png: Buffer, extraArgs: string[] = [], psm = '11'): Ocr
   const dir = mkdtempSync(path.join(os.tmpdir(), 'mk-ocr-'));
   const file = path.join(dir, 'in.png');
   writeFileSync(file, png);
-  const tsv = execFileSync('tesseract', [file, 'stdout', '--psm', psm, ...extraArgs, 'tsv'], {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'ignore'],
-  });
+  // The directory must go even when tesseract throws: this leaked one folder per call and filled the system disk (19,845 folders, 13 GB, 2026-12-08).
+  let tsv: string;
+  try {
+    tsv = execFileSync('tesseract', [file, 'stdout', '--psm', psm, ...extraArgs, 'tsv'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
   return tsv
     .split('\n')
     .slice(1)
@@ -53,6 +59,12 @@ export function ocrWords(png: Buffer, extraArgs: string[] = [], psm = '11'): Ocr
 export async function withoutRules(png: Buffer): Promise<Buffer> {
   const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const { width, height, channels } = info;
+  const out = removeRulesRaw(data, width, height, channels);
+  return sharp(out, { raw: { width, height, channels } }).png().toBuffer();
+}
+
+/** The pixel work of {@link withoutRules} on raw interleaved bytes, synchronous so a caller without sharp (the critique checks) can use it. Returns a copy. */
+export function removeRulesRaw(data: Uint8Array, width: number, height: number, channels: number): Buffer {
   const dark = (x: number, y: number) => {
     const i = (y * width + x) * channels;
     return luminance(data[i]!, data[i + 1]!, data[i + 2]!) < 0.3;
@@ -80,7 +92,7 @@ export async function withoutRules(png: Buffer): Promise<Buffer> {
       x = end;
     }
   }
-  return sharp(out, { raw: { width, height, channels } }).png().toBuffer();
+  return out;
 }
 
 /** Pure-white glyphs as black on white: reads white type on terracotta or on a photo scrim. */
@@ -123,6 +135,8 @@ async function captionLightTextMask(png: Buffer): Promise<Buffer> {
  */
 const VISION_BIN = new URL('../../tools/vision-ocr', import.meta.url).pathname;
 let visionUnavailable = process.env.MK_VISION_OCR === '0';
+/** True while Apple Vision can still be tried: the tool is built (or buildable) and has not failed in this process. */
+export const visionReady = (): boolean => !visionUnavailable && existsSync(VISION_BIN);
 export function visionWords(png: Buffer): OcrWord[] {
   if (visionUnavailable) return [];
   if (!existsSync(VISION_BIN)) {
@@ -446,8 +460,8 @@ export async function qaStill(input: StillQaInput): Promise<{ passed: boolean; c
  * Decorative duplicates elsewhere must not become the narrated caption's boxes.
  */
 export const SOCIAL_CAPTION_ROI={left:120,top:1290,width:780,height:270} as const;
-export async function qaSocialCaption(png:Buffer,intended:Array<string|IntendedLine>,label:string){
-  const region=SOCIAL_CAPTION_ROI,meta=await sharp(png).metadata();
+export async function qaSocialCaption(png:Buffer,intended:Array<string|IntendedLine>,label:string,captionTop?:number){
+  const region=captionTop===undefined?SOCIAL_CAPTION_ROI:{...SOCIAL_CAPTION_ROI,top:captionTop-6},meta=await sharp(png).metadata();
   const cropped=await sharp(png).extract(region).png().toBuffer();
   const measured=await qaStill({png:cropped,intended,label,safeBox:{x0:0,y0:0,x1:region.width,y1:region.height},canvas:{width:region.width,height:region.height},minWordHeight:22,ocrProfile:'social-caption'});
   const readBack=measured.readBack.map(line=>({...line,boxes:line.boxes.map(box=>({...box,x:box.x+region.left,y:box.y+region.top}))}));
