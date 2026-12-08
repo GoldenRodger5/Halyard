@@ -6,13 +6,15 @@ import type pg from 'pg';
 import {afterAll,beforeAll,describe,expect,it} from 'vitest';
 import {createIsolatedPool,databaseAvailable} from './testDb.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../../..');
-const forward=readFileSync(path.join(root,'supabase/migrations/20261208001211_halyard_forward_compatibility_20261207.sql'),'utf8');
+const forward=readFileSync(path.join(root,'supabase/migrations/20261208002821_halyard_forward_compatibility_20261207.sql'),'utf8');
 const available=await databaseAvailable(),d=available?describe:describe.skip;
 let pool:pg.Pool;
 d('guarded hosted forward compatibility',()=>{
  beforeAll(async()=>{pool=await createIsolatedPool('forward_compatibility');},120_000);
  afterAll(async()=>{await pool?.end();});
- async function transaction(run:(client:pg.PoolClient)=>Promise<void>){const client=await pool.connect();try{await client.query('begin');await run(client);}finally{await client.query('rollback');client.release();}}
+ async function transaction(run:(client:pg.PoolClient)=>Promise<void>){const client=await pool.connect();try{await client.query('begin');
+  // Exercise the already-applied predecessor phase before marker alignment.
+  await client.query("update schema_version set version='20261208001211'");await run(client);}finally{await client.query('rollback');client.release();}}
  it('is repeatable on the genuine fresh schema, preserving private RPC and live-hook boundaries',async()=>{
   await transaction(async client=>{await client.query(forward);
    expect((await client.query('select version from schema_version')).rows[0].version).toBe('20261208001211');
