@@ -31,10 +31,12 @@
  * never been verified. Unknown is not permission.
  */
 import { publicationDigest } from '../../publicationApproval.js';
+import { PreflightRejection, preflightPublish, tiktokDeliveryMode, youtubePrivacyFor } from '../preflight.js';
 import {
   PublishError,
   composeCaption,
   platformFetch,
+  submitStep,
   type CapabilityReport,
   type DeliveryStatus,
   type MetricSnapshot,
@@ -103,14 +105,22 @@ export function buildTarget(
       // sponsored MomentCircuit posts: paid-partnership disclosure must become
       // Blotato's isBrandedContent=true while isYourBrand stays false.
       const options = item.tiktokOptions;
-      target.privacyLevel = options?.privacyLevel ?? 'PUBLIC_TO_EVERYONE';
-      target.disabledComments = options ? !options.allowComment : false;
-      target.disabledDuet = options ? !options.allowDuet : false;
-      target.disabledStitch = options ? !options.allowStitch : false;
+      // H5: privacy is chosen by a person and delivery (draft vs direct) is explicit.
+      // There is no default, and certainly not PUBLIC_TO_EVERYONE.
+      if (!options?.privacyLevel) {
+        throw new PreflightRejection('tiktok_privacy_missing', 'TikTok privacy level must be chosen explicitly; it is never defaulted to public.');
+      }
+      const delivery = tiktokDeliveryMode(item);
+      target.privacyLevel = options.privacyLevel;
+      // Blotato's documented `isDraft`: https://help.blotato.com/api/publish-post
+      target.isDraft = delivery === 'draft';
+      target.disabledComments = !options.allowComment;
+      target.disabledDuet = !options.allowDuet;
+      target.disabledStitch = !options.allowStitch;
       target.isBrandedContent =
-        options?.commercialContent === true ? options.brandedContent : false;
+        options.commercialContent === true ? options.brandedContent : false;
       target.isYourBrand =
-        options?.commercialContent === true ? options.brandOrganic : false;
+        options.commercialContent === true ? options.brandOrganic : false;
       target.isAiGenerated = item.requiresAiLabel ?? false;
       if (item.format === 'carousel') target.autoAddMusic = true;
       if (item.title) target.title = item.title.slice(0, 90);
@@ -135,12 +145,13 @@ export function buildTarget(
     case 'youtube': {
       target.title = (item.title ?? item.body.slice(0, 90)).replace(/[<>]/g, '').slice(0, 100);
       /*
-       * Blotato owns the YouTube OAuth client and its platform approval. The
-       * compliance state on Halyard's *direct* YouTube adapter therefore says
-       * nothing about this transport. Once a Halyard item is approved, a
-       * unified first contact is deliberately testing public delivery.
+       * H5. Privacy is required by the API and defaults to PRIVATE here. This
+       * used to hard-code 'public', so an approved item could go public on a
+       * transport whose public capability nobody had verified. Public needs an
+       * explicit `item.privacyStatus` AND a verified public capability (checked in
+       * preflight before this runs).
        */
-      target.privacyStatus = 'public';
+      target.privacyStatus = youtubePrivacyFor(item);
       target.shouldNotifySubscribers = false;
       target.containsSyntheticMedia = item.requiresAiLabel ?? false;
       break;
@@ -306,6 +317,14 @@ export class UnifiedAdapter implements PlatformAdapter {
       }
     }
 
+    // H5: refuse unsupported media/format/length/privacy before any other check or call.
+    preflightPublish(
+      item,
+      assets,
+      { transport: 'unified', providerPublishesPublicly: this.capabilities.platforms[this.platform]?.publishesPublicly === 'yes' },
+      this.constraints,
+    );
+
     if (!this.apiKey) {
       throw new PublishError(
         'BLOTATO_API_KEY is not set. Find it at my.blotato.com/settings under API, and add it to the environment.',
@@ -368,7 +387,9 @@ export class UnifiedAdapter implements PlatformAdapter {
       },
     };
 
-    const response = (await this.post('/posts', body)) as {
+    // The call that creates the post. 4xx/429 are definitive; a 5xx, timeout or
+    // dropped connection is ambiguous (the submission may exist) and is never retried.
+    const response = (await submitStep(() => this.post('/posts', body), 'Blotato POST /posts')) as {
       postSubmissionId?: string;
       scheduledTime?: string;
     };
@@ -385,7 +406,9 @@ export class UnifiedAdapter implements PlatformAdapter {
     }
 
     const capability = this.capabilities.platforms[this.platform];
-    const draftOnly = capability?.publishesPublicly === 'no';
+    const requestedDraft = (body.post.target as Record<string, unknown>).isDraft === true;
+    const requestedNonPublic = this.platform === 'youtube' && youtubePrivacyFor(item) !== 'public';
+    const draftOnly = capability?.publishesPublicly === 'no' || requestedDraft;
 
     /*
      * A submission id is not a platform post id. Blotato explicitly documents
@@ -393,14 +416,18 @@ export class UnifiedAdapter implements PlatformAdapter {
      * worker therefore records this receipt as pending and lets the delivery
      * reconciler settle it before Halyard marks anything published.
      */
+    const deliveryMode = draftOnly ? 'draft' : requestedNonPublic ? 'private' : 'direct';
     return {
-      mode: draftOnly ? 'draft' : 'direct',
+      mode: deliveryMode,
       platformPostId: postId,
       permalink: undefined,
       manualPublishUrl: draftOnly ? 'https://my.blotato.com/published' : undefined,
+      // A submission id is not a post. Every non-draft receipt is settled by polling.
       pending: !draftOnly,
       providerStatus: !draftOnly ? 'submitted' : 'draft',
-      raw: response,
+      // `halyardDelivery` records what Halyard asked for, so settlement of a PRIVATE
+      // YouTube upload is not mistaken for a public publication.
+      raw: { ...response, halyardDelivery: { mode: deliveryMode } },
     };
   }
 

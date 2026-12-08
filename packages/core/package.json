@@ -15,6 +15,7 @@
     "./scoring": "./src/scoring/index.ts",
     "./crypto": "./src/crypto/index.ts",
     "./publicationApproval": "./src/publicationApproval.ts",
+    "./placementIsolation": "./src/placementIsolation.ts",
     "./storedAssetBytes": "./src/storedAssetBytes.ts",
     "./publicationPayload": "./src/publicationPayload.ts",
     "./publicationEvidence": "./src/publicationEvidence.ts",

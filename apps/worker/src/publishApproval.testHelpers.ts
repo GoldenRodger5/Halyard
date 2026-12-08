@@ -3,8 +3,10 @@ import {createGeneratedProductionReview,generatedProductionBinding,needsGenerate
 import {productionReviewFixture} from '../../../test/productionReviewFixture.js';
 import { stampUtm } from '@halyard/core';
 import {
+  copySha256,
   createOwnerPublicationApproval,
   publicationDigest,
+  signLedgerOwnerAttestation,
   signPublicationIdentityReadback,
   type PublicationSnapshot,
 } from '@halyard/core/publicationApproval';
@@ -77,4 +79,13 @@ export async function approveTextFixture(pool: pg.Pool, contentItemId: string): 
   await pool.query(`delete from audit_log where entity_id = $1 and action = 'publication_owner_approved'`, [contentItemId]);
   await pool.query(`insert into audit_log (actor, action, entity_type, entity_id, detail)
     values ('human', 'publication_owner_approved', 'content_item', $1, $2)`, [contentItemId, { approval }]);
+  // H5: the critique ledger's owner attestation is a second required condition. Fixture only:
+  // the real one is produced from the ledger by `pnpm mk critique attest`.
+  const attestation = signLedgerOwnerAttestation({
+    schema: 1, assetId: `fixture-${contentItemId}`, versionSha256: copySha256(item.body), approvedSha256: [copySha256(item.body)],
+    readiness: 'approved', clearedBy: 'owner', ownerReviewId: 'fixture-owner-review', attestedAt: new Date().toISOString(),
+  }, PUBLICATION_FIXTURE_KEY);
+  await pool.query(`delete from audit_log where entity_id = $1 and action = 'critique_ledger_owner_attested'`, [contentItemId]);
+  await pool.query(`insert into audit_log (actor, action, entity_type, entity_id, detail)
+    values ('human', 'critique_ledger_owner_attested', 'content_item', $1, $2)`, [contentItemId, { attestation }]);
 }

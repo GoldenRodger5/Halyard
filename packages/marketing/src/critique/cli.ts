@@ -5,13 +5,15 @@ import { folderKind, folderVersion, runFolderChecks } from './folder.js';
 import { SEVERITIES, type FindingState, STATES, oneOf } from './schema.js';
 import { DEFAULT_GALLERY_DIR, writeGallery } from './gallery.js';
 import { ledgerPath, loadView } from './store.js';
+import { buildOwnerAttestation } from './ownerAttestation.js';
+import { copySha256 } from '@halyard/core/publicationApproval';
 
-export const LEDGER_COMMANDS = ['add', 'list', 'resolve', 'brief', 'patterns', 'status', 'check', 'gallery'] as const;
+export const LEDGER_COMMANDS = ['add', 'list', 'resolve', 'brief', 'patterns', 'status', 'check', 'gallery', 'attest'] as const;
 
 /** `critique <run-dir>` is the older viewer review; the ledger subcommands are routed here by name. */
 export const isLedgerCommand = (arg: string | undefined): boolean => !!arg && (LEDGER_COMMANDS as readonly string[]).includes(arg);
 
-const USAGE = `usage: pnpm mk critique <add|list|resolve|brief|patterns|status|check|gallery> ...
+const USAGE = `usage: pnpm mk critique <add|list|resolve|brief|patterns|status|check|gallery|attest> ...
   add <review.json> [--asset <folder>]       append a review (scores + findings) for one asset
   list [--asset X] [--open] [--all]          current findings (superseded ones are hidden unless --all)
   resolve --id F... --state fixed_verified|waived|superseded|open --reason "..."
@@ -21,6 +23,8 @@ const USAGE = `usage: pnpm mk critique <add|list|resolve|brief|patterns|status|c
   check <folder> [--file <name>] [--phrases <file>] [--dry]  video folder: finalHold, coverFrame, frameUse, dashes, visibleText, disclosureSize on the current final (record.json final.file, else --file, else the only mp4);
                                               slide folder (png, no mp4): dashes, visibleText, frameUse; numbered posts (post.txt [x01]): xPosts.
                                               Appends automated findings on fail, supersedes older-version ones
+  attest --asset X --version <sha256> --sha <sha256>... [--copy-file <post.txt>]  print the signed owner attestation (JSON) the publish path requires; refuses unless the OWNER's review cleared the
+                                              current bytes with no automated waiver. Key: $HALYARD_PUBLICATION_APPROVAL_KEY. Never publishes.
   gallery [--out <dir>]                      write index.html: the owner review gallery, every campaign slot in posting order (default out /Volumes/T9/Halyard-media/claude-20261208-owner-gallery/)
   common: --ledger <file> (default $HALYARD_CRITIQUE_LEDGER or /Volumes/T9/Halyard-media/critique-ledger/ledger.jsonl)`;
 
@@ -48,6 +52,15 @@ export function runCritiqueCli(args: string[], out: (s: string) => void = consol
       const r = addReview(ledger, { ...item, assetId: id }, { version });
       out(`${id}: ${r.addedFindings} findings added, ${r.skipped} already present${r.review ? `; scores ${r.review.total} ${r.review.pass ? 'PASS' : 'FAIL'}` : ''}`);
     }
+    return 0;
+  }
+  if (cmd === 'attest') {
+    const asset = flag('--asset'); const version = flag('--version');
+    const shas = rest.flatMap((a, i) => (a === '--sha' && rest[i + 1] ? [rest[i + 1]!] : []));
+    const copyFile = flag('--copy-file');
+    if (!asset || !version || (shas.length === 0 && !copyFile)) throw new Error(USAGE);
+    const approved = [...shas, ...(copyFile ? [copySha256(readFileSync(copyFile, 'utf8'))] : [])];
+    out(JSON.stringify(buildOwnerAttestation(loadView(ledger), assetIdOf(asset), { versionSha256: version, approvedSha256: approved }, process.env.HALYARD_PUBLICATION_APPROVAL_KEY), null, 2));
     return 0;
   }
   if (cmd === 'list') {

@@ -112,6 +112,8 @@ export interface PublishAsset {
   height?: number;
   durationSeconds?: number;
   altText?: string | null;
+  /** Exact byte length of the approved file. Preflight uses it for size limits when present. */
+  bytes?: number;
 }
 
 export interface PublishItem {
@@ -163,6 +165,11 @@ export interface PublishItem {
    */
   instagramSponsorIds?: string[];
   requiresAiLabel?: boolean;
+  /**
+   * YouTube visibility. Absent means PRIVATE: no transport may default to public.
+   * Public requires an explicit value and a verified public capability.
+   */
+  privacyStatus?: 'private' | 'unlisted' | 'public' | null;
   /**
    * The TikTok Direct Post choices a human made, when the destination is TikTok.
    *
@@ -224,7 +231,8 @@ export interface PublishResult {
 }
 
 export interface DeliveryStatus {
-  state: 'pending' | 'scheduled' | 'published' | 'failed';
+  /** `draft`: the provider holds it for the creator to finish in their own app. Not a publication. */
+  state: 'pending' | 'scheduled' | 'published' | 'failed' | 'draft';
   publicUrl?: string | null;
   platformPostId?: string | null;
   errorMessage?: string | null;
@@ -360,6 +368,15 @@ export interface OAuthExchangeOptions extends OAuthClientOptions {
 }
 
 export class PublishError extends Error {
+  /**
+   * H5. True when the request may have reached the provider and its outcome is
+   * not known (a timeout, a dropped connection, a 5xx after the final
+   * submission). An ambiguous failure is recorded as `unknown` and reconciled;
+   * it is never retried, because a retry is how a real account gets a duplicate.
+   */
+  ambiguous = false;
+  /** Stable machine-readable reason for a refusal made before any network call. */
+  code?: string;
   constructor(
     message: string,
     public readonly kind: 'auth' | 'rate_limit' | 'malformed_response' | 'transient' | 'permanent',
@@ -369,6 +386,30 @@ export class PublishError extends Error {
   ) {
     super(message);
     this.name = 'PublishError';
+  }
+}
+
+/**
+ * H5. Wrap the call that actually creates something at the provider (the final
+ * submit, not the polling or upload steps that precede it). 4xx, 401 and 429
+ * are definitive rejections and pass through; a 5xx, a timeout or a dropped
+ * connection cannot say whether the post exists, so it is marked ambiguous.
+ */
+export async function submitStep<T>(fn: () => Promise<T>, context: string): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err instanceof PublishError) {
+      if (err.kind === 'transient' && (err.status === undefined || err.status >= 500)) err.ambiguous = true;
+      throw err;
+    }
+    const reason = err instanceof Error ? err.message : String(err);
+    const wrapped = new PublishError(
+      `${context}: no usable response (${reason.slice(0, 200)}). The provider may have processed the request.`,
+      'transient',
+    );
+    wrapped.ambiguous = true;
+    throw wrapped;
   }
 }
 
@@ -392,6 +433,9 @@ export async function readJson(response: Response): Promise<unknown> {
   }
 }
 
+/** No provider call waits forever: a hung socket becomes an ambiguous outcome, not a stuck job. */
+export const PROVIDER_TIMEOUT_MS = 120_000;
+
 /**
  * Every adapter routes its HTTP through here so the failure taxonomy, the
  * Retry-After header and the redaction rules are applied in exactly one place.
@@ -402,7 +446,7 @@ export async function platformFetch(
   init: RequestInit,
   context: string,
 ): Promise<unknown> {
-  const response = await fetchImpl(url, init);
+  const response = await fetchImpl(url, init.signal ? init : { ...init, signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS) });
   const body = await readJson(response);
   if (!response.ok) {
     const retryAfter = Number(response.headers.get('retry-after'));

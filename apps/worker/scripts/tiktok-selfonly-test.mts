@@ -61,6 +61,7 @@ async function main(): Promise<void> {
       hashtags: ['glutenfree', 'baking'],
       tiktokOptions: {
         privacyLevel: 'SELF_ONLY',
+        deliveryMode: 'direct',
         allowComment: false, allowDuet: false, allowStitch: false,
         commercialContent: false, brandOrganic: false, brandedContent: false,
         musicConfirmedAt: now, creatorInfoFetchedAt: now,
