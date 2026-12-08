@@ -1,3 +1,7 @@
+## December 7 production web readback and worker isolation
+
+PR130 merged as**adeb27f493b7be3466925a047d1590abf1e2dd03**; all four permanent role refs fast-forwarded to the same qualified tree. Vercel production**dpl_C85rykvLVvivpD4BUYsMPyKMFbc3 READY**, health200 exact commit/reachable DB/correct pooler, anonymous root/floor/OAuth redirect tosignin. Hosted marker03309/history582 verified. Prior web rollback preserved. [Worker release preflight](production/HALYARD_WORKER_RELEASE_20261207.md) records concrete HOLD: existing ungated token refresh with credentials, absent existing off override, CLI upload authentication unavailable. Generation/publishing remainfalse; no worker/provider/account/credential/spend/queue mutation. Bounded verifyOnly credit-consuming capture defect is fixed in source with28/28 affected tests, worker typecheck/lint; not deployed. Preserve all media/drafts/refs/unique incoming portfolio docs.
+
 ## December 7 — source consolidation and verified hosted compatibility
 
 PR128 merged normally as9e79c56 with the qualified3465 tree preserved. All-ref/patch/worktree dispositions and verified43KB source bundle are in `/Volumes/T9/Developer/Builds/halyard-reconcile-20261207/` and `/Volumes/T9/Halyard-archive/20261207-reconciliation/`.72 local/146 remote heads,11 worktrees/six locked preserved; unique, dirty, locked and backup history remains. No branch deletion or bulk historical merge. Develop/creative/distribution synchronize by normal contained fast-forward; production main promotion has a separately reviewed checkpoint.
