@@ -50,6 +50,7 @@ import { requireLedgerOwnerApproval, requireOwnerPublicationApproval, requireUnc
 import { assertPlacementIsolation } from '@halyard/core/placementIsolation';
 import { placementIdempotencyKey } from '@halyard/core';
 import { readAssetBytes } from '../storage.js';
+import { enqueueMetricWindows } from './metricsSchedule.js';
 
 /**
  * Permanent by construction. A second attempt re-reads the same publication row
@@ -881,11 +882,7 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
 
     // Metrics polling, and comment polling for the first 24 hours (v2 I.1).
     if (published && result.platformPostId) {
-      await ctx.enqueue(
-        'collect_metrics',
-        { publicationId },
-        { runAfter: new Date(Date.now() + 60 * 60_000), dedupeKey: `metrics:${publicationId}:1h` },
-      );
+      await enqueueMetricWindows(ctx, publicationId);
       await ctx.enqueue(
         'collect_comments',
         { publicationId, pollNumber: 1 },

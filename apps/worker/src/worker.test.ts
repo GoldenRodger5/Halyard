@@ -466,8 +466,17 @@ d('follow-on work', () => {
     const itemId = await makeItem();
     await publishHandler(job(itemId), context());
 
-    const { rows } = await pool.query<{ kind: string }>('select kind from jobs order by kind');
-    expect(rows.map((r) => r.kind)).toEqual(['collect_comments', 'collect_metrics']);
+    const { rows } = await pool.query<{ kind: string; dedupe_key: string }>(
+      'select kind, dedupe_key from jobs order by kind, dedupe_key',
+    );
+    // One comment poll, and one metrics job per window: 1h, 6h, 24h, 72h, 7d.
+    expect(rows.map((r) => r.kind)).toEqual([
+      'collect_comments',
+      ...Array(5).fill('collect_metrics'),
+    ]);
+    expect(
+      rows.filter((r) => r.kind === 'collect_metrics').map((r) => r.dedupe_key.replace(/^metrics:[0-9a-f-]{36}:/, '')).sort(),
+    ).toEqual(['168h', '1h', '24h', '6h', '72h']);
   });
 
   it('stamps a UTM link at publish time when the item has one', async () => {

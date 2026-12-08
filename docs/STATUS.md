@@ -1,3 +1,7 @@
+## December 8 - post-publication measurement made correct before first publish
+
+Branch `measure/performance-loop-20261208`. Nothing has been published, so every result is from tests. Unified (Blotato) publications are now read through the unified adapter and recorded as unavailable with a reason when it cannot be asked, instead of being skipped. Snapshots are keyed by publication and window (1h, 6h, 24h, 72h, 7d), all queued up front, one dedupe key each. A metric the provider did not return is null with a reason, never 0. Learning reads three separate family scores (attention, loyalty, acquisition) at the 72h window, per product, and stores how many posts had each metric. The old blended `performance_scores.score` is untouched and no longer feeds learning. Owner choices still open: which family steers creative decisions (`CREATIVE_LEARNING_FAMILY`, currently attention) and the learning window (72h). Known gaps: the blended score still drives the repost cooldown and dashboards, and `provider_capabilities.method = 'real_publication'` violates its own check constraint (reconcile now tolerates it).
+
 ## December 8 — scoped next execution program
 
 Read [detailed next-phase plan](NEXT_PHASE_EXECUTION_20261208.md) for owner-directed execution, acceptance criteria and priorities. This expands the morning reconciliation; historical records below remain evidence, not current instructions. No runtime or publication authorization is implied.

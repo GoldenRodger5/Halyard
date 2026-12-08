@@ -705,6 +705,40 @@ describe('UnifiedAdapter.collectMetrics', () => {
   });
 });
 
+describe('UnifiedAdapter.metricsAvailability', () => {
+  const build = (apiKey: string | undefined, capabilities: ProviderCapabilities) => {
+    const previous = process.env.BLOTATO_API_KEY;
+    delete process.env.BLOTATO_API_KEY;
+    try {
+      return new UnifiedAdapter({
+        platform: 'instagram',
+        constraints: INSTAGRAM_CONSTRAINTS,
+        capabilities,
+        ...(apiKey ? { apiKey } : {}),
+        fetchImpl: scriptedFetch(() => json({})).fetchImpl,
+      });
+    } finally {
+      if (previous !== undefined) process.env.BLOTATO_API_KEY = previous;
+    }
+  };
+
+  it('is available when the key is set and the provider has a record for the platform', () => {
+    expect(build('key-1', verifiedFor('instagram')).metricsAvailability()).toEqual({ available: true });
+  });
+
+  it('is unavailable, with a reason, when no key is configured', () => {
+    const result = build(undefined, verifiedFor('instagram')).metricsAvailability();
+    expect(result).toMatchObject({ available: false, code: 'provider_no_analytics' });
+    expect(JSON.stringify(result)).toContain('BLOTATO_API_KEY');
+  });
+
+  it('is unavailable, with a reason, when the provider has no record for the platform', () => {
+    const result = build('key-1', unverified('blotato', ['x'])).metricsAvailability();
+    expect(result).toMatchObject({ available: false, code: 'provider_not_verified' });
+    expect(JSON.stringify(result)).toContain('instagram');
+  });
+});
+
 // ── the interface contract still holds ──────────────────────────────────────
 
 describe('UnifiedAdapter as a PlatformAdapter', () => {

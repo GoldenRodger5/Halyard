@@ -239,6 +239,15 @@ export interface DeliveryStatus {
   raw?: unknown;
 }
 
+/** The answer to "can this adapter be asked for analytics?". */
+export type MetricsAvailability =
+  | { available: true }
+  | {
+      available: false;
+      code: 'provider_not_verified' | 'provider_no_analytics';
+      reason: string;
+    };
+
 export interface MetricSnapshot {
   impressions?: number;
   reach?: number;
@@ -310,6 +319,16 @@ export interface PlatformAdapter {
     publication: { platformPostId: string; permalink?: string | null },
     account: PublishAccount,
   ): Promise<MetricSnapshot>;
+
+  /**
+   * Whether this adapter can be asked for analytics at all, before asking.
+   *
+   * Optional: a direct adapter reads the platform with the account's own token,
+   * and its absence means "ask". The unified adapter implements it, because
+   * "the provider cannot tell us" must be a recorded answer with a reason and
+   * not a request that fails, or worse a post that is quietly never measured.
+   */
+  metricsAvailability?(): MetricsAvailability;
 
   /**
    * What this creator is currently allowed to post, where the platform says so.

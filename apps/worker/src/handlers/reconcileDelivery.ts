@@ -16,6 +16,7 @@ import {
   type PublishAccount,
 } from '@halyard/core';
 import type { HandlerContext, Job } from '../poller.js';
+import { enqueueMetricWindows } from './metricsSchedule.js';
 
 const MAX_POLLS = 24;
 const POLL_SECONDS = 15;
@@ -189,8 +190,6 @@ export async function reconcileDeliveryHandler(job: Job, ctx: HandlerContext): P
       [row.account_id],
     );
 
-    if (!directTikTok) await recordSuccessfulCapability(ctx, row.platform, status.publicUrl ?? null);
-
     await ctx.pool.query(
       `insert into audit_log (actor, action, entity_type, entity_id, detail)
        values ('worker', 'publish_settled', 'content_item', $1, $2)`,
@@ -207,17 +206,33 @@ export async function reconcileDeliveryHandler(job: Job, ctx: HandlerContext): P
 
     // Metrics and comments are keyed by a real post id; with none reported there is nothing to read.
     if (!directTikTok || reportedId) {
-      await ctx.enqueue(
-        'collect_metrics',
-        { publicationId },
-        { runAfter: new Date(Date.now() + 60 * 60_000), dedupeKey: `metrics:${publicationId}:1h` },
-      );
+      await enqueueMetricWindows(ctx, publicationId);
 
       await ctx.enqueue(
         'collect_comments',
         { publicationId, pollNumber: 1 },
         { runAfter: new Date(Date.now() + 5 * 60_000), dedupeKey: `comments:${publicationId}:1` },
       );
+    }
+
+    /*
+     * Recorded AFTER the measurement is scheduled, and allowed to fail without
+     * undoing the settlement. `provider_capabilities.method` is checked against
+     * 'live_api' | 'dry_run' | 'manual' and this write says 'real_publication',
+     * so on a database with the check it throws. It used to throw BEFORE the
+     * metrics jobs were queued, so a unified post that had really published was
+     * never measured at all and the job retried a settlement it had finished.
+     */
+    if (!directTikTok) {
+      try {
+        await recordSuccessfulCapability(ctx, row.platform, status.publicUrl ?? null);
+      } catch (err) {
+        ctx.log('recording the provider capability failed; the publication is settled regardless', {
+          publicationId,
+          platform: row.platform,
+          error: err instanceof Error ? err.message.slice(0, 300) : String(err),
+        });
+      }
     }
 
     ctx.log('provider delivery published', {
