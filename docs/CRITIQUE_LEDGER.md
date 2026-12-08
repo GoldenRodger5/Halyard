@@ -33,7 +33,7 @@ ledger subcommands are matched by name first).
 
 | Command | What it does |
 |---|---|
-| `add <review.json>` | Append a review: scores and findings for one asset (or an `assets` array). Re-importing the same file adds nothing. |
+| `add <review.json>` | Append a review: scores and findings for one asset (or an `assets` array). Re-importing the same file adds nothing. Resolves the asset version the way `check` does (`folderKind` and `folderVersion`), so slide, image and post folders work as well as video folders. |
 | `list [--asset X] [--open] [--all]` | Current findings. Superseded findings are hidden unless `--all`. |
 | `resolve --id F... --state fixed_verified\|waived\|superseded\|open --reason "..."` | Append a state change. A reason is required to close. |
 | `brief --asset X` | Plain-text targeted-fix brief: that asset's open findings, grouped (open on the current version, then open from an earlier version that no check has re-verified), blockers first, then major, minor, by time. Superseded findings are never printed, only counted. |

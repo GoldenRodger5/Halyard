@@ -31,12 +31,16 @@ const MERGED_ROWS = [
   { qty: '13 cloves', name: 'garlic', from: 'From 3 dinners: Lemon Herb Roast Chicken, Garlic Shrimp Spaghetti, Sweet Potato Black Bean Tacos' },
   { qty: '¾ tsp', name: 'black pepper', from: 'From 2 dinners: Lemon Herb Roast Chicken, Pan-Seared Salmon with Cucumber Salsa' },
 ];
-const SAMPLE_WEEK = [
-  { qty: 'Mon', name: 'Lemon Herb Roast Chicken', from: '' },
-  { qty: 'Tue', name: 'Garlic Shrimp Spaghetti', from: '' },
-  { qty: 'Wed', name: 'Sweet Potato Black Bean Tacos', from: '' },
-  { qty: 'Thu', name: 'Pan-Seared Salmon with Cucumber Salsa', from: '' },
+/** The same consolidatePlan output, every line, grouped by the product's own aisle (29 lines from the 41 source lines). Lines are verbatim `display` strings. */
+const AISLES = [
+  { name: 'Produce', col: 0 as const, lines: ['3 lemons', '4 sprigs rosemary', '6 sprigs thyme', '13 cloves garlic', '1 1/2 cups cherry tomatoes, halved', '1 bunch parsley', '2 medium sweet potatoes', '2 limes', '1 ripe avocado', '1 bunch cilantro', '1/2 English cucumber', '1 ripe tomato', '1/4 red onion', '1 bunch dill', '2 cups baby spinach'] },
+  { name: 'Protein', col: 1 as const, lines: ['1 whole chicken', '1 lb large shrimp, peeled and deveined', '2 skin-on salmon fillets (5 to 6 oz each, about 1 inch thick)'] },
+  { name: 'Pantry', col: 1 as const, lines: ['10 tbsp olive oil', '12 oz spaghetti', '1 (15-oz) can black beans, drained and rinsed'] },
+  { name: 'Spices', col: 1 as const, lines: ['3 ¾ tsp kosher salt', '¾ tsp black pepper', '1/2 teaspoon chili flakes', '1 teaspoon smoked paprika', '1 teaspoon ground cumin', 'Pinch of kosher salt'] },
+  { name: 'Bakery', col: 0 as const, lines: ['8 small corn tortillas'] },
+  { name: 'Other', col: 0 as const, lines: ['1/4 cup water'] },
 ];
+const TYPESET_PILL = 'TYPESET EXAMPLE, NOT A SCREENSHOT';
 /** King Arthur Baking, "How to reduce a recipe", 2020-11-23, fetched 2026-12-08 (verbatim fragments). */
 export const KA = { id: 'kingArthurReduce', name: 'King Arthur Baking, How to reduce a recipe (published 2020-11-23; fetched 2026-12-08)', url: 'https://www.kingarthurbaking.com/blog/2020/11/23/how-to-reduce-a-recipe',
   quote: 'A standard large egg outside of its shell weighs about 50g. ... Lightly whisk the egg, then weigh out as much whisked egg as you need for your recipe. ... A good rule of thumb is to set your timer for half the amount of time called for in the original recipe.' };
@@ -111,18 +115,21 @@ export const DECK_C2: DeckSlide[] = [
     { t: 'sub', text: 'Choose your dinners, then open the grocery list.', size: 36, mt: 18 },
   ] },
   { kicker: 'Shop', blocks: [
-    { t: 'head', lines: [[{ t: 'One list,' }], [{ t: 'grouped by ' }, { t: 'aisle', em: true }]], size: 96, mt: 0 },
-    { t: 'shot', shot: phone('grocery', 560, 780), mt: 18 },
-    { t: 'sub', text: 'A shopping list comes with every recipe, free.', size: 36, mt: 18 },
+    { t: 'head', lines: [[{ t: 'One list, grouped by ' }, { t: 'aisle', em: true }]], size: 92, mt: 0 },
+    { t: 'shot', shot: phone('grocery', 560, 780), mt: 44 },
+    { t: 'sub', text: 'A shopping list comes with every recipe, free.', size: 38, mt: 18 },
+    { t: 'sub', text: 'This list is from a different example week in the app, not the four dinners on slides 1 and 2.', size: 34, color: '#B5502A', mt: 8 },
   ] },
   { kicker: 'Sample week', blocks: [
-    { t: 'head', lines: [[{ t: 'Shared ingredients' }], [{ t: 'merge into ' }, { t: 'one line', em: true }]], size: 88, mt: 0 },
-    { t: 'rows', rows: MERGED_ROWS, mt: 26 },
-  ], band: { tone: 'ink', h: 190, lines: [{ text: 'Sample week of four dinners, typeset from what the product list code returns. Not a screenshot.', size: 34, weight: 400 }] } },
+    { t: 'pill', text: TYPESET_PILL, size: 40, mt: 0 },
+    { t: 'head', lines: [[{ t: 'Shared ingredients' }], [{ t: 'merge into ' }, { t: 'one line', em: true }]], size: 80, mt: 22 },
+    { t: 'rows', rows: MERGED_ROWS, mt: 20, size: 44, fromSize: 32, gap: 14 },
+  ], band: { tone: 'ink', h: 190, lines: [{ text: "Sample week of four dinners, typeset from the product's own list merge. Not a screenshot.", size: 34, weight: 400 }] } },
   { kicker: 'Sample week', blocks: [
-    { t: 'head', lines: [[{ t: 'Four dinners,' }], [{ t: '41 ingredient lines,' }], [{ t: 'a shorter list.', em: true }]], size: 84, mt: 0 },
-    { t: 'rows', rows: SAMPLE_WEEK, mt: 24 },
-  ], band: { tone: 'terra', h: 230, lines: [{ text: 'Four dinners, 41 ingredient lines, merged by aisle into a shorter list.', size: 38 }, { text: 'Sample week.', size: 34, weight: 400 }] } },
+    { t: 'pill', text: TYPESET_PILL, size: 40, mt: 0 },
+    { t: 'head', lines: [[{ t: 'Four dinners, ' }, { t: 'one list', em: true }]], size: 76, mt: 16 },
+    { t: 'aisles', aisles: AISLES, mt: 14, size: 26 },
+  ], band: { tone: 'terra', h: 170, lines: [{ text: 'Four dinners, 41 ingredient lines, merged by aisle into a shorter list.', size: 32 }] } },
   { kicker: 'Plan · Shop', center: true, brand: false, blocks: [...endBlocks('One grocery list for the week.', 'A shopping list comes with every recipe, free.', 'Planning a week is part of Plus.')], band: cta(FINE_APP, 400) },
 ];
 
@@ -202,8 +209,8 @@ const IMG_BAND_PAIR: BandLine[] = [{ text: 'Ingredients and steps, rewritten.', 
 export const IMAGES: Array<{ n: number; spec: RfImageSpec }> = [
   { n: 1, spec: { kind: 'pair', kicker: 'One recorded adaptation', old: CP_PAIRS[1]!.old, next: CP_PAIRS[1]!.next, why: PANKO_REASON, context: 'Crispy Chicken Parmesan, gluten-free, four servings to six.', band: IMG_BAND_PAIR } },
   { n: 2, spec: { kind: 'step', kicker: 'One rewritten step', before: CP_STEP_BEFORE, after: CP_STEP_AFTER, hi: CP_STEP_HI, beforeLabel: 'As written, for four', afterLabel: 'Rewritten for six', note: STEP_NOTE, band: [{ text: STEP_NOTE, size: 34, weight: 400 }, { text: 'Gluten-free, four servings to six. recipefix.app', size: 34, weight: 600, color: '#FFE9DA' }] } },
-  { n: 3, spec: { kind: 'trivia', tag: 'FOOD PUZZLE', title: ['WHICH ONE', "ISN'T A BERRY?"], accent: '', lines: ['Botanically, three of these are berries.', 'One is not. Pick one.'], linesWide: ['Botanically, three of', 'these are berries.', 'One is not. Pick one.'] } },
-  { n: 4, spec: { kind: 'pip', title: ['HALF AN EGG?', 'WEIGH IT.'], steps: [{ n: 1, text: 'Whisk the whole egg.' }, { n: 2, text: 'A large egg is about 50 g.' }, { n: 3, text: 'Weigh out half: about 25 g.' }], source: 'Source: King Arthur Baking, How to reduce a recipe', scaleText: '25 g', pose: 'presenting' } },
+  { n: 3, spec: { kind: 'trivia', tag: 'FOOD PUZZLE', title: ['WHICH ONE', "ISN'T A BERRY?"], accent: '', lines: ['Botanically, three are berries', 'or berry types. One is not.'], linesWide: ['Botanically, three of these are', 'berries or berry types.', 'One is not. Pick one.'] } },
+  { n: 4, spec: { kind: 'pip', title: ['HALF AN EGG?', 'WEIGH IT.'], steps: [{ n: 1, text: 'Whisk the whole egg.' }, { n: 2, text: 'A large egg without the shell is about 50 g.' }, { n: 3, text: 'Weigh out half: about 25 g.' }], source: 'Source: King Arthur Baking, How to reduce a recipe', scaleText: '25 g', pose: 'presenting' } },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -215,6 +222,10 @@ const SRC = {
   cpResult: { id: 'cpResult', name: 'Real production result, Crispy Chicken Parmesan, gluten-free, 4 to 6 (captured 2026-11-13)', url: `file://${LANDING}/src/data/landingRealResult.ts`, quote: STEP_NOTE },
   cwaiDemo: { id: 'cwaiDemo', name: 'Cook with AI recorded demo (2026-11-25 evaluation replayed in the web app, test images)', url: `file://${LANDING}/docs/ui/landing-evolve-20261207/CWAI_VIDEO.md`, quote: 'Recorded Nov 25 evaluation using test images. Recipe and estimates are excerpts, not live AI.' },
   consolidate: { id: 'consolidatePlan', name: "The product's own list-merging code (src/lib/mealPlan.ts consolidatePlan) run on the landing's sample week of four RecipeFix Originals", url: `file://${LANDING}/src/data/landingPersuasion.ts`, quote: 'Four dinners, 41 ingredient lines, merged by aisle into a shorter list.' },
+  ucanrBerry: { id: 'ucanrBerry', name: 'UC Master Gardeners of Napa County, University of California Cooperative Extension: What makes a berry a berry? (published 2024-08-31; fetched 2026-12-08)', url: 'https://ucanr.edu/blog/napa-master-gardener-column/article/what-makes-berry-berry',
+    quote: 'Bananas, tomatoes, kiwis, and eggplants are also botanically berries. ... A second subtype of berry, pepo, includes pumpkins, watermelons, cucumbers, and zucchini. ... Raspberries, blackberries, and strawberries are not from a single ovary, so they don\'t fit the botanical definition of a berry.' },
+  ucrBerry: { id: 'ucrBerry', name: 'University of California, Riverside (Ezcurra lab), Chapter 3, Reproductive morphology of plants (PDF; fetched 2026-12-08)', url: 'https://ezcurralab.ucr.edu/sites/default/files/2020-05/03_reproductive_morphology.pdf',
+    quote: 'In botanical terms, tomatoes, for example are berries, while, as we will see below, strawberries and raspberries are not. ... The pepo is a particular from of berry with a leathery rind derived from an inferior ovary as in squash, melons, and other plants in the squash family (Cucurbitaceae). ... Strawberries have accessory fruits, formed from the expanded dome-like receptacle of the single flower.' },
   ka: KA,
 } as const;
 type SrcKey = keyof typeof SRC;
@@ -228,7 +239,7 @@ const DECK_META: Record<'c1' | 'c2' | 'c3' | 'c4', DeckMeta & { deck: DeckSlide[
     disclosures: { screens: 'Slide 6 is a crop of the real iPhone app (build 140, seeded example kitchen); the interface is not retouched.', recordedText: 'Every quoted line is verbatim from the recorded production result of 2026-11-13 (landingRealResult.ts); the step is trimmed, never reworded.' } },
   c2: { id: 'recipefix-carousel-grocery-v2', folder: 'claude-20261208-recipefix-carousel-grocery', deckName: 'c2', deck: DECK_C2, format: 'product-carousel', sources: ['evidencePack', 'nativeCapture', 'consolidate'],
     summary: 'Carousel v2: one grocery list for the week. Four planned dinners (iPad plan screen), the Open grocery list button, the aisle-grouped list, one merged line naming several dinners, and the sample week of 41 ingredient lines.',
-    post: 'One grocery list for the week. Plan your dinners, open the grocery list, and shared ingredients merge into one line. Planning a week is part of Plus; a shopping list comes with every recipe, free. Sample week: four dinners, 41 ingredient lines, merged by aisle into a shorter list. recipefix.app Screens recorded from the real app (example kitchen).',
+    post: 'One grocery list for the week. Plan your dinners, open the grocery list, and shared ingredients merge into one line. Planning a week is part of Plus; a shopping list comes with every recipe, free. Sample week: four dinners, 41 ingredient lines, merged by aisle into a shorter list. The merged line and the list by aisle on slides 4 and 5 are typeset from the product\'s own consolidation of a sample week, not screenshots. Slide 3 is a different example week\'s list from the app. recipefix.app Screens recorded from the real app (example kitchen).',
     claims: ['C5 A shopping list comes with every recipe.', 'C6 Plan your week and turn it into one grocery list. (Plus)', 'C14 Four dinners, 41 ingredient lines, merged by aisle into a shorter list.'],
     disclosures: { screens: 'Slides 1 to 3 are crops of the real iPad and iPhone app (build 140, seeded example kitchen). The week selector, which holds an en dash, is cropped out; no pixel of the interface is edited.', mergedLine: 'No captured screen shows one grocery line that names several dinners. Slide 4 is typeset text from the product\'s own consolidatePlan run on the landing sample week (source recipes: four RecipeFix Originals), and says so on the slide. It is not a screenshot.', sampleWeek: 'The planned week on slide 1 (Chicken Parmesan, Creamy Tuscan Chicken, Lemon Herb Roast Chicken, Sweet Potato Black Bean Tacos) is the app capture; the 41-line sample week on slides 4 and 5 is the landing sample (C14). They are different weeks and slides 4 and 5 are labelled Sample week. The 29 figure is not used (the pack pins 41 and "shorter", not 29).' } },
   c3: { id: 'recipefix-carousel-halve', folder: 'claude-20261208-recipefix-carousel-halve', deckName: 'c3', deck: DECK_C3, format: 'utility-carousel', sources: ['ka'],
@@ -293,7 +304,7 @@ export async function makeDeck(key: keyof typeof DECK_META, st: Studio, staged: 
 const IMG_META: Record<number, { post: string; claims: string[]; sources: SrcKey[]; summary: string; extra: Record<string, unknown> }> = {
   1: { summary: 'Single image: one recorded ingredient line before and after (panko, gluten-free, four servings to six).', post: 'One recorded line, rewritten. 1 1/2 cups panko breadcrumbs became 2¼ cups gluten-free panko breadcrumbs when Crispy Chicken Parmesan was adapted for gluten-free and six servings. Ingredients and steps, rewritten. Free, no account to start. recipefix.app', claims: ['C1 Ingredients and steps, rewritten.', 'C2 Adapt a recipe for your diet, servings and substitutions.', 'C16 Free, no account to start.'], sources: ['evidencePack', 'cpResult'], extra: { recordedText: 'Both lines and the reason are verbatim from the 2026-11-13 recorded result.' } },
   2: { summary: 'Single image: one recorded cooking step before and after, with the note written on the step.', post: 'The step is the point. Same recipe, same dish: the browning step as written for four, and as rewritten for six, with the note on it. Ingredients and steps, rewritten. Free, no account to start. recipefix.app', claims: ['C1 Ingredients and steps, rewritten.', 'C16 Free, no account to start.'], sources: ['evidencePack', 'cpResult'], extra: { recordedText: 'The step is trimmed (its last sentence about 165°F is left out), never reworded; the note is verbatim.' } },
-  3: { summary: 'Single image: the berry puzzle question (which one is not a botanical berry), teasing the film. No answer, no product.', post: 'Botanically, three of these are berries. One is not. Which one? Pick one.', claims: [], sources: [], extra: { noProduct: 'No product claim and no answer on the card; the answer is in the film.', art: 'Original vector fruit art (video/trivia/FruitArt.tsx), same as the film.' } },
+  3: { summary: 'Single image: the berry puzzle question (which one is not a botanical berry), teasing the film. No answer, no product.', post: 'Botanically, three of these are berries or berry types. One is not. Which one? Pick one.', claims: [], sources: ['ucanrBerry', 'ucrBerry'], extra: { noProduct: 'No product claim and no answer on the card; the answer is in the film.', art: 'Original vector fruit art (video/trivia/FruitArt.tsx), same as the film.' } },
   4: { summary: 'Single image: a Pip tip card on halving an egg (whisk, weigh, use half), from King Arthur Baking.', post: 'Pip tip: half an egg? Whisk the whole egg, weigh it (a large egg is about 50 g out of its shell), then weigh out half, about 25 g. Source: King Arthur Baking, How to reduce a recipe.', claims: [], sources: ['ka'], extra: { noProduct: 'No product claim.', art: 'Original Pip character and kitchen props (EggCharacter, KScale, MixBowl).' } },
 };
 
@@ -342,10 +353,10 @@ const XPOST_V2: Record<string, { text?: string; claims?: string[]; basis?: strin
   x07: { media: `carousel slide: ${MEDIA_C2}/slide-v2-05.png` },
   x08: { media: `carousel slide: ${MEDIA_C4}/slide-v2-01.png` },
   x09: { media: `carousel slide: ${MEDIA_C4}/slide-v2-04.png`, claims: ['C8', 'C13', 'C3'],
-    text: 'Cook with AI is part of RecipeFix Plus. In a recorded example it was asked for at least 35 g protein, under 650 cal and estimated 38 g protein and 641 calories for that one recipe. An estimate, not a promise. Test images, web app recording.',
+    text: 'Cook with AI is part of RecipeFix Plus. In a recorded example it was asked for at least 35 g protein and under 650 cal. The estimate for that one recipe: 38 g protein, 641 calories. An estimate, not a promise. Test images, web app recording.',
     basis: 'Section 5 recorded example and its caveat; C8 (Plus); C13; C3. The independent review\'s exact rewrite (names the tier and the test-image disclosure).' },
   x10: { media: 'text only' },
-  x11: { media: 'text only', claims: ['C7', 'C5'],
+  x11: { media: 'image: x11-cook-step-1.webp (evidence pack cook-640.webp, unretouched)', claims: ['C7', 'C5'],
     text: 'Cook Mode, step by step. Open a recipe and cook it one step at a time. The example here is Lemon Herb Roast Chicken, step 1 of 8. Cook Mode is free. {link}',
     basis: 'C7 approved wording and tier (Free); pack row for the cook capture (Lemon Herb Roast Chicken, serves 4, step 1 of 8)' },
   x12: { media: 'text only', claims: ['C2', 'C5', 'C7', 'C6', 'C8', 'C16'],

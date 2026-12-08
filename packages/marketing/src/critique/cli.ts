@@ -1,7 +1,7 @@
 /* eslint-disable no-console -- a CLI: stdout is its interface */
 import { readFileSync } from 'node:fs';
-import { type ReviewInput, addReview, assetIdOf, assetVersionOf, briefFor, openCheckFinding, openFindings, patterns, recordCheckRun, resolveFinding, resolveFolder, status } from './ops.js';
-import { runFolderChecks } from './folder.js';
+import { type ReviewInput, addReview, assetIdOf, briefFor, openCheckFinding, openFindings, patterns, recordCheckRun, resolveFinding, resolveFolder, status } from './ops.js';
+import { folderKind, folderVersion, runFolderChecks } from './folder.js';
 import { SEVERITIES, type FindingState, STATES, oneOf } from './schema.js';
 import { ledgerPath, loadView } from './store.js';
 
@@ -38,7 +38,11 @@ export function runCritiqueCli(args: string[], out: (s: string) => void = consol
       const assetArg = flag('--asset') ?? item.assetId;
       const id = assetIdOf(assetArg);
       let version = item.assetVersion;
-      if (!version) version = assetVersionOf(resolveFolder(assetArg), flag('--file'));
+      if (!version) {
+        // the same resolution `check` uses, so slide, image and post folders (no .mp4) get a version too
+        const folder = resolveFolder(assetArg);
+        version = folderVersion(folder, folderKind(folder, flag('--file')), flag('--file'));
+      }
       const r = addReview(ledger, { ...item, assetId: id }, { version });
       out(`${id}: ${r.addedFindings} findings added, ${r.skipped} already present${r.review ? `; scores ${r.review.total} ${r.review.pass ? 'PASS' : 'FAIL'}` : ''}`);
     }
