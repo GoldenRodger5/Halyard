@@ -50,11 +50,44 @@ Before the switch, read-only SQL by the owner or coordinator, and stop on any su
 
 ## 7. Owner approvals needed, in order (all explicit, none implied by this document)
 
-1. Which account, which post, which UTC slot (section 1).
-2. Authorise ONE provider verification of the Blotato X capability (live call), or authorise one armed first-contact publish instead.
-3. Produce an owner review of the post in the critique ledger (`pnpm mk critique add`) and run `pnpm mk critique attest --asset <id> --version <sha> --copy-file <post.txt>` with the server key; save the printed JSON and record it with `pnpm tsx scripts/record-ledger-attestation.ts <contentItemId> <file>` (it validates against the item's signed approval first, writes one audit row, calls no provider). A reviewer score or a waived check will be refused by `attest`.
-4. Exact-snapshot approval through the existing gallery action (`recordExactPublicationApproval`), time a few minutes ahead.
-5. Turn `publishing_enabled` on for the duration of the canary only, then off.
-6. Confirm the public permalink and say "keep" or "delete".
+Corrected 2026-12-08 (root coordinator). The first draft listed the ledger record before the exact-snapshot
+approval, but `scripts/record-ledger-attestation.ts` validates the attestation against the item's CURRENT
+`publication_owner_approved` row, so in that order step 3 could only be refused. The order below is the
+only one in which every step can succeed, checked against the code:
+
+1. **Choose** the account, the post and a UTC slot (section 1). Pick a slot at least 30 minutes after you
+   expect to finish step 6. Reason: `approveItem` in `apps/web/src/app/(studio)/gallery/actions.ts` enqueues
+   the publish job at once when the slot has already passed, and with publishing off the worker throws
+   `PublishingDisabled`, an ordinary error that is retried and spends attempts. A slot in the future means
+   no job exists until the switch is on.
+2. **Authorise** ONE provider verification of the Blotato X capability (live call), or one armed
+   first-contact publish instead.
+3. **Owner ledger review, then attest** (needs no approval yet). Write your review in the critique ledger
+   (`pnpm mk critique add`, reviewer = owner) and run
+   `pnpm mk critique attest --asset <id> --version <sha> --copy-file <post.txt>` with the server key. Save the
+   printed JSON. A reviewer score or a waived automated check is refused here. The copy file must be byte
+   for byte the adapter body (`payload.item.body` in the snapshot): copy it from the gallery's exact preview,
+   not from a document, because a changed space or newline is a different hash and step 5 refuses it.
+4. **Exact-snapshot approval** in the gallery (`recordExactPublicationApproval`, called by the Approve action).
+   The account's provider identity readback must be under five minutes old at this moment
+   (`publicationApproval.ts`), so refresh the readback first. This records `publication_owner_approved` and
+   sets the item `approved`. Do not edit the copy, media, account or slot afterwards: any change withdraws
+   the approval (item back to `pending_approval`) and steps 3 to 5 must be redone.
+5. **Record the attestation**: `pnpm tsx scripts/record-ledger-attestation.ts <contentItemId> <file>`. It
+   checks the file against the approval from step 4 (same key, same media and copy hashes) and writes one
+   `critique_ledger_owner_attested` audit row. It calls no provider. If it refuses, stop: the copy or the
+   media differs from what was approved.
+6. **Queue isolation check** (section 4), read-only, then switch `publishing_enabled` on for the canary only.
+   Both rows from steps 4 and 5 must exist before the slot: the worker checks the attestation at publish
+   time and a missing one is a permanent failure for that item.
+7. **Within five minutes before the slot**, refresh the account's signed provider identity readback
+   (`accounts.rate_limit_config.publication_identity`). The worker re-checks it at publish time with the
+   same five-minute rule (`verifiedPublicationIdentity`, `apps/worker/src/handlers/publish.ts`), so a
+   readback taken at step 4 has expired by a slot 30 minutes later and the publish is blocked. This is a
+   provider read, so it counts against the authorisation in step 2. If the job starts more than five minutes
+   after the refresh (a busy poller), it is blocked, not posted: refresh again and re-queue. Then watch the
+   job and switch `publishing_enabled` off.
+8. **Confirm** the public permalink yourself and say "keep" or "delete". An `unknown` outcome
+   (`publish_outcome_unknown`) means check the account timeline before anything else; nothing is retried.
 
 Do not execute until every blank in section 1 is filled by the owner.
