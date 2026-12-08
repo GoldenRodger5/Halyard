@@ -368,19 +368,19 @@ export async function qaFrame(s: Studio, file: string, t: number, label: string,
 }
 
 /** Read every narrated caption from the actual export, using the existing lead-film safe area. */
-export async function qaCaptionFrame(s:Studio,file:string,t:number,label:string,intended:Array<string|{text:string;min?:number}>){
+export async function qaCaptionFrame(s:Studio,file:string,t:number,label:string,intended:Array<string|{text:string;min?:number}>,captionTop?:number){
   mkdirSync(path.join(s.dir,'qa-frames'),{recursive:true});
   const png=file.endsWith('.mp4')?frameAt(file,t,path.join(s.dir,'qa-frames',`${label}.png`)):readFileSync(file);
-  const result=await qaSocialCaption(png,intended,label);
+  const result=await qaSocialCaption(png,intended,label,captionTop);
   writeJson(path.join(s.dir,'qa-frames',`${label}.caption-roi.json`),{source:file,...result});
   return result.checks.map(c=>({...c,id:`${label}:${c.id}`}));
 }
-export async function qaFilmCaptions(s: Studio, file: string, beats: ReadonlyArray<{ from: number; frames: number; caption: string }>) {
+export async function qaFilmCaptions(s: Studio, file: string, beats: ReadonlyArray<{ from: number; frames: number; caption: string; top?: number }>) {
   const checks: GateCheck[] = [];
   for (const [i, beat] of beats.entries()) {
     const t = (beat.from + Math.max(0, Math.min(12, Math.floor(beat.frames / 2)))) / FPS;
     try {
-      checks.push(...await qaCaptionFrame(s, file, t, `caption-${i + 1}`, [beat.caption]));
+      checks.push(...await qaCaptionFrame(s, file, t, `caption-${i + 1}`, [beat.caption], beat.top));
     } catch (error) {
       checks.push(check('captions.qa_available', false, `Caption ${i + 1} could not be checked: ${error instanceof Error ? error.message : String(error)}`));
       break;

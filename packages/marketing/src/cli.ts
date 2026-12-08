@@ -253,7 +253,7 @@ async function main(): Promise<void> {
   }
   if (cmd === 'rf-film') {
     const key = rest.find((value) => !value.startsWith('--'));
-    if (!key || !flag('--out') || !flag('--narration-manifest')) throw new Error('usage: pnpm mk rf-film <intro|before-after|cook-with-ai|reel> --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    if (!key || !flag('--out') || !flag('--narration-manifest')) throw new Error('usage: pnpm mk rf-film <intro|before-after|cook-with-ai|reel|week> --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
     const { makeRfFilm } = await import('./formats/recipefixMedia.js');
     report(await makeRfFilm(key as never, { outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
     return;

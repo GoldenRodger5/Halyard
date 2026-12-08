@@ -3,7 +3,8 @@ import { createRequire } from 'node:module';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import type { RfScene, RfSlide, Crop, Mark, HeadWord } from '../../video/RfProduct.js';
+import type { RfScene, RfSlide, Crop, Mark, HeadWord, Strip } from '../../video/RfProduct.js';
+import { captionTopFor } from '../../video/rfLayout.js';
 import type { FoleyCue } from '../foley.js';
 import { FPS, gitBytes, openStudio, renderStills, writeJson, type Studio, type StudioRecord } from '../studio.js';
 import { makeNarratedFilm, type NarratedFilmSpec } from '../narratedFilm.js';
@@ -19,6 +20,11 @@ export const PACK = `${LANDING}/docs/marketing/PRODUCT_EVIDENCE_PACK_v1_20261208
 
 const SCREEN = { adapt: 'iphone140clean-fixture-adapt.png', method: 'iphone140clean-fixture-method.png', parmesan: 'iphone140clean-fixture-parmesan.png', plan: 'iphone140clean-fixture-plan.png', grocery: 'iphone140clean-fixture-grocery.png', cook: 'iphone140clean-fixture-cook.png' } as const;
 const N = { w: 1206, h: 2622 }, V = { w: 720, h: 1564 };
+/** Real screens peeking up under the typeset scenes, so the lower half carries the app rather than empty cream. */
+const STRIP_ADAPT: Strip = { src: 'rf/adapt.png', srcW: N.w, srcH: N.h, crop: { x: 0, y: 150, w: 1206 }, top: 1300 };
+const STRIP_GROCERY: Strip = { src: 'rf/plan.png', srcW: N.w, srcH: N.h, crop: { x: 0, y: 1000, w: 1100 }, top: 1350 };
+const STRIP_CWAI: Strip = { src: 'rf/cwai-still.png', srcW: V.w, srcH: V.h, crop: { x: 0, y: 700, w: 720 }, top: 1400 };
+const STRIP_STEP: Strip = { src: 'rf/method.png', srcW: N.w, srcH: N.h, crop: { x: 90, y: 1520, w: 1120 }, top: 1500 };
 const require = createRequire(import.meta.url);
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 
@@ -33,6 +39,9 @@ export function stageScreens(st: Studio, withVideo: boolean) {
   if (withVideo) {
     const src = `${LANDING}/public/media/landing/cook-with-ai-demo.mp4`;
     copyFileSync(src, path.join(dir, 'cwai.mp4'));
+    const still = path.join(dir, 'cwai-still.png');
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', '24.6', '-i', src, '-frames:v', '1', still]);
+    out.push({ id: 'rf/cwai-still.png', sha256: sha(readFileSync(still)), licence: 'first-party app recording', provenance: `Frame at 24.6 s of ${src} (the estimate card with both goal ticks); shown peeking up under the end card only.` });
     out.push({ id: 'rf/cwai.mp4', sha256: sha(readFileSync(src)), licence: 'first-party app recording', provenance: `${src}: the real Cook with AI web app in a phone-sized browser replaying the recorded 2026-11-25 evaluation; 37.9 s, 720x1564, no audio; not an iPhone recording; test package labels as inputs (docs/ui/landing-evolve-20261207/CWAI_VIDEO.md).` });
   }
   const mark = gitBytes('LAUNCH_KIT/assets/brand/recipefix-mark-512.png');
@@ -42,7 +51,7 @@ export function stageScreens(st: Studio, withVideo: boolean) {
   return out;
 }
 
-const shot = (id: string, screen: keyof typeof SCREEN, c0: Crop, c1: Crop, extra: { kicker?: string; head?: HeadWord[][] } = {}, marks: Mark[] = []): RfScene =>
+const shot = (id: string, screen: keyof typeof SCREEN, c0: Crop, c1: Crop, extra: { kicker?: string; head?: HeadWord[][]; pair?: { old: string; next: string } } = {}, marks: Mark[] = []): RfScene =>
   ({ id, kind: 'shot', src: `rf/${screen}.png`, srcW: N.w, srcH: N.h, crop0: c0, crop1: c1, marks, ...extra } as RfScene);
 
 // ----- recorded text (verbatim) -----------------------------------------------------------------------------------------
@@ -74,13 +83,13 @@ export const INTRO_SCRIPT = [
   { id: 'end', text: 'RecipeFix. Free, no account to start.', minSeconds: 4.6 },
 ] as const;
 export const introScenes = (): RfScene[] => [
-  shot('hook', 'adapt', { x: 330, y: 1650, w: 860 }, { x: 350, y: 1680, w: 810 }, { kicker: 'Adapt · gluten-free · serves 4 to 6', head: [[{ t: 'Your recipe, rewritten' }], [{ t: 'for how you eat.', em: true }]] }, [{ x: 365, y: 1955, w: 700, h: 195, at: 14 }, { x: 365, y: 2172, w: 790, h: 150, at: 34 }]),
-  shot('bring', 'adapt', { x: 0, y: 860, w: 1206 }, { x: 40, y: 940, w: 1130 }, { kicker: 'Start with what you have' }, [{ x: 60, y: 925, w: 1090, h: 140, at: 16 }, { x: 60, y: 1478, w: 860, h: 100, at: 50 }]),
-  shot('adapt', 'parmesan', { x: 36, y: 1578, w: 962 }, { x: 40, y: 1590, w: 954 }, { kicker: 'What changed on the recipe' }, [{ x: 48, y: 1765, w: 1040, h: 125, at: 16 }, { x: 48, y: 1925, w: 1000, h: 150, at: 44 }, { x: 48, y: 2118, w: 1060, h: 75, at: 74 }]),
-  shot('steps', 'method', { x: 40, y: 640, w: 1120 }, { x: 40, y: 1090, w: 1120 }, { kicker: 'Steps rewritten, with a note' }, [{ x: 175, y: 795, w: 980, h: 190, at: 14 }, { x: 175, y: 1790, w: 1000, h: 190, at: 64 }]),
-  shot('plan', 'plan', { x: 0, y: 380, w: 1206 }, { x: 30, y: 560, w: 1146 }, { kicker: 'Plus · plan your week' }, [{ x: 45, y: 645, w: 590, h: 130, at: 18 }]),
-  shot('shop', 'grocery', { x: 0, y: 400, w: 1206 }, { x: 40, y: 1060, w: 1126 }, { kicker: 'Shopping list · grouped by aisle' }, [{ x: 170, y: 585, w: 560, h: 150, at: 12 }, { x: 50, y: 1830, w: 300, h: 70, at: 44 }, { x: 50, y: 2222, w: 300, h: 70, at: 60 }]),
-  shot('cook', 'cook', { x: 0, y: 180, w: 1206 }, { x: 30, y: 600, w: 1146 }, { kicker: 'Cook Mode · step by step' }, [{ x: 58, y: 500, w: 1100, h: 670, at: 14 }]),
+  shot('hook', 'adapt', { x: 0, y: 1100, w: 1206 }, { x: 30, y: 1160, w: 1146 }, { kicker: 'Adapt · gluten-free · serves 4 to 6', pair: CP_PAIRS[2] }, [{ x: 365, y: 1955, w: 700, h: 195, at: 10 }, { x: 365, y: 2172, w: 790, h: 150, at: 30 }]),
+  shot('bring', 'adapt', { x: 50, y: 840, w: 1100 }, { x: 50, y: 900, w: 1100 }, { kicker: 'Start with what you have' }, [{ x: 60, y: 925, w: 1090, h: 140, at: 16 }, { x: 60, y: 1478, w: 860, h: 100, at: 50 }]),
+  shot('adapt', 'parmesan', { x: 0, y: 700, w: 1206 }, { x: 40, y: 760, w: 1126 }, { kicker: 'What changed on the recipe' }, [{ x: 48, y: 1765, w: 1040, h: 125, at: 16 }, { x: 48, y: 1925, w: 1000, h: 150, at: 44 }, { x: 48, y: 2118, w: 1060, h: 75, at: 74 }]),
+  shot('steps', 'method', { x: 110, y: 640, w: 1100 }, { x: 110, y: 800, w: 1100 }, { kicker: 'Steps rewritten, with a note' }, [{ x: 175, y: 795, w: 980, h: 190, at: 14 }, { x: 175, y: 1790, w: 1000, h: 190, at: 64 }]),
+  shot('plan', 'plan', { x: 50, y: 380, w: 1100 }, { x: 50, y: 560, w: 1100 }, { kicker: 'Plus · plan your week' }, [{ x: 45, y: 645, w: 590, h: 130, at: 18 }]),
+  shot('shop', 'grocery', { x: 70, y: 400, w: 1000 }, { x: 70, y: 900, w: 1000 }, { kicker: 'Shopping list · grouped by aisle' }, [{ x: 170, y: 585, w: 560, h: 150, at: 12 }, { x: 50, y: 1830, w: 300, h: 70, at: 44 }, { x: 50, y: 2222, w: 300, h: 70, at: 60 }]),
+  shot('cook', 'cook', { x: 50, y: 180, w: 1100 }, { x: 50, y: 700, w: 1100 }, { kicker: 'Cook Mode · step by step' }, [{ x: 58, y: 500, w: 1090, h: 670, at: 14 }]),
   { id: 'end', kind: 'end', mark: 'brand/recipefix-mark-512.png', line: 'Ingredients and steps, rewritten.', sub: 'Free, no account to start.', plus: 'Planning a week is part of Plus.', fine: FINE_APP },
 ];
 
@@ -92,13 +101,12 @@ export const BA_SCRIPT = [
   { id: 'marked', text: 'On the recipe, changed lines and rewritten steps are marked.', minSeconds: 5.0 },
   { id: 'end', text: 'RecipeFix. Ingredients and steps, rewritten.', minSeconds: 4.4 },
 ] as const;
-const baHead = [[{ t: 'Gluten-free,' }], [{ t: 'for six', em: true }, { t: 'instead of four.' }]];
 export const baScenes = (): RfScene[] => [
-  shot('hook', 'adapt', { x: 330, y: 1650, w: 860 }, { x: 350, y: 1680, w: 810 }, { kicker: 'A recorded adaptation', head: baHead }, [{ x: 365, y: 1955, w: 700, h: 195, at: 14 }, { x: 365, y: 2172, w: 790, h: 150, at: 34 }]),
-  { id: 'lines', kind: 'redpen', kicker: 'Gluten-free · serves 4 to 6', pairs: CP_PAIRS, foot: 'Lines are from the recorded result, word for word.' },
-  { id: 'step', kind: 'stepdiff', kicker: 'The browning step', before: CP_STEP_BEFORE, after: CP_STEP_AFTER, hi: CP_STEP_HI, note: CP_STEP_NOTE, beforeLabel: 'As written', afterLabel: 'Rewritten for six' },
-  shot('marked', 'method', { x: 40, y: 640, w: 1120 }, { x: 40, y: 1090, w: 1120 }, { kicker: 'On the recipe in the app' }, [{ x: 175, y: 795, w: 980, h: 190, at: 14 }, { x: 175, y: 1790, w: 1000, h: 190, at: 64 }]),
-  { id: 'end', kind: 'end', mark: 'brand/recipefix-mark-512.png', line: 'Ingredients and steps, rewritten.', sub: 'Free, no account to start.', fine: FINE_APP },
+  shot('hook', 'adapt', { x: 0, y: 1100, w: 1206 }, { x: 30, y: 1160, w: 1146 }, { kicker: 'A recorded adaptation · serves 4 to 6', pair: CP_PAIRS[0] }, [{ x: 365, y: 1955, w: 700, h: 195, at: 10 }, { x: 365, y: 2172, w: 790, h: 150, at: 30 }]),
+  shot('lines', 'parmesan', { x: 0, y: 700, w: 1206 }, { x: 30, y: 760, w: 1146 }, { kicker: 'What changed · gluten-free · serves 4 to 6' }, [{ x: 48, y: 1765, w: 1040, h: 125, at: 14 }, { x: 48, y: 1925, w: 1000, h: 150, at: 52 }]),
+  { id: 'step', kind: 'stepdiff', kicker: 'The browning step', before: CP_STEP_BEFORE, after: CP_STEP_AFTER, hi: CP_STEP_HI, note: CP_STEP_NOTE, beforeLabel: 'As written', afterLabel: 'Rewritten for six', strip: STRIP_STEP },
+  shot('marked', 'method', { x: 110, y: 640, w: 1100 }, { x: 110, y: 800, w: 1100 }, { kicker: 'On the recipe in the app' }, [{ x: 175, y: 795, w: 980, h: 190, at: 14 }, { x: 175, y: 1790, w: 1000, h: 190, at: 64 }]),
+  { id: 'end', kind: 'end', mark: 'brand/recipefix-mark-512.png', line: 'Ingredients and steps, rewritten.', sub: 'Free, no account to start.', fine: FINE_APP, strip: STRIP_ADAPT },
 ];
 
 // ----- 4. Reel ------------------------------------------------------------------------------------------------------------
@@ -106,13 +114,13 @@ export const REEL_SCRIPT = [
   { id: 'hook', text: 'Gluten-free, for six. Watch the steps change.', minSeconds: 3.4 },
   { id: 'lines', text: 'Flour and breadcrumbs swap. Every amount rescales.', minSeconds: 4.2 },
   { id: 'step', text: 'Six cutlets means three batches, not two.', minSeconds: 5.6 },
-  { id: 'end', text: 'RecipeFix. Ingredients and steps, rewritten.', minSeconds: 4.0 },
+  { id: 'end', text: 'RecipeFix. Ingredients and steps, rewritten.', minSeconds: 4.6 },
 ] as const;
 export const reelScenes = (): RfScene[] => [
-  shot('hook', 'adapt', { x: 330, y: 1650, w: 860 }, { x: 350, y: 1680, w: 810 }, { kicker: 'Watch the steps change', head: [[{ t: 'Gluten-free,' }], [{ t: 'for six.', em: true }]] }, [{ x: 365, y: 1955, w: 700, h: 195, at: 10 }, { x: 365, y: 2172, w: 790, h: 150, at: 24 }]),
-  { id: 'lines', kind: 'redpen', kicker: 'Gluten-free · serves 4 to 6', pairs: CP_PAIRS },
-  { id: 'step', kind: 'stepdiff', kicker: 'The browning step', before: CP_STEP_BEFORE, after: CP_STEP_AFTER, hi: CP_STEP_HI, note: CP_STEP_NOTE, beforeLabel: 'As written', afterLabel: 'Rewritten for six' },
-  { id: 'end', kind: 'end', mark: 'brand/recipefix-mark-512.png', line: 'Ingredients and steps, rewritten.', sub: 'Free, no account to start.', fine: FINE_APP },
+  shot('hook', 'adapt', { x: 0, y: 1100, w: 1206 }, { x: 30, y: 1160, w: 1146 }, { kicker: 'Gluten-free · watch the steps change', pair: CP_PAIRS[1] }, [{ x: 365, y: 1955, w: 700, h: 195, at: 8 }, { x: 365, y: 2172, w: 790, h: 150, at: 22 }]),
+  shot('lines', 'parmesan', { x: 0, y: 700, w: 1206 }, { x: 30, y: 760, w: 1146 }, { kicker: 'What changed · gluten-free · serves 4 to 6' }, [{ x: 48, y: 1765, w: 1040, h: 125, at: 10 }, { x: 48, y: 1925, w: 1000, h: 150, at: 40 }]),
+  { id: 'step', kind: 'stepdiff', kicker: 'The browning step', before: CP_STEP_BEFORE, after: CP_STEP_AFTER, hi: CP_STEP_HI, note: CP_STEP_NOTE, beforeLabel: 'As written', afterLabel: 'Rewritten for six', strip: STRIP_STEP },
+  { id: 'end', kind: 'end', mark: 'brand/recipefix-mark-512.png', line: 'Ingredients and steps, rewritten.', sub: 'Free, no account to start.', fine: FINE_APP, strip: STRIP_ADAPT },
 ];
 
 // ----- 3. Cook with AI ----------------------------------------------------------------------------------------------------
@@ -130,20 +138,40 @@ export const CWAI_SCRIPT = [
 // Where each beat plays in the 37.9 s recording (CWAI_VIDEO.md, "Timed story"; checked against frames), and how it is cropped.
 // A beat that outlasts its footage holds the last frame, which for the answer is the natural pause.
 const CWAI_SEG: Record<string, { start: number; rate: number; c0: Crop; c1: Crop }> = {
-  ask: { start: 0.6, rate: 1.15, c0: { x: 0, y: 560, w: 720 }, c1: { x: 0, y: 780, w: 720 } },
-  ideas: { start: 5.0, rate: 1.0, c0: { x: 0, y: 240, w: 720 }, c1: { x: 0, y: 640, w: 720 } },
-  pick: { start: 11.2, rate: 1.1, c0: { x: 0, y: 560, w: 720 }, c1: { x: 0, y: 300, w: 720 } },
-  goal: { start: 16.9, rate: 1.0, c0: { x: 0, y: 760, w: 720 }, c1: { x: 0, y: 330, w: 720 } },
-  estimate: { start: 23.4, rate: 0.6, c0: { x: 0, y: 700, w: 720 }, c1: { x: 0, y: 860, w: 720 } },
-  changed: { start: 26.6, rate: 0.8, c0: { x: 0, y: 520, w: 720 }, c1: { x: 0, y: 380, w: 720 } },
-  cook: { start: 33.0, rate: 1.0, c0: { x: 0, y: 700, w: 720 }, c1: { x: 0, y: 850, w: 720 } },
+  ask: { start: 0.6, rate: 1.15, c0: { x: 0, y: 470, w: 720 }, c1: { x: 0, y: 520, w: 720 } },
+  ideas: { start: 5.0, rate: 1.0, c0: { x: 0, y: 120, w: 720 }, c1: { x: 0, y: 420, w: 720 } },
+  pick: { start: 11.2, rate: 1.1, c0: { x: 0, y: 100, w: 720 }, c1: { x: 0, y: 260, w: 720 } },
+  goal: { start: 16.9, rate: 1.0, c0: { x: 0, y: 300, w: 720 }, c1: { x: 0, y: 150, w: 720 } },
+  estimate: { start: 23.4, rate: 0.6, c0: { x: 0, y: 452, w: 720 }, c1: { x: 0, y: 452, w: 720 } },
+  changed: { start: 26.6, rate: 0.8, c0: { x: 0, y: 200, w: 720 }, c1: { x: 0, y: 380, w: 720 } },
+  cook: { start: 33.0, rate: 1.0, c0: { x: 0, y: 452, w: 720 }, c1: { x: 0, y: 452, w: 720 } },
 };
 const DEMO_KICKER = 'Cook with AI · Plus · recorded demo';
 const CWAI_KICK: Record<string, string> = { ask: DEMO_KICKER, ideas: DEMO_KICKER, pick: DEMO_KICKER, goal: 'At least 35 g protein, under 650 cal', changed: 'A line added, steps 2 and 3 rewritten', estimate: 'Estimate, for this recipe', cook: 'Ask while you cook' };
 export const cwaiScenes = (_beats?: ReadonlyArray<{ id: string; frames: number }>): RfScene[] => [
-  ...Object.entries(CWAI_SEG).map(([id, g]): RfScene => ({ id, kind: 'shot', kicker: CWAI_KICK[id], src: 'rf/cwai.mp4', srcW: V.w, srcH: V.h, video: { start: g.start, rate: g.rate }, crop0: g.c0, crop1: g.c1 })),
+  ...Object.entries(CWAI_SEG).map(([id, g]): RfScene => ({ id, kind: 'shot', kicker: CWAI_KICK[id], ...(id === 'ask' ? { head: [[{ t: 'Three photos,' }], [{ t: 'one dinner for two.', em: true }]] } : {}), src: 'rf/cwai.mp4', srcW: V.w, srcH: V.h, video: { start: g.start, rate: g.rate }, crop0: g.c0, crop1: g.c1 })),
   { id: 'end', kind: 'end', mark: 'brand/recipefix-mark-512.png', line: 'Ask about a recipe while you cook, or have it changed.', sub: 'RecipeFix is free, no account to start.', plus: 'Cook with AI is part of Plus.',
-    fine: 'Recorded Nov 25 evaluation using test images. Answers are recorded outputs, not live. Estimates apply to this recipe only. Web app recording, synthetic voiceover.' },
+    fine: 'Recorded Nov 25 evaluation using test images. Answers are recorded outputs, not live. Estimates apply to this recipe only. Web app recording, synthetic voiceover.', strip: STRIP_CWAI },
+];
+
+// ----- 5. One week, one list ------------------------------------------------------------------------------------------------
+export const WEEK_SCRIPT = [
+  { id: 'hook', text: 'Four dinners for the week. One grocery list.', minSeconds: 3.6 },
+  { id: 'plan', text: 'In Plus, choose your dinners for the week.', minSeconds: 3.8 },
+  { id: 'list', text: 'Then open the grocery list from the plan.', minSeconds: 3.8 },
+  { id: 'shop', text: 'One list, grouped by aisle, with what you already have marked.', minSeconds: 5.2 },
+  { id: 'free', text: 'A shopping list comes with every recipe, free.', minSeconds: 4.0 },
+  { id: 'cook', text: 'And Cook Mode takes you through it, step by step.', minSeconds: 4.2 },
+  { id: 'end', text: 'RecipeFix. Planning a week is part of Plus.', minSeconds: 4.6 },
+] as const;
+export const weekScenes = (): RfScene[] => [
+  shot('hook', 'plan', { x: 50, y: 380, w: 1100 }, { x: 50, y: 500, w: 1100 }, { kicker: 'Plus · plan your week', pair: { old: 'Four dinners, four lists', next: 'Four dinners, one list.' } }, [{ x: 40, y: 405, w: 420, h: 90, at: 14 }]),
+  shot('plan', 'plan', { x: 50, y: 900, w: 1100 }, { x: 50, y: 1000, w: 1100 }, { kicker: 'Plus · choose your dinners' }, [{ x: 420, y: 1130, w: 620, h: 160, at: 14 }, { x: 420, y: 1925, w: 540, h: 90, at: 44 }]),
+  shot('list', 'plan', { x: 50, y: 380, w: 1100 }, { x: 50, y: 560, w: 1100 }, { kicker: 'Plus · open the grocery list' }, [{ x: 45, y: 645, w: 590, h: 130, at: 16 }]),
+  shot('shop', 'grocery', { x: 60, y: 480, w: 820 }, { x: 60, y: 900, w: 820 }, { kicker: 'Shopping list · grouped by aisle' }, [{ x: 170, y: 585, w: 560, h: 150, at: 12 }, { x: 60, y: 1830, w: 300, h: 70, at: 44 }]),
+  shot('free', 'grocery', { x: 60, y: 1000, w: 820 }, { x: 60, y: 1100, w: 820 }, { kicker: 'Free with every recipe' }, [{ x: 200, y: 1230, w: 560, h: 70, at: 14 }]),
+  shot('cook', 'cook', { x: 50, y: 180, w: 1100 }, { x: 50, y: 700, w: 1100 }, { kicker: 'Cook Mode · step by step' }, [{ x: 58, y: 500, w: 1090, h: 670, at: 14 }]),
+  { id: 'end', kind: 'end', mark: 'brand/recipefix-mark-512.png', line: 'Plan your week, get one grocery list.', sub: 'Free, no account to start.', plus: 'Planning a week is part of Plus.', fine: FINE_APP, strip: STRIP_GROCERY },
 ];
 
 // ----- shared film machinery -----------------------------------------------------------------------------------------------
@@ -157,9 +185,9 @@ function foleyFor(beats: ReadonlyArray<{ id: string; from: number; frames: numbe
   });
   return c;
 }
-const visibleOf = (scenes: RfScene[]) => scenes.flatMap((s) => s.kind === 'shot' ? [s.kicker ?? '', ...(s.head ?? []).flatMap((l) => l.map((w) => w.t))] : s.kind === 'redpen' ? [s.kicker, s.foot ?? '', ...s.pairs.flatMap((p) => [p.old, p.next])] : s.kind === 'stepdiff' ? [s.kicker, s.before, s.after, s.note, s.beforeLabel, s.afterLabel] : [s.line, s.sub, s.plus ?? '', s.fine, 'RecipeFix', 'recipefix.app']).filter(Boolean);
+const visibleOf = (scenes: RfScene[]) => scenes.flatMap((s) => s.kind === 'shot' ? [s.kicker ?? '', s.pair?.old ?? '', s.pair?.next ?? '', ...(s.head ?? []).flatMap((l) => l.map((w) => w.t))] : s.kind === 'redpen' ? [s.kicker, s.foot ?? '', ...s.pairs.flatMap((p) => [p.old, p.next])] : s.kind === 'stepdiff' ? [s.kicker, s.before, s.after, s.note, s.beforeLabel, s.afterLabel] : [s.line, s.sub, s.plus ?? '', s.fine, 'RecipeFix', 'recipefix.app']).filter(Boolean);
 const FAKE_BEATS = (script: ReadonlyArray<{ id: string; minSeconds: number }>) => { let at = 0; return script.map((l) => { const frames = Math.round(l.minSeconds * FPS); const b = { id: l.id, from: at, frames }; at += frames; return b; }); };
-export const VISIBLE = { intro: () => visibleOf(introScenes()), ba: () => visibleOf(baScenes()), reel: () => visibleOf(reelScenes()), cwai: () => visibleOf(cwaiScenes()) };
+export const VISIBLE = { intro: () => visibleOf(introScenes()), ba: () => visibleOf(baScenes()), reel: () => visibleOf(reelScenes()), cwai: () => visibleOf(cwaiScenes()), week: () => visibleOf(weekScenes()) };
 
 const SOURCES = [
   { id: 'evidencePack', name: 'RecipeFix product evidence pack v1 (2026-12-08), the only source of claims', url: `file://${PACK}`, quote: 'Ingredients and steps, rewritten. Adapt a recipe for your diet, servings and substitutions. Free, no account to start.' },
@@ -181,9 +209,12 @@ const baseSpec = {
 const rfProps = (scenes: (beats: NarratedFilmSpec['props'] extends (n: infer P) => unknown ? P extends { beats: infer B } ? B : never : never) => RfScene[]) => (n: { beats: never; frames: number; audio: string; captions: never }) => ({ ...n, scenes: scenes(n.beats) });
 
 const mid = (beats: ReadonlyArray<{ from: number; frames: number }>) => beats.map((b) => b.from + Math.round(b.frames * 0.6));
+/** Where the caption plate sits at a frame: the read-back QA looks there instead of the default band. */
+const captionAt = (scenes: () => RfScene[]) => (frame: number, beats: ReadonlyArray<{ id: string; from: number; frames: number }>) => captionTopFor(scenes().find((s) => s.id === beats.find((b) => frame >= b.from && frame < b.from + b.frames)?.id));
 const mk = (over: Partial<NarratedFilmSpec> & Pick<NarratedFilmSpec, 'outName' | 'script' | 'band' | 'summary' | 'postText' | 'claims' | 'visibleCopy' | 'factMap' | 'props'>): NarratedFilmSpec => ({ ...baseSpec, foley: foleyFor, keyFrames: mid, ...over } as unknown as NarratedFilmSpec);
 
 export const INTRO_SPEC = mk({
+  captionTopAt: captionAt(introScenes),
   outName: 'recipefix-product-intro', script: INTRO_SCRIPT, band: { minSeconds: 30, maxSeconds: 45 }, platforms: ['tiktok', 'instagram'],
   summary: 'RecipeFix in one film: a recipe rewritten for diet and servings with rewritten steps, then plan, shop and cook, on real app screens.',
   postText: 'RecipeFix rewrites a recipe you already have for how you eat and how many you are feeding. Ingredients and steps, rewritten. Then plan your week (Plus), shop and cook. Free, no account to start. recipefix.app Voiceover added; screens recorded from the real app.',
@@ -192,6 +223,7 @@ export const INTRO_SPEC = mk({
   factMap: (id) => ({ kind: 'product_claim', sourceIds: ['evidencePack', 'nativeCapture'], ...{ claim: ({ hook: 'C1/C2', bring: 'pack section 1', adapt: 'C2, C1', steps: 'C1', plan: 'C6', shop: 'C5', cook: 'C7', end: 'C16, C1' } as Record<string, string>)[id] } }),
 });
 export const BA_SPEC = mk({
+  captionTopAt: captionAt(baScenes),
   outName: 'recipefix-before-after', script: BA_SCRIPT, band: { minSeconds: 20, maxSeconds: 30 }, platforms: ['tiktok', 'instagram'],
   summary: 'One recorded adaptation, Crispy Chicken Parmesan gluten-free for six: swapped and rescaled lines in red pen, the browning step before and after, and the marked recipe.',
   postText: 'One real adaptation: Crispy Chicken Parmesan, gluten-free, for six instead of four. The flour and breadcrumbs swap, every amount rescales, and the browning step is rewritten: three batches, not two. Ingredients and steps, rewritten. recipefix.app Voiceover added; recorded result.',
@@ -200,6 +232,7 @@ export const BA_SPEC = mk({
   factMap: (id) => ({ kind: 'product_claim', sourceIds: id === 'marked' ? ['evidencePack', 'nativeCapture'] : ['evidencePack', 'cpResult'], ...{ claim: ({ hook: 'C2', lines: 'C1, C2', step: 'C1', marked: 'C1 capture', end: 'C1' } as Record<string, string>)[id] } }),
 });
 export const REEL_SPEC = mk({
+  captionTopAt: captionAt(reelScenes),
   outName: 'recipefix-reel', script: REEL_SCRIPT, band: { minSeconds: 15, maxSeconds: 20 }, platforms: ['instagram', 'tiktok'], hookFloor: 1.0,
   summary: 'Instagram Reel cut: gluten-free for six, the red-pen swaps and the rewritten browning step, 18 seconds.',
   postText: 'Gluten-free, for six. Watch the steps change: flour and breadcrumbs swap, every amount rescales, three batches not two. Ingredients and steps, rewritten. Free, no account to start. recipefix.app Voiceover added; recorded result.',
@@ -208,6 +241,7 @@ export const REEL_SPEC = mk({
   factMap: (id) => ({ kind: 'product_claim', sourceIds: ['evidencePack', 'cpResult'], ...{ claim: ({ hook: 'C2', lines: 'C1, C2', step: 'C1', end: 'C1, C16' } as Record<string, string>)[id] } }),
 });
 export const CWAI_SPEC = mk({
+  captionTopAt: captionAt(cwaiScenes),
   outName: 'recipefix-cook-with-ai', script: CWAI_SCRIPT, band: { minSeconds: 25, maxSeconds: 40 }, platforms: ['tiktok', 'instagram'],
   stage: (st: Studio) => stageScreens(st, true),
   summary: 'Cook with AI feature story on the real recording: three photos and a question, ideas, a goal of at least 35 g protein under 650 cal, the change and the estimate, a question while cooking. Part of Plus.',
@@ -218,14 +252,25 @@ export const CWAI_SPEC = mk({
   uncertainty: 'The recording replays the 2026-11-25 evaluation in the web app (not an iPhone). Test package labels are inputs; answers are recorded model outputs; 38 g protein and 641 cal are estimates for that one recipe and not a promise. Cook with AI is Plus only (TIER_MATRIX). Review PENDING.',
 });
 
-export const FILM_SPECS = { intro: INTRO_SPEC, 'before-after': BA_SPEC, reel: REEL_SPEC, 'cook-with-ai': CWAI_SPEC } as const;
+export const WEEK_SPEC = mk({
+  captionTopAt: captionAt(weekScenes),
+  outName: 'recipefix-one-week-one-list', script: WEEK_SCRIPT, band: { minSeconds: 25, maxSeconds: 35 }, platforms: ['tiktok', 'instagram'],
+  summary: 'One week, one list: plan the dinners for a week, open the grocery list from the plan, see it grouped by aisle, then cook step by step, on real app screens (example kitchen). Planning a week is Plus; the shopping list for any recipe and Cook Mode are free.',
+  postText: 'Four dinners for the week, one grocery list. Plan your week and turn it into one grocery list (planning a week is part of Plus), grouped by aisle, then cook it step by step. A shopping list comes with every recipe, free. Free, no account to start. recipefix.app Voiceover added; screens recorded from the real app (example kitchen).',
+  claims: ['C5 A shopping list comes with every recipe.', 'C6 Plan your week and turn it into one grocery list. (Plus)', 'C7 Cook Mode, step by step.', 'C16 Free, no account to start.'],
+  visibleCopy: VISIBLE.week(), props: rfProps(() => weekScenes()) as never,
+  factMap: (id) => ({ kind: 'product_claim', sourceIds: ['evidencePack', 'nativeCapture'], ...{ claim: ({ hook: 'C5, C6 (sample week, 4 meals)', plan: 'C6', list: 'C6', shop: 'C6, C5 capture', free: 'C5', cook: 'C7', end: 'C6, C16' } as Record<string, string>)[id] } }),
+  uncertainty: 'Plan, grocery and Cook Mode screens are a seeded example kitchen (iPhone build 140); the plan shown is four meals over four days. Planning a week is Plus only (C6); the shopping list for any recipe is free (C5). "Four dinners, four lists" restates C5 (a list with every recipe) against C6 (one list for the week). No number beyond the four meals shown on the plan screen. Review PENDING.',
+});
+
+export const FILM_SPECS = { intro: INTRO_SPEC, 'before-after': BA_SPEC, reel: REEL_SPEC, 'cook-with-ai': CWAI_SPEC, week: WEEK_SPEC } as const;
 export type RfFilmKey = keyof typeof FILM_SPECS;
 export const makeRfFilm = (key: RfFilmKey, opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> => makeNarratedFilm(FILM_SPECS[key], opts);
 
 /** scripts.json for tools/kokoro-batch.py: one batch holds every film's lines so the text is single-sourced. */
 export function writeNarrationScripts(dir: string, only?: readonly string[]) {
   mkdirSync(dir, { recursive: true });
-  const body = Object.fromEntries(Object.entries({ intro: INTRO_SCRIPT, ba: BA_SCRIPT, reel: REEL_SCRIPT, cwai: CWAI_SCRIPT }).filter(([k]) => !only || only.includes(k)).map(([k, v]) => [k, v.map((l) => ({ id: l.id, text: l.text }))]));
+  const body = Object.fromEntries(Object.entries({ intro: INTRO_SCRIPT, ba: BA_SCRIPT, reel: REEL_SCRIPT, cwai: CWAI_SCRIPT, week: WEEK_SCRIPT }).filter(([k]) => !only || only.includes(k)).map(([k, v]) => [k, v.map((l) => ({ id: l.id, text: l.text }))]));
   writeJson(path.join(dir, 'scripts.json'), body);
   return path.join(dir, 'scripts.json');
 }

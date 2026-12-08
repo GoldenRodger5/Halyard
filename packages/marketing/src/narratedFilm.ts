@@ -37,6 +37,8 @@ export interface NarratedFilmSpec {
   extraDisclosures?: Record<string, unknown>;
   /** Platforms the post text is written for; default is a single TikTok-shaped video post. */
   platforms?: PlatformKey[];
+  /** Where the caption plate sits (px from the top) at a frame, when the film moves it off the default 1296; the caption read-back looks there. */
+  captionTopAt?: (frame: number, beats: ReadonlyArray<NarrationBeat>) => number;
 }
 
 export async function makeNarratedFilm(spec: NarratedFilmSpec, opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> {
@@ -68,7 +70,7 @@ export async function makeNarratedFilm(spec: NarratedFilmSpec, opts: { outDir: s
     check('audio.loudness', Boolean(loud && Math.abs(loud.lufs + 14) <= 1 && loud.peak <= -1.5), loud ? `${loud.lufs} LUFS, ${loud.peak} dBTP` : 'pending'),
   ];
   if (spec.pause) checks.push(check('puzzle.pause', narration.beats.find((b) => b.id === spec.pause!.beat)!.frames >= spec.pause.minSeconds * FPS, `A pause beat of at least ${spec.pause.minSeconds}s.`));
-  if (video) { checks.push(...await qaFilmCaptions(st, video, cueChecks(narration.captions))); checks.push(...motionChecks(video, { minWindow: spec.motionFloor, minHook: spec.hookFloor })); }
+  if (video) { checks.push(...await qaFilmCaptions(st, video, cueChecks(narration.captions).map((c) => ({ ...c, top: spec.captionTopAt?.(c.from, narration.beats) })))); checks.push(...motionChecks(video, { minWindow: spec.motionFloor, minHook: spec.hookFloor })); }
   const voices = narrationEvidence(st, narration.voiceImport, 'audio/episode.wav');
   const sources = spec.productionSources.map((file) => ({ id: file, sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))), licence: 'first-party original source; Inter/Lilita One SIL OFL fonts', provenance: 'Original illustration, kinetic type and animation authored in Halyard.' }));
   const script = spec.script.map((l) => ({ id: l.id, text: l.text }));
