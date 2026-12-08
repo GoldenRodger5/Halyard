@@ -35,12 +35,10 @@ export class OperatorAuthorityRefused extends Error {
   }
 }
 
-/** Words that name a role or a default, not a person. Compared to the whole actor, lowercased. */
-const PLACEHOLDER_ACTORS: readonly string[] = [
-  'human', 'operator', 'admin', 'administrator', 'owner', 'system', 'worker', 'default', 'unknown', 'anonymous',
-  'root', 'test', 'user', 'me', 'cli', 'script', 'null', 'undefined', 'none',
-];
-/** Local parts that only a default would produce (`system@host`, `unknown@host`). */
+/**
+ * Local parts that only a default would produce (`system@host`, `unknown@host`). A bare role word such
+ * as `admin` or `human` is not an email address at all, so the EMAIL check refuses it first.
+ */
 const DEFAULT_LOCAL_PARTS: readonly string[] = ['human', 'system', 'worker', 'default', 'unknown', 'anonymous', 'null', 'undefined', 'none', 'cli', 'script'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -51,7 +49,7 @@ export function requireNamedActor(actor: unknown): string {
   }
   const named = actor.trim();
   const local = named.split('@')[0]!.toLowerCase();
-  if (!EMAIL.test(named) || named.length > 254 || PLACEHOLDER_ACTORS.includes(named.toLowerCase()) || DEFAULT_LOCAL_PARTS.includes(local)) {
+  if (!EMAIL.test(named) || named.length > 254 || DEFAULT_LOCAL_PARTS.includes(local)) {
     throw new OperatorAuthorityRefused('actor_required', `"${named.slice(0, 80)}" is not a named operator. Use your own email address; a role or a default name cannot be recorded.`);
   }
   return named;
