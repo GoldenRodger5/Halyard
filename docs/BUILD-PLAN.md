@@ -1,3 +1,7 @@
+## December 8 — scoped next execution program
+
+Read [detailed next-phase plan](NEXT_PHASE_EXECUTION_20261208.md) for owner-directed execution, acceptance criteria and priorities. This expands the morning reconciliation; historical records below remain evidence, not current instructions. No runtime or publication authorization is implied.
+
 ## December 8 morning independent checkpoint
 
 See [overnight reconciliation](OVERNIGHT_RECONCILIATION_20261208.md) for current verified/partial/open phase state; historical receipts remain below.

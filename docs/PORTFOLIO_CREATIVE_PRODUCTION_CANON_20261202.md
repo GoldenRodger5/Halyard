@@ -1,3 +1,7 @@
+## December 8 — scoped next execution program
+
+Read [detailed next-phase plan](NEXT_PHASE_EXECUTION_20261208.md) for owner-directed execution, acceptance criteria and priorities. This expands the morning reconciliation; historical records below remain evidence, not current instructions. No runtime or publication authorization is implied.
+
 > **Current entry points:** [CANON.md](CANON.md) defines the four-branch operating model and creative/operational standards; [BUILD-PLAN.md](BUILD-PLAN.md) defines the owner-approved execution and qualification sequence. The research and source evidence below remain supporting scope.
 
 > **Implementation authority update:** Read [Halyard reconciliation and media pipeline implementation plan](HALYARD_RECONCILIATION_AND_MEDIA_PIPELINE_20261202.md) and the [complete Git ref inventory](HALYARD_REF_INVENTORY_20261202.md). These record the current branch/worktree audit, selected production tools, reusable character/illustration and footage capabilities, per-stage acceptance, and the required consolidation-first execution sequence. Do not mistake the existing draft PRs or historical test receipts for a qualified current integration. No runtime merge, installation, spend or publication was performed in this audit.
