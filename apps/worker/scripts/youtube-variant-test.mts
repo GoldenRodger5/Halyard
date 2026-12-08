@@ -18,6 +18,7 @@ import {
   categoryIdFor,
   getAdapter,
   openToken,
+  tokenRefreshDisabled,
   resolveVariant,
   validateYouTubeUpload,
   type PublishAccount,
@@ -61,6 +62,9 @@ async function main(): Promise<void> {
     const clientId = env.GOOGLE_CLIENT_ID ?? '';
     const clientSecret = env.GOOGLE_CLIENT_SECRET ?? '';
     if (!tokens.expiresAt || tokens.expiresAt.getTime() - Date.now() < 120_000) {
+      if (tokenRefreshDisabled(process.env)) {
+        throw new Error('HALYARD_TOKEN_REFRESH=off: this machine does not own the tokens, so it will not refresh one. Use a current access token or turn refresh on deliberately.');
+      }
       tokens = (await adapter.refresh(tokens as never, { clientId, clientSecret } as never)) as never;
       console.log('· refreshed the access token for this run');
     }
