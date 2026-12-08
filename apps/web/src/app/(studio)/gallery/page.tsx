@@ -35,7 +35,7 @@ const VIEWS = [
   {
     key: 'all',
     label: 'Everything',
-    statuses: ['pending_approval', 'failed', 'approved', 'scheduled', 'publishing',
+    statuses: ['draft', 'pending_approval', 'failed', 'approved', 'scheduled', 'publishing',
                'published', 'awaiting_manual_publish', 'rejected'],
   },
 ];

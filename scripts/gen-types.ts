@@ -14,7 +14,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
-const OUT = path.resolve(
+const outputArgument=process.argv.indexOf('--out');
+if(outputArgument>=0&&!process.argv[outputArgument+1])throw new Error('--out requires an output path');
+const OUT = outputArgument>=0?path.resolve(process.argv[outputArgument+1]!):path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '../packages/db/src/types.gen.ts',
 );

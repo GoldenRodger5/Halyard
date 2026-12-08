@@ -1,11 +1,29 @@
 'use server';
 
+import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { adjustmentById } from '@halyard/core';
 import { acceptProductionCalibration, rejectProductionCalibration } from '@halyard/db';
 import { query, one, pool } from '@/lib/db';
 import { fromDatetimeLocalValue } from '@/lib/format';
 import { requireOperator } from '@/lib/auth';
+import { recordExactPublicationApproval } from '@/lib/publicationApproval';
+
+export async function prepareExactPublication(formData:FormData):Promise<void>{
+  await requireOperator();
+  const id=String(formData.get('id')??'');
+  const {preparePublicationPreview}=await import('@/lib/publicationPreview');
+  await preparePublicationPreview(id);
+  revalidatePath(`/gallery/${id}`);
+}
+export async function captureRegisteredPublicationEvidence(formData:FormData):Promise<void>{
+  await requireOperator();
+  const {produceRegisteredPublicationEvidence}=await import('@/lib/publicationEvidenceProducer');await produceRegisteredPublicationEvidence(formData);revalidatePath(`/gallery/${String(formData.get('id')??'')}`);
+}
+export async function grantOriginalPublicationComponent(formData:FormData):Promise<void>{
+  await requireOperator();
+  const {recordFirstPartyComponentGrant}=await import('@/lib/publicationEvidenceProducer');await recordFirstPartyComponentGrant(formData);revalidatePath(`/gallery/${String(formData.get('id')??'')}`);
+}
 import {
   emptyTikTokOptions,
   gatesAfterEdit,
@@ -287,6 +305,7 @@ export async function approveItem(formData: FormData): Promise<void> {
     }
   }
 
+  await recordExactPublicationApproval(id, formData);
   await query(
     `update content_items
         set status = 'approved', approved_at = now()
@@ -796,10 +815,8 @@ export async function publishNow(formData: FormData): Promise<void> {
   // `pending_approval` would route around the review this whole screen is for.
   if (!['approved', 'scheduled'].includes(item.status)) return;
 
-  await query(
-    `update content_items set scheduled_at = now(), status = 'approved' where id = $1`,
-    [id],
-  );
+  await recordExactPublicationApproval(id, formData, { dueNow: true });
+  await query(`update content_items set status = 'approved' where id = $1`, [id]);
   await query(
     `insert into jobs (kind, payload, priority, dedupe_key)
      values ('publish', $1, 5, $2) on conflict do nothing`,
@@ -964,4 +981,23 @@ export async function markOverflowPosted(formData: FormData): Promise<void> {
   await query(`update content_items set overflow_posted_at = now() where id = $1`, [id]);
   await audit('overflow_posted', id, {});
   revalidatePath(`/gallery/${id}`);
+}
+
+/** Preserve imported holds in the existing audited owner review workflow. */
+export async function reconcileStudioSource(formData: FormData): Promise<void> {
+  await requireOperator();
+  const { recordStudioSourceReview } = await import('@/lib/studioSourceReview');
+  await recordStudioSourceReview(formData);
+  revalidatePath(`/gallery/${String(formData.get('id') ?? '')}`);
+}
+
+/** Canonical qualification is separate from exact publication authorization. */
+export async function qualifyImportedStudioSource(formData: FormData): Promise<void> {
+  await requireOperator();
+  const id = String(formData.get('id') ?? '');
+  let error: string | undefined;
+  try { const { qualifyStudioSource } = await import('@/lib/studioQualification'); await qualifyStudioSource(formData); }
+  catch (cause) { error = (cause instanceof Error ? cause.message : 'Source qualification is blocked.').slice(0,800); }
+  revalidatePath(`/gallery/${id}`);
+  redirect(`/gallery/${encodeURIComponent(id)}${error ? `?sourceReviewError=${encodeURIComponent(error)}` : ''}`);
 }

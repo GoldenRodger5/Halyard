@@ -1,0 +1,97 @@
+import React from 'react';
+import { PanCapacityStudy } from './PanCapacityStudy.js';
+import { Composition, registerRoot } from 'remotion';
+import { MethodShort, type MethodShortProps } from './MethodShort.js';
+import { ScreenShort } from './ScreenShort.js';
+import { QuizShort } from './QuizShort.js';
+import { RecipeShort } from './RecipeShort.js';
+import { AppShort } from './AppShort.js';
+import { ListShort } from './ListShort.js';
+import { FactCard, QuizDeck, SwapDeck } from './Slides.js';
+import { TransformShort } from './TransformShort.js';
+import { HistoryShort } from './HistoryShort.js';
+import { VersusShort } from './VersusShort.js';
+import { RecipeFixFilm } from './premium/RecipeFixFilm.js';
+import { IngredientSettle } from './premium/IngredientSettle.js';
+import { LeadFilm } from './lead/LeadFilm.js';
+import type { LeadProps } from './lead/types.js';
+import type { FilmProps } from './premium/types.js';
+import { GarlicComedy, type GarlicComedyProps } from './GarlicComedy.js';
+import { EggComedy, type EggComedyProps } from './EggComedy.js';
+import { CheeseMystery, type CheeseMysteryProps } from './CheeseMystery.js';
+import { ProductIntro, type ProductIntroProps } from './ProductIntro.js';
+
+const Root: React.FC = () => (
+  <>
+  <Composition id="PanCapacityStudy" component={PanCapacityStudy} width={1080} height={1920} fps={30} durationInFrames={150} defaultProps={{}}/>
+  <Composition id="GarlicClove" component={GarlicComedy as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*25} defaultProps={{beats:[],frames:30*25,audio:null,captions:[]} satisfies GarlicComedyProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as GarlicComedyProps).frames))})}/>
+  <Composition id="EggComedy" component={EggComedy as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 30} defaultProps={{ beats: [], frames: 30 * 30, audio: null } satisfies EggComedyProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as EggComedyProps).frames)) })}/>
+  <Composition id="CheeseMystery" component={CheeseMystery as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 75} defaultProps={{ beats: [], frames: 30 * 75, audio: null } satisfies CheeseMysteryProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as CheeseMysteryProps).frames)) })}/>
+  <Composition id="ProductIntro" component={ProductIntro as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 20} defaultProps={{ beats: [], frames: 30 * 20, audio: null, ingredient: '', originalMethod: '', rewrittenMethod: '' } satisfies ProductIntroProps} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as ProductIntroProps).frames)) })}/>
+  <Composition
+    id="ScreenShort"
+    component={ScreenShort as unknown as React.FC<Record<string, unknown>>}
+    width={1080}
+    height={1920}
+    fps={30}
+    durationInFrames={30 * 47}
+    defaultProps={{ shots: [], heads: [], hook: { kicker: '', text: '' }, close: { kicker: '', text: '' }, captions: [], audio: null, photo: '', photoLabel: '', screenLabel: '', data: { from: 4, to: 6 } }}
+  />
+  <Composition
+    id="MethodShort"
+    component={MethodShort as unknown as React.FC<Record<string, unknown>>}
+    width={1080}
+    height={1920}
+    fps={30}
+    durationInFrames={30 * 38}
+    defaultProps={{ beats: [], captions: [], audio: null, clips: [], photo: null, photoLabel: '', provenance: '', data: { from: 4, to: 6, amountBefore: '', amountAfter: '', amountLabel: '', broil: '', checkAt: '' } } satisfies MethodShortProps}
+  />
+  <Composition id="QuizShort" component={QuizShort as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 20} defaultProps={{ label: '', questions: [], close: { start: 0, headline: '', product: '', audio: null, photo: '' }, sfx: null }} />
+  <Composition id="RecipeShort" component={RecipeShort as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 30} defaultProps={{}} />
+  <Composition id="ListShort" component={ListShort as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 25} defaultProps={{}} />
+  <Composition id="HistoryShort" component={HistoryShort as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 35} defaultProps={{}} />
+  <Composition id="VersusShort" component={VersusShort as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 35} defaultProps={{}} />
+  <Composition id="AppShort" component={AppShort as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 20} defaultProps={{}} />
+  {/* Still formats (mk slides / mk image): frame n = slide n. */}
+  <Composition id="QuizDeckFeed" component={QuizDeck as unknown as React.FC<Record<string, unknown>>} width={1080} height={1350} fps={30} durationInFrames={30} defaultProps={{ canvas: 'feed', slides: [] }} />
+  <Composition id="QuizDeckTall" component={QuizDeck as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30} defaultProps={{ canvas: 'tall', slides: [] }} />
+  <Composition id="SwapDeckFeed" component={SwapDeck as unknown as React.FC<Record<string, unknown>>} width={1080} height={1350} fps={30} durationInFrames={30} defaultProps={{ canvas: 'feed', slides: [], footer: '' }} />
+  <Composition id="SwapDeckTall" component={SwapDeck as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30} defaultProps={{ canvas: 'tall', slides: [], footer: '' }} />
+  <Composition id="FactCard" component={FactCard as unknown as React.FC<Record<string, unknown>>} width={1080} height={1350} fps={30} durationInFrames={1} defaultProps={{ kicker: '', question: '', options: [], myth: false, photo: '', color: '#C1714F', foot: '' }} />
+  <Composition id="TransformShort" component={TransformShort as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30 * 30} defaultProps={{}} />
+  {/* Premium product films (mk film): width/height come from the props, so one component serves every cut. */}
+  <Composition
+    id="RecipeFixFilm"
+    component={RecipeFixFilm as unknown as React.FC<Record<string, unknown>>}
+    width={886}
+    height={1920}
+    fps={30}
+    durationInFrames={30 * 25}
+    defaultProps={{ cut: 'appstore', width: 886, height: 1920, footage: { src: '', size: [1320, 2868] }, layout: { x: 0, y: 0, scale: 1 }, frame: 'screen', clip: true, captionBox: { x: 0, y: 0, width: 800, size: 72, align: 'left' }, shots: [], outro: { frames: 60, line: '' } } satisfies FilmProps}
+    calculateMetadata={({ props }) => ({ width: (props as unknown as FilmProps).width, height: (props as unknown as FilmProps).height })}
+  />
+  <Composition
+    id="IngredientSettle"
+    component={IngredientSettle as unknown as React.FC<Record<string, unknown>>}
+    width={1080}
+    height={1920}
+    fps={30}
+    durationInFrames={30 * 4}
+    defaultProps={{ width: 1080, height: 1920, title: '', lines: [] }}
+    calculateMetadata={({ props }) => ({ width: Number(props.width), height: Number(props.height) })}
+  />
+  {/* H2 lead films (mk lead): one component, scenes + captions + audio come from the props. */}
+  <Composition
+    id="LeadFilm"
+    component={LeadFilm as unknown as React.FC<Record<string, unknown>>}
+    width={1080}
+    height={1920}
+    fps={30}
+    durationInFrames={30 * 40}
+    defaultProps={{ scenes: [], captions: [], audio: null, frames: 30 * 40 } satisfies LeadProps}
+    calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as LeadProps).frames)) })}
+  />
+  </>
+);
+
+registerRoot(Root);

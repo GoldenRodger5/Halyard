@@ -19,6 +19,9 @@
  * `docs/STUDIO_BUILD_PLAN.md` is the list this was checked against.
  */
 import Link from 'next/link';
+import { ImportedSourceReview } from '@/components/ImportedSourceReview';
+import { ExactPublicationReview, ExactPublicationConsent } from '@/components/ExactPublicationReview';
+import { PublicationEvidenceControls } from '@/components/PublicationEvidenceControls';
 import { notFound } from 'next/navigation';
 import { adjustmentsFor, type GateStatus } from '@halyard/core';
 import { PLATFORM_LABELS } from '@halyard/ui';
@@ -63,8 +66,9 @@ const GATE_MARK: Record<GateStatus, { mark: string; tone: string }> = {
   skipped: { mark: '·', tone: 'text-quiet' },
 };
 
-export default async function GalleryPiece({ params }: { params: Promise<{ id: string }> }) {
+export default async function GalleryPiece({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<{ sourceReviewError?: string }> }) {
   const { id } = await params;
+  const reviewError = (await searchParams)?.sourceReviewError;
   const item = await getQueueItem(id);
   if (!item) notFound();
   /* §494. What this piece cost, by who spent it. */
@@ -96,7 +100,7 @@ export default async function GalleryPiece({ params }: { params: Promise<{ id: s
    * The video is preferred when one exists, because it is the piece; the still
    * is a companion asset. Both remain in `preview_urls` for the strip below.
    */
-  const isVideoUrl = (url: string) => /\.(mp4|webm|mov)(\?|$)/i.test(url);
+  const isVideoUrl = (url: string) => /\.(mp4|webm|mov)(\?|$)/i.test(url) || /[?&]format=video(?:&|$)/.test(url);
   /*
    * External production providers attach assets rather than necessarily writing
    * a Halyard render row. Review must show the actual file either way — a media
@@ -769,11 +773,17 @@ export default async function GalleryPiece({ params }: { params: Promise<{ id: s
           </Sheet>
         ) : null}
 
+        {reviewError ? <p role="alert" className="rounded border border-danger p-3 text-sm">Source qualification remains blocked: {reviewError}</p> : null}
+        <ImportedSourceReview id={item.id} />
+        <PublicationEvidenceControls id={item.id}/>
+        <ExactPublicationReview id={item.id} />
+
         {item.status === 'pending_approval' ? (
           <>
             <div className="flex gap-2">
               <form action={approveItem} className="flex-1">
                 <input type="hidden" name="id" value={item.id} />
+                <ExactPublicationConsent id={item.id}/>
                 <Action
                   tone="brass"
                   full

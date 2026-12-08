@@ -1,5 +1,8 @@
 import type { NextConfig } from 'next';
+const isolatedDist=process.env.HALYARD_NEXT_DIST_DIR;
+if(isolatedDist&&!/^\.next-[a-z0-9-]+$/.test(isolatedDist))throw new Error('HALYARD_NEXT_DIST_DIR must be a bounded project-local .next-* output name.');
 const config: NextConfig = {
+  ...(isolatedDist?{distDir:isolatedDist,experimental:{cpus:1}}:{}),
   reactStrictMode: true,
   // Workspace packages ship TypeScript source rather than a build step, so Next
   // compiles them alongside the app. Keeps the monorepo free of a dist/ dance.
@@ -29,6 +32,7 @@ const config: NextConfig = {
   },
 
   webpack(config, { isServer }) {
+    if(isolatedDist)config.cache=false;
     // The workspace packages are ESM TypeScript and import with explicit `.js`
     // specifiers, which is what Node and vitest want. The bundler needs to be
     // told that a `.js` specifier may resolve to the `.ts` source next to it.

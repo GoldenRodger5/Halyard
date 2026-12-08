@@ -1,0 +1,1 @@
+{ "compilerOptions": { "jsx": "react-jsx", "jsxImportSource": "@revideo/2d/lib", "module": "esnext", "target": "es2022", "moduleResolution": "bundler", "skipLibCheck": true, "strict": true } }
