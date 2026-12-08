@@ -360,6 +360,18 @@ export interface PlatformAdapter {
   fetchDeliveryStatus?(submissionId: string, account: PublishAccount): Promise<DeliveryStatus>;
 
   /**
+   * Delete one published post. DECLARES delete support by existing: an adapter that
+   * lacks it is refused by `deletePublishedPost` with `delete_unsupported`, so a
+   * platform nobody has verified is never asked to delete. No adapter implements
+   * this today (2026-12-08); adding one is an owner decision recorded in
+   * docs/FIRST_PUBLICATION_CANARY_20261208.md.
+   */
+  deletePost?(
+    publication: { platformPostId: string; permalink?: string | null },
+    account: PublishAccount,
+  ): Promise<{ deleted: boolean; raw?: unknown }>;
+
+  /**
    * Read-only. Comments are surfaced in the inbox for a human to answer; there
    * is no method here that sends anything.
    */

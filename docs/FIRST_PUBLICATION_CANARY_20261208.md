@@ -39,14 +39,20 @@ Before the switch, read-only SQL by the owner or coordinator, and stop on any su
 
 ## 5. Idempotency and readback
 
-- Key: `halyard:publish:<contentItemId>:<accountId>:<first 16 of the approval snapshot sha256>`, stored on the claim row (`publications.raw_response.idempotencyKey`). Providers do not honour it (Blotato documents no idempotency key), so the unique `(content_item_id, account_id)` claim is the guard, and it is KEPT after an ambiguous response.
-- Readback: unified path settles through `reconcile_delivery` (`GET /v2/posts/:id`), then the owner opens the permalink on their own device. If the outcome is `unknown` (audit action `publish_outcome_unknown`, `publications.needs_reconciliation = true`) the owner checks the account timeline BEFORE anything else; there is no automated reconciler for unknown outcomes yet.
+- Key: `halyard:publish:<contentItemId>:<accountId>:<first 16 of the approval snapshot sha256>`, stored on the claim row (`publications.raw_response.idempotencyKey`). Providers do not honour it (Blotato documents no idempotency key), so the unique `(content_item_id, account_id)` claim is the guard, and it is KEPT after an ambiguous response. Nothing in the control layer ever releases, deletes or rewrites it.
+- Readback: unified path settles through `reconcile_delivery` (`GET /v2/posts/:id`), then the owner opens the permalink on their own device.
+- An `unknown` outcome (audit action `publish_outcome_unknown`, `publications.needs_reconciliation = true`, item left `publishing`) is settled by the owner, by hand, before anything else happens. Look at the account's own timeline first, then record exactly one answer, either on the gallery piece page ("Outcome unknown", operator-only) or by script (dry run by default, `--apply` writes):
+  - `pnpm tsx scripts/publication-control.ts reconcile <publicationId> --by <owner email> --decision published --permalink <https url> [--post-id <id>] --apply`. Needs the permalink or post id you verified. Marks the same claim row published and the item `published`.
+  - `... --decision not_published --note "<what you checked and saw>" --apply`. Nothing went out. The claim row STAYS and nothing is queued. The item becomes `failed` and can never post again: the worker aborts on the old claim, and the approve and publish-now actions refuse an item that has a claim. To try again, make a NEW content item and give it its own exact-snapshot approval, ledger attestation and explicit approve click.
+  - `... --decision still_unknown --note "<why you could not tell>" --apply`. Changes no state, keeps the flag, records who looked. Settle it later.
+  - Optional provider read: add `--verify-provider --submission-id <id>`. It runs only if `publishing_enabled` is on and only with that flag (otherwise it prints what it would do). It needs a Blotato submission id you already hold, writes nothing, and its result is attached to the decision as evidence. It is a provider read, so it counts against the authorisation in section 7 step 2.
+  - Every decision writes a `publication_reconciled` audit row: who, previous state, new state, evidence.
 
 ## 6. Rollback
 
 1. `publishing_enabled = false` on `/master/system` (blocks all later jobs; an in-flight job finishes).
-2. Delete the post natively in X (the owner's own session). Halyard has no delete-post path today; nothing deletes through the API.
-3. Leave the `publications` row as the record. Never delete drafts or placements. Re-approval is needed for any edit.
+2. Delete the post. No adapter declares delete support today, so `pnpm tsx scripts/publication-control.ts delete <publicationId> --by <owner email> --execute` is refused with `delete_unsupported` before any credential is read, and nothing is sent. Delete it natively in X with your own session, then record that: `... delete <publicationId> --by <owner email> --native --execute`. That makes no provider call, needs no switch, and marks the row `deleted` with who and when. (When an adapter later declares `deletePost`, the same command without `--native` calls it, only with publishing ON.) Both paths are dry runs without `--execute`.
+3. The `publications` row stays as the record: it keeps its post id, claim and audit history and gains `raw_response.outcome = 'deleted'` plus a `publication_deleted` audit row. The metrics collector skips it. Never delete drafts or placements. Re-approval is needed for any edit.
 
 ## 7. Owner approvals needed, in order (all explicit, none implied by this document)
 
@@ -64,7 +70,7 @@ only one in which every step can succeed, checked against the code:
    first-contact publish instead.
 3. **Owner ledger review, then attest** (needs no approval yet). Write your review in the critique ledger
    (`pnpm mk critique add`, reviewer = owner) and run
-   `pnpm mk critique attest --asset <id> --version <sha> --copy-file <post.txt>` with the server key. Save the
+   `pnpm mk critique attest --asset <id> --copy-file <post.txt>` with the server key (`--version <sha>` only asserts the version you expect; every approved hash is computed from the asset folder, its proven Instagram JPEG derivatives and the copy file, and `--sha` is refused). Save the
    printed JSON. A reviewer score or a waived automated check is refused here. The copy file must be byte
    for byte the adapter body (`payload.item.body` in the snapshot): copy it from the gallery's exact preview,
    not from a document, because a changed space or newline is a different hash and step 5 refuses it.
@@ -88,6 +94,6 @@ only one in which every step can succeed, checked against the code:
    after the refresh (a busy poller), it is blocked, not posted: refresh again and re-queue. Then watch the
    job and switch `publishing_enabled` off.
 8. **Confirm** the public permalink yourself and say "keep" or "delete". An `unknown` outcome
-   (`publish_outcome_unknown`) means check the account timeline before anything else; nothing is retried.
+   (`publish_outcome_unknown`) means check the account timeline before anything else and then settle it with the reconcile command in section 5; nothing is retried. To remove the post, see section 6.
 
 Do not execute until every blank in section 1 is filled by the owner.
