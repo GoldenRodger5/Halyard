@@ -29,15 +29,25 @@ Total: 13 videos, 4 carousels, 4 images, 12 text posts. All video is 1080x1920, 
 burned in and inside the safe zone, loudness about -14 LUFS, a complete readable frame 0 (it is
 the cover), and at least 1 s of hold after the last spoken word.
 
-## 3. Inventory against the set (2026-12-08)
+## 3. Inventory against the set (2026-12-08, end of day)
 
-| Row | Have | Still to make |
+All 33 pieces exist. The owner gallery
+(`/Volumes/T9/Halyard-media/claude-20261208-owner-gallery/index.html`, regenerate with
+`critique gallery`) is the live inventory: scores, open findings and owner gates per piece.
+
+| Row | Made | Notes |
 |---|---|---|
-| A brand video (8) | 5: half egg, three-minute rest, tomato court, berry trivia, pilot (fix pass running) | 3: one more Pip technique, one more trivia, one more history or science |
-| B product video (5) | 4: intro, before and after, Cook with AI story, Reel cut (layout pass needed) | 1: "one week, one list" (Plan, Shop, Cook) |
-| C carousel (4) | 2: what changes when a recipe is adapted; one grocery list for the week | 2: how to halve a recipe properly (utility, no product); what Cook with AI does (Plus stated) |
-| D image (4) | 0 | 4: two before and after cards, one trivia card, one Pip tip card |
-| E text (12) | 10 | 2 |
+| A brand video (8) | 8 | half egg, three-minute rest, tomato court, berry trivia, pilot, damp cloth under the board, true nut puzzle, popsicle story |
+| B product video (5) | 5 | intro, before and after, Cook with AI story, Reel cut, plan your dinners |
+| C carousel (4) | 4 | what changes; halve a recipe; one grocery list (slides 4 and 5 typeset and labelled); Cook with AI |
+| D image (4) | 4 | two before and after cards, berry puzzle card, Pip halving card |
+| E text (12) | 12 | x-posts-v2 |
+
+The week 3 product video was first made as "one week, one list". It failed three review rounds
+because no genuine capture of a four-dinner merged list exists (planning is gated to Plus and
+the eval account has no Plus). The concept was replaced with "plan your dinners": four planned
+dinners, tonight's dish, its own free list, Cook Mode. A genuine merged-list film needs a
+capture from a Plus account and is an owner decision.
 
 ## 4. Order (three videos a week; product never two days running)
 
@@ -45,8 +55,8 @@ the cover), and at least 1 s of hold after the last spoken word.
 |---|---|---|---|---|
 | 1 Meet it | Pip half egg (A) | Product intro (B) | Berry trivia (A) | Carousel: what changes; 3 text; 1 image |
 | 2 See it work | Three-minute rest (A) | Before and after (B) | Tomato court (A) | Carousel: halve a recipe; 3 text; 1 image |
-| 3 The week | New Pip technique (A) | One week, one list (B) | New trivia (A) | Carousel: one grocery list; 3 text; 1 image |
-| 4 Cook with AI | New history or science (A) | Cook with AI story (B) | Pilot, 65 to 90 s (A) | Carousel: Cook with AI; Reel cut (B) as a mid-week extra; 3 text; 1 image |
+| 3 The week | Damp cloth under the board (A) | Plan your dinners (B) | True nut puzzle (A) | Carousel: one grocery list; 3 text; 1 image |
+| 4 Cook with AI | Popsicle story (A) | Cook with AI story (B) | Pilot, 65 to 90 s (A) | Carousel: Cook with AI; Reel cut (B) as a mid-week extra; 3 text; 1 image |
 
 Per platform, from the qualification: Instagram takes everything. YouTube Shorts takes all video,
 private first. X takes text and single images now (video upload is unverified). Threads takes text
