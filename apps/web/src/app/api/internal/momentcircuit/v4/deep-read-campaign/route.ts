@@ -10,6 +10,7 @@ import {
 import {extractResponseTextAndCitations} from '@/lib/momentcircuit/v4-trend-research';
 import {reserveHalyardSpend,settleHalyardSpend} from '@/lib/halyard-spend-guard';
 import {openAiTokenCostUsd,responseWebSearchCallCount,responsesUsage,webSearchCostUsd} from '@/lib/openai-cost';
+import {generationRefusal} from '@/lib/switchGates';
 
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
@@ -140,6 +141,9 @@ export async function POST(request:NextRequest){
   try{authorize(request);}catch{
     return NextResponse.json({error:'UNAUTHORIZED'},{status:401});
   }
+  // The global generation kill switch: after authentication, before any model call.
+  const switchRefusal=await generationRefusal();
+  if(switchRefusal) return switchRefusal;
 
   let body:Record<string,unknown>;
   try{body=await request.json() as Record<string,unknown>;}catch{

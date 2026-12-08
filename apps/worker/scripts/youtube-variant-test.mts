@@ -16,6 +16,7 @@ import pg from 'pg';
 import { readFileSync } from 'node:fs';
 import {
   categoryIdFor,
+  assertPublishingOn,
   getAdapter,
   openToken,
   tokenRefreshDisabled,
@@ -42,6 +43,10 @@ async function main(): Promise<void> {
   const pool = new pg.Pool({ connectionString: env.DATABASE_URL, max: 2, connectionTimeoutMillis: 20_000 });
 
   try {
+    // The global publishing switch, before a token is opened or an adapter touched.
+    // The same row the worker's publish handler reads; it is not bypassed by a script.
+    await assertPublishingOn(pool);
+
     const row = (
       await pool.query(
         `select handle, platform_user_id, capability_state, access_token_enc, refresh_token_enc,

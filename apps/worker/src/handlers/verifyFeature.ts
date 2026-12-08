@@ -21,6 +21,8 @@
 import { chromium, type Page } from 'playwright';
 import {
   checkFlowSafety,
+  paidActionSteps,
+  paidReplayAllowed,
   verdictFor,
   VERIFICATION_TTL_DAYS,
   type ExplorerStep,
@@ -115,6 +117,37 @@ export async function verifyFeatureHandler(job: Job, ctx: HandlerContext): Promi
       claimId,
       name: claim.name,
       refusals: safety.refusals.map((r) => `${r.rule} at ${r.stepName}`),
+    });
+    return;
+  }
+
+  /**
+   * A replay that would trigger a paid RecipeFix action is skipped, not run.
+   *
+   * Adapting a recipe is a real adaptation: one to twenty model calls and a
+   * credit, every six hours, with nobody watching. It runs only when the owner
+   * has set HALYARD_VERIFY_PAID_ACTIONS=on, which is off by default. The claim's
+   * status is left exactly as it was: a switch being off says nothing about
+   * whether the feature works, so it must neither verify nor refute it.
+   */
+  const paid = paidActionSteps(steps);
+  if (paid.length > 0 && !paidReplayAllowed(process.env)) {
+    await ctx.pool.query(
+      `update feature_claims
+          set last_verdict = $2,
+              last_attempt_at = now(),
+              attempts = attempts + 1,
+              updated_at = now()
+        where id = $1`,
+      [
+        claim.id,
+        `Skipped: replaying this would trigger a paid product action (${paid[0]!.why}) and HALYARD_VERIFY_PAID_ACTIONS is not on.`,
+      ],
+    );
+    ctx.log('feature claim replay skipped: paid action, switch off', {
+      claimId,
+      name: claim.name,
+      steps: paid.map((p) => p.stepName),
     });
     return;
   }

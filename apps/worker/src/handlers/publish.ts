@@ -34,6 +34,7 @@ import {
   sealToken,
   stampUtm,
   tiktokMediaUrl,
+  readPublishingSwitch,
   tokenRefreshDisabled,
   validateTikTokPost,
   type AiComponent,
@@ -171,12 +172,9 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
   if (!contentItemId) throw new Error('publish job has no contentItemId');
 
   // ── 0. The kill switch, before anything else ─────────────────────────────
-  const settings = await ctx.pool.query<{
-    publishing_enabled: boolean;
-    publishing_disabled_reason: string | null;
-  }>('select publishing_enabled, publishing_disabled_reason from settings where id = true');
-  if (!settings.rows[0]?.publishing_enabled) {
-    throw new PublishingDisabled(settings.rows[0]?.publishing_disabled_reason ?? null);
+  const publishing = await readPublishingSwitch(ctx.pool);
+  if (!publishing.enabled) {
+    throw new PublishingDisabled(publishing.reason);
   }
 
   const { rows: itemRows } = await ctx.pool.query<ContentRow>(
