@@ -138,6 +138,6 @@ const Drift: React.FC<{ frames: number; children: React.ReactNode }> = ({ frames
 const SCENES: Record<string, React.FC<{ bf: number }>> = { hook: () => <Hook/>, clue1: () => <Clue1/>, clue2: () => <Clue2/>, pause: ({ bf }) => <Pause bf={bf}/>, reveal: () => <Reveal/>, explain: () => <Explain/>, close: () => <Close/> };
 export const FoodPuzzle: React.FC<FoodPuzzleProps> = ({ beats, audio, captions }) => <AbsoluteFill><style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
   {beats.map((b) => { const Scene = SCENES[b.id]!; return <Sequence key={b.id} from={b.from} durationInFrames={b.frames}><Drift frames={b.frames}><Scene bf={b.frames}/></Drift></Sequence>; })}
-  <SynthVoiceNote beats={beats}/>
+  <SynthVoiceNote beats={beats} y={1372}/>
   <KineticCaptions cues={captions} accent={AMBER} pop={false} wordGap={0.3}/>
 </AbsoluteFill>;

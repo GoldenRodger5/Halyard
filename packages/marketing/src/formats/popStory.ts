@@ -14,7 +14,7 @@ export const POP_SCRIPT = [
   { id: 'name', text: 'He called them Eppsicles. His children said Pop\'s sicles.', minSeconds: 4.4 },
   { id: 'wait', text: 'He filed for a patent in 1923, eighteen years later.', minSeconds: 4.2 },
   { id: 'twist', text: 'The 1924 patent, frozen confectionery, describes test tubes and handle sticks.', minSeconds: 5.2 },
-  { id: 'close', text: 'The porch story is the popular account. The patent paper trail starts in 1923.', minSeconds: 5.0 },
+  { id: 'close', text: 'The popular story has it left outside overnight, but the paper trail starts in 1923.', minSeconds: 5.0 },
 ] as const;
 
 export function popFoley(beats: ReadonlyArray<{ id: string; from: number; frames: number }>): FoleyCue[] {
@@ -50,6 +50,6 @@ export const POP_SPEC: NarratedFilmSpec = {
   factMap: (id) => ({ kind: SOURCED.includes(id) ? 'sourced_fact' : 'original_fiction', sourceIds: SOURCED.includes(id) ? ['historyPopsicle', 'patent1505592'] : [] }),
   imagery: 'Original vector illustration and kinetic type (glass, popsicles, patent card); no photographs, footage, stock or product UI.',
   syntheticMedia: 'Synthetic narration (Kokoro, af_heart voice). Illustrated, not documentary footage; the glass, popsicles and patent card are generic illustrations, not the real patent drawings.',
-  uncertainty: 'Both pages were fetched on 2026-12-08 (HISTORY: HTTP 200; Google Patents US1505592A: HTTP 200, text read). The 1905 porch account is told as a story ("the story goes"): HISTORY presents it without a primary document and the film does not claim it is proven. The 1923 date is HISTORY\'s filing date; the patent text independently refers to an earlier application filed March 5, 1923. Patent 1,505,592 itself is a 1924 divisional. The Smithsonian page could not be fetched (403) and is not cited. Spelling "Eppsicles" follows HISTORY.',
+  uncertainty: 'Both pages were fetched on 2026-12-08 (HISTORY: HTTP 200; Google Patents US1505592A: HTTP 200, text read). The 1905 account is told as a story ("the story goes"): HISTORY presents it without a primary document and the film does not claim it is proven. The 1923 date is HISTORY\'s filing date; the patent text independently refers to an earlier application filed March 5, 1923. Patent 1,505,592 itself is a 1924 divisional. The Smithsonian page could not be fetched (403) and is not cited. Spelling "Eppsicles" follows HISTORY.',
 };
 export const makePopStory = (opts: { outDir: string; date?: string; stillsOnly?: boolean; scale?: number; narrationManifest?: string }): Promise<StudioRecord> => makeNarratedFilm(POP_SPEC, opts);

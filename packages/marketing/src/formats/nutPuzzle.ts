@@ -1,5 +1,6 @@
 import { NUT_VISIBLE_COPY, type NutPuzzleProps } from '../../video/NutPuzzle.js';
-import type { StudioRecord } from '../studio.js';
+import { FPS, type StudioRecord } from '../studio.js';
+import type { FoleyCue } from '../foley.js';
 import { makeNarratedFilm, type NarratedFilmSpec } from '../narratedFilm.js';
 import { puzzleFoley } from './foodPuzzle.js';
 
@@ -13,16 +14,18 @@ export const NUT_SCRIPT = [
   { id: 'hook', text: 'By strict botany, only one of these four is a true nut.', minSeconds: 4.2 },
   { id: 'clue1', text: 'Clue one. A true nut is a hard shelled fruit that does not open to release its seed.', minSeconds: 5.4 },
   { id: 'clue2', text: 'Clue two. A peanut is a legume. Its pods grow underground.', minSeconds: 4.8 },
+  { id: 'clue3', text: 'Clue three. Almonds and cashews are drupes, not true nuts.', minSeconds: 4.6 },
   { id: 'pause', text: 'Lock in your guess.', minSeconds: 5.4 },
   { id: 'reveal', text: 'The hazelnut.', minSeconds: 3.2 },
-  { id: 'explain', text: 'Its shell grows from the flower\'s ovary wall. Almonds and cashews are drupes.', minSeconds: 5.8 },
+  { id: 'explain', text: 'Its shell grows from the flower\'s ovary wall.', minSeconds: 4.0 },
   { id: 'close', text: 'By that strict definition, the hazelnut is the true nut.', minSeconds: 5.0 },
 ] as const;
+const clue3Foley = (beats: ReadonlyArray<{ id: string; from: number }>) => { const at = (f: number) => (beats.find((b) => b.id === 'clue3')!.from + f) / FPS; return [{ kind: 'whoosh', at: at(0), gain: 0.25 }, { kind: 'pop', at: at(40), gain: 0.32 }, { kind: 'pop', at: at(52), gain: 0.32 }, { kind: 'plink', at: at(66), gain: 0.26 }] satisfies FoleyCue[]; };
 export const NUT_PRODUCTION_SOURCES = ['video/NutPuzzle.tsx', 'video/trivia/kinetic.tsx', 'video/trivia/NutArt.tsx', 'video/KineticCaptions.tsx', 'video/props/KitchenProps.tsx', 'src/formats/nutPuzzle.ts', 'src/formats/foodPuzzle.ts', 'src/foley.ts', 'src/localNarration.ts', 'src/narratedFilm.ts', 'src/motionQa.ts', 'src/studio.ts', 'video/kit.tsx'];
-const SOURCED = ['clue1', 'clue2', 'reveal', 'explain', 'close'];
+const SOURCED = ['clue1', 'clue2', 'clue3', 'reveal', 'explain', 'close'];
 export const NUT_SPEC: NarratedFilmSpec = {
   studioId: 'nut-puzzle', compositionId: 'NutPuzzle', outName: 'which-is-a-true-nut', format: 'food-puzzle',
-  script: NUT_SCRIPT, band: { minSeconds: 20, maxSeconds: 40 }, foley: puzzleFoley, pause: { beat: 'pause', minSeconds: 5 },
+  script: NUT_SCRIPT, band: { minSeconds: 20, maxSeconds: 40 }, foley: (b) => [...puzzleFoley(b), ...clue3Foley(b)], pause: { beat: 'pause', minSeconds: 5 },
   props: (n) => ({ ...n } satisfies NutPuzzleProps),
   keyFrames: (beats) => beats.map((b) => b.from + Math.round(b.frames * 0.6)),
   summary: 'Food puzzle by elimination: which of peanut, almond, cashew and hazelnut is a true nut by the strict botanical definition. Clues knock cards out one by one; the hazelnut is left.',

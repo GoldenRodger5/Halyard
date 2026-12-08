@@ -11,8 +11,8 @@ import type { NarrationBeat } from '../src/localNarration.js';
 /** "Which of these is a true nut?" An ELIMINATION puzzle: the clues knock cards out one by one until one is left.
  * (The berry puzzle is a spot-the-odd-one-out; this one is the reverse, three wrong and one right.)
  */
-export const NUT_BEATS = ['hook', 'clue1', 'clue2', 'pause', 'reveal', 'explain', 'close'] as const;
-export const NUT_VISIBLE_COPY = ['FOOD PUZZLE', 'ONLY ONE IS A TRUE NUT', 'STRICT BOTANY', 'CLUE 1', 'HARD SHELL', 'DOES NOT OPEN BY ITSELF', 'CLUE 2', 'A PEANUT IS A LEGUME', 'PODS GROW UNDERGROUND', 'LEGUME', 'PICK ONE.', 'HAZELNUT', 'TRUE NUT', 'SHELL = OVARY WALL', 'DRUPE', 'Sources: Washington State, Oregon State, Illinois, NC State Extension', 'Voiceover is synthetic.'];
+export const NUT_BEATS = ['hook', 'clue1', 'clue2', 'clue3', 'pause', 'reveal', 'explain', 'close'] as const;
+export const NUT_VISIBLE_COPY = ['FOOD PUZZLE', 'ONLY ONE IS A TRUE NUT', 'STRICT BOTANY', 'CLUE 1', 'HARD SHELL', 'DOES NOT OPEN BY ITSELF', 'CLUE 2', 'A PEANUT IS A LEGUME', 'PODS GROW UNDERGROUND', 'LEGUME', 'CLUE 3', 'ALMONDS AND CASHEWS ARE DRUPES', 'DRUPE', 'PICK ONE.', 'HAZELNUT', 'TRUE NUT', 'SHELL = OVARY WALL', 'DRUPE', 'Sources: Washington State, Oregon State, Illinois, NC State Extension', 'Voiceover is synthetic.'];
 export const NUT_IDS: readonly NutId[] = ['peanut', 'almond', 'cashew', 'hazelnut'];
 export interface NutPuzzleProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[] }
 
@@ -29,7 +29,7 @@ const Card: React.FC<{ id: NutId; x: number; y: number; w?: number; h?: number; 
     <g opacity={1 - 0.62 * out} transform={`translate(0 ${label ? -26 : 0}) scale(${art})`}><NutArt id={id} mode={mode}/></g>
     {label && <text y={h / 2 - 26} textAnchor="middle" fontFamily="Lilita One" fontSize={Math.min(46, w / 8.6)} fill={CREAM} letterSpacing="2" opacity={1 - 0.5 * out}>{NUT_LABEL[id]}</text>}
     {out > 0 && <g opacity={out}><path d={`M${-w / 2 + 40} ${-h / 2 + 36}L${w / 2 - 40} ${h / 2 - 70}M${w / 2 - 40} ${-h / 2 + 36}L${-w / 2 + 40} ${h / 2 - 70}`} stroke={PINK} strokeWidth="16" strokeLinecap="round"/>
-      {tag && <g transform={`translate(0 ${h / 2 - 8})`}><rect x="-120" y="-34" width="240" height="56" rx="14" fill={INK} stroke={PINK} strokeWidth="5"/><text y="6" textAnchor="middle" fontFamily="Lilita One" fontSize="34" fill={PINK} letterSpacing="2">{tag}</text></g>}</g>}
+      {tag && <g transform={`translate(0 ${h / 2 + 6})`}><rect x="-110" y="-24" width="220" height="46" rx="12" fill={INK} stroke={PINK} strokeWidth="5"/><text y="9" textAnchor="middle" fontFamily="Lilita One" fontSize="30" fill={PINK} letterSpacing="2">{tag}</text></g>}</g>}
   </g>;
 };
 const TableNuts: React.FC = () => <PuzzleTable>
@@ -70,6 +70,15 @@ const Clue2: React.FC = () => {
   </Frame>;
 };
 
+const Clue3: React.FC = () => {
+  const f = useCurrentFrame();
+  return <Frame glow="#3A3220">
+    <Badge text="CLUE 3" at={0}/>
+    <KineticType y={560} size={84} lines={[[{ t: 'ALMONDS', at: 6, color: LIME }], [{ t: 'AND', at: 12 }, { t: 'CASHEWS', at: 16, color: LIME }], [{ t: 'ARE', at: 22 }, { t: 'DRUPES.', at: 26, color: AMBER }]]}/>
+    <Card id="almond" x={290} y={1060} w={400} h={240} out={ease(f, [40, 52], [0, 1], EASE.settle)} tag="DRUPE" at={0}/><Card id="cashew" x={790} y={1060} w={400} h={240} out={ease(f, [52, 64], [0, 1], EASE.settle)} tag="DRUPE" at={0}/>
+  </Frame>;
+};
+
 const Pause: React.FC<{ bf: number }> = ({ bf }) => {
   const f = useCurrentFrame();
   const start = Math.max(40, bf - 110);
@@ -77,7 +86,7 @@ const Pause: React.FC<{ bf: number }> = ({ bf }) => {
     <KineticType y={440} size={104} lines={[[{ t: 'PICK', at: 0 }, { t: 'ONE.', at: 6, color: AMBER }]]}/>
     <CountdownRing x={540} y={640} r={96} start={start} seconds={3}/>
     {f > start + 92 && <text x="540" y="672" textAnchor="middle" fontFamily="Lilita One" fontSize="92" fill={LIME}>TIME!</text>}
-    {NUT_IDS.map((id, i) => <Card key={id} id={id} x={[300, 780, 300, 780][i]!} y={[840, 840, 1130, 1130][i]!} h={270} at={2 + i * 3} out={id === 'peanut' ? ease(f, [14, 26], [0, 1], EASE.settle) : 0} tag={id === 'peanut' ? 'LEGUME' : undefined} bob={f > start ? 3 : 0}/>)}
+    {NUT_IDS.map((id, i) => <Card key={id} id={id} x={[300, 780, 300, 780][i]!} y={[840, 840, 1150, 1150][i]!} h={270} at={2 + i * 3} out={id === 'peanut' ? ease(f, [14, 26], [0, 1], EASE.settle) : 0} tag={id === 'peanut' ? 'LEGUME' : undefined} bob={f > start ? 3 : 0}/>)}
   </Frame>;
 };
 
@@ -110,11 +119,11 @@ const Close: React.FC = () => {
   const ids = NUT_IDS, tags = ['LEGUME', 'DRUPE', 'DRUPE', ''];
   return <Frame glow="#2F3A2A">
     <KineticType y={450} size={92} lines={[[{ t: 'STRICT', at: 0, color: LIME }, { t: 'BOTANY:', at: 6 }], [{ t: 'HAZELNUT', at: 12, color: AMBER }]]}/>
-    {ids.map((id, i) => <Card key={id} id={id} x={[300, 780, 300, 780][i]!} y={[690, 690, 930, 930][i]!} h={220} at={8 + i * 4} out={i < 3 ? ease(f, [20 + i * 8, 30 + i * 8], [0, 1], EASE.settle) : 0} tag={tags[i] || undefined} border={id === 'hazelnut' ? LIME : '#3A4157'}/>)}
-    <g opacity={ease(f, [60, 74], [0, 1], EASE.settle)}><rect x="60" y="1062" width="960" height="180" rx="22" fill="#1E2331" stroke="#3A4157" strokeWidth="4"/>
-      <text x="540" y="1104" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="34" fill="#C9CFE2">Sources: Washington State, Oregon State,</text>
-      <text x="540" y="1146" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="34" fill="#C9CFE2">Illinois, NC State Extension</text>
-      <text x="540" y="1210" textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize="38" fill={AMBER}>Voiceover is synthetic.</text></g>
+    {ids.map((id, i) => <Card key={id} id={id} x={[300, 780, 300, 780][i]!} y={[690, 690, 940, 940][i]!} h={220} at={8 + i * 4} out={i < 3 ? ease(f, [20 + i * 8, 30 + i * 8], [0, 1], EASE.settle) : 0} tag={tags[i] || undefined} border={id === 'hazelnut' ? LIME : '#3A4157'}/>)}
+    <g opacity={ease(f, [60, 74], [0, 1], EASE.settle)}><rect x="60" y="1104" width="960" height="180" rx="22" fill="#1E2331" stroke="#3A4157" strokeWidth="4"/>
+      <text x="540" y="1146" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="34" fill="#C9CFE2">Sources: Washington State, Oregon State,</text>
+      <text x="540" y="1188" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="34" fill="#C9CFE2">Illinois, NC State Extension</text>
+      <text x="540" y="1252" textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize="38" fill={AMBER}>Voiceover is synthetic.</text></g>
   </Frame>;
 };
 
@@ -123,7 +132,7 @@ const Drift: React.FC<{ frames: number; children: React.ReactNode }> = ({ frames
   const k = f / Math.max(1, frames);
   return <AbsoluteFill style={{ transform: `scale(${1 + 0.09 * k}) translateY(${-22 * k}px)`, transformOrigin: '50% 45%' }}>{children}</AbsoluteFill>;
 };
-const SCENES: Record<string, React.FC<{ bf: number }>> = { hook: () => <Hook/>, clue1: () => <Clue1/>, clue2: () => <Clue2/>, pause: ({ bf }) => <Pause bf={bf}/>, reveal: () => <Reveal/>, explain: () => <Explain/>, close: () => <Close/> };
+const SCENES: Record<string, React.FC<{ bf: number }>> = { hook: () => <Hook/>, clue1: () => <Clue1/>, clue2: () => <Clue2/>, clue3: () => <Clue3/>, pause: ({ bf }) => <Pause bf={bf}/>, reveal: () => <Reveal/>, explain: () => <Explain/>, close: () => <Close/> };
 export const NutPuzzle: React.FC<NutPuzzleProps> = ({ beats, audio, captions }) => <AbsoluteFill><style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
   {beats.map((b) => { const Scene = SCENES[b.id]!; return <Sequence key={b.id} from={b.from} durationInFrames={b.frames}><Drift frames={b.frames}><Scene bf={b.frames}/></Drift></Sequence>; })}
   <KineticCaptions cues={captions} accent={AMBER} pop={false} wordGap={0.3}/>
