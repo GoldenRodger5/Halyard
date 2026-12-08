@@ -52,6 +52,20 @@ export async function captureHandler(job: Job, ctx: HandlerContext): Promise<voi
     );
   }
 
+  const verifyOnly = job.payload.verifyOnly === true;
+  // Verification executes real clicks. Check every stage runFlowChain will
+  // execute before reading credentials, launching a browser or visiting a site.
+  const stages = [flow, ...(flow.requires ? [FLOWS[flow.requires]] : []),
+    ...Object.values(FLOWS).filter((candidate) => candidate.dependsOn === flow.id)];
+  const creditStage = stages.find((stage) => stage.consumesCredit);
+  if (verifyOnly && creditStage) {
+    ctx.log('capture verification skipped', {
+      flow: flow.id,
+      because: `${creditStage.id} consumes a product credit; verification is not credit authorization`,
+    });
+    return;
+  }
+
   const { rows: productRows } = await ctx.pool.query<{
     destinations: { web?: string };
     website_url: string | null;
@@ -78,8 +92,6 @@ export async function captureHandler(job: Job, ctx: HandlerContext): Promise<voi
 
   // The weekly gate verifies without recording: it proves the selectors still
   // resolve, which is the whole point of running it on a schedule.
-  const verifyOnly = job.payload.verifyOnly === true;
-
   const outDir = `${CAPTURE_ROOT}/${Date.now()}`;
   const browser = await chromium.launch({ headless: true });
 
