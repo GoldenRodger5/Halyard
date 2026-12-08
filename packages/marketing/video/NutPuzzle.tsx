@@ -12,7 +12,7 @@ import type { NarrationBeat } from '../src/localNarration.js';
  * (The berry puzzle is a spot-the-odd-one-out; this one is the reverse, three wrong and one right.)
  */
 export const NUT_BEATS = ['hook', 'clue1', 'clue2', 'pause', 'reveal', 'explain', 'close'] as const;
-export const NUT_VISIBLE_COPY = ['FOOD PUZZLE', 'ONLY ONE IS A TRUE NUT', 'STRICT BOTANY', 'CLUE 1', 'HARD SHELL', 'DOES NOT OPEN BY ITSELF', 'CLUE 2', 'A PEANUT IS A LEGUME', 'PODS GROW UNDERGROUND', 'LEGUME', 'PICK ONE.', 'HAZELNUT', 'TRUE NUT', 'SHELL = OVARY WALL', 'DRUPE SEED', 'Sources: Oregon State Extension; NC State Extension; Wikipedia'];
+export const NUT_VISIBLE_COPY = ['FOOD PUZZLE', 'ONLY ONE IS A TRUE NUT', 'STRICT BOTANY', 'CLUE 1', 'HARD SHELL', 'DOES NOT OPEN BY ITSELF', 'CLUE 2', 'A PEANUT IS A LEGUME', 'PODS GROW UNDERGROUND', 'LEGUME', 'PICK ONE.', 'HAZELNUT', 'TRUE NUT', 'SHELL = OVARY WALL', 'DRUPE', 'Sources: Washington State, Oregon State, Illinois, NC State Extension', 'Voiceover is synthetic.'];
 export const NUT_IDS: readonly NutId[] = ['peanut', 'almond', 'cashew', 'hazelnut'];
 export interface NutPuzzleProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[] }
 
@@ -100,20 +100,21 @@ const Explain: React.FC = () => {
     <g transform="translate(540 790) scale(1.5)"><NutArt id="hazelnut" mode="cut"/></g>
     <g opacity={a}><path d="M640 740L760 650" stroke={LIME} strokeWidth="6" strokeLinecap="round"/><text x="830" y="640" textAnchor="middle" fontFamily="Lilita One" fontSize="40" fill={CREAM}>STAYS CLOSED</text></g>
     <g opacity={b} transform={`translate(0 ${(1 - b) * 20})`}>
-      <Card id="almond" x={290} y={1120} w={400} h={240} out={1} tag="DRUPE SEED" at={0}/><Card id="cashew" x={790} y={1120} w={400} h={240} out={1} tag="DRUPE SEED" at={0}/>
+      <Card id="almond" x={290} y={1120} w={400} h={240} out={1} tag="DRUPE" at={0}/><Card id="cashew" x={790} y={1120} w={400} h={240} out={1} tag="DRUPE" at={0}/>
     </g>
   </Frame>;
 };
 
 const Close: React.FC = () => {
   const f = useCurrentFrame();
-  const ids = NUT_IDS, tags = ['LEGUME', 'DRUPE SEED', 'DRUPE SEED', ''];
+  const ids = NUT_IDS, tags = ['LEGUME', 'DRUPE', 'DRUPE', ''];
   return <Frame glow="#2F3A2A">
     <KineticType y={450} size={92} lines={[[{ t: 'STRICT', at: 0, color: LIME }, { t: 'BOTANY:', at: 6 }], [{ t: 'HAZELNUT', at: 12, color: AMBER }]]}/>
-    {ids.map((id, i) => <Card key={id} id={id} x={[300, 780, 300, 780][i]!} y={[840, 840, 1130, 1130][i]! - 10} h={262} at={8 + i * 4} out={i < 3 ? ease(f, [20 + i * 8, 30 + i * 8], [0, 1], EASE.settle) : 0} tag={tags[i] || undefined} border={id === 'hazelnut' ? LIME : '#3A4157'}/>)}
-    <g opacity={ease(f, [60, 74], [0, 1], EASE.settle)}><rect x="60" y="1496" width="960" height="100" rx="22" fill="#1E2331" stroke="#3A4157" strokeWidth="4"/>
-      <text x="540" y="1538" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="34" fill="#C9CFE2">Sources: Oregon State University Extension;</text>
-      <text x="540" y="1580" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="34" fill="#C9CFE2">NC State Extension; Wikipedia</text></g>
+    {ids.map((id, i) => <Card key={id} id={id} x={[300, 780, 300, 780][i]!} y={[690, 690, 930, 930][i]!} h={220} at={8 + i * 4} out={i < 3 ? ease(f, [20 + i * 8, 30 + i * 8], [0, 1], EASE.settle) : 0} tag={tags[i] || undefined} border={id === 'hazelnut' ? LIME : '#3A4157'}/>)}
+    <g opacity={ease(f, [60, 74], [0, 1], EASE.settle)}><rect x="60" y="1062" width="960" height="180" rx="22" fill="#1E2331" stroke="#3A4157" strokeWidth="4"/>
+      <text x="540" y="1104" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="34" fill="#C9CFE2">Sources: Washington State, Oregon State,</text>
+      <text x="540" y="1146" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="34" fill="#C9CFE2">Illinois, NC State Extension</text>
+      <text x="540" y="1210" textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize="38" fill={AMBER}>Voiceover is synthetic.</text></g>
   </Frame>;
 };
 

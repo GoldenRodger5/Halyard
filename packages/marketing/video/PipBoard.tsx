@@ -14,28 +14,28 @@ import type { NarrationBeat } from '../src/localNarration.js';
  * One gag (the runaway board), one technique, one payoff (the board stays, the carrot slice does not).
  */
 export const BOARD_BEATS = ['hook', 'slide', 'idea', 'tip', 'chop', 'relief'] as const;
-export const BOARD_VISIBLE_COPY = ['DAMP CLOTH', 'OR DAMP PAPER TOWEL', 'UNDER THE BOARD', 'SO IT DOES NOT MOVE', 'NSW Health, knife safety'];
+export const BOARD_VISIBLE_COPY = ['Voiceover is synthetic.', 'DAMP CLOTH', 'OR DAMP PAPER TOWEL', 'UNDER THE BOARD', 'SO IT DOES NOT MOVE', 'NSW Health, knife safety'];
 export interface PipBoardProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[]; direction?: Storyboard }
 
 export const BOARD_STORYBOARD: Storyboard = {
   hook: [
-    { id: 'a', from: 0, kind: 'world', purpose: 'Pip mid-chop; the board is already skidding away with the carrot on it (motion on frame 0).', shot: { shot: 'action', focus: [600, 860], screenY: 770 } },
+    { id: 'a', from: 0, kind: 'world', purpose: 'Pip mid-chop; the board is already skidding away with the carrot on it (motion on frame 0).', shot: { shot: 'establishing', focus: [620, 860], screenY: 790 } },
     { id: 'b', from: 70, kind: 'world', purpose: 'Reaction: Pip stares at the empty spot where the board was.', shot: { shot: 'reaction', focus: [470, 830], screenY: 770 } },
   ],
   slide: [{ id: 'a', from: 0, kind: 'world', purpose: 'The board slides left and right; Pip chases it down the counter.', shot: { shot: 'establishing', focus: [600, 860], screenY: 790 } }],
   idea: [
-    { id: 'a', from: 0, kind: 'world', purpose: 'Idea bulb; Pip fetches a cloth.', shot: { shot: 'action', focus: [560, 860], screenY: 770 } },
-    { id: 'b', from: 54, kind: 'world', purpose: 'Workbench: water drops darken the cloth.', shot: { shot: 'workbench', focus: [690, 940], screenY: 790 } },
+    { id: 'a', from: 0, kind: 'world', purpose: 'Idea bulb; Pip fetches a cloth.', shot: { shot: 'establishing', focus: [620, 860], screenY: 790 } },
+    { id: 'b', from: 54, kind: 'world', purpose: 'Workbench: water drops darken the cloth.', shot: { shot: 'workbench', focus: [600, 940], screenY: 790 } },
   ],
   tip: [
-    { id: 'a', from: 0, kind: 'world', purpose: 'The damp cloth is laid flat and the board set on top.', shot: { shot: 'workbench', focus: [690, 940], screenY: 790 } },
+    { id: 'a', from: 0, kind: 'world', purpose: 'The damp cloth is laid flat and the board set on top.', shot: { shot: 'establishing', focus: [600, 880], screenY: 790 } },
     { id: 'b', from: 80, kind: 'insert', purpose: 'Insert: the technique and its source.' },
   ],
   chop: [
-    { id: 'a', from: 0, kind: 'world', purpose: 'Pip chops, board locked in place.', shot: { shot: 'action', focus: [610, 880], screenY: 770 } },
-    { id: 'b', from: 70, kind: 'world', purpose: 'Detail: knife, board, towel, a pile of slices.', shot: { shot: 'detail', focus: [640, 950], screenY: 790 } },
+    { id: 'a', from: 0, kind: 'world', purpose: 'Pip chops, board locked in place.', shot: { shot: 'establishing', focus: [600, 880], screenY: 790 } },
+    { id: 'b', from: 70, kind: 'world', purpose: 'Detail: knife, board, towel, a pile of slices.', shot: { shot: 'action', focus: [600, 930], screenY: 790 } },
   ],
-  relief: [{ id: 'a', from: 0, kind: 'world', purpose: 'Pip proud beside the still board; one slice rolls away.', shot: { shot: 'reaction', focus: [560, 850], screenY: 770 } }],
+  relief: [{ id: 'a', from: 0, kind: 'world', purpose: 'Pip proud beside the still board; one slice rolls away.', shot: { shot: 'reaction', focus: [620, 850], screenY: 770 } }],
 };
 
 interface Out { act: PipAct; behind?: React.ReactNode; front?: React.ReactNode; held?: React.ReactNode }
@@ -66,7 +66,7 @@ const slicesAt = (n: number, bx: number, y: number) => Array.from({ length: n },
 function hook(f: number): Out {
   const a = pipBase(330);
   // the board skids right from frame 0; the knife is mid-chop; Pip lunges after it from frame 24
-  const bx = kf(f, [[0, 700], [26, 920], [60, 1010]], EASE.exit);
+  const bx = kf(f, [[0, 680], [26, 800], [48, 1000], [70, 1400]], EASE.exit);
   const px = f < 24 ? 330 : kf(f, [[24, 330], [56, 400]], EASE.settle);
   a.x = px; a.pose = f < 18 ? 'determined' : f < 70 ? 'alarmed' : 'skeptical'; a.look = 1; a.lean = f < 24 ? 0 : kf(f, [[24, 0], [40, 14]]); a.stride = f >= 24 && f < 56 ? f * 0.9 : 0;
   a.squash = f >= 8 && f < 18 ? 0.1 * Math.sin((f - 8) / 10 * Math.PI) : 0;
@@ -78,9 +78,9 @@ function hook(f: number): Out {
 }
 
 function slide(f: number): Out {
-  const bx = 620 + 270 * Math.sin(f * 0.075) + 40 * Math.sin(f * 0.19);
+  const bx = 620 + 210 * Math.sin(f * 0.075) + 25 * Math.sin(f * 0.19);
   const dir = Math.cos(f * 0.075) >= 0 ? 1 : -1;
-  const a = pipBase(bx - 280); a.x = Math.max(250, Math.min(760, bx - 280 * dir)); a.pose = 'strained'; a.look = dir; a.stride = f * 1.1; a.lean = 12 * dir;
+  const a = pipBase(bx - 280); a.x = Math.max(300, Math.min(700, bx - 280 * dir)); a.pose = 'strained'; a.look = dir; a.stride = f * 1.1; a.lean = 12 * dir;
   const knife = hold(a, a.x + 150 * dir, 880 + wob(f, 0.6, 12), 0);
   return { act: a,
     behind: <><g transform={`rotate(${Math.sin(f * 0.075) * 4} ${bx} ${BOARD_Y})`}><CuttingBoard x={bx} y={BOARD_Y} w={W}/><Carrot x={bx - 10 + wob(f, 0.4, 6)} y={BOARD_Y - 26}/></g><Lines x={bx - dir * W / 2} y={BOARD_Y - 10} dir={dir} o={0.85}/></>,
@@ -94,14 +94,14 @@ function idea(f: number): Out {
     const slide = kf(f, [[16, 1000], [44, 700]], EASE.settle);
     return { act: a, behind: <><CuttingBoard x={REST_X + 160} y={BOARD_Y} w={W}/><Carrot x={REST_X + 150} y={BOARD_Y - 26}/></>, front: <><Cloth x={slide} y={1034} w={300} damp={0} open={f > 16 ? 1 : 0}/>{f >= 14 && <Bulb x={a.x + 8} y={560} s={kf(f, [[14, 0], [22, 1.2], [30, 1]], EASE.settle)} f={f}/>}</> };
   }
-  const u = f - 54; a.pose = 'presenting'; a.x = 330;
+  const u = f - 54; a.pose = 'presenting'; a.x = 480;
   const damp = kf(u, [[22, 0], [46, 1]]);
-  return { act: a, behind: <><CuttingBoard x={REST_X + 260} y={BOARD_Y} w={W}/></>,
+  return { act: a, behind: <><CuttingBoard x={REST_X + 60} y={BOARD_Y} w={W}/></>,
     front: <><Cloth x={700} y={1034} w={300} damp={damp}/>{[0, 1, 2].map((i) => { const t = ((u - 4 - i * 9) % 30) / 30; return u > 4 + i * 9 && damp < 1 ? <g key={i} transform={`translate(${650 + i * 50} ${860 + t * 160})`} opacity={1 - Math.max(0, t - 0.7) * 3}><path d="M0-18Q16 4 0 14Q-16 4 0-18Z" fill="#9CDCD9" stroke={INK} strokeWidth="4"/></g> : null; })}</> };
 }
 
 function tip(f: number): Out {
-  const a = pipBase(330); a.look = 1; a.pose = f < 60 ? 'presenting' : 'proud'; a.lean = wob(f, 0.14, 2);
+  const a = pipBase(400); a.look = 1; a.pose = f < 60 ? 'presenting' : 'proud'; a.lean = wob(f, 0.14, 2);
   const drop = kf(f, [[8, -340], [38, 0]], EASE.settle);
   const sq = f >= 38 && f < 48 ? 0.06 * Math.sin((f - 38) / 10 * Math.PI) : 0;
   return { act: a, behind: <><Cloth x={700} y={1034} w={300} damp={1} open={kf(f, [[0, 0.2], [10, 1]], EASE.settle)}/><g transform={`translate(0 ${drop - sq * 80})`}><CuttingBoard x={700} y={BOARD_Y - 8} w={W}/><Carrot x={690} y={BOARD_Y - 34}/></g></>,
@@ -116,7 +116,7 @@ const TipInsert: React.FC<{ f: number }> = ({ f }) => {
     <g transform={`translate(540 ${700 + wob(f, 0.3, 2)}) scale(${pop})`}>
       <g transform="scale(2.4)"><rect x="-190" y="26" width="380" height="26" rx="8" fill="#D6B28A" stroke={INK} strokeWidth="5"/><rect x="-170" y="52" width="340" height="22" rx="8" fill="#7FB4C9" stroke={INK} strokeWidth="5"/><path d="M-160 63H160" stroke="#4F86A0" strokeWidth="4"/>
         <rect x="-230" y="74" width="460" height="16" fill="#A67C54" stroke={INK} strokeWidth="5"/><g transform="translate(0 6) scale(.7)"><Carrot x={0} y={10}/></g></g>
-      <path d="M-330 410L-250 490L-110 350" fill="none" stroke="#9BF2C3" strokeWidth="30" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="500" strokeDashoffset={500 * (1 - tick)}/>
+      <path d="M160 -300L230 -230L360 -390" fill="none" stroke="#9BF2C3" strokeWidth="30" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="500" strokeDashoffset={500 * (1 - tick)}/>
     </g>
     {lines.map((l, i) => <text key={l} x="540" y={1100 + i * 70} textAnchor="middle" fontFamily="Lilita One" fontSize={i === 1 ? 52 : 62} fill={i === 2 ? '#FFD76A' : CREAM} letterSpacing="2" opacity={Math.min(1, Math.max(0, (f - 4 - i * 4) / 8))}>{l}</text>)}
     <text x="540" y="1332" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="34" fill="#A7C4C1" opacity={Math.min(1, Math.max(0, (f - 20) / 10))}>NSW Health, knife safety</text>
@@ -127,17 +127,17 @@ const TipInsert: React.FC<{ f: number }> = ({ f }) => {
 };
 
 function chop(f: number): Out {
-  const a = pipBase(400); a.look = 1; a.pose = 'determined';
+  const a = pipBase(450); a.look = 1; a.pose = 'determined';
   const beat = 11, phase = (f % beat) / beat, down = phase < 0.45 ? phase / 0.45 : 0;
   const n = Math.min(14, Math.floor(f / beat));
   const wy = 830 + 62 * Math.sin(Math.min(1, down) * Math.PI / 2) * (phase < 0.45 ? 1 : 0) + (phase >= 0.45 ? 40 * (1 - (phase - 0.45) / 0.55) : 0);
   a.lean = 6 + 3 * down; a.squash = phase < 0.1 ? 0.05 : 0; a.stride = 0;
-  const knife = hold(a, 400 + 160 + Math.min(n, 14) * 4, wy, 0);
+  const knife = hold(a, 450 + 160 + Math.min(n, 14) * 4, wy, 0);
   return { act: a, behind: <><Cloth x={REST_X + 60} y={1034} w={300} damp={1}/><CuttingBoard x={REST_X + 60} y={BOARD_Y - 8} w={W}/>{slicesAt(n, REST_X - 120, BOARD_Y - 12)}<Carrot x={REST_X - 30 + n * 5} y={BOARD_Y - 34} s={Math.max(0.35, 1 - n * 0.048)}/></>, front: <>{knife}</> };
 }
 
 function relief(f: number): Out {
-  const a = pipBase(420); a.look = 1; a.pose = f < 40 ? 'proud' : f < 96 ? 'skeptical' : 'gleeful'; a.lean = wob(f, 0.12, 2);
+  const a = pipBase(480); a.look = 1; a.pose = f < 40 ? 'proud' : f < 96 ? 'skeptical' : 'gleeful'; a.lean = wob(f, 0.12, 2);
   a.R = pipLocal(a.x + 150, 870, a.x);
   const roll = kf(f, [[34, 0], [120, 1]], EASE.camera), rx = REST_X + 160 + roll * 380, ry = BOARD_Y - 22 + (roll > 0.55 ? (roll - 0.55) * 520 : 0);
   return { act: a, behind: <><Cloth x={REST_X + 60} y={1034} w={300} damp={1}/><CuttingBoard x={REST_X + 60} y={BOARD_Y - 8} w={W}/>{slicesAt(13, REST_X - 120, BOARD_Y - 12)}</>,
@@ -154,6 +154,7 @@ const BoardScene: React.FC<{ beat: NarrationBeat; board: Storyboard }> = ({ beat
 };
 export const PipBoard: React.FC<PipBoardProps> = ({ beats, audio, captions, direction = BOARD_STORYBOARD }) => <AbsoluteFill><style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
   {beats.map((b) => <Sequence key={b.id} from={b.from} durationInFrames={b.frames}><BoardScene beat={b} board={direction}/></Sequence>)}
+  {beats.length > 0 && (() => { const last = beats[beats.length - 1]!; return <Sequence from={last.from} durationInFrames={last.frames}><AbsoluteFill><svg width="1080" height="1920" viewBox="0 0 1080 1920"><rect x="250" y="1508" width="580" height="68" rx="20" fill="#10161A" opacity=".88"/><text x="540" y="1556" textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize="40" fill="#FFE9A8">Voiceover is synthetic.</text></svg></AbsoluteFill></Sequence>; })()}
   <KineticCaptions cues={captions} emphasis={['damp', 'towel', 'board', 'slides', 'fix', 'chops']}/>
 </AbsoluteFill>;
 void pick;

@@ -8,13 +8,13 @@ export const POP_SOURCES = [
   { id: 'patent1505592', name: 'US Patent 1,505,592, Frozen confectionery, Frank W. Epperson of Oakland, California, patented Aug. 19, 1924 (Google Patents)', url: 'https://patents.google.com/patent/US1505592A/en', quote: 'small containers which may be ordinary test tubes are charged with the liquid syrup from which the confection is frozen and the handle sticks are inserted thereinto ... This application is a division of my copending application, Serial No. 719,295, filed June 11, 1924, which, in turn, is a continuation in part as to all common subject-matter of my earlier copending application, Serial No. 622,830, filed March 5, 1923.' },
 ] as const;
 export const POP_SCRIPT = [
-  { id: 'hook', text: 'The story goes that an eleven year old invented the popsicle.', minSeconds: 4.8 },
-  { id: 'night', text: 'In 1905, Frank Epperson left soda powder, water and a stick outside overnight.', minSeconds: 5.6 },
-  { id: 'morning', text: 'By morning it was frozen. He ran the glass under hot water and pulled it out by the stick.', minSeconds: 6.2 },
-  { id: 'name', text: 'He called them Eppsicles. His own children said Pop\'s sicles. That name stuck.', minSeconds: 6.0 },
-  { id: 'wait', text: 'He filed for a patent in 1923, eighteen years after that night.', minSeconds: 5.0 },
-  { id: 'twist', text: 'The patent, granted in 1924, calls it frozen confectionery. It describes test tubes and a handle stick.', minSeconds: 6.4 },
-  { id: 'close', text: 'The porch story is the popular account. The patent paper trail starts in 1923.', minSeconds: 6.0 },
+  { id: 'hook', text: 'The story goes that an eleven year old invented the popsicle.', minSeconds: 4.2 },
+  { id: 'night', text: 'In 1905, Frank Epperson left soda powder, water and a stick outside overnight.', minSeconds: 5.4 },
+  { id: 'morning', text: 'By morning it was frozen. He pulled it out by the stick.', minSeconds: 5.0 },
+  { id: 'name', text: 'He called them Eppsicles. His children said Pop\'s sicles.', minSeconds: 4.4 },
+  { id: 'wait', text: 'He filed for a patent in 1923, eighteen years later.', minSeconds: 4.2 },
+  { id: 'twist', text: 'The 1924 patent, frozen confectionery, describes test tubes and handle sticks.', minSeconds: 5.2 },
+  { id: 'close', text: 'The porch story is the popular account. The patent paper trail starts in 1923.', minSeconds: 5.0 },
 ] as const;
 
 export function popFoley(beats: ReadonlyArray<{ id: string; from: number; frames: number }>): FoleyCue[] {
@@ -34,7 +34,7 @@ export const POP_PRODUCTION_SOURCES = ['video/PopStory.tsx', 'video/trivia/kinet
 const SOURCED = ['hook', 'night', 'morning', 'name', 'wait', 'twist', 'close'];
 export const POP_SPEC: NarratedFilmSpec = {
   studioId: 'pop-story', compositionId: 'PopStory', outName: 'the-popsicle-and-the-patent', format: 'food-history',
-  script: POP_SCRIPT, band: { minSeconds: 30, maxSeconds: 45 }, foley: popFoley,
+  script: POP_SCRIPT, band: { minSeconds: 30, maxSeconds: 40 }, foley: popFoley,
   props: (n) => ({ ...n } satisfies PopStoryProps),
   keyFrames: (beats) => beats.map((b) => b.from + Math.round(b.frames * 0.62)),
   summary: 'Food history in seven beats: the popular 1905 story of an eleven year old and a glass left outside, the name, the 1923 patent filing and what the 1924 patent document itself says.',

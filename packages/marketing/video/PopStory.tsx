@@ -9,7 +9,7 @@ import type { NarrationBeat } from '../src/localNarration.js';
 
 /** "The popsicle story": the popular 1905 account (History.com) against what Frank Epperson's own patent says (US 1,505,592, granted Aug. 19, 1924). */
 export const POP_BEATS = ['hook', 'night', 'morning', 'name', 'wait', 'twist', 'close'] as const;
-export const POP_VISIBLE_COPY = ['FOOD HISTORY', 'THE STORY GOES', 'AGE 11', 'POPSICLE?', '1905', 'SODA POWDER', 'WATER', 'STICK', 'OUTSIDE OVERNIGHT', 'FROZEN SOLID', 'HOT WATER', 'EPPSICLES', "POP'S 'SICLES", 'PATENT FILED 1923', '18 YEARS', 'US 1,505,592', 'FROZEN CONFECTIONERY', 'AUG. 19, 1924', 'TEST TUBES', 'HANDLE STICK', 'THE PAPER TRAIL STARTS IN 1923', 'Sources: History.com; US Patent 1,505,592'];
+export const POP_VISIBLE_COPY = ['FOOD HISTORY', 'THE STORY GOES', 'AGE 11', 'POPSICLE?', '1905', 'SODA POWDER', 'WATER', 'STICK', 'OUTSIDE OVERNIGHT', 'FROZEN SOLID', 'HOT WATER', 'EPPSICLES', "POP'S 'SICLES", 'PATENT FILED 1923', '18 YEARS', 'US 1,505,592', 'FROZEN CONFECTIONERY', 'AUG. 19, 1924', 'TEST TUBES', 'HANDLE STICK', 'THE PAPER TRAIL STARTS IN 1923', 'Sources: History.com; US Patent 1,505,592', 'Voiceover is synthetic.'];
 export interface PopStoryProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[] }
 
 const CREAM = '#FFF5DA', GOLD = '#FFD76A', ICE = '#9FE3FF', PINK = '#FF7AA2', INK = '#2A2433', PAPER = '#F3EBD7', LIME = '#C6F24E';
@@ -36,7 +36,7 @@ const Hook: React.FC = () => {
   return <Frame glow="#3A2A55">
     <KineticType y={440} size={96} lines={[[{ t: 'THE', at: -40 }, { t: 'STORY', at: -40, color: GOLD }, { t: 'GOES', at: -40, color: GOLD }]]}/>
     <KineticType y={600} size={110} lines={[[{ t: 'AGE', at: -40 }, { t: '11', at: -40, color: PINK }]]}/>
-    <Popsicle x={540} y={1000 + Math.sin(f * 0.12) * 14} color={PINK} s={2.5}/>
+    <Popsicle x={540} y={950 + Math.sin(f * 0.12) * 12} color={PINK} s={2.0}/>
     {f > 30 && <g transform={`translate(840 880) scale(${q})`}><text textAnchor="middle" fontFamily="Lilita One" fontSize="150" fill={GOLD} stroke={INK} strokeWidth="14" paintOrder="stroke">?</text></g>}
     {[0, 1, 2].map((i) => <Sparkle key={i} x={[300, 780, 540][i]!} y={[860, 900, 700][i]!} s={1.3} t={(f - 34 - i * 4) / 22}/>)}
   </Frame>;
@@ -52,7 +52,7 @@ const Night: React.FC = () => {
     <g transform={`translate(810 790) scale(${c})`}><rect x="-120" y="-70" width="240" height="120" rx="26" fill="#1E2331" stroke="#E3C28F" strokeWidth="6"/><text y="-8" textAnchor="middle" fontFamily="Lilita One" fontSize="40" fill={CREAM}>STIRRING</text><text y="34" textAnchor="middle" fontFamily="Lilita One" fontSize="40" fill={CREAM}>STICK</text></g>
     <Glass x={540} y={1130} fill={0.8} frozen={0} s={1.3}/>
     <g opacity={moon} transform="translate(860 1080)"><circle r="70" fill={GOLD}/><circle cx="26" cy="-14" r="62" fill="#1B2450"/></g>
-    <text x="540" y="1270" textAnchor="middle" fontFamily="Lilita One" fontSize="44" fill={CREAM} opacity={moon}>OUTSIDE OVERNIGHT</text>
+    <text x="860" y="1215" textAnchor="middle" fontFamily="Lilita One" fontSize="40" fill={CREAM} opacity={moon}>OUTSIDE</text><text x="860" y="1262" textAnchor="middle" fontFamily="Lilita One" fontSize="40" fill={CREAM} opacity={moon}>OVERNIGHT</text>
   </Frame>;
 };
 
@@ -102,7 +102,7 @@ const Twist: React.FC = () => {
       <text y="-170" textAnchor="middle" fontFamily="Lilita One" fontSize="46" fill="#7A2E2E" stroke="none">US 1,505,592</text>
       <text y="-110" textAnchor="middle" fontFamily="Lilita One" fontSize="64" fill={INK} stroke="none">FROZEN CONFECTIONERY</text>
       <text y="-52" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="36" fill="#5A4A60" stroke="none">granted AUG. 19, 1924</text>
-      <g opacity={l}><TestTube x={-190} y={110} a={-6}/><TestTube x={-60} y={110} a={4}/><TestTube x={70} y={110} a={-3}/><text x="250" y="76" textAnchor="middle" fontFamily="Lilita One" fontSize="36" fill={INK} stroke="none">TEST TUBES</text><text x="250" y="124" textAnchor="middle" fontFamily="Lilita One" fontSize="36" fill={INK} stroke="none">+ HANDLE STICK</text></g></g>
+      <g opacity={l}><TestTube x={-190} y={110} a={-6}/><TestTube x={-60} y={110} a={4}/><TestTube x={70} y={110} a={-3}/><text x="240" y="76" textAnchor="middle" fontFamily="Lilita One" fontSize="30" fill={INK} stroke="none">TEST TUBES</text><text x="240" y="118" textAnchor="middle" fontFamily="Lilita One" fontSize="30" fill={INK} stroke="none">+ HANDLE STICK</text></g></g>
   </Frame>;
 };
 
@@ -112,12 +112,12 @@ const Close: React.FC = () => {
   return <Frame glow="#2A3A4A">
     <KineticType y={450} size={80} lines={[[{ t: 'TWO', at: 0 }, { t: 'RECORDS', at: 4 }]]}/>
     <g transform={`translate(300 ${735 + 9 * Math.sin(f / 9)}) scale(${l})`}><rect x="-210" y="-230" width="420" height="460" rx="30" fill="#1E2331" stroke={PINK} strokeWidth="7"/><g transform="translate(0 -20) scale(1.0)"><Glass x={0} y={0} fill={0.8} frozen={1} s={1.0}/></g><text y="190" textAnchor="middle" fontFamily="Lilita One" fontSize="44" fill={CREAM}>THE PORCH STORY</text></g>
-    <g transform={`translate(780 ${735 + 9 * Math.sin(f / 9 + 2)}) scale(${r})`}><rect x="-210" y="-230" width="420" height="460" rx="30" fill="#1E2331" stroke={GOLD} strokeWidth="7"/><g transform="translate(0 -26)"><rect x="-120" y="-120" width="240" height="190" rx="10" fill={PAPER} stroke={INK} strokeWidth="5"/><text y="-60" textAnchor="middle" fontFamily="Lilita One" fontSize="32" fill="#7A2E2E">PATENT</text><text y="-10" textAnchor="middle" fontFamily="Lilita One" fontSize="52" fill={INK}>1923</text><TestTube x={-50} y={44} a={-6}/><TestTube x={50} y={44} a={5}/></g><text y="190" textAnchor="middle" fontFamily="Lilita One" fontSize="44" fill={CREAM}>THE PAPER TRAIL</text></g>
-    <g opacity={line}><rect x="70" y="1032" width="940" height="170" rx="26" fill="#1E2331" stroke="#3A4157" strokeWidth="5"/>
-      <text x="540" y="1082" textAnchor="middle" fontFamily="Lilita One" fontSize="40" fill={GOLD} letterSpacing="3">SOURCES</text>
-      <text x="540" y="1132" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="40" fill="#E4E8F4">History.com, Frozen History</text>
-      <text x="540" y="1180" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="40" fill="#E4E8F4">US Patent 1,505,592 (1924)</text></g>
-    <RevealStamp x={540} y={1330} at={110} text="1923" color={LIME} size={70} angle={-4}/>
+    <g transform={`translate(780 ${735 + 9 * Math.sin(f / 9 + 2)}) scale(${r})`}><rect x="-210" y="-230" width="420" height="460" rx="30" fill="#1E2331" stroke={GOLD} strokeWidth="7"/><g transform="translate(0 -26)"><rect x="-120" y="-130" width="240" height="250" rx="10" fill={PAPER} stroke={INK} strokeWidth="5"/><text y="-92" textAnchor="middle" fontFamily="Lilita One" fontSize="30" fill="#7A2E2E">PATENT</text><text y="-42" textAnchor="middle" fontFamily="Lilita One" fontSize="52" fill={INK}>1923</text><g transform="translate(0 74) scale(.5)"><TestTube x={-80} y={0} a={-6}/><TestTube x={80} y={0} a={5}/></g></g><text y="190" textAnchor="middle" fontFamily="Lilita One" fontSize="44" fill={CREAM}>THE PAPER TRAIL</text></g>
+    <g opacity={line}><rect x="70" y="1024" width="940" height="214" rx="26" fill="#1E2331" stroke="#3A4157" strokeWidth="5"/>
+      <text x="540" y="1066" textAnchor="middle" fontFamily="Lilita One" fontSize="36" fill={GOLD} letterSpacing="3">SOURCES</text>
+      <text x="540" y="1110" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="36" fill="#E4E8F4">History.com, Frozen History</text>
+      <text x="540" y="1152" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="36" fill="#E4E8F4">US Patent 1,505,592 (1924)</text>
+      <text x="540" y="1210" textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize="38" fill={GOLD}>Voiceover is synthetic.</text></g>
   </Frame>;
 };
 
