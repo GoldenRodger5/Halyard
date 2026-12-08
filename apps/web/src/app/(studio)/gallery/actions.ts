@@ -44,6 +44,20 @@ async function audit(action: string, entityId: string, detail: Record<string, un
 }
 
 /**
+ * A content item that already has a publication claim can never post again: the unique
+ * `(content_item_id, account_id)` row is the permanent record (an unknown outcome, a settled
+ * `not_published`, a post). Approving or publishing it would only queue a job the worker must
+ * abort. Refuse here with a reason; a retry is a NEW content item with its own exact approval.
+ */
+async function refuseIfClaimed(id: string, action: string): Promise<boolean> {
+  const claim = await one<{ id: string }>('select id from publications where content_item_id = $1 limit 1', [id]);
+  if (!claim) return false;
+  await audit(action, id, { publicationId: claim.id });
+  revalidatePath(`/gallery/${id}`);
+  return true;
+}
+
+/**
  * Opening-run review doubles as real voice calibration.
  *
  * The old onboarding flow generated twenty disposable drafts solely so the
@@ -192,6 +206,7 @@ export async function approveItem(formData: FormData): Promise<void> {
     [id],
   );
   if (!item) return;
+  if (await refuseIfClaimed(id, 'approve_refused_existing_claim')) return;
 
   /*
    * The body can change after its first generation-time QC (hook/correction
@@ -814,6 +829,7 @@ export async function publishNow(formData: FormData): Promise<void> {
   // Only from a state a human has already blessed. Publishing straight from
   // `pending_approval` would route around the review this whole screen is for.
   if (!['approved', 'scheduled'].includes(item.status)) return;
+  if (await refuseIfClaimed(id, 'publish_now_refused_existing_claim')) return;
 
   await recordExactPublicationApproval(id, formData, { dueNow: true });
   await query(`update content_items set status = 'approved' where id = $1`, [id]);

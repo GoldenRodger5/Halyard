@@ -28,6 +28,8 @@ import { PLATFORM_LABELS } from '@halyard/ui';
 import { Action, Chip, Label, Sheet, Tally, cx } from '@halyard/ui/studio';
 import { RouteStrip } from '@/components/studio/RouteStrip';
 import { AssetPicker } from '@/components/AssetPicker';
+import { ReconcileUnknownOutcome } from '@/components/ReconcileUnknownOutcome';
+import { one } from '@/lib/db';
 import { DeliveryBadge } from '@/components/DeliveryState';
 import { ManualPublish } from '@/components/ManualPublish';
 import { PieceAccountPanel } from '@/components/PieceAccountPanel';
@@ -71,6 +73,11 @@ export default async function GalleryPiece({ params, searchParams }: { params: P
   const reviewError = (await searchParams)?.sourceReviewError;
   const item = await getQueueItem(id);
   if (!item) notFound();
+  /* An ambiguous final submit leaves a claim flagged needs_reconciliation; only an operator can settle it. */
+  const unknownOutcome = await one<{ id: string; error: string | null }>(
+    'select id, error from publications where content_item_id = $1 and needs_reconciliation = true limit 1',
+    [id],
+  );
   /* §494. What this piece cost, by who spent it. */
   const costs = await getPieceCosts(id);
 
@@ -470,6 +477,10 @@ export default async function GalleryPiece({ params, searchParams }: { params: P
             <Label>TikTok</Label>
             <TikTokPanel itemId={item.id} panel={tiktok} />
           </Sheet>
+        ) : null}
+
+        {unknownOutcome ? (
+          <ReconcileUnknownOutcome publicationId={unknownOutcome.id} platform={item.platform} reason={unknownOutcome.error} />
         ) : null}
 
         {item.status === 'awaiting_manual_publish' ? (

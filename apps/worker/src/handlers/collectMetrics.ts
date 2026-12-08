@@ -38,6 +38,7 @@ interface PublicationRow {
   platform: PlatformId;
   platform_post_id: string | null;
   published_at: string | null;
+  outcome: string | null;
   transport: 'direct' | 'unified';
   provider_account_id: string | null;
   handle: string;
@@ -97,6 +98,7 @@ export const collectMetricsHandler: JobHandler = async (job, ctx) => {
 
   const { rows } = await ctx.pool.query<PublicationRow>(
     `select p.id, p.account_id, p.platform, p.platform_post_id, p.published_at,
+            p.raw_response->>'outcome' as outcome,
             sa.transport, sa.provider_account_id, sa.handle
        from publications p
        join social_accounts sa on sa.id = p.account_id
@@ -108,6 +110,11 @@ export const collectMetricsHandler: JobHandler = async (job, ctx) => {
     // A publication that never went live has nothing to measure, and recording an
     // "unavailable" window for it would claim a post existed. Said, not silent.
     ctx.log('metrics skipped: the publication has no platform post id', { publicationId });
+    return;
+  }
+  if (publication.outcome === 'deleted') {
+    // A post an operator deleted has nothing left to measure; asking the platform for it only errors.
+    ctx.log('metrics skipped: the post is recorded as deleted', { publicationId });
     return;
   }
 

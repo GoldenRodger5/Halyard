@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ProviderUnavailable } from '@halyard/core';
+import { ProviderUnavailable, PublishError, getAdapter } from '@halyard/core';
 import { sealToken } from '../../../packages/core/src/crypto/tokenCrypto.js';
 import {
   createIsolatedPool,
@@ -445,18 +445,42 @@ d('publish failure policy — build pack §3', () => {
     expect(rows[0]?.platform_post_id).toBeNull();
   });
 
-  it('retries a transient failure and leaves the item approved', async () => {
-    currentFetch = (async () => new Response('{}', { status: 503 })) as unknown as typeof fetch;
+  it('a 503 on the only (final) submit is an unknown outcome: claim kept, reconciliation flagged, permanent failure, one request', async () => {
+    let requests = 0;
+    currentFetch = (async () => { requests += 1; return new Response('{}', { status: 503 }); }) as unknown as typeof fetch;
     const itemId = await makeItem();
 
-    await expect(publishHandler(job(itemId), context())).rejects.toThrow();
+    await expect(publishHandler(job(itemId), context())).rejects.toBeInstanceOf(PermanentJobFailure);
 
-    const item = await pool.query<{ status: string }>(
-      'select status from content_items where id = $1',
-      [itemId],
-    );
-    expect(item.rows[0]?.status).toBe('approved');
-    expect((await pool.query('select * from publications')).rows).toHaveLength(0);
+    expect(requests).toBe(1); // no second request: the post may exist
+    const claims = await pool.query<{ needs_reconciliation: boolean; raw_response: { outcome?: string } }>(
+      'select needs_reconciliation, raw_response from publications where content_item_id = $1', [itemId]);
+    expect(claims.rows).toHaveLength(1);
+    expect(claims.rows[0]?.needs_reconciliation).toBe(true);
+    expect(claims.rows[0]?.raw_response.outcome).toBe('unknown');
+    const unknown = await pool.query(`select 1 from audit_log where entity_id = $1 and action = 'publish_outcome_unknown'`, [itemId]);
+    expect(unknown.rows).toHaveLength(1);
+    expect((await pool.query<{ status: string }>('select status from content_items where id = $1', [itemId])).rows[0]?.status).toBe('publishing');
+  });
+
+  it('a transient failure BEFORE any submit (here: the media upload step) is retried: item stays approved, no publication row', async () => {
+    // A text item has no upload, so the pre-submit step is simulated on the real X adapter: its
+    // upload step answers 503. That is a plain transient PublishError, NOT one wrapped by
+    // submitStep, so it is not ambiguous (nothing was created at the provider).
+    const adapter = getAdapter('x');
+    const publish = vi.spyOn(adapter, 'publish').mockRejectedValue(new PublishError('X media upload: HTTP 503', 'transient', 503));
+    try {
+      currentFetch = (async () => { throw new Error('no network expected'); }) as unknown as typeof fetch;
+      const itemId = await makeItem();
+
+      await expect(publishHandler(job(itemId), context())).rejects.not.toBeInstanceOf(PermanentJobFailure);
+
+      expect(publish).toHaveBeenCalledTimes(1);
+      expect((await pool.query<{ status: string }>('select status from content_items where id = $1', [itemId])).rows[0]?.status).toBe('approved');
+      expect((await pool.query('select * from publications')).rows).toHaveLength(0);
+    } finally {
+      publish.mockRestore();
+    }
   });
 });
 
