@@ -1,6 +1,8 @@
 import {beforeEach,describe,expect,it,vi} from 'vitest';
 import {FLOWS} from '@halyard/core';
-import type {HandlerContext,Job} from './poller.js';
+import type pg from 'pg';
+import type {Job} from './poller.js';
+import {testContext} from './testContext.js';
 const mocks=vi.hoisted(()=>({launch:vi.fn(),run:vi.fn()}));
 vi.mock('playwright',()=>({chromium:{launch:mocks.launch}}));
 vi.mock('./capture/runFlow.js',()=>({runFlowChain:mocks.run}));
@@ -8,7 +10,7 @@ vi.mock('./storage.js',()=>({uploadAsset:vi.fn()}));
 vi.mock('./capture/cutFootage.js',()=>({cutFootage:vi.fn()}));
 vi.mock('./video.js',()=>({invalidateBundle:vi.fn(),PUBLIC_DIR:'/unused-test'}));
 import {captureHandler} from './handlers/capture.js';
-function context(){return {pool:{query:vi.fn().mockResolvedValue({rows:[]})},log:vi.fn(),enqueue:vi.fn()} as unknown as HandlerContext;}
+function context(){return testContext({pool:{query:vi.fn().mockResolvedValue({rows:[]})} as unknown as pg.Pool,log:vi.fn(),enqueue:vi.fn()});}
 function job(flowId:string,verifyOnly:boolean):Job{return {id:'test-capture',kind:'capture',attempts:1,max_attempts:2,dedupe_key:null,created_at:'2026-12-07T00:00:00Z',payload:{flowId,productId:'recipefix',verifyOnly}};}
 describe('capture verification cannot authorize product credits',()=>{
  beforeEach(()=>{vi.clearAllMocks();});
