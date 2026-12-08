@@ -132,6 +132,13 @@ const TimerInsert: React.FC<{ text: string; f: number; label?: string; shake: nu
     <circle cx="540" cy="760" r="520" fill="#2B4650" opacity=".7"/>
     <g transform={`translate(${wob(f, 2.3, shake * 7)} ${wob(f, 3.1, shake * 5)})`}><KitchenTimer x={540} y={1010} scale={sc} text={text} frame={f} ringing={0} fill={1}/></g>
     {label && <text x="540" y="1130" textAnchor="middle" fontFamily="Lilita One" fontSize="88" fill={CREAM} letterSpacing="2">{label}</text>}
+    {/* The counter under the timer: planks, a plate and the steak, so the lower frame is picture, not background. Decor only, no text. */}
+    <g data-decor="counter">
+      {[[1500, '#C99A66'], [1630, '#B58656'], [1760, '#9E7048']].map(([y, c]) => <rect key={y as number} x="0" y={y as number} width="1080" height="130" fill={c as string} stroke="#5E4129" strokeWidth="6"/>)}
+      <rect x="0" y="1490" width="1080" height="24" fill="#EBD1A5"/>
+      <ellipse cx="540" cy="1690" rx="400" ry="96" fill="#F4E9D2" stroke="#302238" strokeWidth="8"/><ellipse cx="540" cy="1690" rx="320" ry="66" fill="#E3D6B8"/>
+      <g transform={`translate(540 1684) rotate(-6) translate(0 ${wob(f, 1.1, 3)})`}><ellipse rx="230" ry="52" fill="#8A4126" stroke="#302238" strokeWidth="7"/><ellipse rx="200" ry="38" fill="#A8552F"/>{[-120, -60, 0, 60, 120].map((m) => <path key={m} d={`M${m} -30L${m + 24} 30`} stroke="#3C1D18" strokeWidth="9" strokeLinecap="round" opacity=".5"/>)}</g>
+    </g>
   </g>;
 };
 
@@ -200,7 +207,7 @@ const PipRestScene: React.FC<{ beat: NarrationBeat; board: Storyboard }> = ({ be
   </>;
   void hand;
   return <AbsoluteFill><svg width="1080" height="1920" viewBox="0 0 1080 1920">
-    <KitchenSet id="rest" shot={shot} palette="midnight"/>
+    <KitchenSet id="rest" shot={shot} palette="midnight" lowerDecor/>
     <g transform={kitchenCamera(shot)}>
       <CuttingBoard x={STEAK_X - 50} y={BOARD_Y} w={450}/>
       <g transform={`translate(0 ${sizzle})`}><Steak x={STEAK_X} y={BOARD_Y} cut={A.cut} cutAt={40}/></g>

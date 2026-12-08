@@ -43,7 +43,7 @@ export function halfEggFoley(beats: ReadonlyArray<{ id: string; from: number; fr
 export const HALF_EGG_PRODUCTION_SOURCES = ['video/PipEgg.tsx', 'video/PipStage.tsx', 'video/props/PipProps.tsx', 'video/props/KitchenProps.tsx', 'video/KineticCaptions.tsx', 'video/characters/EggCharacter.tsx', 'video/sets/KitchenSet.tsx', 'video/sets/pipDirection.ts', 'src/formats/pipEgg.ts', 'src/narratedFilm.ts', 'src/motionQa.ts', 'src/foley.ts', 'src/localNarration.ts', 'src/studio.ts', 'video/kit.tsx', 'video/premium/motion.ts'] as const;
 
 export const HALF_EGG_SPEC: NarratedFilmSpec = {
-  studioId: 'half-egg-v2', compositionId: 'PipEgg', outName: 'pip-half-an-egg-v3', format: 'original-character-comedy',
+  studioId: 'half-egg-v2', compositionId: 'PipEgg', outName: 'pip-half-an-egg-v4', format: 'original-character-comedy',
   script: HALF_EGG_SCRIPT, band: { minSeconds: 24, maxSeconds: 40 }, foley: halfEggFoley,
   props: (n) => ({ ...n, direction: HALF_EGG_STORYBOARD } satisfies HalfEggProps),
   keyFrames: (beats) => beats.flatMap((b) => (HALF_EGG_STORYBOARD[b.id] ?? []).map((s, i, all) => { const a = s.from < 0 ? b.frames + s.from : s.from; const nx = all[i + 1]; const e = nx ? (nx.from < 0 ? b.frames + nx.from : nx.from) : b.frames; return b.from + Math.min(b.frames - 1, Math.round(a + (e - a) * 0.6)); })),

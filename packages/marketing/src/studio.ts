@@ -375,12 +375,24 @@ export async function qaCaptionFrame(s:Studio,file:string,t:number,label:string,
   writeJson(path.join(s.dir,'qa-frames',`${label}.caption-roi.json`),{source:file,...result});
   return result.checks.map(c=>({...c,id:`${label}:${c.id}`}));
 }
+/** Frames (offsets into a cue) at which a caption is read back: the middle of the cue first, then just after it opens and just before it closes.
+ * A highlighted word is coloured, and OCR can miss one word at one instant; a caption is held to read-back only if NO probe reads it. */
+export function captionProbeOffsets(frames: number): number[] {
+  const mid = Math.max(0, Math.min(12, Math.floor(frames / 2)));
+  const last = Math.max(0, frames - 4);
+  return [...new Set([mid, Math.min(2, last), last])];
+}
 export async function qaFilmCaptions(s: Studio, file: string, beats: ReadonlyArray<{ from: number; frames: number; caption: string; top?: number }>) {
   const checks: GateCheck[] = [];
   for (const [i, beat] of beats.entries()) {
-    const t = (beat.from + Math.max(0, Math.min(12, Math.floor(beat.frames / 2)))) / FPS;
     try {
-      checks.push(...await qaCaptionFrame(s, file, t, `caption-${i + 1}`, [beat.caption], beat.top));
+      let chosen: GateCheck[] | undefined;
+      for (const [probe, offset] of captionProbeOffsets(beat.frames).entries()) {
+        const found = await qaCaptionFrame(s, file, (beat.from + offset) / FPS, `caption-${i + 1}${probe ? `-p${probe}` : ''}`, [beat.caption], beat.top);
+        chosen ??= found;
+        if (found.every((c) => c.passed)) { chosen = found; break; }
+      }
+      checks.push(...chosen!);
     } catch (error) {
       checks.push(check('captions.qa_available', false, `Caption ${i + 1} could not be checked: ${error instanceof Error ? error.message : String(error)}`));
       break;
@@ -473,6 +485,8 @@ export interface StudioRecord {
   qa: { passed: boolean; checks: GateCheck[] };
   cost_usd: number;
   disclosures: Record<string, unknown>;
+  /** The rendered file and when its last caption ends (seconds), written by the film pipelines; the critique finalHold check reads it. */
+  final?: { file: string; durationSeconds: number; lastCaptionEnd: number } & Record<string, unknown>;
 }
 
 export function runCost(s: Studio): number {

@@ -58,3 +58,12 @@ export const PuzzleBackground: React.FC<{ glow?: string }> = ({ glow = '#3A2A55'
   </defs>
   <rect width="1080" height="1920" fill="url(#pz-glow)"/><rect width="1080" height="1920" fill="url(#pz-dots)"/>
 </g>;
+
+/** The market table under a puzzle: planks, a front rim and whatever props sit on it. Decor only (no essential text), so the lower frame is picture, not background.
+ * Rim at y 1500; planks run to the bottom edge. Props are children drawn at their own coordinates, sitting around y 1650. */
+export const PuzzleTable: React.FC<{ children?: React.ReactNode }> = ({ children }) => <g data-decor="puzzle-table">
+  {[[1500, '#C99A66'], [1636, '#B58656'], [1772, '#9E7048']].map(([y, c]) => <rect key={y as number} x="0" y={y as number} width="1080" height="150" fill={c as string} stroke="#5E4129" strokeWidth="6"/>)}
+  <rect x="0" y="1488" width="1080" height="26" fill="#EBD1A5" stroke="#5E4129" strokeWidth="5"/>
+  <path d="M0 1500H1080" stroke="#12141C" strokeWidth="10" opacity=".35"/>
+  {children}
+</g>;

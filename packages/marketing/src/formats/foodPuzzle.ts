@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { PUZZLE_VISIBLE_COPY, type FoodPuzzleProps } from '../../video/FoodPuzzle.js';
-import { attachWordTimings, cueChecks, narrationEvidence, prepareLocalNarration } from '../localNarration.js';
+import { attachWordTimings, cueChecks, finalBlock, lastCaptionEndSeconds, narrationEvidence, prepareLocalNarration } from '../localNarration.js';
 import { renderFoley, mixTimeline, type FoleyCue } from '../foley.js';
 import { REPO_ROOT } from '../runContext.js';
 import { studioFontAssets } from '../studioFonts.js';
@@ -55,13 +55,13 @@ export async function makeFoodPuzzle(opts: { outDir: string; date?: string; stil
   const foleyCues = puzzleFoley(narration.beats);
   const foley = renderFoley(path.join(st.pub, 'audio', 'foley'), foleyCues);
   const inputs = [...narration.voices.map((voice, i) => ({ file: voice.file, at: narration.beats[i]!.from / FPS + 0.3, gain: 1 })), ...foley.inputs];
-  mixTimeline({ inputs, seconds: narration.frames / FPS, out: path.join(st.pub, 'audio', 'episode.wav') });
+  mixTimeline({ inputs, seconds: narration.frames / FPS, out: path.join(st.pub, 'audio', 'episode.wav'), lastWordEnd: lastCaptionEndSeconds(narration) });
   const props: FoodPuzzleProps = { beats: narration.beats, frames: narration.frames, audio: 'audio/episode.wav', captions };
   writeJson(path.join(st.dir, 'render-props.json'), props);
   writeFileSync(path.join(out, 'narration-script.txt'), BERRY_SCRIPT.map((l) => l.text).join('\n'));
   const keyFrames = narration.beats.map((b) => b.from + Math.min(b.frames - 1, b.id === 'pause' ? Math.round(b.frames * 0.7) : Math.round(b.frames * 0.7)));
   const stills = await renderStills(st, 'FoodPuzzle', props as unknown as Record<string, unknown>, keyFrames, 'scene', { scale: opts.scale ?? 0.5, outDir: out });
-  const video = opts.stillsOnly ? undefined : await renderVideo(st, 'FoodPuzzle', props as unknown as Record<string, unknown>, narration.frames, 'which-isnt-a-berry-v2', { outDir: out, audio: 'normalise', crf: 17 });
+  const video = opts.stillsOnly ? undefined : await renderVideo(st, 'FoodPuzzle', props as unknown as Record<string, unknown>, narration.frames, 'which-isnt-a-berry-v3', { outDir: out, audio: 'normalise', crf: 17 });
   const metadata = video ? probe(video) : null, loud = video ? loudnessChecked(video) : null;
   if (video) contactSheet(video, path.join(out, 'contact-sheet-2s.jpg'), 2);
   const checks = [
@@ -80,7 +80,7 @@ export async function makeFoodPuzzle(opts: { outDir: string; date?: string; stil
     outputs: { video, slides: stills },
     posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'Which of these four is NOT a berry? Banana, tomato, watermelon, strawberry. Two clues, a three-second guess, then the answer. Botanical clue: a berry\'s flesh grows from the flower\'s ovary. Synthetic narration. #AIvoiceover #foodtrivia', ai_voice: true } } : {},
     sources: [...BERRY_SOURCES], claims: ['In botany a berry is a simple fleshy fruit that develops from a single ovary of one flower.', 'Banana and tomato are botanical berries; watermelon is a berry of the special type called a pepo (Leeward Community College, Science Notes).', 'The strawberry is not a botanical berry: its flesh is mostly the flower receptacle and the "seeds" on its surface are separate dry fruits (achenes).'],
-    assets: [...studioFontAssets(st), ...sources, ...foley.assets, ...voices.assets], qa: { passed: checks.every((c) => c.passed), checks }, cost_usd: 0,
+    assets: [...studioFontAssets(st), ...sources, ...foley.assets, ...voices.assets], qa: { passed: checks.every((c) => c.passed), checks }, cost_usd: 0, final: finalBlock(video, narration, narration.frames),
     disclosures: {
       productionPlan: planProduction({ channel: 'short_video', media: 'video', sourced: true }), ...voices.disclosures,
       productionReview: 'PENDING: no independent review attached. Producer self-critique only.',

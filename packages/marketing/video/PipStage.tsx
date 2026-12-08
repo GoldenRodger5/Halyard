@@ -21,11 +21,11 @@ export const pipBase = (x = PIP_X): PipAct => ({ x, pose: 'determined', lean: 0,
 
 export const PipStage: React.FC<{
   id: string; shot: KitchenDirection | KitchenShot; palette?: 'sage' | 'midnight'; frame: number; act: PipAct;
-  behind?: React.ReactNode; front?: React.ReactNode; held?: React.ReactNode; hidePip?: boolean;
-}> = ({ id, shot, palette = 'sage', frame, act, behind, front, held, hidePip }) => {
+  behind?: React.ReactNode; front?: React.ReactNode; held?: React.ReactNode; hidePip?: boolean; lowerDecor?: boolean;
+}> = ({ id, shot, palette = 'sage', frame, act, behind, front, held, hidePip, lowerDecor }) => {
   const s: KitchenShot = 'zoom' in shot ? shot : directKitchenShot(shot);
   return <AbsoluteFill><svg width="1080" height="1920" viewBox="0 0 1080 1920">
-    <KitchenSet id={id} shot={s} palette={palette}/>
+    <KitchenSet id={id} shot={s} palette={palette} lowerDecor={lowerDecor}/>
     <g transform={kitchenCamera(s)}>
       {behind}
       {!hidePip && <>

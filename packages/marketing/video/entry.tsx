@@ -19,6 +19,9 @@ import type { FilmProps } from './premium/types.js';
 import { FoodPuzzle, type FoodPuzzleProps } from './FoodPuzzle.js';
 import { PipRest, type PipRestProps } from './PipRest.js';
 import { PipEgg, type HalfEggProps } from './PipEgg.js';
+import { PipBoard, type PipBoardProps } from './PipBoard.js';
+import { NutPuzzle, type NutPuzzleProps } from './NutPuzzle.js';
+import { PopStory, type PopStoryProps } from './PopStory.js';
 import { TomatoCourt, type TomatoCourtProps } from './TomatoCourt.js';
 import { PipPilot, type PilotProps } from './PipPilot.js';
 import { GarlicComedy, type GarlicComedyProps } from './GarlicComedy.js';
@@ -32,6 +35,9 @@ const Root: React.FC = () => (
   <Composition id="PanCapacityStudy" component={PanCapacityStudy} width={1080} height={1920} fps={30} durationInFrames={150} defaultProps={{}}/>
   <Composition id="FoodPuzzle" component={FoodPuzzle as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*32} defaultProps={{beats:[],frames:30*32,audio:null,captions:[]} satisfies FoodPuzzleProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as FoodPuzzleProps).frames))})}/>
   <Composition id="PipRest" component={PipRest as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*28} defaultProps={{beats:[],frames:30*28,audio:null,captions:[]} satisfies PipRestProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as PipRestProps).frames))})}/>
+  <Composition id="PipBoard" component={PipBoard as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*30} defaultProps={{beats:[],frames:30*30,audio:null,captions:[]} satisfies PipBoardProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as PipBoardProps).frames))})}/>
+  <Composition id="NutPuzzle" component={NutPuzzle as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*32} defaultProps={{beats:[],frames:30*32,audio:null,captions:[]} satisfies NutPuzzleProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as NutPuzzleProps).frames))})}/>
+  <Composition id="PopStory" component={PopStory as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*35} defaultProps={{beats:[],frames:30*35,audio:null,captions:[]} satisfies PopStoryProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as PopStoryProps).frames))})}/>
   <Composition id="PipEgg" component={PipEgg as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*30} defaultProps={{beats:[],frames:30*30,audio:null,captions:[]} satisfies HalfEggProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as HalfEggProps).frames))})}/>
   <Composition id="TomatoCourt" component={TomatoCourt as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*38} defaultProps={{beats:[],frames:30*38,audio:null,captions:[]} satisfies TomatoCourtProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as TomatoCourtProps).frames))})}/>
   <Composition id="PipPilot" component={PipPilot as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*78} defaultProps={{beats:[],frames:30*78,audio:null,captions:[]} satisfies PilotProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as PilotProps).frames))})}/>

@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { REST_BEATS, REST_VISIBLE_COPY, type PipRestProps } from '../../video/PipRest.js';
 import { REST_STORYBOARD, segmentStart } from '../../video/sets/pipDirection.js';
-import { attachWordTimings, cueChecks, narrationEvidence, prepareLocalNarration } from '../localNarration.js';
+import { attachWordTimings, cueChecks, finalBlock, lastCaptionEndSeconds, narrationEvidence, prepareLocalNarration } from '../localNarration.js';
 import { renderFoley, mixTimeline, type FoleyCue } from '../foley.js';
 import { REPO_ROOT } from '../runContext.js';
 import { studioFontAssets } from '../studioFonts.js';
@@ -55,14 +55,14 @@ export async function makePipRest(opts: { outDir: string; date?: string; stillsO
   const foleyCues = restFoley(narration.beats);
   const foley = renderFoley(path.join(st.pub, 'audio', 'foley'), foleyCues);
   const inputs = [...narration.voices.map((voice, i) => ({ file: voice.file, at: narration.beats[i]!.from / FPS + 0.3, gain: 1 })), ...foley.inputs];
-  mixTimeline({ inputs, seconds: narration.frames / FPS, out: path.join(st.pub, 'audio', 'episode.wav') });
+  mixTimeline({ inputs, seconds: narration.frames / FPS, out: path.join(st.pub, 'audio', 'episode.wav'), lastWordEnd: lastCaptionEndSeconds(narration) });
   const props: PipRestProps = { beats: narration.beats, frames: narration.frames, audio: 'audio/episode.wav', captions, direction: REST_STORYBOARD };
   writeJson(path.join(st.dir, 'render-props.json'), props);
   writeFileSync(path.join(out, 'narration-script.txt'), REST_SCRIPT.map((l) => l.text).join('\n'));
   // One still per storyboard segment, at 60% of the segment.
   const keyFrames = narration.beats.flatMap((beat) => (REST_STORYBOARD[beat.id] ?? []).map((s, i, all) => { const a = s.from < 0 ? beat.frames + s.from : s.from; const nextRaw = all[i + 1]; const b = nextRaw ? (nextRaw.from < 0 ? beat.frames + nextRaw.from : nextRaw.from) : beat.frames; return beat.from + Math.min(beat.frames - 1, Math.round(a + (b - a) * 0.6)); }));
   const stills = await renderStills(st, 'PipRest', props as unknown as Record<string, unknown>, keyFrames, 'scene', { scale: opts.scale ?? 0.5, outDir: out });
-  const video = opts.stillsOnly ? undefined : await renderVideo(st, 'PipRest', props as unknown as Record<string, unknown>, narration.frames, 'pip-three-minute-rest-v2', { outDir: out, audio: 'normalise', crf: 17 });
+  const video = opts.stillsOnly ? undefined : await renderVideo(st, 'PipRest', props as unknown as Record<string, unknown>, narration.frames, 'pip-three-minute-rest-v3', { outDir: out, audio: 'normalise', crf: 17 });
   const metadata = video ? probe(video) : null, loud = video ? loudnessChecked(video) : null;
   if (video) contactSheet(video, path.join(out, 'contact-sheet-2s.jpg'), 2);
   const checks = [
@@ -82,7 +82,7 @@ export async function makePipRest(opts: { outDir: string; date?: string; stillsO
     posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'Pip vs. the three-minute rest. USDA: cook beef steak to 145°F (measured with a food thermometer), then rest it at least 3 minutes. Original kitchen comedy. Synthetic narration. #AIvoiceover', ai_voice: true } } : {},
     sources: [{ id: 'usdaFsis', name: 'USDA FSIS, Safe Minimum Internal Temperature Chart', url: REST_SOURCE, quote: 'Beef steaks, roasts, chops: 145°F (63°C) as measured with a food thermometer, with a rest time of at least 3 minutes before carving or consuming.' }],
     claims: ['Raw beef steaks should reach 145°F and then rest at least 3 minutes (USDA FSIS).', 'During the rest the temperature holds or rises, continuing to destroy pathogens (FSIS 2011 announcement); the rest is part of the cooking.'],
-    assets: [...studioFontAssets(st), ...sources, ...foley.assets, ...voices.assets], qa: { passed: checks.every((c) => c.passed), checks }, cost_usd: 0,
+    assets: [...studioFontAssets(st), ...sources, ...foley.assets, ...voices.assets], qa: { passed: checks.every((c) => c.passed), checks }, cost_usd: 0, final: finalBlock(video, narration, narration.frames),
     disclosures: {
       productionPlan: planProduction({ channel: 'short_video', media: 'video', sourced: true }), ...voices.disclosures,
       productionReview: 'PENDING: no independent concept/storyboard/final-media review is attached. Producer self-critique only; an independent reviewer attaches review via attach-review.',

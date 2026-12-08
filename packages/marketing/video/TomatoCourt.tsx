@@ -3,7 +3,7 @@ import { AbsoluteFill, Audio, Sequence, spring, staticFile, useCurrentFrame } fr
 import { KineticCaptions, type KineticCue } from './KineticCaptions.js';
 import { FONTS } from './kit.js';
 import { FruitArt } from './trivia/FruitArt.js';
-import { KineticType, POP, PuzzleBackground, RevealStamp } from './trivia/kinetic.js';
+import { KineticType, POP, PuzzleBackground, PuzzleTable, RevealStamp } from './trivia/kinetic.js';
 import { Sparkle } from './props/KitchenProps.js';
 import { ease, EASE } from './premium/motion.js';
 import type { NarrationBeat } from '../src/localNarration.js';
@@ -18,7 +18,17 @@ export interface TomatoCourtProps { beats: NarrationBeat[]; frames: number; audi
 const CREAM = '#FFF5DA', GOLD = '#FFD76A', RED = '#E5483B', GREEN = '#8FE388', INK = '#2A2433', PAPER = '#F3EBD7';
 
 const Tag: React.FC<{ text?: string }> = ({ text = 'FOOD HISTORY' }) => <g><rect x="360" y="246" width="360" height="58" rx="29" fill={GOLD}/><text x="540" y="288" textAnchor="middle" fontFamily="Lilita One" fontSize="38" fill="#12141C" letterSpacing="4">{text}</text></g>;
-const Frame: React.FC<{ children: React.ReactNode; glow?: string; tag?: string }> = ({ children, glow = '#4A2A22', tag }) => <AbsoluteFill><svg width="1080" height="1920" viewBox="0 0 1080 1920"><PuzzleBackground glow={glow}/><Tag text={tag}/>{children}</svg></AbsoluteFill>;
+/** The bench under the story: law books, the tomato on a plate and the gavel block on the courthouse table, so the lower frame is picture. Decor only. */
+const Bench: React.FC = () => <PuzzleTable>
+  <g stroke={INK} strokeWidth="6" strokeLinejoin="round">
+    {[['#7A2E2E', 0], ['#2F4F7A', -40], ['#3F6B3A', -80]].map(([c, dy], i) => <g key={i}><rect x={110 + (i % 2) * 14} y={1672 + (dy as number)} width="270" height="40" rx="6" fill={c as string}/><path d={`M${130 + (i % 2) * 14} ${1680 + (dy as number)}V${1704 + (dy as number)}M${360 + (i % 2) * 14} ${1680 + (dy as number)}V${1704 + (dy as number)}`} stroke={GOLD} strokeWidth="5"/></g>)}
+    <ellipse cx="540" cy="1716" rx="150" ry="34" fill="#EDE6D6"/><ellipse cx="540" cy="1712" rx="108" ry="22" fill="#FAF6EC" stroke="#CFC5AE" strokeWidth="4"/>
+    <g transform="translate(540 1650) scale(.62)"><FruitArt id="tomato"/></g>
+    <rect x="740" y="1700" width="230" height="40" rx="10" fill="#7A4B2A"/><rect x="780" y="1682" width="150" height="26" rx="8" fill="#9A6A3F"/>
+    <g transform="translate(870 1640) rotate(-28)"><rect x="-8" y="0" width="16" height="96" rx="7" fill="#9A6A3F"/><rect x="-46" y="-30" width="92" height="42" rx="10" fill="#7A4B2A"/></g>
+  </g>
+</PuzzleTable>;
+const Frame: React.FC<{ children: React.ReactNode; glow?: string; tag?: string }> = ({ children, glow = '#4A2A22', tag }) => <AbsoluteFill><svg width="1080" height="1920" viewBox="0 0 1080 1920"><PuzzleBackground glow={glow}/><Bench/><Tag text={tag}/>{children}</svg></AbsoluteFill>;
 const pop = (f: number, at: number) => spring({ frame: f - at, fps: 30, config: POP });
 
 const Courthouse: React.FC<{ x: number; y: number; s?: number; f: number }> = ({ x, y, s = 1, f }) => {
@@ -159,12 +169,12 @@ const Close: React.FC = () => {
   const l = pop(f, 4), r = pop(f, 40), line = ease(f, [76, 92], [0, 1], EASE.settle);
   return <Frame glow="#2A3A4A">
     <KineticType y={450} size={84} lines={[[{ t: 'TWO', at: 0 }, { t: 'ANSWERS', at: 4 }]]}/>
-    <g transform={`translate(300 ${790 + 9 * Math.sin(f / 9)}) scale(${l})`}><rect x="-210" y="-250" width="420" height="500" rx="30" fill="#1E2331" stroke={GREEN} strokeWidth="7"/><g transform="translate(0 -30) scale(1.2)"><FruitArt id="tomato" mode="cut"/></g><text y="200" textAnchor="middle" fontFamily="Lilita One" fontSize="50" fill={GREEN}>BOTANY: FRUIT</text></g>
-    <g transform={`translate(780 ${790 + 9 * Math.sin(f / 9 + 2)}) scale(${r})`}><rect x="-210" y="-250" width="420" height="500" rx="30" fill="#1E2331" stroke={GOLD} strokeWidth="7"/><g transform="translate(0 -30) scale(1.2)"><FruitArt id="tomato"/></g><text y="200" textAnchor="middle" fontFamily="Lilita One" fontSize="50" fill={GOLD}>LAW: VEGETABLE</text></g>
-    <g opacity={line}><rect x="70" y="1090" width="940" height="170" rx="26" fill="#1E2331" stroke="#3A4157" strokeWidth="5"/>
-      <text x="540" y="1140" textAnchor="middle" fontFamily="Lilita One" fontSize="40" fill={GOLD} letterSpacing="3">SOURCES</text>
-      <text x="540" y="1190" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="40" fill="#E4E8F4">Nix v. Hedden, 149 U.S. 304 (1893)</text>
-      <text x="540" y="1238" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="40" fill="#E4E8F4">Library of Congress, Cornell LII</text></g>
+    <g transform={`translate(300 ${735 + 9 * Math.sin(f / 9)}) scale(${l})`}><rect x="-210" y="-250" width="420" height="500" rx="30" fill="#1E2331" stroke={GREEN} strokeWidth="7"/><g transform="translate(0 -30) scale(1.2)"><FruitArt id="tomato" mode="cut"/></g><text y="200" textAnchor="middle" fontFamily="Lilita One" fontSize="50" fill={GREEN}>BOTANY: FRUIT</text></g>
+    <g transform={`translate(780 ${735 + 9 * Math.sin(f / 9 + 2)}) scale(${r})`}><rect x="-210" y="-250" width="420" height="500" rx="30" fill="#1E2331" stroke={GOLD} strokeWidth="7"/><g transform="translate(0 -30) scale(1.2)"><FruitArt id="tomato"/></g><text y="200" textAnchor="middle" fontFamily="Lilita One" fontSize="50" fill={GOLD}>LAW: VEGETABLE</text></g>
+    <g opacity={line}><rect x="70" y="1032" width="940" height="170" rx="26" fill="#1E2331" stroke="#3A4157" strokeWidth="5"/>
+      <text x="540" y="1082" textAnchor="middle" fontFamily="Lilita One" fontSize="40" fill={GOLD} letterSpacing="3">SOURCES</text>
+      <text x="540" y="1132" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="40" fill="#E4E8F4">Nix v. Hedden, 149 U.S. 304 (1893)</text>
+      <text x="540" y="1180" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="40" fill="#E4E8F4">Library of Congress, Cornell LII</text></g>
   </Frame>;
 };
 

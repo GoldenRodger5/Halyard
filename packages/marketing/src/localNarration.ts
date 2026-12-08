@@ -100,12 +100,30 @@ export async function prepareSocialCaptions(studio: Studio, beats: readonly Narr
 }
 
 export const cueChecks = (cues: readonly SocialCaptionCue[]) => cues.map((cue) => ({ from: cue.start, frames: cue.end - cue.start, caption: cue.text }));
+/** Seconds of picture the last beat keeps after its last spoken word (the critique finalHold check wants at least 1.0 s). */
+export const FINAL_HOLD_SECONDS = 1.15;
+/** Seconds into the film at which the last caption or word of narration ends: the later of the last caption cue and the last spoken word. */
+export function lastCaptionEndSeconds(narration: { beats: readonly NarrationBeat[]; voices: ReadonlyArray<{ seconds: number }>; captions: ReadonlyArray<{ end: number }> }, fps = FPS): number {
+  const last = narration.beats.length - 1;
+  const spoken = narration.beats[last]!.from / fps + 0.3 + narration.voices[last]!.seconds;
+  const cue = Math.max(0, ...narration.captions.map((c) => c.end)) / fps;
+  return Math.round(Math.max(spoken, cue) * 100) / 100;
+}
+/** The `final` block every pipeline writes into record.json: the file, its length and when the last caption ends. Absent for a stills-only run. */
+export function finalBlock(video: string | undefined, narration: Parameters<typeof lastCaptionEndSeconds>[0], frames: number, fps = FPS) {
+  return video ? { file: video, durationSeconds: Math.round(frames / fps * 100) / 100, lastCaptionEnd: lastCaptionEndSeconds(narration, fps) } : undefined;
+}
+/** Frame 0 is the cover: the first caption is on screen from the first frame (the voice still starts 0.3 s in; the word highlight follows the speech). */
+export function coverCaption<C extends { start: number }>(cues: readonly C[]): C[] {
+  return cues.map((cue, i) => (i === 0 ? { ...cue, start: 0 } : cue));
+}
 export function narrationTimeline<Id extends string>(script: readonly NarrationLine<Id>[], measured: number[], band: { minSeconds: number; maxSeconds: number }) {
   if (!script.length || script.length !== measured.length || new Set(script.map((line) => line.id)).size !== script.length ||
       measured.some((seconds) => !Number.isFinite(seconds) || seconds <= 0) || script.some((line) => !line.text.trim() || !Number.isFinite(line.minSeconds) || line.minSeconds <= 0)) throw new Error('Narration needs unique beats and actual positive speech durations.');
   let cursor = 0;
   const beats: NarrationBeat<Id>[] = script.map((line, i) => {
-    const frames = Math.ceil(Math.max(line.minSeconds, measured[i]! + 0.85) * FPS);
+    const tail = i === script.length - 1 ? 0.3 + FINAL_HOLD_SECONDS : 0.85;
+    const frames = Math.ceil(Math.max(line.minSeconds, measured[i]! + tail) * FPS);
     const beat = { id: line.id, from: cursor, frames, caption: line.text }; cursor += frames; return beat;
   });
   if (cursor < band.minSeconds * FPS || cursor > band.maxSeconds * FPS) throw new Error(`Narrative duration ${cursor / FPS}s is outside ${band.minSeconds}–${band.maxSeconds}s.`);
@@ -173,7 +191,8 @@ export async function prepareLocalNarration<Id extends string>(studio: Studio, s
   const filters = voices.map((_, i) => { const ms = Math.round((timeline.beats[i]!.from / FPS + 0.3) * 1000); return `[${i}:a]adelay=${ms}|${ms}[a${i}]`; });
   filters.push(`${voices.map((_, i) => `[a${i}]`).join('')}amix=inputs=${voices.length}:normalize=0,apad=whole_dur=${timeline.frames / FPS},atrim=0:${timeline.frames / FPS}[m]`);
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...voices.flatMap((voice) => ['-i', voice.file]), '-filter_complex', filters.join(';'), '-map', '[m]', '-ar', '48000', '-ac', '2', path.join(audioDir, 'narration.wav')]);
-  return { ...timeline, captions: await prepareSocialCaptions(studio, timeline.beats, path.join(audioDir, 'narration.wav'), { ...opts.captions, speech: voices.map((voice) => voice.seconds) }), audio: 'audio/narration.wav', voices, voiceImport };
+  const captions = coverCaption(await prepareSocialCaptions(studio, timeline.beats, path.join(audioDir, 'narration.wav'), { ...opts.captions, speech: voices.map((voice) => voice.seconds) }));
+  return { ...timeline, captions, audio: 'audio/narration.wav', voices, voiceImport };
 }
 
 /** Gives each caption cue its words' measured start/end frames, from the same local Whisper alignment that cut the cues.
