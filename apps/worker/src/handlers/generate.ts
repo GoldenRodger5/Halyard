@@ -139,6 +139,7 @@ import {
   upsertPlatformVariantRecord,
 } from '@halyard/db';
 import { resolveBrand } from '@halyard/render';
+import { historicalConversionByCategory } from '../historicalConversion.js';
 import { chooseVideoComposition } from '@halyard/render/video-props';
 import { VIDEO_FORMATS, videoForFormat } from '@halyard/render/video';
 import { regateHookedBody, runHookStage } from '../hooks.js';
@@ -1258,17 +1259,7 @@ export async function generateHandler(job: Job, ctx: HandlerContext): Promise<vo
    * scorer asks for — "mean conversion of similar past content" — and a single
    * post's score is noise at the volumes this operates at.
    */
-  const conversionByCategory = await ctx.pool.query<{ category: string; mean: string }>(
-    `select ci.category, avg(ps.conversion_score) as mean
-       from performance_scores ps
-       join content_items ci on ci.id = ps.content_item_id
-      where ci.product_id = $1 and ps.conversion_score is not null
-      group by ci.category`,
-    [productId],
-  );
-  const historical = new Map(
-    conversionByCategory.rows.map((r) => [r.category, Number(r.mean)]),
-  );
+  const historical = await historicalConversionByCategory(ctx.pool, productId);
 
   const { selected, rejected } = selectIdeas(
     proposed.rows.map((row) => ({

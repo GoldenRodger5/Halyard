@@ -39,6 +39,7 @@ interface PublicationRow {
   platform_post_id: string | null;
   published_at: string | null;
   outcome: string | null;
+  submission_id: string | null;
   transport: 'direct' | 'unified';
   provider_account_id: string | null;
   handle: string;
@@ -98,7 +99,8 @@ export const collectMetricsHandler: JobHandler = async (job, ctx) => {
 
   const { rows } = await ctx.pool.query<PublicationRow>(
     `select p.id, p.account_id, p.platform, p.platform_post_id, p.published_at,
-            p.raw_response->>'outcome' as outcome,
+            -- The typed column; a row written before it falls back to the legacy raw_response field.
+            coalesce(p.outcome, p.raw_response->>'outcome') as outcome, p.submission_id,
             sa.transport, sa.provider_account_id, sa.handle
        from publications p
        join social_accounts sa on sa.id = p.account_id
@@ -112,9 +114,10 @@ export const collectMetricsHandler: JobHandler = async (job, ctx) => {
     ctx.log('metrics skipped: the publication has no platform post id', { publicationId });
     return;
   }
-  if (publication.outcome === 'deleted') {
-    // A post an operator deleted has nothing left to measure; asking the platform for it only errors.
-    ctx.log('metrics skipped: the post is recorded as deleted', { publicationId });
+  if (publication.outcome === 'deleted' || publication.outcome === 'delete_unknown') {
+    // A post an operator deleted (or tried to delete and could not confirm) has nothing reliable left
+    // to measure; asking the platform for it only errors or measures a post that may be gone.
+    ctx.log('metrics skipped: the post is recorded as deleted or its deletion is unconfirmed', { publicationId, outcome: publication.outcome });
     return;
   }
 
@@ -184,7 +187,11 @@ export const collectMetricsHandler: JobHandler = async (job, ctx) => {
 
   let snapshot: MetricSnapshot;
   try {
-    snapshot = await adapter.collectMetrics({ platformPostId: publication.platform_post_id }, account);
+    // The unified provider keys analytics on its own submission id when it issued one; a post that was
+    // reconciled by hand has none, and its real post id is used (which the provider may refuse: recorded
+    // unavailable below, never zero).
+    const analyticsId = publication.transport === 'unified' ? (publication.submission_id ?? publication.platform_post_id) : publication.platform_post_id;
+    snapshot = await adapter.collectMetrics({ platformPostId: analyticsId }, account);
   } catch (err) {
     // The provider's answer, not a delay: retrying on a schedule will not change it.
     if (err instanceof PublishError && (err.kind === 'permanent' || err.kind === 'auth')) {

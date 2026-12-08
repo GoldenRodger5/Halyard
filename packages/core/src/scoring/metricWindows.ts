@@ -41,7 +41,32 @@ export type UnavailableReason =
   | 'no_stored_credential'
   | 'provider_not_verified'
   | 'provider_no_analytics'
-  | 'provider_refused';
+  | 'provider_refused'
+  /** A reconciled post whose measurement window ended before anyone recorded the post as published. */
+  | 'window_passed_before_reconcile';
+
+export interface PlannedMetricWindows {
+  /** Windows still ahead: enqueue a `collect_metrics` job at `runAfter` with this dedupe key. */
+  due: Array<{ windowHours: number; runAfter: Date; dedupeKey: string }>;
+  /** Windows already over: record them unavailable (never zero) with `window_passed_before_reconcile`. */
+  passed: number[];
+}
+
+/**
+ * Plan every window for a post, anchored to the time it ACTUALLY went live. Used when a post is
+ * recorded after the fact (an operator reconciliation): a window whose end is already past
+ * cannot be measured at its age and is said so, rather than polled late and filed under an age
+ * it does not have. The dedupe keys are the same ones the publish path uses.
+ */
+export function planMetricWindows(publicationId: string, verifiedPublishedAt: Date, now: Date): PlannedMetricWindows {
+  const plan: PlannedMetricWindows = { due: [], passed: [] };
+  for (const windowHours of METRIC_WINDOWS_HOURS) {
+    const runAfter = new Date(verifiedPublishedAt.getTime() + windowHours * 3_600_000);
+    if (runAfter.getTime() <= now.getTime()) plan.passed.push(windowHours);
+    else plan.due.push({ windowHours, runAfter, dedupeKey: metricsDedupeKey(publicationId, windowHours) });
+  }
+  return plan;
+}
 
 /** Snapshot field -> `post_metrics` column. The only place the mapping is written. */
 export const METRIC_COLUMNS = {

@@ -25,7 +25,7 @@ import {
 } from './poller.js';
 import { DuplicatePublishAbort, PublishingDisabled, notify, publishHandler } from './handlers/publish.js';
 import { testContext } from './testContext.js';
-import { approveTextFixture, PUBLICATION_FIXTURE_KEY } from './publishApproval.testHelpers.js';
+import { approveTextFixture, identityAwareFetch, PUBLICATION_FIXTURE_KEY } from './publishApproval.testHelpers.js';
 
 const available = await databaseAvailable();
 const d = available ? describe : describe.skip;
@@ -109,7 +109,7 @@ function context(): HandlerContext {
 }
 
 function job(contentItemId: string, attempts = 1): Job {
-  vi.stubGlobal('fetch', currentFetch ?? (() => { throw new Error('Unexpected fixture network call'); }));
+  vi.stubGlobal('fetch', identityAwareFetch(pool, currentFetch ?? (() => { throw new Error('Unexpected fixture network call'); })));
   return {
     id: randomBytes(16).toString('hex'),
     kind: 'publish',

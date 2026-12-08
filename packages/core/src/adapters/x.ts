@@ -161,6 +161,40 @@ export class XAdapter implements PlatformAdapter {
     };
   }
 
+  /**
+   * Read-only: `GET /2/users/me` with no optional fields, so the response is the id, the name
+   * and the username and nothing that costs more to return. Used only by the worker's
+   * pre-submission identity refresh.
+   */
+  async readLiveIdentity(account: PublishAccount): Promise<{ platformUserId: string; handle: string }> {
+    const me = (await this.get('/users/me', account)) as { data?: { id?: string; username?: string } };
+    if (!me.data?.id || !me.data.username) {
+      throw new PublishError('X returned no user for this token.', 'malformed_response', undefined, undefined, me);
+    }
+    return { platformUserId: me.data.id, handle: me.data.username };
+  }
+
+  /**
+   * Delete one post: `DELETE /2/tweets/:id`, the post's own id, answered `{ data: { deleted: true } }`.
+   * The id is checked to be digits before it reaches a URL. The call is wrapped in `submitStep`, so a
+   * timeout, a dropped connection or a 5xx is thrown ambiguous (the post may already be gone) and the
+   * caller records `delete_unknown` instead of retrying. A 4xx (not found, forbidden, rate limited) is a
+   * definitive refusal and passes through. This adapter never decides WHETHER to delete: that is
+   * `deletePublishedPost`, behind a signed owner authorization.
+   */
+  async deletePost(
+    publication: { platformPostId: string; permalink?: string | null },
+    account: PublishAccount,
+  ): Promise<{ deleted: boolean; raw?: unknown }> {
+    if (!/^\d{1,25}$/.test(publication.platformPostId)) {
+      throw new PublishError('An X post id is digits only; refusing to build a delete request from this value.', 'permanent');
+    }
+    const raw = (await submitStep(() => this.send('DELETE', `/tweets/${publication.platformPostId}`, undefined, account), 'X DELETE /tweets')) as {
+      data?: { deleted?: boolean };
+    };
+    return { deleted: raw?.data?.deleted === true, raw };
+  }
+
   async verifyCapabilities(account: PublishAccount): Promise<CapabilityReport> {
     try {
       const me = (await this.get('/users/me', account)) as { data?: { id: string; username: string } };
@@ -347,6 +381,17 @@ export class XAdapter implements PlatformAdapter {
       `${API}${path}`,
       { headers: { authorization: `Bearer ${account.tokens.accessToken}` } },
       `X GET ${path}`,
+    );
+  }
+
+  /** DELETE (and other body-less verbs) with the account's bearer token. */
+  private send(method: 'DELETE', path: string, _body: undefined, account: PublishAccount): Promise<unknown> {
+    const fetchImpl = (account.meta?.fetchImpl as typeof fetch | undefined) ?? fetch;
+    return platformFetch(
+      fetchImpl,
+      `${API}${path}`,
+      { method, headers: { authorization: `Bearer ${account.tokens.accessToken}` } },
+      `X ${method} ${path}`,
     );
   }
 

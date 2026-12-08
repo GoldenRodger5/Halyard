@@ -89,3 +89,33 @@ export async function approveTextFixture(pool: pg.Pool, contentItemId: string): 
   await pool.query(`insert into audit_log (actor, action, entity_type, entity_id, detail)
     values ('human', 'critique_ledger_owner_attested', 'content_item', $1, $2)`, [contentItemId, { attestation }]);
 }
+
+/**
+ * The worker's pre-submission identity refresh is one read-only `GET /2/users/me` on a direct X
+ * account. This answers it exactly as the account row says (what the fixture approval signed), so a
+ * suite that stubs `fetch` for the SUBMIT keeps doing so. Returns null for any other URL.
+ * `reads` counts identity reads, which is how a test proves "at most once per attempt".
+ */
+export const identityReads = { count: 0 };
+export async function xIdentityAnswer(pool: pg.Pool, accountId: string, url: string, override?: { handle?: string; id?: string }): Promise<Response | null> {
+  if (!/^https:\/\/api\.x\.com\/2\/users\/me(\?|$)/.test(url)) return null;
+  identityReads.count += 1;
+  const { rows } = await pool.query<{ handle: string; platform_user_id: string | null }>('select handle, platform_user_id from social_accounts where id = $1', [accountId]);
+  return new Response(JSON.stringify({ data: { id: override?.id ?? rows[0]!.platform_user_id, username: override?.handle ?? rows[0]!.handle.replace(/^@/, '') } }), { status: 200, headers: { 'content-type': 'application/json' } });
+}
+
+/**
+ * Wrap a submit-side `fetch` stub so the worker's identity read (`GET /2/users/me`) is answered from
+ * the X account row (the latest one, or the one `accountId()` names), and everything else still reaches the stub. Suites whose accounts are not
+ * X, or that hold several X accounts, answer the read themselves with `xIdentityAnswer`.
+ */
+export function identityAwareFetch(pool: pg.Pool, inner: typeof fetch, accountId?: () => string): typeof fetch {
+  return (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    if (/^https:\/\/api\.x\.com\/2\/users\/me(\?|$)/.test(url) && (init?.method ?? 'GET').toUpperCase() === 'GET') {
+      const id = accountId ? accountId() : (await pool.query<{ id: string }>("select id from social_accounts where platform = 'x' order by created_at desc limit 1")).rows[0]?.id;
+      if (id) return (await xIdentityAnswer(pool, id, url))!;
+    }
+    return inner(input as never, init);
+  }) as typeof fetch;
+}

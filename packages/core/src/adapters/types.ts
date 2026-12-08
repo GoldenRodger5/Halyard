@@ -362,14 +362,23 @@ export interface PlatformAdapter {
   /**
    * Delete one published post. DECLARES delete support by existing: an adapter that
    * lacks it is refused by `deletePublishedPost` with `delete_unsupported`, so a
-   * platform nobody has verified is never asked to delete. No adapter implements
-   * this today (2026-12-08); adding one is an owner decision recorded in
-   * docs/FIRST_PUBLICATION_CANARY_20261208.md.
+   * platform nobody has verified is never asked to delete. Only X implements it
+   * (2026-12-08: `DELETE /2/tweets/:id`). It runs only behind a signed, single-use owner
+   * deletion authorization (`publicationDeletionAuth.ts`). A timeout or 5xx is thrown as an
+   * AMBIGUOUS `PublishError` (the post may be gone) and recorded `delete_unknown`.
    */
   deletePost?(
     publication: { platformPostId: string; permalink?: string | null },
     account: PublishAccount,
   ): Promise<{ deleted: boolean; raw?: unknown }>;
+
+  /**
+   * A minimal, READ-ONLY lookup of which account this credential acts as, used by the worker's
+   * pre-submission identity refresh. Optional: an adapter without it is read through
+   * `fetchIdentity`, which is also a read. It must send nothing, create nothing and cost no more
+   * than one identity read. Documented per platform in docs/DISTRIBUTION_QUALIFICATION_20261208.md.
+   */
+  readLiveIdentity?(account: PublishAccount): Promise<{ platformUserId: string; handle: string }>;
 
   /**
    * Read-only. Comments are surfaced in the inbox for a human to answer; there

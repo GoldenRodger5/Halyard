@@ -223,7 +223,7 @@ export const SCHEDULES: Schedule[] = [
     everyMinutes: 24 * 60,
     perProduct: true,
     priority: 20,
-    why: 'Scoring reads metric time series that only move on the polling schedule, and must finish before the daily learning pass consumes performance_scores.',
+    why: 'Scoring reads metric time series that only move on the polling schedule, and must finish before the daily learning pass consumes the family scores it writes.',
   },
   {
     /**
@@ -233,7 +233,7 @@ export const SCHEDULES: Schedule[] = [
      * unimplemented feature from the outside, which is what the audit found.
      *
      * Ordered after `score_performance` and on the same daily cadence
-     * deliberately: learning reads `performance_scores`, so running it first
+     * deliberately: learning reads `performance_family_scores`, so running it first
      * would compute beliefs from yesterday's numbers every single day.
      */
     kind: 'learn_from_performance',

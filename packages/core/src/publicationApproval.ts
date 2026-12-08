@@ -61,6 +61,13 @@ const sign = (domain: string, value: unknown, key: string | undefined) => create
 function sameSignature(actual: unknown, expected: string): boolean {
   return typeof actual === 'string' && hashPattern.test(actual) && timingSafeEqual(Buffer.from(actual, 'hex'), Buffer.from(expected, 'hex'));
 }
+/**
+ * Sign and verify a value under one of this module's domains, with the same server key and
+ * the same canonical form as owner approvals. Other server-only authorizations (a deletion
+ * authorization) reuse it rather than inventing a second signing scheme.
+ */
+export const signApprovalDomain = (domain: string, value: unknown, key: string | undefined): string => sign(domain, value, key);
+export const approvalSignatureMatches = (actual: unknown, expected: string): boolean => sameSignature(actual, expected);
 function identityOf(value: PublicationIdentity): PublicationIdentity {
   for (const key of identityKeys) required(typeof value?.[key] === 'string' && value[key].trim().length > 0, `verified target ${key} is missing`);
   if (value.scopeKind !== undefined) required(['provider_user', 'provider_workspace', 'native_developer_app'].includes(value.scopeKind), 'unknown provider scope kind');
@@ -134,6 +141,17 @@ export function requireOwnerPublicationApproval(input: unknown, contentItemId: s
   required(approval.snapshot.contentItemId === contentItemId, 'owner approval belongs to a different content item');
   required(approval.snapshotSha256 === publicationDigest(approval.snapshot) && sameSignature(signature, sign('owner-publication-v1', value, key)), 'owner approval signature or media/copy digest does not match');
   return approval;
+}
+
+/**
+ * The LOCAL half of `requireUnchangedPublication`: the signed approval is genuine and the media,
+ * copy, brand, target (as the approval names it), time and disclosures are exactly what the owner
+ * approved. It reads no readback, so it can run before the worker's pre-submission identity refresh.
+ */
+export function requireUnchangedSnapshot(approval: OwnerPublicationApproval, current: PublicationSnapshot, key: string | undefined): void {
+  requireOwnerPublicationApproval(approval, current.contentItemId, key);
+  validatePublicationSnapshot(current);
+  required(publicationDigest(current) === approval.snapshotSha256, 'media, copy, brand, target, time or disclosures changed; owner reapproval is required');
 }
 
 export function requireUnchangedPublication(approval: OwnerPublicationApproval, current: PublicationSnapshot, identityReadback: unknown, key: string | undefined, now = Date.now()): void {

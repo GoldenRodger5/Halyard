@@ -15,7 +15,7 @@ export * from './client.js';
  * unapplied migrations and code that will reference columns that do not exist;
  * ahead means a migration landed before the deploy, which is the safe order.
  */
-export const EXPECTED_SCHEMA_VERSION = '20261208150000';
+export const EXPECTED_SCHEMA_VERSION = '20261208170000';
 
 
 /*
@@ -131,7 +131,7 @@ export const JOB_KINDS = [
   /**
    * §204. Turn measured performance into beliefs the next plan can act on.
    *
-   * Deterministic: it reads `post_metrics` and `performance_scores`, computes
+   * Deterministic: it reads `post_metrics` and `performance_family_scores`, computes
    * cohorts, and writes `learned_insights`. No model is asked what worked —
    * a model reading a dashboard produces confident sentences with nothing
    * behind them, and the whole point is that a belief can be recomputed.
