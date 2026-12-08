@@ -1,0 +1,325 @@
+{
+ "_note": "Transcription of /Volumes/T9/Halyard-media/claude-20261208-independent-review/REVIEW.md. Import: pnpm mk critique add <this file>",
+ "assets": [
+  {
+   "assetId": "claude-20261208-pip-half-egg",
+   "scores": {
+    "hook": 2,
+    "story": 2,
+    "craft": 1.5,
+    "truth": 1.5,
+    "brand": 2
+   },
+   "findings": [
+    {
+     "dimension": "craft",
+     "category": "cover_frame_incomplete",
+     "severity": "major",
+     "detail": "At 0.0 s the note is cropped ('1/2 an eg') and there is no caption, so the first frame (the cover) is not self-explanatory; legible only by 1.0 s.",
+     "requestedFix": "Pull the note fully into frame, or start the camera one beat later, so frame 0 reads '1/2 an egg'.",
+     "timestampSec": 0
+    },
+    {
+     "dimension": "truth",
+     "category": "overstated_claim",
+     "severity": "minor",
+     "detail": "Narration 'A large egg weighs about fifty grams' and post.txt omit that King Arthur's ~50 g is outside the shell; in shell it is closer to 57 g. Wording is loose, harm is low.",
+     "requestedFix": "Add 'without the shell' to the 12.0 s narration line; post.txt '(about 50 g shelled)'; on-screen 'LARGE EGG, ABOUT 50 g' likewise.",
+     "timestampSec": 12
+    },
+    {
+     "dimension": "story",
+     "category": "other",
+     "severity": "minor",
+     "detail": "The other half of the egg has no payoff beat; a viewer may wonder about wasting it.",
+     "requestedFix": "Optional: one beat showing the other half going to the pan."
+    },
+    {
+     "dimension": "craft",
+     "category": "audio_unverified",
+     "severity": "major",
+     "detail": "Narration is synthetic; voice, pronunciation and pacing are not yet approved by a person (record says audioListened false). A reviewer cannot hear it.",
+     "requestedFix": "Owner listens to the full audio and approves or names fixes before any post."
+    },
+    {
+     "dimension": "brand",
+     "category": "missing_disclosure",
+     "severity": "minor",
+     "detail": "Synthetic narration is disclosed in post.txt and record.json only; nothing on screen marks it.",
+     "requestedFix": "At publish, tick the platform's own AI-generated-content toggle; consider an on-screen note."
+    }
+   ],
+   "reviewId": "independent-review-20261208",
+   "reviewerKind": "independent"
+  },
+  {
+   "assetId": "claude-20261207-pip-rest",
+   "scores": {
+    "hook": 1.5,
+    "story": 1.5,
+    "craft": 1.5,
+    "truth": 2,
+    "brand": 2
+   },
+   "findings": [
+    {
+     "dimension": "craft",
+     "category": "subject_cropped",
+     "severity": "major",
+     "detail": "From 0 to 2 s Pip's face is half out of frame at the left (drooling) and the steak is cut off at the right.",
+     "requestedFix": "Re-frame so Pip is fully in shot with the steak for 0 to 2 s.",
+     "timestampSec": 0
+    },
+    {
+     "dimension": "hook",
+     "category": "cover_frame_incomplete",
+     "severity": "major",
+     "detail": "Frame 0 has no caption and reads as a cooking video, not yet a joke; stakes are low for a stranger until 2 s.",
+     "requestedFix": "Open the caption on frame 1 so the joke is stated in the cover.",
+     "timestampSec": 0
+    },
+    {
+     "dimension": "craft",
+     "category": "caption_fragment_end",
+     "severity": "major",
+     "detail": "The final held caption is a fragment ('least three minutes.' without 'at') and the film ends on a caption chunk instead of a button.",
+     "requestedFix": "End on a full-sentence caption ('then rest at least three minutes') with a half-second hold.",
+     "timestampSec": 27
+    },
+    {
+     "dimension": "truth",
+     "category": "overstated_claim",
+     "severity": "major",
+     "detail": "145 F applies 'as measured with a food thermometer', but the film never shows a thermometer, so a viewer could think timing alone is enough.",
+     "requestedFix": "Add a thermometer prop and 'check with a thermometer' to the sign or line, or '145 F on a food thermometer' in post.txt.",
+     "timestampSec": 21
+    },
+    {
+     "dimension": "craft",
+     "category": "audio_unverified",
+     "severity": "major",
+     "detail": "Narration is synthetic; voice, pronunciation and pacing are not yet approved by a person (record says audioListened false). A reviewer cannot hear it.",
+     "requestedFix": "Owner listens to the full audio and approves or names fixes before any post."
+    },
+    {
+     "dimension": "brand",
+     "category": "missing_disclosure",
+     "severity": "minor",
+     "detail": "Synthetic narration is disclosed in post.txt and record.json only; nothing on screen marks it.",
+     "requestedFix": "At publish, tick the platform's own AI-generated-content toggle; consider an on-screen note."
+    }
+   ],
+   "reviewId": "independent-review-20261208",
+   "reviewerKind": "independent"
+  },
+  {
+   "assetId": "claude-20261208-tomato-court",
+   "scores": {
+    "hook": 1.5,
+    "story": 2,
+    "craft": 1.5,
+    "truth": 1.5,
+    "brand": 2
+   },
+   "findings": [
+    {
+     "dimension": "hook",
+     "category": "cover_frame_incomplete",
+     "severity": "major",
+     "detail": "Frame 0 (also the default cover) has a tomato sitting on top of the '1893' headline, so only the bottoms of the digits show.",
+     "requestedFix": "Hold the tomato out of the headline for the first 0.5 s, or show 1893 first; open with the courthouse frame.",
+     "timestampSec": 0
+    },
+    {
+     "dimension": "craft",
+     "category": "empty_frame_area",
+     "severity": "major",
+     "detail": "The lower 70 percent of the screen is empty at frame 0, and there is dead space under the content for most of the runtime.",
+     "requestedFix": "Move content up the canvas and use the space.",
+     "timestampSec": 0
+    },
+    {
+     "dimension": "truth",
+     "category": "overstated_claim",
+     "severity": "major",
+     "detail": "22 to 26 s 'Botanically, the court agreed.' overstates: the Court made no botanical ruling; it decided on the ordinary meaning of the tariff words.",
+     "requestedFix": "Replace with 'The court accepted that' or 'Everyone agreed it is botanically a fruit', in narration and caption.",
+     "timestampSec": 22
+    },
+    {
+     "dimension": "craft",
+     "category": "text_too_small",
+     "severity": "minor",
+     "detail": "The 'Sources' card text is about 22 px high.",
+     "requestedFix": "Enlarge the Sources card text."
+    },
+    {
+     "dimension": "craft",
+     "category": "audio_unverified",
+     "severity": "major",
+     "detail": "Narration is synthetic; voice, pronunciation and pacing are not yet approved by a person (record says audioListened false). A reviewer cannot hear it.",
+     "requestedFix": "Owner listens to the full audio and approves or names fixes before any post."
+    },
+    {
+     "dimension": "brand",
+     "category": "missing_disclosure",
+     "severity": "minor",
+     "detail": "Synthetic narration is disclosed in post.txt and record.json only; nothing on screen marks it.",
+     "requestedFix": "At publish, tick the platform's own AI-generated-content toggle; consider an on-screen note."
+    }
+   ],
+   "reviewId": "independent-review-20261208",
+   "reviewerKind": "independent"
+  },
+  {
+   "assetId": "claude-20261207-trivia-berry",
+   "scores": {
+    "hook": 1.5,
+    "story": 1.5,
+    "craft": 1.5,
+    "truth": 1.5,
+    "brand": 2
+   },
+   "findings": [
+    {
+     "dimension": "hook",
+     "category": "cover_frame_incomplete",
+     "severity": "major",
+     "detail": "Frame 0 shows an unfinished title ('ISN'T  A   BERRY?' with uneven spacing) and only two of four cards; the full grid appears at 1.0 s. Looks mid-animation.",
+     "requestedFix": "Start with the final title layout and all four cards on frame 0 to 1.0 s.",
+     "timestampSec": 0
+    },
+    {
+     "dimension": "craft",
+     "category": "caption_overlap",
+     "severity": "major",
+     "detail": "At 1.0 s the caption box touches the bottom of the WATERMELON and STRAWBERRY cards.",
+     "requestedFix": "Keep the caption clear of the card edges (move cards up 60 px).",
+     "timestampSec": 1
+    },
+    {
+     "dimension": "craft",
+     "category": "empty_frame_area",
+     "severity": "major",
+     "detail": "The bottom third of the frame is empty throughout.",
+     "requestedFix": "Use the lower third: move cards down or enlarge them.",
+     "timestampSec": 0
+    },
+    {
+     "dimension": "story",
+     "category": "other",
+     "severity": "major",
+     "detail": "Clue 1 'ONE FLOWER. ONE OVARY.' relies on knowing a strawberry flower has many ovaries, so it is hard to apply.",
+     "requestedFix": "Change clue 1 to something answerable ('A berry's flesh comes from the flower's ovary wall').",
+     "timestampSec": 4
+    },
+    {
+     "dimension": "craft",
+     "category": "text_too_small",
+     "severity": "minor",
+     "detail": "The on-screen sources line is small.",
+     "requestedFix": "Enlarge the sources line."
+    },
+    {
+     "dimension": "truth",
+     "category": "thin_sourcing",
+     "severity": "major",
+     "detail": "record.json supports the strawberry claim with UC ANR, but the banana, tomato and watermelon-as-pepo claims rest on a single general-science blog (Science Notes).",
+     "requestedFix": "Add one authoritative botanical or university source for tomato, banana and pepo; update record.json and the end card."
+    },
+    {
+     "dimension": "craft",
+     "category": "audio_unverified",
+     "severity": "major",
+     "detail": "Narration is synthetic; voice, pronunciation and pacing are not yet approved by a person (record says audioListened false). A reviewer cannot hear it.",
+     "requestedFix": "Owner listens to the full audio and approves or names fixes before any post."
+    },
+    {
+     "dimension": "brand",
+     "category": "missing_disclosure",
+     "severity": "minor",
+     "detail": "Synthetic narration is disclosed in post.txt and record.json only; nothing on screen marks it.",
+     "requestedFix": "At publish, tick the platform's own AI-generated-content toggle; consider an on-screen note."
+    }
+   ],
+   "reviewId": "independent-review-20261208",
+   "reviewerKind": "independent"
+  },
+  {
+   "assetId": "claude-20261208-pip-reads-the-recipe",
+   "scores": {
+    "hook": 1,
+    "story": 1.5,
+    "craft": 1,
+    "truth": 2,
+    "brand": 2
+   },
+   "findings": [
+    {
+     "dimension": "hook",
+     "category": "weak_hook",
+     "severity": "blocker",
+     "detail": "'Pip had a recipe, and no patience' is a setup, not a hook; 75 s is long for a cold audience and the first 2 s give no reason to stay.",
+     "requestedFix": "Open on the giant cookie or the clock ('Guests in 20 minutes') as a cold open, then flash back; or cut to a 45 s version.",
+     "timestampSec": 0
+    },
+    {
+     "dimension": "hook",
+     "category": "cover_frame_incomplete",
+     "severity": "major",
+     "detail": "Frame 0 has Pip half out of frame at left and no caption.",
+     "requestedFix": "Re-frame Pip fully in shot and open a caption on frame 1.",
+     "timestampSec": 0
+    },
+    {
+     "dimension": "craft",
+     "category": "ending_clipped",
+     "severity": "blocker",
+     "detail": "Audio has no trailing silence: the last speech sits right on the cut, so the final joke may be clipped (verify by listening). Script's final words 'should be chocolate chips' are never on screen.",
+     "requestedFix": "Extend the film 1.5 s so the full final line lands and holds.",
+     "timestampSec": 74
+    },
+    {
+     "dimension": "craft",
+     "category": "caption_fragment_end",
+     "severity": "major",
+     "detail": "The last frame (74.3 s) still shows the caption 'The only surprise', mid-sentence.",
+     "requestedFix": "Show the full final caption and hold it (same 1.5 s extension).",
+     "timestampSec": 74.3
+    },
+    {
+     "dimension": "craft",
+     "category": "subject_cropped",
+     "severity": "major",
+     "detail": "Late shots crop the recipe card ('COOKI', 'Fold in chip') and sparkles cover Pip's face on the end card.",
+     "requestedFix": "Keep the recipe card uncropped at step six and clear the sparkles from Pip's face on the end card.",
+     "timestampSec": 50
+    },
+    {
+     "dimension": "story",
+     "category": "other",
+     "severity": "minor",
+     "detail": "The middle (about 13 to 36 s) is slow; pacing drags for a 75 s pilot.",
+     "requestedFix": "Shorten the middle section; keep the card on screen uncropped at step six.",
+     "timestampSec": 13
+    },
+    {
+     "dimension": "craft",
+     "category": "audio_unverified",
+     "severity": "major",
+     "detail": "Narration is synthetic; voice, pronunciation and pacing are not yet approved by a person (record says audioListened false). A reviewer cannot hear it.",
+     "requestedFix": "Owner listens to the full audio and approves or names fixes before any post."
+    },
+    {
+     "dimension": "brand",
+     "category": "missing_disclosure",
+     "severity": "minor",
+     "detail": "Synthetic narration is disclosed in post.txt and record.json only; nothing on screen marks it.",
+     "requestedFix": "At publish, tick the platform's own AI-generated-content toggle; consider an on-screen note."
+    }
+   ],
+   "reviewId": "independent-review-20261208",
+   "reviewerKind": "independent"
+  }
+ ]
+}
