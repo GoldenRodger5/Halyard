@@ -9,7 +9,7 @@ import { ease, EASE } from './premium/motion.js';
 import type { NarrationBeat } from '../src/localNarration.js';
 
 export const PUZZLE_BEATS = ['hook', 'clue1', 'clue2', 'pause', 'reveal', 'explain', 'close'] as const;
-export const PUZZLE_VISIBLE_COPY = ['FOOD PUZZLE', 'WHICH ONE ISN\'T A BERRY?', 'CLUE 1', 'ONE FLOWER. ONE OVARY.', 'CLUE 2', 'SEEDS INSIDE THE FLESH', 'PICK ONE.', 'NOT A BERRY', 'SEEDS OUTSIDE', 'EACH SPECK = A TINY FRUIT', 'RED FLESH = FLOWER BASE', 'BERRIES, BOTANICALLY'];
+export const PUZZLE_VISIBLE_COPY = ['FOOD PUZZLE', 'WHICH ONE ISN\'T A BERRY?', 'CLUE 1', 'THE FLESH GROWS FROM THE OVARY.', 'CLUE 2', 'SEEDS INSIDE THE FLESH', 'PICK ONE.', 'NOT A BERRY', 'SEEDS OUTSIDE', 'EACH SPECK = A TINY FRUIT', 'RED FLESH = FLOWER BASE', 'BERRIES, BOTANICALLY', 'FLESH FROM THE OVARY. SEEDS INSIDE.', 'Sources: UC ANR; Leeward Community College', 'Botany in Hawaii; Science Notes'];
 export const PUZZLE_FRUITS: readonly FruitId[] = ['banana', 'tomato', 'watermelon', 'strawberry'];
 export interface FoodPuzzleProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[] }
 
@@ -18,11 +18,11 @@ const GRID = [[326, 770], [754, 770], [326, 1098], [754, 1098]] as const;
 
 const Tag: React.FC = () => <g><rect x="380" y="246" width="320" height="58" rx="29" fill={LIME}/><text x="540" y="288" textAnchor="middle" fontFamily="Lilita One" fontSize="38" fill={INK} letterSpacing="4">FOOD PUZZLE</text></g>;
 const Badge: React.FC<{ text: string; at: number }> = ({ text, at }) => { const f = useCurrentFrame(); const s = spring({ frame: f - at, fps: 30, config: POP }); return <g transform={`translate(${540 + (1 - s) * -420} 392) rotate(${-3 * s})`} opacity={Math.min(1, s * 3)}><rect x="-150" y="-50" width="300" height="86" rx="43" fill={AMBER}/><text y="14" textAnchor="middle" fontFamily="Lilita One" fontSize="62" fill={INK} letterSpacing="3">{text}</text></g>; };
-const Card: React.FC<{ id: FruitId; x: number; y: number; w?: number; h?: number; mode?: 'whole' | 'cut'; ring?: number; at?: number; label?: boolean; scale?: number; dim?: number; border?: string; bob?: number }> = ({ id, x, y, w = 400, h = 310, mode = 'whole', ring = 0, at = 0, label = true, scale = 1, dim = 1, border = '#3A4157', bob = 0 }) => {
+const Card: React.FC<{ id: FruitId; x: number; y: number; w?: number; h?: number; mode?: 'whole' | 'cut'; ring?: number; at?: number; label?: boolean; scale?: number; dim?: number; border?: string; bob?: number; wig?: number }> = ({ id, x, y, w = 400, h = 310, mode = 'whole', ring = 0, at = 0, label = true, scale = 1, dim = 1, border = '#3A4157', bob = 0, wig = 0 }) => {
   const f = useCurrentFrame();
   const s = spring({ frame: f - at, fps: 30, config: POP });
   const art = Math.min(w, h) / 330 * 1.12;
-  return <g transform={`translate(${x} ${y + Math.sin(f * 0.1 + x) * bob}) scale(${(0.7 + 0.3 * s) * scale})`} opacity={dim * Math.min(1, (f - at + 3) / 4)}>
+  return <g transform={`translate(${x} ${y + Math.sin(f * 0.1 + x) * bob}) scale(${(0.7 + 0.3 * s) * scale}) rotate(${Math.sin(f * 0.14 + x) * wig})`} opacity={dim * Math.min(1, (f - at + 3) / 4)}>
     <rect x={-w / 2} y={-h / 2} width={w} height={h} rx="34" fill="#1E2331" stroke={border} strokeWidth="6"/>
     <g transform={`translate(0 ${label ? -26 : 0}) scale(${art})`}><FruitArt id={id} mode={mode} ring={ring}/></g>
     {label && <text y={h / 2 - 26} textAnchor="middle" fontFamily="Lilita One" fontSize={Math.min(46, w / 8.6)} fill={CREAM} letterSpacing="2">{FRUIT_LABEL[id]}</text>}
@@ -32,8 +32,8 @@ const Frame: React.FC<{ children: React.ReactNode; glow?: string }> = ({ childre
 
 const Hook: React.FC = () => {
   return <Frame>
-    <KineticType y={450} size={116} lines={[[{ t: 'WHICH', at: -10 }, { t: 'ONE', at: -8 }], [{ t: "ISN'T", at: -6 }, { t: 'A', at: -4 }, { t: 'BERRY?', at: -2, color: PINK }]]}/>
-    {PUZZLE_FRUITS.map((id, i) => <Card key={id} id={id} x={GRID[i]![0]} y={GRID[i]![1] + 50} w={396} h={300} at={i * 4 - 4} bob={4}/>)}
+    <KineticType y={450} size={116} lines={[[{ t: 'WHICH', at: -40 }, { t: 'ONE', at: -40 }], [{ t: "ISN'T", at: -40 }, { t: 'A', at: -40 }, { t: 'BERRY?', at: -40, color: PINK }]]}/>
+    {PUZZLE_FRUITS.map((id, i) => <Card key={id} id={id} x={GRID[i]![0]} y={GRID[i]![1] - 20} w={396} h={290} at={-40} bob={12} wig={2.2}/>)}
   </Frame>;
 };
 
@@ -42,7 +42,7 @@ const Clue1: React.FC = () => {
   const arrow = ease(f, [48, 66], [0, 1], EASE.pen), grow = ease(f, [62, 90], [0, 1], EASE.settle), pulse = 0.5 + 0.5 * Math.sin(f * 0.28), ovaryIn = spring({ frame: f - 26, fps: 30, config: POP });
   return <Frame>
     <Badge text="CLUE 1" at={0}/>
-    <KineticType y={560} size={104} lines={[[{ t: 'ONE', at: 8 }, { t: 'FLOWER.', at: 12 }], [{ t: 'ONE', at: 20, color: LIME }, { t: 'OVARY.', at: 24, color: LIME }]]}/>
+    <KineticType y={540} size={92} lines={[[{ t: 'THE', at: 6 }, { t: 'FLESH', at: 9, color: LIME }], [{ t: 'GROWS FROM', at: 14 }], [{ t: 'THE', at: 20 }, { t: 'OVARY.', at: 24, color: LIME }]]}/>
     <g transform="translate(300 930) scale(1.08)">
       {Array.from({ length: 8 }, (_, i) => <ellipse key={i} cx="0" cy="-92" rx="40" ry="74" transform={`rotate(${i * 45})`} fill="#FF9CC0" stroke="#2A2433" strokeWidth="5"/>)}
       <circle r="62" fill="#FFD76A" stroke="#2A2433" strokeWidth="6"/>
@@ -63,8 +63,8 @@ const Clue2: React.FC = () => {
   return <Frame>
     <Badge text="CLUE 2" at={0}/>
     <KineticType y={560} size={92} lines={[[{ t: 'SEEDS', at: 8, color: LIME }, { t: 'INSIDE', at: 12, color: LIME }], [{ t: 'THE', at: 18 }, { t: 'FLESH', at: 22 }]]}/>
-    {PUZZLE_FRUITS.map((id, i) => <Card key={id} id={id} x={[326, 754, 326, 754][i]!} y={[864, 864, 1152, 1152][i]!} w={396} h={262} mode="cut" ring={ring} at={8 + i * 5} label={false}/>)}
-    {PUZZLE_FRUITS.map((id, i) => <text key={id} x={[326, 754, 326, 754][i]!} y={[864, 864, 1152, 1152][i]! + 104} textAnchor="middle" fontFamily="Lilita One" fontSize="34" fill={CREAM} opacity={Math.min(1, (f - 14 - i * 5) / 6)}>{FRUIT_LABEL[id]}</text>)}
+    {PUZZLE_FRUITS.map((id, i) => <Card key={id} id={id} x={[326, 754, 326, 754][i]!} y={[840, 840, 1120, 1120][i]!} w={396} h={262} mode="cut" ring={ring} at={8 + i * 5} label={false}/>)}
+    {PUZZLE_FRUITS.map((id, i) => <text key={id} x={[326, 754, 326, 754][i]!} y={[840, 840, 1120, 1120][i]! + 104} textAnchor="middle" fontFamily="Lilita One" fontSize="34" fill={CREAM} opacity={Math.min(1, (f - 14 - i * 5) / 6)}>{FRUIT_LABEL[id]}</text>)}
   </Frame>;
 };
 
@@ -75,7 +75,7 @@ const Pause: React.FC<{ bf: number }> = ({ bf }) => {
     <KineticType y={440} size={104} lines={[[{ t: 'PICK', at: 0 }, { t: 'ONE.', at: 6, color: AMBER }]]}/>
     <CountdownRing x={540} y={640} r={96} start={start} seconds={3}/>
     {f > start + 92 && <text x="540" y="672" textAnchor="middle" fontFamily="Lilita One" fontSize="92" fill={LIME}>TIME!</text>}
-    {PUZZLE_FRUITS.map((id, i) => <Card key={id} id={id} x={[326, 754, 326, 754][i]!} y={[880, 880, 1150, 1150][i]!} w={396} h={250} at={2 + i * 3} bob={f > start ? 3 : 0}/>)}
+    {PUZZLE_FRUITS.map((id, i) => <Card key={id} id={id} x={[326, 754, 326, 754][i]!} y={[850, 850, 1110, 1110][i]!} w={396} h={240} at={2 + i * 3} bob={f > start ? 3 : 0}/>)}
   </Frame>;
 };
 
@@ -118,13 +118,21 @@ const Close: React.FC = () => {
     <KineticType y={450} size={96} lines={[[{ t: 'BERRIES,', at: 0, color: LIME }], [{ t: 'BOTANICALLY', at: 6 }]]}/>
     {ids.map((id, i) => <g key={id}><Card id={id} x={[183, 421, 659, 897][i]!} y={880} w={222} h={330} at={8 + i * 4} border={id === 'strawberry' ? PINK : '#3A4157'} dim={id === 'strawberry' ? 0.85 : 1}/>
       {i < 3 ? (() => { const s = spring({ frame: f - at[i]!, fps: 30, config: POP }); return <g transform={`translate(${[183, 421, 659][i]! + 62} ${735}) scale(${s})`}><circle r="40" fill={LIME} stroke={INK} strokeWidth="6"/><path d="M-18 2L-6 16L20-14" stroke={INK} strokeWidth="9" fill="none" strokeLinecap="round" strokeLinejoin="round"/></g>; })() : (() => { const s = spring({ frame: f - 72, fps: 30, config: POP }); return <g transform={`translate(${897 + 62} 735) scale(${s})`}><circle r="40" fill={PINK} stroke={INK} strokeWidth="6"/><path d="M-16-16L16 16M16-16L-16 16" stroke={INK} strokeWidth="9" strokeLinecap="round"/></g>; })()}</g>)}
-    <text x="540" y="1156" textAnchor="middle" fontFamily="Lilita One" fontSize="48" fill={CREAM} opacity={ease(f, [78, 90], [0, 1], EASE.settle)}>ONE FLOWER. ONE OVARY. SEEDS INSIDE.</text>
-    <text x="540" y="1232" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="30" fill="#A7AEC4" opacity={ease(f, [86, 98], [0, 1], EASE.settle)}>Sources: UC ANR strawberry biology; Science Notes</text>
+    <text x="540" y="1110" textAnchor="middle" fontFamily="Lilita One" fontSize="46" fill={CREAM} opacity={ease(f, [78, 90], [0, 1], EASE.settle)}>FLESH FROM THE OVARY. SEEDS INSIDE.</text>
+    <g opacity={ease(f, [86, 98], [0, 1], EASE.settle)}><rect x="90" y="1160" width="900" height="112" rx="22" fill="#1E2331" stroke="#3A4157" strokeWidth="4"/>
+      <text x="540" y="1205" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="34" fill="#C9CFE2">Sources: UC ANR; Leeward Community College</text>
+      <text x="540" y="1250" textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize="34" fill="#C9CFE2">Botany in Hawaii; Science Notes</text></g>
   </Frame>;
 };
 
+/** A slow push-in on every beat so a held card is never a still (the frame-difference motion QA needs real change in each 3 s window). */
+const Drift: React.FC<{ frames: number; children: React.ReactNode }> = ({ frames, children }) => {
+  const f = useCurrentFrame();
+  const k = f / Math.max(1, frames);
+  return <AbsoluteFill style={{ transform: `scale(${1 + 0.09 * k}) translateY(${-22 * k}px)`, transformOrigin: '50% 45%' }}>{children}</AbsoluteFill>;
+};
 const SCENES: Record<string, React.FC<{ bf: number }>> = { hook: () => <Hook/>, clue1: () => <Clue1/>, clue2: () => <Clue2/>, pause: ({ bf }) => <Pause bf={bf}/>, reveal: () => <Reveal/>, explain: () => <Explain/>, close: () => <Close/> };
 export const FoodPuzzle: React.FC<FoodPuzzleProps> = ({ beats, audio, captions }) => <AbsoluteFill><style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
-  {beats.map((b) => { const Scene = SCENES[b.id]!; return <Sequence key={b.id} from={b.from} durationInFrames={b.frames}><Scene bf={b.frames}/></Sequence>; })}
+  {beats.map((b) => { const Scene = SCENES[b.id]!; return <Sequence key={b.id} from={b.from} durationInFrames={b.frames}><Drift frames={b.frames}><Scene bf={b.frames}/></Drift></Sequence>; })}
   <KineticCaptions cues={captions} accent={AMBER} pop={false} wordGap={0.3}/>
 </AbsoluteFill>;

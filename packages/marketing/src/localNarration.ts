@@ -58,7 +58,10 @@ export async function prepareSocialCaptions(studio: Studio, beats: readonly Narr
   }
   if (!heard.length || heard.some((word) => !Number.isFinite(word.start) || !Number.isFinite(word.end) || word.start < 0 || word.end < word.start)) throw new Error('Local caption transcription has no valid word timing.');
   const discardedTimings = heard.filter((word) => word.end === word.start);
-  if (discardedTimings.length > heard.length * 0.2) throw new Error('Too many local caption words have no reliable timing; alignment held for review.');
+  // Whisper snaps the first word of each segment to a whole second (zero length), about one per beat. With the measured speech of every beat
+  // supplied, repairBeatAlignment re-times any beat whose words leave its own spoken window, so a longer film may carry a few more of them.
+  const discardLimit = profile.speech ? 0.25 : 0.2;
+  if (discardedTimings.length > heard.length * discardLimit) throw new Error('Too many local caption words have no reliable timing; alignment held for review.');
   // Whisper sometimes emits a zero-length token. Keep it in raw evidence, never as a timing anchor.
   // The existing aligner retains every script word and interpolates its neighbouring span.
   heard = heard.filter((word) => word.end > word.start);

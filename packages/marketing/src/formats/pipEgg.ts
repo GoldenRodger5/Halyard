@@ -10,7 +10,7 @@ export const HALF_EGG_SCRIPT = [
   { id: 'panic', text: 'Top half? Bottom half? Pip votes neither.', minSeconds: 4.2 },
   { id: 'idea', text: 'Here is the trick. Beat one whole egg instead.', minSeconds: 4.2 },
   { id: 'mix', text: 'Whisk the yolk and white together.', minSeconds: 4.0 },
-  { id: 'weigh', text: 'A large egg weighs about fifty grams.', minSeconds: 4.0 },
+  { id: 'weigh', text: 'A large egg weighs about fifty grams, without the shell.', minSeconds: 4.6 },
   { id: 'divide', text: 'Pour out half the weight. Twenty five grams.', minSeconds: 4.6 },
   { id: 'relief', text: 'Half an egg. Pip is still in one piece.', minSeconds: 5.0 },
 ] as const;
@@ -43,12 +43,12 @@ export function halfEggFoley(beats: ReadonlyArray<{ id: string; from: number; fr
 export const HALF_EGG_PRODUCTION_SOURCES = ['video/PipEgg.tsx', 'video/PipStage.tsx', 'video/props/PipProps.tsx', 'video/props/KitchenProps.tsx', 'video/KineticCaptions.tsx', 'video/characters/EggCharacter.tsx', 'video/sets/KitchenSet.tsx', 'video/sets/pipDirection.ts', 'src/formats/pipEgg.ts', 'src/narratedFilm.ts', 'src/motionQa.ts', 'src/foley.ts', 'src/localNarration.ts', 'src/studio.ts', 'video/kit.tsx', 'video/premium/motion.ts'] as const;
 
 export const HALF_EGG_SPEC: NarratedFilmSpec = {
-  studioId: 'half-egg-v2', compositionId: 'PipEgg', outName: 'pip-half-an-egg-v2', format: 'original-character-comedy',
+  studioId: 'half-egg-v2', compositionId: 'PipEgg', outName: 'pip-half-an-egg-v3', format: 'original-character-comedy',
   script: HALF_EGG_SCRIPT, band: { minSeconds: 24, maxSeconds: 40 }, foley: halfEggFoley,
   props: (n) => ({ ...n, direction: HALF_EGG_STORYBOARD } satisfies HalfEggProps),
   keyFrames: (beats) => beats.flatMap((b) => (HALF_EGG_STORYBOARD[b.id] ?? []).map((s, i, all) => { const a = s.from < 0 ? b.frames + s.from : s.from; const nx = all[i + 1]; const e = nx ? (nx.from < 0 ? b.frames + nx.from : nx.from) : b.frames; return b.from + Math.min(b.frames - 1, Math.round(a + (e - a) * 0.6)); })),
   summary: 'Pip versus half an egg, second edition: a cleaver gag on frame 0, then the real technique (whisk one whole egg, weigh it, pour out half by weight) and a white-flag payoff.',
-  postText: 'The recipe says half an egg. Pip is an egg. Beat one whole egg, weigh it (a large egg is about 50 g), and use half the weight. Original kitchen comedy. Synthetic narration. #AIvoiceover',
+  postText: 'The recipe says half an egg. Pip is an egg. Beat one whole egg, weigh it (a large egg is about 50 g without the shell), and use half the weight. Original kitchen comedy. Synthetic narration. #AIvoiceover',
   sources: [SOURCE],
   claims: ['The most accurate way to divide an egg is to use weight (King Arthur Baking).', 'A standard large egg outside its shell weighs about 50 g (King Arthur Baking).', 'Lightly whisk the egg, then weigh out the amount needed; for half a recipe, divide the weight by two.'],
   productionSources: HALF_EGG_PRODUCTION_SOURCES, visibleCopy: HALF_EGG_VISIBLE_COPY,

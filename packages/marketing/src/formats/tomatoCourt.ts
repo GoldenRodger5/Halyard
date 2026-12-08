@@ -11,7 +11,7 @@ export const COURT_SCRIPT = [
   { id: 'hook', text: 'In 1893, the Supreme Court had to decide what a tomato is.', minSeconds: 5.4 },
   { id: 'tax', text: 'A tariff law taxed imported vegetables ten percent. Fruit paid nothing.', minSeconds: 5.4 },
   { id: 'sue', text: 'An importer paid the tax on West Indies tomatoes, then sued to get it back.', minSeconds: 5.4 },
-  { id: 'botany', text: 'His argument: a tomato is a fruit. Botanically, the court agreed.', minSeconds: 5.2 },
+  { id: 'botany', text: 'His argument: a tomato is a fruit. The court accepted that, botanically speaking.', minSeconds: 5.2 },
   { id: 'twist', text: 'But the law used everyday words. And at dinner, tomatoes are not dessert.', minSeconds: 5.6 },
   { id: 'verdict', text: 'May tenth, 1893. For the tax, a tomato is a vegetable.', minSeconds: 6.3 },
   { id: 'close', text: 'Botany says fruit. The tariff law said vegetable.', minSeconds: 4.8 },
@@ -33,7 +33,7 @@ export function courtFoley(beats: ReadonlyArray<{ id: string; from: number; fram
 export const COURT_PRODUCTION_SOURCES = ['video/TomatoCourt.tsx', 'video/trivia/kinetic.tsx', 'video/trivia/FruitArt.tsx', 'video/KineticCaptions.tsx', 'video/props/KitchenProps.tsx', 'src/formats/tomatoCourt.ts', 'src/narratedFilm.ts', 'src/motionQa.ts', 'src/foley.ts', 'src/localNarration.ts', 'src/studio.ts', 'video/kit.tsx', 'video/premium/motion.ts'] as const;
 const SOURCED = ['hook', 'tax', 'sue', 'botany', 'twist', 'verdict', 'close'];
 export const COURT_SPEC: NarratedFilmSpec = {
-  studioId: 'tomato-court', compositionId: 'TomatoCourt', outName: 'the-tomato-that-went-to-court', format: 'food-history',
+  studioId: 'tomato-court', compositionId: 'TomatoCourt', outName: 'the-tomato-that-went-to-court-v2', format: 'food-history',
   script: COURT_SCRIPT, band: { minSeconds: 30, maxSeconds: 45 }, foley: courtFoley,
   props: (n) => ({ ...n } satisfies TomatoCourtProps),
   keyFrames: (beats) => beats.map((b) => b.from + Math.round(b.frames * 0.62)),

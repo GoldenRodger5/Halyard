@@ -9,6 +9,7 @@ import { renderFoley, mixTimeline, type FoleyCue } from '../foley.js';
 import { REPO_ROOT } from '../runContext.js';
 import { studioFontAssets } from '../studioFonts.js';
 import { check, contactSheet, FPS, loudnessChecked, openStudio, probe, qaFilmCaptions, renderStills, renderVideo, writeJson, type StudioRecord } from '../studio.js';
+import { motionChecks } from '../motionQa.js';
 import { planProduction } from '@halyard/core';
 
 export const REST_SOURCE = 'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/safe-temperature-chart';
@@ -19,7 +20,7 @@ export const REST_SCRIPT = [
   { id: 'fight', text: 'Minute two. Pip fights himself.', minSeconds: 4.0 },
   { id: 'hands', text: 'Minute three. Pip sits on his hands.', minSeconds: 4.0 },
   { id: 'ding', text: 'Ding. The rest is part of the cooking.', minSeconds: 4.2 },
-  { id: 'takeaway', text: 'Steak: one forty five degrees, then rest at least three minutes.', minSeconds: 5.4 },
+  { id: 'takeaway', text: 'Steak: one forty five, by food thermometer. Then rest it, at least three minutes.', minSeconds: 5.4 },
 ] as const;
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 export const REST_PRODUCTION_SOURCES = ['video/PipRest.tsx', 'video/KineticCaptions.tsx', 'video/props/KitchenProps.tsx', 'video/characters/EggCharacter.tsx', 'video/characters/actionGrammar.ts', 'video/sets/KitchenSet.tsx', 'video/sets/OverheadWorkbench.tsx', 'video/sets/pipDirection.ts', 'src/formats/pipRest.ts', 'src/foley.ts', 'src/localNarration.ts', 'src/studio.ts', 'video/kit.tsx', 'video/premium/motion.ts'] as const;
@@ -61,7 +62,7 @@ export async function makePipRest(opts: { outDir: string; date?: string; stillsO
   // One still per storyboard segment, at 60% of the segment.
   const keyFrames = narration.beats.flatMap((beat) => (REST_STORYBOARD[beat.id] ?? []).map((s, i, all) => { const a = s.from < 0 ? beat.frames + s.from : s.from; const nextRaw = all[i + 1]; const b = nextRaw ? (nextRaw.from < 0 ? beat.frames + nextRaw.from : nextRaw.from) : beat.frames; return beat.from + Math.min(beat.frames - 1, Math.round(a + (b - a) * 0.6)); }));
   const stills = await renderStills(st, 'PipRest', props as unknown as Record<string, unknown>, keyFrames, 'scene', { scale: opts.scale ?? 0.5, outDir: out });
-  const video = opts.stillsOnly ? undefined : await renderVideo(st, 'PipRest', props as unknown as Record<string, unknown>, narration.frames, 'pip-three-minute-rest', { outDir: out, audio: 'normalise', crf: 17 });
+  const video = opts.stillsOnly ? undefined : await renderVideo(st, 'PipRest', props as unknown as Record<string, unknown>, narration.frames, 'pip-three-minute-rest-v2', { outDir: out, audio: 'normalise', crf: 17 });
   const metadata = video ? probe(video) : null, loud = video ? loudnessChecked(video) : null;
   if (video) contactSheet(video, path.join(out, 'contact-sheet-2s.jpg'), 2);
   const checks = [
@@ -71,14 +72,14 @@ export async function makePipRest(opts: { outDir: string; date?: string; stillsO
     check('delivery.video', Boolean(metadata && metadata.width === 1080 && metadata.height === 1920 && metadata.codec === 'h264' && metadata.audio), video ? `${metadata?.width}x${metadata?.height} ${metadata?.codec}` : 'stills only'),
     check('audio.loudness', Boolean(loud && Math.abs(loud.lufs + 14) <= 1 && loud.peak <= -1.5), loud ? `${loud.lufs} LUFS, ${loud.peak} dBTP` : 'pending'),
   ];
-  if (video) checks.push(...await qaFilmCaptions(st, video, cueChecks(narration.captions)));
+  if (video) { checks.push(...await qaFilmCaptions(st, video, cueChecks(narration.captions))); checks.push(...motionChecks(video)); }
   const voices = narrationEvidence(st, narration.voiceImport, 'audio/episode.wav');
   const sources = REST_PRODUCTION_SOURCES.map((file) => ({ id: file, sha256: sha(readFileSync(path.join(REPO_ROOT, 'packages/marketing', file))), licence: 'first-party original source; Inter/Lilita One SIL OFL fonts', provenance: 'Original Pip episode authored in Halyard: shared KitchenSet, Pip rig, new props and foley.' }));
   const script = REST_SCRIPT.map((l) => ({ id: l.id, text: l.text }));
   const record: StudioRecord = {
     schema: 1, id: st.id, brand: 'recipefix', format: 'original-character-comedy', summary: 'Pip versus the three-minute rest: temptation, a wrestled knife hand and a sourced steak-safety takeaway.', made_at: new Date().toISOString(),
     outputs: { video, slides: stills },
-    posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'Pip vs. the three-minute rest. USDA: cook beef steak to 145°F, then rest it at least 3 minutes. Original kitchen comedy. Synthetic narration. #AIvoiceover', ai_voice: true } } : {},
+    posts: video ? { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'Pip vs. the three-minute rest. USDA: cook beef steak to 145°F (measured with a food thermometer), then rest it at least 3 minutes. Original kitchen comedy. Synthetic narration. #AIvoiceover', ai_voice: true } } : {},
     sources: [{ id: 'usdaFsis', name: 'USDA FSIS, Safe Minimum Internal Temperature Chart', url: REST_SOURCE, quote: 'Beef steaks, roasts, chops: 145°F (63°C) as measured with a food thermometer, with a rest time of at least 3 minutes before carving or consuming.' }],
     claims: ['Raw beef steaks should reach 145°F and then rest at least 3 minutes (USDA FSIS).', 'During the rest the temperature holds or rises, continuing to destroy pathogens (FSIS 2011 announcement); the rest is part of the cooking.'],
     assets: [...studioFontAssets(st), ...sources, ...foley.assets, ...voices.assets], qa: { passed: checks.every((c) => c.passed), checks }, cost_usd: 0,

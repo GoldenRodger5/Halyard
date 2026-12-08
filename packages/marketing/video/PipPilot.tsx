@@ -15,7 +15,7 @@ import type { NarrationBeat } from '../src/localNarration.js';
  * the reset (next day, daylight, pencil), the calm second attempt, the payoff and a single chocolate-chip surprise.
  * Nonpromotional: no product, no call to action.
  */
-export const PILOT_BEATS = ['hook', 'skip', 'go', 'mess', 'turn', 'clock', 'shortcut', 'result', 'reset', 'plan', 'prep', 'calm', 'payoff', 'close'] as const;
+export const PILOT_BEATS = ['cold', 'hook', 'skip', 'mess', 'turn', 'clock', 'shortcut', 'result', 'reset', 'plan', 'calm', 'payoff', 'close'] as const;
 type PilotBeat = (typeof PILOT_BEATS)[number];
 export const PILOT_VISIBLE_COPY = ['COOKIES', 'Whisk eggs', 'Add flour', 'Add sugar', 'Melt butter', 'Fold in chips', 'CHILL DOUGH 2 HRS', 'Bake 11 min', 'GRRR', 'GUESTS IN', '20 MIN', 'CHILL 2 HRS', 'GUESTS 20 MIN', '120', '20', '?', 'COOKIE*', '*technically', 'NEXT DAY', 'FIRST!', 'FLOUR', 'SUGAR', 'BUTTER', 'CHIPS', 'DING DONG', 'READ THE WHOLE', 'RECIPE FIRST', 'SURPRISE!', 'zzz', '2 HRS'];
 export interface PilotProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[]; direction?: Storyboard }
@@ -36,10 +36,24 @@ const Fly: React.FC<{ kind: 'flour' | 'sugar' | 'butter' | 'chips'; f: number; t
 const Dust: React.FC<{ d: number }> = ({ d }) => <g opacity={d}>{[[-62, -96, 30, 17], [52, -126, 36, 20], [-22, 8, 42, 22], [72, 58, 28, 15], [-84, 82, 26, 13], [18, -44, 24, 12]].map(([x, y, rx, ry], i) => <ellipse key={i} cx={x} cy={y} rx={rx} ry={ry} fill="#F6F0E2" stroke="#E4D9C0" strokeWidth="3" opacity=".92"/>)}</g>;
 const CardWall: React.FC<{ x?: number; y?: number; s?: number } & Partial<React.ComponentProps<typeof RecipeCard>>> = ({ x = CARD_X, y = CARD_Y, s = CARD_S, ...rest }) => <RecipeCard x={x} y={y} scale={s} {...rest}/>;
 
+/** Cold open: the giant cookie, on screen from frame 0, then the three cookies Pip meant to bake. */
+function cold(f: number): Out {
+  const a = pipBase(300);
+  a.pose = f < 50 ? 'exhausted' : f < 84 ? 'curious' : 'exhausted'; a.look = 1; a.lean = wob(f, 0.12, 2); a.squash = 0.03 * Math.sin(f * 0.2); a.L = { x: -70, y: 70 }; a.R = { x: 70, y: 70 };
+  const pop = (t0: number) => kf(f, [[t0, 0], [t0 + 6, 1.2], [t0 + 12, 1]], EASE.settle);
+  const bubble = kf(f, [[56, 0], [60, 1]], EASE.settle);
+  return { act: a,
+    front: <><g transform={`translate(690 1040) scale(${0.78 * (1 + 0.012 * Math.sin(f * 0.3))})`}><Tray x={0} y={0} w={800}/><GiantCookie x={0} y={0} t={1}/></g>
+      <Steam x={690} y={900} frame={f} count={3} opacity={0.6}/>
+      {f >= 56 && <g transform={`translate(${a.x + 40} 560) scale(${bubble})`}><rect x="-170" y="-70" width="340" height="140" rx="40" fill={CREAM} stroke={INK} strokeWidth="6"/>
+        {[-100, 0, 100].map((cx, i) => <g key={cx} transform={`scale(${pop(60 + i * 7)})`}><Cookie x={cx} y={0} r={36}/></g>)}</g>}
+      {f >= 60 && [0, 1].map((i) => <Sparkle key={i} x={[a.x - 150, a.x + 190][i]!} y={[500, 520][i]!} s={1.1} t={((f - 60 + i * 12) % 36) / 36}/>)}</> };
+}
+
 function hook(f: number): Out {
   const a = pipBase(430);
   if (f < 66) {
-    a.x = kf(f, [[0, 90], [34, 440], [48, 430]], EASE.camera); a.stride = f < 36 ? f * 1.05 : 0; a.pose = 'determined'; a.pupil = 1.1;
+    a.x = kf(f, [[0, 190], [34, 440], [48, 430]], EASE.camera); a.stride = f < 36 ? f * 1.05 : 0; a.pose = 'determined'; a.pupil = 1.1;
     a.squash = f >= 34 && f < 48 ? 0.14 * Math.sin((f - 34) / 14 * Math.PI) : 0; a.lean = f < 34 ? 14 : kf(f, [[34, 14], [48, 0]]);
     a.rightArm = -100 + wob(f, 0.5, 5);
   } else {
@@ -67,25 +81,6 @@ function skip(f: number): Out {
   const growl = f >= 78 && [12, 42].some((t) => f - 78 >= t && f - 78 < t + 26);
   return { act: a, behind: <><CardWall read={f > 20 && f < 46 ? 0 : -1}/><MixBowl x={BOWL_X} y={1040} scale={0.8} level={0.25} mix={0.6} uid="s-bowl"/></>,
     front: growl ? <g transform={`translate(${a.x} 975) rotate(-6) scale(${1 + 0.1 * Math.sin(f * 1.2)})`}><text textAnchor="middle" fontFamily="Lilita One" fontSize="66" fill={CREAM} stroke={INK} strokeWidth="10" paintOrder="stroke" letterSpacing="3">GRRR</text></g> : null };
-}
-
-function go(f: number): Out {
-  const a = pipBase(430);
-  a.pose = 'whisking'; a.leftArm = 16; a.rightArm = -30 + Math.sin(f * 0.55) * 13; a.lean = wob(f, 0.55, 3.5) + (f > 90 ? 5 : 0); a.squash = 0.04 * Math.sin(f * 1.1); a.pose = f > 150 ? 'gleeful' : 'whisking'; a.stride = 0;
-  const hand = eggHand(1, a.rightArm);
-  const batter = f >= 34 ? 1 : 0;
-  const puff = (t1: number) => f >= t1 && f < t1 + 18 ? <FlourPuff x={BOWL_X} y={900} t={(f - t1) / 18} scale={1.1}/> : null;
-  const checked = f < 10 ? 0 : f < 36 ? 1 : f < 76 ? 2 : f < 116 ? 3 : 4;
-  return {
-    act: a, held: <Whisk x={hand.x} y={hand.y} angle={-225 + Math.sin(f * 0.55) * 9} scale={0.6}/>,
-    behind: <><CardWall checked={checked}/><MixBowl x={BOWL_X} y={1040} scale={0.8} level={kf(f, [[0, 0.26], [34, 0.34], [74, 0.42], [114, 0.5]])} mix={0.6} batter={batter} uid="g-bowl" frame={f}/></>,
-    front: <>
-      <Fly kind="flour" f={f} t0={14} t1={34} x0={200}/><Fly kind="sugar" f={f} t0={54} t1={74} x0={260}/><Fly kind="butter" f={f} t0={94} t1={114} x0={320}/>
-      {puff(34)}{puff(74)}{puff(114)}
-      {f >= 74 && f < 90 && <Sparkle x={BOWL_X - 40} y={850} s={1.1} t={(f - 74) / 16}/>}
-      {f > 40 && <g opacity=".55" stroke="#FFF" strokeWidth="7" strokeLinecap="round">{[0, 1, 2].map((i) => <path key={i} d={`M${240 + ((f * 9 + i * 70) % 160)} ${770 + i * 80}h${70 + i * 18}`}/>)}</g>}
-    </>,
-  };
 }
 
 function mess(f: number): Out {
@@ -152,7 +147,7 @@ function shortcut(f: number): Out {
 }
 
 function result(f: number): Out {
-  const a = pipBase(f < 86 ? 640 : 560);
+  const a = pipBase(f < 86 ? 680 : 560);
   if (f < 86) {
     const t = clamp01(f / 66), open = f < 74 ? 0 : clamp01((f - 74) / 8);
     a.pose = f < 40 ? 'curious' : f < 70 ? 'alarmed' : 'exhausted'; a.look = 1; a.lean = 4; a.pupil = f > 40 ? 0.8 : 1;
@@ -202,21 +197,6 @@ function plan(f: number): Out {
       {u >= 70 && [0, 1].map((i) => <Sparkle key={i} x={[840, 970][i]!} y={[600, 580][i]!} s={1.2} t={((u - 70 + i * 9) % 30) / 30}/>)}</> };
 }
 
-const ROW = [{ kind: 'flour', x: 400 }, { kind: 'sugar', x: 520 }, { kind: 'butter', x: 640 }, { kind: 'chips', x: 760 }] as const;
-function prep(f: number): Out {
-  const a = pipBase(f < 86 ? 270 : 300);
-  a.pose = f < 86 ? 'presenting' : 'proud'; a.look = 1; a.lean = f < 86 ? wob(f, 0.25, 3) : wob(f, 0.4, 4); a.squash = 0.03 * Math.sin(f * 0.4);
-  if (f >= 86) { a.L = { x: -76, y: 66 }; a.R = { x: 76, y: 66 }; }
-  const items = ROW.map((it, i) => {
-    const t0 = 8 + i * 14, y = f < t0 ? -300 : kf(f, [[t0, 420], [t0 + 9, 1040], [t0 + 13, 1026], [t0 + 17, 1040]], EASE.exit);
-    const badge = clamp01((f - t0 - 12) / 6), tick = clamp01((f - (96 + i * 14)) / 8);
-    return <g key={it.kind}><Staple x={it.x} y={y} kind={it.kind}/>
-      {badge > 0 && <g transform={`translate(${it.x} 836) scale(${badge})`}><circle r="26" fill="#FFD76A" stroke={INK} strokeWidth="5"/><text y="12" textAnchor="middle" fontFamily="Lilita One" fontSize="34" fill={INK}>{i + 1}</text></g>}
-      {tick > 0 && <g transform={`translate(${it.x + 50} 1000)`}><circle r="22" fill="#9BF2C3" stroke={INK} strokeWidth="4" transform={`scale(${tick})`}/><path d="M-10 0L-3 8L11-8" stroke={INK} strokeWidth="5" fill="none" strokeLinecap="round" opacity={tick}/></g>}</g>;
-  });
-  return { act: a, front: <>{items}{f >= 20 && f < 86 && [0, 1].map((i) => <Sparkle key={i} x={[820, 480][i]!} y={[700, 680][i]!} s={1.1} t={((f + i * 15) % 44) / 44}/>)}</>, behind: <CardWall checked={0} circled={1}/> };
-}
-
 function calm(f: number): Out {
   const a = pipBase(400), BX = 700;
   if (f >= 92) return { act: a, behind: <BoredTimer f={f - 92}/> };
@@ -244,7 +224,7 @@ const BoredTimer: React.FC<{ f: number }> = ({ f }) => {
 };
 
 function payoff(f: number): Out {
-  const a = pipBase(620);
+  const a = pipBase(650);
   const open = f < 8 ? 0 : clamp01((f - 8) / 8);
   const row = (y: number, w = 40) => [-120, -40, 40, 120].map((cx) => <Cookie key={`${y}${cx}`} x={cx} y={y} r={w} gold={1}/>);
   const trayCookies = <>{row(-6)}</>;
@@ -280,8 +260,8 @@ function close(f: number): Out {
     {u >= 38 && [0, 1, 2, 3].map((i) => <Sparkle key={i} x={[cx - 90, cx + 120, cx + 30, cx - 20][i]!} y={[cy - 80, cy - 60, cy - 150, cy + 20][i]!} s={1.2} t={((u - 38 + i * 6) % 30) / 30}/>)}</> };
 }
 
-const SCENES: Record<PilotBeat, (f: number) => Out> = { hook, skip, go, mess, turn, clock, shortcut, result, reset, plan, prep, calm, payoff, close };
-const DAY2: PilotBeat[] = ['reset', 'plan', 'prep', 'calm', 'payoff', 'close'];
+const SCENES: Record<PilotBeat, (f: number) => Out> = { cold, hook, skip, mess, turn, clock, shortcut, result, reset, plan, calm, payoff, close };
+const DAY2: PilotBeat[] = ['reset', 'plan', 'calm', 'payoff', 'close'];
 
 const InsertDark: React.FC<{ children: React.ReactNode }> = ({ children }) => <AbsoluteFill><svg width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#1B2A31"/><circle cx="540" cy="760" r="520" fill="#2B4650" opacity=".7"/>{children}</svg></AbsoluteFill>;
 const Insert: React.FC<{ beat: PilotBeat; f: number }> = ({ beat, f }) => {
@@ -311,7 +291,7 @@ const PilotScene: React.FC<{ beat: NarrationBeat; board: Storyboard }> = ({ beat
   const day2 = DAY2.includes(id);
   return <>
     <PipStage id={`pilot-${id}`} shot={directKitchenShot(seg.shot!)} palette={day2 ? 'sage' : 'midnight'} frame={f} act={out.act} behind={out.behind} front={out.front} held={out.held} hidePip={(id === 'plan' && f < 62) || (id === 'calm' && f >= 92)}/>
-    {id === 'reset' && f < 60 && <AbsoluteFill><div style={{ position: 'absolute', top: 250, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: kf(f, [[0, 0], [8, 1], [46, 1], [60, 0]]) }}><div style={{ padding: '8px 30px 12px', background: '#FFD76A', color: '#12141C', fontFamily: 'Lilita One', fontSize: 44, letterSpacing: 4, borderRadius: 30 }}>NEXT DAY</div></div></AbsoluteFill>}
+    {id === 'reset' && f < 60 && <AbsoluteFill><div style={{ position: 'absolute', top: 150, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: kf(f, [[0, 0], [8, 1], [46, 1], [60, 0]]) }}><div style={{ padding: '8px 30px 12px', background: '#FFD76A', color: '#12141C', fontFamily: 'Lilita One', fontSize: 44, letterSpacing: 4, borderRadius: 30 }}>NEXT DAY</div></div></AbsoluteFill>}
   </>;
 };
 
