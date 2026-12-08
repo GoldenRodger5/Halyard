@@ -79,16 +79,20 @@ maybe('the learning loop, end to end', () => {
       [id, accountId, `post-${id}`, new Date(start.getTime() + dayOffset * DAY)],
     );
     await pool.query(
-      `insert into performance_scores (content_item_id, score, low_confidence, computed_at)
-       values ($1,$2,false,now())`,
-      [id, score],
+      `insert into performance_family_scores
+         (content_item_id, family, window_hours, product_id, score, metrics_measured, low_confidence)
+       values ($1,'attention',72,$2,$3,'{impressions}',false)`,
+      [id, productId, score],
     );
     return id;
   }
 
   async function storedInsights(): Promise<Array<Record<string, unknown>>> {
     const { rows } = await pool.query(
-      `select * from learned_insights where scope='account' and feature='creative_type' order by feature_value`,
+      `select * from learned_insights
+        where scope='account' and feature='creative_type' and product_id = 'recipefix'
+          and family = 'attention'
+        order by feature_value`,
     );
     return rows;
   }
@@ -162,7 +166,9 @@ maybe('the learning loop, end to end', () => {
               lift, sample_size, baseline_size, status, confidence, corroborations,
               supporting_content_ids, contradicting_content_ids,
               evidence_window_start, evidence_window_end, observation, recommendation, review_after
-         from learned_insights where scope='account' and feature='creative_type'`,
+         from learned_insights
+        where scope='account' and feature='creative_type' and product_id = 'recipefix'
+          and family = 'attention'`,
     );
     const insights: Insight[] = rows.rows.map((r) => ({
       scope: r.scope,
@@ -261,7 +267,7 @@ maybe('the learning loop, end to end', () => {
     const before = (await storedInsights()).find((r) => r.feature_value === 'feature_demo')!;
     const sampleBefore = before.sample_size as number;
 
-    /* Published, never measured: no performance_scores row at all. */
+    /* Published, never measured: no performance_family_scores row at all. */
     for (let i = 0; i < 10; i += 1) {
       await pool.query(
         `insert into content_items
@@ -288,7 +294,10 @@ maybe('the learning loop, end to end', () => {
 
     for (let i = 0; i < 10; i += 1) {
       const id = await publishMeasured('feature_demo', 0.99, 300 + i);
-      await pool.query('update performance_scores set low_confidence = true where content_item_id = $1', [id]);
+      await pool.query(
+        'update performance_family_scores set low_confidence = true where content_item_id = $1',
+        [id],
+      );
     }
 
     await learnFromPerformanceHandler(job, ctx());

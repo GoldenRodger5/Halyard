@@ -19,6 +19,9 @@ import { PermanentJobFailure } from '../poller.js';
 import type { Job, HandlerContext, JobHandler } from '../poller.js';
 import { classifyObservationFailure, recordAccountObservation } from '../observations.js';
 import { publishHandler } from './publish.js';
+import { collectMetricsHandler } from './collectMetrics.js';
+import { loadAccount } from './loadAccount.js';
+import { scoreFamilyPerformance } from './scoreFamilies.js';
 import { renderHandler } from './render.js';
 import { generateHandler } from './generate.js';
 import { reconcileScheduleHandler } from './reconcile.js';
@@ -46,144 +49,6 @@ import { collectEvidenceHandler } from './collectEvidence.js';
 import { buildBrainHandler } from './buildBrain.js';
 import { verifyCapabilityHandler } from './verifyCapability.js';
 import { verifyFeatureHandler } from './verifyFeature.js';
-
-/**
- * Load an account for a job that is about to use its credential.
- *
- * Returns **null** when no credential is stored, and that is the whole point.
- * This used to hand back `accessToken: ''` — an empty string is a value, so the
- * request was built, sent, and refused by the platform with an empty bearer.
- * Every caller then spent a real API call, and its retries, to learn something
- * the row it had just read already said.
- *
- * It is reachable in ordinary ways: a seeded account marked `live` that never
- * had a token, and any account whose credential an operator erased with
- * Disconnect while collection jobs were still queued against its publications.
- * `capability_state` cannot answer this — `live` has never meant "connected".
- */
-async function loadAccount(
-  ctx: HandlerContext,
-  accountId: string,
-): Promise<PublishAccount | null> {
-  const { rows } = await ctx.pool.query<{
-    id: string;
-    platform: PlatformId;
-    handle: string;
-    platform_user_id: string | null;
-    capability_state: PublishAccount['capabilityState'];
-    access_token_enc: Buffer | null;
-    refresh_token_enc: Buffer | null;
-    scopes: string[];
-  }>('select * from social_accounts where id = $1', [accountId]);
-
-  const row = rows[0];
-  if (!row) throw new Error(`account ${accountId} not found`);
-  if (!row.access_token_enc) return null;
-
-  return {
-    id: row.id,
-    platform: row.platform,
-    handle: row.handle,
-    platformUserId: row.platform_user_id,
-    capabilityState: row.capability_state,
-    tokens: {
-      accessToken: openToken(row.access_token_enc),
-      refreshToken: row.refresh_token_enc ? openToken(row.refresh_token_enc) : null,
-      scopes: row.scopes,
-    },
-  };
-}
-
-/** v1 §4.1 — metrics polled on a decaying schedule after publication. */
-const METRIC_POLL_HOURS = [1, 6, 24, 72, 168];
-
-const collectMetrics: JobHandler = async (job, ctx) => {
-  /**
-   * §155. The guard every sibling handler has.
-   *
-   * `String(undefined)` is `'undefined'`, which reaches Postgres as a uuid and
-   * comes back as `invalid input syntax for type uuid: "undefined"` — a message
-   * about the database rather than about the job. Worse, it is retried: the
-   * payload cannot become valid, so the whole retry budget is spent rediscovering
-   * the same malformed row.
-   */
-  const publicationId = String(job.payload.publicationId ?? '');
-  if (!publicationId) {
-    throw new PermanentJobFailure(
-      'collect_metrics job has no publicationId. It is enqueued by `publish` after a real ' +
-        'publication; a job without one cannot be made valid by retrying.',
-      'a missing payload field is not transient',
-    );
-  }
-  const { rows } = await ctx.pool.query<{
-    id: string;
-    account_id: string;
-    platform: PlatformId;
-    platform_post_id: string | null;
-    published_at: string | null;
-  }>('select * from publications where id = $1', [publicationId]);
-
-  const publication = rows[0];
-  if (!publication?.platform_post_id) return;
-
-  const account = await loadAccount(ctx, publication.account_id);
-  if (!account) {
-    /**
-     * Stop, and stop rescheduling. A missing credential is not transient, and
-     * the decay schedule would otherwise re-enqueue this every few hours
-     * forever against an account that cannot answer.
-     */
-    ctx.log('skipping metrics, account has no stored credential', {
-      publicationId,
-      accountId: publication.account_id,
-      platform: publication.platform,
-    });
-    return;
-  }
-  const adapter = getAdapter(publication.platform);
-  const snapshot = await adapter.collectMetrics(
-    { platformPostId: publication.platform_post_id },
-    account,
-  );
-
-  await ctx.pool.query(
-    `insert into post_metrics (publication_id, impressions, reach, likes, comments, shares,
-                               saves, video_views, watch_time_seconds, profile_visits,
-                               link_clicks, follows, raw, purge_after)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
-    [
-      publicationId,
-      snapshot.impressions ?? null,
-      snapshot.reach ?? null,
-      snapshot.likes ?? null,
-      snapshot.comments ?? null,
-      snapshot.shares ?? null,
-      snapshot.saves ?? null,
-      snapshot.videoViews ?? null,
-      snapshot.watchTimeSeconds ?? null,
-      snapshot.profileVisits ?? null,
-      snapshot.linkClicks ?? null,
-      snapshot.follows ?? null,
-      snapshot.raw ?? null,
-      snapshot.purgeAfter ?? null,
-    ],
-  );
-
-  // Schedule the next poll, if there is one left in the decay schedule.
-  const publishedAt = publication.published_at ? new Date(publication.published_at) : new Date();
-  const ageHours = (Date.now() - publishedAt.getTime()) / 3_600_000;
-  const next = METRIC_POLL_HOURS.find((h) => h > ageHours);
-  if (next) {
-    await ctx.enqueue(
-      'collect_metrics',
-      { publicationId },
-      {
-        runAfter: new Date(publishedAt.getTime() + next * 3_600_000),
-        dedupeKey: `metrics:${publicationId}:${next}h`,
-      },
-    );
-  }
-};
 
 /**
  * v2 I.1 — poll comments for 24 hours at declining frequency (5min → 15min →
@@ -476,11 +341,18 @@ const scorePerformance: JobHandler = async (_job, ctx) => {
     }
   }
 
+  /*
+   * The per-family scores are what learning reads. The blended `score` above is
+   * kept for the existing dashboards and the repost cooldown and is not an input
+   * to learning, because it ranks attention, loyalty and acquisition on one axis.
+   */
+  const families = await scoreFamilyPerformance(ctx);
+
   // Pinterest retention (v2 A.5 / build pack §9).
   const purged = await ctx.pool.query(
     'delete from post_metrics where purge_after is not null and purge_after < now()',
   );
-  ctx.log('performance scored', { posts: scores.length, purgedMetricRows: purged.rowCount ?? 0 });
+  ctx.log('performance scored', { posts: scores.length, familyScores: families.scored, purgedMetricRows: purged.rowCount ?? 0 });
 };
 
 const refreshTokens: JobHandler = async (_job, ctx) => {
@@ -529,7 +401,7 @@ export const HANDLERS: Partial<Record<JobKind, JobHandler>> = {
   reconcile_schedule: reconcileScheduleHandler,
   reconcile_delivery: reconcileDeliveryHandler,
   generate_external_visual: generateExternalVisualHandler,
-  collect_metrics: collectMetrics,
+  collect_metrics: collectMetricsHandler,
   collect_comments: collectComments,
   collect_attribution: collectAttribution,
   score_performance: scorePerformance,

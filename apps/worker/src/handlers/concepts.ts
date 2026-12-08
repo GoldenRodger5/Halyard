@@ -29,6 +29,7 @@ import {
   type Insight,
   createLlmClient,
   type PortfolioItem,
+  CREATIVE_LEARNING_FAMILY,
 } from '@halyard/core';
 import type { JobHandler } from '../poller.js';
 import { recordingClient } from '../agentRuns.js';
@@ -175,7 +176,9 @@ export const generateConceptsHandler: JobHandler = async (job, ctx) => {
             lift, sample_size, baseline_size, status, confidence, corroborations,
             supporting_content_ids, contradicting_content_ids,
             evidence_window_start, evidence_window_end, observation, recommendation, review_after
-       from learned_insights where feature = 'creative_type'`,
+       from learned_insights
+      where feature = 'creative_type' and product_id = $1 and family = $2`,
+    [productId, CREATIVE_LEARNING_FAMILY],
   );
   const insights: Insight[] = insightRows.rows.map((r) => ({
     scope: r.scope,

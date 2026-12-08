@@ -76,6 +76,7 @@ import {
   joinSpoken,
   isProviderExhausted,
   titleMatchScore,
+  CREATIVE_LEARNING_FAMILY,
 } from '@halyard/core';
 import {
   carouselProps,
@@ -4838,8 +4839,10 @@ export async function generateHandler(job: Job, ctx: HandlerContext): Promise<vo
                           evidence_window_start, evidence_window_end,
                           observation, recommendation, review_after
                      from learned_insights
-                    where scope = 'account' and account_id = $1 and feature = 'creative_type'`,
-                  [account.id],
+                    where scope = 'account' and account_id = $1
+                      and product_id = $2 and family = $3
+                      and feature = 'creative_type'`,
+                  [account.id, productId, CREATIVE_LEARNING_FAMILY],
                 )
               ).rows.map((r) => ({
                 scope: r.scope,

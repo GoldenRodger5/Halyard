@@ -40,6 +40,7 @@ import {
   type CapabilityReport,
   type DeliveryStatus,
   type MetricSnapshot,
+  type MetricsAvailability,
   // No OAuth option types: this transport's `getAuthUrl` and `exchangeCode`
   // take no arguments, because the provider dashboard owns the connection.
   type PlatformAdapter,
@@ -462,6 +463,32 @@ export class UnifiedAdapter implements PlatformAdapter {
     // Queued/processing/submitted and any newly introduced non-terminal state
     // are all the same operational fact: do not publish again; poll later.
     return { state: 'pending', raw: response };
+  }
+
+  /**
+   * Can this transport be asked for analytics for this platform?
+   *
+   * No key means no request can succeed; a platform the provider has no record
+   * of means nothing is known about what it returns. Both are said out loud, with
+   * the reason, rather than sent as a request that fails and is retried.
+   */
+  metricsAvailability(): MetricsAvailability {
+    if (!this.apiKey) {
+      return {
+        available: false,
+        code: 'provider_no_analytics',
+        reason:
+          'No BLOTATO_API_KEY is configured in the worker environment, so the unified provider cannot be asked for analytics.',
+      };
+    }
+    if (!this.capabilities.platforms[this.platform]) {
+      return {
+        available: false,
+        code: 'provider_not_verified',
+        reason: `The unified provider has no capability record for ${this.platform}, so nothing is known about the analytics it returns there.`,
+      };
+    }
+    return { available: true };
   }
 
   /**

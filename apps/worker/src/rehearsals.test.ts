@@ -646,7 +646,14 @@ d('rehearsal 6 — what one real publication has to produce', () => {
       `select kind, dedupe_key from jobs
         where kind in ('collect_metrics','collect_comments') order by kind`,
     );
-    expect(queued.map((q) => q.kind)).toEqual(['collect_comments', 'collect_metrics']);
+    expect(queued.map((q) => q.kind)).toEqual([
+      'collect_comments',
+      'collect_metrics',
+      'collect_metrics',
+      'collect_metrics',
+      'collect_metrics',
+      'collect_metrics',
+    ]);
     // Deduped per publication, so a second publish attempt cannot double them.
     // Asserted against the real id — `includes('')` would pass for anything.
     expect(publication.id).toMatch(/[0-9a-f-]{36}/);
