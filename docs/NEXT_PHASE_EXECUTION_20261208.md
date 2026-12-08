@@ -1,3 +1,7 @@
+## December 8 — creative pipeline convergence and quality recovery
+
+Read [pipeline convergence plan](CREATIVE_PIPELINE_CONVERGENCE_20261208.md). The failed premium pilot (1/7 pass) changes H1/H2/H3 execution: enforce existing independent preproduction gates, improve asset/art direction, add rough-cut review, and prove three distinct formats before scaling. Preserve historical evidence and the current campaign. Other phase plans and owner-only controls remain in force.
+
 # Halyard — premium creative, audience growth and distribution execution plan
 2026-12-08, owner-directed expansion of H0–H6. This is the detailed next program, not authorization to publish, spend, enable switches or start another renderer.
 
