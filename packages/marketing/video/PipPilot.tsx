@@ -10,6 +10,7 @@ import { CREAM, INK, KitchenTimer, HangingSign, Sparkle, SweatDrop, Steam } from
 import { Cookie, Dough, FlourPuff, Fridge, GiantCookie, MixBowl, Oven, Pencil, PlainEgg, RecipeCard, Staple, Tray } from './props/PipProps.js';
 import { EASE } from './premium/motion.js';
 import type { NarrationBeat } from '../src/localNarration.js';
+import { SynthVoiceNote } from './SynthVoiceNote.js';
 
 /** Pilot: Pip reads the whole recipe. One arc: confidence, the step-six reversal, the low point (one giant cookie),
  * the reset (next day, daylight, pencil), the calm second attempt, the payoff and a single chocolate-chip surprise.
@@ -17,7 +18,7 @@ import type { NarrationBeat } from '../src/localNarration.js';
  */
 export const PILOT_BEATS = ['cold', 'hook', 'skip', 'mess', 'turn', 'clock', 'shortcut', 'result', 'reset', 'plan', 'calm', 'payoff', 'close'] as const;
 type PilotBeat = (typeof PILOT_BEATS)[number];
-export const PILOT_VISIBLE_COPY = ['COOKIES', 'Whisk eggs', 'Add flour', 'Add sugar', 'Melt butter', 'Fold in chips', 'CHILL DOUGH 2 HRS', 'Bake 11 min', 'GRRR', 'GUESTS IN', '20 MIN', 'CHILL 2 HRS', 'GUESTS 20 MIN', '120', '20', '?', 'COOKIE*', '*technically', 'NEXT DAY', 'FIRST!', 'FLOUR', 'SUGAR', 'BUTTER', 'CHIPS', 'DING DONG', 'READ THE WHOLE', 'RECIPE FIRST', 'SURPRISE!', 'zzz', '2 HRS'];
+export const PILOT_VISIBLE_COPY = ['COOKIES', 'Whisk eggs', 'Add flour', 'Add sugar', 'Melt butter', 'Fold in chips', 'CHILL DOUGH 2 HRS', 'Bake 11 min', 'GRRR', 'GUESTS IN', '20 MIN', 'CHILL 2 HRS', 'GUESTS 20 MIN', '120', '20', '?', 'COOKIE*', '*technically', 'NEXT DAY', 'FIRST!', 'FLOUR', 'SUGAR', 'BUTTER', 'CHIPS', 'DING DONG', 'READ THE WHOLE', 'RECIPE FIRST', 'SURPRISE!', 'zzz', '2 HRS', 'Voiceover is synthetic.'];
 export interface PilotProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[]; direction?: Storyboard }
 
 interface Out { act: PipAct; behind?: React.ReactNode; front?: React.ReactNode; held?: React.ReactNode }
@@ -302,6 +303,7 @@ const PilotScene: React.FC<{ beat: NarrationBeat; board: Storyboard }> = ({ beat
 
 export const PipPilot: React.FC<PilotProps> = ({ beats, audio, captions, direction = PILOT_STORYBOARD }) => <AbsoluteFill><style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
   {beats.map((b) => <Sequence key={b.id} from={b.from} durationInFrames={b.frames}><PilotScene beat={b} board={direction}/></Sequence>)}
+  <SynthVoiceNote beats={beats}/>
   <KineticCaptions cues={captions} emphasis={['recipe', 'whole', 'first', 'step', 'six', 'chocolate', 'surprise']}/>
 </AbsoluteFill>;
 void PlainEgg;

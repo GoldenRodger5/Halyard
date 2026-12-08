@@ -7,9 +7,10 @@ import { CountdownRing, KineticType, POP, PuzzleBackground, PuzzleTable, RevealS
 import { Sparkle } from './props/KitchenProps.js';
 import { ease, EASE } from './premium/motion.js';
 import type { NarrationBeat } from '../src/localNarration.js';
+import { SynthVoiceNote } from './SynthVoiceNote.js';
 
 export const PUZZLE_BEATS = ['hook', 'clue1', 'clue2', 'pause', 'reveal', 'explain', 'close'] as const;
-export const PUZZLE_VISIBLE_COPY = ['FOOD PUZZLE', 'WHICH ONE ISN\'T A BERRY?', 'CLUE 1', 'THE FLESH GROWS FROM THE OVARY.', 'CLUE 2', 'SEEDS INSIDE THE FLESH', 'PICK ONE.', 'NOT A BERRY', 'SEEDS OUTSIDE', 'EACH SPECK = A TINY FRUIT', 'RED FLESH = FLOWER BASE', 'BERRIES, BOTANICALLY', 'FLESH FROM THE OVARY. SEEDS INSIDE.', 'Sources: UC ANR; Leeward Community College', 'Botany in Hawaii; Science Notes'];
+export const PUZZLE_VISIBLE_COPY = ['FOOD PUZZLE', 'WHICH ONE ISN\'T A BERRY?', 'CLUE 1', 'THE FLESH GROWS FROM THE OVARY.', 'CLUE 2', 'SEEDS INSIDE THE FLESH', 'PICK ONE.', 'NOT A BERRY', 'SEEDS OUTSIDE', 'EACH SPECK = A TINY FRUIT', 'RED FLESH = FLOWER BASE', 'BERRIES, BOTANICALLY', 'FLESH FROM THE OVARY. SEEDS INSIDE.', 'Sources: UC ANR; Leeward Community College', 'Botany in Hawaii; Science Notes', 'Voiceover is synthetic.'];
 export const PUZZLE_FRUITS: readonly FruitId[] = ['banana', 'tomato', 'watermelon', 'strawberry'];
 export interface FoodPuzzleProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[] }
 
@@ -137,5 +138,6 @@ const Drift: React.FC<{ frames: number; children: React.ReactNode }> = ({ frames
 const SCENES: Record<string, React.FC<{ bf: number }>> = { hook: () => <Hook/>, clue1: () => <Clue1/>, clue2: () => <Clue2/>, pause: ({ bf }) => <Pause bf={bf}/>, reveal: () => <Reveal/>, explain: () => <Explain/>, close: () => <Close/> };
 export const FoodPuzzle: React.FC<FoodPuzzleProps> = ({ beats, audio, captions }) => <AbsoluteFill><style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
   {beats.map((b) => { const Scene = SCENES[b.id]!; return <Sequence key={b.id} from={b.from} durationInFrames={b.frames}><Drift frames={b.frames}><Scene bf={b.frames}/></Drift></Sequence>; })}
+  <SynthVoiceNote beats={beats}/>
   <KineticCaptions cues={captions} accent={AMBER} pop={false} wordGap={0.3}/>
 </AbsoluteFill>;

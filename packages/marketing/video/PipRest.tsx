@@ -9,9 +9,10 @@ import { directKitchenShot, REST_STORYBOARD, segmentAt, type Storyboard } from '
 import { CREAM, CuttingBoard, Fork, INK, Knife, KitchenTimer, Sparkle, Steak, Steam, SweatDrop, HangingSign } from './props/KitchenProps.js';
 import { ease, EASE } from './premium/motion.js';
 import type { NarrationBeat } from '../src/localNarration.js';
+import { SynthVoiceNote } from './SynthVoiceNote.js';
 
 export const REST_BEATS = ['hook', 'rule', 'calm', 'fight', 'hands', 'ding', 'takeaway'] as const;
-export const REST_VISIBLE_COPY = ['3:00', 'REST 3 MIN', '145°F', 'then REST 3 MIN', 'GRRR', 'USDA FSIS safe temperature chart', 'measured with a food thermometer'];
+export const REST_VISIBLE_COPY = ['3:00', 'REST 3 MIN', '145°F', 'then REST 3 MIN', 'GRRR', 'USDA FSIS safe temperature chart', 'measured with a food thermometer', 'Voiceover is synthetic.'];
 export interface PipRestProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[]; direction?: Storyboard }
 
 const S = 1.05, FOOT = 860, PIP_X = 330, STEAK_X = 770, BOARD_Y = 1018, TIMER_X = 570, TIMER_Y = 1040, TIMER_S = 0.9;
@@ -233,5 +234,6 @@ const PipRestScene: React.FC<{ beat: NarrationBeat; board: Storyboard }> = ({ be
 
 export const PipRest: React.FC<PipRestProps> = ({ beats, audio, captions, direction = REST_STORYBOARD }) => <AbsoluteFill><style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
   {beats.map((b) => <Sequence key={b.id} from={b.from} durationInFrames={b.frames}><PipRestScene beat={b} board={direction}/></Sequence>)}
+  <SynthVoiceNote beats={beats}/>
   <KineticCaptions cues={captions} emphasis={['usda', 'three', 'calm', 'fights', 'hands', 'ding', 'rest', 'forty-five']}/>
 </AbsoluteFill>;

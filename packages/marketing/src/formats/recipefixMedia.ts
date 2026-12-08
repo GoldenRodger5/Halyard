@@ -96,8 +96,8 @@ export const introScenes = (): RfScene[] => [
   // ONE dinner runs through the next three beats: Lemon Herb Roast Chicken on Wednesday's plan, its lemons and parsley on the grocery list, its first step in Cook Mode.
   // The windows end above the floating tab bar (source y 2377) and keep the full width, so nothing of the real UI is clipped or overlapped.
   shot('plan', 'planWed', { x: 0, y: 500, w: 1206 }, { x: 0, y: 514, w: 1206 }, { kicker: 'Plus · plan your week' }, [{ x: 50, y: 1034, w: 1100, h: 530, at: 18 }]),
-  shot('shop', 'groceryList', { x: 0, y: 1040, w: 860 }, { x: 0, y: 1055, w: 860 }, { kicker: 'Shopping list · lemons and parsley, named' }, [{ x: 40, y: 1234, w: 1120, h: 175, at: 12 }, { x: 40, y: 1440, w: 1120, h: 150, at: 40 }]),
-  shot('cook', 'cookStep', { x: 0, y: 150, w: 1206 }, { x: 0, y: 330, w: 1206 }, { kicker: 'Cook Mode · the same dinner' }, [{ x: 40, y: 235, w: 640, h: 100, at: 10 }, { x: 55, y: 500, w: 1095, h: 300, at: 40 }]),
+  shot('shop', 'groceryList', { x: 0, y: 820, w: 1000 }, { x: 0, y: 839, w: 1000 }, { kicker: 'Shopping list · lemons and parsley, named' }, [{ x: 40, y: 1234, w: 1120, h: 175, at: 12 }, { x: 40, y: 1440, w: 1120, h: 150, at: 40 }]),
+  shot('cook', 'cookStep', { x: 0, y: 120, w: 1206 }, { x: 0, y: 190, w: 1206 }, { kicker: 'Cook Mode · the same dinner' }, [{ x: 40, y: 235, w: 640, h: 100, at: 10 }, { x: 55, y: 500, w: 1095, h: 300, at: 40 }]),
   { id: 'end', kind: 'end', mark: 'brand/recipefix-mark-512.png', line: 'Ingredients and steps, rewritten.', sub: 'Free, no account to start.', plus: 'Planning a week is part of Plus.', fine: FINE_APP },
 ];
 
@@ -146,16 +146,16 @@ export const CWAI_SCRIPT = [
 // Where each beat plays in the 37.9 s recording (CWAI_VIDEO.md, "Timed story"; checked against frames), and how it is cropped.
 // A beat that outlasts its footage holds the last frame, which for the answer is the natural pause.
 const CWAI_SEG: Record<string, { start: number; rate: number; c0: Crop; c1: Crop }> = {
-  ask: { start: 0.6, rate: 1.15, c0: { x: 10, y: 967, w: 470 }, c1: { x: 10, y: 940, w: 530 } },
+  ask: { start: 1.2, rate: 0.75, c0: { x: 10, y: 967, w: 470 }, c1: { x: 10, y: 940, w: 530 } },
   ideas: { start: 5.0, rate: 1.0, c0: { x: 0, y: 120, w: 720 }, c1: { x: 0, y: 420, w: 720 } },
   pick: { start: 11.2, rate: 1.1, c0: { x: 0, y: 100, w: 720 }, c1: { x: 0, y: 260, w: 720 } },
   goal: { start: 16.9, rate: 1.0, c0: { x: 0, y: 300, w: 720 }, c1: { x: 0, y: 150, w: 720 } },
   estimate: { start: 23.4, rate: 0.6, c0: { x: 0, y: 452, w: 720 }, c1: { x: 0, y: 452, w: 720 } },
-  changed: { start: 26.6, rate: 0.8, c0: { x: 10, y: 640, w: 620 }, c1: { x: 10, y: 650, w: 620 } },
+  changed: { start: 26.6, rate: 0.8, c0: { x: 0, y: 640, w: 700 }, c1: { x: 0, y: 650, w: 700 } },
   cook: { start: 33.0, rate: 1.0, c0: { x: 0, y: 452, w: 720 }, c1: { x: 0, y: 452, w: 720 } },
 };
 /** Marks on the recording, in source pixels of the 720x1564 frame: the three test photos while they are on screen, the one added ingredient line and the reason printed under it. */
-const CWAI_MARKS: Record<string, Mark[]> = { ask: [{ x: 25, y: 1172, w: 400, h: 140, at: 14 }], changed: [{ x: 30, y: 688, w: 400, h: 32, at: 20 }, { x: 36, y: 735, w: 660, h: 82, at: 44 }] };
+const CWAI_MARKS: Record<string, Mark[]> = { ask: [{ x: 25, y: 1172, w: 400, h: 140, at: -14 }], changed: [{ x: 30, y: 688, w: 400, h: 32, at: 20 }, { x: 36, y: 735, w: 660, h: 82, at: 44 }] };
 const DEMO_KICKER = 'Cook with AI · Plus · recorded demo';
 const CWAI_KICK: Record<string, string> = { ask: DEMO_KICKER, ideas: DEMO_KICKER, pick: DEMO_KICKER, goal: 'At least 35 g protein, under 650 cal', changed: 'A line added, steps 2 and 3 rewritten', estimate: 'Estimate, for this recipe', cook: 'Ask while you cook' };
 export const cwaiScenes = (_beats?: ReadonlyArray<{ id: string; frames: number }>): RfScene[] => [
@@ -178,13 +178,13 @@ export const WEEK_SCRIPT = [
 // The grocery list is the real list opened from that plan: every line names the recipe it is for (Lemon Herb Roast Chicken, Garlic Shrimp Spaghetti). No capture shows a merged line, so none is claimed.
 // The date-range selector (an en dash in the app) is cropped out of every window; no pixel of the interface is altered.
 export const weekScenes = (): RfScene[] => [
-  shot('hook', 'plan', { x: 0, y: 645, w: 1206 }, { x: 0, y: 790, w: 1206 }, { kicker: 'Plus · four dinners planned', pair: { old: 'Four dinners, four lists', next: 'Four dinners, one list.' } }, [{ x: 40, y: 1030, w: 1130, h: 535, at: 16 }, { x: 40, y: 1822, w: 1130, h: 525, at: 48 }]),
+  shot('hook', 'plan', { x: 0, y: 645, w: 1206 }, { x: 0, y: 790, w: 1206 }, { kicker: 'Plus · four dinners planned', head: [[{ t: 'Plan your week,' }], [{ t: 'get one grocery list.', em: true }]] }, [{ x: 40, y: 1030, w: 1130, h: 535, at: 16 }, { x: 40, y: 1822, w: 1130, h: 525, at: 48 }]),
   shot('plan', 'planWed', { x: 0, y: 500, w: 1206 }, { x: 0, y: 514, w: 1206 }, { kicker: 'Plus · four dinners, Monday to Thursday' }, [{ x: 50, y: 1034, w: 1100, h: 530, at: 14 }, { x: 50, y: 1823, w: 1100, h: 500, at: 50 }]),
   shot('list', 'plan', { x: 0, y: 640, w: 1206 }, { x: 0, y: 700, w: 1206 }, { kicker: 'Plus · open the grocery list', head: [[{ t: 'From the plan,' }], [{ t: 'open the list.', em: true }]] }, [{ x: 50, y: 653, w: 585, h: 140, at: 16 }]),
-  shot('shop', 'groceryList', { x: 0, y: 380, w: 1206 }, { x: 0, y: 520, w: 1206 }, { kicker: 'Shopping list · every line names its recipe' }, [{ x: 50, y: 440, w: 700, h: 120, at: 12 }, { x: 40, y: 1234, w: 1120, h: 175, at: 56 }, { x: 40, y: 1850, w: 1120, h: 175, at: 100 }]),
-  shot('free', 'groceryList', { x: 0, y: 1000, w: 860 }, { x: 0, y: 1010, w: 860 }, { kicker: 'Free with every recipe' }, [{ x: 40, y: 1019, w: 1120, h: 172, at: 14 }]),
-  shot('cook', 'cookStep', { x: 0, y: 150, w: 1206 }, { x: 0, y: 330, w: 1206 }, { kicker: 'Cook Mode · step by step' }, [{ x: 40, y: 235, w: 640, h: 100, at: 10 }, { x: 55, y: 500, w: 1095, h: 300, at: 40 }]),
-  { id: 'end', kind: 'end', mark: 'brand/recipefix-mark-512.png', line: 'Plan your week, get one grocery list.', sub: 'Free, no account to start.', plus: 'Planning a week is part of Plus.', fine: FINE_WEEK },
+  shot('shop', 'groceryList', { x: 0, y: 360, w: 1206 }, { x: 0, y: 440, w: 1206 }, { kicker: 'Shopping list · every line names its recipe' }, [{ x: 50, y: 440, w: 700, h: 120, at: 12 }, { x: 40, y: 1234, w: 1120, h: 175, at: 56 }, { x: 40, y: 1850, w: 1120, h: 175, at: 100 }]),
+  shot('free', 'groceryList', { x: 0, y: 800, w: 1000 }, { x: 0, y: 839, w: 1000 }, { kicker: 'Free with every recipe' }, [{ x: 40, y: 1019, w: 1120, h: 172, at: 14 }]),
+  shot('cook', 'cookStep', { x: 0, y: 560, w: 1206 }, { x: 0, y: 740, w: 1206 }, { kicker: 'Cook Mode · step by step' }, [{ x: 55, y: 880, w: 1095, h: 520, at: 14 }, { x: 40, y: 2290, w: 1130, h: 170, at: 50 }]),
+  { id: 'end', kind: 'end', mark: 'brand/recipefix-mark-512.png', line: 'Plan your week, get one grocery list.', sub: 'Free, no account to start.', plus: 'Planning a week is part of Plus.', fine: FINE_WEEK, lowStrip: { src: 'rf/planWed.png', srcW: N.w, srcH: N.h, crop: { x: 0, y: 1000, w: 1206 }, top: 1520 } },
 ];
 
 // ----- shared film machinery -----------------------------------------------------------------------------------------------

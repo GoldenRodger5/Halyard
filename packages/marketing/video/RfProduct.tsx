@@ -27,7 +27,7 @@ export type RfScene =
   | { id: string; kind: 'shot'; kicker?: string; head?: HeadWord[][]; pair?: { old: string; next: string }; big?: boolean; note?: string; then?: ShotPart; src: string; srcW: number; srcH: number; video?: { start: number; rate: number }; crop0: Crop; crop1: Crop; marks?: Mark[] }
   | { id: string; kind: 'redpen'; kicker: string; pairs: Array<{ old: string; next: string }>; foot?: string }
   | { id: string; kind: 'stepdiff'; kicker: string; before: string; after: string; hi: string[]; note: string; beforeLabel: string; afterLabel: string; strip?: Strip }
-  | { id: string; kind: 'end'; mark: string; line: string; sub: string; plus?: string; fine: string; strip?: Strip; quick?: boolean };
+  | { id: string; kind: 'end'; mark: string; line: string; sub: string; plus?: string; fine: string; strip?: Strip; lowStrip?: Strip; quick?: boolean };
 
 export interface RfProductProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[]; scenes: RfScene[] }
 
@@ -100,7 +100,7 @@ const Shot: React.FC<{ s: Extract<RfScene, { kind: 'shot' }>; frames: number }> 
     {kicker && <Kicker text={kicker}/>}
     {s.head && <Head lines={s.head} y={296} size={92}/>}
     {s.pair && <PairHead old={s.pair.old} next={s.pair.next} y={292} big={s.big}/>}
-    {s.note && <div style={{ position: 'absolute', left: LAYOUT.left, right: 120, top: LAYOUT.windowTopUnderHead - 92, fontFamily: SANS, fontWeight: 600, fontSize: 34, lineHeight: 1.2, color: MUTED }}>{s.note}</div>}
+    {s.note && <div style={{ position: 'absolute', left: LAYOUT.left, right: 120, top: LAYOUT.windowTopUnderHead - 52, fontFamily: SANS, fontWeight: 600, fontSize: 34, lineHeight: 1.2, color: MUTED }}>{s.note}</div>}
     <div style={{ position: 'absolute', left: LAYOUT.left, top: wy + lift, width: WW, height: wh, borderRadius: '34px 34px 0 0', overflow: 'hidden', background: PAPER, boxShadow: '0 -10px 50px #2B1F1930, 0 0 0 2px #E2D5C1', opacity: inA }}>
       {s.video && !cut ? <OffthreadVideo src={staticFile(s.src)} startFrom={Math.round(s.video.start * 30)} playbackRate={s.video.rate} muted style={media}/> : <Img src={staticFile(part.src)} style={media}/>}
       {(part.marks ?? []).map((m, i) => {
@@ -186,7 +186,7 @@ const End: React.FC<{ s: Extract<RfScene, { kind: 'end' }> }> = ({ s }) => {
       {/* the disclosure: set large (the check asks for 34 px of text height on the 1080 frame) and kept inside the platform safe zone */}
       <div style={{ marginTop: s.strip ? 18 : 40, fontFamily: SANS, fontSize: big ? 46 : 26, lineHeight: 1.26, color: big ? INK : MUTED, ...up(40) }}>{s.fine}</div>
     </div>
-    {s.strip && <StripWindow strip={s.strip}/>}
+    {(s.strip ?? s.lowStrip) && <StripWindow strip={(s.strip ?? s.lowStrip)!}/>}
   </Ground>;
 };
 

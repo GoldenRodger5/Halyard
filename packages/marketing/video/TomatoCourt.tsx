@@ -7,12 +7,13 @@ import { KineticType, POP, PuzzleBackground, PuzzleTable, RevealStamp } from './
 import { Sparkle } from './props/KitchenProps.js';
 import { ease, EASE } from './premium/motion.js';
 import type { NarrationBeat } from '../src/localNarration.js';
+import { SynthVoiceNote } from './SynthVoiceNote.js';
 
 /** "The tomato that went to court": Nix v. Hedden, 149 U.S. 304 (1893). Kinetic type plus simple vector illustration.
  * Facts are taken from the opinion's own text (Cornell LII transcription; Library of Congress U.S. Reports scan).
  */
 export const COURT_BEATS = ['hook', 'tax', 'sue', 'botany', 'twist', 'verdict', 'close'] as const;
-export const COURT_VISIBLE_COPY = ['SOURCES', 'Library of Congress, Cornell LII', 'FOOD HISTORY', '1893', 'WHAT IS A TOMATO?', 'TARIFF ACT OF 1883', 'VEGETABLES', '10% TAX', 'FRUIT', 'FREE', 'WEST INDIES', 'NEW YORK', '1886', 'DUTY PAID', 'SUED 1887', 'FRUIT?', 'FRUIT OF A VINE', 'BOTANICALLY SPEAKING', 'EVERYDAY WORDS', 'DINNER', 'DESSERT', 'VEGETABLE', 'MAY 10, 1893', 'NIX v. HEDDEN', '149 U.S. 304', 'BOTANY', 'TARIFF LAW', 'Sources: Nix v. Hedden, 149 U.S. 304 (1893), Library of Congress and Cornell LII'];
+export const COURT_VISIBLE_COPY = ['SOURCES', 'Library of Congress, Cornell LII', 'FOOD HISTORY', '1893', 'WHAT IS A TOMATO?', 'TARIFF ACT OF 1883', 'VEGETABLES', '10% TAX', 'FRUIT', 'FREE', 'WEST INDIES', 'NEW YORK', '1886', 'DUTY PAID', 'SUED 1887', 'FRUIT?', 'FRUIT OF A VINE', 'BOTANICALLY SPEAKING', 'EVERYDAY WORDS', 'DINNER', 'DESSERT', 'VEGETABLE', 'MAY 10, 1893', 'NIX v. HEDDEN', '149 U.S. 304', 'BOTANY', 'TARIFF LAW', 'Sources: Nix v. Hedden, 149 U.S. 304 (1893), Library of Congress and Cornell LII', 'Voiceover is synthetic.'];
 export interface TomatoCourtProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[] }
 
 const CREAM = '#FFF5DA', GOLD = '#FFD76A', RED = '#E5483B', GREEN = '#8FE388', INK = '#2A2433', PAPER = '#F3EBD7';
@@ -188,5 +189,6 @@ const Drift: React.FC<{ frames: number; children: React.ReactNode }> = ({ frames
 const SCENES: Record<(typeof COURT_BEATS)[number], React.FC> = { hook: Hook, tax: Tax, sue: Sue, botany: Botany, twist: Twist, verdict: Verdict, close: Close };
 export const TomatoCourt: React.FC<TomatoCourtProps> = ({ beats, audio, captions }) => <AbsoluteFill><style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
   {beats.map((b) => { const Scene = SCENES[b.id as (typeof COURT_BEATS)[number]]; return <Sequence key={b.id} from={b.from} durationInFrames={b.frames}><Drift frames={b.frames}><Scene/></Drift></Sequence>; })}
+  <SynthVoiceNote beats={beats}/>
   <KineticCaptions cues={captions} accent={GOLD} pop={false} wordGap={0.3}/>
 </AbsoluteFill>;

@@ -9,12 +9,13 @@ import { CREAM, CuttingBoard, INK, Sparkle, SweatDrop } from './props/KitchenPro
 import { Cleaver, Cup, KScale, MixBowl, Note, PlainEgg, Shell } from './props/PipProps.js';
 import { EASE } from './premium/motion.js';
 import type { NarrationBeat } from '../src/localNarration.js';
+import { SynthVoiceNote } from './SynthVoiceNote.js';
 
 /** "Half an egg", second edition. One gag (Pip IS an egg) carries the opening, the middle is the real technique
  * (whisk, weigh, pour half by weight: King Arthur Baking), and the ending pays the gag off with a tick and a white flag.
  */
 export const HALF_EGG_BEATS = ['hook', 'panic', 'idea', 'mix', 'weigh', 'divide', 'relief'] as const;
-export const HALF_EGG_VISIBLE_COPY = ['RECIPE SAYS', '½ an egg', 'TOP?', 'BOTTOM?', 'NEITHER!', '0 g', '25 g', '50 g', 'LARGE EGG, ABOUT 50 g', 'WITHOUT THE SHELL', 'HALF OF 50 g', 'King Arthur Baking', 'sorry'];
+export const HALF_EGG_VISIBLE_COPY = ['RECIPE SAYS', '½ an egg', 'TOP?', 'BOTTOM?', 'NEITHER!', '0 g', '25 g', '50 g', 'LARGE EGG, ABOUT 50 g', 'WITHOUT THE SHELL', 'HALF OF 50 g', 'King Arthur Baking', 'sorry', 'Voiceover is synthetic.'];
 export interface HalfEggProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[]; direction?: Storyboard }
 
 interface Out { act: PipAct; behind?: React.ReactNode; front?: React.ReactNode; held?: React.ReactNode }
@@ -227,5 +228,6 @@ const HalfEggScene: React.FC<{ beat: NarrationBeat; board: Storyboard }> = ({ be
 
 export const PipEgg: React.FC<HalfEggProps> = ({ beats, audio, captions, direction = HALF_EGG_STORYBOARD }) => <AbsoluteFill><style>{FONTS}</style>{audio && <Audio src={staticFile(audio)}/>}
   {beats.map((b) => <Sequence key={b.id} from={b.from} durationInFrames={b.frames}><HalfEggScene beat={b} board={direction}/></Sequence>)}
+  <SynthVoiceNote beats={beats}/>
   <KineticCaptions cues={captions} emphasis={['egg', 'half', 'whole', 'fifty', 'twenty']}/>
 </AbsoluteFill>;
