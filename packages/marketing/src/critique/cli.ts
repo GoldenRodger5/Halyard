@@ -1,7 +1,7 @@
 /* eslint-disable no-console -- a CLI: stdout is its interface */
 import { readFileSync } from 'node:fs';
 import { type ReviewInput, addReview, assetIdOf, assetVersionOf, briefFor, openCheckFinding, openFindings, patterns, recordCheckRun, resolveFinding, resolveFolder, status } from './ops.js';
-import { runChecks } from './checks.js';
+import { runFolderChecks } from './folder.js';
 import { SEVERITIES, type FindingState, STATES, oneOf } from './schema.js';
 import { ledgerPath, loadView } from './store.js';
 
@@ -17,7 +17,9 @@ const USAGE = `usage: pnpm mk critique <add|list|resolve|brief|patterns|status|c
   brief --asset X                            targeted-fix brief: open findings, current version first, worst first
   patterns                                   categories open or raised on 2+ assets (check candidates)
   status                                     per asset: scores, open defects, awaiting owner, readiness (ready_for_owner, approved)
-  check <final-folder> [--file <name>] [--dry]  run finalHold, coverFrame, frameUse, dashes on the current final (record.json final.file, else --file, else the only mp4); append automated findings on fail, supersede older-version ones
+  check <folder> [--file <name>] [--phrases <file>] [--dry]  video folder: finalHold, coverFrame, frameUse, dashes, visibleText, disclosureSize on the current final (record.json final.file, else --file, else the only mp4);
+                                              slide folder (png, no mp4): dashes, visibleText, frameUse; numbered posts (post.txt [x01]): xPosts.
+                                              Appends automated findings on fail, supersedes older-version ones
   common: --ledger <file> (default $HALYARD_CRITIQUE_LEDGER or /Volumes/T9/Halyard-media/critique-ledger/ledger.jsonl)`;
 
 export function runCritiqueCli(args: string[], out: (s: string) => void = console.log): number {
@@ -81,10 +83,9 @@ export function runCritiqueCli(args: string[], out: (s: string) => void = consol
     if (!dir) throw new Error(USAGE);
     const folder = resolveFolder(dir);
     const assetId = assetIdOf(dir);
-    const { picked, results } = runChecks(folder, flag('--file'));
-    const version = assetVersionOf(folder, picked.name);
-    out(`checking ${picked.name} (${picked.via === 'override' ? '--file' : picked.via === 'record' ? 'record.json final.file' : 'the only mp4 in the folder'})`);
-    if (picked.via === 'override' && picked.recordFinal && picked.recordFinal !== picked.name && !has('--dry')) throw new Error(`--file ${picked.name} is not record.json final.file (${picked.recordFinal}); refusing to write to the ledger. Use --dry to look, or fix record.json.`);
+    const { picked, results, version, label } = runFolderChecks(folder, { file: flag('--file'), phrasesFile: flag('--phrases') });
+    out(`checking ${label}`);
+    if (picked && picked.via === 'override' && picked.recordFinal && picked.recordFinal !== picked.name && !has('--dry')) throw new Error(`--file ${picked.name} is not record.json final.file (${picked.recordFinal}); refusing to write to the ledger. Use --dry to look, or fix record.json.`);
     for (const r of results) out(`${r.passed ? 'PASS' : 'FAIL'} ${r.check}: ${r.detail}`);
     const failed = results.filter((r) => !r.passed);
     if (has('--dry')) { out(`${assetId}: ${failed.length ? `${failed.length} failed` : 'all checks passed'} (dry run, nothing written)`); return failed.length ? 2 : 0; }

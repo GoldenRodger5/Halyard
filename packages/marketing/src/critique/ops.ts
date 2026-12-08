@@ -251,6 +251,7 @@ export const CATEGORY_CHECK: Partial<Record<Category, string>> = {
   ending_clipped: 'finalHold',
   cover_frame_incomplete: 'coverFrame',
   empty_frame_area: 'frameUse',
+  text_too_small: 'disclosureSize',
 };
 
 /** Categories that are open now, or were ever raised on 2+ distinct assets: the candidates for an automated check. */

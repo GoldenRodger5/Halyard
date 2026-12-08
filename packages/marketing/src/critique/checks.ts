@@ -10,7 +10,7 @@ import { pickFinalFile, type PickedFinal } from './final.js';
 import type { Category, Dimension, Severity } from './schema.js';
 
 export interface CheckResult {
-  check: 'finalHold' | 'coverFrame' | 'frameUse' | 'dashes';
+  check: 'finalHold' | 'coverFrame' | 'frameUse' | 'dashes' | 'visibleText' | 'disclosureSize' | 'xPosts';
   passed: boolean;
   detail: string;
   category: Category;
@@ -22,7 +22,7 @@ export interface CheckResult {
   method?: string;
 }
 
-function ff(bin: 'ffmpeg' | 'ffprobe', args: string[]): { status: number | null; stdout: Buffer; stderr: string } {
+export function ff(bin: 'ffmpeg' | 'ffprobe', args: string[]): { status: number | null; stdout: Buffer; stderr: string } {
   const r = spawnSync('nice', ['-n', '10', bin, ...(bin === 'ffmpeg' ? ['-hide_banner', '-nostats'] : []), ...args], { maxBuffer: 1 << 28 });
   return { status: r.status, stdout: r.stdout, stderr: String(r.stderr) };
 }

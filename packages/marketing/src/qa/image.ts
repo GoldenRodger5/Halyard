@@ -53,6 +53,12 @@ export function ocrWords(png: Buffer, extraArgs: string[] = [], psm = '11'): Ocr
 export async function withoutRules(png: Buffer): Promise<Buffer> {
   const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const { width, height, channels } = info;
+  const out = removeRulesRaw(data, width, height, channels);
+  return sharp(out, { raw: { width, height, channels } }).png().toBuffer();
+}
+
+/** The pixel work of {@link withoutRules} on raw interleaved bytes, synchronous so a caller without sharp (the critique checks) can use it. Returns a copy. */
+export function removeRulesRaw(data: Uint8Array, width: number, height: number, channels: number): Buffer {
   const dark = (x: number, y: number) => {
     const i = (y * width + x) * channels;
     return luminance(data[i]!, data[i + 1]!, data[i + 2]!) < 0.3;
@@ -80,7 +86,7 @@ export async function withoutRules(png: Buffer): Promise<Buffer> {
       x = end;
     }
   }
-  return sharp(out, { raw: { width, height, channels } }).png().toBuffer();
+  return out;
 }
 
 /** Pure-white glyphs as black on white: reads white type on terracotta or on a photo scrim. */
@@ -123,6 +129,8 @@ async function captionLightTextMask(png: Buffer): Promise<Buffer> {
  */
 const VISION_BIN = new URL('../../tools/vision-ocr', import.meta.url).pathname;
 let visionUnavailable = process.env.MK_VISION_OCR === '0';
+/** True while Apple Vision can still be tried: the tool is built (or buildable) and has not failed in this process. */
+export const visionReady = (): boolean => !visionUnavailable && existsSync(VISION_BIN);
 export function visionWords(png: Buffer): OcrWord[] {
   if (visionUnavailable) return [];
   if (!existsSync(VISION_BIN)) {
