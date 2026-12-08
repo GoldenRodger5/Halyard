@@ -1,0 +1,100 @@
+# Distribution qualification, 2026-12-08
+
+Read-only code trace of the publish path for the seven adapters. Nothing was published, scheduled, uploaded, refreshed or written. No provider call was made. The only network call was one unauthenticated `GET /api/health` on the production web app (documented as unauthenticated and side-effect free in `apps/web/src/app/api/health/route.ts`). Runtime tests were not run (no `node_modules` in this worktree; a read-only trace was the brief).
+
+Tags: VERIFIED = read in code at this commit. UNVERIFIED = needs a live call or a DB read that was out of scope.
+
+Baseline (per STATUS/CANON, not re-checked): `generation_enabled=false`, `publishing_enabled=false`, `HALYARD_TOKEN_REFRESH=off` on the Railway worker, 53 drafts, 38 placements, 0 publications.
+Health at trace time (VERIFIED, one GET): `oauth` = x, instagram, threads, youtube `primary`; tiktok `sandbox`; pinterest, bluesky `missing`. Release commit reported `694e32d42744`, which differs from the 097a80c pin in CANON (docs-only commits since, UNVERIFIED).
+
+## 1. Where a placement becomes a post (VERIFIED)
+
+Single choke point: `publishHandler` in `apps/worker/src/handlers/publish.ts`. The only enqueue sites of a `publish` job are:
+- `apps/web/src/app/(studio)/gallery/actions.ts` lines ~322 and ~822 (approve when already due, retry),
+- `apps/worker/src/handlers/reconcile.ts` ~85 (`publish_now` for any due item in approved/scheduled/pending_approval/draft),
+- `scripts/first-contact.ts` (calls `publishHandler` directly, same handler).
+
+Order of gates inside `publishHandler` (all before any provider byte leaves):
+1. Kill switch: `select publishing_enabled from settings` then `throw PublishingDisabled` (line ~174). Default in schema is `false` (`supabase/migrations/0008_settings_and_health.sql`).
+2. Item status must be `approved|scheduled|publishing`, else it logs and returns.
+3. Studio imports need a typed owner qualification audit row (`studio_source_qualified`), else `PermanentJobFailure`.
+4. Signed exact-bytes owner approval: `requireOwnerPublicationApproval` against the latest `publication_owner_approved` audit row, signed with `HALYARD_PUBLICATION_APPROVAL_KEY` (`packages/core/src/publicationApproval.ts`). Absent key or absent row means refusal. "Approved" status alone cannot publish.
+5. Audio provenance (`audioIsPublishable`), duplicate pre-flight, account `disabled|error|pending_auth`, `draft_only` handover to `awaiting_manual_publish`, missing credential, routing scope equality (`RoutingViolation`), AI disclosure (`disclosureSatisfied`), link reachability (`publishableBaseUrl`).
+6. Signed account identity readback (`social_accounts.rate_limit_config.publication_identity`) must match account, handle, provider id; media bytes re-read and SHA-256 compared to the approval snapshot (`requireUnchangedPublication`).
+7. Studio imports additionally: public delivery bytes re-fetched and hashed, and the transport MUST be `unified` with a `provider_user` scoped identity and a live `fetchPublicationReadback` against Blotato (line ~614). A direct-OAuth account cannot publish a Studio import at all.
+8. Claim row inserted into `publications` (unique `(content_item_id, account_id)`), then `adapter.publish`.
+
+Consequence for the 53 drafts and 38 placements: they are Studio imports (`category 'studio_import'`, `apps/worker/src/importStudio.ts`). Their only possible route is Blotato (unified). The `oauth primary` health values describe direct apps and are irrelevant to them. What matters is the Blotato account map, the `provider_capabilities` row for `blotato`, and `BLOTATO_API_KEY` (presence not checked here).
+
+Transport selection: `adapterForAccount` (`packages/core/src/adapters/index.ts`). Unified refuses unless `canPublish` finds a verified capability for that platform (`adapters/unified/capabilities.ts`); first-contact can bypass "unverified" only when `workerId === 'first-contact'`.
+
+Media specs actually enforced at publish time are few. `aspectRatios`, `supportedFormats` and most `video`/`image` constraints are declarative metadata used by planners (`campaigns/planner.ts`, `channels/postTypes.ts`, `platform/capability.ts`); `publish.ts` does not call `runAllGates` or check format support. `checkFinish` (hook timing, link in caption) only records a warning in `qc_results`. Caption limits: `composeCaption` (`adapters/types.ts` ~428) truncates silently to `maxChars`; Bluesky and YouTube re-check.
+
+## 2. Per platform: path, limits, behaviour for a 1080x1920 30 s MP4 and a 1080x1350 carousel
+
+Direct adapters live in `packages/core/src/adapters/<platform>.ts`. For Studio items substitute the Unified adapter (`unified/blotato.ts`), which POSTs `mediaUrls` plus a `target` to Blotato `/posts` and returns a submission id settled by `reconcile_delivery`.
+
+| Platform | Caption / media limits in code | 1080x1920 30 s MP4 | 1080x1350 carousel | Gaps |
+|---|---|---|---|---|
+| X | 280 chars, 2 tags, video 1 to 140 s, 512 MB; link goes in a first reply ($0.20 vs $0.015) | Direct: one `POST /2/media/upload` form upload with `media_category=tweet_video`, no chunked INIT/APPEND/FINALIZE, no processing poll. UNVERIFIED that this accepts a 30 s video. Unified: sent as `mediaUrls`; link-reply posts are refused on unified. | `supportedFormats` has no carousel, yet every attached asset is uploaded and all `media_ids` are sent. X caps at 4 images; no count check. | No real video rehearsal; alt-text lost on unified. |
+| Instagram | 2200 chars, 8 tags; Reel 5 to 180 s; carousel 2 to 10 | Reel container, polls `status_code` to FINISHED (5 min ceiling), then `media_publish`. `is_ai_generated` set on Reels. Most complete path. | Child containers, `assertUniformAspectRatio`, parent container, publish. Parent/children are not polled before publish; AI label not sent for carousel or image; PNG vs JPEG not checked. | Meta App Review state unknown. Rehearsed for Reels only. |
+| Threads | 500 chars, 3 tags; video up to 300 s; carousel 2 to 20 declared | Container `VIDEO` then `threads_publish` immediately; no wait for processing (Instagram has one, Threads does not). Likely transient failure or retry. | Direct adapter uses `assets[0]` only: a 5-card carousel would silently post one image. | Silent truncation is the worst gap in the set. |
+| YouTube | 5000 char description, 100 char title, 5 tags; Shorts rule `height >= width && <= 180 s` | Resumable upload (8 MB chunks), classified as a Short, `#Shorts` appended, `validateYouTubeUpload` blocks bad specs. Direct is private unless `capability_state === 'live'`. Unified hard-codes `privacyStatus: 'public'` (`blotato.ts` ~143). | Not supported (video only); fails at validation. | Only platform with a real end-to-end proof: a private upload succeeded 2026-08-28 (`docs/PLATFORM_STATE.md`, now 3 months stale). |
+| TikTok | 2200 chars, 5 tags, video 3 to 600 s, 9:16 only | Direct: `PULL_FROM_URL` from the verified `/media/<id>` origin; needs creator panel, privacy chosen, music confirmation; `validateTikTokPost` re-run; sandbox app forces SELF_ONLY. No code calls `fetchStatus`, so the worker records "published" the moment the request is accepted, with `platform_post_id = publish_id` (not a video id). Unified: defaults `privacyLevel` to `PUBLIC_TO_EVERYONE` when no options are set; capability `publishesPublicly=no` makes it a draft. | Direct adapter requires a video asset and throws for a carousel despite declaring carousel support. Unified sets `autoAddMusic` for carousels. | Status poll missing; `/status/fetch/` exists but is never called. Sponsored route below. |
+| Pinterest | 500 chars, no tags; video 4 to 900 s; 2:3, 1:1, 9:16 | Video branch sends `source_type: video_id` with `media_id: asset.id` (a Halyard UUID, not a Pinterest media id; no media upload step). Treat as unimplemented. | Pins the first image only; 4:5 is outside the declared ratios but unchecked. | `oauth` is `missing`. Board id required. |
+| Bluesky | 300 graphemes; images only, 1 MB per blob, max 4 | A video item posts as TEXT ONLY: video assets are filtered out and no error is raised. | First 4 images, rest dropped silently; a PNG over 1 MB fails permanently (no recompression). | `oauth` is `missing`; unified route also not connected. |
+
+Items missing or untested across the set: no rehearsal exists for Pinterest, Bluesky, TikTok or any carousel (`apps/worker/src/rehearsals.test.ts`, `packages/core/src/adapters/rehearsal.test.ts` cover Reel, X, Threads, YouTube only); no test covers a multi-asset carousel through the Unified adapter; `collect_metrics` and `collect_comments` use `getAdapter` plus the account's own token, so unified-transport publications (no stored token) are skipped with "no stored credential" (`apps/worker/src/handlers/index.ts` ~100 to 150). The measurement loop would be blind for exactly the Studio items.
+
+## 3. Do the OFF switches actually block publishing?
+
+VERIFIED blocks:
+- Publishing OFF: `publishHandler` first statement, plus `PublishingDisabled` (`publish.ts` ~174). Tested in `apps/worker/src/approvalBoundary.test.ts` ("the kill switch is authoritative"). The studio readiness page and `/master/system` toggle the same row (`apps/web/src/lib/studio/readiness.ts`, `master/system/actions.ts`).
+- Generation OFF: `generate.ts` ~781 and `editorialCycle.ts` ~222 read `generation_enabled` and stop.
+- Token refresh OFF: `tokenRefreshDisabled(env)` returns early in `refreshDueTokens` (`packages/core/src/accounts/refresh.ts` ~173), before any query.
+- Lean lane: `pnpm mk publish --live` throws "Lean live publication is disabled" (`packages/marketing/src/publish.ts` ~137); the non-live path only exports.
+
+Paths that do NOT consult the switches (flag these):
+1. `apps/web/src/app/api/internal/momentcircuit/v4/blotato-tiktok/route.ts`, action `publish`: calls Blotato `POST /posts` directly. Guard is only the `x-momentcircuit-render-secret` header plus request validation (sponsored flag required, schedule 1 min to 24 h out, https media URL). It never reads `settings.publishing_enabled` and writes no `publications` row. It belongs to the Moment Circuit lane, but it is a live post path that survives the global OFF. Reachable only with that secret.
+2. Manual operator scripts that call `adapter.publish` directly: `apps/worker/scripts/tiktok-selfonly-test.mts`, `youtube-private-test.mts`, `youtube-variant-test.mts` (the second documents "calls the adapter directly rather than flipping `publishing_enabled`"). They need DB and token access on the machine running them, are SELF_ONLY / private by construction, and are not reachable from the worker or web.
+3. Token refresh OFF is not honoured in `refreshAccountToken` (`publish.ts` ~930 to 960, the mid-publish 401 retry). It only runs after the publishing gate has already passed, so it matters only after activation, on direct-transport accounts.
+4. The Vercel cron `/api/cron/refresh_tokens` (`apps/web/vercel.json`, daily 04:00, `CRON_SECRET`) calls the same `refreshDueTokens` with the WEB process env. The OFF setting is evidenced only for the Railway worker. UNVERIFIED whether `HALYARD_TOKEN_REFRESH=off` exists in the Vercel project env (name-only check by the owner); if absent, the cron can refresh and rotate tokens daily.
+5. `reconcile_schedule` (`apps/worker/src/handlers/reconcile.ts`) runs regardless of the switches. With publishing OFF it only enqueues `publish` jobs that then fail on the gate; it can also `expire` or `reschedule` items whose `scheduled_at` has passed, changing draft state. Check no preserved draft has a past `scheduled_at` before the next reconcile tick (UNVERIFIED).
+
+## 4. Go / no-go for a future, owner-approved, bounded activation
+
+| Platform | Call | Why |
+|---|---|---|
+| YouTube | CONDITIONAL GO, private only | Only proven path. Direct stays private unless `capability_state='live'`. Studio items cannot use direct, and unified forces public, so use only a non-Studio test item on direct, or add a private override first. |
+| X | CONDITIONAL GO, text or single image only | Cheap, deletable, no review. Do not send video until a chunked upload is rehearsed. Needs the Blotato X account if the item is a Studio import. |
+| Instagram | CONDITIONAL GO, one Reel or one carousel | Best-built adapter. Needs Meta review state confirmed and public delivery URL verified; on unified, IG capability must be verified. |
+| Threads | CONDITIONAL GO for text or one image; NO-GO for video and carousel | No processing wait on video; direct carousel posts only the first image. |
+| TikTok | NO-GO for public; GO only for unified draft mode | Sandbox app, no status poll, direct carousel unimplemented, unified defaults to PUBLIC unless options are set. |
+| Pinterest | NO-GO | No credentials, video path wrong, board unknown. |
+| Bluesky | NO-GO | No credentials; video silently becomes text; 1 MB blob cap. |
+
+## 5. Smallest safe activation sequence
+
+Pre-conditions (all read-only, owner or coordinator):
+1. Owner chooses ONE placement, ONE platform, and a delete-able format (first choice: an X text post or an Instagram single image; second: a TikTok unified draft). Record the content item id.
+2. Confirm by read-only SQL that exactly one `content_items` row is `approved|scheduled` with a `publication_owner_approved` audit row, and that no other row due now has one. Reconcile will publish anything due once the switch is on.
+3. Confirm no pending `publish` jobs other than the target (`jobs` where `kind='publish'` and not finished). Cancel or let expire stale ones before the switch.
+4. Confirm `HALYARD_PUBLICATION_APPROVAL_KEY` is set on both web and worker (presence only), the `social_accounts` identity readback is fresh, and `provider_capabilities` for `blotato` shows that platform verified.
+5. Confirm `HALYARD_TOKEN_REFRESH=off` on the Vercel project as well as the worker (name-only check), because refresh cannot be rolled back.
+6. Approve through the existing exact-snapshot flow (`recordExactPublicationApproval`), with `scheduled_at` a few minutes ahead so the approval time is the posting time.
+
+Switch: `publishing_enabled = true` via `/master/system` (`setKillSwitch`). Do not touch generation or token refresh.
+
+Verify: the target's `publications` row gets `platform_post_id`; status becomes `published` (direct) or `awaiting_manual_publish` (draft/private); the audit log shows `publish` or `publish_submitted` then `publish_settled`; open the permalink on the platform with the owner's own device; compare the delivered media hash (the worker already did before posting).
+
+Roll back immediately after the first success or at the first anomaly:
+1. Set `publishing_enabled = false` via `/master/system` (blocks all further jobs; in-flight job finishes).
+2. Delete the post natively on the platform (X, Instagram, Threads, YouTube Studio; TikTok drafts in the inbox).
+3. Leave the `publications` row as the record (the unique index prevents a second post of that item). Do not delete drafts or placements.
+4. Any edit to media, copy, time or target invalidates the approval snapshot; re-approval is required, which is the intended brake.
+
+Do not run first-contact, the manual scripts, or the Moment Circuit route during activation.
+
+## 6. Not verified here
+
+Unified capability rows and Blotato account map (DB), per-account `capability_state`, the Meta and TikTok review states, X video upload acceptance, whether any preserved draft has a past `scheduled_at`, Vercel env contents, and any behaviour that needs a live call. Test suites were not run.
