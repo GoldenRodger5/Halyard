@@ -115,10 +115,10 @@ export const DECK_C2: DeckSlide[] = [
     { t: 'sub', text: 'Choose your dinners, then open the grocery list.', size: 36, mt: 18 },
   ] },
   { kicker: 'Shop', blocks: [
-    { t: 'head', lines: [[{ t: 'One list,' }], [{ t: 'grouped by ' }, { t: 'aisle', em: true }]], size: 96, mt: 0 },
-    { t: 'shot', shot: phone('grocery', 560, 780), mt: 14 },
-    { t: 'sub', text: 'A shopping list comes with every recipe, free.', size: 36, mt: 14 },
-    { t: 'sub', text: 'This list is from a different example week in the app, not the four dinners on slides 1 and 2.', size: 32, color: '#B5502A', mt: 8 },
+    { t: 'head', lines: [[{ t: 'One list, grouped by ' }, { t: 'aisle', em: true }]], size: 92, mt: 0 },
+    { t: 'shot', shot: phone('grocery', 560, 780), mt: 44 },
+    { t: 'sub', text: 'A shopping list comes with every recipe, free.', size: 38, mt: 18 },
+    { t: 'sub', text: 'This list is from a different example week in the app, not the four dinners on slides 1 and 2.', size: 34, color: '#B5502A', mt: 8 },
   ] },
   { kicker: 'Sample week', blocks: [
     { t: 'pill', text: TYPESET_PILL, size: 40, mt: 0 },

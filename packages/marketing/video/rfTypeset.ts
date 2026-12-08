@@ -15,3 +15,12 @@ export function typesetFractions(text: string): string {
     return glyph ? `${whole}${glyph}` : `${whole}${WIDE_SPACE}${num}/${den}`;
   });
 }
+
+/** For a list of ingredient lines set side by side: every quantity reads the same way. Mixed numbers as `typesetFractions`, and also a
+ * bare "1/2", "1/4" or "3/4" ("1/4 cup water" becomes "¼ cup water") and an already-set "3 ¾" loses its space ("3¾"). Fractions with no
+ * glyph ("1/3") and dates ("12/4") are left as written. Words and quantities are otherwise untouched. */
+export function typesetQuantities(text: string): string {
+  return typesetFractions(text)
+    .replace(/(?<![\d/.])([1-9])\/([1-9])(?![\d/])/g, (all, num: string, den: string) => GLYPH[`${num}/${den}`] ?? all)
+    .replace(/(\d) ([½¼¾])/g, '$1$2');
+}

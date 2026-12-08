@@ -1,7 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
 import { CREAM, INK, LINE, MUTED, PAPER, RF_FONTS, TERRA, type Crop, type HeadWord } from './RfProduct.js';
-import { typesetFractions } from './rfTypeset.js';
+import { typesetFractions, typesetQuantities } from './rfTypeset.js';
 /** Typeset fractions, and keep a number with its unit so "50 g" and "641 cal" never split across lines. */
 const tf = (t: string): string => typesetFractions(t).replace(/(\d) (g|cal|min|in|cups?|calories|minutes)\b/g, '$1\u00A0$2');
 import { FONTS } from './kit.js';
@@ -91,14 +91,14 @@ const BlockView: React.FC<{ b: Block }> = ({ b }) => {
       {[0, 1].map((c) => <div key={c} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
         {b.aisles.filter((a) => (a.col ?? 0) === c).map((a, i) => <div key={i} style={{ padding: '10px 20px 12px', borderRadius: 20, background: PAPER, boxShadow: `0 0 0 2px ${LINE}` }}>
           <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 26, letterSpacing: 3, textTransform: 'uppercase', color: TERRA }}>{a.name} · {a.lines.length}</div>
-          <div style={{ marginTop: 4, fontFamily: SANS, fontSize: b.size ?? 28, lineHeight: 1.18, color: INK }}>{a.lines.map((l, k) => <div key={k} style={{ marginTop: k ? 3 : 0 }}>{tf(l)}</div>)}</div>
+          <div style={{ marginTop: 4, fontFamily: SANS, fontSize: b.size ?? 28, lineHeight: 1.18, color: INK }}>{a.lines.map((l, k) => <div key={k} style={{ marginTop: k ? 3 : 0 }}>{typesetQuantities(l)}</div>)}</div>
         </div>)}
       </div>)}
     </div>;
     case 'rows': return <div style={{ marginTop: mt, display: 'flex', flexDirection: 'column', gap: b.gap ?? 18 }}>
       {b.rows.map((r, i) => <div key={i} style={{ padding: b.size ? '14px 30px 16px' : '20px 30px 22px', borderRadius: 24, background: PAPER, boxShadow: `0 0 0 2px ${LINE}` }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 22 }}>
-          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: b.size ?? 52, color: INK }}>{tf(r.qty)}</div>
+          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: b.size ?? 52, color: INK }}>{typesetQuantities(r.qty)}</div>
           <div style={{ fontFamily: SANS, fontSize: b.size ?? 52, color: INK }}>{r.name}</div>
         </div>
         {r.from && <div style={{ marginTop: 6, fontFamily: SANS, fontSize: b.fromSize ?? 38, lineHeight: 1.28, color: TERRA, fontWeight: 600 }}>{r.from}</div>}
