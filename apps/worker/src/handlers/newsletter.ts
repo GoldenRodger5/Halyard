@@ -7,6 +7,7 @@
  */
 import {
   ResendNotConfigured,
+  LEARNING_WINDOW_HOURS,
   composeNewsletter,
   renderNewsletter,
   sendNewsletter,
@@ -55,21 +56,22 @@ export async function draftNewsletterHandler(job: Job, ctx: HandlerContext): Pro
   const periodEnd = new Date();
   const periodStart = new Date(periodEnd.getTime() - days * 86_400_000);
 
-  // Best first, by the score the performance job already computed. Nothing is
-  // re-ranked here: the newsletter reports what happened, it does not re-judge.
+  // Best first, by the ATTENTION family score the scoring job already computed, read at the one
+  // learning window so every post is compared at the same age. The legacy blended
+  // `performance_scores.score` (reach, engagement and conversion in one number) is not read: a
+  // newsletter that says "what got seen" should rank on being seen. Nothing is re-ranked beyond that.
   const { rows: posts } = await ctx.pool.query<NewsletterSource & { published_at: string }>(
     `select ci.id as "contentItemId", ci.title, ci.body, ci.category,
             ci.published_at, ci.destination_url as "destinationUrl",
-            ps.score
+            pf.score::float8 as score
        from content_items ci
        left join publications p on p.content_item_id = ci.id
-       left join lateral (select * from performance_scores ps
-                           where ps.content_item_id = ci.id
-                           order by computed_at desc limit 1) ps on true
+       left join performance_family_scores pf
+              on pf.content_item_id = ci.id and pf.family = 'attention' and pf.window_hours = $4
       where ci.product_id = $1 and ci.status = 'published'
         and ci.published_at between $2 and $3
-      order by coalesce(ps.score, 0) desc, ci.published_at desc`,
-    [productId, periodStart, periodEnd],
+      order by coalesce(pf.score, 0) desc, ci.published_at desc`,
+    [productId, periodStart, periodEnd, LEARNING_WINDOW_HOURS],
   );
 
   if (posts.length === 0) {

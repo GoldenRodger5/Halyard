@@ -3,7 +3,7 @@
  * layout concern and nothing else.
  */
 import 'server-only';
-import type { Screenplay } from '@halyard/core';
+import { LEARNING_WINDOW_HOURS, type Screenplay } from '@halyard/core';
 import {
   computeBestTimes,
   describeFunnel,
@@ -785,7 +785,11 @@ export interface LibraryRow {
   impressions: number | null;
   link_clicks: number | null;
   activated_users: number | null;
-  score: string | null;
+  /** Percentile within the product, at the 72h learning window, per family. Never blended. */
+  attention_score: string | null;
+  loyalty_score: string | null;
+  acquisition_score: string | null;
+  /** True when any family's score for this post was computed on unmeasured exposure. */
   low_confidence: boolean | null;
 }
 
@@ -793,7 +797,7 @@ export async function getLibrary(): Promise<LibraryRow[]> {
   return query<LibraryRow>(
     `select ci.id, ci.platform, ci.category, ci.format, ci.body, ci.published_at,
             p.permalink, m.impressions, m.link_clicks, a.activated_users,
-            ps.score, ps.low_confidence
+            fs.attention_score, fs.loyalty_score, fs.acquisition_score, fs.low_confidence
        from content_items ci
        left join publications p on p.content_item_id = ci.id
        left join lateral (
@@ -804,7 +808,14 @@ export async function getLibrary(): Promise<LibraryRow[]> {
          select * from attribution at where at.content_item_id = ci.id
           order by collected_at desc limit 1
        ) a on true
-       left join performance_scores ps on ps.content_item_id = ci.id
+       left join lateral (
+         select max(score) filter (where family = 'attention')   as attention_score,
+                max(score) filter (where family = 'loyalty')     as loyalty_score,
+                max(score) filter (where family = 'acquisition') as acquisition_score,
+                bool_or(low_confidence)                          as low_confidence
+           from performance_family_scores pf
+          where pf.content_item_id = ci.id and pf.window_hours = ${LEARNING_WINDOW_HOURS}
+       ) fs on true
       where ci.status in ('published','awaiting_manual_publish')
       order by ci.published_at desc nulls last
       limit 100`,

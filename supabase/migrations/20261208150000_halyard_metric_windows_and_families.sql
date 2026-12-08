@@ -91,9 +91,40 @@ create unique index learned_insights_unique_idx
     feature_value
   );
 
--- Applies enabled + forced RLS and the admin policy to every table, including
--- the two created above. Idempotent.
-select public.apply_admin_rls();
+-- RLS for the two tables created above, and ONLY those two. This migration used to
+-- call the global RLS helper, which enables and forces RLS and adds an admin_all
+-- policy on EVERY public table without forced RLS: on the hosted database that is
+-- 28 momentcircuit_* tables that no Halyard migration owns. Enabled AND forced, one
+-- admin_all policy on public.is_admin(), nothing for anon or authenticated (the same
+-- shape 0048_social_engine.sql uses). Idempotent.
+do $$
+declare t text;
+begin
+  foreach t in array array['post_metric_unavailable', 'performance_family_scores'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('alter table public.%I force row level security', t);
+    if not exists (
+      select 1 from pg_policies
+       where schemaname = 'public' and tablename = t and policyname = 'admin_all'
+    ) then
+      execute format(
+        'create policy admin_all on public.%I for all using (public.is_admin()) with check (public.is_admin())',
+        t);
+    end if;
+  end loop;
+end $$;
+
+do $$
+declare r text; t text;
+begin
+  foreach t in array array['post_metric_unavailable', 'performance_family_scores'] loop
+    foreach r in array array['anon', 'authenticated'] loop
+      if exists (select 1 from pg_roles where rolname = r) then
+        execute format('revoke all on public.%I from %I', t, r);
+      end if;
+    end loop;
+  end loop;
+end $$;
 
 -- Marker. `schemaVersion.test.ts` insists the row names the newest migration.
 insert into public.schema_version(id, version, applied_at)

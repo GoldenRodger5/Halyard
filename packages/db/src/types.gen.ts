@@ -1060,7 +1060,7 @@ export interface ContentItemsRow {
   vo_lines: Json | null;
   screenplay: Json | null;
   caption_shape: string | null;
-  production_recipe_id: string | null;
+  production_recipe_id: string | null;  replaces_publication_id: string | null;
 }
 
 export interface ContentItemsInsert {
@@ -1130,7 +1130,7 @@ export interface ContentItemsInsert {
   vo_lines?: Json | null;
   screenplay?: Json | null;
   caption_shape?: string | null;
-  production_recipe_id?: string | null;
+  production_recipe_id?: string | null;  replaces_publication_id?: string | null;
 }
 
 export interface ContentItemsUpdate {
@@ -1200,7 +1200,7 @@ export interface ContentItemsUpdate {
   vo_lines?: Json | null;
   screenplay?: Json | null;
   caption_shape?: string | null;
-  production_recipe_id?: string | null;
+  production_recipe_id?: string | null;  replaces_publication_id?: string | null;
 }
 
 export interface ContentIterationsRow {
@@ -5399,7 +5399,10 @@ export interface PublicationsRow {
   raw_response: Json | null;
   needs_reconciliation: boolean;
   link_reply_post_id: string | null;
-  created_at: string;
+  created_at: string;  outcome: 'pending' | 'published' | 'unknown' | 'not_published' | 'deleted' | 'delete_unknown' | null;
+  submission_id: string | null;
+  deleted_at: string | null;
+  deleted_by: string | null;
 }
 
 export interface PublicationsInsert {
@@ -5416,7 +5419,10 @@ export interface PublicationsInsert {
   raw_response?: Json | null;
   needs_reconciliation?: boolean;
   link_reply_post_id?: string | null;
-  created_at?: string;
+  created_at?: string;  outcome?: 'pending' | 'published' | 'unknown' | 'not_published' | 'deleted' | 'delete_unknown' | null;
+  submission_id?: string | null;
+  deleted_at?: string | null;
+  deleted_by?: string | null;
 }
 
 export interface PublicationsUpdate {
@@ -5433,7 +5439,10 @@ export interface PublicationsUpdate {
   raw_response?: Json | null;
   needs_reconciliation?: boolean;
   link_reply_post_id?: string | null;
-  created_at?: string;
+  created_at?: string;  outcome?: 'pending' | 'published' | 'unknown' | 'not_published' | 'deleted' | 'delete_unknown' | null;
+  submission_id?: string | null;
+  deleted_at?: string | null;
+  deleted_by?: string | null;
 }
 
 export interface ReferencesSwipeRow {

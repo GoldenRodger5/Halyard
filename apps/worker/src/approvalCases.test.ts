@@ -74,6 +74,8 @@ afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(
 
 const context = (): HandlerContext => testContext({ workerId: 'cases', pool, enqueue: async () => undefined });
 function job(contentItemId: string): Job {
+  // The worker's pre-submission identity read for Instagram is `fetchIdentity`; answer it as the account row says.
+  vi.spyOn(getAdapter('instagram'), 'fetchIdentity').mockResolvedValue({ platformUserId: 'ig-user-1', handle: '@recipefix' } as never);
   vi.stubGlobal('fetch', (async () => { requests += 1; return new Response('{}', { status: 200 }); }) as unknown as typeof fetch);
   return { id: randomBytes(16).toString('hex'), kind: 'publish', payload: { contentItemId }, attempts: 1, max_attempts: 3, dedupe_key: null, created_at: new Date().toISOString() } as unknown as Job;
 }

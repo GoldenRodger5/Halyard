@@ -74,8 +74,8 @@ export default async function GalleryPiece({ params, searchParams }: { params: P
   const item = await getQueueItem(id);
   if (!item) notFound();
   /* An ambiguous final submit leaves a claim flagged needs_reconciliation; only an operator can settle it. */
-  const unknownOutcome = await one<{ id: string; error: string | null }>(
-    'select id, error from publications where content_item_id = $1 and needs_reconciliation = true limit 1',
+  const unknownOutcome = await one<{ id: string; error: string | null; outcome: string | null }>(
+    "select id, error, coalesce(outcome, raw_response->>'outcome') as outcome from publications where content_item_id = $1 and needs_reconciliation = true limit 1",
     [id],
   );
   /* §494. What this piece cost, by who spent it. */
@@ -480,7 +480,7 @@ export default async function GalleryPiece({ params, searchParams }: { params: P
         ) : null}
 
         {unknownOutcome ? (
-          <ReconcileUnknownOutcome publicationId={unknownOutcome.id} platform={item.platform} reason={unknownOutcome.error} />
+          <ReconcileUnknownOutcome publicationId={unknownOutcome.id} platform={item.platform} reason={unknownOutcome.error} outcome={unknownOutcome.outcome} />
         ) : null}
 
         {item.status === 'awaiting_manual_publish' ? (

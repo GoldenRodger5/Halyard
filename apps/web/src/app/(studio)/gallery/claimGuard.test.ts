@@ -58,13 +58,35 @@ describe('reconcileUnknownOutcome', () => {
     m.reconcile.mockResolvedValue({ contentItemId: 'item-1' });
     m.pool.mockReturnValue('POOL');
     await reconcileUnknownOutcome('published', form(fields));
-    expect(m.reconcile).toHaveBeenCalledWith('POOL', { publicationId: 'pub-1', decision: 'published', actor: 'owner@example.test', evidence: { permalink: 'https://x.com/a/status/1', platformPostId: undefined, note: undefined, publishedAt: undefined } });
+    expect(m.reconcile).toHaveBeenCalledWith('POOL', {
+      publicationId: 'pub-1', decision: 'published',
+      authority: expect.objectContaining({ actor: 'owner@example.test', channel: 'web_operator', keyFingerprint: null }),
+      evidence: { permalink: 'https://x.com/a/status/1', platformPostId: undefined, note: undefined, publishedAt: undefined, accountConfirmed: undefined },
+    });
+    expect(m.reconcile.mock.calls[0]![1]).not.toHaveProperty('actor');
   });
   it('refuses a development bypass and an anonymous operator before touching anything', async () => {
     m.operator.mockResolvedValue({ email: 'dev@localhost', isDevBypass: true });
     await expect(reconcileUnknownOutcome('published', form(fields))).rejects.toThrow(/authenticated operator identity/);
     m.operator.mockResolvedValue({ email: null, isDevBypass: false });
     await expect(reconcileUnknownOutcome('published', form(fields))).rejects.toThrow(/authenticated operator identity/);
+    expect(m.reconcile).not.toHaveBeenCalled();
+  });
+  it('passes the account-confirmed checkbox and the verified publication time through', async () => {
+    m.reconcile.mockResolvedValue({ contentItemId: 'item-1' });
+    m.pool.mockReturnValue('POOL');
+    await reconcileUnknownOutcome('published', form({ ...fields, publishedAt: '2026-12-08T15:00:00Z', accountConfirmed: 'on' }));
+    expect(m.reconcile.mock.calls[0]![1].evidence).toMatchObject({ publishedAt: '2026-12-08T15:00:00Z', accountConfirmed: true });
+  });
+  it('accepts the delete decision "deleted" as well, with the same authority', async () => {
+    m.reconcile.mockResolvedValue({ contentItemId: 'item-1' });
+    m.pool.mockReturnValue('POOL');
+    await reconcileUnknownOutcome('deleted', form(fields));
+    expect(m.reconcile.mock.calls[0]![1]).toMatchObject({ decision: 'deleted', authority: { actor: 'owner@example.test' } });
+  });
+  it('refuses an operator whose email is a placeholder, so a role name is never recorded as the actor', async () => {
+    m.operator.mockResolvedValue({ email: 'admin', isDevBypass: false });
+    await expect(reconcileUnknownOutcome('published', form(fields))).rejects.toThrow(/not a named operator/);
     expect(m.reconcile).not.toHaveBeenCalled();
   });
   it('refuses a decision that is not one of the three, so a button cannot invent one', async () => {

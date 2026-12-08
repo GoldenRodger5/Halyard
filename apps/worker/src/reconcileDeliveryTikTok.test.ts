@@ -118,7 +118,8 @@ describe('direct TikTok settlement', () => {
     expect(stored?.params[3]).toBe(true);
     expect(stored?.params[4]).toBe('7300000000000000001');
     expect(callWith(calls, `set status = 'published'`)?.params).toEqual([ITEM]);
-    expect(ctx.enqueued.map((e) => e.kind)).toEqual(['collect_metrics', 'collect_comments']);
+    // One collect_metrics job per measurement window (1, 6, 24, 72 and 168 hours), then the comments pass.
+    expect(ctx.enqueued.map((e) => e.kind)).toEqual(['collect_metrics', 'collect_metrics', 'collect_metrics', 'collect_metrics', 'collect_metrics', 'collect_comments']);
     expect(ctx.enqueued.every((e) => e.payload.publicationId === PUBLICATION)).toBe(true);
   });
 

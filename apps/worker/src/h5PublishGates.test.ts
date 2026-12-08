@@ -15,7 +15,7 @@ import { copySha256, signLedgerOwnerAttestation } from '../../../packages/core/s
 import { createIsolatedPool, databaseAvailable } from '../../../packages/db/src/__tests__/testDb.js';
 import { DuplicatePublishAbort, publishHandler } from './handlers/publish.js';
 import { testContext } from './testContext.js';
-import { approveTextFixture, PUBLICATION_FIXTURE_KEY } from './publishApproval.testHelpers.js';
+import { approveTextFixture, identityAwareFetch, PUBLICATION_FIXTURE_KEY } from './publishApproval.testHelpers.js';
 import { PermanentJobFailure, type HandlerContext, type Job } from './poller.js';
 
 const available = await databaseAvailable();
@@ -53,7 +53,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 const context = (): HandlerContext => testContext({ workerId: 'h5', pool, enqueue: async () => undefined });
 function job(contentItemId: string): Job {
-  vi.stubGlobal('fetch', (async () => { requests += 1; return respond(); }) as unknown as typeof fetch);
+  vi.stubGlobal('fetch', identityAwareFetch(pool, (async () => { requests += 1; return respond(); }) as unknown as typeof fetch));
   return { id: randomBytes(16).toString('hex'), kind: 'publish', payload: { contentItemId }, attempts: 1, max_attempts: 3, dedupe_key: null } as unknown as Job;
 }
 async function approvedItem(): Promise<string> {

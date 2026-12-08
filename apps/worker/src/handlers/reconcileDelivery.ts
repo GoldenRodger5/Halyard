@@ -47,7 +47,8 @@ export async function reconcileDeliveryHandler(job: Job, ctx: HandlerContext): P
   const { rows } = await ctx.pool.query<DeliveryRow>(
     `select p.id as publication_id,
             p.content_item_id,
-            p.platform_post_id as submission_id,
+            -- The typed receipt, or the receipt an older row kept in platform_post_id.
+            coalesce(p.submission_id, p.platform_post_id) as submission_id,
             p.platform,
             p.account_id,
             sa.handle,
@@ -141,7 +142,7 @@ export async function reconcileDeliveryHandler(job: Job, ctx: HandlerContext): P
   if (status.state === 'draft' || (status.state === 'published' && deliveredNotPublished)) {
     await ctx.pool.query(
       `update publications
-          set raw_response = $2, error = null, needs_reconciliation = false
+          set raw_response = $2, error = null, needs_reconciliation = false, outcome = 'not_published'
         where id = $1`,
       [publicationId, { receipt: row.submission_id, delivery: status.state === 'draft' ? 'draft' : requestedMode, provider: status.raw ?? null }],
     );
@@ -166,6 +167,8 @@ export async function reconcileDeliveryHandler(job: Job, ctx: HandlerContext): P
               published_at = now(),
               raw_response = $3,
               platform_post_id = case when $4::boolean then $5 else platform_post_id end,
+              submission_id = coalesce(submission_id, $6),
+              outcome = 'published',
               error = null,
               needs_reconciliation = false
         where id = $1`,
@@ -175,6 +178,7 @@ export async function reconcileDeliveryHandler(job: Job, ctx: HandlerContext): P
         directTikTok ? { receipt: row.submission_id, provider: status.raw ?? null } : (status.raw ?? null),
         directTikTok,
         reportedId ?? null,
+        row.submission_id,
       ],
     );
     await ctx.pool.query(
@@ -249,7 +253,7 @@ export async function reconcileDeliveryHandler(job: Job, ctx: HandlerContext): P
     const message = status.errorMessage ?? 'Blotato reported that the post failed.';
     await ctx.pool.query(
       `update publications
-          set error = $2, raw_response = $3, needs_reconciliation = false
+          set error = $2, raw_response = $3, needs_reconciliation = false, outcome = 'not_published'
         where id = $1`,
       [publicationId, message.slice(0, 2000), status.raw ?? null],
     );
@@ -284,6 +288,7 @@ export async function reconcileDeliveryHandler(job: Job, ctx: HandlerContext): P
     await ctx.pool.query(
       `update publications
           set needs_reconciliation = true,
+              outcome = 'unknown',
               raw_response = $2,
               error = $3
         where id = $1`,
