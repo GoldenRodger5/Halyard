@@ -4,6 +4,7 @@ import { KineticCaptions, type KineticCue } from './KineticCaptions.js';
 import { ease, EASE } from './premium/motion.js';
 import type { NarrationBeat } from '../src/localNarration.js';
 import { LAYOUT, captionTopFor } from './rfLayout.js';
+import { typesetFractions as tf } from './rfTypeset.js';
 
 /** RecipeFix product media: real app screens (cropped and panned, never redrawn), the brand's red-pen moves in typography,
  * and one end card. Scenes are data, so one composition serves the intro, the before/after, the Cook with AI story, the reel and the week film.
@@ -20,11 +21,13 @@ export interface Mark { x: number; y: number; w: number; h: number; at: number }
 export interface HeadWord { t: string; em?: boolean }
 /** A real screen peeking up from the bottom edge of a typeset scene (so the lower half carries the app, not empty cream). */
 export interface Strip { src: string; srcW: number; srcH: number; crop: Crop; top: number }
+/** A second real screen cut in part-way through a shot (frame `at` of the scene), so one beat can show two captures honestly. */
+export interface ShotPart { at: number; src: string; srcW: number; srcH: number; crop0: Crop; crop1: Crop; marks?: Mark[]; kicker?: string }
 export type RfScene =
-  | { id: string; kind: 'shot'; kicker?: string; head?: HeadWord[][]; pair?: { old: string; next: string }; src: string; srcW: number; srcH: number; video?: { start: number; rate: number }; crop0: Crop; crop1: Crop; marks?: Mark[] }
+  | { id: string; kind: 'shot'; kicker?: string; head?: HeadWord[][]; pair?: { old: string; next: string }; big?: boolean; note?: string; then?: ShotPart; src: string; srcW: number; srcH: number; video?: { start: number; rate: number }; crop0: Crop; crop1: Crop; marks?: Mark[] }
   | { id: string; kind: 'redpen'; kicker: string; pairs: Array<{ old: string; next: string }>; foot?: string }
   | { id: string; kind: 'stepdiff'; kicker: string; before: string; after: string; hi: string[]; note: string; beforeLabel: string; afterLabel: string; strip?: Strip }
-  | { id: string; kind: 'end'; mark: string; line: string; sub: string; plus?: string; fine: string; strip?: Strip };
+  | { id: string; kind: 'end'; mark: string; line: string; sub: string; plus?: string; fine: string; strip?: Strip; quick?: boolean };
 
 export interface RfProductProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[]; scenes: RfScene[] }
 
@@ -60,13 +63,14 @@ const Head: React.FC<{ lines: HeadWord[][]; y: number; size: number }> = ({ line
 };
 
 /** The red-pen move as a headline: the old line struck through, the new one written in terracotta. */
-const PairHead: React.FC<{ old: string; next: string; y: number }> = ({ old, next, y }) => {
+const PairHead: React.FC<{ old: string; next: string; y: number; big?: boolean }> = ({ old, next, y, big }) => {
   const f = useCurrentFrame();
   const a = useA(f, 0, 10), strike = useA(f, 6, 20, EASE.pen), w = useA(f, 14, 32, EASE.pen);
+  const short = next.length <= 28, oldSize = big ? 68 : short ? 64 : 54, nextSize = big ? 82 : short ? 84 : 62;
   return <div style={{ position: 'absolute', left: LAYOUT.left, right: 120, top: y, opacity: a }}>
-    <div style={{ position: 'relative', display: 'inline-block', fontFamily: SERIF, fontSize: next.length <= 28 ? 64 : 54, lineHeight: 1.1, color: MUTED }}>{old}
+    <div style={{ position: 'relative', display: 'inline-block', fontFamily: SERIF, fontSize: oldSize, lineHeight: 1.1, color: MUTED }}>{tf(old)}
       <div style={{ position: 'absolute', left: 0, top: '54%', height: 6, width: `${strike * 100}%`, background: TERRA, borderRadius: 3 }}/></div>
-    <div style={{ marginTop: 6, fontFamily: SERIF, fontStyle: 'italic', fontSize: next.length <= 28 ? 84 : 62, lineHeight: 1.04, color: TERRA, clipPath: `inset(0 ${100 - w * 100}% 0 0)` }}>{next}</div>
+    <div style={{ marginTop: 6, fontFamily: SERIF, fontStyle: 'italic', fontSize: nextSize, lineHeight: 1.04, color: TERRA, clipPath: `inset(0 ${100 - w * 100}% 0 0)` }}>{tf(next)}</div>
   </div>;
 };
 
@@ -81,21 +85,26 @@ const StripWindow: React.FC<{ strip: Strip }> = ({ strip }) => {
 const Shot: React.FC<{ s: Extract<RfScene, { kind: 'shot' }>; frames: number }> = ({ s, frames }) => {
   const f = useCurrentFrame();
   const under = Boolean(s.head || s.pair), wy = under ? LAYOUT.windowTopUnderHead : LAYOUT.windowTop, wh = 1920 - wy, WW = LAYOUT.width;
-  const t = ease(f, [0, Math.max(30, frames - 8)], [0, 1], EASE.camera);
-  const w = s.crop0.w + (s.crop1.w - s.crop0.w) * t, k = WW / w;
+  // a second real capture can be cut in part-way; each part pans on its own clock
+  const cut = Boolean(s.then && f >= s.then.at);
+  const part = cut ? s.then! : s, lo = cut ? s.then!.at : 0, hi = cut ? Math.max(lo + 12, frames - 8) : s.then ? s.then.at : Math.max(30, frames - 8);
+  const t = ease(f, [lo, hi], [0, 1], EASE.camera);
+  const w = part.crop0.w + (part.crop1.w - part.crop0.w) * t, k = WW / w;
   // the window runs off the bottom of the frame, so the picture must not end above it: clamp the crop to the source
-  const maxY = Math.max(0, s.srcH - wh / k);
-  const c: Crop = { x: s.crop0.x + (s.crop1.x - s.crop0.x) * t, y: Math.min(maxY, s.crop0.y + (s.crop1.y - s.crop0.y) * t), w };
-  const inA = useA(f, 0, 9), lift = (1 - inA) * 40;
-  const media = { position: 'absolute' as const, left: -c.x * k, top: -c.y * k, width: s.srcW * k, height: s.srcH * k };
+  const maxY = Math.max(0, part.srcH - wh / k);
+  const c: Crop = { x: part.crop0.x + (part.crop1.x - part.crop0.x) * t, y: Math.min(maxY, part.crop0.y + (part.crop1.y - part.crop0.y) * t), w };
+  const inA = useA(f, 0, 9), lift = (1 - inA) * 40, swap = cut ? ease(f, [lo, lo + 8], [0, 1], EASE.settle) : 1;
+  const media = { position: 'absolute' as const, left: -c.x * k, top: -c.y * k, width: part.srcW * k, height: part.srcH * k, opacity: swap };
+  const kicker = cut && s.then!.kicker ? s.then!.kicker : s.kicker;
   return <Ground>
-    {s.kicker && <Kicker text={s.kicker}/>}
+    {kicker && <Kicker text={kicker}/>}
     {s.head && <Head lines={s.head} y={296} size={92}/>}
-    {s.pair && <PairHead old={s.pair.old} next={s.pair.next} y={292}/>}
+    {s.pair && <PairHead old={s.pair.old} next={s.pair.next} y={292} big={s.big}/>}
+    {s.note && <div style={{ position: 'absolute', left: LAYOUT.left, right: 120, top: LAYOUT.windowTopUnderHead - 92, fontFamily: SANS, fontWeight: 600, fontSize: 34, lineHeight: 1.2, color: MUTED }}>{s.note}</div>}
     <div style={{ position: 'absolute', left: LAYOUT.left, top: wy + lift, width: WW, height: wh, borderRadius: '34px 34px 0 0', overflow: 'hidden', background: PAPER, boxShadow: '0 -10px 50px #2B1F1930, 0 0 0 2px #E2D5C1', opacity: inA }}>
-      {s.video ? <OffthreadVideo src={staticFile(s.src)} startFrom={Math.round(s.video.start * 30)} playbackRate={s.video.rate} muted style={media}/> : <Img src={staticFile(s.src)} style={media}/>}
-      {(s.marks ?? []).map((m, i) => {
-        const a = ease(f, [m.at, m.at + 14], [0, 1], EASE.pen);
+      {s.video && !cut ? <OffthreadVideo src={staticFile(s.src)} startFrom={Math.round(s.video.start * 30)} playbackRate={s.video.rate} muted style={media}/> : <Img src={staticFile(part.src)} style={media}/>}
+      {(part.marks ?? []).map((m, i) => {
+        const a = ease(f, [lo + m.at, lo + m.at + 14], [0, 1], EASE.pen);
         if (a <= 0) return null;
         return <div key={i} style={{ position: 'absolute', left: (m.x - c.x) * k - 10, top: (m.y - c.y) * k - 8, width: (m.w * k + 20) * a, height: m.h * k + 16, border: `5px solid ${TERRA}`, borderRadius: 14, background: '#B4502B14', boxSizing: 'border-box' }}/>;
       })}
@@ -113,10 +122,10 @@ const RedPen: React.FC<{ s: Extract<RfScene, { kind: 'redpen' }> }> = ({ s }) =>
         const at = 4 + i * 24, a = ease(f, [at - 4, at + 4], [0, 1], EASE.settle), w = ease(f, [at + 12, at + 30], [0, 1], EASE.pen);
         return <div key={i} style={{ opacity: a }}>
           <div style={{ position: 'relative', display: 'inline-block', maxWidth: '100%', fontFamily: SERIF, fontSize: 66, lineHeight: 1.12, color: MUTED }}>
-            <span style={{ position: 'relative', display: 'inline-block' }}>{p.old}</span>
+            <span style={{ position: 'relative', display: 'inline-block' }}>{tf(p.old)}</span>
             <div style={{ position: 'absolute', left: 0, top: '52%', height: 6, width: `${ease(f, [at + 4, at + 14], [0, 100], EASE.pen)}%`, background: TERRA, borderRadius: 3, maxWidth: '100%' }}/>
           </div>
-          <div style={{ marginTop: 10, fontFamily: SERIF, fontStyle: 'italic', fontSize: 90, lineHeight: 1.03, color: TERRA, clipPath: `inset(0 ${100 - w * 100}% 0 0)` }}>{p.next}</div>
+          <div style={{ marginTop: 10, fontFamily: SERIF, fontStyle: 'italic', fontSize: 90, lineHeight: 1.03, color: TERRA, clipPath: `inset(0 ${100 - w * 100}% 0 0)` }}>{tf(p.next)}</div>
         </div>;
       })}
       {s.foot && <div style={{ fontFamily: SANS, fontSize: 32, lineHeight: 1.3, color: MUTED, opacity: ease(f, [60, 72], [0, 1], EASE.settle) }}>{s.foot}</div>}
@@ -162,17 +171,20 @@ const StepDiff: React.FC<{ s: Extract<RfScene, { kind: 'stepdiff' }> }> = ({ s }
 
 const End: React.FC<{ s: Extract<RfScene, { kind: 'end' }> }> = ({ s }) => {
   const f = useCurrentFrame();
-  const a = (at: number) => ease(f, [at, at + 14], [0, 1], EASE.settle);
+  // quick: every element is already drawn within a few frames, so a cut into the card never lands on a near-empty frame
+  const a = (at: number) => s.quick ? ease(f, [at / 6 - 6, at / 6], [0, 1], EASE.settle) : ease(f, [at, at + 14], [0, 1], EASE.settle);
   const up = (at: number) => ({ opacity: a(at), transform: `translateY(${(1 - a(at)) * 24}px)` });
+  const big = !s.strip;
   return <Ground>
-    <div style={{ position: 'absolute', left: LAYOUT.left, width: LAYOUT.width, top: s.strip ? 600 : 300, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-      <Img src={staticFile(s.mark)} style={{ width: s.strip ? 130 : 220, height: s.strip ? 130 : 220, borderRadius: s.strip ? 30 : 50, ...up(0) }}/>
-      <div style={{ marginTop: s.strip ? 12 : 28, fontFamily: SERIF, fontSize: s.strip ? 110 : 168, lineHeight: 1, color: INK, ...up(6) }}>Recipe<span style={{ fontStyle: 'italic', color: TERRA }}>Fix</span></div>
-      <div style={{ marginTop: s.strip ? 12 : 26, fontFamily: SERIF, fontSize: s.strip ? 54 : 70, lineHeight: 1.08, color: INK, ...up(14) }}>{s.line}</div>
-      {s.plus && <div style={{ marginTop: s.strip ? 14 : 30, fontFamily: SANS, fontWeight: 600, fontSize: s.strip ? 32 : 40, color: TERRA, ...up(22) }}>{s.plus}</div>}
-      <div style={{ marginTop: s.strip ? 8 : 28, fontFamily: SANS, fontSize: s.strip ? 32 : 40, color: MUTED, ...up(26) }}>{s.sub}</div>
-      <div style={{ marginTop: s.strip ? 18 : 38, padding: s.strip ? '10px 36px' : '16px 44px', borderRadius: 999, background: TERRA, color: '#FFFFFF', fontFamily: SANS, fontWeight: 600, fontSize: s.strip ? 36 : 44, ...up(32) }}>recipefix.app</div>
-      <div style={{ marginTop: s.strip ? 18 : 44, fontFamily: SANS, fontSize: s.strip ? 26 : 28, lineHeight: 1.35, color: MUTED, ...up(40) }}>{s.fine}</div>
+    <div style={{ position: 'absolute', left: LAYOUT.left, width: LAYOUT.width, top: s.strip ? 600 : 340, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+      <Img src={staticFile(s.mark)} style={{ width: s.strip ? 130 : 180, height: s.strip ? 130 : 180, borderRadius: s.strip ? 30 : 42, ...up(0) }}/>
+      <div style={{ marginTop: s.strip ? 12 : 20, fontFamily: SERIF, fontSize: s.strip ? 110 : 148, lineHeight: 1, color: INK, ...up(6) }}>Recipe<span style={{ fontStyle: 'italic', color: TERRA }}>Fix</span></div>
+      <div style={{ marginTop: s.strip ? 12 : 22, fontFamily: SERIF, fontSize: s.strip ? 54 : 62, lineHeight: 1.08, color: INK, ...up(14) }}>{s.line}</div>
+      {s.plus && <div style={{ marginTop: s.strip ? 14 : 24, fontFamily: SANS, fontWeight: 600, fontSize: s.strip ? 32 : 38, color: TERRA, ...up(22) }}>{s.plus}</div>}
+      <div style={{ marginTop: s.strip ? 8 : 20, fontFamily: SANS, fontSize: s.strip ? 32 : 38, color: MUTED, ...up(26) }}>{s.sub}</div>
+      <div style={{ marginTop: s.strip ? 18 : 30, padding: s.strip ? '10px 36px' : '14px 44px', borderRadius: 999, background: TERRA, color: '#FFFFFF', fontFamily: SANS, fontWeight: 600, fontSize: s.strip ? 36 : 42, ...up(32) }}>recipefix.app</div>
+      {/* the disclosure: set large (the check asks for 34 px of text height on the 1080 frame) and kept inside the platform safe zone */}
+      <div style={{ marginTop: s.strip ? 18 : 40, fontFamily: SANS, fontSize: big ? 46 : 26, lineHeight: 1.26, color: big ? INK : MUTED, ...up(40) }}>{s.fine}</div>
     </div>
     {s.strip && <StripWindow strip={s.strip}/>}
   </Ground>;
