@@ -27,7 +27,7 @@ export type RfScene =
   | { id: string; kind: 'shot'; kicker?: string; head?: HeadWord[][]; pair?: { old: string; next: string }; big?: boolean; note?: string; strap?: string; h?: number; /** a 1000 px window (left 40) so app text renders larger; a number sets the width (centred on the 1080 frame) */ wide?: boolean | number; then?: ShotPart; src: string; srcW: number; srcH: number; video?: { start: number; rate: number }; crop0: Crop; crop1: Crop; marks?: Mark[] }
   | { id: string; kind: 'redpen'; kicker: string; pairs: Array<{ old: string; next: string }>; foot?: string }
   | { id: string; kind: 'stepdiff'; kicker: string; before: string; after: string; hi: string[]; note: string; beforeLabel: string; afterLabel: string; strip?: Strip }
-  | { id: string; kind: 'end'; mark: string; line: string; sub: string; plus?: string; fine: string; strip?: Strip; lowStrip?: Strip; quick?: boolean };
+  | { id: string; kind: 'end'; mark: string; line: string; sub: string; plus?: string; fine: string; strip?: Strip; lowStrip?: Strip; quick?: boolean; /** where the caption plate sits on this end card (default LAYOUT.capTopEnd) */ capTop?: number };
 
 export interface RfProductProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[]; scenes: RfScene[] }
 

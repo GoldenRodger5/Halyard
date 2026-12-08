@@ -22,6 +22,9 @@ const SCREEN = { adapt: 'iphone140clean-fixture-adapt.png', method: 'iphone140cl
 /** A second capture session of the same build and seeded kitchen (film C, take 2): ONE dinner, Lemon Herb Roast Chicken, runs through its plan, its grocery lines and Cook Mode step 1. */
 const NATIVE_C = '/Volumes/T9/RecipeFix-Launch/native140-capture-20261129/film-c-current140-take2';
 const SCREEN_C = { planWed: 'plan.png', groceryList: 'grocery.png', cookStep: 'step.png' } as const;
+/** Two screens captured 2026-12-08 from the PRODUCTION web app (recipefix.app) at an iPhone viewport (402 wide, 3x), signed in as the eval account on a Lemon Herb Roast Chicken saved from the Original (4 servings): its shopping list (8 lines) and Cook Mode, Before you start. The native app is a WebView of this same app. */
+const WEB_C = '/Volumes/T9/Halyard-media/_captures/recipefix-web-20261208';
+const WEB_SCREEN = { webList: { file: 'grocery-list-lemon-herb-roast-chicken.png', w: 1206, h: 4500, what: "the free per-recipe shopping list, 8 lines, 'Grocery list' page" }, webGather: { file: 'cook-mode-gather-lemon-herb-roast-chicken.png', w: 1206, h: 3000, what: "Cook Mode, Before you start, 'Gather your ingredients', Everything you need 8" } } as const;
 const N = { w: 1206, h: 2622 }, V = { w: 720, h: 1564 };
 /** Real screens peeking up under the typeset scenes, so the lower half carries the app rather than empty cream. */
 const STRIP_STEP: Strip = { src: 'rf/method.png', srcW: N.w, srcH: N.h, crop: { x: 90, y: 1520, w: 1120 }, top: 1500 };
@@ -40,10 +43,9 @@ export function stageScreens(st: Studio, withVideo: boolean) {
     copyFileSync(path.join(NATIVE_C, file), path.join(dir, `${key}.png`));
     out.push({ id: `rf/${key}.png`, sha256: sha(readFileSync(path.join(NATIVE_C, file))), licence: 'first-party app capture', provenance: `Real RecipeFix iPhone app capture (build 140, seeded example kitchen, film C take 2: Lemon Herb Roast Chicken through plan, grocery and Cook Mode), ${NATIVE_C}/${file}; cropped and panned only, interface not retouched.` });
   }
-  {
-    const gather = path.join(dir, 'gather.png'), mov = path.join(NATIVE_C, 'everyday140-raw.mov');
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', '23.2', '-i', mov, '-frames:v', '1', gather]);
-    out.push({ id: 'rf/gather.png', sha256: sha(readFileSync(gather)), licence: 'first-party app capture', provenance: `Frame at 23.2 s of ${mov} (real RecipeFix iPhone app, build 140, seeded example kitchen): Cook Mode, Before you start, Lemon Herb Roast Chicken, 'Gather your ingredients'; cropped only, interface not retouched.` });
+  for (const [key, c] of Object.entries(WEB_SCREEN)) {
+    copyFileSync(path.join(WEB_C, c.file), path.join(dir, `${key}.png`));
+    out.push({ id: `rf/${key}.png`, sha256: sha(readFileSync(path.join(WEB_C, c.file))), licence: 'first-party app capture', provenance: `Real RecipeFix production web app (recipefix.app) at 402x1000 css px, 3x, signed in as the eval account on a Lemon Herb Roast Chicken saved from the RecipeFix Original (8 ingredients, 4 servings); ${c.what}; ${WEB_C}/${c.file}; cropped and panned only, interface not retouched.` });
   }
   if (withVideo) {
     const src = `${LANDING}/public/media/landing/cook-with-ai-demo.mp4`;
@@ -60,8 +62,8 @@ export function stageScreens(st: Studio, withVideo: boolean) {
   return out;
 }
 
-const shot = (id: string, screen: keyof typeof SCREEN | keyof typeof SCREEN_C | 'gather', c0: Crop, c1: Crop, extra: { kicker?: string; head?: HeadWord[][]; pair?: { old: string; next: string }; big?: boolean; note?: string; strap?: string; h?: number; wide?: boolean | number; then?: ShotPart } = {}, marks: Mark[] = []): RfScene =>
-  ({ id, kind: 'shot', src: `rf/${screen}.png`, srcW: N.w, srcH: N.h, crop0: c0, crop1: c1, marks, ...extra } as RfScene);
+const shot = (id: string, screen: keyof typeof SCREEN | keyof typeof SCREEN_C | keyof typeof WEB_SCREEN, c0: Crop, c1: Crop, extra: { kicker?: string; head?: HeadWord[][]; pair?: { old: string; next: string }; big?: boolean; note?: string; strap?: string; h?: number; wide?: boolean | number; then?: ShotPart } = {}, marks: Mark[] = []): RfScene =>
+  ({ id, kind: 'shot', src: `rf/${screen}.png`, srcW: screen in WEB_SCREEN ? WEB_SCREEN[screen as keyof typeof WEB_SCREEN].w : N.w, srcH: screen in WEB_SCREEN ? WEB_SCREEN[screen as keyof typeof WEB_SCREEN].h : N.h, crop0: c0, crop1: c1, marks, ...extra } as RfScene);
 
 // ----- recorded text (verbatim) -----------------------------------------------------------------------------------------
 // Crispy Chicken Parmesan, gluten-free, 4 to 6 servings: a real production result captured 2026-11-13
@@ -139,36 +141,39 @@ export const reelScenes = (): RfScene[] => [
 // ----- 3. Cook with AI ----------------------------------------------------------------------------------------------------
 // Segments of the 37.9 s recording (CWAI_VIDEO.md, "Timed story"): the beat plays its segment, sped or slowed to fit the narration.
 export const CWAI_SCRIPT = [
-  { id: 'ask', text: 'Photograph what you have. Ask what to make.', minSeconds: 3.6 },
+  { id: 'ask', text: 'Photograph what you have. Ask what to make.', minSeconds: 3.4 },
   { id: 'ideas', text: 'It lists what it sees and offers three ideas.', minSeconds: 5.0 },
   { id: 'pick', text: 'Pick one and it writes the recipe.', minSeconds: 4.2 },
   { id: 'goal', text: 'Set a goal: at least thirty five grams of protein, under six fifty calories.', minSeconds: 5.4 },
   { id: 'estimate', text: 'In this example it estimates thirty eight grams of protein and six forty one calories.', minSeconds: 5.6 },
   { id: 'changed', text: 'It adds a line and rewrites steps two and three.', minSeconds: 4.4 },
-  { id: 'cook', text: 'While you cook, ask: when should I add the spinach? The answer quotes step three.', minSeconds: 5.0 },
+  { id: 'cook', text: 'While you cook, ask: when should I add the spinach? The answer quotes step three.', minSeconds: 5.6 },
   { id: 'end', text: 'Cook with AI is part of RecipeFix Plus.', minSeconds: 4.2 },
 ] as const;
 // Where each beat plays in the 37.9 s recording (CWAI_VIDEO.md, "Timed story"; checked against frames), and how it is cropped.
 // A beat that outlasts its footage holds the last frame, which for the answer is the natural pause.
+// Every app scene is a 956 px window (62 px margins, 60 px with its 2 px outline) over a 680 source px column (x 16 to 696): text sits at 1.41x, so the body text (14 px x-height in the recording) renders at about 19.8 px x-height (36 px type).
+// Windows are cards: they end at y 1700 or above, never at the bottom edge of the frame; the lower crops end at source y 1434, the gap under the composer, so no tab bar label is cut.
+const CW = (y: number): Crop => ({ x: 16, y, w: 680 });
 const CWAI_SEG: Record<string, { start: number; rate: number; c0: Crop; c1: Crop }> = {
   ask: { start: 1.2, rate: 0.75, c0: { x: 8, y: 1060, w: 460 }, c1: { x: 8, y: 1060, w: 460 } },
-  ideas: { start: 5.0, rate: 1.0, c0: { x: 0, y: 120, w: 720 }, c1: { x: 0, y: 420, w: 720 } },
-  pick: { start: 11.2, rate: 1.1, c0: { x: 0, y: 100, w: 720 }, c1: { x: 0, y: 260, w: 720 } },
-  goal: { start: 16.9, rate: 1.0, c0: { x: 0, y: 300, w: 720 }, c1: { x: 0, y: 150, w: 720 } },
-  estimate: { start: 23.4, rate: 0.6, c0: { x: 18, y: 452, w: 674 }, c1: { x: 18, y: 452, w: 674 } },
-  changed: { start: 26.6, rate: 0.8, c0: { x: 18, y: 640, w: 674 }, c1: { x: 18, y: 650, w: 674 } },
-  cook: { start: 33.0, rate: 1.0, c0: { x: 0, y: 452, w: 720 }, c1: { x: 0, y: 452, w: 720 } },
+  ideas: { start: 6.2, rate: 1.0, c0: CW(440), c1: CW(618) },
+  pick: { start: 11.2, rate: 1.1, c0: CW(618), c1: CW(120) },
+  goal: { start: 16.9, rate: 1.0, c0: CW(618), c1: CW(420) },
+  estimate: { start: 23.4, rate: 0.6, c0: CW(618), c1: CW(618) },
+  changed: { start: 26.6, rate: 0.8, c0: CW(640), c1: CW(650) },
+  cook: { start: 33.0, rate: 1.0, c0: CW(618), c1: CW(618) },
 };
 /** Marks on the recording, in source pixels of the 720x1564 frame: the three test photos while they are on screen, the one added ingredient line and the reason printed under it. */
 // The recording scrolls from the added line to the rewritten steps at about 28.7 s of the source (frame 79 of the changed beat), so those marks leave before it.
-const CWAI_MARKS: Record<string, Mark[]> = { ask: [{ x: 25, y: 1172, w: 400, h: 132, at: -14 }], changed: [{ x: 28, y: 684, w: 565, h: 30, at: 20, to: 62, fade: true }, { x: 36, y: 732, w: 640, h: 76, at: 44, to: 62, fade: true }] };
+const CWAI_MARKS: Record<string, Mark[]> = { ask: [{ x: 25, y: 1172, w: 400, h: 132, at: -14 }], changed: [{ x: 28, y: 684, w: 570, h: 30, at: 20, to: 62, fade: true }, { x: 40, y: 732, w: 636, h: 76, at: 44, to: 62, fade: true }] };
 // The opening cuts from the photos, large, to the whole composer and tab bar once the voice says 'ask' (1.67 s; source 2.45 s at 0.75x, as the three photos are sent).
-const CWAI_ASK_THEN = { at: 50, src: 'rf/cwai.mp4', srcW: V.w, srcH: V.h, video: { start: 2.45, rate: 0.75 }, h: 855, crop0: { x: 15, y: 905, w: 690 }, crop1: { x: 15, y: 905, w: 690 } };
+const CWAI_ASK_THEN = { at: 50, src: 'rf/cwai.mp4', srcW: V.w, srcH: V.h, video: { start: 2.45, rate: 0.75 }, h: 287, crop0: CW(1230), crop1: CW(1230) };
 const DEMO_KICKER = 'Cook with AI · Plus · recorded demo';
 const CWAI_KICK: Record<string, string> = { ask: DEMO_KICKER, ideas: DEMO_KICKER, pick: DEMO_KICKER, goal: 'Goal set. Numbers shown are estimates', changed: 'Estimates, for this recipe only', estimate: 'Estimate, for this recipe', cook: 'Ask while you cook' };
 export const cwaiScenes = (_beats?: ReadonlyArray<{ id: string; frames: number }>): RfScene[] => [
-  ...Object.entries(CWAI_SEG).map(([id, g]): RfScene => ({ id, kind: 'shot', kicker: CWAI_KICK[id], ...(id === 'ask' ? { head: [[{ t: 'Three photos,' }], [{ t: 'one dinner for two.', em: true }]], note: 'Test images, recorded Nov 25 evaluation.', h: 488, then: CWAI_ASK_THEN } : {}), ...(id === 'estimate' || id === 'changed' ? { wide: 1080 } : {}), ...(id === 'changed' ? { head: [[{ t: 'One line added,' }], [{ t: 'and its reason.', em: true }]] } : {}), src: 'rf/cwai.mp4', srcW: V.w, srcH: V.h, video: { start: g.start, rate: g.rate }, crop0: g.c0, crop1: g.c1, marks: CWAI_MARKS[id] })),
-  { id: 'end', kind: 'end', mark: 'brand/recipefix-mark-512.png', line: 'Ask about a recipe while you cook, or have it changed.', sub: 'RecipeFix is free, no account to start.', plus: 'Cook with AI is part of Plus.',
+  ...Object.entries(CWAI_SEG).map(([id, g]): RfScene => ({ id, kind: 'shot', kicker: CWAI_KICK[id], ...(id === 'ask' ? { head: [[{ t: 'Three photos,' }], [{ t: 'one dinner for two.', em: true }]], note: 'Test images, recorded Nov 25 evaluation.', h: 522, then: CWAI_ASK_THEN } : {}), wide: 956, ...(id === 'changed' ? { h: 900 } : id === 'ask' ? {} : { h: 1170 }), ...(id === 'changed' ? { head: [[{ t: 'One line added,' }], [{ t: 'and its reason.', em: true }]] } : {}), src: 'rf/cwai.mp4', srcW: V.w, srcH: V.h, video: { start: g.start, rate: g.rate }, crop0: g.c0, crop1: g.c1, marks: CWAI_MARKS[id] })),
+  { id: 'end', kind: 'end', mark: 'brand/recipefix-mark-512.png', line: 'Ask about a recipe while you cook, or have it changed.', sub: 'RecipeFix is free, no account to start.', plus: 'Cook with AI is part of Plus.', quick: true, capTop: 1440,
     fine: 'Test images, recorded Nov 25 evaluation in the web app. Answers are recorded, not live. Estimates are for this recipe only. Voiceover is synthetic.' },
 ];
 
@@ -183,12 +188,16 @@ export const WEEK_SCRIPT = [
 // Plan your dinners: four planned dinners, then ONE of them (Wednesday, Lemon Herb Roast Chicken) through its shopping-list lines and Cook Mode. Every screen is a real capture of a dish in the plan.
 // The plan is two crops of the same seeded week (Mon and Tue from one capture, Wed and Thu from the next). No list from another week and no merged line is shown or claimed.
 // Window edges fall in the gaps between rows (never through a row), the date-range selector (an en dash in the app) is cropped out, and boxes fade in whole so a half-drawn box never crosses text.
-const WK_H = (top: number, bottom: number) => Math.round((bottom - top) * 1000 / N.w);
+const WK_H = (top: number, bottom: number, width = 1000) => Math.round((bottom - top) * width / N.w);
+/** The list and Cook Mode windows are 960 px wide (60 px margins) and end above the bottom 60 px. */
+const WK_W = 960;
+const c = (y: number, w = 1206): Crop => ({ x: 0, y, w });
 export const weekScenes = (): RfScene[] => [
-  shot('hook', 'plan', { x: 0, y: 850, w: 1206 }, { x: 0, y: 850, w: 1206 }, { kicker: 'Planning the week is part of RecipeFix Plus', wide: true, h: WK_H(850, 2366), then: { at: 56, src: 'rf/planWed.png', srcW: N.w, srcH: N.h, crop0: { x: 0, y: 850, w: 1206 }, crop1: { x: 0, y: 850, w: 1206 }, h: WK_H(850, 2366) } }),
-  shot('plan', 'planWed', { x: 0, y: 850, w: 1206 }, { x: 0, y: 850, w: 1206 }, { kicker: 'Four dinners planned, Monday to Thursday', wide: true, h: WK_H(850, 2366) }, [{ x: 34, y: 1016, w: 1146, h: 567, at: 14, fade: true }]),
-  shot('shop', 'groceryList', { x: 0, y: 1226, w: 1206 }, { x: 0, y: 1226, w: 1206 }, { kicker: 'Shopping list · Lemon Herb Roast Chicken', head: [[{ t: 'Its shopping list,' }], [{ t: 'free with every recipe.', em: true }]], wide: true, h: WK_H(1226, 1660) }),
-  shot('cook', 'gather', { x: 0, y: 440, w: 1206 }, { x: 0, y: 440, w: 1206 }, { kicker: 'Cook Mode · Lemon Herb Roast Chicken', wide: true, h: WK_H(440, 1930), then: { at: 66, src: 'rf/cookStep.png', srcW: N.w, srcH: N.h, crop0: { x: 0, y: 170, w: 1206 }, crop1: { x: 0, y: 170, w: 1206 }, h: WK_H(170, 1780), marks: [{ x: 40, y: 886, w: 1130, h: 200, at: 14, fade: true }] } }),
+  shot('hook', 'plan', c(850), c(850), { kicker: 'Four dinners planned · Planning is part of Plus', wide: true, h: WK_H(850, 2366), then: { at: 56, src: 'rf/planWed.png', srcW: N.w, srcH: N.h, crop0: c(850), crop1: c(850), h: WK_H(850, 2366) } }),
+  shot('plan', 'planWed', c(850), c(850), { kicker: 'Planning the week is part of RecipeFix Plus', wide: true, h: WK_H(850, 2366) }, [{ x: 34, y: 1016, w: 1146, h: 567, at: 14, fade: true }]),
+  // The free per-recipe list, captured whole from production (8 lines, 4 servings): the first view ends in the gap above Pantry, the second starts in the gap below the Produce rows.
+  shot('shop', 'webList', c(530), c(530), { kicker: 'Free shopping list · Lemon Herb Roast Chicken', wide: WK_W, h: WK_H(530, 2190, WK_W), then: { at: 82, src: 'rf/webList.png', srcW: WEB_SCREEN.webList.w, srcH: WEB_SCREEN.webList.h, crop0: c(1790), crop1: c(1790), h: WK_H(1790, 2990, WK_W) } }),
+  shot('cook', 'webGather', c(306), c(306), { kicker: 'Cook Mode · Lemon Herb Roast Chicken', wide: WK_W, h: WK_H(306, 1975, WK_W), then: { at: 66, src: 'rf/cookStep.png', srcW: N.w, srcH: N.h, crop0: c(170), crop1: c(170), h: WK_H(170, 1780, WK_W), marks: [{ x: 40, y: 886, w: 1130, h: 200, at: 14, fade: true }] } }),
   { id: 'end', kind: 'end', mark: 'brand/recipefix-mark-512.png', line: 'Plan the week, then cook.', sub: 'Free, no account to start.', plus: 'Planning the week is part of RecipeFix Plus.', fine: FINE_WEEK },
 ];
 
@@ -211,6 +220,7 @@ const SOURCES = [
   { id: 'evidencePack', name: 'RecipeFix product evidence pack v1 (2026-12-08), the only source of claims', url: `file://${PACK}`, quote: 'Ingredients and steps, rewritten. Adapt a recipe for your diet, servings and substitutions. Free, no account to start.' },
   { id: 'nativeCapture', name: 'RecipeFix iPhone app capture, build 140 (seeded example kitchen)', url: `file://${NATIVE}`, quote: 'Real app screens: adapt, method with notes, what changed, plan, grocery, Cook Mode.' },
   { id: 'cpResult', name: 'Real production result, Crispy Chicken Parmesan, gluten-free, 4 to 6 (captured 2026-11-13)', url: `file://${LANDING}/src/data/landingRealResult.ts`, quote: 'Plan on three batches rather than two, keeping the same time per batch; check the coating early and lower the heat if the gluten-free crumbs brown too quickly.' },
+  { id: 'webCapture', name: 'RecipeFix production web app capture, 2026-12-08 (eval account, Lemon Herb Roast Chicken saved from the Original)', url: `file://${WEB_C}`, quote: 'Real app screens: the free shopping list for one recipe (8 lines) and Cook Mode, Before you start, Everything you need 8.' },
   { id: 'cwaiDemo', name: 'Cook with AI recorded demo (2026-11-25 evaluation replayed in the web app)', url: `file://${LANDING}/docs/ui/landing-evolve-20261207/CWAI_VIDEO.md`, quote: 'Recorded Nov 25 evaluation using test images. Recipe and estimates are excerpts, not live AI.' },
 ];
 const baseSpec = {
@@ -277,8 +287,8 @@ export const WEEK_SPEC = mk({
   postText: 'Plan your dinners for the week (planning the week is part of RecipeFix Plus), then take one of them to its shopping list and cook it step by step. A shopping list comes with every recipe, free. Free, no account to start. recipefix.app Voiceover added; screens recorded from the real app (example kitchen).',
   claims: ['C5 A shopping list comes with every recipe.', 'C7 Cook Mode, step by step.', 'C16 Free, no account to start.', 'Tier: planning the week is part of RecipeFix Plus (pack C6 tier column); no claim that a plan becomes one list.'],
   visibleCopy: VISIBLE.week(), props: rfProps(() => weekScenes()) as never,
-  factMap: (id) => ({ kind: 'product_claim', sourceIds: ['evidencePack', 'nativeCapture'], ...{ claim: ({ hook: 'Plus tier (C6 tier column)', plan: 'Plus tier; sample week, four meals', shop: 'C5', cook: 'C7', end: 'C16, Plus tier' } as Record<string, string>)[id] } }),
-  uncertainty: 'Plan, shopping-list and Cook Mode screens are a seeded example kitchen (iPhone build 140). The plan is four meals over four days from two crops of the same week (Mon and Tue, then Wed and Thu). The shopping-list scene is a crop of the real list showing only the two lines labelled Lemon Herb Roast Chicken (lemons, fresh parsley); the rest of that list (other recipes, items already in the kitchen) is cropped out and the film does not say the list was built from the plan. Cook Mode shows the same dish (Gather your ingredients, then step 1 of 8; the ingredient screen is a frame of the take-2 recording). Concept v1 (One week, one list) and its rounds v1 to v3 are superseded: no merged-list capture exists because planning is Plus only and the eval account was shown the paywall. No number beyond the four meals shown. Review PENDING.',
+  factMap: (id) => ({ kind: 'product_claim', sourceIds: ['evidencePack', 'nativeCapture', 'webCapture'], ...{ claim: ({ hook: 'Plus tier (C6 tier column)', plan: 'Plus tier; sample week, four meals', shop: 'C5', cook: 'C7', end: 'C16, Plus tier' } as Record<string, string>)[id] } }),
+  uncertainty: 'Plan, shopping-list and Cook Mode screens are a seeded example kitchen (iPhone build 140). The plan is four meals over four days from two crops of the same week (Mon and Tue, then Wed and Thu). The shopping-list scene (v2) is a capture of the production web app (recipefix.app, eval account) of the free per-recipe list for Lemon Herb Roast Chicken at 4 servings: all 8 lines of the Original, so it matches Cook Mode (Everything you need, 8). The 8 rows were written to the eval account list as the app writes them (same fields, the app own normaliser and categoriser, written directly because the app add action calls a classification model) and removed afterwards; the app renders the list and shows Chicken with quantity 1 for 1 whole chicken, about 4 lb (its own parsing). The film does not say the list was built from the plan. Cook Mode: the Gather your ingredients screen is the same web capture (the dish saved to the eval cookbook from the Original), step 1 of 8 is the native take-2 capture. Concept v1 (One week, one list) and its rounds v1 to v3 are superseded: no merged-list capture exists because planning is Plus only and the eval account was shown the paywall. No number beyond the four meals shown. Review PENDING.',
 });
 
 export const FILM_SPECS = { intro: INTRO_SPEC, 'before-after': BA_SPEC, reel: REEL_SPEC, 'cook-with-ai': CWAI_SPEC, week: WEEK_SPEC } as const;
