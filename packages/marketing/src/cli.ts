@@ -257,6 +257,24 @@ async function main(): Promise<void> {
     report(await makePipRest({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
     return;
   }
+  if (cmd === 'half-egg-v2') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk half-egg-v2 --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makeHalfEggV2 } = await import('./formats/pipEgg.js');
+    report(await makeHalfEggV2({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
+  if (cmd === 'tomato-court') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk tomato-court --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makeTomatoCourt } = await import('./formats/tomatoCourt.js');
+    report(await makeTomatoCourt({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
+  if (cmd === 'pip-pilot') {
+    if (!flag('--out')) throw new Error('usage: pnpm mk pip-pilot --out <new-directory> --narration-manifest <json> [--stills-only] [--scale 0.5]');
+    const { makePipPilot } = await import('./formats/pipPilot.js');
+    report(await makePipPilot({ outDir: flag('--out')!, narrationManifest: flag('--narration-manifest'), date: flag('--date'), stillsOnly: rest.includes('--stills-only'), scale: flag('--scale') ? Number(flag('--scale')) : undefined }));
+    return;
+  }
   if (cmd === 'egg') {
     if (!flag('--out')) throw new Error('usage: pnpm mk egg --out <new-directory> [--stills-only] [--scale 0.5] [--narration-manifest <json>]');
     const { makeEggComedy } = await import('./formats/egg.js');

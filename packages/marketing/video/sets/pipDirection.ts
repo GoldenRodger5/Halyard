@@ -87,3 +87,97 @@ export const REST_STORYBOARD: Storyboard = {
     { id: 'a', from: 0, kind: 'world', purpose: 'Establishing payoff with the sourced rule on a sign.', shot: { shot: 'establishing', focus: [560, 810], screenY: 790 } },
   ],
 };
+
+/** "Half an egg", second edition: cuts are motivated by the gag. Every beat changes setup at least once. */
+export const HALF_EGG_STORYBOARD: Storyboard = {
+  hook: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'Slap: the recipe note lands and a cleaver thunks into the board beside Pip (motion on frame 0).', shot: { shot: 'action', focus: [630, 850], screenY: 770 } },
+    { id: 'b', from: 46, kind: 'world', purpose: 'Reaction: Pip points at himself. "Pip is an egg."', shot: { shot: 'reaction', focus: [500, 800], screenY: 770 } },
+  ],
+  panic: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'Two candidate cuts, top then bottom, with the cleaver stalking.', shot: { shot: 'action', focus: [520, 850], screenY: 770 } },
+    { id: 'b', from: 62, kind: 'world', purpose: 'Reaction: arms crossed, NEITHER, the cleaver sulks away.', shot: { shot: 'reaction', focus: [450, 810], screenY: 770 } },
+  ],
+  idea: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'Idea: a plain egg drops onto the board; Pip points.', shot: { shot: 'action', focus: [600, 860], screenY: 770 } },
+    { id: 'b', from: 52, kind: 'world', purpose: 'Workbench: tap, tap, crack over the bowl.', shot: { shot: 'workbench', focus: [640, 910], screenY: 790 } },
+  ],
+  mix: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'Whisking at speed.', shot: { shot: 'action', focus: [610, 900], screenY: 780 } },
+    { id: 'b', from: 62, kind: 'world', purpose: 'Macro of the bowl: yolk and white become one colour.', shot: { shot: 'detail', focus: [720, 960], screenY: 780 } },
+  ],
+  weigh: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'The bowl goes on the scale.', shot: { shot: 'workbench', focus: [640, 910], screenY: 790 } },
+    { id: 'b', from: 62, kind: 'insert', purpose: 'Insert: the display reads 50 g.' },
+  ],
+  divide: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'Pour into a cup on the scale until it reads half.', shot: { shot: 'workbench', focus: [660, 900], screenY: 790 } },
+    { id: 'b', from: 84, kind: 'insert', purpose: 'Insert: the display reads 25 g.' },
+  ],
+  relief: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'The half goes into the dough; the note gets its tick.', shot: { shot: 'establishing', focus: [590, 820], screenY: 800 } },
+    { id: 'b', from: 58, kind: 'world', purpose: 'Relief close-up; the cleaver apologises with a white flag.', shot: { shot: 'reaction', focus: [520, 810], screenY: 770 } },
+  ],
+};
+
+/** Pilot: "Pip reads the whole recipe". Act one (midnight palette): confidence, the step-six reversal, the low point.
+ * Act two (sage palette): the same recipe, read first. Every beat changes setup at least once.
+ */
+export const PILOT_STORYBOARD: Storyboard = {
+  hook: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'Pip skids in with a whisk, past the recipe card on the wall.', shot: { shot: 'establishing', focus: [560, 810], screenY: 790 } },
+    { id: 'b', from: 66, kind: 'world', purpose: 'Impatience close-up: foot tap, drumming fingers.', shot: { shot: 'reaction', focus: [500, 820], screenY: 770 } },
+  ],
+  skip: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'He reads the first line, then waves the card away.', shot: { shot: 'action', focus: [660, 820], screenY: 770 } },
+    { id: 'b', from: 78, kind: 'world', purpose: 'His stomach answers for him.', shot: { shot: 'reaction', focus: [500, 820], screenY: 770 } },
+  ],
+  go: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'Ingredients fly into the bowl; the card ticks over.', shot: { shot: 'action', focus: [610, 880], screenY: 780 } },
+    { id: 'b', from: 90, kind: 'world', purpose: 'Workbench: whisking at full speed.', shot: { shot: 'workbench', focus: [640, 910], screenY: 790 } },
+  ],
+  mess: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'Flour, dough and chips everywhere; Pip does not notice.', shot: { shot: 'action', focus: [610, 880], screenY: 780 } },
+    { id: 'b', from: 88, kind: 'world', purpose: 'Ta-da: the dough ball held high. Pip feels like a professional.', shot: { shot: 'reaction', focus: [560, 800], screenY: 770 } },
+  ],
+  turn: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'Pip glances at the card; his face drops.', shot: { shot: 'reaction', focus: [600, 800], screenY: 770 } },
+    { id: 'b', from: 26, kind: 'insert', purpose: 'Insert: step six, CHILL DOUGH 2 HRS, flashes red.' },
+  ],
+  clock: [
+    { id: 'a', from: 0, kind: 'insert', purpose: 'Insert: guests in 20 minutes versus a 2 hour chill (bar comparison).' },
+    { id: 'b', from: 80, kind: 'world', purpose: 'Pip does the math with his fingers; the numbers orbit his head.', shot: { shot: 'reaction', focus: [450, 810], screenY: 770 } },
+  ],
+  shortcut: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'He slides the warm dough into the oven.', shot: { shot: 'establishing', focus: [640, 840], screenY: 800 } },
+    { id: 'b', from: 70, kind: 'world', purpose: 'Hoping: eyes closed, hands clasped at the oven window.', shot: { shot: 'workbench', focus: [770, 910], screenY: 790 } },
+  ],
+  result: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'Through the oven window the dough spreads into one giant cookie.', shot: { shot: 'workbench', focus: [880, 900], screenY: 790 } },
+    { id: 'b', from: 86, kind: 'world', purpose: 'Deadpan: Pip and the giant cookie. Technically, a cookie.', shot: { shot: 'reaction', focus: [610, 810], screenY: 770 } },
+  ],
+  reset: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'Next day, daylight: Pip reads the card line by line with a pencil.', shot: { shot: 'action', focus: [680, 760], screenY: 770 } },
+    { id: 'b', from: 80, kind: 'world', purpose: 'Reaction: he understands.', shot: { shot: 'reaction', focus: [540, 800], screenY: 770 } },
+  ],
+  plan: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'Detail: the pencil circles step six and notes START FIRST.', shot: { shot: 'detail', focus: [800, 660], screenY: 800 } },
+    { id: 'b', from: 62, kind: 'world', purpose: 'The dough goes in the fridge first; the clock starts.', shot: { shot: 'establishing', focus: [620, 820], screenY: 800 } },
+  ],
+  prep: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'Ingredients hop into a numbered row.', shot: { shot: 'action', focus: [560, 900], screenY: 780 } },
+    { id: 'b', from: 86, kind: 'world', purpose: 'Pip taps each with the pencil; hands on hips.', shot: { shot: 'establishing', focus: [560, 830], screenY: 800 } },
+  ],
+  calm: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'The same steps, calm and tidy.', shot: { shot: 'action', focus: [640, 890], screenY: 780 } },
+    { id: 'b', from: 92, kind: 'world', purpose: 'Macro: the timer is bored.', shot: { shot: 'detail', focus: [560, 940], screenY: 790 } },
+  ],
+  payoff: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'The oven opens on round, golden cookies.', shot: { shot: 'workbench', focus: [820, 920], screenY: 790 } },
+    { id: 'b', from: 74, kind: 'world', purpose: 'Doorbell: Pip lifts the tray to the guests.', shot: { shot: 'reaction', focus: [580, 800], screenY: 770 } },
+  ],
+  close: [
+    { id: 'a', from: 0, kind: 'world', purpose: 'Establishing: the card fully checked, the lesson on a sign.', shot: { shot: 'establishing', focus: [590, 820], screenY: 800 } },
+    { id: 'b', from: 96, kind: 'world', purpose: 'Macro bite: a chocolate chip is the only surprise.', shot: { shot: 'detail', focus: [570, 860], screenY: 790 } },
+  ],
+};
