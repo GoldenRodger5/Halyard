@@ -1,0 +1,62 @@
+{
+  "verdict": "revise",
+  "scores": {
+    "stop": 7,
+    "stay": 6,
+    "engage": 5,
+    "human": 6
+  },
+  "cringe": [
+    "The line “A few add casein, a milk protein” is awkward and sounds machine-written; “Some brands add casein, a milk protein” is cleaner.",
+    "The final hot dog image appears briefly under the checklist and feels like an accidental or irrelevant transition, which makes the piece look less controlled.",
+    "The repeated static layout for several seconds per example feels templated, even though the information is useful."
+  ],
+  "pro_team_would_post": false,
+  "would_leave_at": "around 10.0 s, after the first useful payoff has landed and the second example starts with the same slow/static format",
+  "first_impression": "Useful allergy-label warning with a strong first fact, but it feels slower and more template-like than a polished food brand post.",
+  "problems": [
+    "The actual first payoff is at 4.0 s: “Nondairy” creamer can contain caseinate. That is useful, but the opening spends about 4 seconds repeating the same cover idea before adding the actionable ingredient.",
+    "The exit moment is likely around the canned tuna section because the viewer understands the format and the second example does not visually or verbally escalate enough to reward staying.",
+    "The save/share reason is practical: people with milk allergy or people shopping/cooking for them may save the ingredient list reminders or share with family. The comment reason is the caption question, “Which ingredient label caught you out?”",
+    "The weakest visual/copy beat is the canned tuna slide: the food image is busy and less appetizing, while the copy “A few add casein” is vague and clunky.",
+    "The steak example is visually stronger than tuna, but the text “Often finished with butter you can’t see. Ask.” could be more specific and less abrupt.",
+    "The source text is readable but tiny; it supports credibility, but it may be lost on mobile.",
+    "The final checklist is useful, but it is held for several seconds over the same steak image and then briefly shows a hot dog underneath, which confuses the topic.",
+    "The post says “Check the label,” but one of the examples is restaurant steak where there may be no package label; the final line does clarify “labels or ask staff,” but the heading could better match both packaged and restaurant foods.",
+    "Observation from supplied frames only: the post appears mostly static with repeated centered white text over darkened food footage. I cannot assess audio or unseen motion."
+  ],
+  "fixes": [
+    "Cut the repeated cover hold: get to the first actionable line by about 1.5–2.5 seconds while keeping reading speed calm, not rushed.",
+    "Rewrite the opening as: “Milk can hide in ‘nondairy’ foods. Look for these words.” Then go directly into the examples.",
+    "Change the creamer copy to: “Look for: caseinate. ‘Nondairy’ can legally still include this milk protein.”",
+    "Change the tuna copy to: “Look for: casein. Some canned tuna brands use casein, a milk protein.”",
+    "Change the steak copy to: “Ask about: butter. Steaks are often finished or basted with butter after cooking.”",
+    "Replace “Check the label” with “Check the label — or ask” so the restaurant example fits the takeaway.",
+    "Remove the hot dog frame/transition unless hot dogs are being added as a fourth example; it currently reads as accidental.",
+    "Make the final checklist more saveable: “Save this: caseinate / casein / butter finish” with the three examples underneath.",
+    "Use one stronger visual change per example: creamer pour for nondairy, clear tuna can/label or tuna salad for canned tuna, steak being butter-basted or plated at a restaurant for steak.",
+    "For credibility, keep sources but simplify placement: one small source line per example, plus full sources in caption as already planned.",
+    "Tighten the caption hashtag strategy: consider removing #allergenfree because the content is about hidden allergens, not guaranteed allergen-free food.",
+    "Avoid adding decorative motion as the main fix; the priority is faster payoff, cleaner wording, and a more intentional final card."
+  ],
+  "samples": [
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 6,
+        "engage": 5,
+        "human": 6
+      },
+      "cringe": [
+        "The line “A few add casein, a milk protein” is awkward and sounds machine-written; “Some brands add casein, a milk protein” is cleaner.",
+        "The final hot dog image appears briefly under the checklist and feels like an accidental or irrelevant transition, which makes the piece look less controlled.",
+        "The repeated static layout for several seconds per example feels templated, even though the information is useful."
+      ],
+      "pro_team_would_post": false
+    }
+  ],
+  "model": "gpt-5.5",
+  "cost_usd": 0.02584,
+  "at": "2026-10-28T19:16:08.194Z",
+  "reviewedCreativeDigest": "42a7245697102a2e80ad4f1c8a52831098e331de7dfdd0a00edf243a8aab9560"
+}

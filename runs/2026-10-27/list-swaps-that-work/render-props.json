@@ -1,0 +1,131 @@
+{
+  "kind": "swaps",
+  "look": "native",
+  "label": "Swaps that work",
+  "hook": {
+    "text": "Out of eggs or milk? 5 swaps that work",
+    "photo": "gen-swaps-that-work-hook-tall.jpg",
+    "start": 0,
+    "end": 78,
+    "audio": null
+  },
+  "items": [
+    {
+      "n": 1,
+      "name": "Egg whites",
+      "guess": "Swap it for…",
+      "stamp": "Aquafaba",
+      "line": "Chickpea liquid whips like whites. 1/4 cup per egg.",
+      "quote": "Aquafaba (liquid from canned chickpeas) Sub for 1 egg : 1/4 cup (57g) aquafaba…",
+      "hlAt": 0,
+      "hlLen": 8,
+      "source": "King Arthur Baking",
+      "photo": "gen-swaps-that-work-1-tall.jpg",
+      "start": 78,
+      "end": 288,
+      "twist": true,
+      "audio": null
+    },
+    {
+      "n": 2,
+      "name": "One egg, for binding",
+      "stamp": "Flax egg",
+      "line": "1 tbsp flax, 3 tbsp water. Binds, won't fluff.",
+      "quote": "…up to a meringue like egg whites (!) … Combine 1 tablespoon flax meal or whole chia seeds with 3 tablespoons (42g) water and let sit for 5…",
+      "hlAt": 48,
+      "hlLen": 22,
+      "source": "King Arthur Baking",
+      "photo": "gen-swaps-that-work-2-tall.jpg",
+      "start": 288,
+      "end": 486,
+      "twist": true,
+      "audio": null
+    },
+    {
+      "n": 3,
+      "name": "Buttermilk",
+      "stamp": "Lemon + milk",
+      "line": "1 tbsp lemon in 1 cup plant milk. Rest 5 min.",
+      "quote": "Buttermilk : Make your own buttermilk by adding 1 tablespoon lemon juice or vinegar to 1 cup non-dairy milk. Let it rest for about 5 minutes before using…",
+      "hlAt": 48,
+      "hlLen": 35,
+      "source": "King Arthur Baking",
+      "photo": "gen-swaps-that-work-3-tall.jpg",
+      "start": 486,
+      "end": 684,
+      "twist": true,
+      "audio": null
+    },
+    {
+      "n": 4,
+      "name": "Milk in a bake",
+      "stamp": "Soy milk",
+      "line": "Same 8 g protein per cup as dairy milk.",
+      "quote": "Soy milk equals dairy milk in protein level (8 grams protein per 8-ounce…",
+      "hlAt": 0,
+      "hlLen": 8,
+      "source": "King Arthur Baking",
+      "photo": "gen-swaps-that-work-4-tall.jpg",
+      "start": 684,
+      "end": 882,
+      "twist": true,
+      "audio": null
+    },
+    {
+      "n": 5,
+      "name": "Cheesy flavor",
+      "stamp": "Nutritional yeast",
+      "line": "A cheesy taste with no cheese.",
+      "quote": "…– cashew*, almond or coconut-based cheeses and nutritional yeast for a cheesy flavour",
+      "hlAt": 48,
+      "hlLen": 17,
+      "source": "The Vegan Society",
+      "photo": "gen-swaps-that-work-5-tall.jpg",
+      "start": 882,
+      "end": 1050,
+      "twist": true,
+      "audio": null
+    }
+  ],
+  "close": {
+    "start": 1050,
+    "title": "The swaps",
+    "tips": [
+      {
+        "name": "Egg whites",
+        "stamp": "Aquafaba",
+        "ok": true,
+        "photo": "gen-swaps-that-work-1-tall.jpg"
+      },
+      {
+        "name": "One egg, for binding",
+        "stamp": "Flax egg",
+        "ok": true,
+        "photo": "gen-swaps-that-work-2-tall.jpg"
+      },
+      {
+        "name": "Buttermilk",
+        "stamp": "Lemon + milk",
+        "ok": true,
+        "photo": "gen-swaps-that-work-3-tall.jpg"
+      },
+      {
+        "name": "Milk in a bake",
+        "stamp": "Soy milk",
+        "ok": true,
+        "photo": "gen-swaps-that-work-4-tall.jpg"
+      },
+      {
+        "name": "Cheesy flavor",
+        "stamp": "Nutritional yeast",
+        "ok": true,
+        "photo": "gen-swaps-that-work-5-tall.jpg"
+      }
+    ],
+    "save": "",
+    "note": "",
+    "photo": "gen-swaps-that-work-5-tall.jpg"
+  },
+  "sfx": null,
+  "_fx": "sfx-whoosh.wav"
+}

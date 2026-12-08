@@ -1,0 +1,94 @@
+{
+  "kind": "warnings",
+  "look": "native",
+  "label": "Hidden dairy",
+  "hook": {
+    "video": "stock-hidden-dairy-hook.mp4",
+    "text": "Nondairy can still contain milk protein",
+    "photo": "gen-hidden-dairy-hook-tall.jpg",
+    "start": 0,
+    "end": 96,
+    "audio": null
+  },
+  "items": [
+    {
+      "n": 1,
+      "name": "\"Nondairy\" creamer",
+      "revealLabel": "Look for",
+      "video": "stock-hidden-dairy-first.mp4",
+      "guess": "What's hiding in it?",
+      "stamp": "Caseinate",
+      "line": "A nondairy label can still contain this milk protein.",
+      "quote": "…on the label as “nondairy” contain a caseinate ingredient, the caseinate ingredient shall be followed by a…",
+      "hlAt": 38,
+      "hlLen": 9,
+      "source": "21 CFR 101.4(d)",
+      "photo": "gen-hidden-dairy-1-tall.jpg",
+      "start": 96,
+      "end": 264,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 2,
+      "name": "Canned tuna",
+      "revealLabel": "Look for",
+      "stamp": "Casein",
+      "line": "A few add casein, a milk protein.",
+      "quote": "Tuna fish, as some brands contain casein",
+      "hlAt": 34,
+      "hlLen": 6,
+      "source": "FARE",
+      "photo": "gen-hidden-dairy-2-tall.jpg",
+      "start": 264,
+      "end": 408,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 3,
+      "name": "Restaurant steak",
+      "revealLabel": "Look for",
+      "stamp": "Butter",
+      "line": "Often finished with butter you can't see. Ask.",
+      "quote": "Many restaurants put butter on grilled steaks to add extra flavor. You can’t see the butter after…",
+      "hlAt": 21,
+      "hlLen": 6,
+      "source": "FARE",
+      "photo": "gen-hidden-dairy-3-tall.jpg",
+      "start": 408,
+      "end": 564,
+      "twist": false,
+      "audio": null
+    }
+  ],
+  "close": {
+    "start": 564,
+    "title": "Check the label",
+    "tips": [
+      {
+        "name": "\"Nondairy\" creamer",
+        "stamp": "Caseinate",
+        "ok": false,
+        "photo": "gen-hidden-dairy-1-tall.jpg"
+      },
+      {
+        "name": "Canned tuna",
+        "stamp": "Casein",
+        "ok": false,
+        "photo": "gen-hidden-dairy-2-tall.jpg"
+      },
+      {
+        "name": "Restaurant steak",
+        "stamp": "Butter",
+        "ok": false,
+        "photo": "gen-hidden-dairy-3-tall.jpg"
+      }
+    ],
+    "save": "",
+    "note": "Ingredients vary. Check labels or ask staff.",
+    "photo": "gen-hidden-dairy-3-tall.jpg"
+  },
+  "sfx": null,
+  "_fx": "sfx-whoosh.wav"
+}

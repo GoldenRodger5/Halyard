@@ -1,0 +1,131 @@
+{
+  "kind": "warnings",
+  "look": "native",
+  "label": "Kitchen myths",
+  "hook": {
+    "text": "5 kitchen rules that are wrong",
+    "photo": "gen-kitchen-rules-wrong-hook-tall.jpg",
+    "start": 0,
+    "end": 78,
+    "audio": null
+  },
+  "items": [
+    {
+      "n": 1,
+      "name": "\"A cup is a cup\"",
+      "guess": "What's hiding in it?",
+      "stamp": "120 g vs 198 g",
+      "line": "A cup of flour against a cup of sugar.",
+      "quote": "A cup of all-purpose flour weighs 120 grams or 4 1/4 ounces. … All-Purpose Flour 1 cup 4 1/4 120 … Sugar…",
+      "hlAt": 34,
+      "hlLen": 9,
+      "source": "King Arthur Baking",
+      "photo": "gen-kitchen-rules-wrong-1-tall.jpg",
+      "start": 78,
+      "end": 288,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 2,
+      "name": "\"Water boils at 212°F\"",
+      "stamp": "202°F at 5,000 ft",
+      "line": "About 10° lower, so boiled food takes longer.",
+      "quote": "…point of water. … At 5,000 ft, water usually boils at 202°F (10° below normal)",
+      "hlAt": 46,
+      "hlLen": 14,
+      "source": "NMSU Extension",
+      "photo": "gen-kitchen-rules-wrong-2-tall.jpg",
+      "start": 288,
+      "end": 480,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 3,
+      "name": "\"Powder can replace soda\"",
+      "stamp": "Use 3x as much",
+      "line": "3 tsp powder for 1 tsp soda. A bit bitter.",
+      "quote": "it’s important to use three times the amount of baking powder as baking soda. Be aware, a slightly bitter,…",
+      "hlAt": 22,
+      "hlLen": 22,
+      "source": "King Arthur Baking",
+      "photo": "gen-kitchen-rules-wrong-3-tall.jpg",
+      "start": 480,
+      "end": 678,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 4,
+      "name": "\"Bake the dough right away\"",
+      "stamp": "Chill 30 min",
+      "line": "Chilled dough spreads less in the oven.",
+      "quote": "Chilling cookie dough for just 30 minutes makes a big difference. … the cookie dough that was refrigerated…",
+      "hlAt": 26,
+      "hlLen": 15,
+      "source": "King Arthur Baking",
+      "photo": "gen-kitchen-rules-wrong-4-tall.jpg",
+      "start": 678,
+      "end": 858,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 5,
+      "name": "\"Thaw the turkey overnight\"",
+      "stamp": "1 day per 4-5 lb",
+      "line": "A 16-20 lb bird needs four to five days.",
+      "quote": "Allow approximately 24 hours of thawing time for every 4 to 5 pounds of turkey. … 16-20 pounds: four to five days.",
+      "hlAt": 20,
+      "hlLen": 48,
+      "source": "UF/IFAS Extension",
+      "photo": "gen-kitchen-rules-wrong-5-tall.jpg",
+      "start": 858,
+      "end": 1056,
+      "twist": false,
+      "audio": null
+    }
+  ],
+  "close": {
+    "start": 1056,
+    "title": "The real numbers",
+    "tips": [
+      {
+        "name": "\"A cup is a cup\"",
+        "stamp": "120 g vs 198 g",
+        "ok": false,
+        "photo": "gen-kitchen-rules-wrong-1-tall.jpg"
+      },
+      {
+        "name": "\"Water boils at 212°F\"",
+        "stamp": "202°F at 5,000 ft",
+        "ok": false,
+        "photo": "gen-kitchen-rules-wrong-2-tall.jpg"
+      },
+      {
+        "name": "\"Powder can replace soda\"",
+        "stamp": "Use 3x as much",
+        "ok": false,
+        "photo": "gen-kitchen-rules-wrong-3-tall.jpg"
+      },
+      {
+        "name": "\"Bake the dough right away\"",
+        "stamp": "Chill 30 min",
+        "ok": false,
+        "photo": "gen-kitchen-rules-wrong-4-tall.jpg"
+      },
+      {
+        "name": "\"Thaw the turkey overnight\"",
+        "stamp": "1 day per 4-5 lb",
+        "ok": false,
+        "photo": "gen-kitchen-rules-wrong-5-tall.jpg"
+      }
+    ],
+    "save": "",
+    "note": "",
+    "photo": "gen-kitchen-rules-wrong-5-tall.jpg"
+  },
+  "sfx": null,
+  "_fx": "sfx-whoosh.wav"
+}

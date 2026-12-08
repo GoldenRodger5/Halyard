@@ -1,0 +1,94 @@
+{
+  "kind": "warnings",
+  "look": "native",
+  "label": "Hidden gluten",
+  "hook": {
+    "video": "stock-hidden-gluten-hook.mp4",
+    "text": "Wheat-free is not always gluten-free",
+    "photo": "gen-hidden-gluten-hook-tall.jpg",
+    "start": 0,
+    "end": 84,
+    "audio": null
+  },
+  "items": [
+    {
+      "n": 1,
+      "name": "Soy sauce",
+      "revealLabel": "Look for",
+      "video": "stock-hidden-gluten-first.mp4",
+      "guess": "What's hiding in it?",
+      "stamp": "Wheat",
+      "line": "Brewed with wheat. Swap: gluten-free tamari.",
+      "quote": "Soy sauce (though tamari made without wheat is gluten-free)",
+      "hlAt": 38,
+      "hlLen": 5,
+      "source": "Celiac Disease Foundation",
+      "photo": "gen-hidden-gluten-1-tall.jpg",
+      "start": 84,
+      "end": 216,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 2,
+      "name": "Malt vinegar",
+      "revealLabel": "Look for",
+      "stamp": "Malt",
+      "line": "Malt is a gluten source, vinegar included.",
+      "quote": "Malt in various forms including: malted barley flour, malted milk or…",
+      "hlAt": 0,
+      "hlLen": 4,
+      "source": "Celiac Disease Foundation",
+      "photo": "gen-hidden-gluten-2-tall.jpg",
+      "start": 216,
+      "end": 360,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 3,
+      "name": "\"Wheat-free\" labels",
+      "revealLabel": "Look for",
+      "stamp": "Rye, barley",
+      "line": "Can still mean rye or barley. Look for gluten-free.",
+      "quote": "…They may still contain spelt (a form of wheat), rye, or barley-based ingredients that are not gluten-free.",
+      "hlAt": 49,
+      "hlLen": 14,
+      "source": "Celiac Disease Foundation",
+      "photo": "gen-hidden-gluten-3-tall.jpg",
+      "start": 360,
+      "end": 540,
+      "twist": false,
+      "audio": null
+    }
+  ],
+  "close": {
+    "start": 540,
+    "title": "Check the label",
+    "tips": [
+      {
+        "name": "Soy sauce",
+        "stamp": "Wheat",
+        "ok": false,
+        "photo": "gen-hidden-gluten-1-tall.jpg"
+      },
+      {
+        "name": "Malt vinegar",
+        "stamp": "Malt",
+        "ok": false,
+        "photo": "gen-hidden-gluten-2-tall.jpg"
+      },
+      {
+        "name": "\"Wheat-free\" labels",
+        "stamp": "Rye, barley",
+        "ok": false,
+        "photo": "gen-hidden-gluten-3-tall.jpg"
+      }
+    ],
+    "save": "",
+    "note": "Brands vary. Check labels for gluten-free.",
+    "photo": "gen-hidden-gluten-3-tall.jpg"
+  },
+  "sfx": null,
+  "_fx": "sfx-whoosh.wav"
+}

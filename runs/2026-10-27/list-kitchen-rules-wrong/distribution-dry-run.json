@@ -1,0 +1,163 @@
+{
+  "brand": "recipefix",
+  "approved": false,
+  "approvedBy": "",
+  "approvedAt": "",
+  "creativeDigest": "b8e339708bfa0273dc8a0a95bb10860b1628a03d91000e25e6c3b58df654b25a",
+  "posts": [
+    "tiktok",
+    "instagram_reel",
+    "youtube",
+    "x",
+    "threads",
+    "tiktok_photos"
+  ],
+  "scheduledTime": null,
+  "accounts": {
+    "tiktok": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "videoCoverTimestamp": 400
+      }
+    },
+    "instagram_reel": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "instagram",
+        "mediaType": "reel"
+      }
+    },
+    "youtube": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "youtube",
+        "title": "Baking myths | Kitchen myths #1 #shorts",
+        "privacyStatus": "public",
+        "shouldNotifySubscribers": false,
+        "containsSyntheticMedia": true
+      }
+    },
+    "x": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "twitter"
+      }
+    },
+    "threads": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "threads"
+      }
+    },
+    "tiktok_photos": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "autoAddMusic": false,
+        "imageCoverIndex": 0,
+        "title": "5 kitchen rules that are wrong"
+      }
+    }
+  },
+  "captionAndMedia": {
+    "tiktok": {
+      "platform": "tiktok",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "text": "Baking myths: Which one did you grow up with? Sources in the video.\n\nSources:\n\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Water boils at 212°F\": NMSU Extension, High-Altitude Cooking\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Bake the dough right away\": King Arthur Baking, Chilling cookie dough\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\n\n#cookingtips #foodscience #foodtok #recipefix",
+      "ai_voice": false,
+      "cover_ms": 400,
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-kitchen-rules-wrong"
+    },
+    "instagram_reel": {
+      "platform": "instagram",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "text": "Baking myths: Which one did you grow up with? Sources in the video.\n\n\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Water boils at 212°F\": NMSU Extension, High-Altitude Cooking\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Bake the dough right away\": King Arthur Baking, Chilling cookie dough\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\n\nCooking it your way tonight? RecipeFix rewrites the recipe, steps included. Screenshot this for later.\n\n#cookingtips #foodscience #foodtok #recipefix",
+      "ai_voice": false,
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-kitchen-rules-wrong"
+    },
+    "youtube": {
+      "platform": "youtube",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "title": "Baking myths | Kitchen myths #1 #shorts",
+      "text": "5 kitchen rules that are wrong.\n\n\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Water boils at 212°F\": NMSU Extension, High-Altitude Cooking\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Bake the dough right away\": King Arthur Baking, Chilling cookie dough\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\n\nCooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app",
+      "ai_voice": false,
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=list-kitchen-rules-wrong"
+    },
+    "x": {
+      "platform": "x",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "text": "5 kitchen rules that are wrong. Which one did you grow up with? Sources in the video.",
+      "thread": [
+        "\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Water boils at 212°F\": NMSU Extension, High-Altitude Cooking\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Bake the dough right away\": King Arthur Baking, Chilling cookie dough\n\"Th"
+      ],
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=list-kitchen-rules-wrong"
+    },
+    "threads": {
+      "platform": "threads",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "text": "5 kitchen rules that are wrong. Which one did you grow up with? Sources in the video.",
+      "thread": [
+        "\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Water boils at 212°F\": NMSU Extension, High-Altitude Cooking\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Bake the dough right away\": King Arthur Baking, Chilling cookie dough\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey"
+      ],
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=list-kitchen-rules-wrong"
+    },
+    "tiktok_photos": {
+      "platform": "tiktok",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-27/list-kitchen-rules-wrong/photos/01-cover.jpg",
+        "runs/2026-10-27/list-kitchen-rules-wrong/photos/02-item1.jpg",
+        "runs/2026-10-27/list-kitchen-rules-wrong/photos/03-item2.jpg",
+        "runs/2026-10-27/list-kitchen-rules-wrong/photos/04-item3.jpg",
+        "runs/2026-10-27/list-kitchen-rules-wrong/photos/05-item4.jpg",
+        "runs/2026-10-27/list-kitchen-rules-wrong/photos/06-item5.jpg",
+        "runs/2026-10-27/list-kitchen-rules-wrong/photos/07-checklist.jpg"
+      ],
+      "title": "5 kitchen rules that are wrong",
+      "text": "Baking myths: Which one did you grow up with? Sources in the video.\n\nSources:\n\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Water boils at 212°F\": NMSU Extension, High-Altitude Cooking\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Bake the dough right away\": King Arthur Baking, Chilling cookie dough\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\n\n#cookingtips #foodscience #foodtok #recipefix",
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-kitchen-rules-wrong"
+    }
+  }
+}

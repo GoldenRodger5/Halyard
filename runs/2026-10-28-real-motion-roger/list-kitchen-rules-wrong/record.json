@@ -1,0 +1,672 @@
+{
+  "schema": 1,
+  "id": "list-kitchen-rules-wrong",
+  "format": "list",
+  "series": {
+    "name": "Kitchen myths",
+    "n": 1
+  },
+  "search_phrase": "baking myths",
+  "summary": "Same cup. 78 grams apart.",
+  "made_at": "2026-10-28T20:44:11.375Z",
+  "outputs": {
+    "video": "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4",
+    "tiktok_slides": [
+      "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/photos/01-cover.jpg",
+      "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/photos/02-item1.jpg",
+      "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/photos/03-item2.jpg",
+      "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/photos/04-checklist.jpg"
+    ]
+  },
+  "posts": {
+    "tiktok": {
+      "platform": "tiktok",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "text": "Baking myths: King Arthur's reference weights: one cup all-purpose flour is 120 g; one cup granulated sugar is 198 g. Volume is not weight.\n\nSources:\nA cup of all-purpose flour: King Arthur Baking, Ingredient Weight Chart\nA cup of granulated sugar: King Arthur Baking, Ingredient Weight Chart\nFootage illustrates the topic; it is not a product-label check.\n\n#cookingtips #kitchenmyths #learnontiktok #recipefix",
+      "ai_voice": true,
+      "cover_ms": 400,
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-real-motion-roger-list-kitchen-rules-wrong-tiktok"
+    },
+    "instagram_reel": {
+      "platform": "instagram",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "text": "Baking myths: King Arthur's reference weights: one cup all-purpose flour is 120 g; one cup granulated sugar is 198 g. Volume is not weight.\n\nA cup of all-purpose flour: King Arthur Baking, Ingredient Weight Chart\nA cup of granulated sugar: King Arthur Baking, Ingredient Weight Chart\nFootage illustrates the topic; it is not a product-label check.\n\nCooking it your way tonight? RecipeFix rewrites the recipe, steps included. Screenshot this for later.\n\n#cookingtips #kitchenmyths #learnontiktok #recipefix",
+      "ai_voice": true,
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-real-motion-roger-list-kitchen-rules-wrong-instagram_reel"
+    },
+    "youtube": {
+      "platform": "youtube",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "title": "Baking myths | Kitchen myths #1 #shorts",
+      "text": "Same cup. 78 grams apart..\n\nA cup of all-purpose flour: King Arthur Baking, Ingredient Weight Chart\nA cup of granulated sugar: King Arthur Baking, Ingredient Weight Chart\nFootage illustrates the topic; it is not a product-label check.\n\nCooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app",
+      "ai_voice": true,
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-real-motion-roger-list-kitchen-rules-wrong-youtube"
+    },
+    "x": {
+      "platform": "x",
+      "kind": "image",
+      "media": [
+        "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/x-feed-1.jpg"
+      ],
+      "text": "Same cup. 78 grams apart..\n\nKing Arthur's reference weight for all-purpose flour.\n\nReference weights. Footage illustrates the ingredients.",
+      "thread": [
+        "A cup of all-purpose flour: King Arthur's reference weight for all-purpose flour.\nSource: King Arthur Baking, Ingredient Weight Chart",
+        "A cup of granulated sugar: Same cup of volume. A different weight.\nSource: King Arthur Baking, Ingredient Weight Chart"
+      ],
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-real-motion-roger-list-kitchen-rules-wrong-x"
+    },
+    "instagram_carousel": {
+      "platform": "instagram",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/instagram-feed-1.jpg",
+        "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/instagram-feed-2.jpg"
+      ],
+      "text": "Same cup. 78 grams apart..\n\nA cup of all-purpose flour: King Arthur's reference weight for all-purpose flour.\n\nA cup of granulated sugar: Same cup of volume. A different weight.\n\nReference weights. Footage illustrates the ingredients.\n\nA cup of all-purpose flour: King Arthur Baking, Ingredient Weight Chart\nA cup of granulated sugar: King Arthur Baking, Ingredient Weight Chart\nFootage illustrates the topic; it is not a product-label check.\n\n#cookingtips #kitchenmyths #learnontiktok #recipefix",
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-real-motion-roger-list-kitchen-rules-wrong-instagram_carousel"
+    },
+    "threads": {
+      "platform": "threads",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "text": "Same cup. 78 grams apart.. King Arthur's reference weights: one cup all-purpose flour is 120 g; one cup granulated sugar is 198 g. Volume is not weight.",
+      "thread": [
+        "A cup of all-purpose flour: King Arthur Baking, Ingredient Weight Chart\nA cup of granulated sugar: King Arthur Baking, Ingredient Weight Chart\nFootage illustrates the topic; it is not a product-label check."
+      ],
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-real-motion-roger-list-kitchen-rules-wrong-threads"
+    },
+    "tiktok_photos": {
+      "platform": "tiktok",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/photos/01-cover.jpg",
+        "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/photos/02-item1.jpg",
+        "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/photos/03-item2.jpg",
+        "runs/2026-10-28-real-motion-roger/list-kitchen-rules-wrong/photos/04-checklist.jpg"
+      ],
+      "title": "Same cup. 78 grams apart.",
+      "text": "Baking myths: King Arthur's reference weights: one cup all-purpose flour is 120 g; one cup granulated sugar is 198 g. Volume is not weight.\n\nSources:\nA cup of all-purpose flour: King Arthur Baking, Ingredient Weight Chart\nA cup of granulated sugar: King Arthur Baking, Ingredient Weight Chart\nFootage illustrates the topic; it is not a product-label check.\n\n#cookingtips #kitchenmyths #learnontiktok #recipefix",
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-real-motion-roger-list-kitchen-rules-wrong-tiktok_photos"
+    }
+  },
+  "sources": [
+    {
+      "name": "King Arthur Baking, Ingredient Weight Chart",
+      "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart",
+      "quote": "A cup of all-purpose flour weighs 120 grams or 4 1/4 ounces. \u2026 All-Purpose Flour 1 cup 4 1/4 120 \u2026 Sugar (granulated white) 1 cup 7 198"
+    },
+    {
+      "name": "King Arthur Baking, Ingredient Weight Chart",
+      "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart",
+      "quote": "A cup of all-purpose flour weighs 120 grams or 4 1/4 ounces. \u2026 All-Purpose Flour 1 cup 4 1/4 120 \u2026 Sugar (granulated white) 1 cup 7 198"
+    }
+  ],
+  "claims": [
+    "core.rewrites_steps"
+  ],
+  "assets": [
+    {
+      "id": "brand/recipefix-mark-512.png",
+      "provenance": "recipe-fix a82f8bb9:LAUNCH_KIT/assets/brand/recipefix-mark-512.png",
+      "licence": "first-party brand mark",
+      "sha256": "fcebd5205fadf3dfdddff83e288253498d98d06fa8c08b43444c3c06fb2cc84f"
+    },
+    {
+      "id": "stock-kitchen-rules-wrong-item1.mp4",
+      "provenance": "Pexels licensed illustration, not ingredient proof; Ron Lach; https://www.pexels.com/video/a-person-scooping-flour-8176156/",
+      "licence": "Pexels License https://www.pexels.com/license/ (verified 2026-10-28); no endorsement implied",
+      "sha256": "39fb49ca26c7fea630e13f80e6e41c03f08ea9971855728c46e70ff5407ac03a"
+    },
+    {
+      "id": "stock-kitchen-rules-wrong-item2.mp4",
+      "provenance": "Pexels licensed illustration, not ingredient proof; Felicity Tai; https://www.pexels.com/video/ingredients-being-mixed-in-bowl-7964827/",
+      "licence": "Pexels License https://www.pexels.com/license/ (verified 2026-10-28); no endorsement implied",
+      "sha256": "7c6f48e7fd5af2f0352eb8f58bf131e15b8f3caca2eb770d790b0dbfd576915e"
+    },
+    {
+      "id": "stock-kitchen-rules-wrong-hook.mp4",
+      "provenance": "Pexels licensed illustration, not ingredient proof; Felicity Tai; https://www.pexels.com/video/person-sifting-the-flour-7964612/",
+      "licence": "Pexels License https://www.pexels.com/license/ (verified 2026-10-28); no endorsement implied",
+      "sha256": "05108c19c9351298e93ec841f9d2136fed1471c2724d93ba3a556deee29fc761"
+    },
+    {
+      "id": "stock-kitchen-rules-wrong-close.mp4",
+      "provenance": "Pexels licensed illustration, not ingredient proof; Ron Lach; https://www.pexels.com/video/a-person-scooping-flour-8176156/",
+      "licence": "Pexels License https://www.pexels.com/license/ (verified 2026-10-28); no endorsement implied",
+      "sha256": "39fb49ca26c7fea630e13f80e6e41c03f08ea9971855728c46e70ff5407ac03a"
+    }
+  ],
+  "qa": {
+    "passed": false,
+    "checks": [
+      {
+        "id": "instagram-feed-1:still.canvas",
+        "passed": true,
+        "detail": "1080\u00d71350",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-1:still.text_readback",
+        "passed": true,
+        "detail": "5 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 25 words, file: 27 words, inverted: 28 words, rules removed: 26 words, white-text mask: 25 words, dark-text mask: 27 words)",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-1:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-1:still.safe_zone",
+        "passed": true,
+        "detail": "23 word boxes inside x 45\u20131035, y 40\u20131320",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-1:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-1:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height \u2265 22px",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-1:still.contrast",
+        "passed": true,
+        "detail": "min 16.33:1 over 23 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-2:still.canvas",
+        "passed": true,
+        "detail": "1080\u00d71350",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-2:still.text_readback",
+        "passed": true,
+        "detail": "5 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 24 words, file: 31 words, inverted: 25 words, rules removed: 33 words, white-text mask: 23 words, dark-text mask: 27 words)",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-2:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-2:still.safe_zone",
+        "passed": true,
+        "detail": "19 word boxes inside x 45\u20131035, y 40\u20131320",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-2:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-2:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height \u2265 22px",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-2:still.contrast",
+        "passed": true,
+        "detail": "min 16.81:1 over 19 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "x-feed:still.canvas",
+        "passed": true,
+        "detail": "1200\u00d7675",
+        "problems": []
+      },
+      {
+        "id": "x-feed:still.text_readback",
+        "passed": true,
+        "detail": "5 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 25 words, file: 24 words, inverted: 24 words, rules removed: 24 words, white-text mask: 24 words, dark-text mask: 24 words)",
+        "problems": []
+      },
+      {
+        "id": "x-feed:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "x-feed:still.safe_zone",
+        "passed": true,
+        "detail": "23 word boxes inside x 45\u20131155, y 40\u2013655",
+        "problems": []
+      },
+      {
+        "id": "x-feed:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "x-feed:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height \u2265 22px",
+        "problems": []
+      },
+      {
+        "id": "x-feed:still.contrast",
+        "passed": true,
+        "detail": "min 11.72:1 over 23 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "video.motion_freeze",
+        "passed": true,
+        "detail": "0.0% frozen at existing -45dB /1.5s setting, under15% required",
+        "problems": []
+      },
+      {
+        "id": "video.real_footage",
+        "passed": true,
+        "detail": "Every video beat uses a reviewed real-action source; no still-image fallback",
+        "problems": []
+      },
+      {
+        "id": "video.duration",
+        "passed": true,
+        "detail": "23.5 s (target 22\u201346 s: calm and readable, owner 2026-10-27)",
+        "problems": []
+      },
+      {
+        "id": "audio.transcript",
+        "passed": true,
+        "detail": "WER 0.0% between script and whisper of the export",
+        "problems": [
+          "heard: A cup measures volume. It doesn't tell you the weight. King Arthur puts a cup of all-purpose flour at 120 grams. But a cup of granulated sugar is 198 grams. Same cup, different weight. Use the recipe's weight measurements when you can."
+        ]
+      },
+      {
+        "id": "hook:still.canvas",
+        "passed": true,
+        "detail": "1080\u00d71920",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 10 words, file: 17 words, inverted: 17 words, rules removed: 17 words, white-text mask: 12 words, dark-text mask: 15 words)",
+        "problems": []
+      },
+      {
+        "id": "hook:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "hook:still.safe_zone",
+        "passed": true,
+        "detail": "7 word boxes inside x 120\u2013900, y 270\u20131250",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height \u2265 22px",
+        "problems": []
+      },
+      {
+        "id": "hook:still.contrast",
+        "passed": true,
+        "detail": "min 14.52:1 over 7 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.canvas",
+        "passed": true,
+        "detail": "1080\u00d71920",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 22 words, file: 22 words, inverted: 24 words, rules removed: 24 words, white-text mask: 25 words, dark-text mask: 24 words)",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.safe_zone",
+        "passed": true,
+        "detail": "4 word boxes inside x 120\u2013900, y 270\u20131250",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height \u2265 22px",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.contrast",
+        "passed": true,
+        "detail": "min 15.66:1 over 4 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080\u00d71920",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 22 words, file: 29 words, inverted: 22 words, rules removed: 28 words, white-text mask: 22 words, dark-text mask: 21 words)",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "1 word boxes inside x 120\u2013900, y 270\u20131250",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height \u2265 22px",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 17.17:1 over 1 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1:still.canvas",
+        "passed": true,
+        "detail": "1080\u00d71920",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 22 words, file: 29 words, inverted: 26 words, rules removed: 26 words, white-text mask: 23 words, dark-text mask: 22 words)",
+        "problems": []
+      },
+      {
+        "id": "item1:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1:still.safe_zone",
+        "passed": true,
+        "detail": "12 word boxes inside x 120\u2013900, y 270\u20131250",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height \u2265 22px",
+        "problems": []
+      },
+      {
+        "id": "item1:still.contrast",
+        "passed": false,
+        "detail": "min 3.91:1 over 12 word boxes (WCAG AA 4.5:1)",
+        "problems": [
+          "\"King\" in \"Source: King Arthur Baking\" measures 3.91:1"
+        ]
+      },
+      {
+        "id": "item2-name:still.canvas",
+        "passed": true,
+        "detail": "1080\u00d71920",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 22 words, file: 21 words, inverted: 26 words, rules removed: 22 words, white-text mask: 22 words, dark-text mask: 20 words)",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.safe_zone",
+        "passed": true,
+        "detail": "3 word boxes inside x 120\u2013900, y 270\u20131250",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height \u2265 22px",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.contrast",
+        "passed": true,
+        "detail": "min 16.57:1 over 3 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080\u00d71920",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 22 words, file: 20 words, inverted: 24 words, rules removed: 21 words, white-text mask: 22 words, dark-text mask: 25 words)",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "1 word boxes inside x 120\u2013900, y 270\u20131250",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height \u2265 22px",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 17.09:1 over 1 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item2:still.canvas",
+        "passed": true,
+        "detail": "1080\u00d71920",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 22 words, file: 24 words, inverted: 22 words, rules removed: 23 words, white-text mask: 22 words, dark-text mask: 24 words)",
+        "problems": []
+      },
+      {
+        "id": "item2:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2:still.safe_zone",
+        "passed": true,
+        "detail": "9 word boxes inside x 120\u2013900, y 270\u20131250",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height \u2265 22px",
+        "problems": []
+      },
+      {
+        "id": "item2:still.contrast",
+        "passed": true,
+        "detail": "min 5.54:1 over 9 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "close:still.canvas",
+        "passed": true,
+        "detail": "1080\u00d71920",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_readback",
+        "passed": true,
+        "detail": "4 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 23 words, file: 21 words, inverted: 23 words, rules removed: 23 words, white-text mask: 11 words, dark-text mask: 22 words)",
+        "problems": []
+      },
+      {
+        "id": "close:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "close:still.safe_zone",
+        "passed": true,
+        "detail": "16 word boxes inside x 120\u2013900, y 270\u20131250",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height \u2265 22px",
+        "problems": []
+      },
+      {
+        "id": "close:still.contrast",
+        "passed": true,
+        "detail": "min 10.73:1 over 16 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "copy.platform_rules",
+        "passed": true,
+        "detail": "reads human, no forbidden claims, lengths",
+        "problems": []
+      },
+      {
+        "id": "knowledge.product_posts",
+        "passed": true,
+        "detail": "release receipt present",
+        "problems": []
+      }
+    ]
+  },
+  "cost_usd": 0.83797,
+  "disclosures": {
+    "voice_model": "eleven_v4",
+    "voice_id": "CwhRBWXzGAHq8TQ4Fs17",
+    "ai_voice": true,
+    "tiktok_is_aigc": true,
+    "images": "generated ingredient stills (candid style), not photos of a specific product",
+    "knowledge_commit": "671dca8db6066a12ab676c2047944ebf013a4294"
+  },
+  "editorialStatus": "rejected",
+  "editorialReview": {
+    "at": "2026-10-28",
+    "by": "owner",
+    "reason": "Synthetic narration and uninteresting white-text-over-stock format. Technical QA is not creative approval."
+  }
+}

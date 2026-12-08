@@ -1,0 +1,163 @@
+{
+  "brand": "recipefix",
+  "approved": false,
+  "approvedBy": "",
+  "approvedAt": "",
+  "creativeDigest": "0553c8e82817878211c809244be48cdc54b1525c6c98a6d8dfebed8772f911cf",
+  "posts": [
+    "tiktok",
+    "instagram_reel",
+    "youtube",
+    "x",
+    "threads",
+    "tiktok_photos"
+  ],
+  "scheduledTime": null,
+  "accounts": {
+    "tiktok": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "videoCoverTimestamp": 400
+      }
+    },
+    "instagram_reel": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "instagram",
+        "mediaType": "reel"
+      }
+    },
+    "youtube": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "youtube",
+        "title": "What foods are not vegan? | Not vegan #1 #shorts",
+        "privacyStatus": "public",
+        "shouldNotifySubscribers": false,
+        "containsSyntheticMedia": true
+      }
+    },
+    "x": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "twitter"
+      }
+    },
+    "threads": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "threads"
+      }
+    },
+    "tiktok_photos": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "autoAddMusic": false,
+        "imageCoverIndex": 0,
+        "title": "5 sneaky non-vegan ingredients to check for"
+      }
+    }
+  },
+  "captionAndMedia": {
+    "tiktok": {
+      "platform": "tiktok",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-not-vegan/list-not-vegan.mp4"
+      ],
+      "text": "What foods are not vegan? Send this to someone who just went vegan.\n\nSources:\nRed food dye E120: The Vegan Society, Guide to Vegan Food Alternatives\nMarshmallows: Jet-Puffed marshmallow label\nWorcestershire sauce: Lea & Perrins ingredient label\nSome beer and wine: The Vegan Society, Guide to Vegan Food Alternatives\nParmigiano Reggiano: Parmigiano Reggiano Consortium, Production Standard\n\n#vegan #vegantips #vegantok #recipefix",
+      "ai_voice": false,
+      "cover_ms": 400,
+      "pinned_comment": "Making it vegan? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-not-vegan"
+    },
+    "instagram_reel": {
+      "platform": "instagram",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-not-vegan/list-not-vegan.mp4"
+      ],
+      "text": "What foods are not vegan? Send this to someone who just went vegan.\n\nRed food dye E120: The Vegan Society, Guide to Vegan Food Alternatives\nMarshmallows: Jet-Puffed marshmallow label\nWorcestershire sauce: Lea & Perrins ingredient label\nSome beer and wine: The Vegan Society, Guide to Vegan Food Alternatives\nParmigiano Reggiano: Parmigiano Reggiano Consortium, Production Standard\n\nMaking it vegan? RecipeFix swaps these and rewrites the steps. Save this for your next grocery run.\n\n#vegan #vegantips #vegantok #recipefix",
+      "ai_voice": false,
+      "pinned_comment": "Making it vegan? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-not-vegan"
+    },
+    "youtube": {
+      "platform": "youtube",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-not-vegan/list-not-vegan.mp4"
+      ],
+      "title": "What foods are not vegan? | Not vegan #1 #shorts",
+      "text": "5 sneaky non-vegan ingredients to check for.\n\nRed food dye E120: The Vegan Society, Guide to Vegan Food Alternatives\nMarshmallows: Jet-Puffed marshmallow label\nWorcestershire sauce: Lea & Perrins ingredient label\nSome beer and wine: The Vegan Society, Guide to Vegan Food Alternatives\nParmigiano Reggiano: Parmigiano Reggiano Consortium, Production Standard\n\nMaking it vegan? RecipeFix swaps these and rewrites the steps. https://recipefix.app",
+      "ai_voice": false,
+      "pinned_comment": "Making it vegan? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=list-not-vegan"
+    },
+    "x": {
+      "platform": "x",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-not-vegan/list-not-vegan.mp4"
+      ],
+      "text": "5 sneaky non-vegan ingredients to check for. Send this to someone who just went vegan.",
+      "thread": [
+        "Red food dye E120: The Vegan Society, Guide to Vegan Food Alternatives\nMarshmallows: Jet-Puffed marshmallow label\nWorcestershire sauce: Lea & Perrins ingredient label\nSome beer and wine: The Vegan Society, Guide to Vegan Food Alternatives\nParmigiano Reggiano: Parmigiano Regg"
+      ],
+      "pinned_comment": "Making it vegan? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=list-not-vegan"
+    },
+    "threads": {
+      "platform": "threads",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-not-vegan/list-not-vegan.mp4"
+      ],
+      "text": "5 sneaky non-vegan ingredients to check for. Send this to someone who just went vegan.",
+      "thread": [
+        "Red food dye E120: The Vegan Society, Guide to Vegan Food Alternatives\nMarshmallows: Jet-Puffed marshmallow label\nWorcestershire sauce: Lea & Perrins ingredient label\nSome beer and wine: The Vegan Society, Guide to Vegan Food Alternatives\nParmigiano Reggiano: Parmigiano Reggiano Consortium, Production Standard"
+      ],
+      "pinned_comment": "Making it vegan? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=list-not-vegan"
+    },
+    "tiktok_photos": {
+      "platform": "tiktok",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-27/list-not-vegan/photos/01-cover.jpg",
+        "runs/2026-10-27/list-not-vegan/photos/02-item1.jpg",
+        "runs/2026-10-27/list-not-vegan/photos/03-item2.jpg",
+        "runs/2026-10-27/list-not-vegan/photos/04-item3.jpg",
+        "runs/2026-10-27/list-not-vegan/photos/05-item4.jpg",
+        "runs/2026-10-27/list-not-vegan/photos/06-item5.jpg",
+        "runs/2026-10-27/list-not-vegan/photos/07-checklist.jpg"
+      ],
+      "title": "5 sneaky non-vegan ingredients to check for",
+      "text": "What foods are not vegan? Send this to someone who just went vegan.\n\nSources:\nRed food dye E120: The Vegan Society, Guide to Vegan Food Alternatives\nMarshmallows: Jet-Puffed marshmallow label\nWorcestershire sauce: Lea & Perrins ingredient label\nSome beer and wine: The Vegan Society, Guide to Vegan Food Alternatives\nParmigiano Reggiano: Parmigiano Reggiano Consortium, Production Standard\n\n#vegan #vegantips #vegantok #recipefix",
+      "pinned_comment": "Making it vegan? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-not-vegan"
+    }
+  }
+}

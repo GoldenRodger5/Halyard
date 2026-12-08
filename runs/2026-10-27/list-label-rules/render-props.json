@@ -1,0 +1,131 @@
+{
+  "kind": "warnings",
+  "look": "native",
+  "label": "Label rules",
+  "hook": {
+    "text": "5 food label rules most people get wrong",
+    "photo": "gen-label-rules-hook-tall.jpg",
+    "start": 0,
+    "end": 78,
+    "audio": null
+  },
+  "items": [
+    {
+      "n": 1,
+      "name": "\"May contain\"",
+      "guess": "What's hiding in it?",
+      "stamp": "Voluntary",
+      "line": "No warning doesn't mean no traces.",
+      "quote": "…that also uses [allergen].” Such statements are not required by law",
+      "hlAt": 49,
+      "hlLen": 19,
+      "source": "FDA",
+      "photo": "gen-label-rules-1-tall.jpg",
+      "start": 78,
+      "end": 258,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 2,
+      "name": "\"Gluten-free\"",
+      "stamp": "Under 20 ppm",
+      "line": "It allows a trace. It doesn't mean zero.",
+      "quote": "…presence of gluten in the food must be less than 20 ppm",
+      "hlAt": 40,
+      "hlLen": 16,
+      "source": "FDA",
+      "photo": "gen-label-rules-2-tall.jpg",
+      "start": 258,
+      "end": 450,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 3,
+      "name": "Coconut",
+      "stamp": "Not a tree nut",
+      "line": "FDA took it off the tree nut list.",
+      "quote": "No, coconut is no longer listed in the Tree Nut List (Table 1) in the 5th edition of the Food Allergen Q&A Guidance.",
+      "hlAt": 15,
+      "hlLen": 37,
+      "source": "FDA",
+      "photo": "gen-label-rules-3-tall.jpg",
+      "start": 450,
+      "end": 642,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 4,
+      "name": "Peanuts",
+      "stamp": "A legume",
+      "line": "Not a nut, and still a major allergen.",
+      "quote": "…and are part of a different plant family, the legumes.",
+      "hlAt": 43,
+      "hlLen": 11,
+      "source": "FARE (Food Allergy Research & Education)",
+      "photo": "gen-label-rules-4-tall.jpg",
+      "start": 642,
+      "end": 834,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 5,
+      "name": "Clams and mussels",
+      "stamp": "Not on the list",
+      "line": "US labels must flag shrimp, not mussels.",
+      "quote": "…shellfish are major food allergens, but molluscan shellfish (such as oysters, clams, mussels, or scallops) are not.",
+      "hlAt": 41,
+      "hlLen": 19,
+      "source": "FDA",
+      "photo": "gen-label-rules-5-tall.jpg",
+      "start": 834,
+      "end": 1014,
+      "twist": false,
+      "audio": null
+    }
+  ],
+  "close": {
+    "start": 1014,
+    "title": "Check the label",
+    "tips": [
+      {
+        "name": "\"May contain\"",
+        "stamp": "Voluntary",
+        "ok": false,
+        "photo": "gen-label-rules-1-tall.jpg"
+      },
+      {
+        "name": "\"Gluten-free\"",
+        "stamp": "Under 20 ppm",
+        "ok": false,
+        "photo": "gen-label-rules-2-tall.jpg"
+      },
+      {
+        "name": "Coconut",
+        "stamp": "Not a tree nut",
+        "ok": false,
+        "photo": "gen-label-rules-3-tall.jpg"
+      },
+      {
+        "name": "Peanuts",
+        "stamp": "A legume",
+        "ok": false,
+        "photo": "gen-label-rules-4-tall.jpg"
+      },
+      {
+        "name": "Clams and mussels",
+        "stamp": "Not on the list",
+        "ok": false,
+        "photo": "gen-label-rules-5-tall.jpg"
+      }
+    ],
+    "save": "",
+    "note": "Label rules are not allergy advice. Talk to your doctor about your own allergy.",
+    "photo": "gen-label-rules-5-tall.jpg"
+  },
+  "sfx": null,
+  "_fx": "sfx-whoosh.wav"
+}

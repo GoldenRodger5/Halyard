@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The lean marketing lane: knowledge pack → brief → copy → render → QA → preview → run record. A CLI, not a service. No tables, no worker, no scheduler, no publishing.",
+  "description": "The lean marketing lane: knowledge pack → brief → copy → render → QA → preview → run record. A local CLI with verified sources, editable exports and exact owner/account approval before any distribution.",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {

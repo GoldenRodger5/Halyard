@@ -1,0 +1,916 @@
+{
+  "schema": 1,
+  "id": "list-swaps-that-work",
+  "format": "list",
+  "series": {
+    "name": "Swaps that work",
+    "n": 1
+  },
+  "search_phrase": "egg substitute for baking",
+  "summary": "Out of eggs or milk? 5 swaps that work",
+  "made_at": "2026-10-27T18:54:54.388Z",
+  "outputs": {
+    "video": "runs/2026-10-27/list-swaps-that-work/list-swaps-that-work.mp4",
+    "tiktok_slides": [
+      "runs/2026-10-27/list-swaps-that-work/photos/01-cover.jpg",
+      "runs/2026-10-27/list-swaps-that-work/photos/02-item1.jpg",
+      "runs/2026-10-27/list-swaps-that-work/photos/03-item2.jpg",
+      "runs/2026-10-27/list-swaps-that-work/photos/04-item3.jpg",
+      "runs/2026-10-27/list-swaps-that-work/photos/05-item4.jpg",
+      "runs/2026-10-27/list-swaps-that-work/photos/06-item5.jpg",
+      "runs/2026-10-27/list-swaps-that-work/photos/07-checklist.jpg"
+    ]
+  },
+  "posts": {
+    "tiktok": {
+      "platform": "tiktok",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-swaps-that-work/list-swaps-that-work.mp4"
+      ],
+      "text": "Egg substitute for baking: Which one are you trying first? Sources in the video.\n\nSources:\nEgg whites: King Arthur Baking, Guide to egg substitutes\nOne egg, for binding: King Arthur Baking, Guide to egg substitutes\nButtermilk: King Arthur Baking, How to bake dairy-free\nMilk in a bake: King Arthur Baking, Non-dairy milk for baking\nCheesy flavor: The Vegan Society, Guide to Vegan Food Alternatives\n\n#bakingtips #bakingscience #baking #recipefix",
+      "ai_voice": false,
+      "cover_ms": 400,
+      "pinned_comment": "Baking around eggs or dairy? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-swaps-that-work"
+    },
+    "instagram_reel": {
+      "platform": "instagram",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-swaps-that-work/list-swaps-that-work.mp4"
+      ],
+      "text": "Egg substitute for baking: Which one are you trying first? Sources in the video.\n\nEgg whites: King Arthur Baking, Guide to egg substitutes\nOne egg, for binding: King Arthur Baking, Guide to egg substitutes\nButtermilk: King Arthur Baking, How to bake dairy-free\nMilk in a bake: King Arthur Baking, Non-dairy milk for baking\nCheesy flavor: The Vegan Society, Guide to Vegan Food Alternatives\n\nBaking around eggs or dairy? RecipeFix rewrites the recipe, steps included. Screenshot this for your next bake.\n\n#bakingtips #bakingscience #baking #recipefix",
+      "ai_voice": false,
+      "pinned_comment": "Baking around eggs or dairy? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-swaps-that-work"
+    },
+    "youtube": {
+      "platform": "youtube",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-swaps-that-work/list-swaps-that-work.mp4"
+      ],
+      "title": "Egg substitute for baking | Swaps that work #1 #shorts",
+      "text": "Out of eggs or milk? 5 swaps that work.\n\nEgg whites: King Arthur Baking, Guide to egg substitutes\nOne egg, for binding: King Arthur Baking, Guide to egg substitutes\nButtermilk: King Arthur Baking, How to bake dairy-free\nMilk in a bake: King Arthur Baking, Non-dairy milk for baking\nCheesy flavor: The Vegan Society, Guide to Vegan Food Alternatives\n\nBaking around eggs or dairy? RecipeFix rewrites the recipe, steps included. https://recipefix.app",
+      "ai_voice": false,
+      "pinned_comment": "Baking around eggs or dairy? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=list-swaps-that-work"
+    },
+    "x": {
+      "platform": "x",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-swaps-that-work/list-swaps-that-work.mp4"
+      ],
+      "text": "Out of eggs or milk? 5 swaps that work. Which one are you trying first? Sources in the video.",
+      "thread": [
+        "Egg whites: King Arthur Baking, Guide to egg substitutes\nOne egg, for binding: King Arthur Baking, Guide to egg substitutes\nButtermilk: King Arthur Baking, How to bake dairy-free\nMilk in a bake: King Arthur Baking, Non-dairy milk for baking\nCheesy flavor: The Vegan Society, "
+      ],
+      "pinned_comment": "Baking around eggs or dairy? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=list-swaps-that-work"
+    },
+    "threads": {
+      "platform": "threads",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-swaps-that-work/list-swaps-that-work.mp4"
+      ],
+      "text": "Out of eggs or milk? 5 swaps that work. Which one are you trying first? Sources in the video.",
+      "thread": [
+        "Egg whites: King Arthur Baking, Guide to egg substitutes\nOne egg, for binding: King Arthur Baking, Guide to egg substitutes\nButtermilk: King Arthur Baking, How to bake dairy-free\nMilk in a bake: King Arthur Baking, Non-dairy milk for baking\nCheesy flavor: The Vegan Society, Guide to Vegan Food Alternatives"
+      ],
+      "pinned_comment": "Baking around eggs or dairy? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=list-swaps-that-work"
+    },
+    "tiktok_photos": {
+      "platform": "tiktok",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-27/list-swaps-that-work/photos/01-cover.jpg",
+        "runs/2026-10-27/list-swaps-that-work/photos/02-item1.jpg",
+        "runs/2026-10-27/list-swaps-that-work/photos/03-item2.jpg",
+        "runs/2026-10-27/list-swaps-that-work/photos/04-item3.jpg",
+        "runs/2026-10-27/list-swaps-that-work/photos/05-item4.jpg",
+        "runs/2026-10-27/list-swaps-that-work/photos/06-item5.jpg",
+        "runs/2026-10-27/list-swaps-that-work/photos/07-checklist.jpg"
+      ],
+      "title": "Out of eggs or milk? 5 swaps that work",
+      "text": "Egg substitute for baking: Which one are you trying first? Sources in the video.\n\nSources:\nEgg whites: King Arthur Baking, Guide to egg substitutes\nOne egg, for binding: King Arthur Baking, Guide to egg substitutes\nButtermilk: King Arthur Baking, How to bake dairy-free\nMilk in a bake: King Arthur Baking, Non-dairy milk for baking\nCheesy flavor: The Vegan Society, Guide to Vegan Food Alternatives\n\n#bakingtips #bakingscience #baking #recipefix",
+      "pinned_comment": "Baking around eggs or dairy? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-swaps-that-work"
+    }
+  },
+  "sources": [
+    {
+      "name": "King Arthur Baking, No eggs? Here's your guide for substituting",
+      "url": "https://www.kingarthurbaking.com/blog/2021/01/21/guide-for-substituting-eggs-best-egg-replacers",
+      "quote": "Aquafaba (liquid from canned chickpeas) Sub for 1 egg : 1/4 cup (57g) aquafaba … Pretty much the only egg substitute that whips up to a meringue like egg whites (!) … Combine 1 tablespoon flax meal or whole chia seeds with 3 tablespoons (42g) water and let sit for 5 to 10 minutes, until gelatinous"
+    },
+    {
+      "name": "King Arthur Baking, No eggs? Here's your guide for substituting",
+      "url": "https://www.kingarthurbaking.com/blog/2021/01/21/guide-for-substituting-eggs-best-egg-replacers",
+      "quote": "Aquafaba (liquid from canned chickpeas) Sub for 1 egg : 1/4 cup (57g) aquafaba … Pretty much the only egg substitute that whips up to a meringue like egg whites (!) … Combine 1 tablespoon flax meal or whole chia seeds with 3 tablespoons (42g) water and let sit for 5 to 10 minutes, until gelatinous"
+    },
+    {
+      "name": "King Arthur Baking, How to bake dairy-free",
+      "url": "https://www.kingarthurbaking.com/blog/2018/05/10/how-to-bake-dairy-free",
+      "quote": "Buttermilk : Make your own buttermilk by adding 1 tablespoon lemon juice or vinegar to 1 cup non-dairy milk. Let it rest for about 5 minutes before using in your recipe."
+    },
+    {
+      "name": "King Arthur Baking, Non-dairy milk for baking",
+      "url": "https://www.kingarthurbaking.com/blog/2024/08/12/best-non-dairy-milk-for-baking",
+      "quote": "Soy milk equals dairy milk in protein level (8 grams protein per 8-ounce serving)"
+    },
+    {
+      "name": "The Vegan Society, A Guide to Vegan Food Alternatives",
+      "url": "https://www.vegansociety.com/sites/default/files/uploads/downloads/Vegan_Guide_for_Childcare_Providers.pdf",
+      "quote": "Cheese – cashew*, almond or coconut-based cheeses and nutritional yeast for a cheesy flavour"
+    }
+  ],
+  "claims": [
+    "core.rewrites_steps"
+  ],
+  "assets": [
+    {
+      "id": "brand/recipefix-mark-512.png",
+      "provenance": "recipe-fix a82f8bb9:LAUNCH_KIT/assets/brand/recipefix-mark-512.png",
+      "licence": "first-party brand mark",
+      "sha256": "fcebd5205fadf3dfdddff83e288253498d98d06fa8c08b43444c3c06fb2cc84f"
+    },
+    {
+      "id": "gen-swaps-that-work-1-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a glass bowl of glossy whipped aquafaba with a whisk next to an open can of chickpeas",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "b6ca10999d51609b44521482757cec28c4a405c1e15fe1bfa039634a29ead508"
+    },
+    {
+      "id": "gen-swaps-that-work-2-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a small bowl of flax meal mixed with water and a spoon on a baking counter",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "066f9bfb6e941df99c94c0a91a3a5628744e767248fe2db00df786ad22c337fd"
+    },
+    {
+      "id": "gen-swaps-that-work-3-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a measuring cup of plant milk with a halved lemon beside it",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "7a5787ba3bedd14dae5268d0d9447b78f9ec380fe07cf946c2a76c4c9c2a45f8"
+    },
+    {
+      "id": "gen-swaps-that-work-4-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a carton of soy milk being poured into a mixing bowl of batter",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "315c48fb27bf851bb7beedc7ebdc0dca0862fe71a7889de244ab9be23db3735f"
+    },
+    {
+      "id": "gen-swaps-that-work-5-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a bowl of nutritional yeast flakes next to a bowl of pasta",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "ef4ab0921d818ed5ca0a616814d01eb2b465ef0ca00c916dda6cf9c5ce72c35c"
+    },
+    {
+      "id": "gen-swaps-that-work-hook-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a baking counter with a bowl of batter, a can of chickpeas, a jar of flax meal and a carton of soy milk, bright daylight",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "3b5952bb1cc4d6d2f1681de4cfe16b7fc0f39adfa679bbb1017271f0e9e4d5e9"
+    }
+  ],
+  "qa": {
+    "passed": true,
+    "checks": [
+      {
+        "id": "video.duration",
+        "passed": true,
+        "detail": "40.1 s (target 22–46 s: calm and readable, owner 2026-10-27)",
+        "problems": []
+      },
+      {
+        "id": "hook:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 12 words, file: 33 words, inverted: 31 words, rules removed: 35 words, white-text mask: 12 words, dark-text mask: 29 words)",
+        "problems": []
+      },
+      {
+        "id": "hook:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "hook:still.safe_zone",
+        "passed": true,
+        "detail": "6 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "hook:still.contrast",
+        "passed": true,
+        "detail": "min 10.04:1 over 6 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 5 words, file: 51 words, inverted: 40 words, rules removed: 47 words, white-text mask: 3 words, dark-text mask: 16 words)",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.contrast",
+        "passed": true,
+        "detail": "min 10.22:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 5 words, file: 23 words, inverted: 29 words, rules removed: 23 words, white-text mask: 3 words, dark-text mask: 15 words)",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "1 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 5.45:1 over 1 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 16 words, file: 51 words, inverted: 42 words, rules removed: 53 words, white-text mask: 14 words, dark-text mask: 29 words)",
+        "problems": []
+      },
+      {
+        "id": "item1:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1:still.safe_zone",
+        "passed": true,
+        "detail": "13 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item1:still.contrast",
+        "passed": true,
+        "detail": "min 8.81:1 over 13 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 7 words, file: 87 words, inverted: 83 words, rules removed: 87 words, white-text mask: 5 words, dark-text mask: 89 words)",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.safe_zone",
+        "passed": true,
+        "detail": "4 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.contrast",
+        "passed": true,
+        "detail": "min 17.30:1 over 4 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 7 words, file: 71 words, inverted: 58 words, rules removed: 71 words, white-text mask: 4 words, dark-text mask: 83 words)",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 5.54:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item2:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 16 words, file: 71 words, inverted: 59 words, rules removed: 78 words, white-text mask: 13 words, dark-text mask: 85 words)",
+        "problems": []
+      },
+      {
+        "id": "item2:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2:still.safe_zone",
+        "passed": true,
+        "detail": "11 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item2:still.contrast",
+        "passed": true,
+        "detail": "min 16.34:1 over 11 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 4 words, file: 87 words, inverted: 71 words, rules removed: 87 words, white-text mask: 2 words, dark-text mask: 10 words)",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.safe_zone",
+        "passed": true,
+        "detail": "1 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.contrast",
+        "passed": true,
+        "detail": "min 15.64:1 over 1 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 8 words, file: 94 words, inverted: 80 words, rules removed: 94 words, white-text mask: 5 words, dark-text mask: 24 words)",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 5.84:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item3:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item3:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 18 words, file: 92 words, inverted: 70 words, rules removed: 71 words, white-text mask: 16 words, dark-text mask: 23 words)",
+        "problems": []
+      },
+      {
+        "id": "item3:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item3:still.safe_zone",
+        "passed": true,
+        "detail": "13 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item3:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item3:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item3:still.contrast",
+        "passed": true,
+        "detail": "min 9.55:1 over 13 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item4-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item4-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 7 words, file: 19 words, inverted: 36 words, rules removed: 19 words, white-text mask: 4 words, dark-text mask: 8 words)",
+        "problems": []
+      },
+      {
+        "id": "item4-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item4-name:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item4-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item4-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item4-name:still.contrast",
+        "passed": true,
+        "detail": "min 11.16:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item4-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item4-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 7 words, file: 34 words, inverted: 47 words, rules removed: 31 words, white-text mask: 4 words, dark-text mask: 15 words)",
+        "problems": []
+      },
+      {
+        "id": "item4-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item4-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item4-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item4-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item4-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 5.81:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item4:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item4:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 16 words, file: 23 words, inverted: 30 words, rules removed: 21 words, white-text mask: 14 words, dark-text mask: 24 words)",
+        "problems": []
+      },
+      {
+        "id": "item4:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item4:still.safe_zone",
+        "passed": true,
+        "detail": "11 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item4:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item4:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item4:still.contrast",
+        "passed": true,
+        "detail": "min 10.14:1 over 11 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item5-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item5-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 5 words, file: 24 words, inverted: 49 words, rules removed: 24 words, white-text mask: 3 words, dark-text mask: 38 words)",
+        "problems": []
+      },
+      {
+        "id": "item5-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item5-name:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item5-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item5-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item5-name:still.contrast",
+        "passed": true,
+        "detail": "min 14.42:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item5-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item5-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 7 words, file: 49 words, inverted: 56 words, rules removed: 49 words, white-text mask: 4 words, dark-text mask: 37 words)",
+        "problems": []
+      },
+      {
+        "id": "item5-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item5-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item5-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item5-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item5-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 6.61:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item5:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item5:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 13 words, file: 40 words, inverted: 74 words, rules removed: 39 words, white-text mask: 11 words, dark-text mask: 44 words)",
+        "problems": []
+      },
+      {
+        "id": "item5:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item5:still.safe_zone",
+        "passed": true,
+        "detail": "8 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item5:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item5:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item5:still.contrast",
+        "passed": true,
+        "detail": "min 10.65:1 over 8 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "close:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_readback",
+        "passed": true,
+        "detail": "6 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 27 words, file: 35 words, inverted: 36 words, rules removed: 33 words, white-text mask: 30 words, dark-text mask: 36 words)",
+        "problems": []
+      },
+      {
+        "id": "close:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "close:still.safe_zone",
+        "passed": true,
+        "detail": "13 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "close:still.contrast",
+        "passed": true,
+        "detail": "min 18.07:1 over 13 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "copy.platform_rules",
+        "passed": true,
+        "detail": "reads human, no forbidden claims, lengths",
+        "problems": []
+      },
+      {
+        "id": "knowledge.product_posts",
+        "passed": true,
+        "detail": "release receipt present",
+        "problems": []
+      }
+    ]
+  },
+  "cost_usd": 0.54726,
+  "disclosures": {
+    "ai_voice": false,
+    "tiktok_is_aigc": true,
+    "images": "generated ingredient stills (candid style), not photos of a specific product",
+    "knowledge_commit": "ad17c99162a47c769abfb70cd62f0bfb2f2e31e3"
+  }
+}

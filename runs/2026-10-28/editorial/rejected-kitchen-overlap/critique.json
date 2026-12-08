@@ -1,0 +1,61 @@
+{
+  "verdict": "revise",
+  "scores": {
+    "stop": 7,
+    "stay": 5,
+    "engage": 5,
+    "human": 7
+  },
+  "cringe": [
+    "“A bit bitter” feels too casual/vague for a correction slide and weakens the credibility of the baking-powder point.",
+    "The post starts as a strong flour-vs-sugar myth, then becomes a mixed kitchen-myth roundup; that feels slightly packaged instead of authored.",
+    "Tiny source text is technically present but not viewer-useful on mobile."
+  ],
+  "pro_team_would_post": false,
+  "would_leave_at": "around 11.0 s, when the second myth appears as a mostly static text card after the first payoff has already been delivered",
+  "first_impression": "The opening hook is genuinely useful and visually tasteful, but the video turns into a slow, static fact roundup instead of building on the strongest idea.",
+  "problems": [
+    "Actual first payoff: 5.0 s, when the viewer gets the useful number: 120 g vs 198 g for flour vs sugar.",
+    "The best concept is the cover claim, “Same cup. 78 grams apart,” but the video only spends one section on it before switching topics.",
+    "Exit moment risk: the second slide at 11.0 s feels like a new, less visually compelling mini-post rather than a continuation of the first hook.",
+    "The video is long for three simple corrections because each text card sits nearly unchanged for several seconds.",
+    "The powder/soda section is the weakest visual beat: a still bowl and can with centered text feels closest to a generic educational template.",
+    "The turkey section is useful but visually unappetizing and disconnected from the baking-focused opening.",
+    "The final recap repeats information the viewer has already read, so it functions more like a summary slide than a new reward.",
+    "Source text is very small and low-value for a viewer; it signals credibility but is hard to actually use.",
+    "The caption says “Sources in the video,” but the sources are too tiny to meaningfully inspect while watching.",
+    "The post has a clear save reason, but not much comment/share reason beyond “which myth did you grow up with?”"
+  ],
+  "fixes": [
+    "Make this one post about measuring by weight: keep the flour vs sugar hook and show 2–3 common baking ingredients with their cup weights instead of jumping to turkey thawing.",
+    "If keeping the three-myth structure, open with a broader hook like “3 kitchen myths that quietly ruin recipes” so the turkey and powder/soda sections feel intentional.",
+    "Cut repeated hold time: once a correction is readable at a calm pace, move on instead of leaving the same card onscreen for 5–6 seconds.",
+    "Replace “A bit bitter” with a more precise consequence, for example: “Too much powder can taste metallic and change texture.”",
+    "For the powder/soda section, use footage that demonstrates the difference: a spoon of soda, a spoon of powder, or batter reaction/texture, not just a static bowl and can.",
+    "For the turkey section, consider making it a separate holiday food-safety post unless the series is explicitly “kitchen myths,” not baking myths.",
+    "Make the final slide more saveable by formatting it as a clean checklist: “Save this: flour 120 g/cup, sugar 198 g/cup, baking powder swap 3x, turkey thaw 1 day per 4–5 lb.”",
+    "Increase source legibility or move full citations to caption while keeping in-video source labels simple and readable.",
+    "Use left-aligned text consistently on the recap slide and avoid placing dense text over the busiest part of the fridge image.",
+    "Add one sharper comment prompt in the final frame or caption, such as “Which one did your family teach you?”"
+  ],
+  "samples": [
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 5,
+        "engage": 5,
+        "human": 7
+      },
+      "cringe": [
+        "“A bit bitter” feels too casual/vague for a correction slide and weakens the credibility of the baking-powder point.",
+        "The post starts as a strong flour-vs-sugar myth, then becomes a mixed kitchen-myth roundup; that feels slightly packaged instead of authored.",
+        "Tiny source text is technically present but not viewer-useful on mobile."
+      ],
+      "pro_team_would_post": false
+    }
+  ],
+  "model": "gpt-5.5",
+  "cost_usd": 0.02589,
+  "at": "2026-10-28T19:21:44.498Z",
+  "reviewedCreativeDigest": "27b5345f3d14319ea66d8eb44dc3b4b8db59006c2d582de1e2595231e6e8ef8b"
+}

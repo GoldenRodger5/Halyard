@@ -1,0 +1,163 @@
+{
+  "brand": "recipefix",
+  "approved": false,
+  "approvedBy": "",
+  "approvedAt": "",
+  "creativeDigest": "ca5417f161c1715454aad837c3df7da569a6124eb2ca7c46be15eb0b75bb42f7",
+  "posts": [
+    "tiktok",
+    "instagram_reel",
+    "youtube",
+    "x",
+    "threads",
+    "tiktok_photos"
+  ],
+  "scheduledTime": null,
+  "accounts": {
+    "tiktok": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "videoCoverTimestamp": 400
+      }
+    },
+    "instagram_reel": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "instagram",
+        "mediaType": "reel"
+      }
+    },
+    "youtube": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "youtube",
+        "title": "What does may contain mean? | Label rules #1 #shorts",
+        "privacyStatus": "public",
+        "shouldNotifySubscribers": false,
+        "containsSyntheticMedia": true
+      }
+    },
+    "x": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "twitter"
+      }
+    },
+    "threads": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "threads"
+      }
+    },
+    "tiktok_photos": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "autoAddMusic": false,
+        "imageCoverIndex": 0,
+        "title": "5 food label rules most people get wrong"
+      }
+    }
+  },
+  "captionAndMedia": {
+    "tiktok": {
+      "platform": "tiktok",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-label-rules/list-label-rules.mp4"
+      ],
+      "text": "What does may contain mean? Send this to someone who reads every label.\n\nSources:\n\"May contain\": FDA, Food Allergies\n\"Gluten-free\": FDA, Gluten-Free Labeling Q&A\nCoconut: FDA, Food Allergen Labeling FAQ\nPeanuts: FARE (Food Allergy Research & Education)\nClams and mussels: FDA, Food Allergen Q&A Guidance (Edition 5)\n\n#foodlabels #readthelabel #foodfacts #recipefix",
+      "ai_voice": false,
+      "cover_ms": 400,
+      "pinned_comment": "Cooking around an allergy? RecipeFix rewrites your recipe for it, steps included. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-label-rules"
+    },
+    "instagram_reel": {
+      "platform": "instagram",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-label-rules/list-label-rules.mp4"
+      ],
+      "text": "What does may contain mean? Send this to someone who reads every label.\n\n\"May contain\": FDA, Food Allergies\n\"Gluten-free\": FDA, Gluten-Free Labeling Q&A\nCoconut: FDA, Food Allergen Labeling FAQ\nPeanuts: FARE (Food Allergy Research & Education)\nClams and mussels: FDA, Food Allergen Q&A Guidance (Edition 5)\n\nCooking around an allergy? RecipeFix rewrites your recipe for it, steps included. Save this for your next grocery run.\n\n#foodlabels #readthelabel #foodfacts #recipefix",
+      "ai_voice": false,
+      "pinned_comment": "Cooking around an allergy? RecipeFix rewrites your recipe for it, steps included. recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-label-rules"
+    },
+    "youtube": {
+      "platform": "youtube",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-label-rules/list-label-rules.mp4"
+      ],
+      "title": "What does may contain mean? | Label rules #1 #shorts",
+      "text": "5 food label rules most people get wrong.\n\n\"May contain\": FDA, Food Allergies\n\"Gluten-free\": FDA, Gluten-Free Labeling Q&A\nCoconut: FDA, Food Allergen Labeling FAQ\nPeanuts: FARE (Food Allergy Research & Education)\nClams and mussels: FDA, Food Allergen Q&A Guidance (Edition 5)\n\nCooking around an allergy? RecipeFix rewrites your recipe for it, steps included. https://recipefix.app",
+      "ai_voice": false,
+      "pinned_comment": "Cooking around an allergy? RecipeFix rewrites your recipe for it, steps included. recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=list-label-rules"
+    },
+    "x": {
+      "platform": "x",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-label-rules/list-label-rules.mp4"
+      ],
+      "text": "5 food label rules most people get wrong. Send this to someone who reads every label.",
+      "thread": [
+        "\"May contain\": FDA, Food Allergies\n\"Gluten-free\": FDA, Gluten-Free Labeling Q&A\nCoconut: FDA, Food Allergen Labeling FAQ\nPeanuts: FARE (Food Allergy Research & Education)\nClams and mussels: FDA, Food Allergen Q&A Guidance (Edition 5)"
+      ],
+      "pinned_comment": "Cooking around an allergy? RecipeFix rewrites your recipe for it, steps included. recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=list-label-rules"
+    },
+    "threads": {
+      "platform": "threads",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-label-rules/list-label-rules.mp4"
+      ],
+      "text": "5 food label rules most people get wrong. Send this to someone who reads every label.",
+      "thread": [
+        "\"May contain\": FDA, Food Allergies\n\"Gluten-free\": FDA, Gluten-Free Labeling Q&A\nCoconut: FDA, Food Allergen Labeling FAQ\nPeanuts: FARE (Food Allergy Research & Education)\nClams and mussels: FDA, Food Allergen Q&A Guidance (Edition 5)"
+      ],
+      "pinned_comment": "Cooking around an allergy? RecipeFix rewrites your recipe for it, steps included. recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=list-label-rules"
+    },
+    "tiktok_photos": {
+      "platform": "tiktok",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-27/list-label-rules/photos/01-cover.jpg",
+        "runs/2026-10-27/list-label-rules/photos/02-item1.jpg",
+        "runs/2026-10-27/list-label-rules/photos/03-item2.jpg",
+        "runs/2026-10-27/list-label-rules/photos/04-item3.jpg",
+        "runs/2026-10-27/list-label-rules/photos/05-item4.jpg",
+        "runs/2026-10-27/list-label-rules/photos/06-item5.jpg",
+        "runs/2026-10-27/list-label-rules/photos/07-checklist.jpg"
+      ],
+      "title": "5 food label rules most people get wrong",
+      "text": "What does may contain mean? Send this to someone who reads every label.\n\nSources:\n\"May contain\": FDA, Food Allergies\n\"Gluten-free\": FDA, Gluten-Free Labeling Q&A\nCoconut: FDA, Food Allergen Labeling FAQ\nPeanuts: FARE (Food Allergy Research & Education)\nClams and mussels: FDA, Food Allergen Q&A Guidance (Edition 5)\n\n#foodlabels #readthelabel #foodfacts #recipefix",
+      "pinned_comment": "Cooking around an allergy? RecipeFix rewrites your recipe for it, steps included. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-label-rules"
+    }
+  }
+}

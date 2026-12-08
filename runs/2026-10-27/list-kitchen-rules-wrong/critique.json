@@ -1,0 +1,86 @@
+{
+  "verdict": "revise",
+  "scores": {
+    "stop": 7,
+    "stay": 7,
+    "engage": 5,
+    "human": 7
+  },
+  "cringe": [
+    "The repeated “Hidden:” label feels a little templated/AI and not like natural food-editor language.",
+    "The mountain-window boiling-water shot looks slightly too perfect/stock-photo and may read as AI-generated.",
+    "The final recap card is cramped and looks like a screenshot of a note/app rather than a polished food-brand graphic."
+  ],
+  "pro_team_would_post": false,
+  "would_leave_at": "around 14s, after the second myth resolves and the pacing feels predictable",
+  "first_impression": "Useful food-science myth-busting with nice moody kitchen visuals, but it moves too slowly and feels a bit template-driven.",
+  "problems": [
+    "The hook is solid, but the first cover/intro holds for about 3 seconds before delivering any payoff.",
+    "Each myth follows the exact same rhythm, which makes the video feel repetitive by item 2 or 3.",
+    "The total runtime feels long for five simple corrections; several frames repeat the same text for too long.",
+    "The red “Hidden:” callouts are useful but the wording is awkward and slightly clickbaity.",
+    "Final summary card has small type and too much packed into one white box; it may be hard to read on mobile, especially with platform UI.",
+    "Some source text is very small and placed low, where captions/buttons could interfere.",
+    "The turkey item is useful but less everyday than the baking items, so the list feels slightly mixed between baking myths and general kitchen rules.",
+    "The “Water boils at 212°F” example depends on altitude, so viewers at sea level may feel it is more caveat than myth."
+  ],
+  "fixes": [
+    "Cut the intro to 1 second max; get to myth 1 faster.",
+    "Shorten each myth to a 3-beat structure: myth, correction, why it matters — about 4-5 seconds per item.",
+    "Replace “Hidden:” with clearer labels like “Reality:” or “The fix:”.",
+    "Add a stronger first-frame hook, e.g. “5 kitchen rules quietly ruining your recipes” or “You were taught these wrong.”",
+    "Vary the layouts between myths so it does not feel like the same template five times.",
+    "Make sources larger or move them to a dedicated end card; keep in-frame source labels readable but not tiny.",
+    "Redesign the final recap as a clean checklist with larger text, fewer thumbnails, and more breathing room.",
+    "Consider swapping the turkey myth for another everyday baking/cooking myth unless this is intended for Thanksgiving season.",
+    "Tighten copy: for example, “1 cup flour ≠ 1 cup sugar by weight” and “At 5,000 ft, water boils around 202°F.”"
+  ],
+  "samples": [
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 6,
+        "engage": 5,
+        "human": 7
+      },
+      "cringe": [
+        "The repeated “Hidden:” label feels a little templated/AI and not like natural food-editor language.",
+        "The mountain-window boiling-water shot looks slightly too perfect/stock-photo and may read as AI-generated.",
+        "The final recap card is cramped and looks like a screenshot of a note/app rather than a polished food-brand graphic."
+      ],
+      "pro_team_would_post": false
+    },
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 7,
+        "engage": 5,
+        "human": 6
+      },
+      "cringe": [
+        "The repeated 'Hidden:' label feels templated and a little clickbait-y.",
+        "The mountain-window boiling-water shot looks stock/AI-perfect and less believable than the other kitchen images.",
+        "The recap card is too tiny and busy for mobile, especially with thumbnails and red icons."
+      ],
+      "pro_team_would_post": false
+    },
+    {
+      "scores": {
+        "stop": 6,
+        "stay": 7,
+        "engage": 5,
+        "human": 7
+      },
+      "cringe": [
+        "The repeated “Hidden:” label feels a little templated and clickbait-y.",
+        "The mountain-window boiling-water shot looks staged/AI-ish and distracts from the food-science point.",
+        "The final “real numbers” card is too small and dense for a phone screen.",
+        "“3 tsp powder for 1 tsp soda. A bit bitter.” is useful but awkwardly phrased."
+      ],
+      "pro_team_would_post": false
+    }
+  ],
+  "model": "gpt-5.5",
+  "cost_usd": 0.08037,
+  "at": "2026-10-27T19:03:36.967Z"
+}

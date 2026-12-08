@@ -1,0 +1,152 @@
+{
+  "kind": "warnings",
+  "look": "native",
+  "label": "Hidden gluten",
+  "hook": {
+    "text": "5 foods that can secretly contain gluten",
+    "photo": "gen-hidden-gluten-hook-tall.jpg",
+    "start": 0,
+    "end": 78,
+    "audio": null
+  },
+  "items": [
+    {
+      "n": 1,
+      "name": "Soy sauce",
+      "guess": "What's hiding in it?",
+      "stamp": "Wheat",
+      "line": "Brewed with wheat. Swap: gluten-free tamari.",
+      "quote": "Soy sauce (though tamari made without wheat is gluten-free)",
+      "hlAt": 38,
+      "hlLen": 5,
+      "source": "Celiac Disease Foundation",
+      "photo": "gen-hidden-gluten-1-tall.jpg",
+      "start": 78,
+      "end": 258,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 2,
+      "name": "Malt vinegar",
+      "stamp": "Malt",
+      "line": "Malt is a gluten source, vinegar included.",
+      "quote": "Malt in various forms including: malted barley flour, malted milk or…",
+      "hlAt": 0,
+      "hlLen": 4,
+      "source": "Celiac Disease Foundation",
+      "photo": "gen-hidden-gluten-2-tall.jpg",
+      "start": 258,
+      "end": 438,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 3,
+      "name": "Gravy",
+      "stamp": "Wheat flour",
+      "line": "Many gravies are thickened with it.",
+      "quote": "Sauces & Gravies (many use wheat flour as a thickener)",
+      "hlAt": 27,
+      "hlLen": 11,
+      "source": "Celiac Disease Foundation",
+      "photo": "gen-hidden-gluten-3-tall.jpg",
+      "start": 438,
+      "end": 606,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 4,
+      "name": "\"Wheat-free\" labels",
+      "stamp": "Rye, barley",
+      "line": "Can still mean rye or barley. Look for gluten-free.",
+      "quote": "…They may still contain spelt (a form of wheat), rye, or barley-based ingredients that are not gluten-free.",
+      "hlAt": 49,
+      "hlLen": 14,
+      "source": "Celiac Disease Foundation",
+      "photo": "gen-hidden-gluten-4-tall.jpg",
+      "start": 606,
+      "end": 804,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 5,
+      "name": "Canned cream of mushroom",
+      "stamp": "Wheat flour",
+      "line": "Campbell's classic condensed can lists it.",
+      "quote": "…CANOLA, AND/OR SOYBEAN), MODIFIED CORNSTARCH, WHEAT FLOUR, SALT, CREAM, WHEY, SOY PROTEIN CONCENTRATE, MONOSODIUM GLUTAMATE,…",
+      "hlAt": 47,
+      "hlLen": 11,
+      "source": "Campbell's cream of mushroom label",
+      "photo": "gen-hidden-gluten-5-tall.jpg",
+      "start": 804,
+      "end": 972,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 6,
+      "name": "Quinoa",
+      "stamp": "Gluten-free",
+      "line": "Naturally gluten-free. Check for cross-contact.",
+      "quote": "…seeds, and other starchy foods are naturally gluten-free: … Millet … Quinoa … Rice … Sorghum … Teff",
+      "hlAt": 46,
+      "hlLen": 11,
+      "source": "Celiac Disease Foundation",
+      "photo": "gen-hidden-gluten-6-tall.jpg",
+      "start": 972,
+      "end": 1134,
+      "twist": true,
+      "audio": null
+    }
+  ],
+  "close": {
+    "start": 1134,
+    "title": "Check the label",
+    "tips": [
+      {
+        "name": "Soy sauce",
+        "stamp": "Wheat",
+        "ok": false,
+        "photo": "gen-hidden-gluten-1-tall.jpg"
+      },
+      {
+        "name": "Malt vinegar",
+        "stamp": "Malt",
+        "ok": false,
+        "photo": "gen-hidden-gluten-2-tall.jpg"
+      },
+      {
+        "name": "Gravy",
+        "stamp": "Wheat flour",
+        "ok": false,
+        "photo": "gen-hidden-gluten-3-tall.jpg"
+      },
+      {
+        "name": "\"Wheat-free\" labels",
+        "stamp": "Rye, barley",
+        "ok": false,
+        "photo": "gen-hidden-gluten-4-tall.jpg"
+      },
+      {
+        "name": "Canned cream of mushroom",
+        "stamp": "Wheat flour",
+        "ok": false,
+        "photo": "gen-hidden-gluten-5-tall.jpg"
+      },
+      {
+        "name": "Quinoa",
+        "stamp": "Gluten-free",
+        "ok": true,
+        "photo": "gen-hidden-gluten-6-tall.jpg"
+      }
+    ],
+    "save": "",
+    "note": "Recipes and brands vary. Check labels for the words gluten-free.",
+    "photo": "gen-hidden-gluten-6-tall.jpg"
+  },
+  "sfx": null,
+  "_fx": "sfx-whoosh.wav"
+}

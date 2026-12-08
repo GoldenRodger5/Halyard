@@ -1,0 +1,6 @@
+import{readFileSync}from'node:fs';
+for(const line of readFileSync('/Users/isaacmineo/PROJECT_2025/Halyard/.env','utf8').split(/\r?\n/)){const m=line.match(/^(ELEVENLABS_API_KEY|ELEVENLABS_VOICE_ID)=(.*)$/);if(m&&!process.env[m[1]!])process.env[m[1]!]=m[2]!.trim().replace(/^['"]|['"]$/g,'');}
+process.env.ELEVENLABS_VOICE_ID = 'CwhRBWXzGAHq8TQ4Fs17';process.env.MK_ELEVENLABS_MODEL='eleven_v4';
+const base=globalThis.fetch;let voiceCalls=0;globalThis.fetch=(input,init)=>{const u=String(input instanceof Request?input.url:input);if(/api\.(openai|anthropic)\.com/.test(u))throw new Error('No image/text generation in real-motion cut');if(u.includes('api.elevenlabs.io')&&++voiceCalls>12)throw new Error('Finite narration budget: 12 calls maximum');return base(input,init);};
+async function main(){const{makeList}=await import('../../../packages/marketing/src/formats/list.js');for(const id of process.argv.slice(2).length?process.argv.slice(2):['hidden-dairy','hidden-gluten','kitchen-rules-wrong']){const r=await makeList(id,{voice:true,date:'2026-10-28-real-motion-roger'});console.log(JSON.stringify({id:r.id,passed:r.qa.passed,failed:r.qa.checks.filter(c=>!c.passed),voiceCalls}));}}
+main().catch(e=>{console.error(e.message);process.exitCode=1;});

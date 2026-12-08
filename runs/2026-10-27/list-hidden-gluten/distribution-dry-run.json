@@ -1,0 +1,164 @@
+{
+  "brand": "recipefix",
+  "approved": false,
+  "approvedBy": "",
+  "approvedAt": "",
+  "creativeDigest": "b65e197e920a118af871fb345b1e11b14057ec0f8736f5cf694cc419cc39ad4a",
+  "posts": [
+    "tiktok",
+    "instagram_reel",
+    "youtube",
+    "x",
+    "threads",
+    "tiktok_photos"
+  ],
+  "scheduledTime": null,
+  "accounts": {
+    "tiktok": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "videoCoverTimestamp": 400
+      }
+    },
+    "instagram_reel": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "instagram",
+        "mediaType": "reel"
+      }
+    },
+    "youtube": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "youtube",
+        "title": "Hidden gluten foods | Hidden gluten #1 #shorts",
+        "privacyStatus": "public",
+        "shouldNotifySubscribers": false,
+        "containsSyntheticMedia": true
+      }
+    },
+    "x": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "twitter"
+      }
+    },
+    "threads": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "threads"
+      }
+    },
+    "tiktok_photos": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "autoAddMusic": false,
+        "imageCoverIndex": 0,
+        "title": "5 foods that can secretly contain gluten"
+      }
+    }
+  },
+  "captionAndMedia": {
+    "tiktok": {
+      "platform": "tiktok",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-hidden-gluten/list-hidden-gluten.mp4"
+      ],
+      "text": "Hidden gluten foods: Send this to someone who cooks gluten-free.\n\nSources:\nSoy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\nGravy: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nCanned cream of mushroom: Campbell's cream of mushroom label\nQuinoa: Celiac Disease Foundation, Gluten-Free Foods\n\n#glutenfree #celiacfriendly #foodtok #recipefix",
+      "ai_voice": false,
+      "cover_ms": 400,
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-hidden-gluten"
+    },
+    "instagram_reel": {
+      "platform": "instagram",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-hidden-gluten/list-hidden-gluten.mp4"
+      ],
+      "text": "Hidden gluten foods: Send this to someone who cooks gluten-free.\n\nSoy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\nGravy: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nCanned cream of mushroom: Campbell's cream of mushroom label\nQuinoa: Celiac Disease Foundation, Gluten-Free Foods\n\nCooking gluten-free? RecipeFix rewrites your recipe, steps included. Save this for your next grocery run.\n\n#glutenfree #celiacfriendly #foodtok #recipefix",
+      "ai_voice": false,
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-hidden-gluten"
+    },
+    "youtube": {
+      "platform": "youtube",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-hidden-gluten/list-hidden-gluten.mp4"
+      ],
+      "title": "Hidden gluten foods | Hidden gluten #1 #shorts",
+      "text": "5 foods that can secretly contain gluten.\n\nSoy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\nGravy: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nCanned cream of mushroom: Campbell's cream of mushroom label\nQuinoa: Celiac Disease Foundation, Gluten-Free Foods\n\nCooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app",
+      "ai_voice": false,
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=list-hidden-gluten"
+    },
+    "x": {
+      "platform": "x",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-hidden-gluten/list-hidden-gluten.mp4"
+      ],
+      "text": "5 foods that can secretly contain gluten. Send this to someone who cooks gluten-free.",
+      "thread": [
+        "Soy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\nGravy: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nCanned cream of mushroom: Campbell's cream"
+      ],
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=list-hidden-gluten"
+    },
+    "threads": {
+      "platform": "threads",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-hidden-gluten/list-hidden-gluten.mp4"
+      ],
+      "text": "5 foods that can secretly contain gluten. Send this to someone who cooks gluten-free.",
+      "thread": [
+        "Soy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\nGravy: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nCanned cream of mushroom: Campbell's cream of mushroom label\nQuinoa: Celiac Disease Foundation, Gluten-Free Foods"
+      ],
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=list-hidden-gluten"
+    },
+    "tiktok_photos": {
+      "platform": "tiktok",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-27/list-hidden-gluten/photos/01-cover.jpg",
+        "runs/2026-10-27/list-hidden-gluten/photos/02-item1.jpg",
+        "runs/2026-10-27/list-hidden-gluten/photos/03-item2.jpg",
+        "runs/2026-10-27/list-hidden-gluten/photos/04-item3.jpg",
+        "runs/2026-10-27/list-hidden-gluten/photos/05-item4.jpg",
+        "runs/2026-10-27/list-hidden-gluten/photos/06-item5.jpg",
+        "runs/2026-10-27/list-hidden-gluten/photos/07-item6.jpg",
+        "runs/2026-10-27/list-hidden-gluten/photos/08-checklist.jpg"
+      ],
+      "title": "5 foods that can secretly contain gluten",
+      "text": "Hidden gluten foods: Send this to someone who cooks gluten-free.\n\nSources:\nSoy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\nGravy: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nCanned cream of mushroom: Campbell's cream of mushroom label\nQuinoa: Celiac Disease Foundation, Gluten-Free Foods\n\n#glutenfree #celiacfriendly #foodtok #recipefix",
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-hidden-gluten"
+    }
+  }
+}

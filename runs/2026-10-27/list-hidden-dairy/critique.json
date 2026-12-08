@@ -1,0 +1,90 @@
+{
+  "verdict": "revise",
+  "scores": {
+    "stop": 7,
+    "stay": 7,
+    "engage": 6,
+    "human": 7
+  },
+  "cringe": [
+    "The recap card looks templated and a bit AI/canva-ish compared with the more natural photo slides.",
+    "Some phrasing is stiff: “this milk protein,” “Ingredients vary by brand and kitchen,” “Ask when buying.”",
+    "The serif “Check the label” end card clashes with the rest of the bold sans style and feels like a generic wellness template."
+  ],
+  "pro_team_would_post": false,
+  "would_leave_at": "around 13.1s, when the hot dog explanation briefly fades too low-contrast and the pacing starts to feel repetitive",
+  "first_impression": "Useful allergy info with appetizing real food photos, but the design and pacing feel a little homemade-template rather than polished brand content.",
+  "problems": [
+    "The cover is strong enough to stop someone in the allergy niche, but the hot dog photo with mustard is not instantly “hidden dairy” surprising unless the viewer reads the text.",
+    "The first two seconds repeat the cover with only a small added line, which slows the hook.",
+    "Several slides use the same structure: food name, hidden ingredient, explanation, source; it becomes predictable by item 3.",
+    "Some white text sits over busy or darkened food backgrounds and loses punch, especially during fade transitions.",
+    "The end recap card is too small and dense for mobile; the thumbnail images and red labels are hard to scan quickly.",
+    "The final card has a different visual language: serif title, white box, tiny disclaimer, and blurred steak background make it feel less premium.",
+    "The source text is credible but very tiny and sometimes visually noisy.",
+    "The claim on canned tuna saying “Hidden: some brands” feels weaker and less specific than the others.",
+    "The video is quite long for a simple 5-item list; each item gets multiple seconds even when the takeaway is simple.",
+    "There is no strong emotional payoff or save/share prompt on the final frame beyond the caption."
+  ],
+  "fixes": [
+    "Cut the opening duplicate: show the cover for under 1 second, then move immediately to item 1.",
+    "Make the hook more specific: “Dairy-free? These 5 foods can still contain milk proteins.”",
+    "Use one consistent card system: item number top, food name large, hidden ingredient in a red pill, one short explanation line.",
+    "Speed up each item: food name for 0.5s, hidden ingredient for 1s, explanation for 1.5s; aim for 22–28 seconds total.",
+    "Replace stiff wording with sharper copy: “Nondairy doesn’t always mean milk-free,” “Casein can be used as a binder,” “Some tuna brands add casein,” “Shrimp may be milk-dipped to reduce odor,” “Steaks are often finished with butter.”",
+    "Redesign the recap as a clean saveable checklist with larger type and no tiny thumbnails, or use simple icons instead.",
+    "Make the final CTA explicit: “Save this before your next grocery run” or “Send to the person who checks labels.”",
+    "Keep the same sans-serif typography throughout; drop the serif end-card title.",
+    "Increase contrast behind text with a consistent subtle black gradient instead of full-frame dimming that makes the food look muddy.",
+    "Move source text to a consistent lower-safe area and make it slightly larger, or put sources in the caption only and use a small “Sources in caption” note.",
+    "For canned tuna, change the red pill from “some brands” to “casein” and explain “not common, but listed on some labels” to keep the format consistent.",
+    "Avoid fade states where text becomes semi-transparent over the food; use quick cuts or solid text animations instead."
+  ],
+  "samples": [
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 7,
+        "engage": 6,
+        "human": 7
+      },
+      "cringe": [
+        "The title says “these 5” while the first frame already gives away “#5 is at the steakhouse,” which feels like a cheap retention trick.",
+        "End-card design switches to a serif heading and tiny checklist card, making it feel more templated than the rest.",
+        "“Hidden: some brands” is awkward because it isn’t an ingredient; it reads like filler copy."
+      ],
+      "pro_team_would_post": false
+    },
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 7,
+        "engage": 6,
+        "human": 6
+      },
+      "cringe": [
+        "The recap card looks templated and a bit AI/canva-ish compared with the more natural photo slides.",
+        "Some phrasing is stiff: “this milk protein,” “Ingredients vary by brand and kitchen,” “Ask when buying.”",
+        "The serif “Check the label” end card clashes with the rest of the bold sans style and feels like a generic wellness template."
+      ],
+      "pro_team_would_post": false
+    },
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 6,
+        "engage": 5,
+        "human": 7
+      },
+      "cringe": [
+        "The recap card feels a little templated and crowded compared with the more natural photo slides.",
+        "\"Hidden: some brands\" is awkward because it is not an ingredient and reads like a placeholder.",
+        "The steak example says restaurant steak while showing home-cooked steak, which slightly breaks trust."
+      ],
+      "pro_team_would_post": false
+    }
+  ],
+  "model": "gpt-5.5",
+  "cost_usd": 0.0786,
+  "at": "2026-10-27T18:43:57.700Z"
+}

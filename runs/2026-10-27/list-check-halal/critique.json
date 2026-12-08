@@ -1,0 +1,89 @@
+{
+  "verdict": "revise",
+  "scores": {
+    "stop": 7,
+    "stay": 6,
+    "engage": 7,
+    "human": 7
+  },
+  "cringe": [
+    "The phrasing “Hidden: 25% stays” and “Hidden: 75% stays” feels awkward and slightly clickbaity.",
+    "The tiny legal source lines look more like a compliance deck than a social post.",
+    "The final checklist switches to a different serif/title style and feels templated compared with the rest."
+  ],
+  "pro_team_would_post": false,
+  "would_leave_at": "around 19-20s, when the vanilla extract section repeats the same slow reveal pattern",
+  "first_impression": "Useful halal cooking info with tasteful kitchen imagery, but it drags and feels more like a legal fact sheet than a sharp social post.",
+  "problems": [
+    "The video is too long for the amount of information; each ingredient takes 5-7 seconds with the same title/reveal/explanation rhythm.",
+    "The hook is decent, but the first frame is visually dark and cluttered, so it does not hit as hard as it could.",
+    "Several source citations are too small to read on mobile and may sit near areas where platform UI could compete.",
+    "The repeated layout becomes predictable by item 3, reducing retention.",
+    "The alcohol retention points are interesting, but the wording is not instantly clear; “25% stays” needs context before the viewer processes it.",
+    "The final summary card is useful but visually weaker: small thumbnails, dense text, and a different typography mood.",
+    "Some lines sound stiff, especially “The legal US minimum. Flavoring has less, not none.”",
+    "The post gives facts but does not include a practical halal-safe action for every item as clearly as it could."
+  ],
+  "fixes": [
+    "Cut the runtime to 18-24 seconds: show each ingredient in about 3-4 seconds max.",
+    "Make the opening hook more direct: “5 common recipe ingredients that may not be halal” or “These 5 ingredients can quietly break a halal recipe.”",
+    "Use a brighter, tighter crop for the cover with less empty stove space and stronger contrast behind the title.",
+    "Replace “Hidden: 25% stays” with clearer wording like “Alcohol doesn’t fully cook off” or “After 1 hour, about 25% can remain.”",
+    "Replace “Hidden: 75% stays” with “Flambé burns off less than you think” or “About 75% can remain.”",
+    "Move citations into the caption or a final small “Sources in caption” note instead of putting tiny CFR text on every slide.",
+    "Give every item a quick practical swap: pie crust: butter/shortening; gummies: halal gelatin/pectin/agar; vanilla: alcohol-free vanilla; wine: stock/verjuice; flambé: skip or use non-alcoholic substitute.",
+    "Make the final checklist match the main design system: same sans-serif font, larger type, less thumbnail clutter, and one clean red warning label per row.",
+    "Vary the pacing: use a fast montage of all 5 at the start, then quick explainers, instead of repeating the same reveal structure five times.",
+    "Consider ending with a stronger save/share CTA on screen: “Save this before baking for someone halal.”"
+  ],
+  "samples": [
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 6,
+        "engage": 7,
+        "human": 7
+      },
+      "cringe": [
+        "The phrasing “Hidden: 25% stays” and “Hidden: 75% stays” feels awkward and slightly clickbaity.",
+        "The tiny legal source lines look more like a compliance deck than a social post.",
+        "The final checklist switches to a different serif/title style and feels templated compared with the rest."
+      ],
+      "pro_team_would_post": false
+    },
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 6,
+        "engage": 6,
+        "human": 7
+      },
+      "cringe": [
+        "The final checklist card looks templated and slightly cheap compared with the real kitchen photos.",
+        "The repeated 'Hidden:' format starts to feel like a generic AI/listicle device.",
+        "'25% stays' and '75% stays' are a bit awkwardly phrased and may invite nitpicky comments.",
+        "Tiny legal source text is too small to read on mobile and feels like credibility theater rather than useful sourcing."
+      ],
+      "pro_team_would_post": false
+    },
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 7,
+        "engage": 7,
+        "human": 7
+      },
+      "cringe": [
+        "“Hidden” is a little overused and feels clickbait-y by the 4th/5th item.",
+        "“25% stays” and “75% stays” sound awkward/robotic; “retained” would feel more credible.",
+        "The end card looks templated compared with the warmer photo style, especially the serif heading and tiny checklist thumbnails.",
+        "The source text is so small it reads like credibility theatre rather than something viewers can actually verify.",
+        "Religious/legal claims are stated very absolutely without nuance, which could attract correction in comments."
+      ],
+      "pro_team_would_post": false
+    }
+  ],
+  "model": "gpt-5.5",
+  "cost_usd": 0.08608,
+  "at": "2026-10-27T18:47:56.202Z"
+}

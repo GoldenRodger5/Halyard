@@ -1,0 +1,94 @@
+{
+  "kind": "warnings",
+  "look": "native",
+  "label": "Kitchen myths",
+  "hook": {
+    "video": "stock-kitchen-rules-wrong-hook.mp4",
+    "text": "Same cup. 78 grams apart.",
+    "sub": "Flour vs sugar",
+    "photo": "gen-kitchen-rules-wrong-hook-tall.jpg",
+    "start": 0,
+    "end": 114,
+    "audio": null
+  },
+  "items": [
+    {
+      "n": 1,
+      "name": "\"A cup is a cup\"",
+      "revealLabel": "Instead",
+      "video": "stock-kitchen-rules-wrong-first.mp4",
+      "stamp": "120 g vs 198 g",
+      "line": "A cup of flour against a cup of sugar.",
+      "quote": "A cup of all-purpose flour weighs 120 grams or 4 1/4 ounces. … All-Purpose Flour 1 cup 4 1/4 120 … Sugar…",
+      "hlAt": 34,
+      "hlLen": 9,
+      "source": "King Arthur Baking",
+      "photo": "gen-kitchen-rules-wrong-1-tall.jpg",
+      "start": 114,
+      "end": 306,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 2,
+      "name": "\"Powder can replace soda\"",
+      "revealLabel": "Instead",
+      "stamp": "Use 3x as much",
+      "line": "3 tsp powder for 1 tsp soda. A bit bitter.",
+      "quote": "it’s important to use three times the amount of baking powder as baking soda. Be aware, a slightly bitter,…",
+      "hlAt": 22,
+      "hlLen": 22,
+      "source": "King Arthur Baking",
+      "photo": "gen-kitchen-rules-wrong-2-tall.jpg",
+      "start": 306,
+      "end": 498,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 3,
+      "name": "\"Thaw the turkey overnight\"",
+      "revealLabel": "Instead",
+      "stamp": "1 day per 4-5 lb",
+      "line": "A 16-20 lb bird needs four to five days.",
+      "quote": "Allow approximately 24 hours of thawing time for every 4 to 5 pounds of turkey. … 16-20 pounds: four to five days.",
+      "hlAt": 20,
+      "hlLen": 48,
+      "source": "UF/IFAS Extension",
+      "photo": "gen-kitchen-rules-wrong-3-tall.jpg",
+      "start": 498,
+      "end": 690,
+      "twist": false,
+      "audio": null
+    }
+  ],
+  "close": {
+    "start": 690,
+    "title": "The real numbers",
+    "tips": [
+      {
+        "name": "\"A cup is a cup\"",
+        "stamp": "120 g vs 198 g",
+        "ok": false,
+        "photo": "gen-kitchen-rules-wrong-1-tall.jpg"
+      },
+      {
+        "name": "\"Powder can replace soda\"",
+        "stamp": "Use 3x as much",
+        "ok": false,
+        "photo": "gen-kitchen-rules-wrong-2-tall.jpg"
+      },
+      {
+        "name": "\"Thaw the turkey overnight\"",
+        "stamp": "1 day per 4-5 lb",
+        "ok": false,
+        "photo": "gen-kitchen-rules-wrong-3-tall.jpg"
+      }
+    ],
+    "save": "",
+    "note": "",
+    "photo": "gen-kitchen-rules-wrong-3-tall.jpg"
+  },
+  "sfx": null,
+  "_fx": "sfx-whoosh.wav"
+}

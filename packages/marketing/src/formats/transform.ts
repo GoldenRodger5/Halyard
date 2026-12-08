@@ -38,8 +38,8 @@ import {
   qaFrame,
   relRepo,
   renderVideo,
+  renderStills,
   runCost,
-  sfx,
   transcriptCheck,
   voice,
   writeJson,
@@ -241,18 +241,6 @@ export function readTransform(spec: TransformSpec): TransformContent {
   };
 }
 
-// ── Sound: a marker scribble and a highlighter swipe, synthesised here ─────
-
-function markerSfx(s: Studio): { scribble: string; swipe: string } {
-  const scribble = path.join(s.pub, 'sfx-scribble.wav');
-  if (!existsSync(scribble))
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'anoisesrc=color=white:duration=0.28:amplitude=0.5', '-af', 'bandpass=f=2600:width_type=o:w=1.4,tremolo=f=28:d=0.7,afade=t=in:d=0.03,afade=t=out:st=0.18:d=0.1,volume=0.9', '-ar', '48000', scribble]);
-  const swipe = path.join(s.pub, 'sfx-swipe.wav');
-  if (!existsSync(swipe))
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'anoisesrc=color=pink:duration=0.22:amplitude=0.5', '-af', 'highpass=f=1200,lowpass=f=7000,afade=t=in:d=0.08,afade=t=out:st=0.1:d=0.12,volume=0.6', '-ar', '48000', swipe]);
-  return { scribble: 'sfx-scribble.wav', swipe: 'sfx-swipe.wav' };
-}
-
 // ── The video ───────────────────────────────────────────────────────────────
 
 export async function makeTransform(id: string, opts: { voice: boolean; date?: string }): Promise<StudioRecord> {
@@ -266,7 +254,7 @@ export async function makeTransform(id: string, opts: { voice: boolean; date?: s
   const content = readTransform(spec);
 
   const s = openStudio('transform', opts.voice ? `${spec.id}-voice` : spec.id, opts.date);
-  const fx = { ...sfx(s), ...markerSfx(s) };
+  const fx = null;
   const photoTall = await originalPhoto(s, spec.original, 'tall');
   const photoWide = await originalPhoto(s, spec.original, 'wide');
   const series = `${SERIES} #${spec.number}`;
@@ -286,50 +274,30 @@ export async function makeTransform(id: string, opts: { voice: boolean; date?: s
         close: await voice(s, v.close, 'close'),
       }
     : null;
-  let t = 0;
-  const hookEnd = (t += Math.max(sec(3.6), sec((vo?.hook.seconds ?? 0) + 0.5)));
-  // One marked-up ingredient card: each line struck, its replacement landing, 1.1 s apart.
-  const swapsStart = t;
-  const rowAt = content.swaps.map((_, i) => swapsStart + 2 + i * sec(0.8));
-  t = Math.max(rowAt[rowAt.length - 1]! + sec(2.2), swapsStart + sec((vo?.swaps.seconds ?? 0) + 1.2));
-  const swaps = { rows: content.swaps.map((sw) => ({ from: sw.from, to: sw.to, why: sw.why })), rowAt, start: swapsStart, end: t };
-  const stepStart = t;
-  const insRuns = content.step.after.filter((x) => x.kind === 'ins').length;
-  // As written (struck) for ~1.6 s, then the slot flips to the fixed step.
-  const st = {
-    beforeIn: stepStart + 2,
-    strike: stepStart + 12,
-    afterIn: stepStart + 44,
-    sweep: stepStart + 54,
-  };
-  const keepAt = st.sweep + insRuns * 12 + 4;
-  const whyAt = keepAt + 14;
-  t = Math.max(whyAt + sec(3.0), stepStart + sec((vo?.step.seconds ?? 0) + 1.0));
-  const step = { title: content.step.title, before: content.step.before, after: content.step.after, why: content.step.why, takeaway: content.step.takeaway, beforeHead: spec.step.before_headline, answer: 'AB'[spec.hook.answer] ?? null, start: stepStart, end: t, ...st, keepAt, whyAt };
-  const resultStart = t;
-  t += Math.max(sec(2.4), sec((vo?.result.seconds ?? 0) + 0.8));
-  const result = { name: content.name, servings: sv, photo: photoTall, photoLabel, start: resultStart, end: t };
-  const closeStart = t;
-  const total = closeStart + Math.max(sec(4.6), sec((vo?.close.seconds ?? 0) + 3.5));
-  const props = {
-    series,
-    hook: { title: spec.hook.title, question: spec.hook.question, options: spec.hook.options, answer: spec.hook.answer, servings: sv, photo: photoWide, end: hookEnd },
-    swaps,
-    step,
-    result,
-    close: { start: closeStart, save: spec.save, swaps: content.swaps.map((x) => x.short), tips: content.tips, tie: spec.tie, note },
-    sfx: fx,
-    audio: vo ? { hook: vo.hook.file, swaps: vo.swaps.file, step: vo.step.file, result: vo.result.file, close: vo.close.file } : null,
-  };
+  const hookEnd=sec(3.6);
+  const stepStart=hookEnd;
+  const stepEnd=stepStart+sec(Math.max(14.8,(vo?.step.seconds??0)+1));
+  const st={beforeIn:stepStart, strike:stepStart,afterIn:stepStart+sec(5.6),sweep:stepStart+sec(5.6)};
+  const step={title:content.step.title,before:content.step.before,after:content.step.after,why:content.step.why,takeaway:content.step.takeaway,beforeHead:spec.step.before_headline,answer:null,start:stepStart,end:stepEnd,...st,keepAt:stepEnd-15,whyAt:stepEnd-10};
+  const swapsStart=stepEnd;
+  const swapsEnd=swapsStart+sec(Math.max(7.2,(vo?.swaps.seconds??0)+1));
+  const swaps={rows:content.swaps.map(sw=>({from:sw.from,to:sw.to,why:sw.why})),rowAt:content.swaps.map((_,i)=>swapsStart+i*8),start:swapsStart,end:swapsEnd};
+  const resultStart=swapsEnd;
+  const result={name:content.name,servings:sv,photo:photoTall,photoLabel,start:resultStart,end:resultStart+sec(2.4)};
+  const closeStart=result.end;
+  const total=closeStart+sec(Math.max(6,(vo?.close.seconds??0)+1));
+  const props={series,hook:{title:spec.hook.title,question:spec.hook.question,options:spec.hook.options,answer:spec.hook.answer,servings:sv,photo:photoWide,end:hookEnd},swaps,step,result,close:{start:closeStart,save:spec.save,swaps:content.swaps.map(x=>x.short),tips:content.tips,tie:spec.tie,note},sfx:fx,audio:vo?{hook:vo.hook.file,swaps:vo.swaps.file,step:vo.step.file,result:vo.result.file,close:vo.close.file}:null};
   writeJson(`${s.dir}/render-props.json`, props);
 
   const video = await renderVideo(s, 'TransformShort', props, total, s.id);
   contactSheet(video, `${s.dir}/contact.png`, 1.0);
 
-  // ── Posts: search phrase first, series name, 3–5 tags ──
+  const feed = await renderStills(s,'TransformFeed',props,[0],'x-comparison');
+
+  // ── Posts: the method difference is delivered in the post ──
   const tags = spec.tags.map((x) => `#${x}`).join(' ');
   const media = [relRepo(video)];
-  const lead = spec.caption.lead;
+  const lead = `${spec.keyword[0]!.toUpperCase()}${spec.keyword.slice(1)}, 4 to 6 servings. The stored RecipeFix result changes the broiler setup: two sheets, one at a time, with the same 8 to 10 minutes per batch.`;
   const swapLines = content.swaps.map((sw) => `${sw.from} → ${sw.to}\nWhy: ${sw.reason}`).join('\n\n');
   const stepLine = `The step: "${content.step.title}". As written: "${spec.step.before.join(' … ')}". Fixed: "${spec.step.after.join(' … ')}". Why: ${content.step.note}`;
   const tipLines = content.tips.map((x) => `• ${x}`).join('\n');
@@ -353,10 +321,10 @@ export async function makeTransform(id: string, opts: { voice: boolean; date?: s
     },
     x: {
       platform: 'x',
-      kind: 'video',
-      media,
-      text: `${spec.keyword[0]!.toUpperCase()}${spec.keyword.slice(1)}, 4 to 6 servings. ${spec.hook.line1} ${spec.hook.line2} ${series}\n\n${tags}`,
-      thread: [`The step, as written: "${spec.step.before.join(' … ')}"\n\nFixed: "${spec.step.after.join(' … ')}"`, `Why: ${content.step.why}.\n\n${note}`],
+      kind: 'image',
+      media:feed.map(relRepo),
+      text: `${spec.keyword[0]!.toUpperCase()}${spec.keyword.slice(1)}, 4 to 6 servings.\n\nThe recipe changes from one broiler sheet to two, one at a time. The 8 to 10 minutes per batch stays the same.\n\nA stored RecipeFix rewrite, not a cooked-recipe test.`,
+      thread: [`As written: "${spec.step.before.join(' … ')}"`, `RecipeFix changed it to: "${spec.step.after.join(' … ')}"`, `Why: ${content.step.why}.\n\n${note}`],
     },
     threads: {
       platform: 'threads',
@@ -367,6 +335,8 @@ export async function makeTransform(id: string, opts: { voice: boolean; date?: s
     },
   };
 
+  for(const [k,p] of Object.entries(posts)) p.pinned_comment=`${spec.tie} https://recipefix.app/original-recipes/${spec.original}?utm_source=${p.platform}&utm_medium=social&utm_campaign=transform-${spec.id}&utm_content=${path.basename(path.dirname(s.dir))}-${s.id}-${k}`;
+
   // ── QA ──
   const checks: GateCheck[] = [];
   const d = duration(video);
@@ -375,15 +345,13 @@ export async function makeTransform(id: string, opts: { voice: boolean; date?: s
   checks.push(check('audio.loudness', !v || (Math.abs(loud.lufs + 14) <= 1.5 && loud.peak <= -0.5), `${loud.lufs} LUFS, peak ${loud.peak} dBFS${v ? '' : ' (silent cut: SFX only, not held to −14)'}`));
   if (v) checks.push(transcriptCheck(s, video, [v.hook, v.swaps, v.step, v.result, v.close].join(' ')));
   const text = (segs: Seg[]) => segs.map((x) => x.text).join(' ');
-  checks.push(...(await qaFrame(s, video, 0.05, 'hook', [series, spec.hook.title, spec.hook.question, ...spec.hook.options])));
-  // Struck "as written" lines are checked by eye in the contact sheet (a strike through a word is the point).
-  checks.push(...(await qaFrame(s, video, (swaps.end - 10) / FPS, 'swaps', swaps.rows.flatMap((x) => [x.to, x.why]))));
-  // Struck text is checked by eye in the contact sheet: a strike line through a word is the point, and OCR reads it poorly.
-  // The stamp repeats words of the fixed step ("one", "sheet", "8"), so the two are read in separate frames.
-  checks.push(...(await qaFrame(s, video, (step.keepAt - 2) / FPS, 'step-fixed', [step.title, text(step.after).replace(/…/g, ' ')])));
-  checks.push(...(await qaFrame(s, video, (step.end - 8) / FPS, 'step', [step.title, step.takeaway])));
-  checks.push(...(await qaFrame(s, video, (result.end - 8) / FPS, 'result', [result.name, photoLabel])));
-  checks.push(...(await qaFrame(s, video, (total - 4) / FPS, 'close', [...spec.save.split(/:\s*/), ...content.swaps.map((x) => `${x.short[0]} ${x.short[1]}`), ...content.tips, spec.tie, note])));
+  checks.push(...(await qaFrame(s,video,1.2,'hook',[series,spec.hook.title,'4 → 6 servings.','More broiler space. Same time per batch.'])));
+  checks.push(...(await qaFrame(s,video,(step.start+FPS)/FPS,'step-before',[step.title,'Original instruction',text(step.before).replace(/…/g,' ')])));
+  checks.push(...(await qaFrame(s,video,(step.afterIn+FPS)/FPS,'step-fixed',[step.title,'RecipeFix changed the step',text(step.after).replace(/…/g,' ')])));
+  checks.push(...(await qaFrame(s,video,(swaps.end-10)/FPS,'swaps',['And the dairy swaps.',...content.swaps.flatMap(x=>x.short)])));
+  checks.push(...(await qaFrame(s,video,(result.end-8)/FPS,'result',[result.name,photoLabel])));
+  checks.push(...(await qaFrame(s,video,(total-8)/FPS,'close',['Two sheets. One at a time.','8 to 10 minutes per batch.',spec.tie,note])));
+  checks.push(...(await qaFrame(s,feed[0]!,0,'x-feed',['Dairy-free tikka masala, 4 → 6 servings.','Original instruction','RecipeFix changed the step',text(step.before).replace(/…/g,' '),text(step.after).replace(/…/g,' ')],{width:1200,height:900},{x0:45,y0:40,x1:1160,y1:860})));
 
   const problems: string[] = [];
   const onScreen = [series, spec.hook.title, spec.hook.question, ...spec.hook.options, ...swaps.rows.flatMap((x) => [x.from, x.to, x.why]), step.title, text(step.before), text(step.after), step.why, step.takeaway, step.beforeHead, result.name, photoLabel, spec.save, ...content.swaps.flatMap((x) => x.short), ...content.tips, spec.tie, note];
@@ -399,9 +367,9 @@ export async function makeTransform(id: string, opts: { voice: boolean; date?: s
     for (const part of [p.text, ...(p.thread ?? [])]) if (part.length > limits[p.platform]!) problems.push(`${k}: ${part.length} chars > ${limits[p.platform]}`);
     const head = (p.platform === 'youtube' ? p.title! : p.text).slice(0, 50).toLowerCase();
     if (!head.includes(spec.keyword.toLowerCase())) problems.push(`${k}: search phrase "${spec.keyword}" not in the first 50 characters`);
-    if (!p.text.includes(series) && !(p.title ?? '').includes(series)) problems.push(`${k}: series "${series}" missing`);
+    if (p.platform !== 'x' && !p.text.includes(series) && !(p.title ?? '').includes(series)) problems.push(`${k}: series "${series}" missing`);
     const n = (p.text.match(/(^|\s)#\w+/g) ?? []).length;
-    if (n < 3 || n > 5 || !/#recipefix\b/i.test(p.text)) problems.push(`${k}: ${n} hashtags (need 3–5 incl. #recipefix)`);
+    if (p.platform !== 'x' && (n < 3 || n > 5 || !/#recipefix\b/i.test(p.text))) problems.push(`${k}: ${n} hashtags (need 3–5 incl. #recipefix)`);
     if (p.platform === 'x' && /https?:\/\//.test([p.text, ...(p.thread ?? [])].join(' '))) problems.push(`${k}: no links on X`);
   }
   // proof.tikka_method_changes must_keep: the receipt words travel with the proof.

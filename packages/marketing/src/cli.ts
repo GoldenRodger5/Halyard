@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+import { scheduleInstant } from './distributionSafety.js';
 /* eslint-disable no-console -- a CLI: stdout is its interface */
 /**
  * `pnpm mk <command>` — the lean marketing lane. Local and file-based; posts only with `publish --live`.
@@ -229,13 +230,15 @@ async function main(): Promise<void> {
   if (cmd === 'run-plan') {
     // make → QA → viewer review → (with --live) queue in Blotato at the planned time.
     const file = rest.find((r) => !r.startsWith('--'));
-    if (!file) throw new Error('usage: pnpm mk run-plan <runs/schedule/DATE.json> [--live] [--tz -04:00]');
+    if (!file) throw new Error('usage: pnpm mk run-plan <runs/schedule/DATE.json> [--live] [--tz America/New_York] [--render]');
     const { readFileSync, existsSync } = await import('node:fs');
     const { execFileSync } = await import('node:child_process');
     const { critique } = await import('./critique.js');
     const { publishRun } = await import('./publish.js');
     const items = JSON.parse(readFileSync(file, 'utf8')) as Array<{ day: string; slot: string; command: string; posts: string[] }>;
-    const tz = flag('--tz') ?? '-04:00';
+    const tz = flag('--tz') ?? 'America/New_York';
+    if (rest.includes('--live')) throw new Error('Approve each existing render and exact account batch with publish --approval; run-plan never schedules live');
+    if (!rest.includes('--render')) { for (const it of items) console.log(JSON.stringify({ ...it, timeZone:tz, instant:scheduleInstant(it.day,it.slot,tz), status:'planning-only' })); return; }
     for (const it of items) {
       const args = it.command.split(' ');
       const out = execFileSync('npx', ['tsx', path.join(path.dirname(new URL(import.meta.url).pathname), 'cli.ts'), ...args], { encoding: 'utf8' });
@@ -247,7 +250,7 @@ async function main(): Promise<void> {
       const c = await critique(dir);
       console.log(`${it.day} ${it.slot} ${it.command}: ${c.verdict} ${JSON.stringify(c.scores)}`);
       if (c.verdict !== 'post') continue;
-      await publishRun(dir, { live: rest.includes('--live'), only: it.posts, at: `${it.day}T${it.slot}:00${tz}` });
+      await publishRun(dir, { live: rest.includes('--live'), only: it.posts, at: scheduleInstant(it.day, it.slot, tz) });
     }
     return;
   }
@@ -268,7 +271,7 @@ async function main(): Promise<void> {
     const dir = rest.find((r) => !r.startsWith('--') && r !== flag('--only') && r !== flag('--at'));
     if (!dir) throw new Error('usage: pnpm mk publish <run-dir> [--only tiktok,x] [--live] [--at 2026-10-27T17:00:00-04:00]');
     const { publishRun } = await import('./publish.js');
-    await publishRun(dir, { live: rest.includes('--live'), only: flag('--only')?.split(','), at: flag('--at') });
+    await publishRun(dir, { live: rest.includes('--live'), only: flag('--only')?.split(','), at: flag('--at'), approvalFile: flag('--approval') });
     return;
   }
 

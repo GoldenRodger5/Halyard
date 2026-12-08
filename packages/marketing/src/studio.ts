@@ -19,7 +19,7 @@ import sharp from 'sharp';
 import { sha256 } from './assets.js';
 import { Ledger } from './ledger.js';
 import { LEDGER_FILE, REPO_ROOT, RUNS_DIR, SPEND_CAP_USD } from './runContext.js';
-import { synthWithTimestamps, type TimedWord } from './makeShort.js';
+import { synthWithTimestamps, voiceDirection, type TimedWord } from './makeShort.js';
 import { qaStill, tokens } from './qa/image.js';
 import { wer } from './qa/video.js';
 import type { GateCheck } from './copyGate.js';
@@ -148,7 +148,8 @@ export interface Voice {
 /** ElevenLabs, cached by exact text: the same words are never paid for twice. */
 export async function voice(s: Studio, text: string, name: string): Promise<Voice> {
   mkdirSync(VO_CACHE, { recursive: true });
-  const key = sha256(`${process.env.ELEVENLABS_VOICE_ID}|eleven_multilingual_v2|${text}`).slice(0, 24);
+  const direction=voiceDirection();const voiceModel=direction.model;
+  const key = sha256(`${JSON.stringify(direction)}|${text}`).slice(0,24);
   const mp3 = path.join(VO_CACHE, `${key}.mp3`);
   const align = path.join(VO_CACHE, `${key}.json`);
   if (!existsSync(mp3) || !existsSync(align)) {
@@ -160,7 +161,7 @@ export async function voice(s: Studio, text: string, name: string): Promise<Voic
     s.ledger.record({
       run: s.id,
       provider: 'elevenlabs',
-      model: 'eleven_multilingual_v2',
+      model: voiceModel,
       purpose: `voice: ${name}`,
       units: { characters: text.length },
       usd: Number(est.toFixed(4)),
@@ -281,7 +282,7 @@ export function transcriptCheck(s: Studio, file: string, script: string): GateCh
     .trim();
   // Whisper base.en homophones for kitchen words; number words handled by tokens().
   const H: Record<string, string> = { seer: 'sear', seared: 'seared', sere: 'sear', four: '4', thyme: 'thyme', time: 'time' };
-  const norm = (x: string) => tokens(x).map((w) => H[w] ?? w);
+  const norm = (x: string) => tokens(x.replace(/\bnon[- ]dairy\b/gi,'nondairy')).map((w) => H[w] ?? w);
   const e = wer(norm(script), norm(heard));
   return check('audio.transcript', e <= 0.08, `WER ${(e * 100).toFixed(1)}% between script and whisper of the export`, [`heard: ${heard.slice(0, 300)}`]);
 }
@@ -400,3 +401,19 @@ export function runCost(s: Studio): number {
 }
 
 export const relRepo = (f: string) => path.relative(REPO_ROOT, f);
+
+/** Curated licensed motion, using the existing stock-footage client outside render.
+ * Rendering reads a reviewed local library only: no network/model surprise. */
+export function curatedStockClip(s: Studio, query: string | undefined, name: string): string | undefined {
+  if (!query) return undefined;
+  const manifest = path.join(REPO_ROOT, 'packages/marketing/data/stock-library.json');
+  if (!existsSync(manifest)) return undefined;
+  const entry = (JSON.parse(readFileSync(manifest,'utf8')) as Array<{query:string;file:string;pageUrl:string;photographer:string;sha256:string;reviewed:boolean}>).find((v)=>v.query===query && v.reviewed);
+  if (!entry) return undefined;
+  const source = path.resolve(REPO_ROOT,entry.file);
+  if (!existsSync(source)) return undefined;
+  if (sha256(readFileSync(source)) !== entry.sha256) throw new Error('Curated footage changed; review it again');
+  const out=`stock-${name}.mp4`;copyFileSync(source,path.join(s.pub,out));
+  s.assets.push({id:out,provenance:`Pexels licensed illustration, not ingredient proof; ${entry.photographer}; ${entry.pageUrl}`,licence:'Pexels License https://www.pexels.com/license/ (verified 2026-10-28); no endorsement implied',sha256:entry.sha256});
+  return out;
+}

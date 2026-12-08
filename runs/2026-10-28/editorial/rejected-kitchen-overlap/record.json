@@ -1,0 +1,652 @@
+{
+  "schema": 1,
+  "id": "list-kitchen-rules-wrong",
+  "format": "list",
+  "series": {
+    "name": "Kitchen myths",
+    "n": 1
+  },
+  "search_phrase": "baking myths",
+  "summary": "Same cup. 78 grams apart.",
+  "made_at": "2026-10-28T19:21:18.511Z",
+  "outputs": {
+    "video": "runs/2026-10-28-selected/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4",
+    "tiktok_slides": [
+      "runs/2026-10-28-selected/list-kitchen-rules-wrong/photos/01-cover.jpg",
+      "runs/2026-10-28-selected/list-kitchen-rules-wrong/photos/02-item1.jpg",
+      "runs/2026-10-28-selected/list-kitchen-rules-wrong/photos/03-item2.jpg",
+      "runs/2026-10-28-selected/list-kitchen-rules-wrong/photos/04-item3.jpg",
+      "runs/2026-10-28-selected/list-kitchen-rules-wrong/photos/05-checklist.jpg"
+    ]
+  },
+  "posts": {
+    "tiktok": {
+      "platform": "tiktok",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "text": "Baking myths: Which one did you grow up with? Sources in the video.\n\nSources:\n\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\nFootage illustrates the topic; it is not a product-label check.\n\n#cookingtips #kitchenmyths #learnontiktok #recipefix",
+      "ai_voice": false,
+      "cover_ms": 400,
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-selected-list-kitchen-rules-wrong-tiktok"
+    },
+    "instagram_reel": {
+      "platform": "instagram",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "text": "Baking myths: Which one did you grow up with? Sources in the video.\n\n\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\nFootage illustrates the topic; it is not a product-label check.\n\nCooking it your way tonight? RecipeFix rewrites the recipe, steps included. Screenshot this for later.\n\n#cookingtips #kitchenmyths #learnontiktok #recipefix",
+      "ai_voice": false,
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-selected-list-kitchen-rules-wrong-instagram_reel"
+    },
+    "youtube": {
+      "platform": "youtube",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "title": "Baking myths | Kitchen myths #1 #shorts",
+      "text": "Same cup. 78 grams apart..\n\n\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\nFootage illustrates the topic; it is not a product-label check.\n\nCooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app",
+      "ai_voice": false,
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-selected-list-kitchen-rules-wrong-youtube"
+    },
+    "x": {
+      "platform": "x",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "text": "Same cup. 78 grams apart.. Which one did you grow up with? Sources in the video.",
+      "thread": [
+        "\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\nFootage illustrates the topic; it is not a product-label check."
+      ],
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-selected-list-kitchen-rules-wrong-x"
+    },
+    "threads": {
+      "platform": "threads",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "text": "Same cup. 78 grams apart.. Which one did you grow up with? Sources in the video.",
+      "thread": [
+        "\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\nFootage illustrates the topic; it is not a product-label check."
+      ],
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-selected-list-kitchen-rules-wrong-threads"
+    },
+    "tiktok_photos": {
+      "platform": "tiktok",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/photos/01-cover.jpg",
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/photos/02-item1.jpg",
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/photos/03-item2.jpg",
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/photos/04-item3.jpg",
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/photos/05-checklist.jpg"
+      ],
+      "title": "Same cup. 78 grams apart.",
+      "text": "Baking myths: Which one did you grow up with? Sources in the video.\n\nSources:\n\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\nFootage illustrates the topic; it is not a product-label check.\n\n#cookingtips #kitchenmyths #learnontiktok #recipefix",
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-selected-list-kitchen-rules-wrong-tiktok_photos"
+    }
+  },
+  "sources": [
+    {
+      "name": "King Arthur Baking, Ingredient Weight Chart",
+      "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart",
+      "quote": "A cup of all-purpose flour weighs 120 grams or 4 1/4 ounces. … All-Purpose Flour 1 cup 4 1/4 120 … Sugar (granulated white) 1 cup 7 198"
+    },
+    {
+      "name": "King Arthur Baking, What's the difference between baking soda and baking powder?",
+      "url": "https://www.kingarthurbaking.com/blog/2021/09/10/difference-between-baking-soda-and-baking-powder-substitutions",
+      "quote": "it’s important to use three times the amount of baking powder as baking soda. Be aware, a slightly bitter, off-putting taste might result from using that much baking powder. Sub for 1 teaspoon baking soda: 3 teaspoons baking powder"
+    },
+    {
+      "name": "UF/IFAS Extension Sarasota County, Turkey Talk: Three Tips to Thaw the Turkey",
+      "url": "https://blogs.ifas.ufl.edu/sarasotaco/2023/11/15/turkey-talk-three-tips-to-thaw-the-turkey/",
+      "quote": "Allow approximately 24 hours of thawing time for every 4 to 5 pounds of turkey. … 16-20 pounds: four to five days."
+    }
+  ],
+  "claims": [
+    "core.rewrites_steps"
+  ],
+  "assets": [
+    {
+      "id": "brand/recipefix-mark-512.png",
+      "provenance": "recipe-fix a82f8bb9:LAUNCH_KIT/assets/brand/recipefix-mark-512.png",
+      "licence": "first-party brand mark",
+      "sha256": "fcebd5205fadf3dfdddff83e288253498d98d06fa8c08b43444c3c06fb2cc84f"
+    },
+    {
+      "id": "stock-kitchen-rules-wrong-first.mp4",
+      "provenance": "Pexels licensed illustration, not ingredient proof; Ron Lach; https://www.pexels.com/video/a-person-scooping-flour-8176156/",
+      "licence": "Pexels License https://www.pexels.com/license/ (verified 2026-10-28); no endorsement implied",
+      "sha256": "39fb49ca26c7fea630e13f80e6e41c03f08ea9971855728c46e70ff5407ac03a"
+    },
+    {
+      "id": "gen-kitchen-rules-wrong-1-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a cup of flour and a cup of sugar side by side on a kitchen scale",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "bd4306fccad69e42e9664600e9b9b965dd7feb1f54911394544b4f29c82ba898"
+    },
+    {
+      "id": "gen-kitchen-rules-wrong-2-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a small bowl of baking soda and a tin of baking powder on a baking counter",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "30d44625deda89482c098a93bd8b640141205b5f6f2bb0fbc3f1cf1e41722df1"
+    },
+    {
+      "id": "gen-kitchen-rules-wrong-3-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a whole raw turkey in its wrapping on a tray in a home fridge",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "e21aedc3f1ed99f4ad4e953b993359ffbc42dbd636dcc26131d4a6846fe985bc"
+    },
+    {
+      "id": "stock-kitchen-rules-wrong-hook.mp4",
+      "provenance": "Pexels licensed illustration, not ingredient proof; Ron Lach; https://www.pexels.com/video/a-person-scooping-flour-8176156/",
+      "licence": "Pexels License https://www.pexels.com/license/ (verified 2026-10-28); no endorsement implied",
+      "sha256": "39fb49ca26c7fea630e13f80e6e41c03f08ea9971855728c46e70ff5407ac03a"
+    },
+    {
+      "id": "gen-kitchen-rules-wrong-hook-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a home cook stirring a pot of sauce on a stove with measuring cups and a bag of flour on the counter",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "bd559161fc556af44fa6e5f9dcea2a467c31c06406a368e6140b1b11abaea381"
+    }
+  ],
+  "qa": {
+    "passed": false,
+    "checks": [
+      {
+        "id": "video.duration",
+        "passed": true,
+        "detail": "30.6 s (target 22–46 s: calm and readable, owner 2026-10-27)",
+        "problems": []
+      },
+      {
+        "id": "hook:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 10 words, file: 18 words, inverted: 17 words, rules removed: 17 words, white-text mask: 10 words, dark-text mask: 11 words)",
+        "problems": []
+      },
+      {
+        "id": "hook:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "hook:still.safe_zone",
+        "passed": true,
+        "detail": "7 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_overlap",
+        "passed": false,
+        "detail": "no two intended lines overprint each other",
+        "problems": [
+          "\"apart\" (Same cup. 78 grams apart.) overlaps \"sugar\" (Flour vs sugar)"
+        ]
+      },
+      {
+        "id": "hook:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "hook:still.contrast",
+        "passed": true,
+        "detail": "min 9.88:1 over 7 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 27 words, file: 30 words, inverted: 28 words, rules removed: 31 words, white-text mask: 25 words, dark-text mask: 28 words)",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.contrast",
+        "passed": true,
+        "detail": "min 12.80:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 27 words, file: 27 words, inverted: 28 words, rules removed: 24 words, white-text mask: 25 words, dark-text mask: 35 words)",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 11.80:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 27 words, file: 29 words, inverted: 29 words, rules removed: 28 words, white-text mask: 26 words, dark-text mask: 31 words)",
+        "problems": []
+      },
+      {
+        "id": "item1:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1:still.safe_zone",
+        "passed": true,
+        "detail": "9 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item1:still.contrast",
+        "passed": true,
+        "detail": "min 11.69:1 over 9 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 26 words, file: 46 words, inverted: 71 words, rules removed: 46 words, white-text mask: 26 words, dark-text mask: 46 words)",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.safe_zone",
+        "passed": true,
+        "detail": "4 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.contrast",
+        "passed": true,
+        "detail": "min 17.07:1 over 4 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 26 words, file: 55 words, inverted: 59 words, rules removed: 56 words, white-text mask: 26 words, dark-text mask: 44 words)",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "3 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 16.20:1 over 3 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item2:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 26 words, file: 52 words, inverted: 56 words, rules removed: 52 words, white-text mask: 26 words, dark-text mask: 56 words)",
+        "problems": []
+      },
+      {
+        "id": "item2:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2:still.safe_zone",
+        "passed": true,
+        "detail": "11 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item2:still.contrast",
+        "passed": true,
+        "detail": "min 9.81:1 over 11 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 25 words, file: 32 words, inverted: 31 words, rules removed: 33 words, white-text mask: 25 words, dark-text mask: 34 words)",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.safe_zone",
+        "passed": true,
+        "detail": "4 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.contrast",
+        "passed": true,
+        "detail": "min 11.34:1 over 4 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 25 words, file: 33 words, inverted: 29 words, rules removed: 33 words, white-text mask: 25 words, dark-text mask: 39 words)",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "4 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 10.12:1 over 4 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item3:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item3:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 25 words, file: 32 words, inverted: 27 words, rules removed: 33 words, white-text mask: 25 words, dark-text mask: 37 words)",
+        "problems": []
+      },
+      {
+        "id": "item3:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item3:still.safe_zone",
+        "passed": true,
+        "detail": "10 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item3:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item3:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item3:still.contrast",
+        "passed": true,
+        "detail": "min 9.88:1 over 10 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "close:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_readback",
+        "passed": true,
+        "detail": "4 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 30 words, file: 27 words, inverted: 27 words, rules removed: 27 words, white-text mask: 15 words, dark-text mask: 39 words)",
+        "problems": []
+      },
+      {
+        "id": "close:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "close:still.safe_zone",
+        "passed": true,
+        "detail": "13 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "close:still.contrast",
+        "passed": true,
+        "detail": "min 7.83:1 over 13 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "copy.platform_rules",
+        "passed": true,
+        "detail": "reads human, no forbidden claims, lengths",
+        "problems": []
+      },
+      {
+        "id": "knowledge.product_posts",
+        "passed": true,
+        "detail": "release receipt present",
+        "problems": []
+      }
+    ]
+  },
+  "cost_usd": 0.7345200000000001,
+  "disclosures": {
+    "ai_voice": false,
+    "tiktok_is_aigc": true,
+    "images": "generated ingredient stills (candid style), not photos of a specific product",
+    "knowledge_commit": "671dca8db6066a12ab676c2047944ebf013a4294"
+  }
+}

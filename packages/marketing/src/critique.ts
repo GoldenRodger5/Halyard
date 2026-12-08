@@ -20,6 +20,7 @@ import { Ledger } from './ledger.js';
 import { LEDGER_FILE, REPO_ROOT, SPEND_CAP_USD } from './runContext.js';
 import { duration, type StudioRecord } from './studio.js';
 import { marketingOpenAIKey } from './openaiKey.js';
+import { creativeDigest } from './distributionSafety.js';
 
 const MODEL = process.env.MK_CRITIC_MODEL || 'gpt-5.5';
 const PRICE = { input: 1.75, output: 14 }; // $/Mtok, Halyard PRICING_PER_MTOK['gpt-5.5'] (estimate)
@@ -27,6 +28,7 @@ export const POST_BAR = { stop: 7, stay: 7, engage: 6, human: 7 };
 
 export interface Critique {
   verdict: 'post' | 'revise' | 'reject';
+  reviewedCreativeDigest?: string;
   scores: { stop: number; stay: number; engage: number; human: number };
   cringe: string[];
   pro_team_would_post: boolean;
@@ -87,7 +89,7 @@ Score 1-10:
 - stay: would you watch to the end (or swipe to the last slide)?
 - engage: would you comment, save or share it?
 - human: does it look made by a person with taste (10) or like templated AI slop (1)? Penalise: text blocked by other text or by platform buttons, squashed or distorted images, tiny type, dead empty space, repetitive layouts, stiff stock phrasing, anything that looks like an ad.
-Context for your scores: this account cannot film live cooking footage or show a presenter. Its videos are still photos with on-screen text, motion and sound. Score against the best posts of THAT kind in the food, diet and allergy niche (a 10 is the best such post you have seen), not against live-action creators.
+Evaluate against the food and diet posts a real viewer can scroll to next, not a protected category for automated slideshows. Licensed food footage is available, so recommending relevant motion is allowed. Use two lenses: a skeptical viewer who owes us no attention, and an experienced food-marketing editor responsible for a useful, credible post. Name the actual first payoff, the exit moment, the reason to save/share/comment, and the weakest visual/copy beat. Do not call decorative motion or bigger type a sufficient fix for weak content. Never recommend faster reading than the owner's calm 2.5 words/second; remove repeated words and empty transitions instead. Distinguish speculation about performance from observations of the supplied frames. These are sampled frames: you cannot assess unseen motion or audio, and must not pretend to have watched/heard them. The owner is the final approval gate; no model score proves real audience retention.
 Then, the owner's bar: list anything dumb, cringe, try-hard, preachy or obviously AI-made (empty list if none), and answer honestly whether the social team at a well-known food brand would publish this exactly as is (pro_team_would_post).
 Then: the exact moment you would leave (or "never"), your first impression in one sentence, concrete problems, and concrete fixes a designer could act on today.
 verdict: "post" only if stop>=7, stay>=7, engage>=6, human>=7 and cringe is empty; "reject" if the concept itself is weak; otherwise "revise".
@@ -125,13 +127,15 @@ export async function critique(runDir: string, opts: { samples?: number } = {}):
   };
   // One review moves a point either way on the same video (2026-10-27), so the gate reads the
   // median of several, and the pro-team and cringe calls by majority.
-  const n = Math.max(1, opts.samples ?? Number(process.env.MK_CRITIC_SAMPLES ?? 3));
-  ledger.assertCanSpend(0.03 * n);
+  const n = opts.samples ?? Number(process.env.MK_CRITIC_SAMPLES ?? 3);
+  if (!Number.isInteger(n) || n < 1 || n > 3) throw new Error("Viewer review is bounded to1–3 samples per export");
+  ledger.assertCanSpend(0.25 * n);
   const runs = await Promise.all(Array.from({ length: n }, () => once()));
   const out = aggregate(runs.map((x) => x.parsed));
   out.cost_usd = Number(runs.reduce((a, x) => a + x.usd, 0).toFixed(5));
   out.model = MODEL;
   out.at = new Date().toISOString();
+  out.reviewedCreativeDigest = creativeDigest(record);
   writeFileSync(path.join(dir, 'critique.json'), `${JSON.stringify(out, null, 2)}\n`);
   return out;
 }

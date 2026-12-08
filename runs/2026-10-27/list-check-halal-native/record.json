@@ -1,0 +1,529 @@
+{
+  "schema": 1,
+  "id": "list-check-halal-native",
+  "format": "list",
+  "series": {
+    "name": "Halal kitchen",
+    "n": 2
+  },
+  "search_phrase": "is vanilla extract halal",
+  "summary": "5 ingredients that can make a recipe not halal",
+  "made_at": "2026-10-27T18:07:06.068Z",
+  "outputs": {
+    "video": "runs/2026-10-27/list-check-halal-native/list-check-halal-native.mp4",
+    "tiktok_slides": [
+      "runs/2026-10-27/list-check-halal-native/photos/01-cover.jpg",
+      "runs/2026-10-27/list-check-halal-native/photos/02-item1.jpg",
+      "runs/2026-10-27/list-check-halal-native/photos/03-item2.jpg",
+      "runs/2026-10-27/list-check-halal-native/photos/04-item3.jpg",
+      "runs/2026-10-27/list-check-halal-native/photos/05-item4.jpg",
+      "runs/2026-10-27/list-check-halal-native/photos/06-item5.jpg",
+      "runs/2026-10-27/list-check-halal-native/photos/07-checklist.jpg"
+    ]
+  },
+  "posts": {
+    "tiktok": {
+      "platform": "tiktok",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-check-halal-native/list-check-halal-native.mp4"
+      ],
+      "text": "Is vanilla extract halal? Send this to someone who cooks halal.\n\nSources:\nPie crust: 9 CFR 319.702\nGummy candy: 21 CFR 189.5\nVanilla extract: 21 CFR 169.175\nWine in the sauce: USDA Nutrient Retention Factors, Release 6\nFlambé: USDA Nutrient Retention Factors, Release 6\n\n#halal #halalrecipes #foodfacts #recipefix",
+      "ai_voice": false,
+      "cover_ms": 400,
+      "pinned_comment": "Cooking halal? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-check-halal"
+    },
+    "instagram_reel": {
+      "platform": "instagram",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-check-halal-native/list-check-halal-native.mp4"
+      ],
+      "text": "Is vanilla extract halal? Send this to someone who cooks halal.\n\nPie crust: 9 CFR 319.702\nGummy candy: 21 CFR 189.5\nVanilla extract: 21 CFR 169.175\nWine in the sauce: USDA Nutrient Retention Factors, Release 6\nFlambé: USDA Nutrient Retention Factors, Release 6\n\nCooking halal? RecipeFix swaps these and rewrites the steps. Save this for your next grocery run.\n\n#halal #halalrecipes #foodfacts #recipefix",
+      "ai_voice": false,
+      "pinned_comment": "Cooking halal? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-check-halal"
+    },
+    "youtube": {
+      "platform": "youtube",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-check-halal-native/list-check-halal-native.mp4"
+      ],
+      "title": "Is vanilla extract halal? | Halal kitchen #2 #shorts",
+      "text": "5 ingredients that can make a recipe not halal.\n\nPie crust: 9 CFR 319.702\nGummy candy: 21 CFR 189.5\nVanilla extract: 21 CFR 169.175\nWine in the sauce: USDA Nutrient Retention Factors, Release 6\nFlambé: USDA Nutrient Retention Factors, Release 6\n\nCooking halal? RecipeFix swaps these and rewrites the steps. https://recipefix.app",
+      "ai_voice": false,
+      "pinned_comment": "Cooking halal? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=list-check-halal"
+    },
+    "x": {
+      "platform": "x",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-check-halal-native/list-check-halal-native.mp4"
+      ],
+      "text": "5 ingredients that can make a recipe not halal. Send this to someone who cooks halal.",
+      "thread": [
+        "Pie crust: 9 CFR 319.702\nGummy candy: 21 CFR 189.5\nVanilla extract: 21 CFR 169.175\nWine in the sauce: USDA Nutrient Retention Factors, Release 6\nFlambé: USDA Nutrient Retention Factors, Release 6"
+      ],
+      "pinned_comment": "Cooking halal? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=list-check-halal"
+    },
+    "threads": {
+      "platform": "threads",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-check-halal-native/list-check-halal-native.mp4"
+      ],
+      "text": "5 ingredients that can make a recipe not halal. Send this to someone who cooks halal.",
+      "thread": [
+        "Pie crust: 9 CFR 319.702\nGummy candy: 21 CFR 189.5\nVanilla extract: 21 CFR 169.175\nWine in the sauce: USDA Nutrient Retention Factors, Release 6\nFlambé: USDA Nutrient Retention Factors, Release 6"
+      ],
+      "pinned_comment": "Cooking halal? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=list-check-halal"
+    },
+    "tiktok_photos": {
+      "platform": "tiktok",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-27/list-check-halal-native/photos/01-cover.jpg",
+        "runs/2026-10-27/list-check-halal-native/photos/02-item1.jpg",
+        "runs/2026-10-27/list-check-halal-native/photos/03-item2.jpg",
+        "runs/2026-10-27/list-check-halal-native/photos/04-item3.jpg",
+        "runs/2026-10-27/list-check-halal-native/photos/05-item4.jpg",
+        "runs/2026-10-27/list-check-halal-native/photos/06-item5.jpg",
+        "runs/2026-10-27/list-check-halal-native/photos/07-checklist.jpg"
+      ],
+      "title": "5 ingredients that can make a recipe not halal",
+      "text": "Is vanilla extract halal? Send this to someone who cooks halal.\n\nSources:\nPie crust: 9 CFR 319.702\nGummy candy: 21 CFR 189.5\nVanilla extract: 21 CFR 169.175\nWine in the sauce: USDA Nutrient Retention Factors, Release 6\nFlambé: USDA Nutrient Retention Factors, Release 6\n\n#halal #halalrecipes #foodfacts #recipefix",
+      "pinned_comment": "Cooking halal? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-check-halal"
+    }
+  },
+  "sources": [
+    {
+      "name": "9 CFR 319.702, Lard, leaf lard",
+      "url": "https://www.ecfr.gov/current/title-9/section-319.702",
+      "quote": "Lard is the fat rendered from clean and sound edible tissues from swine."
+    },
+    {
+      "name": "21 CFR 189.5(a)(8), Prohibited cattle materials (definition of gelatin)",
+      "url": "https://www.ecfr.gov/current/title-21/section-189.5",
+      "quote": "Gelatin means a product that has been obtained by the partial hydrolysis of collagen derived from hides, connective tissue, and/or bone bones of cattle and swine."
+    },
+    {
+      "name": "21 CFR 169.175, Vanilla extract",
+      "url": "https://www.ecfr.gov/current/title-21/section-169.175",
+      "quote": "In vanilla extract the content of ethyl alcohol is not less than 35 percent by volume"
+    },
+    {
+      "name": "USDA Table of Nutrient Retention Factors, Release 6",
+      "url": "https://www.ars.usda.gov/ARSUserFiles/80400525/Data/retn/retn06.pdf",
+      "quote": "ALC BEV,STIRRED,BKD/SIMMRD 1 HR … 25; ALC BEV,STIRRED,BKD/SIMMRD 2.5 HR … 5"
+    },
+    {
+      "name": "USDA Table of Nutrient Retention Factors, Release 6",
+      "url": "https://www.ars.usda.gov/ARSUserFiles/80400525/Data/retn/retn06.pdf",
+      "quote": "ALC BEV,FLAMED … 75"
+    }
+  ],
+  "claims": [
+    "core.diets",
+    "core.rewrites_steps"
+  ],
+  "assets": [
+    {
+      "id": "brand/recipefix-mark-512.png",
+      "provenance": "recipe-fix a82f8bb9:LAUNCH_KIT/assets/brand/recipefix-mark-512.png",
+      "licence": "first-party brand mark",
+      "sha256": "fcebd5205fadf3dfdddff83e288253498d98d06fa8c08b43444c3c06fb2cc84f"
+    },
+    {
+      "id": "gen-check-halal-1-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a homemade pie with a flaky golden crust on a kitchen counter",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "9acbeb5a206a5f2539985ce80426e5498e6c3d54c77ae46b31d7860558d53f99"
+    },
+    {
+      "id": "gen-check-halal-2-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a bowl of colorful gummy bears on a kitchen table",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "ed78069b1484154aedd76937396ce1ca5553abcd8e89639afc7c795aa2ea5bc0"
+    },
+    {
+      "id": "gen-check-halal-3-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a small brown bottle of vanilla extract with vanilla beans on a baking counter",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "16ca3b692fbc683c1a56c1ba83e9afca9d73dbdc333201a2841633a5d76b4de1"
+    },
+    {
+      "id": "gen-check-halal-4-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: white wine being poured into a pan of sauce on a stove",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "e230c2c8dfe57d2b608583e78722d6b0dacf7edac817a9627e7975f60d0c0d1a"
+    },
+    {
+      "id": "gen-check-halal-5-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a pan of shrimp flaming on a gas stove in a home kitchen",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "11883269a7ddb5ba4d58267cd6d4a04e1caf47f75db31ccc21dbceed0e29d9c8"
+    },
+    {
+      "id": "gen-check-halal-hook-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a pot of creamy pasta sauce simmering on a stove with an open bottle of white wine beside it, warm kitchen light",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "843ef854870a2411701132fee14e4cb88393a389571af195a17f4eb5e11daf8c"
+    }
+  ],
+  "qa": {
+    "passed": false,
+    "checks": [
+      {
+        "id": "video.duration",
+        "passed": true,
+        "detail": "40.3 s (target 22–46 s: calm and readable, owner 2026-10-27)",
+        "problems": []
+      },
+      {
+        "id": "hook:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 11 words, file: 14 words, inverted: 42 words, rules removed: 16 words, white-text mask: 11 words, dark-text mask: 32 words)",
+        "problems": []
+      },
+      {
+        "id": "hook:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "hook:still.safe_zone",
+        "passed": true,
+        "detail": "7 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "hook:still.contrast",
+        "passed": true,
+        "detail": "min 9.10:1 over 7 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_readback",
+        "passed": false,
+        "detail": "5 lines held to read-back, min similarity 0.00; 0 single-glyph lines checked by eye only (OCR vision: 14 words, file: 91 words, inverted: 94 words, rules removed: 81 words, white-text mask: 10 words, dark-text mask: 82 words)",
+        "problems": [
+          "\"Pie crust\" read back at 0.00; missing: pie, crust",
+          "\"Lard is pork fat. Check the recipe.\" read back at 0.83; missing: lard",
+          "\"From 9 CFR 319.702\" read back at 0.80; missing: from",
+          "\"Lard is the fat rendered from clean and sound edible tissues from swine.\" read back at 0.00; missing: lard, the, fat, rendered, from, clean, and, sound, edible, tissues, from, swine"
+        ]
+      },
+      {
+        "id": "item1:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1:still.safe_zone",
+        "passed": true,
+        "detail": "9 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item1:still.contrast",
+        "passed": true,
+        "detail": "min 5.92:1 over 9 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item2:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_readback",
+        "passed": false,
+        "detail": "5 lines held to read-back, min similarity 0.00; 0 single-glyph lines checked by eye only (OCR vision: 15 words, file: 75 words, inverted: 121 words, rules removed: 76 words, white-text mask: 8 words, dark-text mask: 61 words)",
+        "problems": [
+          "\"Gummy candy\" read back at 0.00; missing: gummy, candy",
+          "\"Gelatin\" read back at 0.00; missing: gelatin",
+          "\"Gelatin means a product that has been obtained by the partial hydrolysis of\" read back at 0.00; missing: gelatin, means, product, that, has, been, obtained, the, partial, hydrolysis"
+        ]
+      },
+      {
+        "id": "item2:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2:still.safe_zone",
+        "passed": true,
+        "detail": "14 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_overlap",
+        "passed": false,
+        "detail": "no two intended lines overprint each other",
+        "problems": [
+          "\"cattle\" (Made from cattle and pig parts) overlaps \"from:cé\" (From 21 CFR 189.5)"
+        ]
+      },
+      {
+        "id": "item2:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item2:still.contrast",
+        "passed": true,
+        "detail": "min 8.29:1 over 14 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item3:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item3:still.text_readback",
+        "passed": false,
+        "detail": "5 lines held to read-back, min similarity 0.00; 0 single-glyph lines checked by eye only (OCR vision: 16 words, file: 65 words, inverted: 63 words, rules removed: 64 words, white-text mask: 9 words, dark-text mask: 99 words)",
+        "problems": [
+          "\"Vanilla extract\" read back at 0.00; missing: vanilla, extract",
+          "\"35% alcohol\" read back at 0.00; missing: 35, frac, alcohol",
+          "\"From 21 CFR 169.175\" read back at 0.80; missing: from",
+          "\"vanilla extract the content of ethyl alcohol is not less than 35 percent by volume\" read back at 0.08; missing: vanilla, extract, the, content, ethyl, alcohol, less, than, 35, percent, volume"
+        ]
+      },
+      {
+        "id": "item3:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item3:still.safe_zone",
+        "passed": true,
+        "detail": "13 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item3:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item3:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item3:still.contrast",
+        "passed": true,
+        "detail": "min 7.45:1 over 13 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item4:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item4:still.text_readback",
+        "passed": false,
+        "detail": "5 lines held to read-back, min similarity 0.00; 0 single-glyph lines checked by eye only (OCR vision: 17 words, file: 47 words, inverted: 59 words, rules removed: 40 words, white-text mask: 9 words, dark-text mask: 43 words)",
+        "problems": [
+          "\"Wine in the sauce\" read back at 0.00; missing: wine, the, sauce",
+          "\"25% stays\" read back at 0.00; missing: 25, frac, stays",
+          "\"From USDA Nutrient Retention Factors\" read back at 0.80; missing: from",
+          "\"ALC BEV,STIRRED,BKD/SIMMRD 1 HR  25; ALC BEV,STIRRED,BKD/SIMMRD 2.5 HR  5\" read back at 0.15; missing: alc, bev, stirred, bkd/simmrd, 1, 25, alc, bev, stirred, bkd/simmrd, 2"
+        ]
+      },
+      {
+        "id": "item4:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item4:still.safe_zone",
+        "passed": true,
+        "detail": "11 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item4:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item4:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item4:still.contrast",
+        "passed": true,
+        "detail": "min 5.26:1 over 11 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item5:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item5:still.text_readback",
+        "passed": false,
+        "detail": "5 lines held to read-back, min similarity 0.00; 0 single-glyph lines checked by eye only (OCR vision: 17 words, file: 58 words, inverted: 73 words, rules removed: 54 words, white-text mask: 11 words, dark-text mask: 45 words)",
+        "problems": [
+          "\"Flambé\" read back at 0.00; missing: flambe",
+          "\"75% stays\" read back at 0.33; missing: 75, stays",
+          "\"From USDA Nutrient Retention Factors\" read back at 0.80; missing: from",
+          "\"ALC BEV,FLAMED  75\" read back at 0.25; missing: alc, bev, 75"
+        ]
+      },
+      {
+        "id": "item5:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item5:still.safe_zone",
+        "passed": true,
+        "detail": "13 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item5:still.text_overlap",
+        "passed": false,
+        "detail": "no two intended lines overprint each other",
+        "problems": [
+          "\"the\" (Only about a quarter burns off) overlaps \"flames.\" (ALC BEV,FLAMED  75)"
+        ]
+      },
+      {
+        "id": "item5:still.text_size",
+        "passed": false,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": [
+          "\"75% stays\" median word height 12px"
+        ]
+      },
+      {
+        "id": "item5:still.contrast",
+        "passed": false,
+        "detail": "min 1.68:1 over 13 word boxes (WCAG AA 4.5:1)",
+        "problems": [
+          "\"4%\" in \"75% stays\" measures 1.68:1"
+        ]
+      },
+      {
+        "id": "close:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_readback",
+        "passed": true,
+        "detail": "6 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 25 words, file: 23 words, inverted: 31 words, rules removed: 23 words, white-text mask: 19 words, dark-text mask: 29 words)",
+        "problems": []
+      },
+      {
+        "id": "close:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "close:still.safe_zone",
+        "passed": true,
+        "detail": "13 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "close:still.contrast",
+        "passed": true,
+        "detail": "min 15.39:1 over 13 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "copy.platform_rules",
+        "passed": true,
+        "detail": "reads human, no forbidden claims, lengths",
+        "problems": []
+      },
+      {
+        "id": "knowledge.product_posts",
+        "passed": true,
+        "detail": "release receipt present",
+        "problems": []
+      }
+    ]
+  },
+  "cost_usd": 0,
+  "disclosures": {
+    "ai_voice": false,
+    "tiktok_is_aigc": true,
+    "images": "generated ingredient stills (candid style), not photos of a specific product",
+    "knowledge_commit": "ad17c99162a47c769abfb70cd62f0bfb2f2e31e3"
+  }
+}

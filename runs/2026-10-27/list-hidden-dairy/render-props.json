@@ -1,0 +1,132 @@
+{
+  "kind": "warnings",
+  "look": "native",
+  "label": "Dairy allergy check",
+  "hook": {
+    "text": "Dairy-free? Milk can hide in these 5",
+    "sub": "#5 is at the steakhouse",
+    "photo": "gen-hidden-dairy-hook-tall.jpg",
+    "start": 0,
+    "end": 78,
+    "audio": null
+  },
+  "items": [
+    {
+      "n": 1,
+      "name": "\"Nondairy\" creamer",
+      "guess": "What's hiding in it?",
+      "stamp": "Caseinate",
+      "line": "A nondairy label can still contain this milk protein.",
+      "quote": "…on the label as “nondairy” contain a caseinate ingredient, the caseinate ingredient shall be followed by a…",
+      "hlAt": 38,
+      "hlLen": 9,
+      "source": "21 CFR 101.4(d)",
+      "photo": "gen-hidden-dairy-1-tall.jpg",
+      "start": 78,
+      "end": 288,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 2,
+      "name": "Hot dogs and sausages",
+      "stamp": "Casein",
+      "line": "Some use it as a binder. Check the package.",
+      "quote": "…and sausages, which may use the milk protein casein as a binder.",
+      "hlAt": 46,
+      "hlLen": 6,
+      "source": "FARE",
+      "photo": "gen-hidden-dairy-2-tall.jpg",
+      "start": 288,
+      "end": 486,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 3,
+      "name": "Canned tuna",
+      "stamp": "Some brands",
+      "line": "A few add casein, a milk protein.",
+      "quote": "Tuna fish, as some brands contain casein",
+      "hlAt": 14,
+      "hlLen": 11,
+      "source": "FARE",
+      "photo": "gen-hidden-dairy-3-tall.jpg",
+      "start": 486,
+      "end": 666,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 4,
+      "name": "Shellfish",
+      "stamp": "Dipped in milk",
+      "line": "Dipped to cut the fishy smell. Ask when buying.",
+      "quote": "Shellfish is sometimes dipped in milk to reduce the fishy odor. Ask questions when buying shellfish.",
+      "hlAt": 23,
+      "hlLen": 14,
+      "source": "FARE",
+      "photo": "gen-hidden-dairy-4-tall.jpg",
+      "start": 666,
+      "end": 864,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 5,
+      "name": "Restaurant steak",
+      "stamp": "Butter",
+      "line": "Often finished with butter you can't see. Ask.",
+      "quote": "Many restaurants put butter on grilled steaks to add extra flavor. You can’t see the butter after…",
+      "hlAt": 21,
+      "hlLen": 6,
+      "source": "FARE",
+      "photo": "gen-hidden-dairy-5-tall.jpg",
+      "start": 864,
+      "end": 1056,
+      "twist": false,
+      "audio": null
+    }
+  ],
+  "close": {
+    "start": 1056,
+    "title": "Check the label",
+    "tips": [
+      {
+        "name": "\"Nondairy\" creamer",
+        "stamp": "Caseinate",
+        "ok": false,
+        "photo": "gen-hidden-dairy-1-tall.jpg"
+      },
+      {
+        "name": "Hot dogs and sausages",
+        "stamp": "Casein",
+        "ok": false,
+        "photo": "gen-hidden-dairy-2-tall.jpg"
+      },
+      {
+        "name": "Canned tuna",
+        "stamp": "Some brands",
+        "ok": false,
+        "photo": "gen-hidden-dairy-3-tall.jpg"
+      },
+      {
+        "name": "Shellfish",
+        "stamp": "Dipped in milk",
+        "ok": false,
+        "photo": "gen-hidden-dairy-4-tall.jpg"
+      },
+      {
+        "name": "Restaurant steak",
+        "stamp": "Butter",
+        "ok": false,
+        "photo": "gen-hidden-dairy-5-tall.jpg"
+      }
+    ],
+    "save": "",
+    "note": "Ingredients vary by brand and kitchen. Check labels and ask staff.",
+    "photo": "gen-hidden-dairy-5-tall.jpg"
+  },
+  "sfx": null,
+  "_fx": "sfx-whoosh.wav"
+}

@@ -1,0 +1,116 @@
+{
+  "calls": 3,
+  "estimatedAdditionalCapUsd": 1,
+  "earlierIterationCalls": 1,
+  "results": [
+    {
+      "id": "hidden-dairy",
+      "verdict": "revise",
+      "scores": {
+        "stop": 7,
+        "stay": 6,
+        "engage": 5,
+        "human": 6
+      },
+      "problems": [
+        "The actual first payoff is at 4.0 s: “Nondairy” creamer can contain caseinate. That is useful, but the opening spends about 4 seconds repeating the same cover idea before adding the actionable ingredient.",
+        "The exit moment is likely around the canned tuna section because the viewer understands the format and the second example does not visually or verbally escalate enough to reward staying.",
+        "The save/share reason is practical: people with milk allergy or people shopping/cooking for them may save the ingredient list reminders or share with family. The comment reason is the caption question, “Which ingredient label caught you out?”",
+        "The weakest visual/copy beat is the canned tuna slide: the food image is busy and less appetizing, while the copy “A few add casein” is vague and clunky.",
+        "The steak example is visually stronger than tuna, but the text “Often finished with butter you can’t see. Ask.” could be more specific and less abrupt.",
+        "The source text is readable but tiny; it supports credibility, but it may be lost on mobile.",
+        "The final checklist is useful, but it is held for several seconds over the same steak image and then briefly shows a hot dog underneath, which confuses the topic.",
+        "The post says “Check the label,” but one of the examples is restaurant steak where there may be no package label; the final line does clarify “labels or ask staff,” but the heading could better match both packaged and restaurant foods.",
+        "Observation from supplied frames only: the post appears mostly static with repeated centered white text over darkened food footage. I cannot assess audio or unseen motion."
+      ],
+      "fixes": [
+        "Cut the repeated cover hold: get to the first actionable line by about 1.5–2.5 seconds while keeping reading speed calm, not rushed.",
+        "Rewrite the opening as: “Milk can hide in ‘nondairy’ foods. Look for these words.” Then go directly into the examples.",
+        "Change the creamer copy to: “Look for: caseinate. ‘Nondairy’ can legally still include this milk protein.”",
+        "Change the tuna copy to: “Look for: casein. Some canned tuna brands use casein, a milk protein.”",
+        "Change the steak copy to: “Ask about: butter. Steaks are often finished or basted with butter after cooking.”",
+        "Replace “Check the label” with “Check the label — or ask” so the restaurant example fits the takeaway.",
+        "Remove the hot dog frame/transition unless hot dogs are being added as a fourth example; it currently reads as accidental.",
+        "Make the final checklist more saveable: “Save this: caseinate / casein / butter finish” with the three examples underneath.",
+        "Use one stronger visual change per example: creamer pour for nondairy, clear tuna can/label or tuna salad for canned tuna, steak being butter-basted or plated at a restaurant for steak.",
+        "For credibility, keep sources but simplify placement: one small source line per example, plus full sources in caption as already planned.",
+        "Tighten the caption hashtag strategy: consider removing #allergenfree because the content is about hidden allergens, not guaranteed allergen-free food.",
+        "Avoid adding decorative motion as the main fix; the priority is faster payoff, cleaner wording, and a more intentional final card."
+      ],
+      "cost_usd": 0.02584,
+      "reviewedCreativeDigest": "42a7245697102a2e80ad4f1c8a52831098e331de7dfdd0a00edf243a8aab9560"
+    },
+    {
+      "id": "hidden-gluten",
+      "verdict": "revise",
+      "scores": {
+        "stop": 6,
+        "stay": 5,
+        "engage": 4,
+        "human": 6
+      },
+      "problems": [
+        "The first payoff is at 4.0s: soy sauce can contain wheat and gluten-free tamari is the swap. That is useful, but it takes about four seconds to arrive after the cover repeats the same headline.",
+        "The main exit moment is the transition into the malt vinegar section at 8.0s because the viewer has already understood the format and the next beat looks like more of the same.",
+        "The reason to save/share is a quick checklist of hidden gluten sources, but the final checklist is visually small and not strong enough to feel like a saveable reference.",
+        "The weakest visual/copy beat is the long final recap from 18.0s to 23.0s: the type is small, left-heavy, and sits over a low-contrast grain bowl background with a lot of dead time.",
+        "Several sections hold on near-identical frames for too long, especially malt vinegar from 8.0s to 11.0s and the wheat-free labels section from 13.0s to 17.0s.",
+        "The footage is attractive, but soy sauce poured over chicken, fish and chips, and bowls of grains feel illustrative rather than directly useful for label checking.",
+        "The post says to check labels, but it never shows an actual label or ingredient list, so the advice feels less concrete than competing food/diet posts.",
+        "The source line is tiny and visually repetitive; it adds credibility but is hard to read on mobile.",
+        "The wording is mostly clear, but the post leans on generic slideshow phrasing: 'Look for,' 'Swap,' and 'Check the label' without showing the viewer exactly where to look.",
+        "The final crossfade at 24.3s appears to introduce another pantry shot after the recap, which may feel like an unnecessary extra ending rather than a clean finish."
+      ],
+      "fixes": [
+        "Start with the practical payoff immediately: 'Wheat-free can still contain rye or barley' or '3 gluten traps: soy sauce, malt vinegar, wheat-free labels.'",
+        "Cut the cover hold down and remove repeated headline time; do not ask the viewer to spend 3 seconds before the first example.",
+        "Make each example a tighter card: item, hidden gluten word, safer action. For example: 'Soy sauce → look for wheat → choose gluten-free tamari.'",
+        "Replace at least one generic food beauty shot with a close-up of an ingredient list or label-style graphic highlighting 'wheat,' 'malt,' 'barley,' and 'rye.'",
+        "Shorten the malt vinegar and wheat-free sections by removing repeated static holds rather than speeding up the reading pace.",
+        "Make the final recap more saveable: use a clean checklist layout with three rows: 'Soy sauce: wheat,' 'Malt vinegar: malt/barley,' 'Wheat-free: still check rye/barley.'",
+        "Increase contrast behind small informational text using a subtle solid gradient or card, especially on the final checklist.",
+        "Move the source into a single final credibility line or caption rather than repeating tiny source text on every example.",
+        "End cleanly on the checklist; remove the extra pantry crossfade unless it introduces a specific label-checking action.",
+        "Consider a caption or on-screen note that says 'Footage is illustrative — always check your product label' if no real product labels are shown."
+      ],
+      "cost_usd": 0.0243,
+      "reviewedCreativeDigest": "9669db720680073a801405ff0002c04ac123cfaf79d6051823a9e929e29b370e"
+    },
+    {
+      "id": "kitchen-rules-wrong",
+      "verdict": "revise",
+      "scores": {
+        "stop": 7,
+        "stay": 5,
+        "engage": 5,
+        "human": 7
+      },
+      "problems": [
+        "Actual first payoff: 5.0 s, when the viewer gets the useful number: 120 g vs 198 g for flour vs sugar.",
+        "The best concept is the cover claim, “Same cup. 78 grams apart,” but the video only spends one section on it before switching topics.",
+        "Exit moment risk: the second slide at 11.0 s feels like a new, less visually compelling mini-post rather than a continuation of the first hook.",
+        "The video is long for three simple corrections because each text card sits nearly unchanged for several seconds.",
+        "The powder/soda section is the weakest visual beat: a still bowl and can with centered text feels closest to a generic educational template.",
+        "The turkey section is useful but visually unappetizing and disconnected from the baking-focused opening.",
+        "The final recap repeats information the viewer has already read, so it functions more like a summary slide than a new reward.",
+        "Source text is very small and low-value for a viewer; it signals credibility but is hard to actually use.",
+        "The caption says “Sources in the video,” but the sources are too tiny to meaningfully inspect while watching.",
+        "The post has a clear save reason, but not much comment/share reason beyond “which myth did you grow up with?”"
+      ],
+      "fixes": [
+        "Make this one post about measuring by weight: keep the flour vs sugar hook and show 2–3 common baking ingredients with their cup weights instead of jumping to turkey thawing.",
+        "If keeping the three-myth structure, open with a broader hook like “3 kitchen myths that quietly ruin recipes” so the turkey and powder/soda sections feel intentional.",
+        "Cut repeated hold time: once a correction is readable at a calm pace, move on instead of leaving the same card onscreen for 5–6 seconds.",
+        "Replace “A bit bitter” with a more precise consequence, for example: “Too much powder can taste metallic and change texture.”",
+        "For the powder/soda section, use footage that demonstrates the difference: a spoon of soda, a spoon of powder, or batter reaction/texture, not just a static bowl and can.",
+        "For the turkey section, consider making it a separate holiday food-safety post unless the series is explicitly “kitchen myths,” not baking myths.",
+        "Make the final slide more saveable by formatting it as a clean checklist: “Save this: flour 120 g/cup, sugar 198 g/cup, baking powder swap 3x, turkey thaw 1 day per 4–5 lb.”",
+        "Increase source legibility or move full citations to caption while keeping in-video source labels simple and readable.",
+        "Use left-aligned text consistently on the recap slide and avoid placing dense text over the busiest part of the fridge image.",
+        "Add one sharper comment prompt in the final frame or caption, such as “Which one did your family teach you?”"
+      ],
+      "cost_usd": 0.02589,
+      "reviewedCreativeDigest": "27b5345f3d14319ea66d8eb44dc3b4b8db59006c2d582de1e2595231e6e8ef8b"
+    }
+  ]
+}

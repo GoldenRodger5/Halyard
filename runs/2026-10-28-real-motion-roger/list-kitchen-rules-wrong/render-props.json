@@ -1,0 +1,76 @@
+{
+  "kind": "warnings",
+  "motionOnly": true,
+  "look": "native",
+  "label": "Kitchen myths",
+  "hook": {
+    "video": "stock-kitchen-rules-wrong-hook.mp4",
+    "text": "Same cup. 78 grams apart.",
+    "sub": "Flour vs sugar",
+    "photo": "real-kitchen-rules-wrong-hook.jpg",
+    "start": 0,
+    "end": 116,
+    "audio": "vo-hook.mp3"
+  },
+  "items": [
+    {
+      "n": 1,
+      "name": "A cup of all-purpose flour",
+      "revealLabel": "Instead",
+      "video": "stock-kitchen-rules-wrong-item1.mp4",
+      "stamp": "120 g",
+      "line": "King Arthur's reference weight for all-purpose flour.",
+      "quote": "A cup of all-purpose flour weighs 120 grams or 4 1/4 ounces. … All-Purpose Flour 1 cup 4 1/4 120 … Sugar…",
+      "hlAt": 34,
+      "hlLen": 9,
+      "source": "King Arthur Baking",
+      "photo": "real-kitchen-rules-wrong-item1.jpg",
+      "start": 116,
+      "end": 308,
+      "twist": false,
+      "audio": "vo-item1.mp3"
+    },
+    {
+      "n": 2,
+      "name": "A cup of granulated sugar",
+      "revealLabel": "Instead",
+      "video": "stock-kitchen-rules-wrong-item2.mp4",
+      "stamp": "198 g",
+      "line": "Same cup of volume. A different weight.",
+      "quote": "…cup 4 1/4 120 … Sugar (granulated white) 1 cup 7 198",
+      "hlAt": 50,
+      "hlLen": 3,
+      "source": "King Arthur Baking",
+      "photo": "real-kitchen-rules-wrong-item2.jpg",
+      "start": 308,
+      "end": 507,
+      "twist": false,
+      "audio": "vo-item2.mp3"
+    }
+  ],
+  "close": {
+    "audio": "vo-close.mp3",
+    "video": "stock-kitchen-rules-wrong-close.mp4",
+    "start": 507,
+    "title": "The real numbers",
+    "tips": [
+      {
+        "name": "A cup of all-purpose flour",
+        "stamp": "120 g",
+        "ok": false,
+        "photo": "real-kitchen-rules-wrong-item1.jpg"
+      },
+      {
+        "name": "A cup of granulated sugar",
+        "stamp": "198 g",
+        "ok": false,
+        "photo": "real-kitchen-rules-wrong-item2.jpg"
+      }
+    ],
+    "save": "",
+    "note": "Reference weights. Footage illustrates the ingredients.",
+    "photo": "real-kitchen-rules-wrong-item2.jpg"
+  },
+  "sfx": null,
+  "_fx": "sfx-whoosh.wav"
+}

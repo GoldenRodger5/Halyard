@@ -1,0 +1,45 @@
+{
+  "calls": 1,
+  "estimatedAdditionalCapUsd": 1,
+  "earlierIterationCalls": 1,
+  "results": [
+    {
+      "id": "kitchen-rules-wrong",
+      "verdict": "revise",
+      "scores": {
+        "stop": 7,
+        "stay": 5,
+        "engage": 5,
+        "human": 7
+      },
+      "problems": [
+        "The actual first payoff is at 5s: flour and sugar weigh 120 g vs 198 g per cup. That is useful, but it arrives after several seconds of repeating the same cover idea.",
+        "The exit moment is likely during myth 2, because the baking powder shot stays nearly unchanged for several seconds and the viewer has already learned the format.",
+        "The best reason to save/share is the practical numbers: 120 g vs 198 g, 3x baking powder substitution, and 1 day per 4–5 lb turkey. The post does have utility.",
+        "The weakest visual/copy beat is the baking powder section: it is a static pantry/counter setup with dense centered text and no visual demonstration of the 3x substitution.",
+        "The first hook says 'Same cup. 78 grams apart.' but the footage only shows flour-like powder in a container; the sugar comparison is not visually proven in the sampled frames.",
+        "The pacing is too long for the amount of information. Several frames repeat the same text state without adding new meaning.",
+        "The summary slide is useful but small and positioned in the upper-left over a busy fridge/turkey background, making it feel like a screenshot of notes rather than a designed takeaway.",
+        "Sources are credible, but the source line is tiny and visually competes with the main text without being especially readable.",
+        "The turkey myth is useful, but it suddenly shifts away from baking into food safety; that broadens the topic from 'baking myths' to 'kitchen myths' and may feel slightly unfocused.",
+        "The final transition to the tomato sauce shot at 30.3s appears unrelated in the sampled frame and could read as an accidental leftover or template ending."
+      ],
+      "fixes": [
+        "Show the payoff visually in the first 2 seconds: one measured cup of flour on a scale, then one measured cup of sugar on a scale, with '120 g' and '198 g' appearing next to each.",
+        "Cut the opening repeat down: keep 'Same cup. 78 grams apart.' for one beat, then immediately reveal 'Flour: 120 g / Sugar: 198 g.'",
+        "Make each myth a fast proof, not just a text card: flour vs sugar on a scale, measuring spoons showing 1 tsp soda vs 3 tsp powder, turkey weight tag or simple weight-to-days chart.",
+        "Reduce each section to one clean claim and one clean correction: 'Myth: A cup is a cup' then 'Reality: cups measure volume, not weight.'",
+        "Replace 'A cup of flour against a cup of sugar' with clearer copy: '1 cup flour = 120 g. 1 cup sugar = 198 g.'",
+        "For the baking powder section, show the ratio visually and remove extra wording: 'No baking soda? Use 3x baking powder — flavor may be slightly bitter.'",
+        "Either rename the post consistently as 'Kitchen myths' everywhere or keep it strictly baking by replacing the turkey slide with another baking myth.",
+        "Move the final 'real numbers' recap onto a plain darker overlay or cleaner background so it becomes a saveable card.",
+        "Make the recap bigger and more structured: three rows, each with the myth on the left and the number on the right.",
+        "Remove the unrelated tomato sauce transition/end frame unless it is part of a clear next-video tease.",
+        "Keep the credible source names, but place them in a small consistent footer with enough contrast and do not rely on them as the main visual interest.",
+        "Shorten the total runtime by removing repeated seconds where the same text remains on screen without new information."
+      ],
+      "cost_usd": 0.02656,
+      "reviewedCreativeDigest": "9d5aafd8aab84efe01d88b87933e3c04f18ac54dd1282d83e3d15d632a0b6e6e"
+    }
+  ]
+}

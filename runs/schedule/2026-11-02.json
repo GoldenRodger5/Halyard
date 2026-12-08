@@ -1,0 +1,385 @@
+[
+  {
+    "day": "2026-11-02",
+    "slot": "12:30",
+    "command": "list not-vegan",
+    "format": "list",
+    "topic": "list-not-vegan",
+    "facts": [
+      "vegan-carmine",
+      "veg-marshmallow",
+      "label-worcestershire",
+      "veg-isinglass",
+      "parmigiano-rennet"
+    ],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-02",
+    "slot": "17:00",
+    "command": "slides quiz thanksgiving-swaps",
+    "format": "carousel",
+    "topic": "thanksgiving-swaps",
+    "facts": [],
+    "posts": [
+      "instagram_carousel",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-03",
+    "slot": "12:30",
+    "command": "recipe creamy-tuscan-chicken",
+    "format": "recipe",
+    "topic": "recipe",
+    "facts": [],
+    "posts": [
+      "tiktok",
+      "youtube"
+    ]
+  },
+  {
+    "day": "2026-11-03",
+    "slot": "17:00",
+    "command": "image nine-allergens",
+    "format": "image",
+    "topic": "allergies",
+    "facts": [
+      "nine-allergens"
+    ],
+    "posts": [
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-04",
+    "slot": "12:30",
+    "command": "list hidden-gluten",
+    "format": "list",
+    "topic": "list-hidden-gluten",
+    "facts": [
+      "soy-sauce-wheat",
+      "gf-malt-vinegar",
+      "gf-gravy",
+      "myth-wheat-free",
+      "label-cream-mushroom",
+      "myth-quinoa-gf"
+    ],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-04",
+    "slot": "17:00",
+    "command": "list kitchen-rules-wrong",
+    "format": "list-photos",
+    "topic": "list-photos-kitchen-rules-wrong",
+    "facts": [],
+    "posts": [
+      "tiktok_photos"
+    ]
+  },
+  {
+    "day": "2026-11-05",
+    "slot": "12:30",
+    "command": "transform tikka-dairy-free",
+    "format": "transform",
+    "topic": "transform",
+    "facts": [],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-05",
+    "slot": "17:00",
+    "command": "image honey-vegan",
+    "format": "image",
+    "topic": "vegan",
+    "facts": [
+      "honey-vegan"
+    ],
+    "posts": [
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-06",
+    "slot": "12:30",
+    "command": "list hidden-dairy",
+    "format": "list",
+    "topic": "list-hidden-dairy",
+    "facts": [
+      "myth-nondairy",
+      "allergen-hotdog-casein",
+      "allergen-tuna-casein",
+      "allergen-shellfish-milk",
+      "allergen-steak-butter"
+    ],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-06",
+    "slot": "17:00",
+    "command": "slides quiz kitchen-math",
+    "format": "carousel",
+    "topic": "kitchen-math",
+    "facts": [],
+    "posts": [
+      "instagram_carousel",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-07",
+    "slot": "12:30",
+    "command": "recipe lemon-herb-roast-chicken",
+    "format": "recipe",
+    "topic": "recipe",
+    "facts": [],
+    "posts": [
+      "youtube"
+    ]
+  },
+  {
+    "day": "2026-11-07",
+    "slot": "17:00",
+    "command": "list swaps-that-work",
+    "format": "list-photos",
+    "topic": "list-photos-swaps-that-work",
+    "facts": [],
+    "posts": [
+      "tiktok_photos"
+    ]
+  },
+  {
+    "day": "2026-11-08",
+    "slot": "17:00",
+    "command": "image buckwheat-gluten",
+    "format": "image",
+    "topic": "gluten-free",
+    "facts": [
+      "buckwheat-gluten"
+    ],
+    "posts": [
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-09",
+    "slot": "12:30",
+    "command": "list check-halal",
+    "format": "list",
+    "topic": "list-check-halal",
+    "facts": [
+      "halal-lard",
+      "halal-gelatin",
+      "halal-vanilla",
+      "alcohol-cooks-off",
+      "flambe-alcohol"
+    ],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-09",
+    "slot": "17:00",
+    "command": "slides quiz food-history",
+    "format": "carousel",
+    "topic": "food-history",
+    "facts": [],
+    "posts": [
+      "instagram_carousel",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-10",
+    "slot": "12:30",
+    "command": "recipe garlic-shrimp-spaghetti",
+    "format": "recipe",
+    "topic": "recipe",
+    "facts": [],
+    "posts": [
+      "tiktok",
+      "youtube"
+    ]
+  },
+  {
+    "day": "2026-11-10",
+    "slot": "17:00",
+    "command": "image km-tsp-tbsp",
+    "format": "image",
+    "topic": "kitchen-math",
+    "facts": [
+      "km-tsp-tbsp"
+    ],
+    "posts": [
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-11",
+    "slot": "12:30",
+    "command": "list kitchen-rules-wrong",
+    "format": "list",
+    "topic": "list-kitchen-rules-wrong",
+    "facts": [
+      "myth-flour-sugar",
+      "myth-altitude",
+      "km-soda-to-powder",
+      "bake-chill-dough",
+      "km-turkey-thaw"
+    ],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-11",
+    "slot": "17:00",
+    "command": "list label-rules",
+    "format": "list-photos",
+    "topic": "list-photos-label-rules",
+    "facts": [],
+    "posts": [
+      "tiktok_photos"
+    ]
+  },
+  {
+    "day": "2026-11-12",
+    "slot": "12:30",
+    "command": "recipe salmon-cucumber-salsa",
+    "format": "recipe",
+    "topic": "recipe",
+    "facts": [],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-12",
+    "slot": "17:00",
+    "command": "image hist-tomato",
+    "format": "image",
+    "topic": "food-history",
+    "facts": [
+      "hist-tomato"
+    ],
+    "posts": [
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-13",
+    "slot": "12:30",
+    "command": "list swaps-that-work",
+    "format": "list",
+    "topic": "list-swaps-that-work",
+    "facts": [
+      "bake-aquafaba",
+      "bake-flax-egg",
+      "km-buttermilk-df",
+      "protein-soy-milk",
+      "vegan-nooch"
+    ],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-13",
+    "slot": "17:00",
+    "command": "slides quiz label-detective",
+    "format": "carousel",
+    "topic": "label-detective",
+    "facts": [],
+    "posts": [
+      "instagram_carousel",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-14",
+    "slot": "12:30",
+    "command": "recipe sweet-potato-black-bean-tacos",
+    "format": "recipe",
+    "topic": "recipe",
+    "facts": [],
+    "posts": [
+      "youtube"
+    ]
+  },
+  {
+    "day": "2026-11-14",
+    "slot": "17:00",
+    "command": "list not-vegan",
+    "format": "list-photos",
+    "topic": "list-photos-not-vegan",
+    "facts": [],
+    "posts": [
+      "tiktok_photos"
+    ]
+  },
+  {
+    "day": "2026-11-15",
+    "slot": "17:00",
+    "command": "image hist-caesar",
+    "format": "image",
+    "topic": "food-history",
+    "facts": [
+      "hist-caesar"
+    ],
+    "posts": [
+      "x",
+      "threads"
+    ]
+  }
+]

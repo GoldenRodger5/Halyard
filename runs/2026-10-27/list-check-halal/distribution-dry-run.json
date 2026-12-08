@@ -1,0 +1,163 @@
+{
+  "brand": "recipefix",
+  "approved": false,
+  "approvedBy": "",
+  "approvedAt": "",
+  "creativeDigest": "d4849d4477612e6b087b354394c911363475ee4ef6d603a24607af67c7764335",
+  "posts": [
+    "tiktok",
+    "instagram_reel",
+    "youtube",
+    "x",
+    "threads",
+    "tiktok_photos"
+  ],
+  "scheduledTime": null,
+  "accounts": {
+    "tiktok": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "videoCoverTimestamp": 400
+      }
+    },
+    "instagram_reel": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "instagram",
+        "mediaType": "reel"
+      }
+    },
+    "youtube": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "youtube",
+        "title": "Is vanilla extract halal? | Halal kitchen #1 #shorts",
+        "privacyStatus": "public",
+        "shouldNotifySubscribers": false,
+        "containsSyntheticMedia": true
+      }
+    },
+    "x": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "twitter"
+      }
+    },
+    "threads": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "threads"
+      }
+    },
+    "tiktok_photos": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "autoAddMusic": false,
+        "imageCoverIndex": 0,
+        "title": "5 ingredients that can make a recipe not halal"
+      }
+    }
+  },
+  "captionAndMedia": {
+    "tiktok": {
+      "platform": "tiktok",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-check-halal/list-check-halal.mp4"
+      ],
+      "text": "Is vanilla extract halal? Send this to someone who cooks halal.\n\nSources:\nPie crust: 9 CFR 319.702\nGummy candy: 21 CFR 189.5\nVanilla extract: 21 CFR 169.175\nWine in the sauce: USDA Nutrient Retention Factors, Release 6\nFlambé: USDA Nutrient Retention Factors, Release 6\n\n#halal #halalrecipes #foodtok #recipefix",
+      "ai_voice": false,
+      "cover_ms": 400,
+      "pinned_comment": "Cooking halal? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-check-halal"
+    },
+    "instagram_reel": {
+      "platform": "instagram",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-check-halal/list-check-halal.mp4"
+      ],
+      "text": "Is vanilla extract halal? Send this to someone who cooks halal.\n\nPie crust: 9 CFR 319.702\nGummy candy: 21 CFR 189.5\nVanilla extract: 21 CFR 169.175\nWine in the sauce: USDA Nutrient Retention Factors, Release 6\nFlambé: USDA Nutrient Retention Factors, Release 6\n\nCooking halal? RecipeFix swaps these and rewrites the steps. Save this for your next grocery run.\n\n#halal #halalrecipes #foodtok #recipefix",
+      "ai_voice": false,
+      "pinned_comment": "Cooking halal? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-check-halal"
+    },
+    "youtube": {
+      "platform": "youtube",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-check-halal/list-check-halal.mp4"
+      ],
+      "title": "Is vanilla extract halal? | Halal kitchen #1 #shorts",
+      "text": "5 ingredients that can make a recipe not halal.\n\nPie crust: 9 CFR 319.702\nGummy candy: 21 CFR 189.5\nVanilla extract: 21 CFR 169.175\nWine in the sauce: USDA Nutrient Retention Factors, Release 6\nFlambé: USDA Nutrient Retention Factors, Release 6\n\nCooking halal? RecipeFix swaps these and rewrites the steps. https://recipefix.app",
+      "ai_voice": false,
+      "pinned_comment": "Cooking halal? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=list-check-halal"
+    },
+    "x": {
+      "platform": "x",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-check-halal/list-check-halal.mp4"
+      ],
+      "text": "5 ingredients that can make a recipe not halal. Send this to someone who cooks halal.",
+      "thread": [
+        "Pie crust: 9 CFR 319.702\nGummy candy: 21 CFR 189.5\nVanilla extract: 21 CFR 169.175\nWine in the sauce: USDA Nutrient Retention Factors, Release 6\nFlambé: USDA Nutrient Retention Factors, Release 6"
+      ],
+      "pinned_comment": "Cooking halal? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=list-check-halal"
+    },
+    "threads": {
+      "platform": "threads",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-check-halal/list-check-halal.mp4"
+      ],
+      "text": "5 ingredients that can make a recipe not halal. Send this to someone who cooks halal.",
+      "thread": [
+        "Pie crust: 9 CFR 319.702\nGummy candy: 21 CFR 189.5\nVanilla extract: 21 CFR 169.175\nWine in the sauce: USDA Nutrient Retention Factors, Release 6\nFlambé: USDA Nutrient Retention Factors, Release 6"
+      ],
+      "pinned_comment": "Cooking halal? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=list-check-halal"
+    },
+    "tiktok_photos": {
+      "platform": "tiktok",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-27/list-check-halal/photos/01-cover.jpg",
+        "runs/2026-10-27/list-check-halal/photos/02-item1.jpg",
+        "runs/2026-10-27/list-check-halal/photos/03-item2.jpg",
+        "runs/2026-10-27/list-check-halal/photos/04-item3.jpg",
+        "runs/2026-10-27/list-check-halal/photos/05-item4.jpg",
+        "runs/2026-10-27/list-check-halal/photos/06-item5.jpg",
+        "runs/2026-10-27/list-check-halal/photos/07-checklist.jpg"
+      ],
+      "title": "5 ingredients that can make a recipe not halal",
+      "text": "Is vanilla extract halal? Send this to someone who cooks halal.\n\nSources:\nPie crust: 9 CFR 319.702\nGummy candy: 21 CFR 189.5\nVanilla extract: 21 CFR 169.175\nWine in the sauce: USDA Nutrient Retention Factors, Release 6\nFlambé: USDA Nutrient Retention Factors, Release 6\n\n#halal #halalrecipes #foodtok #recipefix",
+      "pinned_comment": "Cooking halal? RecipeFix swaps these and rewrites the steps. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-check-halal"
+    }
+  }
+}

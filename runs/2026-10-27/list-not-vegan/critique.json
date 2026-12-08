@@ -1,0 +1,80 @@
+{
+  "verdict": "revise",
+  "scores": {
+    "stop": 7,
+    "stay": 6,
+    "engage": 6,
+    "human": 7
+  },
+  "cringe": [
+    "The pacing feels padded: each ingredient gets too many seconds for a very simple fact.",
+    "“Hidden: insects” and “From fish bladders” are a bit shock-captioned; effective, but slightly clickbaity.",
+    "The final checklist card feels more templated than the rest and the type is small."
+  ],
+  "pro_team_would_post": false,
+  "would_leave_at": "around 13–15s, once the marshmallow section repeats the same rhythm and feels slow",
+  "first_impression": "Useful vegan label-check content with nice real-food photos, but the pacing is too padded and the design feels a bit under-finished.",
+  "problems": [
+    "The video is too long for a simple 5-item list; each item holds for several seconds with the same title/hidden/explanation pattern, which starts to drag.",
+    "The source text is extremely small and will be unreadable on many phones, especially with platform UI compression.",
+    "The final checklist card is useful but too small and dense; it looks more like a screenshot than a polished saveable slide.",
+    "Some contrast is weak because the photos are dark and the white text sits over busy food textures.",
+    "The cover is attractive, but the hook is informational rather than surprising; it may stop vegans/new vegans, but not a broader food audience.",
+    "The repeated layout is clear but predictable, so the middle loses momentum.",
+    "The serif 'Check the label' on the final slide clashes with the rest of the simple bold sans style.",
+    "The post says 'ingredients' but several entries are foods/drinks/products, which is slightly imprecise."
+  ],
+  "fixes": [
+    "Cut the runtime to about 18–24 seconds: one beat for the item, one beat for the hidden ingredient, then move on.",
+    "Combine each item into one stronger card: 'Marshmallows → gelatin' with the short note underneath, instead of three separate text beats.",
+    "Make the source line larger or move sources to the caption; on-screen sources should be legible if included.",
+    "Redesign the final checklist as a full-screen saveable graphic with larger type, more spacing, and fewer tiny thumbnails.",
+    "Add a stronger first-frame hook such as 'New vegan? These 5 foods catch people out' or 'These look vegan… but often aren’t.'",
+    "Use a consistent dark gradient overlay behind all text to improve readability without dimming the whole image too much.",
+    "Keep the red highlight labels, but make them consistent in size and placement across all items.",
+    "Change the title to '5 foods that may not be vegan' or '5 non-vegan label traps' for better accuracy."
+  ],
+  "samples": [
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 6,
+        "engage": 7,
+        "human": 7
+      },
+      "cringe": [
+        "The pacing feels padded: each ingredient gets too many seconds for a very simple fact.",
+        "“Hidden: insects” and “From fish bladders” are a bit shock-captioned; effective, but slightly clickbaity.",
+        "The final checklist card feels more templated than the rest and the type is small."
+      ],
+      "pro_team_would_post": false
+    },
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 6,
+        "engage": 5,
+        "human": 7
+      },
+      "cringe": [
+        "The video appears to repeat the entire post as slides after the recap card, which feels like an export/editing mistake.",
+        "The 'Hidden: insects / fish bladders / calf rennet' framing is a little shock-bait-y, though not terrible for the niche.",
+        "The final checklist card uses a fancy serif heading that clashes with the rest of the clean sans-serif design."
+      ],
+      "pro_team_would_post": false
+    },
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 6,
+        "engage": 6,
+        "human": 7
+      },
+      "cringe": [],
+      "pro_team_would_post": false
+    }
+  ],
+  "model": "gpt-5.5",
+  "cost_usd": 0.08407,
+  "at": "2026-10-27T18:35:34.019Z"
+}

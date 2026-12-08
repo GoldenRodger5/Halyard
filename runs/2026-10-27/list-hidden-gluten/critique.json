@@ -1,0 +1,89 @@
+{
+  "verdict": "revise",
+  "scores": {
+    "stop": 7,
+    "stay": 6,
+    "engage": 6,
+    "human": 7
+  },
+  "cringe": [
+    "Title says 5 foods, then adds quinoa as a sixth item, which feels confusing even with the 'one that’s fine' framing.",
+    "'Wheat-free labels' is not really a food, so the list format feels slightly cheated.",
+    "The repeated 'Hidden: wheat flour / Source...' template starts to feel formulaic by the third item.",
+    "Final checklist has tiny text and looks a bit like an infographic pasted on top rather than a polished ending."
+  ],
+  "pro_team_would_post": false,
+  "would_leave_at": "around 20s, after gravy, because the rhythm feels repetitive and I already understand the format",
+  "first_impression": "Useful gluten-free warning post with decent food photography, but it feels too slow and slightly confusing for a five-item social list.",
+  "problems": [
+    "The video is long for the amount of information; each item holds for several seconds with the same reveal pattern.",
+    "The cover is clear but not especially urgent or surprising; it looks like a standard pantry tip post.",
+    "The quinoa section breaks the promise of '5 foods that secretly contain gluten' because quinoa is gluten-free.",
+    "The final recap card is too dense for a phone screen, especially with small ingredient labels and footnote text.",
+    "Source text is very small and sometimes visually lost over busy food backgrounds.",
+    "Some wording is imprecise: 'wheat-free labels' can mean gluten-containing grains, but the visual shows bowls of grains without making the label issue obvious.",
+    "The Campbell’s example is specific and useful, but showing a casserole rather than the can label weakens the proof.",
+    "The repeated centered white text layout becomes predictable and lowers the premium feel."
+  ],
+  "fixes": [
+    "Cut the video to 18-25 seconds: cover, then one fast beat per item, then a clean recap/save prompt.",
+    "Remove quinoa from the main sequence or reframe it as a final myth-buster: 'Not hidden gluten: quinoa is naturally gluten-free.'",
+    "Change the title to match the content if keeping quinoa, e.g. '5 hidden gluten traps + 1 safe grain.'",
+    "Replace 'Wheat-free labels' with a clearer item such as 'Wheat-free packaged foods' or 'Wheat-free bread/cereal labels.'",
+    "Make the hook sharper: 'Gluten hides in these 5 everyday foods' or 'Cooking for someone celiac? Check these first.'",
+    "Use a more varied visual rhythm: item name, danger word, safe swap, then move on quickly.",
+    "Make sources smaller but cleaner in a consistent bottom-safe area, or put source detail in caption and keep on-screen citations minimal.",
+    "Redesign the final card with larger type: 5 rows only, no tiny thumbnails, clear red/green labels, and a CTA like 'Save before cooking gluten-free.'",
+    "For canned cream of mushroom, show or recreate the ingredient label callout visually so the claim feels proven.",
+    "Keep all important text away from TikTok/Reels UI zones and increase contrast on busy backgrounds."
+  ],
+  "samples": [
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 6,
+        "engage": 6,
+        "human": 7
+      },
+      "cringe": [
+        "Title says 5 foods, then adds quinoa as a sixth item, which feels confusing even with the 'one that’s fine' framing.",
+        "'Wheat-free labels' is not really a food, so the list format feels slightly cheated.",
+        "The repeated 'Hidden: wheat flour / Source...' template starts to feel formulaic by the third item.",
+        "Final checklist has tiny text and looks a bit like an infographic pasted on top rather than a polished ending."
+      ],
+      "pro_team_would_post": false
+    },
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 6,
+        "engage": 6,
+        "human": 7
+      },
+      "cringe": [
+        "Title says “5 foods that can secretly contain gluten,” but item 4 is a label claim, not a food.",
+        "Including quinoa after the 5 makes the structure feel slightly padded/confusing, even though the reassurance is useful.",
+        "“Secretly” is a little clickbaity for a serious allergy/celiac topic.",
+        "End-card note “Recipes and brands vary” feels like legal-disclaimer copy and is too tiny to read comfortably."
+      ],
+      "pro_team_would_post": false
+    },
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 7,
+        "engage": 5,
+        "human": 7
+      },
+      "cringe": [
+        "“Secretly contain gluten” feels a little clickbaity for common celiac-label-reading advice.",
+        "“And one that’s fine” is awkward phrasing and feels like a stitched-on AI/script note.",
+        "The final recap card looks like a generic app/template UI rather than a polished brand post."
+      ],
+      "pro_team_would_post": false
+    }
+  ],
+  "model": "gpt-5.5",
+  "cost_usd": 0.08453,
+  "at": "2026-10-27T18:39:58.668Z"
+}

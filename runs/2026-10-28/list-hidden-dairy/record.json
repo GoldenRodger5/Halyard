@@ -1,0 +1,917 @@
+{
+  "schema": 1,
+  "id": "list-hidden-dairy",
+  "format": "list",
+  "series": {
+    "name": "Dairy allergy check",
+    "n": 1
+  },
+  "search_phrase": "hidden dairy ingredients",
+  "summary": "Dairy-free? Milk can hide in these 5",
+  "made_at": "2026-10-28T18:47:52.258Z",
+  "outputs": {
+    "video": "runs/2026-10-28/list-hidden-dairy/list-hidden-dairy.mp4",
+    "tiktok_slides": [
+      "runs/2026-10-28/list-hidden-dairy/photos/01-cover.jpg",
+      "runs/2026-10-28/list-hidden-dairy/photos/02-item1.jpg",
+      "runs/2026-10-28/list-hidden-dairy/photos/03-item2.jpg",
+      "runs/2026-10-28/list-hidden-dairy/photos/04-item3.jpg",
+      "runs/2026-10-28/list-hidden-dairy/photos/05-item4.jpg",
+      "runs/2026-10-28/list-hidden-dairy/photos/06-item5.jpg",
+      "runs/2026-10-28/list-hidden-dairy/photos/07-checklist.jpg"
+    ]
+  },
+  "posts": {
+    "tiktok": {
+      "platform": "tiktok",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28/list-hidden-dairy/list-hidden-dairy.mp4"
+      ],
+      "text": "Hidden dairy ingredients: Send this to someone who cooks dairy-free.\n\nSources:\n\"Nondairy\" creamer: 21 CFR 101.4(d)\nHot dogs and sausages: FARE, Milk\nCanned tuna: FARE, Milk\nShellfish: FARE, Milk\nRestaurant steak: FARE, Milk\n\n#foodallergies #allergymom #foodfacts #recipefix",
+      "ai_voice": false,
+      "cover_ms": 400,
+      "pinned_comment": "Cooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-hidden-dairy"
+    },
+    "instagram_reel": {
+      "platform": "instagram",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28/list-hidden-dairy/list-hidden-dairy.mp4"
+      ],
+      "text": "Hidden dairy ingredients: Send this to someone who cooks dairy-free.\n\n\"Nondairy\" creamer: 21 CFR 101.4(d)\nHot dogs and sausages: FARE, Milk\nCanned tuna: FARE, Milk\nShellfish: FARE, Milk\nRestaurant steak: FARE, Milk\n\nCooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. Save this for your next grocery run.\n\n#foodallergies #allergymom #foodfacts #recipefix",
+      "ai_voice": false,
+      "pinned_comment": "Cooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-hidden-dairy"
+    },
+    "youtube": {
+      "platform": "youtube",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28/list-hidden-dairy/list-hidden-dairy.mp4"
+      ],
+      "title": "Hidden dairy ingredients | Dairy allergy check #1 #shorts",
+      "text": "Dairy-free? Milk can hide in these 5.\n\n\"Nondairy\" creamer: 21 CFR 101.4(d)\nHot dogs and sausages: FARE, Milk\nCanned tuna: FARE, Milk\nShellfish: FARE, Milk\nRestaurant steak: FARE, Milk\n\nCooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. https://recipefix.app",
+      "ai_voice": false,
+      "pinned_comment": "Cooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=list-hidden-dairy"
+    },
+    "x": {
+      "platform": "x",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28/list-hidden-dairy/list-hidden-dairy.mp4"
+      ],
+      "text": "Dairy-free? Milk can hide in these 5. Send this to someone who cooks dairy-free.",
+      "thread": [
+        "\"Nondairy\" creamer: 21 CFR 101.4(d)\nHot dogs and sausages: FARE, Milk\nCanned tuna: FARE, Milk\nShellfish: FARE, Milk\nRestaurant steak: FARE, Milk"
+      ],
+      "pinned_comment": "Cooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=list-hidden-dairy"
+    },
+    "threads": {
+      "platform": "threads",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28/list-hidden-dairy/list-hidden-dairy.mp4"
+      ],
+      "text": "Dairy-free? Milk can hide in these 5. Send this to someone who cooks dairy-free.",
+      "thread": [
+        "\"Nondairy\" creamer: 21 CFR 101.4(d)\nHot dogs and sausages: FARE, Milk\nCanned tuna: FARE, Milk\nShellfish: FARE, Milk\nRestaurant steak: FARE, Milk"
+      ],
+      "pinned_comment": "Cooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=list-hidden-dairy"
+    },
+    "tiktok_photos": {
+      "platform": "tiktok",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-28/list-hidden-dairy/photos/01-cover.jpg",
+        "runs/2026-10-28/list-hidden-dairy/photos/02-item1.jpg",
+        "runs/2026-10-28/list-hidden-dairy/photos/03-item2.jpg",
+        "runs/2026-10-28/list-hidden-dairy/photos/04-item3.jpg",
+        "runs/2026-10-28/list-hidden-dairy/photos/05-item4.jpg",
+        "runs/2026-10-28/list-hidden-dairy/photos/06-item5.jpg",
+        "runs/2026-10-28/list-hidden-dairy/photos/07-checklist.jpg"
+      ],
+      "title": "Dairy-free? Milk can hide in these 5",
+      "text": "Hidden dairy ingredients: Send this to someone who cooks dairy-free.\n\nSources:\n\"Nondairy\" creamer: 21 CFR 101.4(d)\nHot dogs and sausages: FARE, Milk\nCanned tuna: FARE, Milk\nShellfish: FARE, Milk\nRestaurant steak: FARE, Milk\n\n#foodallergies #allergymom #foodfacts #recipefix",
+      "pinned_comment": "Cooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-hidden-dairy"
+    }
+  },
+  "sources": [
+    {
+      "name": "21 CFR 101.4(d), Food; designation of ingredients",
+      "url": "https://www.ecfr.gov/current/title-21/section-101.4",
+      "quote": "When foods characterized on the label as “nondairy” contain a caseinate ingredient, the caseinate ingredient shall be followed by a parenthetical statement identifying its source. For example, if the manufacturer uses the term “nondairy” on a creamer that contains sodium caseinate, it shall include a parenthetical term such as “a milk derivative”"
+    },
+    {
+      "name": "FARE (Food Allergy Research & Education), Milk Allergy",
+      "url": "https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens/milk",
+      "quote": "Luncheon meat, hot dogs and sausages, which may use the milk protein casein as a binder."
+    },
+    {
+      "name": "FARE (Food Allergy Research & Education), Milk Allergy",
+      "url": "https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens/milk",
+      "quote": "Tuna fish, as some brands contain casein"
+    },
+    {
+      "name": "FARE (Food Allergy Research & Education), Milk Allergy",
+      "url": "https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens/milk",
+      "quote": "Shellfish is sometimes dipped in milk to reduce the fishy odor. Ask questions when buying shellfish."
+    },
+    {
+      "name": "FARE (Food Allergy Research & Education), Milk Allergy",
+      "url": "https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens/milk",
+      "quote": "Many restaurants put butter on grilled steaks to add extra flavor. You can’t see the butter after it melts."
+    }
+  ],
+  "claims": [
+    "core.diets",
+    "core.rewrites_steps"
+  ],
+  "assets": [
+    {
+      "id": "brand/recipefix-mark-512.png",
+      "provenance": "recipe-fix a82f8bb9:LAUNCH_KIT/assets/brand/recipefix-mark-512.png",
+      "licence": "first-party brand mark",
+      "sha256": "fcebd5205fadf3dfdddff83e288253498d98d06fa8c08b43444c3c06fb2cc84f"
+    },
+    {
+      "id": "gen-hidden-dairy-1-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: coffee creamer being poured into a mug of black coffee",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "dff42e110cd876088acd5a412750f5856380e821ae481eefffc174c5094fc43d"
+    },
+    {
+      "id": "gen-hidden-dairy-2-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: grilled hot dogs and sausages on a grill with tongs",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "0de17d0be896994857c48ee4f451cd7b8cb8dc711bd0200fa1248c01fc85e177"
+    },
+    {
+      "id": "gen-hidden-dairy-3-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: an open can of tuna next to a bowl of tuna salad on a kitchen counter",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "5b0a1564ca6af005018027e5ae3d590f4408d438bc4ef089ad7d92687b3e1929"
+    },
+    {
+      "id": "gen-hidden-dairy-4-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: raw shrimp on ice at a seafood counter",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "ce00f432ba825e62fa2f2454de5fe9b17596f23e63a6122dd898435af8783171"
+    },
+    {
+      "id": "gen-hidden-dairy-5-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a sliced grilled steak on a wooden board in a restaurant kitchen",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "00fbff5314c67effd802f951c669d1939f8853bc8522d8812891e9c1567bf861"
+    },
+    {
+      "id": "gen-hidden-dairy-hook-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a close-up of one grilled hot dog in a bun with mustard, shallow depth of field, bright daylight",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "14bf8afdbd373c7ccd20346018e995252222803317e44781561d0473dbb52d95"
+    }
+  ],
+  "qa": {
+    "passed": true,
+    "checks": [
+      {
+        "id": "video.duration",
+        "passed": true,
+        "detail": "41.8 s (target 22–50 s: calm and readable, owner 2026-10-27)",
+        "problems": []
+      },
+      {
+        "id": "hook:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 17 words, file: 27 words, inverted: 24 words, rules removed: 25 words, white-text mask: 17 words, dark-text mask: 24 words)",
+        "problems": []
+      },
+      {
+        "id": "hook:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "hook:still.safe_zone",
+        "passed": true,
+        "detail": "12 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "hook:still.contrast",
+        "passed": true,
+        "detail": "min 10.70:1 over 12 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 5 words, file: 100 words, inverted: 66 words, rules removed: 100 words, white-text mask: 3 words, dark-text mask: 60 words)",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.contrast",
+        "passed": true,
+        "detail": "min 19.71:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 4 words, file: 75 words, inverted: 83 words, rules removed: 74 words, white-text mask: 3 words, dark-text mask: 48 words)",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "1 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 6.45:1 over 1 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 16 words, file: 86 words, inverted: 58 words, rules removed: 92 words, white-text mask: 14 words, dark-text mask: 41 words)",
+        "problems": []
+      },
+      {
+        "id": "item1:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1:still.safe_zone",
+        "passed": true,
+        "detail": "13 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item1:still.contrast",
+        "passed": true,
+        "detail": "min 15.73:1 over 13 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 7 words, file: 20 words, inverted: 25 words, rules removed: 20 words, white-text mask: 5 words, dark-text mask: 8 words)",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.safe_zone",
+        "passed": true,
+        "detail": "4 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.contrast",
+        "passed": true,
+        "detail": "min 19.32:1 over 4 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 5 words, file: 31 words, inverted: 29 words, rules removed: 31 words, white-text mask: 3 words, dark-text mask: 16 words)",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "1 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 6.38:1 over 1 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item2:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 14 words, file: 47 words, inverted: 29 words, rules removed: 40 words, white-text mask: 12 words, dark-text mask: 18 words)",
+        "problems": []
+      },
+      {
+        "id": "item2:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2:still.safe_zone",
+        "passed": true,
+        "detail": "8 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item2:still.contrast",
+        "passed": true,
+        "detail": "min 18.39:1 over 8 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 5 words, file: 160 words, inverted: 85 words, rules removed: 160 words, white-text mask: 3 words, dark-text mask: 85 words)",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.contrast",
+        "passed": true,
+        "detail": "min 13.66:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 6 words, file: 111 words, inverted: 90 words, rules removed: 110 words, white-text mask: 4 words, dark-text mask: 74 words)",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 6.27:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item3:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item3:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 12 words, file: 121 words, inverted: 99 words, rules removed: 122 words, white-text mask: 11 words, dark-text mask: 91 words)",
+        "problems": []
+      },
+      {
+        "id": "item3:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item3:still.safe_zone",
+        "passed": true,
+        "detail": "7 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item3:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item3:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item3:still.contrast",
+        "passed": true,
+        "detail": "min 12.98:1 over 7 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item4-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item4-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 4 words, file: 83 words, inverted: 90 words, rules removed: 82 words, white-text mask: 2 words, dark-text mask: 78 words)",
+        "problems": []
+      },
+      {
+        "id": "item4-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item4-name:still.safe_zone",
+        "passed": true,
+        "detail": "1 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item4-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item4-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item4-name:still.contrast",
+        "passed": true,
+        "detail": "min 18.12:1 over 1 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item4-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item4-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 7 words, file: 66 words, inverted: 92 words, rules removed: 67 words, white-text mask: 5 words, dark-text mask: 63 words)",
+        "problems": []
+      },
+      {
+        "id": "item4-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item4-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item4-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item4-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item4-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 6.57:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item4:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item4:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 14 words, file: 53 words, inverted: 77 words, rules removed: 52 words, white-text mask: 12 words, dark-text mask: 59 words)",
+        "problems": []
+      },
+      {
+        "id": "item4:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item4:still.safe_zone",
+        "passed": true,
+        "detail": "10 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item4:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item4:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item4:still.contrast",
+        "passed": true,
+        "detail": "min 14.41:1 over 10 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item5-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item5-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 5 words, file: 76 words, inverted: 45 words, rules removed: 76 words, white-text mask: 3 words, dark-text mask: 30 words)",
+        "problems": []
+      },
+      {
+        "id": "item5-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item5-name:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item5-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item5-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item5-name:still.contrast",
+        "passed": true,
+        "detail": "min 17.80:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item5-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item5-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 5 words, file: 58 words, inverted: 40 words, rules removed: 59 words, white-text mask: 3 words, dark-text mask: 37 words)",
+        "problems": []
+      },
+      {
+        "id": "item5-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item5-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "1 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item5-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item5-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item5-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 6.43:1 over 1 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item5:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item5:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 13 words, file: 92 words, inverted: 42 words, rules removed: 77 words, white-text mask: 11 words, dark-text mask: 37 words)",
+        "problems": []
+      },
+      {
+        "id": "item5:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item5:still.safe_zone",
+        "passed": true,
+        "detail": "10 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item5:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item5:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item5:still.contrast",
+        "passed": true,
+        "detail": "min 15.55:1 over 10 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "close:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_readback",
+        "passed": true,
+        "detail": "7 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 33 words, file: 33 words, inverted: 33 words, rules removed: 33 words, white-text mask: 22 words, dark-text mask: 33 words)",
+        "problems": []
+      },
+      {
+        "id": "close:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "close:still.safe_zone",
+        "passed": true,
+        "detail": "24 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "close:still.contrast",
+        "passed": true,
+        "detail": "min 12.23:1 over 24 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "copy.platform_rules",
+        "passed": true,
+        "detail": "reads human, no forbidden claims, lengths",
+        "problems": []
+      },
+      {
+        "id": "knowledge.product_posts",
+        "passed": true,
+        "detail": "release receipt present",
+        "problems": []
+      }
+    ]
+  },
+  "cost_usd": 1.2286800000000002,
+  "disclosures": {
+    "ai_voice": false,
+    "tiktok_is_aigc": true,
+    "images": "generated ingredient stills (candid style), not photos of a specific product",
+    "knowledge_commit": "ad17c99162a47c769abfb70cd62f0bfb2f2e31e3"
+  }
+}

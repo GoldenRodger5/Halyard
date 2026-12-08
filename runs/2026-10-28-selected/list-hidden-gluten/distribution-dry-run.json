@@ -1,0 +1,161 @@
+{
+  "brand": "recipefix",
+  "approved": false,
+  "approvedBy": "",
+  "approvedAt": "",
+  "creativeDigest": "9669db720680073a801405ff0002c04ac123cfaf79d6051823a9e929e29b370e",
+  "posts": [
+    "tiktok",
+    "instagram_reel",
+    "youtube",
+    "x",
+    "threads",
+    "tiktok_photos"
+  ],
+  "scheduledTime": null,
+  "accounts": {
+    "tiktok": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "videoCoverTimestamp": 400
+      }
+    },
+    "instagram_reel": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "instagram",
+        "mediaType": "reel"
+      }
+    },
+    "youtube": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "youtube",
+        "title": "Hidden gluten foods | Hidden gluten #1 #shorts",
+        "privacyStatus": "public",
+        "shouldNotifySubscribers": false,
+        "containsSyntheticMedia": true
+      }
+    },
+    "x": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "twitter"
+      }
+    },
+    "threads": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "threads"
+      }
+    },
+    "tiktok_photos": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "autoAddMusic": false,
+        "imageCoverIndex": 0,
+        "title": "Wheat-free is not always gluten-free"
+      }
+    }
+  },
+  "captionAndMedia": {
+    "tiktok": {
+      "platform": "tiktok",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-selected/list-hidden-gluten/list-hidden-gluten.mp4"
+      ],
+      "text": "Hidden gluten foods: Which one do you check first? Wheat-free and gluten-free mean different things.\n\nSources:\nSoy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nFootage illustrates the topic; it is not a product-label check.\n\n#glutenfree #glutenfreetips #foodtok #recipefix",
+      "ai_voice": false,
+      "cover_ms": 400,
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-hidden-gluten&utm_content=2026-10-28-selected-list-hidden-gluten-tiktok"
+    },
+    "instagram_reel": {
+      "platform": "instagram",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-selected/list-hidden-gluten/list-hidden-gluten.mp4"
+      ],
+      "text": "Hidden gluten foods: Which one do you check first? Wheat-free and gluten-free mean different things.\n\nSoy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nFootage illustrates the topic; it is not a product-label check.\n\nCooking gluten-free? RecipeFix rewrites your recipe, steps included. Save this for your next grocery run.\n\n#glutenfree #glutenfreetips #foodtok #recipefix",
+      "ai_voice": false,
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-hidden-gluten&utm_content=2026-10-28-selected-list-hidden-gluten-instagram_reel"
+    },
+    "youtube": {
+      "platform": "youtube",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-selected/list-hidden-gluten/list-hidden-gluten.mp4"
+      ],
+      "title": "Hidden gluten foods | Hidden gluten #1 #shorts",
+      "text": "Wheat-free is not always gluten-free.\n\nSoy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nFootage illustrates the topic; it is not a product-label check.\n\nCooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app",
+      "ai_voice": false,
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=list-hidden-gluten&utm_content=2026-10-28-selected-list-hidden-gluten-youtube"
+    },
+    "x": {
+      "platform": "x",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-selected/list-hidden-gluten/list-hidden-gluten.mp4"
+      ],
+      "text": "Wheat-free is not always gluten-free. Which one do you check first? Wheat-free and gluten-free mean different things.",
+      "thread": [
+        "Soy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nFootage illustrates the topic; it is not a product-label check."
+      ],
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=list-hidden-gluten&utm_content=2026-10-28-selected-list-hidden-gluten-x"
+    },
+    "threads": {
+      "platform": "threads",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-selected/list-hidden-gluten/list-hidden-gluten.mp4"
+      ],
+      "text": "Wheat-free is not always gluten-free. Which one do you check first? Wheat-free and gluten-free mean different things.",
+      "thread": [
+        "Soy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nFootage illustrates the topic; it is not a product-label check."
+      ],
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=list-hidden-gluten&utm_content=2026-10-28-selected-list-hidden-gluten-threads"
+    },
+    "tiktok_photos": {
+      "platform": "tiktok",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-28-selected/list-hidden-gluten/photos/01-cover.jpg",
+        "runs/2026-10-28-selected/list-hidden-gluten/photos/02-item1.jpg",
+        "runs/2026-10-28-selected/list-hidden-gluten/photos/03-item2.jpg",
+        "runs/2026-10-28-selected/list-hidden-gluten/photos/04-item3.jpg",
+        "runs/2026-10-28-selected/list-hidden-gluten/photos/05-checklist.jpg"
+      ],
+      "title": "Wheat-free is not always gluten-free",
+      "text": "Hidden gluten foods: Which one do you check first? Wheat-free and gluten-free mean different things.\n\nSources:\nSoy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nFootage illustrates the topic; it is not a product-label check.\n\n#glutenfree #glutenfreetips #foodtok #recipefix",
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-hidden-gluten&utm_content=2026-10-28-selected-list-hidden-gluten-tiktok_photos"
+    }
+  }
+}

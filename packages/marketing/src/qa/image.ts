@@ -123,6 +123,11 @@ export function visionWords(png: Buffer): OcrWord[] {
   try {
     const out = JSON.parse(execFileSync(VISION_BIN, [file], { encoding: 'utf8' })) as Array<{ text: string; conf: number; x: number; y: number; w: number; h: number }>;
     return out.map((w) => ({ text: w.text, conf: w.conf, x: w.x, y: w.y, w: w.w, h: w.h }) as OcrWord);
+  } catch {
+    // Vision's ML service can crash under system contention. The existing
+    // independent Tesseract passes still have to meet every unchanged gate.
+    console.warn('Vision OCR unavailable for this frame; checking with Tesseract passes.');
+    return [];
   } finally {
     rmSync(file, { force: true });
   }

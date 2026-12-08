@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Will - Relaxed Optimist",
+    "voiceId": "bIHbv24MWmeRgasZH58o",
+    "model": "eleven_v4",
+    "file": "runs/2026-10-28/voice-auditions/will-v4.mp3",
+    "text": "Here's a kitchen detail worth knowing. A nondairy label doesn't always mean milk-free. Check the ingredients for milk proteins before you pour.",
+    "estimatedUsd": 0.031459999999999995
+  },
+  {
+    "name": "Matilda - Knowledgable, Professional",
+    "voiceId": "XrExE9yKIg1WjnnlVkGX",
+    "model": "eleven_v4",
+    "file": "runs/2026-10-28/voice-auditions/matilda-v4.mp3",
+    "text": "Here's a kitchen detail worth knowing. A nondairy label doesn't always mean milk-free. Check the ingredients for milk proteins before you pour.",
+    "estimatedUsd": 0.031459999999999995
+  },
+  {
+    "name": "Roger - Laid-Back, Casual, Resonant",
+    "voiceId": "CwhRBWXzGAHq8TQ4Fs17",
+    "model": "eleven_v4",
+    "file": "runs/2026-10-28/voice-auditions/roger-v4.mp3",
+    "text": "Here's a kitchen detail worth knowing. A nondairy label doesn't always mean milk-free. Check the ingredients for milk proteins before you pour.",
+    "estimatedUsd": 0.031459999999999995
+  }
+]

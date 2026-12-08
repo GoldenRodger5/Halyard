@@ -1,0 +1,229 @@
+[
+  {
+    "day": "2026-10-28",
+    "slot": "12:30",
+    "command": "quiz set:thanksgiving-swaps",
+    "format": "quiz-set",
+    "topic": "thanksgiving-swaps",
+    "facts": [
+      "gf-gravy",
+      "veg-marshmallow",
+      "label-cream-mushroom"
+    ],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-10-28",
+    "slot": "17:00",
+    "command": "recipe creamy-tuscan-chicken",
+    "format": "recipe",
+    "topic": "recipe",
+    "facts": [],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-10-29",
+    "slot": "12:30",
+    "command": "quiz myth-alcohol-simmer",
+    "format": "myth",
+    "topic": "cooking-myths",
+    "facts": [
+      "myth-alcohol-simmer"
+    ],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-10-29",
+    "slot": "17:00",
+    "command": "slides quiz thanksgiving-swaps",
+    "format": "carousel",
+    "topic": "thanksgiving-swaps",
+    "facts": [],
+    "posts": [
+      "instagram_carousel",
+      "tiktok_photos"
+    ]
+  },
+  {
+    "day": "2026-10-30",
+    "slot": "12:30",
+    "command": "quiz soy-sauce-wheat",
+    "format": "quiz",
+    "topic": "gluten-free",
+    "facts": [
+      "soy-sauce-wheat"
+    ],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-10-30",
+    "slot": "17:00",
+    "command": "quiz set:kitchen-math",
+    "format": "quiz-set",
+    "topic": "kitchen-math",
+    "facts": [
+      "km-tsp-tbsp",
+      "km-quarter-cup",
+      "km-third-cup"
+    ],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-10-31",
+    "slot": "12:30",
+    "command": "image gluten-free-20ppm",
+    "format": "image",
+    "topic": "gluten-free",
+    "facts": [
+      "gluten-free-20ppm"
+    ],
+    "posts": [
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-10-31",
+    "slot": "17:00",
+    "command": "quiz set:food-history",
+    "format": "quiz-set",
+    "topic": "food-history",
+    "facts": [
+      "hist-tomato",
+      "hist-caesar",
+      "hist-ketchup"
+    ],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-01",
+    "slot": "12:30",
+    "command": "image nine-allergens",
+    "format": "image",
+    "topic": "allergies",
+    "facts": [
+      "nine-allergens"
+    ],
+    "posts": [
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-01",
+    "slot": "17:00",
+    "command": "recipe lemon-herb-roast-chicken",
+    "format": "recipe",
+    "topic": "recipe",
+    "facts": [],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-02",
+    "slot": "12:30",
+    "command": "app --voice",
+    "format": "app",
+    "topic": "product",
+    "facts": [],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-02",
+    "slot": "17:00",
+    "command": "quiz set:protein-math",
+    "format": "quiz-set",
+    "topic": "protein-math",
+    "facts": [
+      "protein-dv",
+      "protein-lentils-quinoa",
+      "protein-high-claim"
+    ],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-03",
+    "slot": "12:30",
+    "command": "recipe garlic-shrimp-spaghetti",
+    "format": "recipe",
+    "topic": "recipe",
+    "facts": [],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  },
+  {
+    "day": "2026-11-03",
+    "slot": "17:00",
+    "command": "quiz myth-flambe",
+    "format": "myth",
+    "topic": "cooking-myths",
+    "facts": [
+      "myth-flambe"
+    ],
+    "posts": [
+      "tiktok",
+      "instagram_reel",
+      "youtube",
+      "x",
+      "threads"
+    ]
+  }
+]

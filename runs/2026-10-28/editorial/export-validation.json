@@ -1,0 +1,194 @@
+[
+  {
+    "id": "list-hidden-dairy",
+    "file": "runs/2026-10-28-selected/list-hidden-dairy/list-hidden-dairy.mp4",
+    "sha256": "355462d408b3dba103b6a6259c5eb88d8e815f47437e8f85b386923f681700c6",
+    "seconds": 25.4,
+    "canvas": [
+      1080,
+      1920
+    ],
+    "videoCodec": "h264",
+    "audioStreams": 1,
+    "qaPassed": true,
+    "modelVerdict": "revise",
+    "modelScores": {
+      "stop": 7,
+      "stay": 6,
+      "engage": 5,
+      "human": 6
+    },
+    "assets": [
+      {
+        "id": "brand/recipefix-mark-512.png",
+        "provenance": "recipe-fix a82f8bb9:LAUNCH_KIT/assets/brand/recipefix-mark-512.png",
+        "licence": "first-party brand mark",
+        "sha256": "fcebd5205fadf3dfdddff83e288253498d98d06fa8c08b43444c3c06fb2cc84f"
+      },
+      {
+        "id": "stock-hidden-dairy-first.mp4",
+        "provenance": "Pexels licensed illustration, not ingredient proof; ROMAN ODINTSOV; https://www.pexels.com/video/pouring-milk-into-black-coffee-glasses-6535489/",
+        "licence": "Pexels License https://www.pexels.com/license/ (verified 2026-10-28); no endorsement implied",
+        "sha256": "564d5ccbc3d98a79f4046dde955afd932184cb303a00bbb7527349999dc89343"
+      },
+      {
+        "id": "gen-hidden-dairy-1-tall.jpg",
+        "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: coffee creamer being poured into a mug of black coffee",
+        "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+        "sha256": "dff42e110cd876088acd5a412750f5856380e821ae481eefffc174c5094fc43d"
+      },
+      {
+        "id": "gen-hidden-dairy-2-tall.jpg",
+        "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: an open can of tuna next to a bowl of tuna salad on a kitchen counter",
+        "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+        "sha256": "5b0a1564ca6af005018027e5ae3d590f4408d438bc4ef089ad7d92687b3e1929"
+      },
+      {
+        "id": "gen-hidden-dairy-3-tall.jpg",
+        "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a sliced grilled steak on a wooden board in a restaurant kitchen",
+        "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+        "sha256": "00fbff5314c67effd802f951c669d1939f8853bc8522d8812891e9c1567bf861"
+      },
+      {
+        "id": "stock-hidden-dairy-hook.mp4",
+        "provenance": "Pexels licensed illustration, not ingredient proof; ROMAN ODINTSOV; https://www.pexels.com/video/pouring-milk-into-black-coffee-glasses-6535489/",
+        "licence": "Pexels License https://www.pexels.com/license/ (verified 2026-10-28); no endorsement implied",
+        "sha256": "564d5ccbc3d98a79f4046dde955afd932184cb303a00bbb7527349999dc89343"
+      },
+      {
+        "id": "gen-hidden-dairy-hook-tall.jpg",
+        "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a close-up of one grilled hot dog in a bun with mustard, shallow depth of field, bright daylight",
+        "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+        "sha256": "14bf8afdbd373c7ccd20346018e995252222803317e44781561d0473dbb52d95"
+      }
+    ]
+  },
+  {
+    "id": "list-hidden-gluten",
+    "file": "runs/2026-10-28-selected/list-hidden-gluten/list-hidden-gluten.mp4",
+    "sha256": "8ab26bc285280d3eeea63896da6064f2c268ec9dad681f84054ce49a3d7d030e",
+    "seconds": 24.6,
+    "canvas": [
+      1080,
+      1920
+    ],
+    "videoCodec": "h264",
+    "audioStreams": 1,
+    "qaPassed": true,
+    "modelVerdict": "revise",
+    "modelScores": {
+      "stop": 6,
+      "stay": 5,
+      "engage": 4,
+      "human": 6
+    },
+    "assets": [
+      {
+        "id": "brand/recipefix-mark-512.png",
+        "provenance": "recipe-fix a82f8bb9:LAUNCH_KIT/assets/brand/recipefix-mark-512.png",
+        "licence": "first-party brand mark",
+        "sha256": "fcebd5205fadf3dfdddff83e288253498d98d06fa8c08b43444c3c06fb2cc84f"
+      },
+      {
+        "id": "stock-hidden-gluten-first.mp4",
+        "provenance": "Pexels licensed illustration, not ingredient proof; \u5b87\u822a \u94b1; https://www.pexels.com/video/putting-sauce-on-top-of-the-food-9484988/",
+        "licence": "Pexels License https://www.pexels.com/license/ (verified 2026-10-28); no endorsement implied",
+        "sha256": "07ff1a0d9094f4374ab7c3de00f9ff98d727c5e5eb6fff27dcf19497943c8f09"
+      },
+      {
+        "id": "gen-hidden-gluten-1-tall.jpg",
+        "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a bottle of dark soy sauce being poured into a small dish beside a vegetable stir fry",
+        "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+        "sha256": "9007268b4eaf3a4c26eb069dd8c2ca646f9bc31ef63223bb3e267de0f8729ae8"
+      },
+      {
+        "id": "gen-hidden-gluten-2-tall.jpg",
+        "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a bottle of malt vinegar next to a basket of fish and chips",
+        "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+        "sha256": "ecb8d1d86ceeb695a7c1ec9d0c302d2b36bafde89c7710b5e5911aab95a54489"
+      },
+      {
+        "id": "gen-hidden-gluten-3-tall.jpg",
+        "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: bowls of whole rye grains and pearl barley on a wooden kitchen table",
+        "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+        "sha256": "2324d02dbae5c86fecb99c467fc0cdb14bd0e5bb25d44cd69a83eff52b5d5edc"
+      },
+      {
+        "id": "stock-hidden-gluten-hook.mp4",
+        "provenance": "Pexels licensed illustration, not ingredient proof; \u5b87\u822a \u94b1; https://www.pexels.com/video/putting-sauce-on-top-of-the-food-9484988/",
+        "licence": "Pexels License https://www.pexels.com/license/ (verified 2026-10-28); no endorsement implied",
+        "sha256": "07ff1a0d9094f4374ab7c3de00f9ff98d727c5e5eb6fff27dcf19497943c8f09"
+      },
+      {
+        "id": "gen-hidden-gluten-hook-tall.jpg",
+        "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a pantry shelf with a bottle of soy sauce, a bottle of malt vinegar, a jar of gravy granules and a rustic loaf of bread, bright daylight",
+        "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+        "sha256": "77a66b51c922959a159788641aef8e3a2958c0b817333d7dd012cc02b645f020"
+      }
+    ]
+  },
+  {
+    "id": "list-kitchen-rules-wrong",
+    "file": "runs/2026-10-28-selected/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4",
+    "sha256": "2798e5a01168f26a651a3a34f717fe0ac1f0551fe496dd5555bb0dcaf75a3c00",
+    "seconds": 30.6,
+    "canvas": [
+      1080,
+      1920
+    ],
+    "videoCodec": "h264",
+    "audioStreams": 1,
+    "qaPassed": true,
+    "modelVerdict": "revise",
+    "modelScores": {
+      "stop": 7,
+      "stay": 5,
+      "engage": 5,
+      "human": 7
+    },
+    "assets": [
+      {
+        "id": "brand/recipefix-mark-512.png",
+        "provenance": "recipe-fix a82f8bb9:LAUNCH_KIT/assets/brand/recipefix-mark-512.png",
+        "licence": "first-party brand mark",
+        "sha256": "fcebd5205fadf3dfdddff83e288253498d98d06fa8c08b43444c3c06fb2cc84f"
+      },
+      {
+        "id": "stock-kitchen-rules-wrong-first.mp4",
+        "provenance": "Pexels licensed illustration, not ingredient proof; Ron Lach; https://www.pexels.com/video/a-person-scooping-flour-8176156/",
+        "licence": "Pexels License https://www.pexels.com/license/ (verified 2026-10-28); no endorsement implied",
+        "sha256": "39fb49ca26c7fea630e13f80e6e41c03f08ea9971855728c46e70ff5407ac03a"
+      },
+      {
+        "id": "gen-kitchen-rules-wrong-1-tall.jpg",
+        "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a cup of flour and a cup of sugar side by side on a kitchen scale",
+        "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+        "sha256": "bd4306fccad69e42e9664600e9b9b965dd7feb1f54911394544b4f29c82ba898"
+      },
+      {
+        "id": "gen-kitchen-rules-wrong-2-tall.jpg",
+        "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a small bowl of baking soda and a tin of baking powder on a baking counter",
+        "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+        "sha256": "30d44625deda89482c098a93bd8b640141205b5f6f2bb0fbc3f1cf1e41722df1"
+      },
+      {
+        "id": "gen-kitchen-rules-wrong-3-tall.jpg",
+        "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a whole raw turkey in its wrapping on a tray in a home fridge",
+        "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+        "sha256": "e21aedc3f1ed99f4ad4e953b993359ffbc42dbd636dcc26131d4a6846fe985bc"
+      },
+      {
+        "id": "stock-kitchen-rules-wrong-hook.mp4",
+        "provenance": "Pexels licensed illustration, not ingredient proof; Ron Lach; https://www.pexels.com/video/a-person-scooping-flour-8176156/",
+        "licence": "Pexels License https://www.pexels.com/license/ (verified 2026-10-28); no endorsement implied",
+        "sha256": "39fb49ca26c7fea630e13f80e6e41c03f08ea9971855728c46e70ff5407ac03a"
+      },
+      {
+        "id": "gen-kitchen-rules-wrong-hook-tall.jpg",
+        "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a home cook stirring a pot of sauce on a stove with measuring cups and a bag of flour on the counter",
+        "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+        "sha256": "bd559161fc556af44fa6e5f9dcea2a467c31c06406a368e6140b1b11abaea381"
+      }
+    ]
+  }
+]

@@ -19,3 +19,19 @@ describe('AI labels (TikTok AIGC, YouTube synthetic media)', () => {
     expect(buildTarget(post('tiktok'), needsAiLabel(record)).isAiGenerated).toBe(false);
   });
 });
+
+describe('live provider boundary', () => {
+  it('performs zero provider calls without exact owner approval', async () => {
+    const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os'); const { join } = await import('node:path');
+    const { publishRun, accountFor } = await import('./publish.js');
+    const dir=mkdtempSync(join(tmpdir(),'mk-no-post-'));
+    writeFileSync(join(dir,'record.json'),JSON.stringify({id:'qa-boundary',qa:{passed:true},assets:[],outputs:{},posts:{tiktok:post('tiktok')}}));
+    const original=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;throw Error('Unexpected provider call');};
+    try {
+      await expect(publishRun(dir,{live:true})).rejects.toThrow(/owner approval/);
+      expect(calls).toBe(0);
+      if(!process.env.BLOTATO_ACCOUNT_TIKTOK) expect(accountFor('tiktok')).toBeUndefined();
+    } finally {globalThis.fetch=original;rmSync(dir,{recursive:true,force:true});}
+  });
+});

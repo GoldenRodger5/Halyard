@@ -50,91 +50,94 @@ lists:
         image: "a chunk of aged parmesan cheese with a small cheese knife on a board"
 
   hidden-gluten:
-    series: "Hidden gluten"
-    note: "Recipes and brands vary. Check labels for the words gluten-free."
+    series: Hidden gluten
+    close_title: Before you cook
+    note: Brands vary. Check labels for gluten-free.
     topic: gluten-free
-    hook: "5 foods that can secretly contain gluten"
-    hook_image: "a pantry shelf with a bottle of soy sauce, a bottle of malt vinegar, a jar of gravy granules and a rustic loaf of bread, bright daylight"
-    save: "Save this for your next grocery run."
-    tie: "Cooking gluten-free? RecipeFix rewrites your recipe, steps included."
-    search: ["hidden gluten foods", "foods with hidden gluten"]
-    caption: "Send this to someone who cooks gluten-free."
-    tags: [glutenfree, glutenfreetips, foodtok, recipefix]
-    claims: [core.diets, core.rewrites_steps]
-    twist:
-      fact: myth-quinoa-gf
-      name: "Quinoa"
-      stamp: "Gluten-free"
-      line: "Naturally gluten-free. Check for cross-contact."
-      image: "a bowl of cooked quinoa salad with vegetables on a kitchen counter"
+    hook: Wheat-free is not always gluten-free
+    stock_query: soy sauce pouring
+    reveal_label: Look for
+    hook_image: >-
+      a pantry shelf with a bottle of soy sauce, a bottle of malt vinegar, a jar of gravy granules and a rustic
+      loaf of bread, bright daylight
+    save: Save this for your next grocery run.
+    tie: Cooking gluten-free? RecipeFix rewrites your recipe, steps included.
+    search:
+      - hidden gluten foods
+      - foods with hidden gluten
+    caption: Wheat-free and gluten-free mean different things. Check the bottle and the label before cooking.
+    tags:
+      - glutenfree
+      - glutenfreetips
+      - foodtok
+      - recipefix
+    claims:
+      - core.diets
+      - core.rewrites_steps
     items:
       - fact: soy-sauce-wheat
-        name: "Soy sauce"
-        stamp: "Wheat"
-        line: "Brewed with wheat. Swap: gluten-free tamari."
-        image: "a bottle of dark soy sauce being poured into a small dish beside a vegetable stir fry"
-      - fact: gf-malt-vinegar
-        name: "Malt vinegar"
-        stamp: "Malt"
-        line: "Malt is a gluten source, vinegar included."
-        image: "a bottle of malt vinegar next to a basket of fish and chips"
-      - fact: gf-gravy
-        name: "Gravy"
-        stamp: "Wheat flour"
-        line: "Many gravies are thickened with it."
-        image: "a gravy boat of brown gravy pouring over mashed potatoes"
+        name: Soy sauce
+        stamp: Wheat
+        line: 'Check for wheat. Swap: gluten-free tamari.'
+        image: a bottle of dark soy sauce being poured into a small dish beside a vegetable stir fry
+        stock_query: soy sauce pouring
+        voice_line: Check your soy sauce for wheat. Gluten-free tamari is one option for swapping it.
       - fact: myth-wheat-free
-        name: "\"Wheat-free\" labels"
-        stamp: "Rye, barley"
-        highlight: "rye, or barley"
-        line: "Can still mean rye or barley. Look for gluten-free."
-        image: "bowls of whole rye grains and pearl barley on a wooden kitchen table"
-      - fact: label-cream-mushroom
-        name: "Canned cream of mushroom"
-        stamp: "Wheat flour"
-        line: "Campbell's classic condensed can lists it."
-        image: "a green bean casserole in a baking dish with crispy onions on top"
+        name: '"Wheat-free" labels'
+        stamp: Rye, barley
+        highlight: rye, or barley
+        line: Can still mean rye or barley. Look for gluten-free.
+        image: bowls of whole rye grains and pearl barley on a wooden kitchen table
+        stock_query: grain pouring
+        voice_line: Rye and barley contain gluten too. Look for a gluten-free label, rather than just wheat-free.
+    motion_only: true
+    close_stock_query: soy sauce pouring
+    voice_hook: Wheat-free doesn't always mean gluten-free.
+    voice_close: Check the label, including the bottle you cook with.
 
   hidden-dairy:
-    series: "Dairy allergy check"
-    note: "Ingredients vary by brand and kitchen. Check labels and ask staff."
+    series: Hidden dairy
+    note: Ingredients vary. Check labels or ask staff.
     topic: allergies
-    hook: "Dairy-free? Milk can hide in these 5"
-    hook_sub: "#5 is at the steakhouse"
-    hook_image: "a close-up of one grilled hot dog in a bun with mustard, shallow depth of field, bright daylight"
-    save: "Save this for your next grocery run."
-    tie: "Cooking dairy-free? RecipeFix swaps the dairy and rewrites the steps."
-    search: ["hidden dairy ingredients", "foods with hidden dairy"]
-    caption: "Send this to someone who cooks dairy-free."
-    tags: [dairyfree, foodallergies, foodtok, recipefix]
-    claims: [core.diets, core.rewrites_steps]
+    hook: Nondairy can still contain milk protein
+    stock_query: coffee pouring angle
+    reveal_label: Look for
+    hook_image: a close-up of one grilled hot dog in a bun with mustard, shallow depth of field, bright daylight
+    save: Save this for your next grocery run.
+    tie: Cooking dairy-free? RecipeFix swaps the dairy and rewrites the steps.
+    search:
+      - hidden dairy ingredients
+      - foods with hidden dairy
+    caption: >-
+      Nondairy labels can still contain milk protein. Look for caseinate on the package; ask about butter when
+      eating out.
+    tags:
+      - dairyfree
+      - foodallergies
+      - foodtok
+      - recipefix
+    claims:
+      - core.diets
+      - core.rewrites_steps
     items:
       - fact: myth-nondairy
-        name: "\"Nondairy\" creamer"
-        stamp: "Caseinate"
-        line: "A nondairy label can still contain this milk protein."
-        image: "coffee creamer being poured into a mug of black coffee"
-      - fact: allergen-hotdog-casein
-        name: "Hot dogs and sausages"
-        stamp: "Casein"
-        line: "Some use it as a binder. Check the package."
-        image: "grilled hot dogs and sausages on a grill with tongs"
-      - fact: allergen-tuna-casein
-        name: "Canned tuna"
-        stamp: "Some brands"
-        line: "A few add casein, a milk protein."
-        image: "an open can of tuna next to a bowl of tuna salad on a kitchen counter"
-      - fact: allergen-shellfish-milk
-        name: "Shellfish"
-        stamp: "Dipped in milk"
-        highlight: "dipped in milk"
-        line: "Dipped to cut the fishy smell. Ask when buying."
-        image: "raw shrimp on ice at a seafood counter"
+        name: '"Nondairy" creamer'
+        stamp: Caseinate
+        line: A nondairy label can still contain this milk protein.
+        image: coffee creamer being poured into a mug of black coffee
+        stock_query: pouring milk coffee
+        voice_line: Some nondairy creamers still contain milk protein. Check the ingredient list before you pour.
       - fact: allergen-steak-butter
-        name: "Restaurant steak"
-        stamp: "Butter"
-        line: "Often finished with butter you can't see. Ask."
-        image: "a sliced grilled steak on a wooden board in a restaurant kitchen"
+        name: Restaurant steak
+        stamp: Butter
+        line: Often finished with butter you can't see. Ask.
+        image: a sliced grilled steak on a wooden board in a restaurant kitchen
+        stock_query: steak butter basting
+        voice_line: And when you're eating out, ask about butter. A steak can be finished with it.
+    motion_only: true
+    close_stock_query: steak butter pan
+    voice_hook: Check the label, even when it says nondairy.
+    voice_close: Check the package, and ask when you eat out.
 
   check-halal:
     series: "Halal kitchen"
@@ -178,48 +181,52 @@ lists:
         image: "a pan of shrimp flaming on a gas stove in a home kitchen"
 
   kitchen-rules-wrong:
-    series: "Kitchen myths"
-    close_title: "The real numbers"
+    series: Kitchen myths
+    close_title: The real numbers
     topic: cooking-myths
-    hook: "5 kitchen rules that are wrong"
-    hook_image: "a home cook stirring a pot of sauce on a stove with measuring cups and a bag of flour on the counter"
-    save: "Screenshot this for later."
-    tie: "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included."
-    search: ["baking myths", "baking soda vs baking powder"]
-    caption: "Which one did you grow up with? Sources in the video."
-    tags: [cookingtips, kitchenmyths, foodtok, recipefix]
-    claims: [core.rewrites_steps]
+    hook: Same cup. 78 grams apart.
+    hook_sub: Flour vs sugar
+    stock_query: flour sifting
+    reveal_label: Instead
+    guess: ''
+    hook_image: a home cook stirring a pot of sauce on a stove with measuring cups and a bag of flour on the counter
+    save: Screenshot this for later.
+    tie: Cooking it your way tonight? RecipeFix rewrites the recipe, steps included.
+    search:
+      - baking myths
+      - baking soda vs baking powder
+    caption: >-
+      King Arthur's reference weights: one cup all-purpose flour is 120 g; one cup granulated sugar is 198 g.
+      Volume is not weight.
+    tags:
+      - cookingtips
+      - kitchenmyths
+      - foodtok
+      - recipefix
+    claims:
+      - core.rewrites_steps
     items:
       - fact: myth-flour-sugar
-        name: "\"A cup is a cup\""
-        stamp: "120 g vs 198 g"
-        highlight: "120 grams"
-        line: "A cup of flour against a cup of sugar."
-        image: "a cup of flour and a cup of sugar side by side on a kitchen scale"
-      - fact: myth-altitude
-        name: "\"Water boils at 212°F\""
-        stamp: "202°F at 5,000 ft"
-        highlight: "boils at 202°F"
-        line: "About 10° lower, so boiled food takes longer."
-        image: "a pot of water at a rolling boil on a stove with mountains through the kitchen window"
-      - fact: km-soda-to-powder
-        name: "\"Powder can replace soda\""
-        stamp: "Use 3x as much"
-        highlight: "three times the amount"
-        line: "3 tsp powder for 1 tsp soda. A bit bitter."
-        image: "a small bowl of baking soda and a tin of baking powder on a baking counter"
-      - fact: bake-chill-dough
-        name: "\"Bake the dough right away\""
-        stamp: "Chill 30 min"
-        highlight: "just 30 minutes"
-        line: "Chilled dough spreads less in the oven."
-        image: "a tray of cookie dough balls going into a home fridge"
-      - fact: km-turkey-thaw
-        name: "\"Thaw the turkey overnight\""
-        stamp: "1 day per 4-5 lb"
-        highlight: "24 hours of thawing time for every 4 to 5 pounds"
-        line: "A 16-20 lb bird needs four to five days."
-        image: "a whole raw turkey in its wrapping on a tray in a home fridge"
+        name: A cup of all-purpose flour
+        stamp: 120 g
+        highlight: 120 grams
+        line: King Arthur's reference weight for all-purpose flour.
+        image: a cup of flour and a cup of sugar side by side on a kitchen scale
+        stock_query: measuring flour
+        voice_line: King Arthur puts a cup of all-purpose flour at 120 grams.
+      - fact: myth-flour-sugar
+        name: A cup of granulated sugar
+        stamp: 198 g
+        highlight: '198'
+        line: Same cup of volume. A different weight.
+        image: a cup of flour and a cup of sugar side by side on a kitchen scale
+        stock_query: sugar pouring
+        voice_line: But a cup of granulated sugar is 198 grams. Same cup, different weight.
+    motion_only: true
+    close_stock_query: measuring flour
+    note: Reference weights. Footage illustrates the ingredients.
+    voice_hook: A cup measures volume. It doesn't tell you the weight.
+    voice_close: Use the recipe's weight measurements when you can.
 
   swaps-that-work:
     series: "Swaps that work"

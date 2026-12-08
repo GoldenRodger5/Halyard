@@ -1,0 +1,163 @@
+{
+  "brand": "recipefix",
+  "approved": false,
+  "approvedBy": "",
+  "approvedAt": "",
+  "creativeDigest": "a1e96ebe3ee8bd4e9ce72b254e1db71b86fb7380e25c2c9d36ad9b1498e80684",
+  "posts": [
+    "tiktok",
+    "instagram_reel",
+    "youtube",
+    "x",
+    "threads",
+    "tiktok_photos"
+  ],
+  "scheduledTime": null,
+  "accounts": {
+    "tiktok": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "videoCoverTimestamp": 400
+      }
+    },
+    "instagram_reel": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "instagram",
+        "mediaType": "reel"
+      }
+    },
+    "youtube": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "youtube",
+        "title": "Hidden dairy ingredients | Dairy allergy check #1 #shorts",
+        "privacyStatus": "public",
+        "shouldNotifySubscribers": false,
+        "containsSyntheticMedia": true
+      }
+    },
+    "x": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "twitter"
+      }
+    },
+    "threads": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "threads"
+      }
+    },
+    "tiktok_photos": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "autoAddMusic": false,
+        "imageCoverIndex": 0,
+        "title": "Dairy-free? Milk can hide in these 5"
+      }
+    }
+  },
+  "captionAndMedia": {
+    "tiktok": {
+      "platform": "tiktok",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-hidden-dairy/list-hidden-dairy.mp4"
+      ],
+      "text": "Hidden dairy ingredients: Send this to someone who cooks dairy-free.\n\nSources:\n\"Nondairy\" creamer: 21 CFR 101.4(d)\nHot dogs and sausages: FARE, Milk\nCanned tuna: FARE, Milk\nShellfish: FARE, Milk\nRestaurant steak: FARE, Milk\n\n#foodallergies #allergenfree #foodfacts #recipefix",
+      "ai_voice": false,
+      "cover_ms": 400,
+      "pinned_comment": "Cooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-hidden-dairy"
+    },
+    "instagram_reel": {
+      "platform": "instagram",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-hidden-dairy/list-hidden-dairy.mp4"
+      ],
+      "text": "Hidden dairy ingredients: Send this to someone who cooks dairy-free.\n\n\"Nondairy\" creamer: 21 CFR 101.4(d)\nHot dogs and sausages: FARE, Milk\nCanned tuna: FARE, Milk\nShellfish: FARE, Milk\nRestaurant steak: FARE, Milk\n\nCooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. Save this for your next grocery run.\n\n#foodallergies #allergenfree #foodfacts #recipefix",
+      "ai_voice": false,
+      "pinned_comment": "Cooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-hidden-dairy"
+    },
+    "youtube": {
+      "platform": "youtube",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-hidden-dairy/list-hidden-dairy.mp4"
+      ],
+      "title": "Hidden dairy ingredients | Dairy allergy check #1 #shorts",
+      "text": "Dairy-free? Milk can hide in these 5.\n\n\"Nondairy\" creamer: 21 CFR 101.4(d)\nHot dogs and sausages: FARE, Milk\nCanned tuna: FARE, Milk\nShellfish: FARE, Milk\nRestaurant steak: FARE, Milk\n\nCooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. https://recipefix.app",
+      "ai_voice": false,
+      "pinned_comment": "Cooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=list-hidden-dairy"
+    },
+    "x": {
+      "platform": "x",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-hidden-dairy/list-hidden-dairy.mp4"
+      ],
+      "text": "Dairy-free? Milk can hide in these 5. Send this to someone who cooks dairy-free.",
+      "thread": [
+        "\"Nondairy\" creamer: 21 CFR 101.4(d)\nHot dogs and sausages: FARE, Milk\nCanned tuna: FARE, Milk\nShellfish: FARE, Milk\nRestaurant steak: FARE, Milk"
+      ],
+      "pinned_comment": "Cooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=list-hidden-dairy"
+    },
+    "threads": {
+      "platform": "threads",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-hidden-dairy/list-hidden-dairy.mp4"
+      ],
+      "text": "Dairy-free? Milk can hide in these 5. Send this to someone who cooks dairy-free.",
+      "thread": [
+        "\"Nondairy\" creamer: 21 CFR 101.4(d)\nHot dogs and sausages: FARE, Milk\nCanned tuna: FARE, Milk\nShellfish: FARE, Milk\nRestaurant steak: FARE, Milk"
+      ],
+      "pinned_comment": "Cooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=list-hidden-dairy"
+    },
+    "tiktok_photos": {
+      "platform": "tiktok",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-27/list-hidden-dairy/photos/01-cover.jpg",
+        "runs/2026-10-27/list-hidden-dairy/photos/02-item1.jpg",
+        "runs/2026-10-27/list-hidden-dairy/photos/03-item2.jpg",
+        "runs/2026-10-27/list-hidden-dairy/photos/04-item3.jpg",
+        "runs/2026-10-27/list-hidden-dairy/photos/05-item4.jpg",
+        "runs/2026-10-27/list-hidden-dairy/photos/06-item5.jpg",
+        "runs/2026-10-27/list-hidden-dairy/photos/07-checklist.jpg"
+      ],
+      "title": "Dairy-free? Milk can hide in these 5",
+      "text": "Hidden dairy ingredients: Send this to someone who cooks dairy-free.\n\nSources:\n\"Nondairy\" creamer: 21 CFR 101.4(d)\nHot dogs and sausages: FARE, Milk\nCanned tuna: FARE, Milk\nShellfish: FARE, Milk\nRestaurant steak: FARE, Milk\n\n#foodallergies #allergenfree #foodfacts #recipefix",
+      "pinned_comment": "Cooking dairy-free? RecipeFix swaps the dairy and rewrites the steps. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-hidden-dairy"
+    }
+  }
+}

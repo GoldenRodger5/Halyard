@@ -1,0 +1,86 @@
+{
+  "verdict": "revise",
+  "scores": {
+    "stop": 6,
+    "stay": 6,
+    "engage": 6,
+    "human": 7
+  },
+  "cringe": [
+    "The repeated “Hidden:” label feels a bit clickbait/template-y.",
+    "“Check the label” is a generic final CTA and does not add much.",
+    "The pacing feels padded: each point takes several seconds to say one simple fact."
+  ],
+  "pro_team_would_post": false,
+  "would_leave_at": "around 13s, after the second item settles into the same slow reveal pattern",
+  "first_impression": "Useful allergy-label facts with nice real-food photography, but the hook and pacing feel too quiet for a scroll feed.",
+  "problems": [
+    "The cover image is visually muted: a blurry back-of-pack photo with a lot of grey text, so it does not instantly pop.",
+    "The first frame headline is clear but not sharp enough; “5 food label rules most people get wrong” sounds familiar and low-urgency.",
+    "Each section uses the same structure: item name, “Hidden:” reveal, explanation, source. It becomes predictable by the second point.",
+    "Several facts need slightly more careful wording for trust. For example, gluten-free being under 20 ppm is a legal threshold, but “It allows a trace” can sound like every gluten-free food contains gluten.",
+    "The final checklist card is useful but small and visually separate from the rest of the style; the tiny disclaimer is hard to read.",
+    "The serif “Check the label” header on the recap card feels like a different design system from the bold sans-serif slides.",
+    "Sources are present, which is good, but some are so small they read more like legal decoration than useful credibility.",
+    "The video is long for five quick label facts; there is not enough escalation or surprise after the first two points."
+  ],
+  "fixes": [
+    "Make the opening more specific and urgent, e.g. “5 allergy label traps people misread” or “A missing warning does NOT mean safe.”",
+    "Use a stronger cover crop: close-up of an actual ingredient/allergen line with a finger pointing, or a label magnifier effect, instead of the whole snack bag back.",
+    "Shorten each rule to one reveal plus one plain-language takeaway; aim for 20-25 seconds total.",
+    "Vary the layouts between points: one label close-up, one split-screen myth/fact, one checklist tick, one red warning strip, instead of repeating the same reveal pattern.",
+    "Replace “Hidden:” with more natural labels like “What people assume:” and “What it actually means:” or “Label rule:”.",
+    "Tighten the gluten-free wording to: “Legally: under 20 ppm. Not the same as ‘zero gluten’ for every sensitive person.”",
+    "Make the final recap card larger, simpler, and fully readable on mobile; remove tiny thumbnails or enlarge the card to fill more of the screen.",
+    "Unify typography: keep one primary sans-serif system throughout, or make the recap card match the earlier bold white/red style.",
+    "Add a stronger final action: “Save this before your next grocery run” or “Send to the friend who checks every label.”",
+    "Keep source text readable but compact, and consider putting fuller source names in the caption while using short on-screen citations."
+  ],
+  "samples": [
+    {
+      "scores": {
+        "stop": 6,
+        "stay": 6,
+        "engage": 5,
+        "human": 7
+      },
+      "cringe": [
+        "The repeated “Hidden:” label feels a bit gimmicky and not quite accurate for facts that are public labeling rules.",
+        "The pacing feels padded: several stills hold for 3+ seconds after the point is already understood.",
+        "The final checklist card starts to feel like a template/app graphic compared with the more natural photo slides.",
+        "Tiny source/disclaimer text reads as legal fine print and may get lost under platform UI."
+      ],
+      "pro_team_would_post": false
+    },
+    {
+      "scores": {
+        "stop": 6,
+        "stay": 6,
+        "engage": 6,
+        "human": 7
+      },
+      "cringe": [
+        "The repeated “Hidden:” label feels a bit clickbait/template-y.",
+        "“Check the label” is a generic final CTA and does not add much.",
+        "The pacing feels padded: each point takes several seconds to say one simple fact."
+      ],
+      "pro_team_would_post": false
+    },
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 6,
+        "engage": 6,
+        "human": 7
+      },
+      "cringe": [
+        "The repeated “Hidden:” framing feels a little clickbaity/forced for straightforward label facts.",
+        "Final checklist card starts to look like a generic Canva/AI infographic compared with the more natural photo slides."
+      ],
+      "pro_team_would_post": false
+    }
+  ],
+  "model": "gpt-5.5",
+  "cost_usd": 0.08256,
+  "at": "2026-10-27T18:59:14.291Z"
+}

@@ -16,13 +16,13 @@
  */
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { assertDistributionApproval, creativeDigest, type DistributionApproval } from './distributionSafety.js';
 import { REPO_ROOT } from './runContext.js';
 import type { PlatformKey, PlatformPost, StudioRecord } from './studio.js';
 
 const API = 'https://backend.blotato.com/v2';
 const TARGET: Record<PlatformKey, string> = { tiktok: 'tiktok', instagram: 'instagram', x: 'twitter', threads: 'threads', youtube: 'youtube', facebook: 'facebook', pinterest: 'pinterest' };
-/** RecipeFix's connected Blotato accounts (verified by `mk accounts`); env overrides: BLOTATO_ACCOUNT_<PLATFORM>. */
-const DEFAULT_ACCOUNTS: Partial<Record<PlatformKey, string>> = { instagram: '64295', tiktok: '54896', x: '23940', threads: '8692', pinterest: '9034', youtube: '46296' };
+/** No brand-account defaults: ownership is explicit in the exact-batch approval. */
 /** One post per platform unless asked: the video wherever video is native. */
 const DEFAULT_POSTS = ['tiktok', 'instagram_reel', 'youtube', 'x', 'threads'];
 
@@ -52,7 +52,7 @@ export async function listAccounts(): Promise<Account[]> {
 }
 
 export function accountFor(platform: PlatformKey): string | undefined {
-  return process.env[`BLOTATO_ACCOUNT_${platform.toUpperCase()}`] ?? DEFAULT_ACCOUNTS[platform];
+  return process.env[`BLOTATO_ACCOUNT_${platform.toUpperCase()}`];
 }
 
 /**
@@ -78,7 +78,7 @@ export function buildTarget(post: PlatformPost, aiLabel = Boolean(post.ai_voice)
       isYourBrand: true,
       isAiGenerated: aiLabel,
     });
-    if (post.kind === 'carousel') Object.assign(t, { autoAddMusic: true, imageCoverIndex: 0, ...(post.title ? { title: post.title.slice(0, 90) } : {}) });
+    if (post.kind === 'carousel') Object.assign(t, { autoAddMusic: false, imageCoverIndex: 0, ...(post.title ? { title: post.title.slice(0, 90) } : {}) });
     if (post.kind === 'video' && post.cover_ms !== undefined) t.videoCoverTimestamp = post.cover_ms;
   }
   if (post.platform === 'instagram' && post.kind === 'video') t.mediaType = 'reel';
@@ -119,24 +119,36 @@ interface Submission {
   mediaUrls: string[];
 }
 
-export async function publishRun(runDir: string, opts: { live: boolean; only?: string[]; at?: string }): Promise<void> {
+export async function publishRun(runDir: string, opts: { live: boolean; only?: string[]; at?: string; approvalFile?: string }): Promise<void> {
   const dir = path.resolve(runDir);
   const record = JSON.parse(readFileSync(path.join(dir, 'record.json'), 'utf8')) as StudioRecord;
   if (!record.qa.passed) throw new Error(`${record.id}: QA did not pass; nothing is published. See ${path.join(dir, 'preview.html')}`);
-  // A live post also needs the viewer review to say it earns attention (critique.ts).
-  if (opts.live) {
-    const { readCritique } = await import('./critique.js');
-    const c = readCritique(dir);
-    if (!c) throw new Error(`${record.id}: no viewer review yet; run \`pnpm mk critique ${dir}\` first`);
-    if (c.verdict !== 'post') throw new Error(`${record.id}: viewer review says ${c.verdict} (${JSON.stringify(c.scores)}); fix: ${c.fixes.slice(0, 2).join('; ')}`);
-  }
   const ledgerFile = path.join(dir, 'publish.json');
   const done: Submission[] = existsSync(ledgerFile) ? (JSON.parse(readFileSync(ledgerFile, 'utf8')) as Submission[]) : [];
   const wanted = (opts.only ?? DEFAULT_POSTS).filter((k) => record.posts[k]);
   const missing = (opts.only ?? []).filter((k) => !record.posts[k]);
   if (missing.length) throw new Error(`no such post in ${record.id}: ${missing.join(', ')} (has: ${Object.keys(record.posts).join(', ')})`);
 
+  const digest = creativeDigest(record);
+  const approval = opts.approvalFile ? JSON.parse(readFileSync(opts.approvalFile, 'utf8')) as DistributionApproval : null;
+  if (opts.live) {
+    assertDistributionApproval(approval, digest, wanted, opts.at);
+    const { readCritique } = await import('./critique.js');
+    const critique = readCritique(dir);
+    if ((critique?.verdict !== 'post' || critique.reviewedCreativeDigest !== digest) && !approval.critiqueOverrideReason?.trim()) throw new Error('Owner must record why this batch is accepted despite the advisory critique');
+    if (opts.at && (!/(?:Z|[+-]\d{2}:\d{2})$/.test(opts.at) || !Number.isFinite(Date.parse(opts.at)) || Date.parse(opts.at) <= Date.now())) throw new Error('Schedule must be a future ISO instant');
+    for (const name of wanted) {
+      if (JSON.stringify(approval.accounts[name]?.target) !== JSON.stringify(buildTarget(record.posts[name]!, needsAiLabel(record)))) throw new Error(`${name}: approved target/disclosure settings changed; no provider action`);
+    }
+  }
+  const packet = { brand: 'recipefix', approved: false, approvedBy: '', approvedAt: '', creativeDigest: digest, posts: wanted, scheduledTime: opts.at ?? null, accounts: Object.fromEntries(wanted.map((k)=>[k,{id:'',username:'',ownershipConfirmed:false,target:buildTarget(record.posts[k]!,needsAiLabel(record))}])), captionAndMedia: Object.fromEntries(wanted.map((k) => [k, record.posts[k]])) };
+  if (!opts.live) writeFileSync(path.join(dir,'distribution-dry-run.json'), JSON.stringify(packet,null,2));
   const accounts = opts.live ? await listAccounts() : null;
+  if (accounts && approval) for (const name of wanted) {
+    const approved = approval.accounts[name]!;
+    const post = record.posts[name]!;
+    if (!accounts.some((a) => a.id === approved.id && a.platform === TARGET[post.platform] && a.username === approved.username)) throw new Error(`${name}: approved RecipeFix account identity is not connected; no uploads or posts made`);
+  }
   console.log(`${opts.live ? 'LIVE' : 'DRY RUN'} · ${record.id} · ${wanted.length} posts${opts.at ? ` · scheduled ${opts.at}` : ''}`);
   for (const k of wanted) {
     const post = record.posts[k]!;
@@ -145,12 +157,12 @@ export async function publishRun(runDir: string, opts: { live: boolean; only?: s
       console.log(`  skip ${k}: already submitted (${prior.status}${prior.publicUrl ? ` ${prior.publicUrl}` : ''})`);
       continue;
     }
-    const accountId = accountFor(post.platform);
+    const accountId = approval?.accounts[k]?.id ?? accountFor(post.platform);
     if (!accountId) {
-      console.log(`  skip ${k}: no Blotato account for ${post.platform}`);
-      continue;
+      if (opts.live) throw new Error(`${k}: missing approved account`);
+      console.log(`  ${k}: account unassigned; export packet retained`);
     }
-    if (accounts && !accounts.some((a) => a.id === accountId && a.platform === TARGET[post.platform])) {
+    if (accounts && !accounts.some((a) => a.id === accountId && a.platform === TARGET[post.platform] && a.username === approval?.accounts[k]?.username)) {
       throw new Error(`${k}: account ${accountId} is not a connected ${TARGET[post.platform]} account (mk accounts)`);
     }
     const target = buildTarget(post, needsAiLabel(record));
@@ -174,7 +186,7 @@ export async function publishRun(runDir: string, opts: { live: boolean; only?: s
       ...(opts.at ? { scheduledTime: opts.at } : {}),
     };
     const r = await api<{ postSubmissionId: string }>('POST', '/posts', body);
-    const sub: Submission = { post: k, platform: post.platform, accountId, postSubmissionId: r.postSubmissionId, submittedAt: new Date().toISOString(), status: 'in-progress', mediaUrls };
+    const sub: Submission = { post: k, platform: post.platform, accountId: accountId!, postSubmissionId: r.postSubmissionId, submittedAt: new Date().toISOString(), status: 'in-progress', mediaUrls };
     done.push(sub);
     writeFileSync(ledgerFile, JSON.stringify(done, null, 2));
     console.log(`  submitted ${k}: ${r.postSubmissionId}`);

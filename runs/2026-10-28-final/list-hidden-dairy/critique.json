@@ -1,0 +1,63 @@
+{
+  "verdict": "revise",
+  "scores": {
+    "stop": 7,
+    "stay": 5,
+    "engage": 6,
+    "human": 6
+  },
+  "cringe": [
+    "The repeated static-slide layout feels templated and low-effort by the third example.",
+    "Several shots read like generic kitchen/stock footage rather than a checked label or credible allergen tip."
+  ],
+  "pro_team_would_post": false,
+  "would_leave_at": "around 11-12s, during the long hot-dogs-and-sausages section after the point is already understood",
+  "first_impression": "The hook is genuinely useful and surprising, but the video quickly becomes a slow list of static food shots with overlaid facts.",
+  "problems": [
+    "Actual first payoff: at 4s, the viewer learns the actionable surprise: 'nondairy' creamer can contain caseinate. That is the strongest beat.",
+    "The cover works because the claim is specific and counterintuitive, but it sits on the same creamer shot for several seconds before advancing.",
+    "Exit moment risk: once the second item appears, each section lingers too long with little new visual information, making the post feel padded.",
+    "Reason to save/share: someone with a milk allergy, a parent, or a host could save the final checklist or share it as a warning. That value is real.",
+    "Reason to comment: the caption question could prompt people to share which label caught them out, but the video itself does not strongly invite that conversation.",
+    "Weakest visual/copy beat: the final checklist is useful but visually dense and small, especially the lower disclaimer text, and it sits over a busy steak background.",
+    "The food footage illustrates the categories but rarely proves the claim. A skeptical viewer may wonder whether these specific foods actually contain milk ingredients.",
+    "The source lines are tiny and may be illegible on mobile, while also adding visual clutter.",
+    "The repeated format of number, title, 'Look for,' one sentence, source becomes predictable and a bit slideshow-like.",
+    "Some examples need more practical precision: 'Shellfish — look for: dipped in milk' is not an ingredient-label check in the same way casein or butter is.",
+    "The pacing exceeds what the content earns: five tips plus recap take about 37 seconds, but the core information could be delivered calmly in less time by removing repeated holds.",
+    "The darker overlay helps text readability but makes several food shots look muted and less appetizing."
+  ],
+  "fixes": [
+    "Keep the concept, but cut the runtime by removing repeated holds; aim for each item to appear once with enough calm reading time, not 5-7 seconds of the same static frame.",
+    "Open with the strongest wording: 'Milk can hide in foods labeled nondairy.' Then immediately show 'caseinate' as the first payoff within the first 1-2 seconds.",
+    "Use actual ingredient-label closeups where possible, especially for caseinate, butter, and casein, instead of only beauty or kitchen footage.",
+    "For each item, separate 'label check' examples from 'ask staff' examples. For example: packaged foods: casein/caseinate; restaurant foods: butter/milk marinade/ask staff.",
+    "Redesign the final checklist as a clean saveable card on a plain or blurred background rather than over a busy steak shot.",
+    "Make the final card the hero asset: larger list, fewer words, clearer hierarchy, and keep the disclaimer readable.",
+    "Replace tiny source text on each slide with a short readable source note on the final frame or caption, unless platform requirements demand on-screen sourcing.",
+    "Tighten copy: remove repeated 'Look for' where possible and use direct phrasing like 'Hot dogs: check for casein/caseinate binders.'",
+    "Clarify the shellfish example: 'Some sellers may dip seafood in milk to reduce odor; ask before buying' so it does not sound like a standard ingredient label item.",
+    "Add a stronger comment prompt on the final card: 'Which one surprised you most?'",
+    "Use more varied compositions: label closeup, package hand-turning, restaurant server/butter finish, seafood counter question, then recap.",
+    "Avoid making decorative motion the main fix; the bigger issue is that the proof and pacing need to feel more specific and useful."
+  ],
+  "samples": [
+    {
+      "scores": {
+        "stop": 7,
+        "stay": 5,
+        "engage": 6,
+        "human": 6
+      },
+      "cringe": [
+        "The repeated static-slide layout feels templated and low-effort by the third example.",
+        "Several shots read like generic kitchen/stock footage rather than a checked label or credible allergen tip."
+      ],
+      "pro_team_would_post": false
+    }
+  ],
+  "model": "gpt-5.5",
+  "cost_usd": 0.03085,
+  "at": "2026-10-28T19:05:41.058Z",
+  "reviewedCreativeDigest": "cae4351edb26274bd37e257e6f05e4481837b88f2351642aec44eb94acbf9855"
+}

@@ -1,0 +1,163 @@
+{
+  "brand": "recipefix",
+  "approved": false,
+  "approvedBy": "",
+  "approvedAt": "",
+  "creativeDigest": "9a71c0c1c6f303f55b3451b4668b2554e475f47de4843c85a67b208c693cd81f",
+  "posts": [
+    "tiktok",
+    "instagram_reel",
+    "youtube",
+    "x",
+    "threads",
+    "tiktok_photos"
+  ],
+  "scheduledTime": null,
+  "accounts": {
+    "tiktok": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "videoCoverTimestamp": 400
+      }
+    },
+    "instagram_reel": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "instagram",
+        "mediaType": "reel"
+      }
+    },
+    "youtube": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "youtube",
+        "title": "Egg substitute for baking | Swaps that work #1 #shorts",
+        "privacyStatus": "public",
+        "shouldNotifySubscribers": false,
+        "containsSyntheticMedia": true
+      }
+    },
+    "x": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "twitter"
+      }
+    },
+    "threads": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "threads"
+      }
+    },
+    "tiktok_photos": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "autoAddMusic": false,
+        "imageCoverIndex": 0,
+        "title": "Out of eggs or milk? 5 swaps that work"
+      }
+    }
+  },
+  "captionAndMedia": {
+    "tiktok": {
+      "platform": "tiktok",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-swaps-that-work/list-swaps-that-work.mp4"
+      ],
+      "text": "Egg substitute for baking: Which one are you trying first? Sources in the video.\n\nSources:\nEgg whites: King Arthur Baking, Guide to egg substitutes\nOne egg, for binding: King Arthur Baking, Guide to egg substitutes\nButtermilk: King Arthur Baking, How to bake dairy-free\nMilk in a bake: King Arthur Baking, Non-dairy milk for baking\nCheesy flavor: The Vegan Society, Guide to Vegan Food Alternatives\n\n#bakingtips #bakingscience #baking #recipefix",
+      "ai_voice": false,
+      "cover_ms": 400,
+      "pinned_comment": "Baking around eggs or dairy? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-swaps-that-work"
+    },
+    "instagram_reel": {
+      "platform": "instagram",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-swaps-that-work/list-swaps-that-work.mp4"
+      ],
+      "text": "Egg substitute for baking: Which one are you trying first? Sources in the video.\n\nEgg whites: King Arthur Baking, Guide to egg substitutes\nOne egg, for binding: King Arthur Baking, Guide to egg substitutes\nButtermilk: King Arthur Baking, How to bake dairy-free\nMilk in a bake: King Arthur Baking, Non-dairy milk for baking\nCheesy flavor: The Vegan Society, Guide to Vegan Food Alternatives\n\nBaking around eggs or dairy? RecipeFix rewrites the recipe, steps included. Screenshot this for your next bake.\n\n#bakingtips #bakingscience #baking #recipefix",
+      "ai_voice": false,
+      "pinned_comment": "Baking around eggs or dairy? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-swaps-that-work"
+    },
+    "youtube": {
+      "platform": "youtube",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-swaps-that-work/list-swaps-that-work.mp4"
+      ],
+      "title": "Egg substitute for baking | Swaps that work #1 #shorts",
+      "text": "Out of eggs or milk? 5 swaps that work.\n\nEgg whites: King Arthur Baking, Guide to egg substitutes\nOne egg, for binding: King Arthur Baking, Guide to egg substitutes\nButtermilk: King Arthur Baking, How to bake dairy-free\nMilk in a bake: King Arthur Baking, Non-dairy milk for baking\nCheesy flavor: The Vegan Society, Guide to Vegan Food Alternatives\n\nBaking around eggs or dairy? RecipeFix rewrites the recipe, steps included. https://recipefix.app",
+      "ai_voice": false,
+      "pinned_comment": "Baking around eggs or dairy? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=list-swaps-that-work"
+    },
+    "x": {
+      "platform": "x",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-swaps-that-work/list-swaps-that-work.mp4"
+      ],
+      "text": "Out of eggs or milk? 5 swaps that work. Which one are you trying first? Sources in the video.",
+      "thread": [
+        "Egg whites: King Arthur Baking, Guide to egg substitutes\nOne egg, for binding: King Arthur Baking, Guide to egg substitutes\nButtermilk: King Arthur Baking, How to bake dairy-free\nMilk in a bake: King Arthur Baking, Non-dairy milk for baking\nCheesy flavor: The Vegan Society, "
+      ],
+      "pinned_comment": "Baking around eggs or dairy? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=list-swaps-that-work"
+    },
+    "threads": {
+      "platform": "threads",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-27/list-swaps-that-work/list-swaps-that-work.mp4"
+      ],
+      "text": "Out of eggs or milk? 5 swaps that work. Which one are you trying first? Sources in the video.",
+      "thread": [
+        "Egg whites: King Arthur Baking, Guide to egg substitutes\nOne egg, for binding: King Arthur Baking, Guide to egg substitutes\nButtermilk: King Arthur Baking, How to bake dairy-free\nMilk in a bake: King Arthur Baking, Non-dairy milk for baking\nCheesy flavor: The Vegan Society, Guide to Vegan Food Alternatives"
+      ],
+      "pinned_comment": "Baking around eggs or dairy? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=list-swaps-that-work"
+    },
+    "tiktok_photos": {
+      "platform": "tiktok",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-27/list-swaps-that-work/photos/01-cover.jpg",
+        "runs/2026-10-27/list-swaps-that-work/photos/02-item1.jpg",
+        "runs/2026-10-27/list-swaps-that-work/photos/03-item2.jpg",
+        "runs/2026-10-27/list-swaps-that-work/photos/04-item3.jpg",
+        "runs/2026-10-27/list-swaps-that-work/photos/05-item4.jpg",
+        "runs/2026-10-27/list-swaps-that-work/photos/06-item5.jpg",
+        "runs/2026-10-27/list-swaps-that-work/photos/07-checklist.jpg"
+      ],
+      "title": "Out of eggs or milk? 5 swaps that work",
+      "text": "Egg substitute for baking: Which one are you trying first? Sources in the video.\n\nSources:\nEgg whites: King Arthur Baking, Guide to egg substitutes\nOne egg, for binding: King Arthur Baking, Guide to egg substitutes\nButtermilk: King Arthur Baking, How to bake dairy-free\nMilk in a bake: King Arthur Baking, Non-dairy milk for baking\nCheesy flavor: The Vegan Society, Guide to Vegan Food Alternatives\n\n#bakingtips #bakingscience #baking #recipefix",
+      "pinned_comment": "Baking around eggs or dairy? RecipeFix rewrites the recipe, steps included. recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-swaps-that-work"
+    }
+  }
+}

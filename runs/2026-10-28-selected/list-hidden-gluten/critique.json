@@ -1,0 +1,53 @@
+{
+  "verdict": "revise",
+  "scores": {
+    "stop": 6,
+    "stay": 5,
+    "engage": 4,
+    "human": 6
+  },
+  "cringe": [],
+  "pro_team_would_post": false,
+  "would_leave_at": "around 8.0s, when the soy sauce point has finished and the malt vinegar slide appears as another static text-over-food beat",
+  "first_impression": "Useful gluten-free label tip with appetizing food footage, but it feels slow, template-like, and less practical than it could be.",
+  "problems": [
+    "The first payoff is at 4.0s: soy sauce can contain wheat and gluten-free tamari is the swap. That is useful, but it takes about four seconds to arrive after the cover repeats the same headline.",
+    "The main exit moment is the transition into the malt vinegar section at 8.0s because the viewer has already understood the format and the next beat looks like more of the same.",
+    "The reason to save/share is a quick checklist of hidden gluten sources, but the final checklist is visually small and not strong enough to feel like a saveable reference.",
+    "The weakest visual/copy beat is the long final recap from 18.0s to 23.0s: the type is small, left-heavy, and sits over a low-contrast grain bowl background with a lot of dead time.",
+    "Several sections hold on near-identical frames for too long, especially malt vinegar from 8.0s to 11.0s and the wheat-free labels section from 13.0s to 17.0s.",
+    "The footage is attractive, but soy sauce poured over chicken, fish and chips, and bowls of grains feel illustrative rather than directly useful for label checking.",
+    "The post says to check labels, but it never shows an actual label or ingredient list, so the advice feels less concrete than competing food/diet posts.",
+    "The source line is tiny and visually repetitive; it adds credibility but is hard to read on mobile.",
+    "The wording is mostly clear, but the post leans on generic slideshow phrasing: 'Look for,' 'Swap,' and 'Check the label' without showing the viewer exactly where to look.",
+    "The final crossfade at 24.3s appears to introduce another pantry shot after the recap, which may feel like an unnecessary extra ending rather than a clean finish."
+  ],
+  "fixes": [
+    "Start with the practical payoff immediately: 'Wheat-free can still contain rye or barley' or '3 gluten traps: soy sauce, malt vinegar, wheat-free labels.'",
+    "Cut the cover hold down and remove repeated headline time; do not ask the viewer to spend 3 seconds before the first example.",
+    "Make each example a tighter card: item, hidden gluten word, safer action. For example: 'Soy sauce → look for wheat → choose gluten-free tamari.'",
+    "Replace at least one generic food beauty shot with a close-up of an ingredient list or label-style graphic highlighting 'wheat,' 'malt,' 'barley,' and 'rye.'",
+    "Shorten the malt vinegar and wheat-free sections by removing repeated static holds rather than speeding up the reading pace.",
+    "Make the final recap more saveable: use a clean checklist layout with three rows: 'Soy sauce: wheat,' 'Malt vinegar: malt/barley,' 'Wheat-free: still check rye/barley.'",
+    "Increase contrast behind small informational text using a subtle solid gradient or card, especially on the final checklist.",
+    "Move the source into a single final credibility line or caption rather than repeating tiny source text on every example.",
+    "End cleanly on the checklist; remove the extra pantry crossfade unless it introduces a specific label-checking action.",
+    "Consider a caption or on-screen note that says 'Footage is illustrative — always check your product label' if no real product labels are shown."
+  ],
+  "samples": [
+    {
+      "scores": {
+        "stop": 6,
+        "stay": 5,
+        "engage": 4,
+        "human": 6
+      },
+      "cringe": [],
+      "pro_team_would_post": false
+    }
+  ],
+  "model": "gpt-5.5",
+  "cost_usd": 0.0243,
+  "at": "2026-10-28T19:18:37.594Z",
+  "reviewedCreativeDigest": "9669db720680073a801405ff0002c04ac123cfaf79d6051823a9e929e29b370e"
+}

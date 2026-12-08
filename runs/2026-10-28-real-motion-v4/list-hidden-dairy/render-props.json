@@ -1,0 +1,76 @@
+{
+  "kind": "warnings",
+  "motionOnly": true,
+  "look": "native",
+  "label": "Hidden dairy",
+  "hook": {
+    "video": "stock-hidden-dairy-hook.mp4",
+    "text": "Nondairy can still contain milk protein",
+    "photo": "real-hidden-dairy-hook.jpg",
+    "start": 0,
+    "end": 107,
+    "audio": "vo-hook.mp3"
+  },
+  "items": [
+    {
+      "n": 1,
+      "name": "\"Nondairy\" creamer",
+      "revealLabel": "Look for",
+      "video": "stock-hidden-dairy-item1.mp4",
+      "guess": "What's hiding in it?",
+      "stamp": "Caseinate",
+      "line": "A nondairy label can still contain this milk protein.",
+      "quote": "…on the label as “nondairy” contain a caseinate ingredient, the caseinate ingredient shall be followed by a…",
+      "hlAt": 38,
+      "hlLen": 9,
+      "source": "21 CFR 101.4(d)",
+      "photo": "real-hidden-dairy-item1.jpg",
+      "start": 107,
+      "end": 299,
+      "twist": false,
+      "audio": "vo-item1.mp3"
+    },
+    {
+      "n": 2,
+      "name": "Restaurant steak",
+      "revealLabel": "Look for",
+      "video": "stock-hidden-dairy-item2.mp4",
+      "stamp": "Butter",
+      "line": "Often finished with butter you can't see. Ask.",
+      "quote": "Many restaurants put butter on grilled steaks to add extra flavor. You can’t see the butter after…",
+      "hlAt": 21,
+      "hlLen": 6,
+      "source": "FARE",
+      "photo": "real-hidden-dairy-item2.jpg",
+      "start": 299,
+      "end": 455,
+      "twist": false,
+      "audio": "vo-item2.mp3"
+    }
+  ],
+  "close": {
+    "audio": "vo-close.mp3",
+    "video": "stock-hidden-dairy-close.mp4",
+    "start": 455,
+    "title": "Check the label",
+    "tips": [
+      {
+        "name": "\"Nondairy\" creamer",
+        "stamp": "Caseinate",
+        "ok": false,
+        "photo": "real-hidden-dairy-item1.jpg"
+      },
+      {
+        "name": "Restaurant steak",
+        "stamp": "Butter",
+        "ok": false,
+        "photo": "real-hidden-dairy-item2.jpg"
+      }
+    ],
+    "save": "",
+    "note": "Ingredients vary. Check labels or ask staff.",
+    "photo": "real-hidden-dairy-item2.jpg"
+  },
+  "sfx": null,
+  "_fx": "sfx-whoosh.wav"
+}

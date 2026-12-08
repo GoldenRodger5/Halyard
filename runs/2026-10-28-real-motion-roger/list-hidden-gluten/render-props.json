@@ -1,0 +1,76 @@
+{
+  "kind": "warnings",
+  "motionOnly": true,
+  "look": "native",
+  "label": "Hidden gluten",
+  "hook": {
+    "video": "stock-hidden-gluten-hook.mp4",
+    "text": "Wheat-free is not always gluten-free",
+    "photo": "real-hidden-gluten-hook.jpg",
+    "start": 0,
+    "end": 107,
+    "audio": "vo-hook.mp3"
+  },
+  "items": [
+    {
+      "n": 1,
+      "name": "Soy sauce",
+      "revealLabel": "Look for",
+      "video": "stock-hidden-gluten-item1.mp4",
+      "guess": "What's hiding in it?",
+      "stamp": "Wheat",
+      "line": "Check for wheat. Swap: gluten-free tamari.",
+      "quote": "Soy sauce (though tamari made without wheat is gluten-free)",
+      "hlAt": 38,
+      "hlLen": 5,
+      "source": "Celiac Disease Foundation",
+      "photo": "real-hidden-gluten-item1.jpg",
+      "start": 107,
+      "end": 282,
+      "twist": false,
+      "audio": "vo-item1.mp3"
+    },
+    {
+      "n": 2,
+      "name": "\"Wheat-free\" labels",
+      "revealLabel": "Look for",
+      "video": "stock-hidden-gluten-item2.mp4",
+      "stamp": "Rye, barley",
+      "line": "Can still mean rye or barley. Look for gluten-free.",
+      "quote": "…They may still contain spelt (a form of wheat), rye, or barley-based ingredients that are not gluten-free.",
+      "hlAt": 49,
+      "hlLen": 14,
+      "source": "Celiac Disease Foundation",
+      "photo": "real-hidden-gluten-item2.jpg",
+      "start": 282,
+      "end": 490,
+      "twist": false,
+      "audio": "vo-item2.mp3"
+    }
+  ],
+  "close": {
+    "audio": "vo-close.mp3",
+    "video": "stock-hidden-gluten-close.mp4",
+    "start": 490,
+    "title": "Before you cook",
+    "tips": [
+      {
+        "name": "Soy sauce",
+        "stamp": "Wheat",
+        "ok": false,
+        "photo": "real-hidden-gluten-item1.jpg"
+      },
+      {
+        "name": "\"Wheat-free\" labels",
+        "stamp": "Rye, barley",
+        "ok": false,
+        "photo": "real-hidden-gluten-item2.jpg"
+      }
+    ],
+    "save": "",
+    "note": "Brands vary. Check labels for gluten-free.",
+    "photo": "real-hidden-gluten-item2.jpg"
+  },
+  "sfx": null,
+  "_fx": "sfx-whoosh.wav"
+}

@@ -11,7 +11,7 @@
  * Every text box sits in SAFE.
  */
 import React from 'react';
-import { AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { FONTS, SAFE, clamp } from './kit.js';
 
 export interface ListItem {
@@ -29,6 +29,8 @@ export interface ListItem {
   hlLen: number;
   source: string;
   photo: string;
+  video?: string;
+  revealLabel?: string;
   start: number;
   end: number;
   twist?: boolean;
@@ -36,9 +38,9 @@ export interface ListItem {
 }
 
 export interface ListShortProps {
-  hook: { text: string; sub?: string; photo: string; start: number; end: number; audio?: string | null };
+  hook: { video?: string; text: string; sub?: string; photo: string; start: number; end: number; audio?: string | null };
   items: ListItem[];
-  close: { start: number; title: string; tips: Array<{ name: string; stamp: string; ok: boolean; photo?: string }>; save: string; note?: string; photo: string };
+  close: { audio?:string|null; video?:string; start: number; title: string; tips: Array<{ name: string; stamp: string; ok: boolean; photo?: string }>; save: string; note?: string; photo: string };
   label: string;
   sfx: { whoosh: string; reveal: string } | null;
   [key: string]: unknown;
@@ -135,13 +137,13 @@ const Hook: React.FC<{ h: ListShortProps['hook']; label: string }> = ({ h, label
     return (
       <>
         <AbsoluteFill style={{ background: INK, overflow: 'hidden' }}>
-          <Img src={staticFile(h.photo)} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${z})` }} />
-          <AbsoluteFill style={{ background: 'rgba(0,0,0,0.38)' }} />
+          {h.video ? <OffthreadVideo src={staticFile(h.video)} muted style={{width:'100%',height:'100%',objectFit:'cover'}} /> : <Img src={staticFile(h.photo)} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${z})` }} />}
+          <AbsoluteFill style={{ background: 'linear-gradient(rgba(0,0,0,.72) 0%,rgba(0,0,0,.72) 32%,transparent 55%,transparent 90%,rgba(0,0,0,.25))' }} />
         </AbsoluteFill>
-        <div style={{ position: 'absolute', left: SAFE.x0 + INSET, top: 560, width: W - 2 * INSET, height: 560, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22 }}>
-          <div style={{ ...CAP, fontSize: 30, letterSpacing: 3, textTransform: 'uppercase', opacity: 0.95 }}>{label}</div>
-          <div style={{ ...CAP, fontSize: h.text.length > 36 ? 88 : 100, transform: `scale(${inn})` }}>{h.text}</div>
-          {h.sub ? <div style={{ ...CAP, fontSize: 48, opacity: interpolate(fH, [h.start + 12, h.start + 22], [0, 1], clamp) }}>{h.sub}</div> : null}
+        <div style={{ position: 'absolute', left: SAFE.x0 + INSET, top: 330, width: W - 2 * INSET, height: 360, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: h.sub ? 28 : 20 }}>
+          <div style={{ ...CAP, fontSize: 30, textAlign:'left', letterSpacing: 3, textTransform: 'uppercase', opacity: 0.95 }}>{label}</div>
+          <div style={{ ...CAP, fontSize: h.text.length > 36 || h.sub ? 66 : 72, textAlign:'left', transform: `scale(${inn})` }}>{h.text}</div>
+          {h.sub ? <div style={{ ...CAP, fontSize: 44, textAlign:'left', opacity: interpolate(fH, [h.start + 12, h.start + 22], [0, 1], clamp) }}>{h.sub}</div> : null}
         </div>
       </>
     );
@@ -293,35 +295,21 @@ const CAP: React.CSSProperties = {
 
 const NativeItem: React.FC<{ it: ListItem; total: number }> = ({ it, total }) => {
   const f = useCurrentFrame();
-  const len = it.end - it.start;
-  const z = interpolate(f, [it.start - 6, it.end], [1.0, 1.18], clamp);
-  const pan = interpolate(f, [it.start - 6, it.end], [it.n % 2 ? -30 : 30, it.n % 2 ? 30 : -30], clamp);
-  // Captions in three beats: the name, what is hidden in it, then the takeaway.
-  const b1 = it.start - 4;
-  const b2 = it.start + Math.round(len * 0.28);
-  const b3 = it.start + Math.round(len * 0.52);
-  const show = (from: number, to: number) => interpolate(f, [from, from + 8, to - 6, to], [0, 1, 1, 0], clamp);
-  const pop = (from: number) => interpolate(f, [from, from + 10], [0.92, 1], { ...clamp, easing: (t) => 1 - (1 - t) ** 3 });
-  const tone = it.twist ? STAMP_GREEN : STAMP_RED;
-  return (
-    <>
-      <AbsoluteFill style={{ background: INK, overflow: 'hidden' }}>
-        <Img src={staticFile(it.photo)} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `translateX(${pan}px) scale(${z})` }} />
-        <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.45) 100%)' }} />
-        {/* A soft band behind the caption zone: white captions held 3.9-4.5:1 over bright food without it. */}
-        <AbsoluteFill style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 14%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.42) 40%, rgba(0,0,0,0.42) 66%, rgba(0,0,0,0) 78%)' }} />
-      </AbsoluteFill>
-      <div style={{ position: 'absolute', left: SAFE.x0 + INSET, top: SAFE.y0 + 10, width: W - 2 * INSET, textAlign: 'center', ...CAP, fontSize: 34, opacity: show(b1, it.end) }}>{it.twist && it.n > total ? "And one that's fine" : `${it.n} of ${total}`}</div>
-      <div style={{ position: 'absolute', left: SAFE.x0 + INSET, top: 700, width: W - 2 * INSET, height: 420, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ position: 'absolute', ...CAP, fontSize: it.name.length > 18 ? 84 : 104, opacity: show(b1, b2), transform: `scale(${pop(b1)})` }}>{it.name}</div>
-        <div style={{ position: 'absolute', ...CAP, fontSize: 64, opacity: show(b2, b3), transform: `scale(${pop(b2)})` }}>
-          {it.twist ? 'It is ' : 'Hidden: '}<span style={{ color: '#FFFFFF', background: tone, padding: '0 14px', borderRadius: 10, textShadow: 'none' }}>{it.stamp.toLowerCase()}</span>
-        </div>
-        <div style={{ position: 'absolute', ...CAP, fontSize: it.line.length > 44 ? 60 : 68, opacity: show(b3, it.end + 6), transform: `scale(${pop(b3)})` }}>{it.line}</div>
-      </div>
-      <div style={{ position: 'absolute', left: SAFE.x0 + INSET, top: SAFE.y1 - 64, width: W - 2 * INSET, ...CAP, fontSize: 30, fontWeight: 600, textShadow: '0 2px 0 rgba(0,0,0,0.8), 0 0 14px rgba(0,0,0,0.9)', opacity: show(b3, it.end + 6) }}>{`Source: ${it.source}`}</div>
-    </>
-  );
+  const z = interpolate(f,[it.start,it.end],[1.02,1.10],clamp);
+  const reveal = interpolate(f,[it.start+14,it.start+24],[0,1],clamp);
+  return <>
+    <AbsoluteFill style={{background:INK,overflow:'hidden'}}>
+      {it.video ? <Sequence from={it.start} durationInFrames={it.end-it.start}><OffthreadVideo src={staticFile(it.video)} muted style={{width:'100%',height:'100%',objectFit:'cover'}} /></Sequence> : <Img src={staticFile(it.photo)} style={{width:'100%',height:'100%',objectFit:'cover',transform:`scale(${z})`}} />}
+      <AbsoluteFill style={{background:'linear-gradient(to bottom,rgba(0,0,0,.72),rgba(0,0,0,.72) 32%,transparent 55%,transparent 90%,rgba(0,0,0,.25))'}} />
+    </AbsoluteFill>
+    <div style={{position:'absolute',left:SAFE.x0+INSET,top:SAFE.y0+10,width:W-2*INSET,...CAP,fontSize:30}}>{it.twist && it.n>total ? 'One naturally gluten-free option' : `${it.n} of ${total}`}</div>
+    <div style={{position:'absolute',left:SAFE.x0+INSET,top:350,width:W-2*INSET,display:'flex',flexDirection:'column',gap:20}}>
+      <div style={{...CAP,fontSize:42,textAlign:'left',lineHeight:1.08}}>{it.name}</div>
+      <div style={{...CAP,fontSize:it.stamp.length>20?52:64,textAlign:'left',opacity:reveal}}><span style={{display:'block',fontSize:30,letterSpacing:1,marginBottom:8}}>{it.revealLabel}</span>{it.stamp}</div>
+      <div style={{...CAP,fontSize:42,textAlign:'left',lineHeight:1.2,opacity:reveal}}>{it.line}</div>
+    </div>
+    <div style={{position:'absolute',left:SAFE.x0+INSET,top:SAFE.y1-72,width:W-2*INSET,...CAP,fontSize:32,lineHeight:1.2,WebkitTextStroke:'1.2px rgba(0,0,0,.85)',paintOrder:'stroke fill',textShadow:'0 2px 3px #000,0 0 14px #000'}}>{`Source: ${it.source}`}</div>
+  </>;
 };
 
 const Item: React.FC<{ it: ListItem; total: number }> = ({ it, total }) => {
@@ -381,6 +369,15 @@ const Close: React.FC<{ c: ListShortProps['close'] }> = ({ c }) => {
   const rows = c.tips.length;
   const look = useLook();
   const display = useDisplay();
+  if (look === 'native') return <>
+    {c.video ? <Sequence from={c.start}><OffthreadVideo src={staticFile(c.video)} muted style={{width:'100%',height:'100%',objectFit:'cover'}}/><AbsoluteFill style={{background:'linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.72) 55%,transparent 80%)'}}/></Sequence> : <Photo src={c.photo} from={c.start} to={c.start+210} dim={0.55} />}
+    <div style={{position:'absolute',left:SAFE.x0+INSET,top:SAFE.y0+70,width:W-2*INSET,display:'flex',flexDirection:'column',gap:28}}>
+      <div style={{...CAP,fontSize:76,textAlign:'left',marginBottom:8}}>{c.title}</div>
+      {c.tips.map((t,i)=><div key={i} style={{...CAP,textAlign:'left',fontSize:46,lineHeight:1.12,opacity:interpolate(f,[c.start+i*3,c.start+i*3+8],[0,1],clamp)}}><span style={{fontSize:34,opacity:0.8}}>{t.name.replace(/^"(.*)"$/, '$1')}</span><br/>{t.stamp}</div>)}
+      {c.note && <div style={{...CAP,textAlign:'left',fontSize:32,lineHeight:1.25}}>{c.note}</div>}
+      <div style={{...CAP,textAlign:'left',fontSize:34,marginTop:6}}>{c.save}</div>
+    </div>
+  </>;
   return (
     <>
       {look !== 'sticker' ? (
@@ -404,7 +401,7 @@ const Close: React.FC<{ c: ListShortProps['close'] }> = ({ c }) => {
                   <div style={{ width: 48, height: 48, flex: '0 0 48px', borderRadius: 24, background: t.ok ? GREEN : RED, color: '#FFFFFF', fontFamily: 'Lilita One', fontSize: 26, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{t.ok ? '✓' : '✕'}</div>
                 )}
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: rows > 5 ? 44 : 50, lineHeight: 1.12, color: INK, ...BALANCE }}>{t.name.replace(/^"|"$/g, '')}</div>
+                  <div style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: rows > 5 ? 44 : 50, lineHeight: 1.12, color: INK, ...BALANCE }}>{t.name.replace(/^"(.*)"$/, '$1')}</div>
                   <div style={{ fontFamily: 'Inter', fontWeight: 600, fontSize: rows > 5 ? 36 : 40, lineHeight: 1.15, color: t.ok ? STAMP_GREEN : STAMP_RED }}>{t.stamp}</div>
                 </div>
               </div>
@@ -453,7 +450,7 @@ export const ListShort: React.FC<ListShortProps> = (p) => {
       <Visible from={p.close.start} to={Number.MAX_SAFE_INTEGER}>
         <Close c={p.close} />
       </Visible>
-      <LoopSeam photo={p.hook.photo} />
+      {!p.motionOnly && <LoopSeam photo={p.hook.photo} />}
       {p.sfx
         ? p.items.map((it) => (
             <React.Fragment key={`s${it.n}`}>
@@ -466,6 +463,7 @@ export const ListShort: React.FC<ListShortProps> = (p) => {
             </React.Fragment>
           ))
         : null}
+      {p.close.audio ? <Sequence from={p.close.start+3} layout="none"><Audio src={staticFile(p.close.audio)}/></Sequence>:null}
       {p.hook.audio ? (
         <Sequence from={p.hook.start + 2} layout="none">
           <Audio src={staticFile(p.hook.audio)} />
@@ -481,4 +479,22 @@ export const ListShort: React.FC<ListShortProps> = (p) => {
     </AbsoluteFill>
     </LookCtx.Provider>
   );
+};
+
+/** Native feed companions: compose for the feed instead of cropping a 9:16 export.
+ * The illustration is never offered as ingredient-label or cooking proof. */
+export const ListFeedImage: React.FC<{items:ListItem[];hook:ListShortProps['hook'];note?:string}> = p => {
+ const {width,height}=useVideoConfig(); const frame=useCurrentFrame();
+ const item=p.items[Math.min(frame,p.items.length-1)]!; const wide=width>height;
+ return <AbsoluteFill style={{background:INK,color:'white',fontFamily:'Inter'}}>
+  <style>{FONTS}</style>
+  <Img src={staticFile(item.photo)} style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:wide?'50% 48%':'center'}}/>
+  <AbsoluteFill style={{background:wide?'linear-gradient(90deg,rgba(0,0,0,.90),rgba(0,0,0,.76) 54%,transparent 90%)':'linear-gradient(transparent 30%,rgba(0,0,0,.95) 75%)'}}/>
+  <div style={{position:'absolute',left:64,right:wide?420:64,top:wide?72:height-510,display:'flex',flexDirection:'column',gap:20}}>
+   <div style={{fontSize:34,fontWeight:600}}>{item.name.replace(/^"(.*)"$/, '$1')}</div>
+   <div style={{fontSize:wide?58:80,fontWeight:600,lineHeight:1.06,letterSpacing:-1}}>{item.stamp}</div>
+   <div style={{fontSize:wide?34:44,lineHeight:1.2}}>{item.line}</div>
+  </div>
+  <div style={{position:'absolute',left:64,right:64,bottom:40,fontSize:32,lineHeight:1.3}}>Source: {item.source}{p.note ? <><br/>{p.note}</>:null}</div>
+ </AbsoluteFill>;
 };

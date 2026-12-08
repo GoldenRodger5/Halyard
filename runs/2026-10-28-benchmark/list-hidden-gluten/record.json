@@ -1,0 +1,832 @@
+{
+  "schema": 1,
+  "id": "list-hidden-gluten",
+  "format": "list",
+  "series": {
+    "name": "Hidden gluten",
+    "n": 1
+  },
+  "search_phrase": "hidden gluten foods",
+  "summary": "Wheat-free is not always gluten-free",
+  "made_at": "2026-10-28T20:01:22.462Z",
+  "outputs": {
+    "video": "runs/2026-10-28-benchmark/list-hidden-gluten/list-hidden-gluten.mp4",
+    "tiktok_slides": [
+      "runs/2026-10-28-benchmark/list-hidden-gluten/photos/01-cover.jpg",
+      "runs/2026-10-28-benchmark/list-hidden-gluten/photos/02-item1.jpg",
+      "runs/2026-10-28-benchmark/list-hidden-gluten/photos/03-item2.jpg",
+      "runs/2026-10-28-benchmark/list-hidden-gluten/photos/04-item3.jpg",
+      "runs/2026-10-28-benchmark/list-hidden-gluten/photos/05-checklist.jpg"
+    ]
+  },
+  "posts": {
+    "tiktok": {
+      "platform": "tiktok",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-benchmark/list-hidden-gluten/list-hidden-gluten.mp4"
+      ],
+      "text": "Hidden gluten foods: Which one do you check first? Wheat-free and gluten-free mean different things.\n\nSources:\nSoy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nFootage illustrates the topic; it is not a product-label check.\n\n#glutenfree #glutenfreetips #foodtok #recipefix",
+      "ai_voice": false,
+      "cover_ms": 400,
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-hidden-gluten&utm_content=2026-10-28-benchmark-list-hidden-gluten-tiktok"
+    },
+    "instagram_reel": {
+      "platform": "instagram",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-benchmark/list-hidden-gluten/list-hidden-gluten.mp4"
+      ],
+      "text": "Hidden gluten foods: Which one do you check first? Wheat-free and gluten-free mean different things.\n\nSoy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nFootage illustrates the topic; it is not a product-label check.\n\nCooking gluten-free? RecipeFix rewrites your recipe, steps included. Save this for your next grocery run.\n\n#glutenfree #glutenfreetips #foodtok #recipefix",
+      "ai_voice": false,
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-hidden-gluten&utm_content=2026-10-28-benchmark-list-hidden-gluten-instagram_reel"
+    },
+    "youtube": {
+      "platform": "youtube",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-benchmark/list-hidden-gluten/list-hidden-gluten.mp4"
+      ],
+      "title": "Hidden gluten foods | Hidden gluten #1 #shorts",
+      "text": "Wheat-free is not always gluten-free.\n\nSoy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nFootage illustrates the topic; it is not a product-label check.\n\nCooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app",
+      "ai_voice": false,
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=list-hidden-gluten&utm_content=2026-10-28-benchmark-list-hidden-gluten-youtube"
+    },
+    "x": {
+      "platform": "x",
+      "kind": "image",
+      "media": [
+        "runs/2026-10-28-benchmark/list-hidden-gluten/x-feed-1.jpg"
+      ],
+      "text": "Wheat-free is not always gluten-free.\n\nBrewed with wheat. Swap: gluten-free tamari.\n\nBrands vary. Check labels for gluten-free.",
+      "thread": [
+        "Soy sauce: Brewed with wheat. Swap: gluten-free tamari.\nSource: Celiac Disease Foundation, Sources of Gluten",
+        "Malt vinegar: Malt is a gluten source, vinegar included.\nSource: Celiac Disease Foundation, Sources of Gluten",
+        "\"Wheat-free\" labels: Can still mean rye or barley. Look for gluten-free.\nSource: Celiac Disease Foundation, Sources of Gluten"
+      ],
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=list-hidden-gluten&utm_content=2026-10-28-benchmark-list-hidden-gluten-x"
+    },
+    "instagram_carousel": {
+      "platform": "instagram",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-28-benchmark/list-hidden-gluten/instagram-feed-1.jpg",
+        "runs/2026-10-28-benchmark/list-hidden-gluten/instagram-feed-2.jpg",
+        "runs/2026-10-28-benchmark/list-hidden-gluten/instagram-feed-3.jpg"
+      ],
+      "text": "Wheat-free is not always gluten-free.\n\nSoy sauce: Brewed with wheat. Swap: gluten-free tamari.\n\nMalt vinegar: Malt is a gluten source, vinegar included.\n\n\"Wheat-free\" labels: Can still mean rye or barley. Look for gluten-free.\n\nBrands vary. Check labels for gluten-free.\n\nSoy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nFootage illustrates the topic; it is not a product-label check.\n\n#glutenfree #glutenfreetips #foodtok #recipefix",
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-hidden-gluten&utm_content=2026-10-28-benchmark-list-hidden-gluten-instagram_carousel"
+    },
+    "threads": {
+      "platform": "threads",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-benchmark/list-hidden-gluten/list-hidden-gluten.mp4"
+      ],
+      "text": "Wheat-free is not always gluten-free. Which one do you check first? Wheat-free and gluten-free mean different things.",
+      "thread": [
+        "Soy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nFootage illustrates the topic; it is not a product-label check."
+      ],
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=list-hidden-gluten&utm_content=2026-10-28-benchmark-list-hidden-gluten-threads"
+    },
+    "tiktok_photos": {
+      "platform": "tiktok",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-28-benchmark/list-hidden-gluten/photos/01-cover.jpg",
+        "runs/2026-10-28-benchmark/list-hidden-gluten/photos/02-item1.jpg",
+        "runs/2026-10-28-benchmark/list-hidden-gluten/photos/03-item2.jpg",
+        "runs/2026-10-28-benchmark/list-hidden-gluten/photos/04-item3.jpg",
+        "runs/2026-10-28-benchmark/list-hidden-gluten/photos/05-checklist.jpg"
+      ],
+      "title": "Wheat-free is not always gluten-free",
+      "text": "Hidden gluten foods: Which one do you check first? Wheat-free and gluten-free mean different things.\n\nSources:\nSoy sauce: Celiac Disease Foundation, Sources of Gluten\nMalt vinegar: Celiac Disease Foundation, Sources of Gluten\n\"Wheat-free\" labels: Celiac Disease Foundation, Sources of Gluten\nFootage illustrates the topic; it is not a product-label check.\n\n#glutenfree #glutenfreetips #foodtok #recipefix",
+      "pinned_comment": "Cooking gluten-free? RecipeFix rewrites your recipe, steps included. https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-hidden-gluten&utm_content=2026-10-28-benchmark-list-hidden-gluten-tiktok_photos"
+    }
+  },
+  "sources": [
+    {
+      "name": "Celiac Disease Foundation",
+      "url": "https://celiac.org/gluten-free-living/what-is-gluten/sources-of-gluten/",
+      "quote": "Soy sauce (though tamari made without wheat is gluten-free)"
+    },
+    {
+      "name": "Celiac Disease Foundation",
+      "url": "https://celiac.org/gluten-free-living/what-is-gluten/sources-of-gluten/",
+      "quote": "Malt in various forms including: malted barley flour, malted milk or milkshakes, malt extract, malt syrup, malt flavoring, malt vinegar"
+    },
+    {
+      "name": "Celiac Disease Foundation",
+      "url": "https://celiac.org/gluten-free-living/what-is-gluten/sources-of-gluten/",
+      "quote": "Products labeled wheat-free are not necessarily gluten-free. They may still contain spelt (a form of wheat), rye, or barley-based ingredients that are not gluten-free."
+    }
+  ],
+  "claims": [
+    "core.diets",
+    "core.rewrites_steps"
+  ],
+  "assets": [
+    {
+      "id": "brand/recipefix-mark-512.png",
+      "provenance": "recipe-fix a82f8bb9:LAUNCH_KIT/assets/brand/recipefix-mark-512.png",
+      "licence": "first-party brand mark",
+      "sha256": "fcebd5205fadf3dfdddff83e288253498d98d06fa8c08b43444c3c06fb2cc84f"
+    },
+    {
+      "id": "stock-hidden-gluten-first.mp4",
+      "provenance": "Pexels licensed illustration, not ingredient proof; 宇航 钱; https://www.pexels.com/video/putting-sauce-on-top-of-the-food-9484988/",
+      "licence": "Pexels License https://www.pexels.com/license/ (verified 2026-10-28); no endorsement implied",
+      "sha256": "07ff1a0d9094f4374ab7c3de00f9ff98d727c5e5eb6fff27dcf19497943c8f09"
+    },
+    {
+      "id": "gen-hidden-gluten-1-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a bottle of dark soy sauce being poured into a small dish beside a vegetable stir fry",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "9007268b4eaf3a4c26eb069dd8c2ca646f9bc31ef63223bb3e267de0f8729ae8"
+    },
+    {
+      "id": "gen-hidden-gluten-2-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a bottle of malt vinegar next to a basket of fish and chips",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "ecb8d1d86ceeb695a7c1ec9d0c302d2b36bafde89c7710b5e5911aab95a54489"
+    },
+    {
+      "id": "gen-hidden-gluten-3-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: bowls of whole rye grains and pearl barley on a wooden kitchen table",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "2324d02dbae5c86fecb99c467fc0cdb14bd0e5bb25d44cd69a83eff52b5d5edc"
+    },
+    {
+      "id": "stock-hidden-gluten-hook.mp4",
+      "provenance": "Pexels licensed illustration, not ingredient proof; 宇航 钱; https://www.pexels.com/video/putting-sauce-on-top-of-the-food-9484988/",
+      "licence": "Pexels License https://www.pexels.com/license/ (verified 2026-10-28); no endorsement implied",
+      "sha256": "07ff1a0d9094f4374ab7c3de00f9ff98d727c5e5eb6fff27dcf19497943c8f09"
+    },
+    {
+      "id": "gen-hidden-gluten-hook-tall.jpg",
+      "provenance": "OpenAI gpt-image-2.5-sunburst, prompt: a pantry shelf with a bottle of soy sauce, a bottle of malt vinegar, a jar of gravy granules and a rustic loaf of bread, bright daylight",
+      "licence": "generated illustration (OpenAI terms); an ingredient still, not a photo of a cooked dish",
+      "sha256": "77a66b51c922959a159788641aef8e3a2958c0b817333d7dd012cc02b645f020"
+    }
+  ],
+  "qa": {
+    "passed": true,
+    "checks": [
+      {
+        "id": "instagram-feed-1:still.canvas",
+        "passed": true,
+        "detail": "1080×1350",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-1:still.text_readback",
+        "passed": true,
+        "detail": "5 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 19 words, file: 44 words, inverted: 43 words, rules removed: 43 words, white-text mask: 19 words, dark-text mask: 38 words)",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-1:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-1:still.safe_zone",
+        "passed": true,
+        "detail": "21 word boxes inside x 45–1035, y 40–1320",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-1:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-1:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-1:still.contrast",
+        "passed": true,
+        "detail": "min 18.07:1 over 21 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-2:still.canvas",
+        "passed": true,
+        "detail": "1080×1350",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-2:still.text_readback",
+        "passed": true,
+        "detail": "5 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 20 words, file: 30 words, inverted: 42 words, rules removed: 30 words, white-text mask: 20 words, dark-text mask: 36 words)",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-2:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-2:still.safe_zone",
+        "passed": true,
+        "detail": "19 word boxes inside x 45–1035, y 40–1320",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-2:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-2:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-2:still.contrast",
+        "passed": true,
+        "detail": "min 20.22:1 over 19 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-3:still.canvas",
+        "passed": true,
+        "detail": "1080×1350",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-3:still.text_readback",
+        "passed": true,
+        "detail": "5 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 24 words, file: 58 words, inverted: 73 words, rules removed: 58 words, white-text mask: 24 words, dark-text mask: 49 words)",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-3:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-3:still.safe_zone",
+        "passed": true,
+        "detail": "25 word boxes inside x 45–1035, y 40–1320",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-3:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-3:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "instagram-feed-3:still.contrast",
+        "passed": true,
+        "detail": "min 17.20:1 over 25 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "x-feed:still.canvas",
+        "passed": true,
+        "detail": "1200×675",
+        "problems": []
+      },
+      {
+        "id": "x-feed:still.text_readback",
+        "passed": true,
+        "detail": "5 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 19 words, file: 25 words, inverted: 26 words, rules removed: 23 words, white-text mask: 19 words, dark-text mask: 21 words)",
+        "problems": []
+      },
+      {
+        "id": "x-feed:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "x-feed:still.safe_zone",
+        "passed": true,
+        "detail": "21 word boxes inside x 45–1155, y 40–655",
+        "problems": []
+      },
+      {
+        "id": "x-feed:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "x-feed:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "x-feed:still.contrast",
+        "passed": true,
+        "detail": "min 18.40:1 over 21 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "video.duration",
+        "passed": true,
+        "detail": "24.6 s (target 22–46 s: calm and readable, owner 2026-10-27)",
+        "problems": []
+      },
+      {
+        "id": "hook:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 7 words, file: 9 words, inverted: 8 words, rules removed: 9 words, white-text mask: 7 words, dark-text mask: 9 words)",
+        "problems": []
+      },
+      {
+        "id": "hook:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "hook:still.safe_zone",
+        "passed": true,
+        "detail": "6 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "hook:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "hook:still.contrast",
+        "passed": true,
+        "detail": "min 20.29:1 over 6 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 18 words, file: 23 words, inverted: 23 words, rules removed: 23 words, white-text mask: 17 words, dark-text mask: 23 words)",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item1-name:still.contrast",
+        "passed": true,
+        "detail": "min 18.44:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 18 words, file: 19 words, inverted: 21 words, rules removed: 19 words, white-text mask: 17 words, dark-text mask: 19 words)",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "1 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item1-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 20.27:1 over 1 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item1:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 18 words, file: 21 words, inverted: 20 words, rules removed: 21 words, white-text mask: 16 words, dark-text mask: 16 words)",
+        "problems": []
+      },
+      {
+        "id": "item1:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item1:still.safe_zone",
+        "passed": true,
+        "detail": "11 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item1:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item1:still.contrast",
+        "passed": true,
+        "detail": "min 20.26:1 over 11 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 19 words, file: 21 words, inverted: 20 words, rules removed: 21 words, white-text mask: 19 words, dark-text mask: 22 words)",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item2-name:still.contrast",
+        "passed": true,
+        "detail": "min 18.62:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 19 words, file: 22 words, inverted: 21 words, rules removed: 20 words, white-text mask: 19 words, dark-text mask: 22 words)",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "1 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item2-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 20.42:1 over 1 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item2:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 19 words, file: 22 words, inverted: 21 words, rules removed: 22 words, white-text mask: 17 words, dark-text mask: 26 words)",
+        "problems": []
+      },
+      {
+        "id": "item2:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item2:still.safe_zone",
+        "passed": true,
+        "detail": "9 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item2:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item2:still.contrast",
+        "passed": true,
+        "detail": "min 19.51:1 over 9 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 22 words, file: 49 words, inverted: 59 words, rules removed: 47 words, white-text mask: 22 words, dark-text mask: 34 words)",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.safe_zone",
+        "passed": true,
+        "detail": "3 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item3-name:still.contrast",
+        "passed": true,
+        "detail": "min 19.75:1 over 3 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.text_readback",
+        "passed": true,
+        "detail": "1 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 22 words, file: 59 words, inverted: 56 words, rules removed: 51 words, white-text mask: 22 words, dark-text mask: 38 words)",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.safe_zone",
+        "passed": true,
+        "detail": "2 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item3-hidden:still.contrast",
+        "passed": true,
+        "detail": "min 19.01:1 over 2 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "item3:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "item3:still.text_readback",
+        "passed": true,
+        "detail": "2 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 22 words, file: 42 words, inverted: 50 words, rules removed: 51 words, white-text mask: 22 words, dark-text mask: 37 words)",
+        "problems": []
+      },
+      {
+        "id": "item3:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "item3:still.safe_zone",
+        "passed": true,
+        "detail": "13 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "item3:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "item3:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "item3:still.contrast",
+        "passed": true,
+        "detail": "min 18.66:1 over 13 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "close:still.canvas",
+        "passed": true,
+        "detail": "1080×1920",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_readback",
+        "passed": true,
+        "detail": "5 lines held to read-back, min similarity 1.00; 0 single-glyph lines checked by eye only (OCR vision: 19 words, file: 19 words, inverted: 19 words, rules removed: 19 words, white-text mask: 13 words, dark-text mask: 74 words)",
+        "problems": []
+      },
+      {
+        "id": "close:still.no_artefacts",
+        "passed": true,
+        "detail": "no [object Object] / undefined / NaN / braces read on the image",
+        "problems": []
+      },
+      {
+        "id": "close:still.safe_zone",
+        "passed": true,
+        "detail": "17 word boxes inside x 120–900, y 270–1250",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_overlap",
+        "passed": true,
+        "detail": "no two intended lines overprint each other",
+        "problems": []
+      },
+      {
+        "id": "close:still.text_size",
+        "passed": true,
+        "detail": "every line's median OCR word height ≥ 22px",
+        "problems": []
+      },
+      {
+        "id": "close:still.contrast",
+        "passed": true,
+        "detail": "min 12.45:1 over 17 word boxes (WCAG AA 4.5:1)",
+        "problems": []
+      },
+      {
+        "id": "copy.platform_rules",
+        "passed": true,
+        "detail": "reads human, no forbidden claims, lengths",
+        "problems": []
+      },
+      {
+        "id": "knowledge.product_posts",
+        "passed": true,
+        "detail": "release receipt present",
+        "problems": []
+      }
+    ]
+  },
+  "cost_usd": 1.0076999999999998,
+  "disclosures": {
+    "ai_voice": false,
+    "tiktok_is_aigc": true,
+    "images": "generated ingredient stills (candid style), not photos of a specific product",
+    "knowledge_commit": "671dca8db6066a12ab676c2047944ebf013a4294"
+  }
+}

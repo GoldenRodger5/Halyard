@@ -1,0 +1,161 @@
+{
+  "brand": "recipefix",
+  "approved": false,
+  "approvedBy": "",
+  "approvedAt": "",
+  "creativeDigest": "9d5aafd8aab84efe01d88b87933e3c04f18ac54dd1282d83e3d15d632a0b6e6e",
+  "posts": [
+    "tiktok",
+    "instagram_reel",
+    "youtube",
+    "x",
+    "threads",
+    "tiktok_photos"
+  ],
+  "scheduledTime": null,
+  "accounts": {
+    "tiktok": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "videoCoverTimestamp": 400
+      }
+    },
+    "instagram_reel": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "instagram",
+        "mediaType": "reel"
+      }
+    },
+    "youtube": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "youtube",
+        "title": "Baking myths | Kitchen myths #1 #shorts",
+        "privacyStatus": "public",
+        "shouldNotifySubscribers": false,
+        "containsSyntheticMedia": true
+      }
+    },
+    "x": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "twitter"
+      }
+    },
+    "threads": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "threads"
+      }
+    },
+    "tiktok_photos": {
+      "id": "",
+      "username": "",
+      "ownershipConfirmed": false,
+      "target": {
+        "targetType": "tiktok",
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "disabledComments": false,
+        "disabledDuet": false,
+        "disabledStitch": false,
+        "isBrandedContent": false,
+        "isYourBrand": true,
+        "isAiGenerated": true,
+        "autoAddMusic": false,
+        "imageCoverIndex": 0,
+        "title": "Same cup. 78 grams apart."
+      }
+    }
+  },
+  "captionAndMedia": {
+    "tiktok": {
+      "platform": "tiktok",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "text": "Baking myths: Which one did you grow up with? Sources in the video.\n\nSources:\n\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\nFootage illustrates the topic; it is not a product-label check.\n\n#cookingtips #kitchenmyths #learnontiktok #recipefix",
+      "ai_voice": false,
+      "cover_ms": 400,
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-selected-list-kitchen-rules-wrong-tiktok"
+    },
+    "instagram_reel": {
+      "platform": "instagram",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "text": "Baking myths: Which one did you grow up with? Sources in the video.\n\n\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\nFootage illustrates the topic; it is not a product-label check.\n\nCooking it your way tonight? RecipeFix rewrites the recipe, steps included. Screenshot this for later.\n\n#cookingtips #kitchenmyths #learnontiktok #recipefix",
+      "ai_voice": false,
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-selected-list-kitchen-rules-wrong-instagram_reel"
+    },
+    "youtube": {
+      "platform": "youtube",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "title": "Baking myths | Kitchen myths #1 #shorts",
+      "text": "Same cup. 78 grams apart..\n\n\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\nFootage illustrates the topic; it is not a product-label check.\n\nCooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app",
+      "ai_voice": false,
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-selected-list-kitchen-rules-wrong-youtube"
+    },
+    "x": {
+      "platform": "x",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "text": "Same cup. 78 grams apart.. Which one did you grow up with? Sources in the video.",
+      "thread": [
+        "\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\nFootage illustrates the topic; it is not a product-label check."
+      ],
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-selected-list-kitchen-rules-wrong-x"
+    },
+    "threads": {
+      "platform": "threads",
+      "kind": "video",
+      "media": [
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/list-kitchen-rules-wrong.mp4"
+      ],
+      "text": "Same cup. 78 grams apart.. Which one did you grow up with? Sources in the video.",
+      "thread": [
+        "\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\nFootage illustrates the topic; it is not a product-label check."
+      ],
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-selected-list-kitchen-rules-wrong-threads"
+    },
+    "tiktok_photos": {
+      "platform": "tiktok",
+      "kind": "carousel",
+      "media": [
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/photos/01-cover.jpg",
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/photos/02-item1.jpg",
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/photos/03-item2.jpg",
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/photos/04-item3.jpg",
+        "runs/2026-10-28-selected/list-kitchen-rules-wrong/photos/05-checklist.jpg"
+      ],
+      "title": "Same cup. 78 grams apart.",
+      "text": "Baking myths: Which one did you grow up with? Sources in the video.\n\nSources:\n\"A cup is a cup\": King Arthur Baking, Ingredient Weight Chart\n\"Powder can replace soda\": King Arthur Baking, Baking soda vs. baking powder\n\"Thaw the turkey overnight\": UF/IFAS Extension, Thawing the turkey\nFootage illustrates the topic; it is not a product-label check.\n\n#cookingtips #kitchenmyths #learnontiktok #recipefix",
+      "pinned_comment": "Cooking it your way tonight? RecipeFix rewrites the recipe, steps included. https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=list-kitchen-rules-wrong&utm_content=2026-10-28-selected-list-kitchen-rules-wrong-tiktok_photos"
+    }
+  }
+}

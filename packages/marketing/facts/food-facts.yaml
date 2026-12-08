@@ -1284,8 +1284,11 @@ facts:
     options: ["Yeast", "Cold butter", "Extra eggs", "An acid"]
     correct: 3
     why: "Baking soda is a base. It needs an acidic partner like buttermilk, yogurt, lemon juice, brown sugar or natural cocoa to make the gas that lifts the cake."
-    source: *kasoda
-    verified: 2026-10-27
+    source:
+      short: "King Arthur Baking, baking soda vs baking powder"
+      url: https://www.kingarthurbaking.com/blog/2021/09/10/baking-soda-vs-baking-powder-substitutions
+      quote: "Baking soda is a base compound, so it needs acid to work."
+    verified: 2026-10-28
     photo: classic-banana-bread
     search: ["what does baking soda need to activate", "baking soda vs baking powder"]
     tip: "Swapping out buttermilk or yogurt? Keep an acid, or the baking soda won't lift."

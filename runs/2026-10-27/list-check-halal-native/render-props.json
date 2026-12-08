@@ -1,0 +1,131 @@
+{
+  "kind": "warnings",
+  "look": "native",
+  "label": "Halal kitchen",
+  "hook": {
+    "text": "5 ingredients that can make a recipe not halal",
+    "photo": "gen-check-halal-hook-tall.jpg",
+    "start": 0,
+    "end": 78,
+    "audio": null
+  },
+  "items": [
+    {
+      "n": 1,
+      "name": "Pie crust",
+      "guess": "What's hiding in it?",
+      "stamp": "Lard",
+      "line": "Lard is pork fat. Check the recipe.",
+      "quote": "Lard is the fat rendered from clean and sound edible tissues from swine.",
+      "hlAt": 0,
+      "hlLen": 4,
+      "source": "9 CFR 319.702",
+      "photo": "gen-check-halal-1-tall.jpg",
+      "start": 78,
+      "end": 270,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 2,
+      "name": "Gummy candy",
+      "stamp": "Gelatin",
+      "line": "Made from cattle and pig parts. Swap: agar-agar.",
+      "quote": "Gelatin means a product that has been obtained by the partial hydrolysis of…",
+      "hlAt": 0,
+      "hlLen": 7,
+      "source": "21 CFR 189.5",
+      "photo": "gen-check-halal-2-tall.jpg",
+      "start": 270,
+      "end": 462,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 3,
+      "name": "Vanilla extract",
+      "stamp": "35% alcohol",
+      "line": "The legal US minimum. Flavoring has less, not none.",
+      "quote": "…vanilla extract the content of ethyl alcohol is not less than 35 percent by volume",
+      "hlAt": 49,
+      "hlLen": 24,
+      "source": "21 CFR 169.175",
+      "photo": "gen-check-halal-3-tall.jpg",
+      "start": 462,
+      "end": 660,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 4,
+      "name": "Wine in the sauce",
+      "stamp": "25% stays",
+      "line": "About a quarter is left after an hour's simmer.",
+      "quote": "ALC BEV,STIRRED,BKD/SIMMRD 1 HR … 25; ALC BEV,STIRRED,BKD/SIMMRD 2.5 HR … 5",
+      "hlAt": 27,
+      "hlLen": 9,
+      "source": "USDA Nutrient Retention Factors",
+      "photo": "gen-check-halal-4-tall.jpg",
+      "start": 660,
+      "end": 858,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 5,
+      "name": "Flambé",
+      "stamp": "75% stays",
+      "line": "Only about a quarter burns off in the flames.",
+      "quote": "ALC BEV,FLAMED … 75",
+      "hlAt": 8,
+      "hlLen": 11,
+      "source": "USDA Nutrient Retention Factors",
+      "photo": "gen-check-halal-5-tall.jpg",
+      "start": 858,
+      "end": 1056,
+      "twist": false,
+      "audio": null
+    }
+  ],
+  "close": {
+    "start": 1056,
+    "title": "Check the label",
+    "tips": [
+      {
+        "name": "Pie crust",
+        "stamp": "Lard",
+        "ok": false,
+        "photo": "gen-check-halal-1-tall.jpg"
+      },
+      {
+        "name": "Gummy candy",
+        "stamp": "Gelatin",
+        "ok": false,
+        "photo": "gen-check-halal-2-tall.jpg"
+      },
+      {
+        "name": "Vanilla extract",
+        "stamp": "35% alcohol",
+        "ok": false,
+        "photo": "gen-check-halal-3-tall.jpg"
+      },
+      {
+        "name": "Wine in the sauce",
+        "stamp": "25% stays",
+        "ok": false,
+        "photo": "gen-check-halal-4-tall.jpg"
+      },
+      {
+        "name": "Flambé",
+        "stamp": "75% stays",
+        "ok": false,
+        "photo": "gen-check-halal-5-tall.jpg"
+      }
+    ],
+    "save": "",
+    "note": "",
+    "photo": "gen-check-halal-5-tall.jpg"
+  },
+  "sfx": null,
+  "_fx": "sfx-whoosh.wav"
+}

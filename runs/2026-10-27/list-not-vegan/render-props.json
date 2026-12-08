@@ -1,0 +1,131 @@
+{
+  "kind": "warnings",
+  "look": "native",
+  "label": "Not vegan",
+  "hook": {
+    "text": "5 sneaky non-vegan ingredients to check for",
+    "photo": "gen-not-vegan-hook-tall.jpg",
+    "start": 0,
+    "end": 78,
+    "audio": null
+  },
+  "items": [
+    {
+      "n": 1,
+      "name": "Red food dye E120",
+      "guess": "What's hiding in it?",
+      "stamp": "Insects",
+      "line": "Carmine comes from insects. Swap: beet color.",
+      "quote": "…– a red dye made from crushed cochineal insects",
+      "hlAt": 41,
+      "hlLen": 7,
+      "source": "The Vegan Society",
+      "photo": "gen-not-vegan-1-tall.jpg",
+      "start": 78,
+      "end": 270,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 2,
+      "name": "Marshmallows",
+      "stamp": "Gelatin",
+      "line": "Classic ones use gelatin. Vegan ones use plant gels.",
+      "quote": "…Cornstarch, Water, Contains Less Than 2% Gelatin, Tetrasodium Pyrophosphate (Whipping Aid), Natural And Artificial…",
+      "hlAt": 42,
+      "hlLen": 7,
+      "source": "Jet-Puffed marshmallow label",
+      "photo": "gen-not-vegan-2-tall.jpg",
+      "start": 270,
+      "end": 468,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 3,
+      "name": "Worcestershire sauce",
+      "stamp": "Anchovies",
+      "line": "The classic is made with anchovies. Vegan ones exist.",
+      "quote": "…vinegar, molasses, sugar, water, salt, onions, anchovies, garlic, cloves, tamarind extract, natural flavorings, chili pepper…",
+      "hlAt": 48,
+      "hlLen": 9,
+      "source": "Lea & Perrins ingredient label",
+      "photo": "gen-not-vegan-3-tall.jpg",
+      "start": 468,
+      "end": 666,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 4,
+      "name": "Some beer and wine",
+      "stamp": "Isinglass",
+      "line": "From fish bladders. It clarifies some.",
+      "quote": "Isinglass – a fish bladder-derived substance used in clarifying some beers and…",
+      "hlAt": 0,
+      "hlLen": 9,
+      "source": "The Vegan Society",
+      "photo": "gen-not-vegan-4-tall.jpg",
+      "start": 666,
+      "end": 834,
+      "twist": false,
+      "audio": null
+    },
+    {
+      "n": 5,
+      "name": "Parmigiano Reggiano",
+      "stamp": "Calf rennet",
+      "line": "Required by its rules. Look for microbial rennet.",
+      "quote": "…coagulation, obtained exclusively by the use of calf rennet, takes place in bell-shaped copper vats",
+      "hlAt": 49,
+      "hlLen": 11,
+      "source": "Parmigiano Reggiano Consortium",
+      "photo": "gen-not-vegan-5-tall.jpg",
+      "start": 834,
+      "end": 1026,
+      "twist": false,
+      "audio": null
+    }
+  ],
+  "close": {
+    "start": 1026,
+    "title": "Check the label",
+    "tips": [
+      {
+        "name": "Red food dye E120",
+        "stamp": "Insects",
+        "ok": false,
+        "photo": "gen-not-vegan-1-tall.jpg"
+      },
+      {
+        "name": "Marshmallows",
+        "stamp": "Gelatin",
+        "ok": false,
+        "photo": "gen-not-vegan-2-tall.jpg"
+      },
+      {
+        "name": "Worcestershire sauce",
+        "stamp": "Anchovies",
+        "ok": false,
+        "photo": "gen-not-vegan-3-tall.jpg"
+      },
+      {
+        "name": "Some beer and wine",
+        "stamp": "Isinglass",
+        "ok": false,
+        "photo": "gen-not-vegan-4-tall.jpg"
+      },
+      {
+        "name": "Parmigiano Reggiano",
+        "stamp": "Calf rennet",
+        "ok": false,
+        "photo": "gen-not-vegan-5-tall.jpg"
+      }
+    ],
+    "save": "",
+    "note": "",
+    "photo": "gen-not-vegan-5-tall.jpg"
+  },
+  "sfx": null,
+  "_fx": "sfx-whoosh.wav"
+}
