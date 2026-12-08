@@ -31,15 +31,16 @@ const Tag: React.FC<{ children: React.ReactNode; size?: number; color?: string; 
 );
 
 /** A pan drawn at `cell` px per inch with its top-left at (x, y), on the grid. */
-const PanShape: React.FC<{ p: Pan; x: number; y: number; cell: number; hot?: boolean; label?: boolean; fill?: string; size?: number; landscape?: boolean }> = ({ p, x, y, cell, hot, label = true, fill, size = 30, landscape = true }) => {
+const PanShape: React.FC<{ p: Pan; x: number; y: number; cell: number; hot?: boolean; label?: boolean; fill?: string; size?: number; landscape?: boolean; dashed?: boolean }> = ({ p, x, y, cell, hot, label = true, fill, size = 30, landscape = true, dashed }) => {
   const stroke = hot ? SAFFRON : LINE;
-  const f = fill ?? (hot ? 'rgba(244,184,59,0.9)' : 'rgba(255,255,255,0.10)');
+  const f = dashed ? 'none' : (fill ?? (hot ? 'rgba(244,184,59,0.9)' : 'rgba(255,255,255,0.10)'));
+  const dash = dashed ? '14 9' : undefined;
   let w: number, h: number;
   if (p.shape.kind === 'rect') { const long = Math.max(p.shape.w, p.shape.l), short = Math.min(p.shape.w, p.shape.l); w = (landscape ? long : short) * cell; h = (landscape ? short : long) * cell; } else { w = h = p.shape.d * cell; }
   return (
     <div style={{ position: 'absolute', left: x, top: y, width: w, height: h }}>
       <svg width={w} height={h} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
-        {p.shape.kind === 'rect' ? <rect x={1.5} y={1.5} width={w - 3} height={h - 3} fill={f} stroke={stroke} strokeWidth={3.5} rx={4} /> : <circle cx={w / 2} cy={h / 2} r={w / 2 - 1.5} fill={f} stroke={stroke} strokeWidth={3.5} />}
+        {p.shape.kind === 'rect' ? <rect x={1.5} y={1.5} width={w - 3} height={h - 3} fill={f} stroke={stroke} strokeWidth={3.5} strokeDasharray={dash} rx={4} /> : <circle cx={w / 2} cy={h / 2} r={w / 2 - 1.5} fill={f} stroke={stroke} strokeWidth={3.5} strokeDasharray={dash} />}
       </svg>
       {label ? (
         <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', color: hot ? BLUE_DEEP : LINE, ...NUM }}>
@@ -66,7 +67,7 @@ const Dim: React.FC<{ x: number; y: number; len: number; vertical?: boolean; tex
 };
 
 const Foot: React.FC<{ n: number; total?: number; paper?: boolean; text?: string }> = ({ n, total = 6, paper, text }) => (
-  <div style={{ position: 'absolute', left: 70, right: 70, bottom: 54, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', fontFamily: SANS, fontSize: 28, color: paper ? 'rgba(11,35,80,0.72)' : MUTED, ...NUM }}>
+  <div style={{ position: 'absolute', left: 70, right: 70, bottom: 54, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', fontFamily: SANS, fontSize: 30, color: paper ? 'rgba(11,35,80,0.72)' : MUTED, ...NUM }}>
     <span style={{ maxWidth: 820, lineHeight: 1.3 }}>{text ?? 'Same batter depth assumed. Areas in square inches.'}</span>
     <span style={{ fontWeight: 600, letterSpacing: 2 }}>{n}/{total}</span>
   </div>
@@ -145,28 +146,22 @@ const S3: React.FC = () => (
   <>
     <Ground cell={54} />
     <Head kicker="The swap rule" lines={['Compare areas,', { hot: 'not pan names.' }]} size={96} />
-    <div style={{ position: 'absolute', left: 70, top: 380, width: 940, ...NUM }}>
-      <div style={{ border: `3.5px solid ${LINE}`, borderRadius: 12, padding: '34px 40px', background: 'rgba(255,255,255,0.07)' }}>
+    <div style={{ position: 'absolute', left: 70, top: 396, width: 940, ...NUM }}>
+      <div style={{ border: `3.5px solid ${LINE}`, borderRadius: 12, padding: '48px 40px', background: 'rgba(255,255,255,0.07)' }}>
         <div style={{ fontFamily: SANS, fontSize: 36, color: MUTED }}>Batter to use =</div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 28, marginTop: 14 }}>
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 60, color: SAFFRON, letterSpacing: -1 }}>your pan area</div>
-            <div style={{ height: 5, background: LINE, margin: '8px 0' }} />
-            <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 60, color: LINE, letterSpacing: -1 }}>recipe pan area</div>
-          </div>
-          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 60, color: LINE }}>×</div>
-          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 60, color: LINE, lineHeight: 1.05 }}>the recipe’s batter</div>
+        <div style={{ marginTop: 22, whiteSpace: 'nowrap', fontFamily: SANS, fontWeight: 600, fontSize: 41, letterSpacing: -0.6, color: LINE }}>
+          <span style={{ color: SAFFRON }}>your pan area</span> ÷ recipe pan area × batter
         </div>
       </div>
-      <div style={{ marginTop: 36, display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div style={{ marginTop: 56, display: 'flex', flexDirection: 'column', gap: 38 }}>
         {[
           ['Rectangle', 'width × length'],
           ['Round', 'π × radius × radius'],
           ['Assumes', 'the same batter depth'],
         ].map(([a, b]) => (
-          <div key={a} style={{ display: 'flex', alignItems: 'baseline', gap: 26, borderBottom: '2px solid rgba(255,255,255,0.28)', paddingBottom: 18 }}>
-            <div style={{ width: 230, fontFamily: SANS, fontWeight: 600, fontSize: 32, letterSpacing: 3, color: SAFFRON, textTransform: 'uppercase' }}>{a}</div>
-            <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 48, color: LINE }}>{b}</div>
+          <div key={a} style={{ display: 'flex', alignItems: 'baseline', gap: 26, borderBottom: '2px solid rgba(255,255,255,0.28)', paddingBottom: 30 }}>
+            <div style={{ width: 250, fontFamily: SANS, fontWeight: 600, fontSize: 34, letterSpacing: 3, color: SAFFRON, textTransform: 'uppercase' }}>{a}</div>
+            <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 56, color: LINE }}>{b}</div>
           </div>
         ))}
       </div>
@@ -189,12 +184,23 @@ const Worked: React.FC<{ y: number; n: string; from: Pan; to: Pan; verdict: stri
       </div>
       <div style={{ position: 'relative', marginTop: 30, height: bh + 8 }}>
         <div style={{ position: 'absolute', left: 0, top: 0 }}>
-          <PanShape p={big} x={0} y={0} cell={c} label={false} />
-          <PanShape p={small} x={0} y={0} cell={c} hot label={false} />
+          {draw === 'inside' ? (
+            <>
+              <PanShape p={big} x={0} y={0} cell={c} label={false} />
+              <PanShape p={small} x={0} y={0} cell={c} hot label={false} />
+            </>
+          ) : (
+            <>
+              {/* reverse case: the pan you own is the big one and is the thing being filled; the recipe's smaller pan is only an outline */}
+              <PanShape p={big} x={0} y={0} cell={c} hot label={false} />
+              <PanShape p={small} x={0} y={0} cell={c} dashed label={false} />
+            </>
+          )}
         </div>
         <div style={{ position: 'absolute', left: bw + 56, top: -6, width: 940 - bw - 56, ...NUM }}>
           <div style={{ fontFamily: SANS, fontSize: 38, color: MUTED }}>{sq(to.area)} ÷ {sq(from.area)}</div>
           <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 86, color: SAFFRON, letterSpacing: -2, lineHeight: 1.05 }}>about {r < 1 ? r.toFixed(2) : r.toFixed(1)}</div>
+          <div style={{ marginTop: 14, fontFamily: SANS, fontSize: 30, lineHeight: 1.25, color: MUTED }}><div>Filled: your pan.</div><div>{draw === 'inside' ? 'Outline: recipe pan.' : 'Dashed: recipe pan.'}</div></div>
         </div>
       </div>
       <div style={{ marginTop: 26, fontFamily: SANS, fontWeight: 600, fontSize: 42, lineHeight: 1.2, color: LINE }}>{verdict}</div>
@@ -213,15 +219,15 @@ const S4: React.FC = () => (
 
 // ---------- slide 5: what else changes ----------
 const Section: React.FC<{ x: number; label: string; fillH: number; note: string; hot?: boolean }> = ({ x, label, fillH, note, hot }) => {
-  const w = 270, h = 250;
+  const w = 290, h = 380;
   return (
     <div style={{ position: 'absolute', left: x, top: 0, width: w }}>
       <svg width={w} height={h + 20} viewBox={`0 0 ${w} ${h + 20}`}>
         <path d={`M12 14 V${h} H${w - 12} V14`} fill="none" stroke={LINE} strokeWidth={5} strokeLinejoin="round" />
         <rect x={17} y={h - fillH} width={w - 34} height={fillH - 3} fill={hot ? SAFFRON : 'rgba(244,184,59,0.78)'} />
       </svg>
-      <div style={{ marginTop: 12, fontFamily: SANS, fontWeight: 600, fontSize: 36, color: LINE, lineHeight: 1.15 }}>{label}</div>
-      <div style={{ marginTop: 8, fontFamily: SANS, fontSize: 32, color: MUTED, lineHeight: 1.25 }}>{note}</div>
+      <div style={{ marginTop: 12, fontFamily: SANS, fontWeight: 600, fontSize: 40, color: LINE, lineHeight: 1.15 }}>{label}</div>
+      <div style={{ marginTop: 8, fontFamily: SANS, fontSize: 34, color: MUTED, lineHeight: 1.25 }}>{note}</div>
     </div>
   );
 };
@@ -229,16 +235,16 @@ const S5: React.FC = () => (
   <>
     <Ground cell={54} />
     <Head kicker="Besides the pan" lines={['Depth decides', { hot: 'when to check.' }]} size={92} />
-    <div style={{ position: 'absolute', left: 70, top: 470, width: 940, fontFamily: SANS, fontSize: 38, lineHeight: 1.32, color: MUTED }}>A different pan changes the depth of the same batter. Side view, same batter:</div>
-    <div style={{ position: 'absolute', left: 70, top: 620, width: 940, height: 500 }}>
-      <Section x={0} label="Wider pan" fillH={96} note="Thinner layer. Check earlier." />
-      <Section x={335} label="Same pan" fillH={150} note="Follow the recipe, then look." hot />
-      <Section x={670} label="Smaller pan" fillH={214} note="Deeper layer. Check later." />
+    <div style={{ position: 'absolute', left: 70, top: 330, width: 940, fontFamily: SANS, fontSize: 38, lineHeight: 1.32, color: MUTED }}>A different pan changes the depth of the same batter. Side view, same batter:</div>
+    <div style={{ position: 'absolute', left: 70, top: 460, width: 940, height: 600 }}>
+      <Section x={0} label="Wider pan" fillH={146} note="Thinner layer. Check earlier." />
+      <Section x={325} label="Same pan" fillH={228} note="Follow the recipe, then look." hot />
+      <Section x={650} label="Smaller pan" fillH={325} note="Deeper layer. Check later." />
     </div>
-    <div style={{ position: 'absolute', left: 70, top: 1085, width: 940, fontFamily: SANS, fontWeight: 600, fontSize: 40, lineHeight: 1.3, color: LINE }}>
+    <div style={{ position: 'absolute', left: 70, top: 1052, width: 940, fontFamily: SANS, fontWeight: 600, fontSize: 40, lineHeight: 1.3, color: LINE }}>
       The pan must be at least as deep as the batter needs. Judge doneness by the recipe’s own cues, not the old timer.
     </div>
-    <Foot n={5} text="No exact times here: they depend on the recipe and the oven." />
+    <Foot n={5} text="No exact times: they depend on the recipe and oven." />
   </>
 );
 
@@ -253,15 +259,19 @@ const S6: React.FC = () => {
         <div style={{ marginTop: 12, fontFamily: SANS, fontWeight: 600, fontSize: 80, lineHeight: 1.02, letterSpacing: -2.4, color: INK }}>Pan swap table</div>
         <div style={{ marginTop: 12, fontFamily: SANS, fontSize: 31, lineHeight: 1.3, color: 'rgba(11,35,80,0.82)' }}>Recipe pan, then the two nearest pans by area and the batter to use (about).</div>
       </div>
-      <div style={{ position: 'absolute', left: 70, top: 336, width: 940, ...NUM }}>
+      <div style={{ position: 'absolute', left: 70, top: 334, width: 940, display: 'flex', gap: 18, fontFamily: SANS, fontWeight: 600, fontSize: 26, letterSpacing: 2.4, textTransform: 'uppercase', color: '#8A5A00' }}>
+        <div style={{ width: 270 }}>Recipe says</div>
+        <div style={{ flex: 1 }}>You have: batter to use</div>
+      </div>
+      <div style={{ position: 'absolute', left: 70, top: 376, width: 940, ...NUM }}>
         {keyOrder.map((p, i) => (
-          <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 18, height: 106, borderTop: i === 0 ? `3px solid ${INK}` : '1.5px solid rgba(13,47,102,0.35)', borderBottom: i === keyOrder.length - 1 ? `3px solid ${INK}` : undefined }}>
+          <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 18, height: 98, borderTop: i === 0 ? `3px solid ${INK}` : '1.5px solid rgba(13,47,102,0.35)', borderBottom: i === keyOrder.length - 1 ? `3px solid ${INK}` : undefined }}>
             <div style={{ width: 270 }}>
               <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 36, color: INK, letterSpacing: -0.5, lineHeight: 1.05 }}>{p.short}</div>
-              <div style={{ fontFamily: SANS, fontSize: 26, color: 'rgba(11,35,80,0.7)' }}>{sq(p.area)} sq in</div>
+              <div style={{ fontFamily: SANS, fontSize: 28, color: 'rgba(11,35,80,0.72)' }}>{sq(p.area)} sq in</div>
             </div>
             {closest(p, 2).map(({ pan: q, ratio: r }) => (
-              <div key={q.id} style={{ flex: 1, background: '#FFF4D6', border: '2.5px solid #D99A1E', borderRadius: 10, padding: '10px 14px', lineHeight: 1.1 }}>
+              <div key={q.id} style={{ flex: 1, background: '#FFF4D6', border: '2.5px solid #D99A1E', borderRadius: 10, padding: '8px 14px', lineHeight: 1.1 }}>
                 <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 31, color: INK }}>{q.short}</div>
                 <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, color: '#8A5A00' }}>× {r.toFixed(1)}</div>
               </div>
@@ -270,7 +280,7 @@ const S6: React.FC = () => {
         ))}
       </div>
       <div style={{ position: 'absolute', left: 70, right: 70, bottom: 58, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ fontFamily: SANS, fontSize: 27, lineHeight: 1.3, color: 'rgba(11,35,80,0.8)', maxWidth: 640 }}>× 0.7 means about 70 percent of the batter. Same depth assumed. Check doneness early.</div>
+        <div style={{ fontFamily: SANS, fontSize: 28, lineHeight: 1.3, color: 'rgba(11,35,80,0.84)', maxWidth: 700 }}>× 0.7 means about 70 percent of the batter. Same depth assumed. Nominal sizes: loaf pans taper, so treat loaf factors as rough.</div>
         <div style={{ filter: 'none' }}><Brand wordmark="RecipeFix" mark="brand/recipefix-mark-512.png" size={54} color={INK} /></div>
       </div>
     </>
