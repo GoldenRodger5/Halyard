@@ -3,11 +3,11 @@ import path from 'node:path';
 import { openStudio, renderStills } from './studio.js';
 
 /** Pilot decks and the X lesson image: usage  tsx rfDecksRun.ts <pan|num|wide>. Local only; the frame index is the slide index.
- * Decks write slide-v2-N.png beside the v1 slide-N.png (never over it); set DECK_WORK_DIR to keep the studio scratch off the media folder. */
+ * The pan deck writes slide-v2-N.png and the number deck slide-v3-N.png beside the v1 slide-N.png (never over it); set DECK_WORK_DIR to keep the studio scratch off the media folder. */
 const ROOT = '/Volumes/T9/Halyard-media/claude-20261208-premium-pilot';
 const JOBS: Record<string, { comp: string; frames: number; out: string; prefix: string }> = {
   pan: { comp: 'RfPanDeck', frames: 6, out: 'carousel-pan-areas', prefix: 'slide-v2' },
-  num: { comp: 'RfNumberDeck', frames: 7, out: 'carousel-know-your-number', prefix: 'slide-v2' },
+  num: { comp: 'RfNumberDeck', frames: 7, out: 'carousel-know-your-number', prefix: 'slide-v3' },
   wide: { comp: 'RfWideImage', frames: 1, out: 'x-posts-pilot', prefix: 'lesson-round-pans' },
 };
 async function main() {

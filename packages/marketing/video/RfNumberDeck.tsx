@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { Brand, FONTS } from './kit.js';
 
-/** Six kitchen numbers worth knowing: the FoodSafety.gov safe minimum internal temperature chart (last reviewed Nov 21, 2024). One number per slide, a full-bleed colour field,
+/** Three temperatures across six food groups: the FoodSafety.gov safe minimum internal temperature chart (last reviewed Nov 21, 2024). One number per slide, a full-bleed colour field,
  * one giant Instrument Serif numeral, one short line and a thermometer scale. Frame index = slide index (0..6); slide 7 is the cheat sheet.
  * Every figure and cue is on that chart (read by a person 2026-12-08, SOURCE_CHECK_20261208.md); nothing here is advice beyond it.
  */
@@ -58,11 +58,12 @@ const Scale: React.FC<{ temp: number; fg: string; tube: string; accent: string; 
   </svg>
 );
 
-/** Vertical plan (1350 high): numeral to about y 560, text block bottom-anchored at TEXT_BOTTOM, thermometer from SCALE_Y, source block ending by y 1230 (clear of the platform's bottom UI). No copy crosses a tonal band edge. */
-const SCALE_Y = 832, TEXT_BOTTOM = 868, BAND1 = 878, BAND2 = 1156;
+/** Vertical plan (1350 high): numeral to about y 560, text block bottom-anchored at TEXT_BOTTOM, thermometer from SCALE_Y, source block from SOURCE_Y on a dark base band (v3: the band is ink on every poster and the source line is cream, so it clears 4.5:1 on all six fields; scale and source moved down 40 to 60 px to use the old empty strip). No copy crosses a tonal band edge. */
+const SCALE_Y = 872, TEXT_BOTTOM = 868, BAND1 = 878, BAND2 = 1200, SOURCE_Y = 1220;
+export const SOURCE_INK = '#F5EDE4', BASE_BAND = { color: '#1F1A17', opacity: 0.6 };
 
 const SourceBlock: React.FC<{ top: number; width: number }> = ({ top, width }) => (
-  <div style={{ position: 'absolute', left: 70, top, width, fontFamily: SANS, fontSize: 27, lineHeight: 1.3, opacity: 0.92 }}>
+  <div style={{ position: 'absolute', left: 70, top, width, fontFamily: SANS, fontSize: 27, lineHeight: 1.3, color: SOURCE_INK }}>
     {SOURCE_LINES.map((l) => <div key={l}>{l}</div>)}
   </div>
 );
@@ -71,9 +72,9 @@ const PosterSlide: React.FC<{ p: Poster }> = ({ p }) => (
   <AbsoluteFill style={{ background: p.bg, color: p.fg }}>
     {/* The field steps down in two tonal bands (ink or cream at 12 and 24 percent), like a ruler base the thermometer stands on. */}
     <div style={{ position: 'absolute', left: 0, right: 0, top: BAND1, height: BAND2 - BAND1, background: p.fg, opacity: 0.12 }} />
-    <div style={{ position: 'absolute', left: 0, right: 0, top: BAND2, bottom: 0, background: p.fg, opacity: 0.24 }} />
+    <div style={{ position: 'absolute', left: 0, right: 0, top: BAND2, bottom: 0, background: BASE_BAND.color, opacity: BASE_BAND.opacity }} />
     <div style={{ position: 'absolute', left: 70, top: 64, right: 70, display: 'flex', justifyContent: 'space-between', fontFamily: SANS, fontWeight: 600, fontSize: 32, letterSpacing: 3.4, textTransform: 'uppercase', ...NUM }}>
-      <span>Six kitchen numbers</span><span>{p.n} / 6</span>
+      <span>Three temperatures, six food groups</span><span>{p.n} / 6</span>
     </div>
     {p.n === 1 ? <div style={{ position: 'absolute', left: 70, top: 128, fontFamily: SANS, fontSize: 40, lineHeight: 1.25, width: 560, opacity: 0.92 }}>Worth knowing before the next roast.</div> : null}
     <div style={{ position: 'absolute', left: 50, top: 120, display: 'flex', alignItems: 'flex-start', lineHeight: 1, whiteSpace: 'nowrap' }}>
@@ -91,7 +92,7 @@ const PosterSlide: React.FC<{ p: Poster }> = ({ p }) => (
       ) : null}
     </div>
     <Scale temp={p.temp} fg={p.fg} tube={p.tube} accent={p.accent} y={SCALE_Y} />
-    <SourceBlock top={1160} width={940} />
+    <SourceBlock top={SOURCE_Y} width={940} />
     {p.n === 1 ? (
       <div style={{ position: 'absolute', right: 70, top: 130, display: 'flex', alignItems: 'center', gap: 16, padding: '12px 26px', border: `4px solid ${p.fg}`, borderRadius: 999, fontFamily: SANS, fontWeight: 600, fontSize: 32, letterSpacing: 3.2 }}>
         SWIPE
