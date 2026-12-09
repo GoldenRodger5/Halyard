@@ -278,7 +278,7 @@ async function main(): Promise<void> {
     if (!flag('--out')) throw new Error(`usage: pnpm mk ${cmd} --out <dir> (--review-manifest <json> | --stills-only)`);
     const { makeHybridNote, makeHybridOnion } = await import('./formats/hybridProofs.js');
     const make = cmd === 'hybrid-note' ? makeHybridNote : makeHybridOnion;
-    console.log(JSON.stringify(await make({ outDir: path.resolve(flag('--out')!), reviewManifest: flag('--review-manifest'), stillsOnly: rest.includes('--stills-only') }), null, 1));
+    console.log(JSON.stringify(await make({ outDir: path.resolve(flag('--out')!), reviewManifest: flag('--review-manifest'), stillsOnly: rest.includes('--stills-only'), candidate: flag('--candidate') }), null, 1));
     return;
   }
   if (cmd === 'hybrid-review-manifest') {

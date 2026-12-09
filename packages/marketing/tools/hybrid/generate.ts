@@ -6,6 +6,7 @@
  *   tsx packages/marketing/tools/hybrid/generate.ts a1 [--shots s0506,s09,s10] [--takes 1,2,3] [--res 720p|1080p]
  *   tsx packages/marketing/tools/hybrid/generate.ts review <take-name> [...]        Gemini video+audio screen of a take
  *   tsx packages/marketing/tools/hybrid/generate.ts b1-tts                           ElevenLabs v4 + Gemini TTS narration
+ *   tsx packages/marketing/tools/hybrid/generate.ts b1-fix --line l2 --tag a --spoken "..."  ONE ElevenLabs line re-spoken (respelling), same voice and settings, taken as b1-el-brand-<line>fix<tag>
  *   tsx packages/marketing/tools/hybrid/generate.ts reject <take-name> --reason "..." record a producer rejection
  *   common: --ceiling USD (default 18, hard limit on new spend + open reservations since this lane's first run)
  *
@@ -25,7 +26,7 @@ import { A1_PAID_SHOTS, B1_NARRATION, B1_TTS_VOICES, NO_SPEECH } from './plan.js
 const STUDIO = '/Volumes/T9/Halyard-media/claude-20261208-hybrid-studio';
 const A1 = path.join(STUDIO, 'A1-the-note/production');
 const B1 = path.join(STUDIO, 'B1-onion-second-key/production');
-const LANE_START = path.join(STUDIO, '_agent2-ledger-start.json');
+const LANE_START = process.env.HYBRID_LANE_START ?? path.join(STUDIO, '_agent2-ledger-start.json');
 const PRODUCER = 'agent2-creative-director';
 
 const args = process.argv.slice(2);
@@ -145,12 +146,27 @@ async function b1tts() {
   }
 }
 
+/** Re-speaks ONE line with the same brand voice and settings as the final, with a respelling of a hard term. A new variant is a new request: never a retry of a submit_unknown. */
+async function b1fix() {
+  const lineId = flag('--line'), tag = flag('--tag'), spoken = flag('--spoken');
+  if (!lineId || !tag || !spoken) throw new Error('--line, --tag and --spoken are required');
+  const line = B1_NARRATION.find((l) => l.id === lineId);
+  if (!line) throw new Error(`no line ${lineId}`);
+  const store = new GenerationStore(path.join(B1, '_generations'));
+  const voice = B1_TTS_VOICES.find((v) => v.id === 'el-brand')!;
+  await run(B1, `b1-el-brand-${lineId}fix${tag}`, elevenLabsTtsAdapter({ store }), {
+    brand: 'recipefix', modelEntryId: 'elevenlabs-v4-voice', provider: 'elevenlabs-tts', modelId: 'eleven_v4', modelVersion: 'v4', mode: 'tts',
+    prompt: spoken, params: { ...elevenLabsVoiceParams(voice.voiceEnv!), line: lineId, fix: tag }, purpose: 'calibration',
+  }, Number(((spoken.length / 1000) * 0.22 + 0.005).toFixed(4)), 'mp3', (r) => (r.media ? { loudness: loudness(r.media.file), alignment: syncAnswerMeta(store, r.key)?.alignment ?? null, line: lineId, voice: voice.id, captionText: line.text, spokenAs: spoken } : {}));
+}
+
 async function main() {
   if (cmd === 'a1') await a1();
   else if (cmd === 'review') await review();
   else if (cmd === 'reject') await reject();
   else if (cmd === 'b1-tts') await b1tts();
-  else throw new Error('usage: generate.ts a1|review|reject|b1-tts');
+  else if (cmd === 'b1-fix') await b1fix();
+  else throw new Error('usage: generate.ts a1|review|reject|b1-tts|b1-fix');
   const used = ledger.spent() + ledger.reserved() - start.spent - start.reserved;
   console.log(`lane: new spend+reserved $${used.toFixed(4)} of $${ceiling.toFixed(2)}; ledger $${ledger.spent().toFixed(4)} of $${ledger.capUsd.toFixed(2)}`);
 }

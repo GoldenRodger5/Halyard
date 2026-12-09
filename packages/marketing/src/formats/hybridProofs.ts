@@ -6,7 +6,7 @@ import { productionMediaDigest, type ProductionReview } from '@halyard/core/prod
 import { finalProductionGate, productionReviewBinding, type ProductionSubject } from '../productionReviewIntake.js';
 import { contactSheet, loudnessChecked, openStudio, probe, renderStills, renderVideo } from '../studio.js';
 import { mixTimeline, renderFoley, type FoleyCue } from '../foley.js';
-import type { EndCard, HybridFilmProps, Layer } from '../../video/HybridFilm.js';
+import { aboutPoint, mapPoint, type Affine, type EndCard, type HybridFilmProps, type Layer } from '../../video/HybridFilm.js';
 
 /**
  * The two hybrid proofs of 2026-12-08, each behind `finalProductionGate`:
@@ -130,23 +130,37 @@ export function a1Timeline(track: { swing: Array<Array<[number, number]> | null>
   const still = (src: string, from: number, to: number, zoom: [number, number], extra: Partial<Layer> = {}): Layer => ({ type: 'media', kind: 'image', src, from, to, zoom, ...extra } as Layer);
   const note = (board: string, from: number, to: number, zoom: [number, number], extra: Record<string, unknown> = {}): Layer => ({ type: 'note', from, to, lines: NOTE, box: A1_NOTE_BOXES[board], zoom, ...extra } as Layer);
   const hookOrigin: [number, number] = [420 / 1080, 620 / 1920];
+  // v2 recomposite: every source carries a dead floor in its bottom third, so each shot is scaled about its TOP edge
+  // (floor pushed off the frame, subject and action lowered and enlarged). A note rides the affine of its picture.
+  const hall = aboutPoint(1.18, 0.5, 0), books = aboutPoint(1.25, 0.5, 0), swing = aboutPoint(1.3, 0.3, 0), inside = aboutPoint(1.3, 0.5, 0);
+  const hold = aboutPoint(1.22, 0.3, 0), closeup = aboutPoint(1.25, 0.5, 0);
+  const at = (a: Affine, ls: Layer[]): Layer[] => ls.map((l) => ({ ...l, affine: a }) as Layer);
   const layers: Layer[] = [
-    still('a1/board-k1v2-hook-1080.png', 0, 1.77, [1, 1.18], { origin: hookOrigin }), note('k1v2-hook', 0, 1.77, [1, 1.18], { origin: hookOrigin, doodle: true }),
+    ...at(hall, [still('a1/board-k1v2-hook-1080.png', 0, 1.77, [1, 1.18], { origin: hookOrigin }), note('k1v2-hook', 0, 1.77, [1, 1.18], { origin: hookOrigin, doodle: true })]),
     still('a1/cutin-slice-alone-1080.png', 1.77, 2.53, [1, 1.06]),
-    still('a1/board-k2v2-books-try-1080.png', 2.53, 3.7, [1, 1.03], { shake: [[0.3, 1.17]] }), note('k2v2-books-try', 2.53, 3.7, [1, 1.03], { shake: [[0.3, 1.17]] }),
-    still('a1/board-k2b-books-fail-1080.png', 3.7, 5.37, [1.04, 1], { shake: [[0, 0.3]] }), note('k2b-books-fail', 3.7, 5.37, [1.04, 1], { shake: [[0, 0.3]] }),
-    { type: 'media', kind: 'video', src: 'a1/paid-s0506.mp4', from: 5.37, to: 8.57 },
-    { type: 'note', from: 5.37, to: 8.57, lines: NOTE, track: track.swing },
-    still('a1/board-k4-attempt-inside-1080.png', 8.57, 10.37, [1, 1.05]),
-    still('a1/board-k5-sealed-1080.png', 9.87, 12.87, [1, 1.02], { wipeIn: 0.5, shake: CHEW }), note('k5-sealed', 9.87, 12.87, [1, 1.02], { shake: CHEW }),
-    ...['a1-chew-1', 'a1-chew-2', 'a1-chew-3'].map((f, i) => still(`a1/${f}.png`, 9.87 + CHEW[i]![0], 9.87 + CHEW[i]![1], [1, 1])),
-    still('a1/a1-crumbs-settled.png', 9.87 + 2.45, 12.87, [1, 1]),
-    { type: 'media', kind: 'video', src: 'a1/bridge.mp4', from: 12.87, to: 13.8 },
-    { type: 'note', from: 12.87, to: 13.8, lines: NOTE, track: track.bridge },
-    { type: 'media', kind: 'video', src: 'a1/paid-s09.mp4', from: 13.8, to: 16.6 },
-    { type: 'media', kind: 'video', src: 'a1/paid-s10.mp4', from: 16.6, to: 19.6 },
+    ...at(books, [still('a1/board-k2v2-books-try-1080.png', 2.53, 3.7, [1, 1.03], { shake: [[0.3, 1.17]] }), note('k2v2-books-try', 2.53, 3.7, [1, 1.03], { shake: [[0.3, 1.17]] }),
+      still('a1/board-k2b-books-fail-1080.png', 3.7, 5.37, [1.04, 1], { shake: [[0, 0.3]] }), note('k2b-books-fail', 3.7, 5.37, [1.04, 1], { shake: [[0, 0.3]] })]),
+    ...at(swing, [{ type: 'media', kind: 'video', src: 'a1/paid-s0506.mp4', from: 5.37, to: 8.57 }, { type: 'note', from: 5.37, to: 8.57, lines: NOTE, track: track.swing }]),
+    ...at(inside, [still('a1/board-k4-attempt-inside-1080.png', 8.57, 10.37, [1, 1.05])]),
+    ...at(hold, [
+      still('a1/board-k5-sealed-1080.png', 9.87, 12.87, [1, 1.02], { wipeIn: 0.5, shake: CHEW }), note('k5-sealed', 9.87, 12.87, [1, 1.02], { shake: CHEW }),
+      ...['a1-chew-1', 'a1-chew-2', 'a1-chew-3'].map((f, i) => still(`a1/${f}.png`, 9.87 + CHEW[i]![0], 9.87 + CHEW[i]![1], [1, 1])),
+      still('a1/a1-crumbs-settled.png', 9.87 + 2.45, 12.87, [1, 1]),
+      { type: 'media', kind: 'video', src: 'a1/bridge.mp4', from: 12.87, to: 13.8 } as Layer,
+      { type: 'note', from: 12.87, to: 13.8, lines: NOTE, track: track.bridge } as Layer,
+      { type: 'media', kind: 'video', src: 'a1/paid-s09.mp4', from: 13.8, to: 16.6 } as Layer,
+    ]),
+    ...at(closeup, [{ type: 'media', kind: 'video', src: 'a1/paid-s10.mp4', from: 16.6, to: 19.6 }]),
   ];
-  return { layers, end: { from: 19.6, title: 'Pip', subtitle: 'The Note', lines: ['Images and video shots in this film are AI-generated.', 'Sound effects are synthetic.'] }, seconds: 22.6 };
+  return {
+    layers,
+    end: {
+      from: 19.6, title: 'Pip', subtitle: 'The Note', top: 330,
+      lines: [{ text: 'Images and video shots in this film are AI-generated.', size: 52, bold: true, gap: 28 }, { text: 'Sound effects are synthetic.', size: 52, bold: true, gap: 14 }],
+      image: { src: 'a1/end-pip.png', rect: [60, 1090, 960, 700], radius: 36 },
+    },
+    seconds: 22.6,
+  };
 }
 
 export const A1_FOLEY: FoleyCue[] = [
@@ -164,84 +178,99 @@ export const A1_FOLEY: FoleyCue[] = [
 /** The chosen read (ElevenLabs brand voice; production/voice-compare.json): file, start on the film clock, measured length. */
 export const B1_VO = [
   { id: 'l1', at: 0.15, seconds: 4.206, text: 'Cutting an onion takes two enzymes\nto make you cry. Not one.' },
-  { id: 'l2', at: 4.6, seconds: 4.754, text: 'First, alliinase breaks open the sulfur\nstore, making a sulfenic acid.' },
+  { id: 'l2', at: 4.52, seconds: 4.911, take: 'b1-el-brand-l2fixe', text: 'First, alliinase breaks open the sulfur\nstore, making a sulfenic acid.' },
   { id: 'l3r', at: 9.6, seconds: 5.407, text: 'Then a second enzyme, LFS,\nturns that acid into the tear factor.' },
   { id: 'l4', at: 15.35, seconds: 8.516, text: 'In 2008, researchers silenced LFS.\nThe tear factor fell up to 28-fold.', elsewhereAt: 6.865 },
   { id: 'l5', at: 24.2, seconds: 4.127, text: 'Those were research plants.\nWhat you can change is your knife.' },
   { id: 'l6', at: 28.45, seconds: 5.146, text: 'In lab tests, a sharp blade threw fewer,\nslower droplets than a blunt one.' },
-] as const;
+] as ReadonlyArray<{ id: string; at: number; seconds: number; text: string; take?: string; elsewhereAt?: number }>;
+export const b1TakeOf = (l: { id: string; take?: string }): string => l.take ?? `b1-el-brand-${l.id}`;
 const PAPER = '#FAEDD0', NAVY = '#1B2A4A', RED = '#B3261E', AMBER = '#8A5A00';
 const toB = (x: number, y: number): [number, number] => [90 + x * 900 / 1024, 120 + y * 1350 / 1536];
 
 export function b1Timeline(): { layers: Layer[]; end: EndCard; seconds: number } {
   const v = Object.fromEntries(B1_VO.map((l) => [l.id, l])) as Record<string, (typeof B1_VO)[number]>;
+  // v2: the relay plate (art box x 132..946, y 233..1319 on the 1080x1920 canvas) is scaled 1.22 about its top-left so the
+  // diagram uses the frame down to y 1455; every label is placed through the SAME affine so it stays on its part of the art.
+  const PLATE: Affine = { s: 1.22, tx: -118, ty: -154 };
+  const onPlate = (x: number, y: number): [number, number] => mapPoint(PLATE, x, y);
+  const KNIFE_DY = 110;
   const tag = (from: number, to: number, text: string, x: number, y: number, bg: string, size = 44): Layer => ({ type: 'text', from, to, text, x, y, w: 1000, size, font: 'bold', bg, color: '#FFF6E5', align: 'left' });
   const note = (from: number, to: number, text: string, y: number): Layer => ({ type: 'text', from, to, text, x: 60, y, w: 960, size: 34, font: 'sans', color: '#3A3F55' });
   const img = (src: string, from: number, to: number, extra: Record<string, unknown> = {}): Layer => ({ type: 'media', kind: 'image', src, from, to, ...extra } as Layer);
-  const [k1x, k1y] = toB(300, 410), [dx, dy] = toB(560, 770), [k2x, k2y] = toB(268, 1210), [px, py] = toB(600, 900), [ax, ay] = toB(560, 800);
+  const plate = (src: string, from: number, to: number, extra: Record<string, unknown> = {}): Layer => img(src, from, to, { affine: PLATE, ...extra });
+  const raw = (x: number, y: number): [number, number] => [90 + x * 900 / 1024, 120 + y * 1350 / 1536];
+  const toB = (x: number, y: number): [number, number] => onPlate(...raw(x, y));
+  const [k1x, k1y] = toB(300, 410), [dx, dy] = toB(560, 770), [k2x, k2y] = toB(268, 1210), [px, py] = toB(600, 900), [ax, ay] = raw(560, 800);
   const plateFrom = 4.45, reveal = 9.75, silence = v.l4!.at + 0.1, bridge = 24.05, knife = 28.3, endAt = 33.9;
-  const elsewhere = v.l4!.at + (v.l4 as { elsewhereAt: number }).elsewhereAt;
+  const elsewhere = v.l4!.at + v.l4!.elsewhereAt!;
   const stat = (x: number, y: number, label: string, big: string, c: string): Layer[] => [
     { type: 'rect', from: silence + 0.6, to: bridge, x, y, w: 400, h: 190, color: '#FFF6E5', radius: 16, border: `4px solid ${c}`, opacity: [[silence + 0.6, 0], [silence + 0.9, 1]] },
     { type: 'text', from: silence + 0.6, to: bridge, text: `${label}\ncut by up to`, x, y: y + 18, w: 400, size: 36, font: 'bold', color: '#1E1B18' },
     { type: 'text', from: silence + 0.6, to: bridge, text: big, x, y: y + 110, w: 400, size: 64, font: 'bold', color: c },
   ];
-  const ktop = 330, kh = Math.round(820 * 1080 / 1024);
+  const ktop = 330 + KNIFE_DY, kh = Math.round(820 * 1080 / 1024);
+  const lift: Affine = { s: 1, tx: 0, ty: KNIFE_DY };
   const layers: Layer[] = [
-    // 1 the real onion (frame 0), the promise
-    img('b1/onion.png', 0, plateFrom, { zoom: [1, 1.05] }),
+    // 1 the real onion (frame 0), the promise: a slow push and drift, nothing generated
+    img('b1/onion.png', 0, plateFrom, { zoom: [1.22, 1], origin: [0.5, 0.35], dx: [[0, -30], [plateFrom, 0]], dy: [[0, 22], [plateFrom, 0]] }),
     { type: 'rect', from: 0, to: plateFrom, x: 0, y: 230, w: 1080, h: 250, color: '#000', opacity: [[0, 0.45]] },
     { type: 'text', from: 0, to: plateFrom, text: 'It takes two keys\nto make you cry.', x: 40, y: 262, w: 1000, size: 84, font: 'bold', color: '#fff', fade: 0.01 },
     { type: 'text', from: 0, to: plateFrom, text: 'Photo: Ocdp, CC0, Wikimedia Commons', x: 40, y: 1540, w: 1000, size: 34, font: 'sans', color: '#fff', align: 'right', fade: 0.01 },
     // 2 the relay plate, key two not drawn yet
-    img('b1/plate-hidden.png', plateFrom, bridge),
+    plate('b1/plate-hidden.png', plateFrom, bridge),
     tag(plateFrom + 0.3, bridge, 'KEY 1: alliinase', k1x - 250, k1y - 54, NAVY),
     tag(v.l2!.at + 3.0, reveal + 0.2, 'sulfenic acid', dx + 40, dy - 50, AMBER, 40),
-    note(plateFrom, bridge, 'Illustration, AI-generated diagram', 1590),
+    note(plateFrom, bridge, 'Illustration, AI-generated diagram', 1612),
     // 3 the reveal: the drop travels on, key two fades in and fires, the plume rises
-    img('b1/drop.png', reveal - 0.15, reveal + 0.75, { dy: [[reveal - 0.15, 0], [reveal + 0.6, 230]], opacity: [[reveal - 0.15, 0], [reveal, 1], [reveal + 0.5, 1], [reveal + 0.75, 0]] }),
-    img('b1/key2.png', reveal + 0.3, bridge, { opacity: [[reveal + 0.3, 0], [reveal + 0.8, 1], [silence, 1], [silence + 0.5, 0]] }),
-    img('b1/plume.png', reveal + 0.8, bridge, { dy: [[reveal + 0.8, 70], [reveal + 1.8, 0]], opacity: [[reveal + 0.8, 0], [reveal + 1.6, 1], [silence + 0.6, 1], [silence + 1.8, 0.18]] }),
+    plate('b1/drop.png', reveal - 0.15, reveal + 0.75, { dy: [[reveal - 0.15, 0], [reveal + 0.6, 230]], opacity: [[reveal - 0.15, 0], [reveal, 1], [reveal + 0.5, 1], [reveal + 0.75, 0]] }),
+    plate('b1/key2.png', reveal + 0.3, bridge, { opacity: [[reveal + 0.3, 0], [reveal + 0.8, 1], [silence, 1], [silence + 0.5, 0]] }),
+    plate('b1/plume.png', reveal + 0.8, bridge, { dy: [[reveal + 0.8, 70], [reveal + 1.8, 0]], opacity: [[reveal + 0.8, 0], [reveal + 1.6, 1], [silence + 0.6, 1], [silence + 1.8, 0.18]] }),
     tag(reveal + 0.5, silence, 'KEY 2: LFS', k2x - 40, k2y + 66, '#B07A00'),
     tag(v.l3r!.at + 3.6, silence, 'tear factor', px + 120, py - 60, AMBER, 40),
-    note(reveal + 0.5, silence, 'LFS first reported 2002 (Imai et al.),\nas described by Eady et al. 2008', 1430),
+    note(reveal + 0.5, silence, 'LFS first reported 2002 (Imai et al.),\nas described by Eady et al. 2008', 1490),
     // 4 silenced: the SAME plate, key two dashed, the plume thins but does not vanish
-    img('b1/plate-silenced.png', silence, bridge, { opacity: [[silence, 0], [silence + 0.5, 1]] }),
-    { type: 'media', kind: 'image', src: 'b1/plume.png', from: silence + 0.5, to: bridge, opacity: [[silence + 0.5, 1], [silence + 1.8, 0.18]] },
+    plate('b1/plate-silenced.png', silence, bridge, { opacity: [[silence, 0], [silence + 0.5, 1]] }),
+    plate('b1/plume.png', silence + 0.5, bridge, { opacity: [[silence + 0.5, 1], [silence + 1.8, 0.18]] }),
     tag(silence + 1.4, bridge, 'LFS silenced', k2x - 40, k2y + 66, RED),
-    ...stat(60, 575, 'LFS activity', '1,544-fold', NAVY), ...stat(60, 780, 'Tear factor', '28-fold', RED),
-    note(silence + 0.6, bridge, 'Eady et al., Plant Physiology 2008; bulb, glasshouse plants', 1400),
-    note(silence + 0.6, bridge, 'To the authors, these onions smelled sweeter.\nNo formal taste test (as of 2008).', 1460),
+    ...stat(60, 610, 'LFS activity', '1,544-fold', NAVY), ...stat(60, 830, 'Tear factor', '28-fold', RED),
+    note(silence + 0.6, bridge, 'Eady et al., Plant Physiology 2008; bulb, glasshouse plants', 1466),
+    note(silence + 0.6, bridge, 'To the authors, these onions smelled sweeter.\nNo formal taste test (as of 2008).', 1514),
     // 5 the sulfur went elsewhere
-    { type: 'arrow', from: elsewhere, to: bridge, draw: 0.6, color: AMBER, width: 10, d: `M ${ax + 20} ${ay + 10} C ${ax + 200} ${ay + 40}, ${ax + 260} ${ay + 120}, ${ax + 270} ${ay + 210} M ${ax + 248} ${ay + 190} l 24 34 l 20 -38` },
-    tag(elsewhere + 0.4, bridge, 'thiosulfinates', ax + 90, ay + 240, AMBER, 40),
+    { type: 'arrow', from: elsewhere, to: bridge, draw: 0.6, color: AMBER, width: 10, affine: PLATE, d: `M ${ax + 20} ${ay + 10} C ${ax + 200} ${ay + 40}, ${ax + 260} ${ay + 120}, ${ax + 270} ${ay + 210} M ${ax + 248} ${ay + 190} l 24 34 l 20 -38` },
+    tag(elsewhere + 0.4, bridge, 'thiosulfinates', ...mapPoint(PLATE, ax + 90, ay + 240), AMBER, 40),
     // 6 bridge: from research plants to the reader's knife
     { type: 'rect', from: bridge, to: knife, x: 0, y: 0, w: 1080, h: 1920, color: PAPER },
-    img('b1/plate-silenced.png', bridge, knife, { opacity: [[bridge, 1], [bridge + 0.4, 0.28]] }),
-    tag(bridge + 0.2, knife, 'glasshouse research plants, 2008', 170, 650, NAVY, 40),
-    { type: 'text', from: v.l5!.at + 1.8, to: knife, text: 'What you can change:', x: 40, y: 930, w: 1000, size: 64, font: 'bold', color: NAVY },
-    { type: 'text', from: v.l5!.at + 2.4, to: knife, text: 'your knife.', x: 40, y: 1010, w: 1000, size: 84, font: 'bold', color: RED },
-    // 7 the knife: an illustration of what the lab measured, with deterministic droplets
-    img('b1/knife.png', knife, endAt),
-    { type: 'text', from: knife, to: endAt, text: 'Sharp vs blunt: the droplets', x: 40, y: 190, w: 1000, size: 52, font: 'bold', color: NAVY },
+    plate('b1/plate-silenced.png', bridge, knife, { opacity: [[bridge, 1], [bridge + 0.4, 0.28]] }),
+    tag(bridge + 0.2, knife, 'glasshouse research plants, 2008', 130, 1010, NAVY, 52),
+    { type: 'text', from: v.l5!.at + 1.8, to: knife, text: 'What you can change:', x: 40, y: 1150, w: 1000, size: 76, font: 'bold', color: NAVY },
+    { type: 'text', from: v.l5!.at + 2.4, to: knife, text: 'your knife.', x: 40, y: 1250, w: 1000, size: 120, font: 'bold', color: RED },
+    // 7 the knife: an illustration of what the lab measured, with deterministic droplets (the whole group sits lower, centred in the frame)
+    img('b1/knife.png', knife, endAt, { affine: lift }),
+    { type: 'text', from: knife, to: endAt, text: 'Sharp vs blunt: the droplets', x: 40, y: 190 + KNIFE_DY, w: 1000, size: 52, font: 'bold', color: NAVY },
     { type: 'text', from: knife, to: endAt, text: 'Illustration', x: 40, y: ktop + 14, w: 1000, size: 34, font: 'bold', color: '#FFF6E5', bg: 'rgba(27,42,74,0.85)', align: 'left' },
     { type: 'droplets', from: knife + 0.5, to: endAt, x: 236, y: ktop + 200, n: 6, seed: 7, spread: 1.0, speed: 380 },
     { type: 'droplets', from: knife + 0.5, to: endAt, x: 836, y: ktop + 215, n: 26, seed: 11, spread: 2.2, speed: 820 },
     tag(knife + 2.0, endAt, 'sharp: fewer, slower', 120, ktop + kh + 36, NAVY),
     tag(knife + 3.0, endAt, 'blunt: more, faster', 560, ktop + kh + 146, RED),
-    note(knife, endAt, 'Wu et al. 2025, preprint arXiv:2505.06016;\nit measured droplets, not tears', 1500),
+    note(knife, endAt, 'Wu et al. 2025, preprint arXiv:2505.06016;\nit measured droplets, not tears', 1540),
     // captions: the narration, line by line
     ...B1_VO.flatMap((l): Layer[] => {
       if (l.id !== 'l4') return [{ type: 'caption', from: l.at, to: l.at + l.seconds, text: l.text, y: 1650 }];
-      const e = l.at + l.elsewhereAt;
+      const e = l.at + l.elsewhereAt!;
       return [{ type: 'caption', from: l.at, to: e - 0.15, text: l.text, y: 1650 }, { type: 'caption', from: e, to: l.at + l.seconds, text: 'The sulfur went elsewhere.', y: 1650 }];
     }),
   ];
   return {
     layers, seconds: 36.5,
     end: {
-      from: endAt, title: 'Sources', subtitle: '', bg: '#F6EBD3', ink: '#1E1B18',
-      lines: ['LFS first reported by Imai et al., Nature 2002,', 'as described by Eady et al. 2008 (Imai not read)', 'Eady et al., Plant Physiology 147:2096 (2008)', 'Wu et al. 2025, arXiv:2505.06016 (preprint read)', 'Onion photo: Ocdp, CC0, Wikimedia Commons', 'Diagrams and illustrations are AI-generated.', 'Voiceover is synthetic.'],
+      from: endAt, title: 'Sources', subtitle: '', bg: '#F6EBD3', ink: '#1E1B18', top: 230, image: { src: 'b1/end-knife.png', rect: [60, 1170, 960, 640], radius: 28 },
+      lines: [
+        { text: 'LFS first reported by Imai et al., Nature 2002,', size: 44, gap: 14 }, { text: 'as described by Eady et al. 2008 (Imai not read)', size: 44, gap: 8 },
+        { text: 'Eady et al., Plant Physiology 147:2096 (2008)', size: 44, gap: 22 }, { text: 'Wu et al. 2025, arXiv:2505.06016 (preprint read)', size: 44, gap: 22 },
+        { text: 'Onion photo: Ocdp, CC0, Wikimedia Commons', size: 44, gap: 22 }, { text: 'Diagrams and illustrations are AI-generated.', size: 50, bold: true, gap: 70 },
+        { text: 'Voiceover is synthetic.', size: 64, bold: true, gap: 20 },
+      ],
     },
   };
 }
@@ -249,7 +278,8 @@ export const B1_FOLEY: FoleyCue[] = [{ kind: 'swell', at: 9.6, gain: 0.25 }, { k
 
 // ─── entrypoints ─────────────────────────────────────────────────────────────
 
-interface HybridOpts { outDir: string; reviewManifest?: string; stillsOnly?: boolean; root?: string; workDir?: string }
+/** `candidate`: a suffix ("v2-candidate") that names the render beside the reviewed finals instead of overwriting them; the gate is unchanged. */
+interface HybridOpts { outDir: string; reviewManifest?: string; stillsOnly?: boolean; root?: string; workDir?: string; candidate?: string }
 
 function stage(pub: string, files: Record<string, string>): void {
   for (const [as, from] of Object.entries(files)) { mkdirSync(path.dirname(path.join(pub, as)), { recursive: true }); copyFileSync(from, path.join(pub, as)); }
@@ -289,11 +319,13 @@ export async function makeHybridNote(opts: HybridOpts) {
     'a1/paid-s0506.mp4': path.join(clips, `paid-${sel.s0506!.take}.mp4`), 'a1/paid-s09.mp4': path.join(clips, `paid-${sel.s09!.take}.mp4`), 'a1/paid-s10.mp4': path.join(clips, `paid-${sel.s10!.take}.mp4`),
     'a1/bridge.mp4': path.join(clips, 'bridge.mp4'),
   });
+  // end card picture: Pip's grin from the last paid shot, cropped to the lower half of the card (no new generation)
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', '2.7', '-i', path.join(clips, `paid-${sel.s10!.take}.mp4`), '-vf', 'crop=960:700:60:560', '-frames:v', '1', path.join(st.pub, 'a1/end-pip.png')]);
   const film = a1Timeline({ swing: JSON.parse(readFileSync(path.join(clips, 'note-track.json'), 'utf8')), bridge: JSON.parse(readFileSync(path.join(clips, 'bridge-note-track.json'), 'utf8')) });
   const foley = renderFoley(path.join(st.dir, 'foley'), A1_FOLEY);
   mkdirSync(path.join(st.pub, 'audio'), { recursive: true });
   mixTimeline({ inputs: foley.inputs, seconds: film.seconds, out: path.join(st.pub, 'audio/a1.wav') });
-  const res = await finish('a1', st, film, 'audio/a1.wav', opts.outDir, status === 'approved_for_final' ? 'A1-the-note-final' : 'A1-the-note', status, status !== 'approved_for_final');
+  const res = await finish('a1', st, film, 'audio/a1.wav', opts.outDir, opts.candidate ? `A1-the-note-${opts.candidate}` : status === 'approved_for_final' ? 'A1-the-note-final' : 'A1-the-note', status, status !== 'approved_for_final');
   return { ...res, preproductionReview: review ? { producer: review.producer, reviewers: review.reviews.map((r) => r.reviewer) } : null, foley: foley.assets, staged: st.pub };
 }
 
@@ -306,14 +338,16 @@ export async function makeHybridOnion(opts: HybridOpts) {
   if (!existsSync(path.join(plates, 'plates.json'))) throw new Error(`Build the plates first: python3 -I tools/hybrid/b1_plates.py ${root} ${plates}`);
   stage(st.pub, Object.fromEntries(['onion', 'plate-hidden', 'plate-silenced', 'plume', 'key2', 'drop', 'knife'].map((f) => [`b1/${f}.png`, path.join(plates, `${f}.png`)])));
   for (const l of B1_VO) {
-    const f = path.join(takes, `b1-el-brand-${l.id}.mp3`);
+    const f = path.join(takes, `${b1TakeOf(l)}.mp3`);
     const d = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { encoding: 'utf8' }));
     if (Math.abs(d - l.seconds) > 0.05) throw new Error(`Narration ${l.id} is ${d.toFixed(3)} s, not the ${l.seconds} s the cut was timed to: re-measure and recut`);
   }
+  // end card picture: the knife illustration already in the film, cropped (no new generation)
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(plates, 'knife.png'), '-vf', 'crop=960:640:60:400', '-frames:v', '1', path.join(st.pub, 'b1/end-knife.png')]);
   const film = b1Timeline();
   const foley = renderFoley(path.join(st.dir, 'foley'), B1_FOLEY);
   mkdirSync(path.join(st.pub, 'audio'), { recursive: true });
-  mixTimeline({ inputs: [...B1_VO.map((l) => ({ file: path.join(takes, `b1-el-brand-${l.id}.mp3`), at: l.at, gain: 1 })), ...foley.inputs], seconds: film.seconds, out: path.join(st.pub, 'audio/b1.wav'), lastWordEnd: B1_VO[5].at + B1_VO[5].seconds });
-  const res = await finish('b1', st, film, 'audio/b1.wav', opts.outDir, status === 'approved_for_final' ? 'B1-onion-second-key-final' : 'B1-onion-second-key', status, status !== 'approved_for_final');
+  mixTimeline({ inputs: [...B1_VO.map((l) => ({ file: path.join(takes, `${b1TakeOf(l)}.mp3`), at: l.at, gain: 1 })), ...foley.inputs], seconds: film.seconds, out: path.join(st.pub, 'audio/b1.wav'), lastWordEnd: B1_VO[5]!.at + B1_VO[5]!.seconds });
+  const res = await finish('b1', st, film, 'audio/b1.wav', opts.outDir, opts.candidate ? `B1-onion-second-key-${opts.candidate}` : status === 'approved_for_final' ? 'B1-onion-second-key-final' : 'B1-onion-second-key', status, status !== 'approved_for_final');
   return { ...res, preproductionReview: review ? { producer: review.producer, reviewers: review.reviews.map((r) => r.reviewer) } : null, foley: foley.assets, staged: st.pub };
 }

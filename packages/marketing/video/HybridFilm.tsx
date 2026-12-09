@@ -36,8 +36,16 @@ export interface RectLayer { type: 'rect'; from: number; to: number; x: number; 
 export interface DropletLayer { type: 'droplets'; from: number; to: number; x: number; y: number; n: number; seed: number; spread: number; speed: number; color?: string }
 export interface ArrowLayer { type: 'arrow'; from: number; to: number; d: string; draw: number; color?: string; width?: number; dash?: boolean }
 export interface CaptionLayer { type: 'caption'; from: number; to: number; text: string; y?: number }
-export type Layer = MediaLayer | NoteLayer | TextLayer | RectLayer | DropletLayer | ArrowLayer | CaptionLayer;
-export interface EndCard { from: number; title: string; subtitle: string; lines: string[]; bg?: string; accent?: string; ink?: string }
+/** A recomposite applied to a whole layer about the frame's top-left: scale `s`, then move by (tx, ty) px. A note, a plate overlay or a tracked card wrapped in the SAME affine as the picture under it stays glued to it. */
+export interface Affine { s: number; tx: number; ty: number }
+/** The affine that scales about the point (ox, oy), given as fractions of the 1080x1920 frame. */
+export const aboutPoint = (s: number, ox: number, oy: number): Affine => ({ s, tx: ox * 1080 * (1 - s), ty: oy * 1920 * (1 - s) + 0 });
+/** Where a point of the unscaled picture lands under an affine. */
+export const mapPoint = (a: Affine, x: number, y: number): [number, number] => [x * a.s + a.tx, y * a.s + a.ty];
+export type Layer = (MediaLayer | NoteLayer | TextLayer | RectLayer | DropletLayer | ArrowLayer | CaptionLayer) & { affine?: Affine };
+export type EndLine = string | { text: string; size: number; bold?: boolean; gap?: number };
+/** `image`: a picture under the text (lower half of the frame), `top`: where the title starts. */
+export interface EndCard { from: number; title: string; subtitle: string; lines: EndLine[]; bg?: string; accent?: string; ink?: string; top?: number; image?: { src: string; rect: [number, number, number, number]; radius?: number } }
 /** `draftLabel`: an unapproved preview carries this banner on every frame. */
 export interface HybridFilmProps { layers: Layer[]; end: EndCard; audio: string | null; draftLabel?: string }
 
@@ -189,7 +197,9 @@ export const HybridFilm: React.FC<HybridFilmProps> = ({ layers, end, audio, draf
       <style>{FONTS}</style>
       {layers.map((l, i) => {
         const seq = (child: React.ReactNode): React.ReactNode => (
-          <Sequence key={i} from={Math.round(l.from * FPS)} durationInFrames={Math.max(1, Math.round((l.to - l.from) * FPS))} layout="none">{child}</Sequence>
+          <Sequence key={i} from={Math.round(l.from * FPS)} durationInFrames={Math.max(1, Math.round((l.to - l.from) * FPS))} layout="none">
+            {l.affine ? <div style={{ position: 'absolute', inset: 0, transformOrigin: '0 0', transform: `translate(${l.affine.tx}px,${l.affine.ty}px) scale(${l.affine.s})` }}>{child}</div> : child}
+          </Sequence>
         );
         if (l.type === 'media') return seq(<Media l={l} t={t} />);
         if (l.type === 'note') return seq(<Note l={l} t={t} f={f} />);
@@ -203,11 +213,12 @@ export const HybridFilm: React.FC<HybridFilmProps> = ({ layers, end, audio, draf
         return seq(<svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>{droplets(l, t).map((d, j) => <circle key={j} cx={d.x} cy={d.y} r={d.r} fill={l.color ?? 'rgba(200,230,255,0.9)'} opacity={d.o} />)}</svg>);
       })}
       <div style={{ position: 'absolute', inset: 0, background: end.bg ?? '#0B1220', opacity: 0.97 * e }} />
-      <div style={{ position: 'absolute', left: 40, right: 40, top: 560, textAlign: 'center', opacity: e, color: end.ink ?? '#FFF6E6' }}>
+      {end.image && <Img src={staticFile(end.image.src)} style={{ position: 'absolute', left: end.image.rect[0], top: end.image.rect[1], width: end.image.rect[2], height: end.image.rect[3], objectFit: 'cover', borderRadius: end.image.radius ?? 0, opacity: e }} />}
+      <div style={{ position: 'absolute', left: 40, right: 40, top: end.top ?? 560, textAlign: 'center', opacity: e, color: end.ink ?? '#FFF6E6' }}>
         <div style={{ fontFamily: "'Instrument Serif'", fontSize: 140, lineHeight: 1.0 }}>{end.title}</div>
         {end.subtitle && <div style={{ fontFamily: 'Inter', fontWeight: 600, fontSize: 52, marginTop: 24, color: end.accent ?? '#E8A184' }}>{end.subtitle}</div>}
-        <div style={{ marginTop: 110 }}>
-          {end.lines.map((s, i) => <div key={i} style={{ fontFamily: 'Inter', fontWeight: 400, fontSize: 42, lineHeight: 1.3, marginTop: 18, color: end.ink ?? 'rgba(255,246,230,0.9)' }}>{s}</div>)}
+        <div style={{ marginTop: end.image ? 60 : 110 }}>
+          {end.lines.map((l, i) => { const o = typeof l === 'string' ? { text: l, size: 42 } : l; return <div key={i} style={{ fontFamily: 'Inter', fontWeight: (o as { bold?: boolean }).bold ? 600 : 400, fontSize: o.size, lineHeight: 1.3, marginTop: (o as { gap?: number }).gap ?? 18, color: end.ink ?? 'rgba(255,246,230,0.9)' }}>{o.text}</div>; })}
         </div>
       </div>
       {draftLabel && <div style={{ position: 'absolute', left: 24, right: 24, top: 24, height: 54, borderRadius: 10, background: 'rgba(179,38,30,0.92)', color: '#fff', fontFamily: 'Inter', fontWeight: 600, fontSize: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{draftLabel}</div>}
