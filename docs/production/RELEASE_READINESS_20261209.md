@@ -90,3 +90,16 @@ Instagram (carousel or Reel), TikTok (sandbox: manual upload or draft only until
 ## 8. What is NOT done here
 
 Nothing in sections 3 to 6 was executed. Not verified: hosted schema, worker heartbeat, queue counts, switches, Vercel/Railway variable state, CI on #147. Owner decisions outstanding: migration permission, the approval-key step, the canary slot, the UTM scheme (discrepancy 4), and re-qualification at `fda617d3` (discrepancy 1).
+
+## Coordinator note: what qualifies fda617d3 (2026-12-09)
+A full `qualify-candidate.sh` run at fda617d3 exists, from 2026-12-08 at 20:28 ET. Logs are in `/Volumes/T9/Halyard-media/_tmp/agent4/logs-fda617d3`. It passed:
+- every migration: 107 of 107 applied from scratch, and 150000 then 170000 on top of the 105 earlier ones
+- the Moment Circuit check: all 53 `momentcircuit_*` tables unchanged
+- types identical to the schema
+- vitest: 5,495 of 5,495
+- tsc and lint on every package
+- the web and worker builds
+
+**But the script recorded the working tree as DIRTY**, so the run does not prove the exact committed candidate. The receipt `HALYARD_QUALIFICATION_RECEIPT_20261208.md` still describes the earlier run at 68d261b8 / cbe4604a.
+
+**Before release:** re-run `qualify-candidate.sh` on a clean checkout of the exact release SHA, then update the receipt.
