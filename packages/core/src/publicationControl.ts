@@ -228,7 +228,7 @@ function cleanEvidence(decision: string, e: ReconcileEvidence): ReconcileEvidenc
       out.permalink = link;
     }
     if (id) {
-      if (!/^[A-Za-z0-9_:.\-]{1,200}$/.test(id)) throw new PublicationControlRefused('evidence_invalid', 'The platform post id has characters a post id never has.');
+      if (!/^[A-Za-z0-9_:.-]{1,200}$/.test(id)) throw new PublicationControlRefused('evidence_invalid', 'The platform post id has characters a post id never has.');
       out.platformPostId = id;
     }
     if (e.publishedAt) {
