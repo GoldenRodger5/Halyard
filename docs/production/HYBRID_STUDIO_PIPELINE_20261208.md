@@ -104,7 +104,18 @@ New spend $0.3723 of the $4.00 calibration allowance; ledger total $13.7539 of $
 
 `hum` now holds for the requested length: it fades in over 0.4 s and out over the last 0.4 s. Before, it faded out by 0.5 s whatever length was asked. A test renders 6 s and checks its duration and level.
 
+## 7. Hybrid proofs A1 and B1 (`src/formats/hybridProofs.ts`, `video/HybridFilm.tsx`, `tools/hybrid/`)
+
+`pnpm mk hybrid-note|hybrid-onion --out <dir> --review-manifest <json>` call `finalProductionGate` before anything is staged. The preproduction subject binds what Agent C reviewed (concept doc, `SCRIPT_AND_SHOTS-v2.md`, the v2 animatic receipt and the v2 animatic). `pnpm mk hybrid-review-manifest --proof a1|b1` transcribes C's `REVIEW_C_PREPRODUCTION.md` and `REVIEW_C_ROUGHCUT_R3.md`; it refuses unless round 3 says PROCEED and names the animatic hash, and it checks every board against the receipt. Reviewer `agent-c-independent`, producer `agent2-creative-director`. `src/hybridProofs.test.ts` proves a missing, stale (script or animatic) or self-approved review stops both entrypoints before `openStudio`. A final-media review is still required: the films are not accepted.
+
+- **A1**: locked boards (`board916.py`), the cut-in slice alone and stocked 05/06 starts (`a1_frames.py`), three paid Omni 720p shots (05+06, 09, 10) windowed by `a1_clips.py`, and a local bridge in which M's shadow pulls the door (F3f2049a3). The note is a blank card in every picture and is lettered in Remotion: statically on the boards, and along a colour-tracked quad inside the paid swing and the bridge. Foley only. 1080p was skipped because a 1080p call is a new sample, not an upscale of the chosen take.
+- **Local vs Omni, door swing** (`production/clips/compare-door-swing-local-vs-omni.mp4`): local animation (cuts, smear, shake) keeps identity exactly and costs nothing, but has no arc. Omni shows the continuous swing that reaches Pip, the one physical gag, at $0.36 a take with five of six takes rejected for drift, teleports or extra props.
+- **B1**: no video generation. `b1_plates.py` derives every relay state from one keyframe (hidden, key 2, plume, silenced and dashed, drop), and the onion is the CC0 photograph. Narration is the ElevenLabs brand voice, chosen on ASR WER, terms and timing against Gemini Kore and Charon and the `say` baseline (`production/voice-compare.json`). The cut is timed to the measured takes, and the entrypoint refuses if a take's length changes.
+- Receipts: `tools/hybrid/receipts.py` writes `final/production-receipt.json`, which lists every paid take (accepted or not) with model, request, estimated and actual cost, rights and disclosure.
+
 ## Not done here
+
+- Pip vector touch-ups (`tools/hybrid/pip_touchup.py`): the band correction worked on the k6 reveal frame, which was used as the shot-09 start. It failed on the tilted k3 frame and on the k7v2 close-up (the cream breaks detection, and the needed 68 px shift would squash the mouth), so those were left uncorrected. The automatic v3 sheet run (`pip_sheets_v3.py`) smeared the 3/4 and side figures and failed the side-arm redraw. Those sheets are NOT acceptable. Redo with hand seeds per figure and bbox compositing.
 
 - `scripts/preview-beat-photographs.ts` still calls OpenAI directly; move it onto `artImage` before it is used again.
 - No adapters for Nano Banana, OpenAI TTS, ElevenLabs sound effects or music (Lyria); they stay in the table with `adapter: null`.

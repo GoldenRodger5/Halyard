@@ -1,0 +1,319 @@
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { productionMediaDigest, type ProductionReview } from '@halyard/core/productionReview';
+import { finalProductionGate, productionReviewBinding, type ProductionSubject } from '../productionReviewIntake.js';
+import { contactSheet, loudnessChecked, openStudio, probe, renderStills, renderVideo } from '../studio.js';
+import { mixTimeline, renderFoley, type FoleyCue } from '../foley.js';
+import type { EndCard, HybridFilmProps, Layer } from '../../video/HybridFilm.js';
+
+/**
+ * The two hybrid proofs of 2026-12-08, each behind `finalProductionGate`:
+ *  - A1 "The Note" (Pip): locked storyboard stills, three paid image-to-video shots (05+06, 09, 10), every word drawn
+ *    in Remotion (the note is lettered over the blank card the pictures carry, tracked inside the paid shots), foley.
+ *  - B1 "The Onion's Second Key": 2D compositing only (no video generation): a real CC0 onion, one relay plate in
+ *    every state, synthetic narration.
+ * The preproduction subject binds exactly what the independent reviewer (Agent C) watched: the v2 script, its
+ * animatic receipt and boards, and the v2 animatic itself. Producer and reviewer are different people by construction.
+ */
+export const HYBRID_STUDIO = '/Volumes/T9/Halyard-media/claude-20261208-hybrid-studio';
+export const HYBRID_PRODUCER = 'agent2-creative-director';
+export const HYBRID_REVIEWER = 'agent-c-independent';
+const FPS = 30;
+const sha = (b: Buffer | string): string => createHash('sha256').update(b).digest('hex');
+const shaFile = (f: string): string => sha(readFileSync(f));
+
+type Proof = 'a1' | 'b1';
+const PROOF = {
+  a1: { episode: 'hybrid-a1-the-note', dir: 'A1-the-note', concept: 'concepts/A-pip-comedy.md', heading: '## A1 "The Note" v2', conceptHeading: '### Proof A' },
+  b1: { episode: 'hybrid-b1-onion-second-key', dir: 'B1-onion-second-key', concept: 'concepts/B-food-mystery.md', heading: '## B1 "The Onion\'s Second Key" v2', conceptHeading: '### Proof B' },
+} as const;
+
+/** Direction the reviewer approved for production (REVIEW_C_ROUGHCUT_R3.md), restated as data so a change re-opens review. */
+export const A1_DIRECTION = {
+  aspect: '9:16', style: 'A1 ink and gouache (locked keyframes)',
+  paidImageToVideo: ['05+06 door swing reaches Pip', '09 light snap, M\'s shadow pulls the door', '10 close-up, sweat, grin, plate offered'],
+  deterministic: ['all lettering: the note DO NOT EAT. / M. with its doodle, the end card, the disclosure', 'hook push', 'slice cut-in', 'attempt 1', 'attempt-3 door wipe', 'the hold with chew ticks and crumbs', 'end card'],
+  sound: 'synthetic foley, no voice',
+} as const;
+export const B1_DIRECTION = {
+  aspect: '9:16', style: 'B2 scientific engraving, opened on a real CC0 onion',
+  paidImageToVideo: [] as string[],
+  relay: 'one plate in every state: key 1, the drop travels, key 2 fades in, the plume rises; key 2 dashes out, the plume thins but does not vanish, the arrow carries the drop to thiosulfinates',
+  knife: 'deterministic droplet particles, labelled Illustration',
+  voice: 'synthetic narration, disclosed as "Voiceover is synthetic."',
+} as const;
+
+/** What the reviewer saw for one proof, under `root` (the hybrid studio folder). */
+export function hybridSubject(proof: Proof, root = HYBRID_STUDIO): ProductionSubject {
+  const p = PROOF[proof], d = path.join(root, p.dir);
+  return {
+    episode: p.episode,
+    script: readFileSync(path.join(d, 'SCRIPT_AND_SHOTS-v2.md'), 'utf8'),
+    direction: proof === 'a1' ? A1_DIRECTION : B1_DIRECTION,
+    sourceFiles: [path.join(root, p.concept), path.join(d, 'SCRIPT_AND_SHOTS-v2.md'), path.join(d, 'animatic/receipt-v2.json')],
+    roughCut: path.join(d, 'animatic', `${proof.toUpperCase()}-animatic-v2-UNAPPROVED-DRAFT.mp4`),
+  };
+}
+
+/** The bullets under `heading` in a review document, up to the next heading of the same or higher level. */
+function section(doc: string, heading: string): string[] {
+  const i = doc.indexOf(heading);
+  if (i < 0) throw new Error(`Review section not found: ${heading}`);
+  const level = heading.match(/^#+/)![0].length;
+  const rest = doc.slice(i + heading.length).split('\n');
+  const out: string[] = [];
+  for (const line of rest.slice(1)) {
+    const h = line.match(/^(#+) /); if (h && h[1]!.length <= level) break;
+    const t = line.replace(/^\s*(?:[-*]|\d+\.)\s+/, '').trim();
+    if (t && !t.startsWith('|')) out.push(t);
+  }
+  return out;
+}
+
+/**
+ * Writes the --review-manifest for one proof by TRANSCRIBING Agent C's own review documents (never by judging the
+ * work): the concept stage from REVIEW_C_PREPRODUCTION.md, storyboard and sampled frames from REVIEW_C_ROUGHCUT_R3.md.
+ * It refuses unless the round-3 review says PROCEED for this proof and names the exact animatic hash it watched.
+ */
+export function buildHybridReviewManifest(proof: Proof, out: string, root = HYBRID_STUDIO, times = { concept: '2026-12-08T22:51:35.252Z', roughCut: '2026-12-09T00:14:04.988Z' }) {
+  const p = PROOF[proof], subject = hybridSubject(proof, root);
+  const pre = path.join(root, 'REVIEW_C_PREPRODUCTION.md'), r3 = path.join(root, 'REVIEW_C_ROUGHCUT_R3.md');
+  const preDoc = readFileSync(pre, 'utf8'), r3Doc = readFileSync(r3, 'utf8');
+  const head = r3Doc.split('\n').find((l) => l.startsWith(p.heading));
+  if (!head || !/PROCEED/.test(head)) throw new Error(`Review C round 3 does not say PROCEED for ${proof}`);
+  const binding = productionReviewBinding(subject);
+  if (!binding.roughCut || !r3Doc.includes(binding.roughCut.sha256.slice(0, 8))) throw new Error(`Review C round 3 does not name the animatic ${binding.roughCut?.sha256.slice(0, 8)} it watched`);
+  const receipt = JSON.parse(readFileSync(path.join(root, p.dir, 'animatic/receipt-v2.json'), 'utf8')) as { shots: Array<{ still: string; sha256: string }> };
+  const sceneFiles = receipt.shots.map((s) => {
+    const file = path.join(root, p.dir, s.still);
+    if (shaFile(file) !== s.sha256) throw new Error(`Board ${s.still} changed since the animatic the reviewer watched`);
+    return { file, sha256: s.sha256 };
+  });
+  const media = [...sceneFiles.map((s) => ({ sha256: s.sha256, bytes: readFileSync(s.file).length })), binding.roughCut];
+  const artifacts = { concept: binding.concept, storyboard: binding.storyboard, rendered_scene: productionMediaDigest(media), final_media: '0'.repeat(64) };
+  const roughCutBullets = section(r3Doc, head);
+  const at = { concept: times.concept, storyboard: times.roughCut, rendered_scene: times.roughCut };
+  const findings = {
+    concept: section(preDoc, preDoc.split('\n').find((l) => l.startsWith(p.conceptHeading))!),
+    storyboard: roughCutBullets.filter((b) => /Verified fixed|F[0-9a-f]{8}|gate/i.test(b)),
+    rendered_scene: roughCutBullets,
+  };
+  const review: ProductionReview = {
+    schema: 1, producer: HYBRID_PRODUCER, artifacts,
+    reviews: (['concept', 'storyboard', 'rendered_scene'] as const).map((stage, i) => ({
+      stage, reviewer: HYBRID_REVIEWER, at: at[stage], inputs: { ...artifacts }, verdict: 'accept' as const,
+      findings: findings[stage].length ? findings[stage] : roughCutBullets, scope: (['concept', 'storyboard', 'sampled_frames'] as const)[i]!,
+    })),
+  };
+  const manifest = {
+    review, subject: { episode: binding.episode, sourceFiles: binding.sourceFiles, sceneFiles, roughCut: binding.roughCut },
+    transcribedFrom: [{ file: pre, sha256: shaFile(pre) }, { file: r3, sha256: shaFile(r3) }],
+    note: 'Transcribed from Agent C\'s review documents; the producer judged nothing here. Final media still needs its own independent review.',
+  };
+  mkdirSync(path.dirname(out), { recursive: true });
+  writeFileSync(out, JSON.stringify(manifest, null, 1));
+  return manifest;
+}
+
+// ─── A1 "The Note" ────────────────────────────────────────────────────────────
+
+/** Where the blank card sits on each board, measured on the 1080 boards (production/frames/note-boxes-1080.json). */
+export const A1_NOTE_BOXES: Record<string, [number, number, number, number]> = {
+  'k1v2-hook': [313, 510, 528, 733], 'k2v2-books-try': [291, 577, 403, 691], 'k2b-books-fail': [279, 650, 393, 760], 'k5-sealed': [279, 752, 396, 875],
+};
+const NOTE = ['DO NOT', 'EAT.', 'M.'];
+const CHEW: Array<[number, number]> = [[0.75, 1.05], [1.45, 1.75], [2.15, 2.45]];
+
+export function a1Timeline(track: { swing: Array<Array<[number, number]> | null>; bridge: Array<Array<[number, number]> | null> }): { layers: Layer[]; end: EndCard; seconds: number } {
+  const still = (src: string, from: number, to: number, zoom: [number, number], extra: Partial<Layer> = {}): Layer => ({ type: 'media', kind: 'image', src, from, to, zoom, ...extra } as Layer);
+  const note = (board: string, from: number, to: number, zoom: [number, number], extra: Record<string, unknown> = {}): Layer => ({ type: 'note', from, to, lines: NOTE, box: A1_NOTE_BOXES[board], zoom, ...extra } as Layer);
+  const hookOrigin: [number, number] = [420 / 1080, 620 / 1920];
+  const layers: Layer[] = [
+    still('a1/board-k1v2-hook-1080.png', 0, 1.77, [1, 1.18], { origin: hookOrigin }), note('k1v2-hook', 0, 1.77, [1, 1.18], { origin: hookOrigin, doodle: true }),
+    still('a1/cutin-slice-alone-1080.png', 1.77, 2.53, [1, 1.06]),
+    still('a1/board-k2v2-books-try-1080.png', 2.53, 3.7, [1, 1.03], { shake: [[0.3, 1.17]] }), note('k2v2-books-try', 2.53, 3.7, [1, 1.03], { shake: [[0.3, 1.17]] }),
+    still('a1/board-k2b-books-fail-1080.png', 3.7, 5.37, [1.04, 1], { shake: [[0, 0.3]] }), note('k2b-books-fail', 3.7, 5.37, [1.04, 1], { shake: [[0, 0.3]] }),
+    { type: 'media', kind: 'video', src: 'a1/paid-s0506.mp4', from: 5.37, to: 8.57 },
+    { type: 'note', from: 5.37, to: 8.57, lines: NOTE, track: track.swing },
+    still('a1/board-k4-attempt-inside-1080.png', 8.57, 10.37, [1, 1.05]),
+    still('a1/board-k5-sealed-1080.png', 9.87, 12.87, [1, 1.02], { wipeIn: 0.5, shake: CHEW }), note('k5-sealed', 9.87, 12.87, [1, 1.02], { shake: CHEW }),
+    ...['a1-chew-1', 'a1-chew-2', 'a1-chew-3'].map((f, i) => still(`a1/${f}.png`, 9.87 + CHEW[i]![0], 9.87 + CHEW[i]![1], [1, 1])),
+    still('a1/a1-crumbs-settled.png', 9.87 + 2.45, 12.87, [1, 1]),
+    { type: 'media', kind: 'video', src: 'a1/bridge.mp4', from: 12.87, to: 13.8 },
+    { type: 'note', from: 12.87, to: 13.8, lines: NOTE, track: track.bridge },
+    { type: 'media', kind: 'video', src: 'a1/paid-s09.mp4', from: 13.8, to: 16.6 },
+    { type: 'media', kind: 'video', src: 'a1/paid-s10.mp4', from: 16.6, to: 19.6 },
+  ];
+  return { layers, end: { from: 19.6, title: 'Pip', subtitle: 'The Note', lines: ['Images and video shots in this film are AI-generated.', 'Sound effects are synthetic.'] }, seconds: 22.6 };
+}
+
+export const A1_FOLEY: FoleyCue[] = [
+  { kind: 'hum', at: 0, seconds: 12.87, gain: 0.5 }, { kind: 'room', at: 0, seconds: 12.87, gain: 0.5 }, { kind: 'hum', at: 12.87, seconds: 6.73, gain: 0.35 },
+  { kind: 'tick', at: 0.4, gain: 0.5 }, { kind: 'tick', at: 0.9, gain: 0.5 }, { kind: 'tick', at: 1.4, gain: 0.5 }, { kind: 'plink', at: 1.85, gain: 0.6 },
+  { kind: 'creak', at: 2.73, gain: 1.6 }, { kind: 'thump', at: 3.73, gain: 0.7 }, { kind: 'clack', at: 3.85, gain: 0.6 },
+  { kind: 'creak', at: 5.47, gain: 1.6 }, { kind: 'whoosh', at: 6.57, gain: 1.6 }, { kind: 'thump', at: 7.37, gain: 0.8 }, { kind: 'boing', at: 7.5, gain: 0.35 },
+  { kind: 'whoosh', at: 9.9, gain: 1.6 }, { kind: 'thump', at: 10.3, gain: 0.6 }, { kind: 'click', at: 10.35, gain: 0.6 },
+  { kind: 'chew', at: 10.62, gain: 0.7 }, { kind: 'chew', at: 11.32, gain: 0.7 }, { kind: 'chew', at: 12.02, gain: 0.7 },
+  { kind: 'click', at: 13.02, gain: 0.8 }, { kind: 'whoosh', at: 13.6, gain: 0.8 }, { kind: 'gulp', at: 17.9, gain: 0.5 },
+];
+
+// ─── B1 "The Onion's Second Key" ─────────────────────────────────────────────
+
+/** The chosen read (ElevenLabs brand voice; production/voice-compare.json): file, start on the film clock, measured length. */
+export const B1_VO = [
+  { id: 'l1', at: 0.15, seconds: 4.206, text: 'Cutting an onion takes two enzymes\nto make you cry. Not one.' },
+  { id: 'l2', at: 4.6, seconds: 4.754, text: 'First, alliinase breaks open the sulfur\nstore, making a sulfenic acid.' },
+  { id: 'l3r', at: 9.6, seconds: 5.407, text: 'Then a second enzyme, LFS,\nturns that acid into the tear factor.' },
+  { id: 'l4', at: 15.35, seconds: 8.516, text: 'In 2008, researchers silenced LFS.\nThe tear factor fell up to 28-fold.', elsewhereAt: 6.865 },
+  { id: 'l5', at: 24.2, seconds: 4.127, text: 'Those were research plants.\nWhat you can change is your knife.' },
+  { id: 'l6', at: 28.45, seconds: 5.146, text: 'In lab tests, a sharp blade threw fewer,\nslower droplets than a blunt one.' },
+] as const;
+const PAPER = '#FAEDD0', NAVY = '#1B2A4A', RED = '#B3261E', AMBER = '#8A5A00';
+const toB = (x: number, y: number): [number, number] => [90 + x * 900 / 1024, 120 + y * 1350 / 1536];
+
+export function b1Timeline(): { layers: Layer[]; end: EndCard; seconds: number } {
+  const v = Object.fromEntries(B1_VO.map((l) => [l.id, l])) as Record<string, (typeof B1_VO)[number]>;
+  const tag = (from: number, to: number, text: string, x: number, y: number, bg: string, size = 44): Layer => ({ type: 'text', from, to, text, x, y, w: 1000, size, font: 'bold', bg, color: '#FFF6E5', align: 'left' });
+  const note = (from: number, to: number, text: string, y: number): Layer => ({ type: 'text', from, to, text, x: 60, y, w: 960, size: 34, font: 'sans', color: '#3A3F55' });
+  const img = (src: string, from: number, to: number, extra: Record<string, unknown> = {}): Layer => ({ type: 'media', kind: 'image', src, from, to, ...extra } as Layer);
+  const [k1x, k1y] = toB(300, 410), [dx, dy] = toB(560, 770), [k2x, k2y] = toB(268, 1210), [px, py] = toB(600, 900), [ax, ay] = toB(560, 800);
+  const plateFrom = 4.45, reveal = 9.75, silence = v.l4!.at + 0.1, bridge = 24.05, knife = 28.3, endAt = 33.9;
+  const elsewhere = v.l4!.at + (v.l4 as { elsewhereAt: number }).elsewhereAt;
+  const stat = (x: number, y: number, label: string, big: string, c: string): Layer[] => [
+    { type: 'rect', from: silence + 0.6, to: bridge, x, y, w: 400, h: 190, color: '#FFF6E5', radius: 16, border: `4px solid ${c}`, opacity: [[silence + 0.6, 0], [silence + 0.9, 1]] },
+    { type: 'text', from: silence + 0.6, to: bridge, text: `${label}\ncut by up to`, x, y: y + 18, w: 400, size: 36, font: 'bold', color: '#1E1B18' },
+    { type: 'text', from: silence + 0.6, to: bridge, text: big, x, y: y + 110, w: 400, size: 64, font: 'bold', color: c },
+  ];
+  const ktop = 330, kh = Math.round(820 * 1080 / 1024);
+  const layers: Layer[] = [
+    // 1 the real onion (frame 0), the promise
+    img('b1/onion.png', 0, plateFrom, { zoom: [1, 1.05] }),
+    { type: 'rect', from: 0, to: plateFrom, x: 0, y: 230, w: 1080, h: 250, color: '#000', opacity: [[0, 0.45]] },
+    { type: 'text', from: 0, to: plateFrom, text: 'It takes two keys\nto make you cry.', x: 40, y: 262, w: 1000, size: 84, font: 'bold', color: '#fff', fade: 0.01 },
+    { type: 'text', from: 0, to: plateFrom, text: 'Photo: Ocdp, CC0, Wikimedia Commons', x: 40, y: 1540, w: 1000, size: 34, font: 'sans', color: '#fff', align: 'right', fade: 0.01 },
+    // 2 the relay plate, key two not drawn yet
+    img('b1/plate-hidden.png', plateFrom, bridge),
+    tag(plateFrom + 0.3, bridge, 'KEY 1: alliinase', k1x - 250, k1y - 54, NAVY),
+    tag(v.l2!.at + 3.0, reveal + 0.2, 'sulfenic acid', dx + 40, dy - 50, AMBER, 40),
+    note(plateFrom, bridge, 'Illustration, AI-generated diagram', 1590),
+    // 3 the reveal: the drop travels on, key two fades in and fires, the plume rises
+    img('b1/drop.png', reveal - 0.15, reveal + 0.75, { dy: [[reveal - 0.15, 0], [reveal + 0.6, 230]], opacity: [[reveal - 0.15, 0], [reveal, 1], [reveal + 0.5, 1], [reveal + 0.75, 0]] }),
+    img('b1/key2.png', reveal + 0.3, bridge, { opacity: [[reveal + 0.3, 0], [reveal + 0.8, 1], [silence, 1], [silence + 0.5, 0]] }),
+    img('b1/plume.png', reveal + 0.8, bridge, { dy: [[reveal + 0.8, 70], [reveal + 1.8, 0]], opacity: [[reveal + 0.8, 0], [reveal + 1.6, 1], [silence + 0.6, 1], [silence + 1.8, 0.18]] }),
+    tag(reveal + 0.5, silence, 'KEY 2: LFS', k2x - 40, k2y + 66, '#B07A00'),
+    tag(v.l3r!.at + 3.6, silence, 'tear factor', px + 120, py - 60, AMBER, 40),
+    note(reveal + 0.5, silence, 'LFS first reported 2002 (Imai et al.),\nas described by Eady et al. 2008', 1430),
+    // 4 silenced: the SAME plate, key two dashed, the plume thins but does not vanish
+    img('b1/plate-silenced.png', silence, bridge, { opacity: [[silence, 0], [silence + 0.5, 1]] }),
+    { type: 'media', kind: 'image', src: 'b1/plume.png', from: silence + 0.5, to: bridge, opacity: [[silence + 0.5, 1], [silence + 1.8, 0.18]] },
+    tag(silence + 1.4, bridge, 'LFS silenced', k2x - 40, k2y + 66, RED),
+    ...stat(60, 575, 'LFS activity', '1,544-fold', NAVY), ...stat(60, 780, 'Tear factor', '28-fold', RED),
+    note(silence + 0.6, bridge, 'Eady et al., Plant Physiology 2008; bulb, glasshouse plants', 1400),
+    note(silence + 0.6, bridge, 'To the authors, these onions smelled sweeter.\nNo formal taste test (as of 2008).', 1460),
+    // 5 the sulfur went elsewhere
+    { type: 'arrow', from: elsewhere, to: bridge, draw: 0.6, color: AMBER, width: 10, d: `M ${ax + 20} ${ay + 10} C ${ax + 200} ${ay + 40}, ${ax + 260} ${ay + 120}, ${ax + 270} ${ay + 210} M ${ax + 248} ${ay + 190} l 24 34 l 20 -38` },
+    tag(elsewhere + 0.4, bridge, 'thiosulfinates', ax + 90, ay + 240, AMBER, 40),
+    // 6 bridge: from research plants to the reader's knife
+    { type: 'rect', from: bridge, to: knife, x: 0, y: 0, w: 1080, h: 1920, color: PAPER },
+    img('b1/plate-silenced.png', bridge, knife, { opacity: [[bridge, 1], [bridge + 0.4, 0.28]] }),
+    tag(bridge + 0.2, knife, 'glasshouse research plants, 2008', 170, 650, NAVY, 40),
+    { type: 'text', from: v.l5!.at + 1.8, to: knife, text: 'What you can change:', x: 40, y: 930, w: 1000, size: 64, font: 'bold', color: NAVY },
+    { type: 'text', from: v.l5!.at + 2.4, to: knife, text: 'your knife.', x: 40, y: 1010, w: 1000, size: 84, font: 'bold', color: RED },
+    // 7 the knife: an illustration of what the lab measured, with deterministic droplets
+    img('b1/knife.png', knife, endAt),
+    { type: 'text', from: knife, to: endAt, text: 'Sharp vs blunt: the droplets', x: 40, y: 190, w: 1000, size: 52, font: 'bold', color: NAVY },
+    { type: 'text', from: knife, to: endAt, text: 'Illustration', x: 40, y: ktop + 14, w: 1000, size: 34, font: 'bold', color: '#FFF6E5', bg: 'rgba(27,42,74,0.85)', align: 'left' },
+    { type: 'droplets', from: knife + 0.5, to: endAt, x: 236, y: ktop + 200, n: 6, seed: 7, spread: 1.0, speed: 380 },
+    { type: 'droplets', from: knife + 0.5, to: endAt, x: 836, y: ktop + 215, n: 26, seed: 11, spread: 2.2, speed: 820 },
+    tag(knife + 2.0, endAt, 'sharp: fewer, slower', 120, ktop + kh + 36, NAVY),
+    tag(knife + 3.0, endAt, 'blunt: more, faster', 560, ktop + kh + 146, RED),
+    note(knife, endAt, 'Wu et al. 2025, preprint arXiv:2505.06016;\nit measured droplets, not tears', 1500),
+    // captions: the narration, line by line
+    ...B1_VO.flatMap((l): Layer[] => {
+      if (l.id !== 'l4') return [{ type: 'caption', from: l.at, to: l.at + l.seconds, text: l.text, y: 1650 }];
+      const e = l.at + l.elsewhereAt;
+      return [{ type: 'caption', from: l.at, to: e - 0.15, text: l.text, y: 1650 }, { type: 'caption', from: e, to: l.at + l.seconds, text: 'The sulfur went elsewhere.', y: 1650 }];
+    }),
+  ];
+  return {
+    layers, seconds: 36.5,
+    end: {
+      from: endAt, title: 'Sources', subtitle: '', bg: '#F6EBD3', ink: '#1E1B18',
+      lines: ['LFS first reported by Imai et al., Nature 2002,', 'as described by Eady et al. 2008 (Imai not read)', 'Eady et al., Plant Physiology 147:2096 (2008)', 'Wu et al. 2025, arXiv:2505.06016 (preprint read)', 'Onion photo: Ocdp, CC0, Wikimedia Commons', 'Diagrams and illustrations are AI-generated.', 'Voiceover is synthetic.'],
+    },
+  };
+}
+export const B1_FOLEY: FoleyCue[] = [{ kind: 'swell', at: 9.6, gain: 0.25 }, { kind: 'plink', at: 10.35, gain: 0.35 }, { kind: 'whoosh', at: 15.4, gain: 0.3 }, { kind: 'slice', at: 28.8, gain: 0.45 }, { kind: 'slice', at: 29.5, gain: 0.45 }];
+
+// ─── entrypoints ─────────────────────────────────────────────────────────────
+
+interface HybridOpts { outDir: string; reviewManifest?: string; stillsOnly?: boolean; root?: string; workDir?: string }
+
+function stage(pub: string, files: Record<string, string>): void {
+  for (const [as, from] of Object.entries(files)) { mkdirSync(path.dirname(path.join(pub, as)), { recursive: true }); copyFileSync(from, path.join(pub, as)); }
+}
+function receiptOf(file: string) {
+  const m = probe(file), loud = loudnessChecked(file);
+  return { file, sha256: shaFile(file), bytes: m.bytes, seconds: Number(m.seconds.toFixed(3)), resolution: `${m.width}x${m.height}`, fps: m.fps, codec: m.codec, audio: m.audio, lufs: loud.lufs, truePeakDb: loud.peak };
+}
+async function finish(proof: Proof, st: ReturnType<typeof openStudio>, film: { layers: Layer[]; end: EndCard; seconds: number }, audio: string, out: string, name: string, status: string, draft: boolean) {
+  mkdirSync(out, { recursive: true });
+  const props: HybridFilmProps = { layers: film.layers, end: film.end, audio, ...(draft ? { draftLabel: `UNAPPROVED DRAFT · ${name}` } : {}) };
+  const frames = Math.round(film.seconds * FPS);
+  if (draft) {
+    const stills = await renderStills(st, 'HybridFilm', props as unknown as Record<string, unknown>, [15, Math.round(frames * 0.3), Math.round(frames * 0.6), frames - 20], `${name}-draft`, { outDir: out, scale: 0.5 });
+    return { status, stills };
+  }
+  const video = await renderVideo(st, 'HybridFilm', props as unknown as Record<string, unknown>, frames, name, { outDir: out, audio: 'normalise', crf: 16 });
+  const cover = path.join(out, `${name}-cover.png`);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', proof === 'a1' ? '0.6' : '0.5', '-i', video, '-frames:v', '1', cover]);
+  contactSheet(video, path.join(out, `${name}-contact-1s.jpg`), 1);
+  return { status, video: receiptOf(video), cover: { file: cover, sha256: shaFile(cover) } };
+}
+
+/** A1 "The Note". The gate runs first: nothing is staged or rendered without a current independent review. */
+export async function makeHybridNote(opts: HybridOpts) {
+  const root = opts.root ?? HYBRID_STUDIO;
+  const { status, review } = finalProductionGate(opts, hybridSubject('a1', root));
+  const a1 = path.join(root, 'A1-the-note'), prod = path.join(a1, 'production');
+  const st = openStudio('hybrid', 'a1-the-note', '2026-12-08', opts.workDir ?? path.join(prod, '_render'), { brand: 'recipefix', brandMark: false });
+  const sel = (JSON.parse(readFileSync(path.join(prod, 'selection.json'), 'utf8')) as { shots: Record<string, { take: string }> }).shots;
+  const clips = path.join(prod, 'clips'), frames = path.join(prod, 'frames'), ov = path.join(a1, 'storyboard-v2/overlays');
+  const boards = ['k1v2-hook', 'k2v2-books-try', 'k2b-books-fail', 'k4-attempt-inside', 'k5-sealed'];
+  stage(st.pub, {
+    ...Object.fromEntries(boards.map((b) => [`a1/board-${b}-1080.png`, path.join(frames, `board-${b}-1080.png`)])),
+    'a1/cutin-slice-alone-1080.png': path.join(frames, 'cutin-slice-alone-1080.png'),
+    ...Object.fromEntries(readdirSync(ov).filter((f) => f.endsWith('.png')).map((f) => [`a1/${f}`, path.join(ov, f)])),
+    'a1/paid-s0506.mp4': path.join(clips, `paid-${sel.s0506!.take}.mp4`), 'a1/paid-s09.mp4': path.join(clips, `paid-${sel.s09!.take}.mp4`), 'a1/paid-s10.mp4': path.join(clips, `paid-${sel.s10!.take}.mp4`),
+    'a1/bridge.mp4': path.join(clips, 'bridge.mp4'),
+  });
+  const film = a1Timeline({ swing: JSON.parse(readFileSync(path.join(clips, 'note-track.json'), 'utf8')), bridge: JSON.parse(readFileSync(path.join(clips, 'bridge-note-track.json'), 'utf8')) });
+  const foley = renderFoley(path.join(st.dir, 'foley'), A1_FOLEY);
+  mkdirSync(path.join(st.pub, 'audio'), { recursive: true });
+  mixTimeline({ inputs: foley.inputs, seconds: film.seconds, out: path.join(st.pub, 'audio/a1.wav') });
+  const res = await finish('a1', st, film, 'audio/a1.wav', opts.outDir, status === 'approved_for_final' ? 'A1-the-note-final' : 'A1-the-note', status, status !== 'approved_for_final');
+  return { ...res, preproductionReview: review ? { producer: review.producer, reviewers: review.reviews.map((r) => r.reviewer) } : null, foley: foley.assets, staged: st.pub };
+}
+
+/** B1 "The Onion's Second Key". The gate runs first. */
+export async function makeHybridOnion(opts: HybridOpts) {
+  const root = opts.root ?? HYBRID_STUDIO;
+  const { status, review } = finalProductionGate(opts, hybridSubject('b1', root));
+  const prod = path.join(root, 'B1-onion-second-key/production'), plates = path.join(prod, 'plates'), takes = path.join(prod, 'takes');
+  const st = openStudio('hybrid', 'b1-onion-second-key', '2026-12-08', opts.workDir ?? path.join(prod, '_render'), { brand: 'recipefix', brandMark: false });
+  if (!existsSync(path.join(plates, 'plates.json'))) throw new Error(`Build the plates first: python3 -I tools/hybrid/b1_plates.py ${root} ${plates}`);
+  stage(st.pub, Object.fromEntries(['onion', 'plate-hidden', 'plate-silenced', 'plume', 'key2', 'drop', 'knife'].map((f) => [`b1/${f}.png`, path.join(plates, `${f}.png`)])));
+  for (const l of B1_VO) {
+    const f = path.join(takes, `b1-el-brand-${l.id}.mp3`);
+    const d = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { encoding: 'utf8' }));
+    if (Math.abs(d - l.seconds) > 0.05) throw new Error(`Narration ${l.id} is ${d.toFixed(3)} s, not the ${l.seconds} s the cut was timed to: re-measure and recut`);
+  }
+  const film = b1Timeline();
+  const foley = renderFoley(path.join(st.dir, 'foley'), B1_FOLEY);
+  mkdirSync(path.join(st.pub, 'audio'), { recursive: true });
+  mixTimeline({ inputs: [...B1_VO.map((l) => ({ file: path.join(takes, `b1-el-brand-${l.id}.mp3`), at: l.at, gain: 1 })), ...foley.inputs], seconds: film.seconds, out: path.join(st.pub, 'audio/b1.wav'), lastWordEnd: B1_VO[5].at + B1_VO[5].seconds });
+  const res = await finish('b1', st, film, 'audio/b1.wav', opts.outDir, status === 'approved_for_final' ? 'B1-onion-second-key-final' : 'B1-onion-second-key', status, status !== 'approved_for_final');
+  return { ...res, preproductionReview: review ? { producer: review.producer, reviewers: review.reviews.map((r) => r.reviewer) } : null, foley: foley.assets, staged: st.pub };
+}

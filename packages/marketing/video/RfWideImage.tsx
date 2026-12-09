@@ -8,7 +8,7 @@ import { FONTS } from './kit.js';
 export interface RfWideImageProps { [k: string]: never }
 
 const SERIF = "'Instrument Serif', serif", SANS = 'Inter, sans-serif';
-const INK = '#1F1A17', CREAM = '#F5EDE4', TERRA = '#C1714F', DEEP = '#A65336', LINE = 'rgba(31,26,23,0.12)';
+const INK = '#1F1A17', CREAM = '#F5EDE4', DEEP = '#A65336', LINE = 'rgba(31,26,23,0.12)';
 const PX = 30;
 const ROUNDS = [6, 8, 10, 12];
 const area = (d: number) => Math.PI * (d / 2) ** 2;
@@ -43,17 +43,17 @@ export const RfWideImage: React.FC<RfWideImageProps> = () => {
             </svg>
             <div style={{ position: 'absolute', left: 0, right: 0, top: w / 2 - 38, textAlign: 'center', ...NUM }}>
               <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: d >= 10 ? 44 : 36, color: INK, letterSpacing: -0.5 }}>{d} in</div>
-              <div style={{ fontFamily: SANS, fontSize: d >= 10 ? 30 : 26, color: 'rgba(31,26,23,0.82)' }}>{Math.round(area(d))} sq in</div>
+              <div style={{ fontFamily: SANS, fontSize: d >= 10 ? 36 : 30, color: 'rgba(31,26,23,0.82)' }}>{Math.round(area(d))} sq in</div>
             </div>
           </div>
         );
       })}
       <div style={{ position: 'absolute', left: 0, right: 0, top: baseline + 22, height: 3, background: INK, opacity: 0.0 }} />
       <div style={{ position: 'absolute', left: 80, right: 80, top: 726, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', fontFamily: SANS, ...NUM }}>
-        <div style={{ fontSize: 36, lineHeight: 1.32, color: INK, maxWidth: 980 }}>
-          A 12 in round holds about <span style={{ fontWeight: 600, color: DEEP }}>4 times</span> a 6 in round ({Math.round(area(12))} ÷ {Math.round(area(6))}). Area is π × radius × radius.
+        <div style={{ fontSize: 40, lineHeight: 1.28, color: INK, maxWidth: 1000 }}>
+          A 12 in round holds about <span style={{ fontWeight: 600, color: DEEP }}>4 times</span> a 6 in round ({Math.round(area(12))}{'\u00a0÷\u00a0'}{Math.round(area(6))}{'). Area is π\u00a0×\u00a0radius\u00a0×\u00a0radius.'}
         </div>
-        <div style={{ fontSize: 26, lineHeight: 1.3, color: 'rgba(31,26,23,0.78)', textAlign: 'right', maxWidth: 420 }}>One grid square is 1 inch. Same batter depth assumed.</div>
+        <div style={{ fontSize: 36, lineHeight: 1.25, color: 'rgba(31,26,23,0.82)', textAlign: 'right', maxWidth: 400 }}>One grid square is 1 inch. Same batter depth assumed.</div>
       </div>
     </AbsoluteFill>
   );
