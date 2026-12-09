@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { mixTimeline, tailFade, TAIL_FADE_SECONDS, TAIL_RING_SECONDS } from './foley.js';
+import { mixTimeline, renderFoley, tailFade, TAIL_FADE_SECONDS, TAIL_RING_SECONDS } from './foley.js';
 import { tmpDir } from './critique/tmpDirs.js';
 
 const meanDb = (wav: string, from: number, to: number): number => {
@@ -22,5 +22,20 @@ describe('mix tail', () => {
     expect(meanDb(plain, 4.6, 6)).toBeGreaterThan(-40);          // without the fade the sound runs to the cut
     expect(meanDb(faded, 4.6, 6)).toBeLessThan(-60);              // with it the last 1.4 s are silent
     expect(meanDb(faded, 0.5, 2.5)).toBeGreaterThan(-40);          // speech and foley before the last word are untouched
+  });
+});
+
+describe('held foley', () => {
+  it('hum holds at level for the requested duration and only fades in its last 0.4 s', () => {
+    const dir = tmpDir('hum-');
+    const { inputs } = renderFoley(dir, [{ kind: 'hum', at: 0, seconds: 6 }]);
+    const wav = inputs[0]!.file;
+    const seconds = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', wav], { encoding: 'utf8' }));
+    expect(seconds).toBeCloseTo(6, 1);
+    const early = meanDb(wav, 0.5, 1.5);
+    const late = meanDb(wav, 4.5, 5.5);
+    expect(early).toBeGreaterThan(-20);                 // audible, not a fading blip
+    expect(Math.abs(late - early)).toBeLessThan(1.5);   // steady: still at level a second before the end
+    expect(meanDb(wav, 5.9, 6)).toBeLessThan(late - 6); // and it does fade at the very end
   });
 });

@@ -46,6 +46,7 @@ import { loadIdeas, LEDGER_FILE, openRun, REPO_ROOT, SPEND_CAP_USD } from './run
 import { localDate, relRepo } from './studio.js';
 import { claimById, isQuotable, loadKnowledgePack, productPostsPaused } from './knowledge.js';
 import { Ledger } from './ledger.js';
+import { jobsCommand } from './generationCli.js';
 import { commandBrand } from './cliBrand.js';
 
 function report(r: { id: string; qa: { passed: boolean; checks: Array<{ id: string; passed: boolean; detail: string; problems: string[] }> }; cost_usd: number; outputs: unknown }): void {
@@ -540,6 +541,11 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (cmd === 'jobs') {
+    await jobsCommand(rest);
+    return;
+  }
+
   if (cmd === 'ledger') {
     const ledger = new Ledger(LEDGER_FILE, SPEND_CAP_USD);
     for (const e of ledger.entries()) console.log(`${e.at} ${e.run.padEnd(16)} ${e.provider}/${e.model} ${e.purpose} $${e.usd.toFixed(4)}`);
@@ -547,7 +553,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  console.log('usage: pnpm mk <brief|plan|make|gate|ledger>');
+  console.log('usage: pnpm mk <brief|plan|make|gate|ledger|jobs>');
   process.exitCode = 1;
 }
 
