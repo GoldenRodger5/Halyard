@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- local-only pilot script run by hand: stdout is its interface */
 import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { openStudio, renderStills } from './studio.js';

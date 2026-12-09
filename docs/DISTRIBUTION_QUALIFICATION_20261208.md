@@ -230,5 +230,6 @@ Hosted-database safety: neither this migration nor `20261208150000` calls `publi
 | `apps/worker/src/handlers/generate.ts` (conversion history) | Switched to the acquisition family at 72 h via `historicalConversion.ts`. |
 | `apps/web/src/lib/queries.ts` `getLibrary` | Switched to the three family scores (the function has no caller today). |
 | `apps/worker/src/handlers/learn.ts` | Already read family scores. |
-| Repost cooldown, explorer | Not readers: cooldown is time-based (`eligible_for_repost_at`); no explorer reads the score. |
+| Repost cooldown | Not a table reader, but the cooldown LENGTH is the blended score: `handlers/index.ts` passes the freshly computed blended `score.score` to `repostEligibleAt` (45/60/90 days) and writes `content_items.eligible_for_repost_at`. Nothing reads that column today (no repost scheduler; only the index exists), so it decides nothing yet. Left as is and documented (review 2026-12-08, `release/qualify-20261208`): before any repost path reads `eligible_for_repost_at`, switch the input to a family score, which needs the owner's family choice (`CREATIVE_LEARNING_FAMILY`). |
+| Explorer, dashboards | No explorer or web dashboard reads `performance_scores`; `legacyScoreReaders.test.ts` pins that the only code naming the table is the scoring INSERT. |
 | `handlers/index.ts` writer | Kept. `performance_scores` is not deleted. |

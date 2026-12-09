@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- local-only pilot script run by hand: stdout is its interface */
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { requireLedgerOwnerApproval, copySha256, type PublicationSnapshot } from '@halyard/core/publicationApproval';
 import { runCritiqueCli } from './cli.js';
 import { addReview, recordCheckRun, resolveFinding, type ReviewInput } from './ops.js';
-import { buildOwnerAttestation, AttestationRefused } from './ownerAttestation.js';
+import { buildOwnerAttestation } from './ownerAttestation.js';
 import { folderVersion } from './folder.js';
 import { loadView } from './store.js';
 import { tmpDir } from './tmpDirs.js';

@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- local-only pilot script run by hand: stdout is its interface */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mkdirSync } from 'node:fs';

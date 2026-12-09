@@ -186,7 +186,7 @@ export function buildBake() {
   };
   const toWorld = (l: V3, t: number): V3 => {
     const s = pipAt(t);
-    const c = rad(s.pitch); let y = l[1] * Math.cos(c) - l[2] * Math.sin(c), z = l[1] * Math.sin(c) + l[2] * Math.cos(c);
+    const c = rad(s.pitch); const y = l[1] * Math.cos(c) - l[2] * Math.sin(c); let z = l[1] * Math.sin(c) + l[2] * Math.cos(c);
     const b = rad(s.lean); const x = l[0] * Math.cos(b) + z * Math.sin(b); z = -l[0] * Math.sin(b) + z * Math.cos(b);
     const a = rad(s.yaw);
     return [s.x + x * Math.cos(a) - y * Math.sin(a), s.y + x * Math.sin(a) + y * Math.cos(a), z + s.lift];
@@ -243,7 +243,6 @@ export function buildBake() {
   const camAt = (t: number) => {
     const pipHead = (tt: number): V3 => toWorld([0, 0, 0.3], tt);
     const sh = SHOTS.find((s) => t >= s.from && t < s.to) ?? SHOTS[SHOTS.length - 1]!;
-    const u = t - sh.from;
     switch (sh.id) {
       case 'sneak': return camTrack([{ t: 0, p: [-0.12, -0.72, 0.26], target: [0.05, 0.55, 0.5], fov: 50, fstop: 3.0, focus: 1.3 }, { t: 3.4, p: [0.32, -0.62, 0.27], target: [0.52, 0.58, 0.46], fov: 48, fstop: 3.0, focus: 1.25 }], t);
       case 'back-glow': return camTrack([{ t: 3.4, p: [0.5, 0.1, 0.14], target: [0.62, 1.15, 0.6], fov: 64, fstop: 1.8, focus: 0.45 }, { t: 4.1, p: [0.52, 0.14, 0.16], target: [0.64, 1.16, 0.72], fov: 62, fstop: 1.8, focus: 1.1 }, { t: 4.9, p: [0.54, 0.2, 0.2], target: [0.66, 1.18, 0.82], fov: 60, fstop: 1.8, focus: 1.05 }], t);
@@ -257,11 +256,10 @@ export function buildBake() {
       case 'light-on': return camTrack([{ t: 23.8, p: [0.35, -1.0, 0.6], target: [0.8, 0.6, 0.72], fov: 38, fstop: 2.4, focus: 1.8 }, { t: 25.8, p: [0.44, -1.1, 0.62], target: [0.87, 0.6, 0.7], fov: 47, fstop: 2.6, focus: 2.0 }, { t: 29.3, p: [0.44, -1.1, 0.62], target: [0.87, 0.6, 0.7], fov: 47, fstop: 2.6, focus: 2.0 }], t);
       default: return camTrack([{ t: 29.3, p: [0.44, -1.1, 0.62], target: [0.87, 0.6, 0.7], fov: 47, fstop: 2.6, focus: 2.0 }, { t: SECONDS, p: [0.42, -1.15, 0.62], target: [0.87, 0.6, 0.71], fov: 45, fstop: 2.6, focus: 2.05 }], t);
     }
-    void u;
   };
 
   const frames: Frame[] = [];
-  const tailPos = [[0, 0, 0], [0, 0, 0]]; const tailVel = [[0, 0, 0], [0, 0, 0]]; let prevKnot: V3 | null = null;
+  const tailPos = [[0, 0, 0], [0, 0, 0]]; const tailVel = [[0, 0, 0], [0, 0, 0]];
   for (let i = 0; i < FRAMES; i++) {
     const t = i / FPS;
     const s = pipAt(t); const sxy = 1 / Math.sqrt(1 + s.stretch); void sxy;
@@ -282,14 +280,12 @@ export function buildBake() {
     // headband tails trail the knot on a spring (world space, solved in order)
     const knot = toWorld([-0.115, 0.014, bodyZ - 0.135 + 0.078 + 0.135 - 0.135], t);
     const kn: V3 = [knot[0], knot[1], knot[2]];
-    prevKnot = kn;
     const tail = [0, 1].map((j) => {
       const rest: V3 = [kn[0] + (j ? 0.0 : -0.01), kn[1] + 0.05, kn[2] - 0.04 - 0.03 * j];
       for (let k = 0; k < 3; k++) { const p = tailPos[j]!; const v = tailVel[j]!; for (let a = 0; a < 3; a++) { const acc = (rest[a]! - p[a]!) * 900 - v[a]! * 22; v[a]! += acc * (1 / 90); p[a]! += v[a]! / 90; } }
       if (i === 0) { tailPos[j] = [...rest]; tailVel[j] = [0, 0, 0]; }
       return toLocal([tailPos[j]![0]!, tailPos[j]![1]!, tailPos[j]![2]!], t).map((v, a) => v - (a === 0 ? -0.115 : a === 1 ? 0.014 : bodyZ - 0.135 + 0.078)) as unknown as V3;
     });
-    void prevKnot;
     const pl = (): Frame['plate'] => {
       if (t < 18.0) return { p: PLATE, rot: [0, 0, 0], smash: 0, note: 1, cherry: 1 };
       // after the dark: the plate is in his hands, cake wrecked

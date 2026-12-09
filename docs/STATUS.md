@@ -1,3 +1,19 @@
+## December 8 late - release qualification branch (`release/qualify-20261208`)
+
+Docs reconciled (manager docs 7abe7f9a and deploy packet #162 merged; conflicts in STATUS, BUILD-PLAN and CANON kept both sides, newest first). `provider_capabilities.method` fixed in code: a confirmed publication is now `live_api`, no migration. Reusable `scripts/release/qualify-candidate.sh` (disposable Postgres, every migration from scratch, momentcircuit RLS invariance across 150000/170000, types, vitest, tsc, lint, builds). It found and this branch fixed: stale `types.gen.ts`, undocumented `DECK_WORK_DIR`, 12 per-package lint errors. Open: root `eslint .` (CI) has 23 errors in `packages/marketing/video/` compositions. Receipt: `production/HALYARD_QUALIFICATION_RECEIPT_20261208.md`; packet gains worker suspension (4a) and forward-fix rollback (5a), final SHA placeholder. Nothing deployed.
+
+## December 8 evening - integration candidate, deployment packet, classifications
+
+Candidate `integration/20261208` (cbe4604a) holds PRs #149 to #161. Production is unchanged: web 5ffd2216, worker 097a80c6, database marker `20261208003309`. The deployment decision packet (`production/HALYARD_DEPLOYMENT_PACKET_20261208.md`) gives the only safe order (migrations 150000 and 170000, then the worker within minutes because the old `learn` upsert targets the index 150000 replaces, then the web via the merge to main), per-layer verification and rollback. Owner approval pending; nothing executed. Generation, publishing and token refresh remain OFF. Exit-criteria classification: `NEXT_PHASE_EXECUTION_20261208.md` section 11. Hybrid studio: ledger reservation and generation lifecycle (#160); proofs A1 and B1 approved past the rough-cut gate, C held; paid video blocked on a video key and the $15 marketing cap (owner decision packet in the final report).
+
+## December 8 — owner opens paid creative generation
+
+[Paid-enabled hybrid creative studio](PAID_HYBRID_CREATIVE_STUDIO_20261208.md) supersedes the previous blanket no-paid-generation restriction for bounded authorized creative work. Use quality-first model/asset/voice/video routing with existing budgets and isolated reservations; no cap increase, subscription, publication or global switch activation implied. The earlier pipeline gates, historical evidence and other phase plans remain in force.
+
+## December 8 — creative pipeline convergence and quality recovery
+
+Read [pipeline convergence plan](CREATIVE_PIPELINE_CONVERGENCE_20261208.md). The failed premium pilot (1/7 pass) changes H1/H2/H3 execution: enforce existing independent preproduction gates, improve asset/art direction, add rough-cut review, and prove three distinct formats before scaling. Preserve historical evidence and the current campaign. Other phase plans and owner-only controls remain in force.
+
 ## December 8 - second-brand proof: one KinoLog asset through the shared pipeline by explicit product id
 
 Branch `brand/kinolog-proof-20261208`, into `integration/20261208`. Nothing was published, deployed, scheduled or paid for: no model, voice, image or stock call, no token refresh, no account touched. Evidence is local tests, mutation runs and files under `/Volumes/T9/Halyard-media/claude-20261208-kinolog-proof/`.

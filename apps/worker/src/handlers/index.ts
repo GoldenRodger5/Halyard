@@ -6,16 +6,13 @@ import {
   attributionReadiness,
   fetchAttribution,
   getAdapter,
-  openToken,
   repostEligibleAt,
   scorePosts,
   unmeasured,
   refreshDueTokens,
   type PlatformId,
-  type PublishAccount,
 } from '@halyard/core';
 import type { JobKind } from '@halyard/db';
-import { PermanentJobFailure } from '../poller.js';
 import type { Job, HandlerContext, JobHandler } from '../poller.js';
 import { classifyObservationFailure, recordAccountObservation } from '../observations.js';
 import { publishHandler } from './publish.js';

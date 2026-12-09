@@ -214,7 +214,7 @@ export class Ledger {
       } catch (e) {
         if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
         this.breakStaleLock(lock);
-        if (Date.now() > deadline) throw new Error(`Ledger lock ${lock} is held; gave up after ${this.options.lockTimeoutMs} ms.`);
+        if (Date.now() > deadline) throw new Error(`Ledger lock ${lock} is held; gave up after ${this.options.lockTimeoutMs} ms.`, { cause: e });
         sleep(5);
       }
     }
