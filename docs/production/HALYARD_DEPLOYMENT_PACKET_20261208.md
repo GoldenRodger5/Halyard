@@ -3,6 +3,10 @@
 Prepared 2026-12-08 by the root coordinator. Status: OWNER APPROVAL PENDING. Nothing in this
 packet has been executed. Publishing, generation and token refresh stay OFF through every step.
 
+**Final candidate SHA: `<FINAL SHA - to be named by the coordinator>`. Qualification receipt for
+it: `<link/summary from scripts/release/qualify-candidate.sh at that SHA>`** (current branch receipt:
+`HALYARD_QUALIFICATION_RECEIPT_20261208.md`). Until both are filled, this packet is not executable.
+
 ## 1. What would ship
 
 | Surface | Production now | Candidate |
@@ -47,6 +51,7 @@ outcome), #156 KinoLog brand isolation, #157 integration gates.
 
 ## 4. Steps (each needs the owner's go)
 
+0. **Suspend the worker** (section 4a). Verify zero running jobs and no fresh heartbeat.
 1. **Apply migrations** `20261208150000` and `20261208170000`, in that order, through the
    approved migration path for the hosted project. Verify: marker = `20261208170000`;
    `publications_outcome_check` exists; `publication_delete_attempts` exists with RLS
@@ -63,7 +68,60 @@ outcome), #156 KinoLog brand isolation, #157 integration gates.
 4. **Post-deploy readback**: switches still off; no row in `publications`; no outbound
    provider call in worker logs.
 
-## 5. Rollback
+## 4a. Suspend the worker before the migrations
+
+The worker has no pause switch of its own: `apps/worker/src/index.ts` reads only `WORKER_ID`,
+`DATABASE_URL`/`SUPABASE_DB_URL` and `PG_POOL_MAX`, and `claim_next_job()` freezes only the eight
+paid kinds while `settings.generation_enabled` is false (migration `20261003033910`). Unpaid kinds
+(`collect_metrics`, `score_performance`, `learn`, the scheduler's periodic enqueues) still run. So
+the suspension is platform level. No DB pause migration is added for this release.
+
+1. **Zero in flight (read-only):** `select count(*) from jobs where status = 'running'` must be 0.
+   If not, wait for the job(s) to finish. `Poller.stop()` does not wait for an in-flight job: a
+   SIGTERM mid-job leaves the row `running` with a stale lock.
+2. **Remove the active deployment** of Railway service `8119f081` (env `8a9df53d`): dashboard,
+   deployment `5ca3f97c` > Remove, or `railway down --service 8119f081` from a shell linked to that
+   project and environment. This sends SIGTERM (the worker stops its scheduler and poller and ends
+   its pool); the service, its variables (`HALYARD_TOKEN_REFRESH=off` included), its source pin and
+   the image stay. `restartPolicyType: ALWAYS` restarts a crashed container, not a removed
+   deployment. Do not scale replicas or edit variables to achieve this.
+3. **Verify stopped (read-only):** `select worker_id, last_seen_at from worker_heartbeats order by
+   last_seen_at desc limit 3`: no row newer than the removal after 3 minutes; `jobs` with
+   `status = 'running'` still 0; Railway shows no active deployment for the service.
+4. Apply the migrations (section 4, step 1).
+5. **Resume = step 2 of section 4**: deploy the candidate SHA to the same service. That creates the
+   new deployment; there is no separate un-suspend. Verify the heartbeat as in section 4.
+
+If the new worker cannot be deployed within the window, redeploy `5ca3f97c` (Railway > deployment
+> Redeploy) to restore the old worker against the new schema. Old code only fails in `learn`'s
+upsert, which has no rows to process (section 2); every other old path ignores the new columns.
+
+## 5a. Forward-fix rollback strategy (preferred over section 5)
+
+Default response to a defect after this deploy is a reviewed forward fix from the candidate, not a
+rollback, because:
+
+- A web rollback to 5ffd2216 re-opens the bootstrap-route gaps fixed in #150 (secret-less
+  bootstrap routes; generation gate ordering). Never use web rollback as the first move; if the web
+  is broken, revert the offending commit on `integration` (or `main`) and redeploy, keeping #150.
+- The DB rollback for 170000 discards typed outcomes, replacement links and delete-attempt
+  history; 150000 has no rollback. Both are additive for every old reader, so the database never
+  needs to go back for the old code to run (except `learn`, idle).
+
+Ladder, smallest first:
+
+1. **Stop the damage without code:** keep `publishing_enabled = false` and generation off (they
+   are already off); suspend the worker as in 4a if the worker is the cause.
+2. **Forward fix:** branch from the deployed SHA, fix, run
+   `scripts/release/qualify-candidate.sh` (or the focused steps for the touched area), PR into
+   `integration`, merge to `main`, redeploy worker and web. A schema defect is fixed by a NEW forward
+   migration (never by editing 150000/170000), which also bumps `schema_version`.
+3. **Worker-only revert:** redeploy `5ca3f97c` (safe against the new schema, section 2). Web stays.
+4. **Web revert of a single commit** (not a deployment rollback), keeping #150's commits.
+5. **Destructive DB rollback** (`HALYARD_TYPED_OUTCOME_ROLLBACK_20261208.sql`) only on an owner
+   decision, after export, after the worker is on code that does not read the typed columns.
+
+## 5. Rollback (last resort; see 5a first)
 
 | Layer | How | Notes |
 |---|---|---|
@@ -81,14 +139,18 @@ forward instead.
 - `HALYARD_PUBLICATION_APPROVAL_KEY` is not set on Vercel production. Approval signing,
   operator CLI authority and X deletion authorization all refuse without it (fail-closed).
   It must be entered by the owner before the first canary, not as part of this deploy.
-- `provider_capabilities.method` allows `live_api`, `dry_run`, `manual`; `reconcileDelivery`
-  writes `real_publication`. Decide the vocabulary before the first reconciliation.
+- RESOLVED in `release/qualify-20261208` (2b7e890f): `reconcileDelivery` now writes
+  `provider_capabilities.method = 'live_api'` (a publication observed through the provider's live
+  API), which the existing check allows. No migration; tested against the real constraint.
 - X API rate limits and per-call cost are not in the repo; document them before scheduled
   X publication or deletion is used.
 - Instagram and Threads permalinks use shortcodes, so metrics for manually reconciled posts on
   those platforms stay `unavailable` until a media-id lookup exists. They are not recorded as zero.
 
 ## 7. Qualification receipt
+
+Superseded for the final candidate by `HALYARD_QUALIFICATION_RECEIPT_20261208.md` and its rerun at
+the final SHA (`scripts/release/qualify-candidate.sh`). Kept below as the record for cbe4604a.
 
 Candidate SHA: **cbe4604a** (`integration/20261208` after #158, #160 and #161). 66a7c1da differs from
 ee42bd6d only in five test files; cbe4604a adds the hybrid studio pipeline (#160: ledger reservation,
