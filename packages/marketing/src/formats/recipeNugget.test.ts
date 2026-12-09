@@ -13,7 +13,7 @@ function fixture(tamper: boolean) {
   const manifest = path.join(root, 'captures.json');
   writeFileSync(manifest, JSON.stringify({ native: false, kind: 'isolated fixture', recipe: 'Crispy Gluten-Free Chicken Parmesan', sourceHead: 'fixture-only', limitations: ['No actual render or live qualification.'], captures }));
   const native = path.join(root, 'native.png'); writeFileSync(native, bytes);
-  return { capturesManifest: manifest, ingredientCapture: native, outDir: path.join(root, 'output') };
+  return { brand: 'recipefix' as const, capturesManifest: manifest, ingredientCapture: native, outDir: path.join(root, 'output') };
 }
 
 describe('source-bound recipe nugget', () => {

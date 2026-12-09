@@ -12,6 +12,7 @@ import {visualFrameTimes} from '@/lib/momentcircuit/v4-visual-verdict';
 import {buildVerifiedEditPlan} from '@/lib/momentcircuit/edit-planner';
 import {captionCuesFromSourceSpeech,normalizeEditorialCaption,
   normalizeEditorialDecision} from '@/lib/momentcircuit/v4-editorial';
+import {generationRefusal} from '@/lib/switchGates';
 
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
@@ -330,6 +331,10 @@ async function processJob(body:unknown){
 export async function POST(request:NextRequest){
   try{
     authorize(request);
+    // The global generation kill switch: after authentication, before any job is
+    // claimed or any model is called.
+    const switchRefusal=await generationRefusal();
+    if(switchRefusal) return switchRefusal;
     let body:unknown;
     try{body=await request.json();}catch{throw new Error('EDITORIAL_REQUEST_INVALID');}
     if(body&&typeof body==='object'&&!Array.isArray(body)

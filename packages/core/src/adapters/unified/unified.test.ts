@@ -28,6 +28,7 @@ import {
   PublishError,
   type PlatformId,
   type PublishAccount,
+  type PublishAsset,
   type PublishItem,
 } from '../types.js';
 import { X_CONSTRAINTS } from '../x.js';
@@ -98,6 +99,31 @@ function account(over: Partial<PublishAccount> = {}): PublishAccount {
     ...over,
   };
 }
+
+/** A completed TikTok panel. Chosen by a person; the transport never supplies any of it. */
+function tiktokChoice(over: Record<string, unknown> = {}) {
+  return {
+    privacyLevel: 'SELF_ONLY',
+    deliveryMode: 'direct' as const,
+    allowComment: true,
+    allowDuet: true,
+    allowStitch: true,
+    commercialContent: false,
+    brandOrganic: false,
+    brandedContent: false,
+    musicConfirmedAt: '2026-10-01T00:00:00Z',
+    creatorInfoFetchedAt: '2026-10-01T00:00:00Z',
+    ...over,
+  } as never;
+}
+const reelAsset = (over: Partial<PublishAsset> = {}): PublishAsset => ({
+  id: 'v1', publicUrl: 'https://storage.example.com/public/v.mp4', mimeType: 'video/mp4', kind: 'video',
+  width: 1080, height: 1920, durationSeconds: 30, ...over,
+});
+const jpegAsset = (over: Partial<PublishAsset> = {}): PublishAsset => ({
+  id: 'i1', publicUrl: 'https://storage.example.com/public/i.jpg', mimeType: 'image/jpeg', kind: 'image',
+  width: 1080, height: 1350, ...over,
+});
 
 function item(over: Partial<PublishItem> = {}): PublishItem {
   return {
@@ -216,16 +242,21 @@ describe('buildTarget', () => {
     expect(buildTarget('x', item(), account()).targetType).toBe('twitter');
   });
 
-  it('publishes TikTok publicly when the unified transport is verified', () => {
-    const target = buildTarget('tiktok', item({ platform: 'tiktok', format: 'video' }), account());
-    expect(target.isDraft).toBeUndefined();
-    expect(target.privacyLevel).toBe('PUBLIC_TO_EVERYONE');
+  it('never defaults TikTok to public: no chosen privacy means no target at all (H5)', () => {
+    expect(() => buildTarget('tiktok', item({ platform: 'tiktok', format: 'video' }), account())).toThrow(/tiktok_privacy_missing/);
+    expect(() => buildTarget('tiktok', item({ platform: 'tiktok', format: 'video', tiktokOptions: tiktokChoice({ deliveryMode: undefined }) }), account())).toThrow(/tiktok_delivery_mode_missing/);
+  });
+
+  it('models TikTok draft versus direct explicitly through isDraft (H5)', () => {
+    const base = { platform: 'tiktok', format: 'video' } as const;
+    expect(buildTarget('tiktok', item({ ...base, tiktokOptions: tiktokChoice({ deliveryMode: 'draft' }) }), account()).isDraft).toBe(true);
+    expect(buildTarget('tiktok', item({ ...base, tiktokOptions: tiktokChoice({ deliveryMode: 'direct' }) }), account()).isDraft).toBe(false);
   });
 
   it('carries the AI label through to TikTok', () => {
     const target = buildTarget(
       'tiktok',
-      item({ platform: 'tiktok', format: 'video', requiresAiLabel: true }),
+      item({ platform: 'tiktok', format: 'video', requiresAiLabel: true, tiktokOptions: tiktokChoice() }),
       account(),
     );
     expect(target.isAiGenerated).toBe(true);
@@ -237,17 +268,7 @@ describe('buildTarget', () => {
       item({
         platform: 'tiktok',
         format: 'video',
-        tiktokOptions: {
-          privacyLevel: 'PUBLIC_TO_EVERYONE',
-          allowComment: true,
-          allowDuet: true,
-          allowStitch: true,
-          commercialContent: true,
-          brandOrganic: false,
-          brandedContent: true,
-          musicConfirmedAt: '2026-10-01T00:00:00Z',
-          creatorInfoFetchedAt: '2026-10-01T00:00:00Z',
-        },
+        tiktokOptions: tiktokChoice({ privacyLevel: 'PUBLIC_TO_EVERYONE', commercialContent: true, brandedContent: true }),
       }),
       account(),
     );
@@ -265,20 +286,17 @@ describe('buildTarget', () => {
     );
   });
 
-  it('does not inherit the direct YouTube app audit state into Blotato', () => {
-    const unauditedDirectApp = buildTarget(
-      'youtube',
-      item({ platform: 'youtube', format: 'video' }),
-      account(),
-    );
-    expect(unauditedDirectApp.privacyStatus).toBe('public');
-
+  it('defaults YouTube to PRIVATE whatever the direct app audit state says (H5)', () => {
+    const unauditedDirectApp = buildTarget('youtube', item({ platform: 'youtube', format: 'video' }), account());
+    expect(unauditedDirectApp.privacyStatus).toBe('private');
     const auditedDirectApp = buildTarget(
       'youtube',
       item({ platform: 'youtube', format: 'video' }),
       account({ meta: { providerAccountId: 'x', complianceAuditPassed: true } }),
     );
-    expect(auditedDirectApp.privacyStatus).toBe('public');
+    expect(auditedDirectApp.privacyStatus).toBe('private');
+    // Public only on an explicit request.
+    expect(buildTarget('youtube', item({ platform: 'youtube', format: 'video', privacyStatus: 'public' }), account()).privacyStatus).toBe('public');
   });
 
   it('marks a video as a reel, singular, which is the only value the API takes', () => {
@@ -313,7 +331,7 @@ describe('buildTarget', () => {
   it('sends every boolean TikTok requires, not just the interesting ones', () => {
     // Six are required. Omitting them is a rejected request, and the rejection
     // is a validation error rather than anything actionable.
-    const target = buildTarget('tiktok', item({ platform: 'tiktok', format: 'video' }), account());
+    const target = buildTarget('tiktok', item({ platform: 'tiktok', format: 'video', tiktokOptions: tiktokChoice() }), account());
     for (const key of [
       'disabledComments',
       'disabledDuet',
@@ -324,7 +342,7 @@ describe('buildTarget', () => {
     ]) {
       expect(target[key], `TikTok target is missing ${key}`).toBeTypeOf('boolean');
     }
-    expect(target.privacyLevel).toBe('PUBLIC_TO_EVERYONE');
+    expect(target.privacyLevel).toBe('SELF_ONLY');
   });
 
   it('always gives Pinterest a title, which the API requires and search needs', () => {
@@ -337,9 +355,9 @@ describe('buildTarget', () => {
     expect(String(target.title).length).toBeLessThanOrEqual(100);
   });
 
-  it('publishes through Blotato publicly without inheriting the direct adapter audit state', () => {
+  it('sends YouTube privacyStatus on every target and never public by default (H5)', () => {
     const target = buildTarget('youtube', item({ platform: 'youtube', format: 'video' }), account());
-    expect(target.privacyStatus).toBe('public');
+    expect(target.privacyStatus).toBe('private');
     expect(target.shouldNotifySubscribers).toBe(false);
   });
 });
@@ -376,7 +394,7 @@ describe('UnifiedAdapter.publish', () => {
     const { adapter, calls } = adapterFor('tiktok', unverified('blotato', ['tiktok']), () =>
       json({ id: 'should-never-be-called' }),
     );
-    await expect(adapter.publish(item({ platform: 'tiktok' }), [], account())).rejects.toThrow(
+    await expect(adapter.publish(item({ platform: 'tiktok', format: 'video', tiktokOptions: tiktokChoice() }), [reelAsset()], account())).rejects.toThrow(
       /never been verified/,
     );
     // The important half: it did not try first and ask questions later.
@@ -392,7 +410,7 @@ describe('UnifiedAdapter.publish', () => {
     );
     const result = await adapter.publish(
       item({ platform: 'instagram', format: 'image' }),
-      [],
+      [jpegAsset()],
       account({ platform: 'instagram' }),
     );
     expect(result.pending).toBe(true);
@@ -410,7 +428,7 @@ describe('UnifiedAdapter.publish', () => {
       { allowUnverifiedFirstContact: true },
     );
     await expect(
-      adapter.publish(item({ platform: 'instagram' }), [], account({ platform: 'instagram' })),
+      adapter.publish(item({ platform: 'instagram', format: 'image' }), [jpegAsset()], account({ platform: 'instagram' })),
     ).rejects.toThrow(/cannot publish/);
     expect(calls).toHaveLength(0);
   });
@@ -498,8 +516,8 @@ describe('UnifiedAdapter.publish', () => {
     const caps = verifiedFor('tiktok', { publishesPublicly: 'no' });
     const { adapter } = adapterFor('tiktok', caps, () => json({ postSubmissionId: 'post-9' }));
     const result = await adapter.publish(
-      item({ platform: 'tiktok', format: 'video' }),
-      [],
+      item({ platform: 'tiktok', format: 'video', tiktokOptions: tiktokChoice() }),
+      [reelAsset()],
       account({ platform: 'tiktok' }),
     );
     expect(result.mode).toBe('draft');
@@ -511,8 +529,8 @@ describe('UnifiedAdapter.publish', () => {
       json({ postSubmissionId: 'post-9' }),
     );
     const result = await adapter.publish(
-      item({ platform: 'tiktok', format: 'video' }),
-      [],
+      item({ platform: 'tiktok', format: 'video', tiktokOptions: tiktokChoice({ privacyLevel: 'PUBLIC_TO_EVERYONE' }) }),
+      [reelAsset()],
       account({ platform: 'tiktok' }),
     );
     expect(result.mode).toBe('direct');
@@ -684,6 +702,40 @@ describe('UnifiedAdapter.collectMetrics', () => {
     await expect(adapter.collectMetrics({ platformPostId: 'post-1' }, account())).rejects.toMatchObject(
       { kind: 'transient' },
     );
+  });
+});
+
+describe('UnifiedAdapter.metricsAvailability', () => {
+  const build = (apiKey: string | undefined, capabilities: ProviderCapabilities) => {
+    const previous = process.env.BLOTATO_API_KEY;
+    delete process.env.BLOTATO_API_KEY;
+    try {
+      return new UnifiedAdapter({
+        platform: 'instagram',
+        constraints: INSTAGRAM_CONSTRAINTS,
+        capabilities,
+        ...(apiKey ? { apiKey } : {}),
+        fetchImpl: scriptedFetch(() => json({})).fetchImpl,
+      });
+    } finally {
+      if (previous !== undefined) process.env.BLOTATO_API_KEY = previous;
+    }
+  };
+
+  it('is available when the key is set and the provider has a record for the platform', () => {
+    expect(build('key-1', verifiedFor('instagram')).metricsAvailability()).toEqual({ available: true });
+  });
+
+  it('is unavailable, with a reason, when no key is configured', () => {
+    const result = build(undefined, verifiedFor('instagram')).metricsAvailability();
+    expect(result).toMatchObject({ available: false, code: 'provider_no_analytics' });
+    expect(JSON.stringify(result)).toContain('BLOTATO_API_KEY');
+  });
+
+  it('is unavailable, with a reason, when the provider has no record for the platform', () => {
+    const result = build('key-1', unverified('blotato', ['x'])).metricsAvailability();
+    expect(result).toMatchObject({ available: false, code: 'provider_not_verified' });
+    expect(JSON.stringify(result)).toContain('instagram');
   });
 });
 

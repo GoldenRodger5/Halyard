@@ -23,18 +23,21 @@ import { synthWithTimestamps, type TimedWord } from './makeShort.js';
 import { qaStill, qaSocialCaption, tokens } from './qa/image.js';
 import { wer } from './qa/video.js';
 import type { GateCheck } from './copyGate.js';
-import { marketingOpenAIKey } from './openaiKey.js';
+import { generateAndSettle, GenerationStore } from './generationJobs.js';
+import { openAIImageAdapter, RIGHTS } from './providerAdapters.js';
+import { assertCompositionBrand, brandKit, needLogo, needVoice, requireBrand, requireFormatOwner, type BrandId } from './brandKit.js';
 
 export const FPS = 30;
 export const SAFE = { x0: 120, y0: 270, x1: 900, y1: 1250 };
 export const RECIPEFIX_REPO = '/Users/isaacmineo/PROJECT_2025/recipe-fix';
 /** Photos and the logo are read at this RecipeFix commit (main, released 2026-10-26). */
 export const RECIPEFIX_REF = 'a82f8bb9aff1cea7d5539156c807faa2602c9e29';
-const ELEVENLABS_USD_PER_1K = Number(process.env.ELEVENLABS_USD_PER_1K_CHARS || 0.22);
 const VO_CACHE = path.join(RUNS_DIR, '_cache', 'vo');
 
 export interface Studio {
   id: string;
+  /** The product this run is for. Required: nothing downstream may assume one. */
+  brand: BrandId;
   dir: string;
   pub: string;
   ledger: Ledger;
@@ -44,7 +47,14 @@ export interface Studio {
 /** Local calendar date: a run made at 8 pm is today's run, not tomorrow's UTC one. */
 export const localDate = () => new Date().toLocaleDateString('en-CA');
 
-export function openStudio(kind: string, id: string, date = localDate(), runsRoot = RUNS_DIR, opts: { brandMark?: 'recipefix' | null } = {}): Studio {
+/**
+ * `opts.brand` is REQUIRED: a studio is one product's, and the mark it stages is that product's
+ * (or none, when the kit has no logo, as with KinoLog). `brandMark: false` stages no mark for
+ * original work that carries no logo. There is no default product.
+ */
+export function openStudio(kind: string, id: string, date = localDate(), runsRoot = RUNS_DIR, opts: { brand: BrandId; brandMark?: boolean }): Studio {
+  const brand = requireBrand(opts?.brand, `openStudio(${kind}/${id})`);
+  const kit = brandKit(brand);
   const runId = `${kind}-${id}`;
   const dir = path.join(runsRoot, date, runId);
   const pub = path.join(dir, 'public');
@@ -57,11 +67,12 @@ export function openStudio(kind: string, id: string, date = localDate(), runsRoo
   copyFileSync(path.join(path.dirname(require.resolve('@fontsource/lilita-one/package.json')), 'files/lilita-one-latin-400-normal.woff2'), path.join(pub, 'fonts', 'LilitaOne.woff2'));
   // Instrument Serif Italic (SIL OFL), the hand the RecipeFix app writes its replacements and step notes in: the red pen.
   copyFileSync(path.join(path.dirname(require.resolve('@fontsource/instrument-serif/package.json')), 'files/instrument-serif-latin-400-italic.woff2'), path.join(pub, 'fonts', 'InstrumentSerif-Italic.woff2'));
-  const s: Studio = { id: runId, dir, pub, ledger: new Ledger(runsRoot === RUNS_DIR ? LEDGER_FILE : path.join(runsRoot, 'ledger.jsonl'), SPEND_CAP_USD), assets: [] };
-  if (opts.brandMark === null) return s;
-  const mark = gitBytes('LAUNCH_KIT/assets/brand/recipefix-mark-512.png');
-  writeFileSync(path.join(pub, 'brand/recipefix-mark-512.png'), mark);
-  s.assets.push({ id: 'brand/recipefix-mark-512.png', provenance: `recipe-fix ${RECIPEFIX_REF.slice(0, 8)}:LAUNCH_KIT/assets/brand/recipefix-mark-512.png`, licence: 'first-party brand mark', sha256: sha256(mark) });
+  const s: Studio = { id: runId, brand, dir, pub, ledger: new Ledger(runsRoot === RUNS_DIR ? LEDGER_FILE : path.join(runsRoot, 'ledger.jsonl'), SPEND_CAP_USD), assets: [] };
+  if (opts.brandMark === false || !kit.logo) return s;
+  const logo = needLogo(kit);
+  const mark = gitBytes(logo.repoPath);
+  writeFileSync(path.join(pub, logo.file), mark);
+  s.assets.push({ id: logo.file, provenance: `recipe-fix ${RECIPEFIX_REF.slice(0, 8)}:${logo.repoPath}`, licence: 'first-party brand mark', sha256: sha256(mark) });
   return s;
 }
 
@@ -74,6 +85,7 @@ export function gitBytes(file: string, ref = RECIPEFIX_REF): Buffer {
  * 1600² master (centre column; no upscale beyond the cover fit).
  */
 export async function originalPhoto(s: Studio, originalId: string, shape: 'tall' | 'wide' = 'tall'): Promise<string> {
+  requireFormatOwner('originalPhoto (a RecipeFix Original)', 'recipefix', s.brand);
   if (shape === 'wide') {
     const out = `photo-${originalId}-16x9.jpg`;
     const file = path.join(s.pub, out);
@@ -116,25 +128,25 @@ const IMG_CACHE = path.join(RUNS_DIR, '_cache', 'img');
 const IMAGE_USD = Number(process.env.MK_IMAGE_USD || 0.05);
 /** The model RecipeFix's own recipe-image function uses (supabase/functions/recipe-image). */
 const IMAGE_MODEL = process.env.MK_IMAGE_MODEL || 'gpt-image-2.5-sunburst';
+/** The studio's generation job store, beside the ledger it spends on. */
+export const studioGenerations = (s: Studio) => new GenerationStore(path.join(path.dirname(s.ledger.file), '_generations'));
+
 export async function generatedPhoto(s: Studio, prompt: string, name: string, shape: 'wide' | 'tall' = 'wide'): Promise<string> {
+  requireFormatOwner('generatedPhoto (RecipeFix ingredient stills)', 'recipefix', s.brand);
   const size = shape === 'tall' ? '1024x1536' : '1536x1024';
   mkdirSync(IMG_CACHE, { recursive: true });
   const key = sha256(`${IMAGE_MODEL}|${size}|candid-v2|${prompt}`).slice(0, 24);
   const cached = path.join(IMG_CACHE, `${key}.jpg`);
   if (!existsSync(cached)) {
-    const apiKey = marketingOpenAIKey();
-    s.ledger.assertCanSpend(IMAGE_USD);
     // Candid, not catalogue: viewer reviews flagged glossy generated food as "stock/AI" (2026-10-27).
     const full = `${prompt}. Candid photo taken on a phone in a real home kitchen, slightly imperfect framing, everyday light, a little mess, natural colours, not a styled food shoot, no text, no readable brand names, no people, no hands.`;
-    const r = await fetch('https://api.openai.com/v1/images/generations', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: IMAGE_MODEL, prompt: full, size, quality: 'medium', n: 1 }),
-    });
-    if (!r.ok) throw new Error(`OpenAI images ${r.status}: ${(await r.text()).slice(0, 300)}`);
-    const j = (await r.json()) as { data: Array<{ b64_json: string }> };
-    await sharp(Buffer.from(j.data[0]!.b64_json, 'base64')).jpeg({ quality: 90 }).toFile(cached);
-    s.ledger.record({ run: s.id, provider: 'openai', model: IMAGE_MODEL, purpose: `image: ${name}`, units: { images: 1 }, usd: IMAGE_USD, basis: 'image medium 1536x1024 estimate' });
+    // Reserve -> send -> persist -> verify dimensions -> settle at usage, via the generation lifecycle.
+    const store = studioGenerations(s);
+    const record = await generateAndSettle({ store, ledger: s.ledger, adapter: openAIImageAdapter({ store }), commercialRights: RIGHTS.openai, run: s.id }, {
+      brand: s.brand, modelEntryId: 'openai-image-sunburst', provider: 'openai-images', modelId: IMAGE_MODEL, modelVersion: IMAGE_MODEL.replace(/^gpt-image-/, ''),
+      mode: 't2i', prompt: full, aspectRatio: shape === 'tall' ? '2:3' : '3:2', params: { size, quality: 'medium' }, purpose: 'production',
+    }, IMAGE_USD);
+    await sharp(readFileSync(record.media.file)).jpeg({ quality: 90 }).toFile(cached);
   }
   const out = `gen-${name}${shape === 'tall' ? '-tall' : ''}.jpg`;
   copyFileSync(cached, path.join(s.pub, out));
@@ -151,24 +163,16 @@ export interface Voice {
 /** ElevenLabs, cached by exact text: the same words are never paid for twice. */
 export async function voice(s: Studio, text: string, name: string): Promise<Voice> {
   mkdirSync(VO_CACHE, { recursive: true });
-  const key = sha256(`${process.env.ELEVENLABS_VOICE_ID}|eleven_multilingual_v2|${text}`).slice(0, 24);
+  // needVoice throws for a brand with no approved voice. The cache key is unchanged for RecipeFix so existing cached narration still hits.
+  const voiceEnv = needVoice(brandKit(s.brand)).voiceIdEnv;
+  const key = sha256(`${process.env[voiceEnv]}|eleven_multilingual_v2|${text}`).slice(0, 24);
   const mp3 = path.join(VO_CACHE, `${key}.mp3`);
   const align = path.join(VO_CACHE, `${key}.json`);
   if (!existsSync(mp3) || !existsSync(align)) {
-    const est = (text.length / 1000) * ELEVENLABS_USD_PER_1K;
-    s.ledger.assertCanSpend(est);
-    const { audio, words } = await synthWithTimestamps(text);
+    // Reserved, verified (ffprobe) and settled through the generation lifecycle (synthWithTimestamps).
+    const { audio, words } = await synthWithTimestamps(text, s.brand, { ledger: s.ledger, run: s.id, purpose: `voice: ${name}` });
     writeFileSync(mp3, audio);
     writeFileSync(align, JSON.stringify({ text, words }));
-    s.ledger.record({
-      run: s.id,
-      provider: 'elevenlabs',
-      model: 'eleven_multilingual_v2',
-      purpose: `voice: ${name}`,
-      units: { characters: text.length },
-      usd: Number(est.toFixed(4)),
-      basis: `characters × $${ELEVENLABS_USD_PER_1K}/1k (plan-dependent estimate)`,
-    });
   }
   const out = `vo-${name}.mp3`;
   copyFileSync(mp3, path.join(s.pub, out));
@@ -232,6 +236,7 @@ export interface RenderOptions {
 
 /** Render, then normalise loudness to −14 LUFS / −2 dBTP (video re-encoded once at CRF 17). */
 export async function renderVideo(s: Studio, compositionId: string, props: Record<string, unknown>, frames: number, out: string, opts: RenderOptions = {}): Promise<string> {
+  assertCompositionBrand(s.brand, compositionId);
   const url = await serveUrl(s.pub);
   const composition = await selectComposition({ serveUrl: url, id: compositionId, inputProps: props });
   const raw = path.join(s.dir, `${out}.raw.mp4`);
@@ -268,6 +273,7 @@ export async function renderVideo(s: Studio, compositionId: string, props: Recor
 }
 
 export async function renderStills(s: Studio, compositionId: string, props: Record<string, unknown>, frames: number[], prefix: string, opts: { scale?: number; outDir?: string } = {}): Promise<string[]> {
+  assertCompositionBrand(s.brand, compositionId);
   if (opts.scale !== undefined && (!Number.isFinite(opts.scale) || opts.scale <= 0 || opts.scale > 1)) throw new Error('Still scale must be greater than 0 and at most 1.');
   const url = await serveUrl(s.pub);
   const composition = await selectComposition({ serveUrl: url, id: compositionId, inputProps: props });
@@ -368,19 +374,31 @@ export async function qaFrame(s: Studio, file: string, t: number, label: string,
 }
 
 /** Read every narrated caption from the actual export, using the existing lead-film safe area. */
-export async function qaCaptionFrame(s:Studio,file:string,t:number,label:string,intended:Array<string|{text:string;min?:number}>){
+export async function qaCaptionFrame(s:Studio,file:string,t:number,label:string,intended:Array<string|{text:string;min?:number}>,captionTop?:number){
   mkdirSync(path.join(s.dir,'qa-frames'),{recursive:true});
   const png=file.endsWith('.mp4')?frameAt(file,t,path.join(s.dir,'qa-frames',`${label}.png`)):readFileSync(file);
-  const result=await qaSocialCaption(png,intended,label);
+  const result=await qaSocialCaption(png,intended,label,captionTop);
   writeJson(path.join(s.dir,'qa-frames',`${label}.caption-roi.json`),{source:file,...result});
   return result.checks.map(c=>({...c,id:`${label}:${c.id}`}));
 }
-export async function qaFilmCaptions(s: Studio, file: string, beats: ReadonlyArray<{ from: number; frames: number; caption: string }>) {
+/** Frames (offsets into a cue) at which a caption is read back: the middle of the cue first, then just after it opens and just before it closes.
+ * A highlighted word is coloured, and OCR can miss one word at one instant; a caption is held to read-back only if NO probe reads it. */
+export function captionProbeOffsets(frames: number): number[] {
+  const mid = Math.max(0, Math.min(12, Math.floor(frames / 2)));
+  const last = Math.max(0, frames - 4);
+  return [...new Set([mid, Math.min(2, last), last])];
+}
+export async function qaFilmCaptions(s: Studio, file: string, beats: ReadonlyArray<{ from: number; frames: number; caption: string; top?: number }>) {
   const checks: GateCheck[] = [];
   for (const [i, beat] of beats.entries()) {
-    const t = (beat.from + Math.max(0, Math.min(12, Math.floor(beat.frames / 2)))) / FPS;
     try {
-      checks.push(...await qaCaptionFrame(s, file, t, `caption-${i + 1}`, [beat.caption]));
+      let chosen: GateCheck[] | undefined;
+      for (const [probe, offset] of captionProbeOffsets(beat.frames).entries()) {
+        const found = await qaCaptionFrame(s, file, (beat.from + offset) / FPS, `caption-${i + 1}${probe ? `-p${probe}` : ''}`, [beat.caption], beat.top);
+        chosen ??= found;
+        if (found.every((c) => c.passed)) { chosen = found; break; }
+      }
+      checks.push(...chosen!);
     } catch (error) {
       checks.push(check('captions.qa_available', false, `Caption ${i + 1} could not be checked: ${error instanceof Error ? error.message : String(error)}`));
       break;
@@ -455,8 +473,8 @@ export interface PlatformPost {
 export interface StudioRecord {
   schema: 1;
   id: string;
-  /** Which brand's accounts this run may post to; publish refuses without it (publish.ts accountFor). */
-  brand?: string;
+  /** Which brand's accounts this run may post to; required, and publish refuses a record without it (publish.ts accountFor). */
+  brand: BrandId;
   format: string;
   /** Named, numbered series this post belongs to (keywords.ts). */
   series?: { name: string; n: number };
@@ -473,6 +491,8 @@ export interface StudioRecord {
   qa: { passed: boolean; checks: GateCheck[] };
   cost_usd: number;
   disclosures: Record<string, unknown>;
+  /** The rendered file and when its last caption ends (seconds), written by the film pipelines; the critique finalHold check reads it. */
+  final?: { file: string; durationSeconds: number; lastCaptionEnd: number } & Record<string, unknown>;
 }
 
 export function runCost(s: Studio): number {

@@ -1,0 +1,4 @@
+{
+  "note": "Phrases the visibleText check looks for in on-screen text (OCR). Case-insensitive, whole words, a space also matches a hyphen. Edit this list, or pass --phrases <file> to `critique check`. Seeded 2026-12-08 from the independent review: a claim the product evidence pack does not support.",
+  "phrases": ["calories remaining", "guaranteed", "5 stars", "rated", "doctor", "allergy safe"]
+}

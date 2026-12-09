@@ -112,6 +112,8 @@ export interface PublishAsset {
   height?: number;
   durationSeconds?: number;
   altText?: string | null;
+  /** Exact byte length of the approved file. Preflight uses it for size limits when present. */
+  bytes?: number;
 }
 
 export interface PublishItem {
@@ -163,6 +165,11 @@ export interface PublishItem {
    */
   instagramSponsorIds?: string[];
   requiresAiLabel?: boolean;
+  /**
+   * YouTube visibility. Absent means PRIVATE: no transport may default to public.
+   * Public requires an explicit value and a verified public capability.
+   */
+  privacyStatus?: 'private' | 'unlisted' | 'public' | null;
   /**
    * The TikTok Direct Post choices a human made, when the destination is TikTok.
    *
@@ -224,12 +231,22 @@ export interface PublishResult {
 }
 
 export interface DeliveryStatus {
-  state: 'pending' | 'scheduled' | 'published' | 'failed';
+  /** `draft`: the provider holds it for the creator to finish in their own app. Not a publication. */
+  state: 'pending' | 'scheduled' | 'published' | 'failed' | 'draft';
   publicUrl?: string | null;
   platformPostId?: string | null;
   errorMessage?: string | null;
   raw?: unknown;
 }
+
+/** The answer to "can this adapter be asked for analytics?". */
+export type MetricsAvailability =
+  | { available: true }
+  | {
+      available: false;
+      code: 'provider_not_verified' | 'provider_no_analytics';
+      reason: string;
+    };
 
 export interface MetricSnapshot {
   impressions?: number;
@@ -304,6 +321,16 @@ export interface PlatformAdapter {
   ): Promise<MetricSnapshot>;
 
   /**
+   * Whether this adapter can be asked for analytics at all, before asking.
+   *
+   * Optional: a direct adapter reads the platform with the account's own token,
+   * and its absence means "ask". The unified adapter implements it, because
+   * "the provider cannot tell us" must be a recorded answer with a reason and
+   * not a request that fails, or worse a post that is quietly never measured.
+   */
+  metricsAvailability?(): MetricsAvailability;
+
+  /**
    * What this creator is currently allowed to post, where the platform says so.
    *
    * §179. TikTok only. Its Content Posting API requires the publishing UI to be
@@ -333,6 +360,27 @@ export interface PlatformAdapter {
   fetchDeliveryStatus?(submissionId: string, account: PublishAccount): Promise<DeliveryStatus>;
 
   /**
+   * Delete one published post. DECLARES delete support by existing: an adapter that
+   * lacks it is refused by `deletePublishedPost` with `delete_unsupported`, so a
+   * platform nobody has verified is never asked to delete. Only X implements it
+   * (2026-12-08: `DELETE /2/tweets/:id`). It runs only behind a signed, single-use owner
+   * deletion authorization (`publicationDeletionAuth.ts`). A timeout or 5xx is thrown as an
+   * AMBIGUOUS `PublishError` (the post may be gone) and recorded `delete_unknown`.
+   */
+  deletePost?(
+    publication: { platformPostId: string; permalink?: string | null },
+    account: PublishAccount,
+  ): Promise<{ deleted: boolean; raw?: unknown }>;
+
+  /**
+   * A minimal, READ-ONLY lookup of which account this credential acts as, used by the worker's
+   * pre-submission identity refresh. Optional: an adapter without it is read through
+   * `fetchIdentity`, which is also a read. It must send nothing, create nothing and cost no more
+   * than one identity read. Documented per platform in docs/DISTRIBUTION_QUALIFICATION_20261208.md.
+   */
+  readLiveIdentity?(account: PublishAccount): Promise<{ platformUserId: string; handle: string }>;
+
+  /**
    * Read-only. Comments are surfaced in the inbox for a human to answer; there
    * is no method here that sends anything.
    */
@@ -360,6 +408,15 @@ export interface OAuthExchangeOptions extends OAuthClientOptions {
 }
 
 export class PublishError extends Error {
+  /**
+   * H5. True when the request may have reached the provider and its outcome is
+   * not known (a timeout, a dropped connection, a 5xx after the final
+   * submission). An ambiguous failure is recorded as `unknown` and reconciled;
+   * it is never retried, because a retry is how a real account gets a duplicate.
+   */
+  ambiguous = false;
+  /** Stable machine-readable reason for a refusal made before any network call. */
+  code?: string;
   constructor(
     message: string,
     public readonly kind: 'auth' | 'rate_limit' | 'malformed_response' | 'transient' | 'permanent',
@@ -369,6 +426,30 @@ export class PublishError extends Error {
   ) {
     super(message);
     this.name = 'PublishError';
+  }
+}
+
+/**
+ * H5. Wrap the call that actually creates something at the provider (the final
+ * submit, not the polling or upload steps that precede it). 4xx, 401 and 429
+ * are definitive rejections and pass through; a 5xx, a timeout or a dropped
+ * connection cannot say whether the post exists, so it is marked ambiguous.
+ */
+export async function submitStep<T>(fn: () => Promise<T>, context: string): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err instanceof PublishError) {
+      if (err.kind === 'transient' && (err.status === undefined || err.status >= 500)) err.ambiguous = true;
+      throw err;
+    }
+    const reason = err instanceof Error ? err.message : String(err);
+    const wrapped = new PublishError(
+      `${context}: no usable response (${reason.slice(0, 200)}). The provider may have processed the request.`,
+      'transient',
+    );
+    wrapped.ambiguous = true;
+    throw wrapped;
   }
 }
 
@@ -392,6 +473,9 @@ export async function readJson(response: Response): Promise<unknown> {
   }
 }
 
+/** No provider call waits forever: a hung socket becomes an ambiguous outcome, not a stuck job. */
+export const PROVIDER_TIMEOUT_MS = 120_000;
+
 /**
  * Every adapter routes its HTTP through here so the failure taxonomy, the
  * Retry-After header and the redaction rules are applied in exactly one place.
@@ -402,7 +486,7 @@ export async function platformFetch(
   init: RequestInit,
   context: string,
 ): Promise<unknown> {
-  const response = await fetchImpl(url, init);
+  const response = await fetchImpl(url, init.signal ? init : { ...init, signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS) });
   const body = await readJson(response);
   if (!response.ok) {
     const retryAfter = Number(response.headers.get('retry-after'));

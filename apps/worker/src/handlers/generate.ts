@@ -76,6 +76,7 @@ import {
   joinSpoken,
   isProviderExhausted,
   titleMatchScore,
+  CREATIVE_LEARNING_FAMILY,
 } from '@halyard/core';
 import {
   carouselProps,
@@ -138,6 +139,7 @@ import {
   upsertPlatformVariantRecord,
 } from '@halyard/db';
 import { resolveBrand } from '@halyard/render';
+import { historicalConversionByCategory } from '../historicalConversion.js';
 import { chooseVideoComposition } from '@halyard/render/video-props';
 import { VIDEO_FORMATS, videoForFormat } from '@halyard/render/video';
 import { regateHookedBody, runHookStage } from '../hooks.js';
@@ -1257,17 +1259,7 @@ export async function generateHandler(job: Job, ctx: HandlerContext): Promise<vo
    * scorer asks for — "mean conversion of similar past content" — and a single
    * post's score is noise at the volumes this operates at.
    */
-  const conversionByCategory = await ctx.pool.query<{ category: string; mean: string }>(
-    `select ci.category, avg(ps.conversion_score) as mean
-       from performance_scores ps
-       join content_items ci on ci.id = ps.content_item_id
-      where ci.product_id = $1 and ps.conversion_score is not null
-      group by ci.category`,
-    [productId],
-  );
-  const historical = new Map(
-    conversionByCategory.rows.map((r) => [r.category, Number(r.mean)]),
-  );
+  const historical = await historicalConversionByCategory(ctx.pool, productId);
 
   const { selected, rejected } = selectIdeas(
     proposed.rows.map((row) => ({
@@ -4838,8 +4830,10 @@ export async function generateHandler(job: Job, ctx: HandlerContext): Promise<vo
                           evidence_window_start, evidence_window_end,
                           observation, recommendation, review_after
                      from learned_insights
-                    where scope = 'account' and account_id = $1 and feature = 'creative_type'`,
-                  [account.id],
+                    where scope = 'account' and account_id = $1
+                      and product_id = $2 and family = $3
+                      and feature = 'creative_type'`,
+                  [account.id, productId, CREATIVE_LEARNING_FAMILY],
                 )
               ).rows.map((r) => ({
                 scope: r.scope,

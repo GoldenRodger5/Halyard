@@ -7,7 +7,8 @@
  * (`generation/openai.ts`), the claim verifier (`qc/claimVerifier.ts`).
  */
 import { HARD_RULES_BLOCK, STYLE_RULES_BLOCK, type LlmClient } from '@halyard/core/generation';
-import type { Ledger } from './ledger.js';
+import { randomUUID } from 'node:crypto';
+import { paidCall, type Ledger } from './ledger.js';
 
 export const MAX_ATTEMPTS = 3;
 
@@ -54,22 +55,19 @@ export async function writeCopy<T>(llm: LlmClient, ledger: Ledger, task: CopyTas
   const attempts: Attempt<T>[] = [];
   let feedback = '';
   for (let n = 1; n <= MAX_ATTEMPTS; n++) {
-    ledger.assertCanSpend(task.estimateUsd);
-    const response = await llm.complete({
-      system: task.system,
-      messages: [{ role: 'user', content: task.user + feedback }],
-      maxTokens: 3000,
-      model: task.model,
-      promptVersion: task.promptVersion,
-    });
-    ledger.record({
-      run: task.run,
-      provider: 'openai',
-      model: response.model,
-      purpose: `copy attempt ${n} (${task.promptVersion})`,
-      units: { inputTokens: response.inputTokens, outputTokens: response.outputTokens },
-      usd: response.costUsd,
-      basis: 'Halyard openAiChatCostUsd price table (estimate; generation/openai.ts)',
+    // Reserve the estimate, call, settle the usage-priced cost (generation/openai.ts price table), even above the estimate.
+    const response = await paidCall(ledger, task.estimateUsd, {
+      purpose: `copy attempt ${n} (${task.promptVersion})`, provider: 'openai', model: task.model ?? 'default', run: task.run,
+      operationKey: `copy:${task.run}:${task.promptVersion}:${n}:${randomUUID()}`,
+    }, async () => {
+      const r = await llm.complete({
+        system: task.system,
+        messages: [{ role: 'user', content: task.user + feedback }],
+        maxTokens: 3000,
+        model: task.model,
+        promptVersion: task.promptVersion,
+      });
+      return { value: r, actualUsd: r.costUsd, source: 'provider', units: { inputTokens: r.inputTokens, outputTokens: r.outputTokens } };
     });
 
     let parsed: T | null = null;

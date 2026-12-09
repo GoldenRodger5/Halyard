@@ -16,8 +16,10 @@ import pg from 'pg';
 import { readFileSync } from 'node:fs';
 import {
   categoryIdFor,
+  assertPublishingOn,
   getAdapter,
   openToken,
+  tokenRefreshDisabled,
   resolveVariant,
   validateYouTubeUpload,
   type PublishAccount,
@@ -41,6 +43,10 @@ async function main(): Promise<void> {
   const pool = new pg.Pool({ connectionString: env.DATABASE_URL, max: 2, connectionTimeoutMillis: 20_000 });
 
   try {
+    // The global publishing switch, before a token is opened or an adapter touched.
+    // The same row the worker's publish handler reads; it is not bypassed by a script.
+    await assertPublishingOn(pool);
+
     const row = (
       await pool.query(
         `select handle, platform_user_id, capability_state, access_token_enc, refresh_token_enc,
@@ -61,6 +67,9 @@ async function main(): Promise<void> {
     const clientId = env.GOOGLE_CLIENT_ID ?? '';
     const clientSecret = env.GOOGLE_CLIENT_SECRET ?? '';
     if (!tokens.expiresAt || tokens.expiresAt.getTime() - Date.now() < 120_000) {
+      if (tokenRefreshDisabled(process.env)) {
+        throw new Error('HALYARD_TOKEN_REFRESH=off: this machine does not own the tokens, so it will not refresh one. Use a current access token or turn refresh on deliberately.');
+      }
       tokens = (await adapter.refresh(tokens as never, { clientId, clientSecret } as never)) as never;
       console.log('· refreshed the access token for this run');
     }

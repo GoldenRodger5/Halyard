@@ -11,6 +11,7 @@ import {
 import { nativeJson } from "./native-json";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { publishingRefusal } from '@/lib/switchGates';
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -836,6 +837,15 @@ export async function POST(request: NextRequest) {
     } | null;
     if (!body || typeof body.action !== "string")
       return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 });
+
+    // Joining a campaign and submitting a clip are mutations. The global
+    // publishing switch applies on top of this route's own mutation env switch,
+    // before the cookie vault is even read. Reads (probe, read_*, lookup) are
+    // deliberately not gated.
+    if (body.action === "join" || body.action === "submit") {
+      const switchRefusal = await publishingRefusal();
+      if (switchRefusal) return switchRefusal;
+    }
 
     const bundle = await loadCookieBundle();
 

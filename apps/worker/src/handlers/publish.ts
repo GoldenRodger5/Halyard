@@ -34,6 +34,7 @@ import {
   sealToken,
   stampUtm,
   tiktokMediaUrl,
+  readPublishingSwitch,
   tokenRefreshDisabled,
   validateTikTokPost,
   type AiComponent,
@@ -46,8 +47,13 @@ import {
 import { chaptersForItem } from '../chapters.js';
 import { PermanentJobFailure, type Job, type HandlerContext } from '../poller.js';
 import { createHash } from 'node:crypto';
-import { requireOwnerPublicationApproval, requireUnchangedPublication, verifiedPublicationIdentity, type PublicationSnapshot } from '@halyard/core/publicationApproval';
+import { requireLedgerOwnerApproval, requireOwnerPublicationApproval, requireUnchangedPublication, requireUnchangedSnapshot, type PublicationSnapshot } from '@halyard/core/publicationApproval';
+import { IdentityRefreshRefused, IdentityRefreshUnavailable } from '@halyard/core/publicationIdentityRefresh';
+import { refreshPublicationIdentity, type UnifiedReadback } from '../publicationIdentity.js';
+import { assertPlacementIsolation } from '@halyard/core/placementIsolation';
+import { placementIdempotencyKey } from '@halyard/core';
 import { readAssetBytes } from '../storage.js';
+import { enqueueMetricWindows } from './metricsSchedule.js';
 
 /**
  * Permanent by construction. A second attempt re-reads the same publication row
@@ -147,6 +153,7 @@ interface ContentRow {
 
 interface AccountRow {
   id: string;
+  product_id: string;
   platform: PlatformId;
   handle: string;
   platform_user_id: string | null;
@@ -168,12 +175,9 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
   if (!contentItemId) throw new Error('publish job has no contentItemId');
 
   // ── 0. The kill switch, before anything else ─────────────────────────────
-  const settings = await ctx.pool.query<{
-    publishing_enabled: boolean;
-    publishing_disabled_reason: string | null;
-  }>('select publishing_enabled, publishing_disabled_reason from settings where id = true');
-  if (!settings.rows[0]?.publishing_enabled) {
-    throw new PublishingDisabled(settings.rows[0]?.publishing_disabled_reason ?? null);
+  const publishing = await readPublishingSwitch(ctx.pool);
+  if (!publishing.enabled) {
+    throw new PublishingDisabled(publishing.reason);
   }
 
   const { rows: itemRows } = await ctx.pool.query<ContentRow>(
@@ -208,6 +212,21 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
     ownerApproval = requireOwnerPublicationApproval(approvalRows[0]?.detail?.approval, item.id, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
   } catch (error) {
     throw new PermanentJobFailure((error as Error).message, 'Obtain owner approval for exact media, copy, target, time and disclosures.');
+  }
+
+  // H5. The critique ledger is an ADDITIONAL required condition inside the same
+  // authority: the owner must also have cleared the exact media sha256 and the
+  // exact copy in the ledger. A reviewer score or an automated waiver never does.
+  try {
+    const { rows: ledgerRows } = await ctx.pool.query<{ detail: { attestation?: unknown } }>(
+      `select detail from audit_log where actor = 'human'
+         and action = 'critique_ledger_owner_attested' and entity_type = 'content_item'
+         and entity_id = $1 order by created_at desc, id desc limit 50`,
+      [item.id],
+    );
+    requireLedgerOwnerApproval(ledgerRows.map((r) => r.detail?.attestation), ownerApproval.snapshot, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
+  } catch (error) {
+    throw new PermanentJobFailure((error as Error).message, 'Record the owner critique-ledger attestation for the exact current media and copy.');
   }
 
   /**
@@ -415,6 +434,25 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
     );
   }
 
+  // H5. Brand and account isolation against what the owner approved, not only the
+  // database's routing scope: a placement resolves to its own brand's account id.
+  try {
+    assertPlacementIsolation({
+      brand: item.product_id,
+      persona: item.persona,
+      account: { id: accountRow.id, productId: accountRow.product_id, persona: accountRow.persona },
+      approvedAccountId: ownerApproval.snapshot.identity.accountId,
+      approvedBrand: ownerApproval.snapshot.brand,
+    });
+  } catch (error) {
+    await ctx.pool.query(
+      `insert into audit_log (actor, action, entity_type, entity_id, detail)
+       values ('system', 'routing_violation', 'content_item', $1, $2)`,
+      [item.id, { reason: (error as Error).message, accountId: accountRow.id }],
+    );
+    throw new PermanentJobFailure((error as Error).message, 'A placement may only resolve to its own brand\'s account.');
+  }
+
   // ── 2. Compliance, as a code path rather than a habit (v2 C.3) ───────────
   const disclosure = disclosureSatisfied({
     aiComponents: item.ai_components ?? [],
@@ -587,12 +625,17 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
     `select capabilities from provider_capabilities where provider = 'blotato'`,
   );
   const adapter = adapterForAccount({platform:item.platform,transport:accountRow.transport,provider_account_id:accountRow.provider_account_id},providerRows[0]?.capabilities??null,{allowUnverifiedFirstContact:allowUnverifiedUnifiedFirstContact});
+  const approvedBytes = new Map<string, number>();
+  // The identity the OWNER approved, inside the signed snapshot. The readback stored on the account row
+  // is not consulted here: it ages out in five minutes (kept), so a fresh one is signed below from a
+  // live provider read, after every local gate has passed.
+  const approvedIdentity = ownerApproval.snapshot.identity;
+  let current!: PublicationSnapshot;
+  let prefetchedReadback: UnifiedReadback | undefined;
   try {
-    const readback = accountRow.rate_limit_config?.publication_identity;
-    const identity = verifiedPublicationIdentity(readback, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
-    if (identity.accountId !== accountRow.id || identity.platform !== item.platform || identity.handle !== accountRow.handle ||
-        identity.providerAccountId !== (usingUnified ? accountRow.provider_account_id : accountRow.platform_user_id) ||
-        identity.platformUserId !== accountRow.platform_user_id || identity.provider !== (usingUnified ? 'blotato' : `direct:${item.platform}`)) {
+    if (approvedIdentity.accountId !== accountRow.id || approvedIdentity.platform !== item.platform || approvedIdentity.handle !== accountRow.handle ||
+        approvedIdentity.providerAccountId !== (usingUnified ? accountRow.provider_account_id : accountRow.platform_user_id) ||
+        approvedIdentity.platformUserId !== accountRow.platform_user_id || approvedIdentity.provider !== (usingUnified ? 'blotato' : `direct:${item.platform}`)) {
       throw new Error('Publication blocked: actual account and signed provider identity differ.');
     }
     const media: PublicationSnapshot['media'] = [];
@@ -602,31 +645,80 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
       const bytes = await readAssetBytes(rows[0].storage_path, rows[0].public_url);
       if (!bytes?.length) throw new Error('Publication blocked: exact media bytes cannot be verified.');
       media.push({ id: asset.id, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
+      approvedBytes.set(asset.id, bytes.length);
     }
-    const current: PublicationSnapshot = {
+    current = {
       schema: 1, contentItemId: item.id, brand: item.product_id, platform: item.platform,
-      scheduledAt: item.scheduled_at ? new Date(item.scheduled_at).toISOString() : '', identity, media,
+      scheduledAt: item.scheduled_at ? new Date(item.scheduled_at).toISOString() : '', identity: approvedIdentity, media,
       payload: { item: publishItem, assets, accountMeta: account.meta ?? {}, disclosures: { aiComponents: item.ai_components, disclosureText: item.disclosure_text, requiresAiLabel: item.requires_ai_label, tiktokOptions: item.tiktok_options, tiktokCreatorInfo: item.tiktok_creator_info } },
     };
-    requireUnchangedPublication(ownerApproval, current, readback, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
+    requireUnchangedSnapshot(ownerApproval, current, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
     await assertStudioPublication(ctx.pool, item as unknown as Record<string,unknown>, current);
     if(item.generation_meta?.studio_import) {
       requirePublicationDelivery(item.format,assets);
       for(const asset of assets){const actual=media.find(m=>m.id===asset.id)!;const delivered=await readStoredAssetBytes({storagePath:null,publicUrl:asset.publicUrl},{supabaseUrl:process.env.SUPABASE_URL,publicDeliveryOnly:true});if(!delivered?.length||delivered.length!==actual.bytes||createHash('sha256').update(delivered).digest('hex')!==actual.sha256)throw new Error('Publication blocked: actual public delivery bytes differ from approved immutable media.');}
-      if(!usingUnified || identity.scopeKind!=='provider_user' || !('fetchPublicationReadback' in adapter) || typeof adapter.fetchPublicationReadback!=='function') throw new Error('Publication blocked: this imported source has no supported exact provider readback producer.');
-      const observed=await adapter.fetchPublicationReadback(account,identity.workspaceId);
-      if(observed.providerUserId!==identity.workspaceId||observed.providerAccountId!==identity.providerAccountId||observed.handle!==identity.handle||observed.platform!==identity.platform) throw new Error('Publication blocked: live exact provider user/account/handle changed after owner review.');
+      if(!usingUnified || approvedIdentity.scopeKind!=='provider_user' || !('fetchPublicationReadback' in adapter) || typeof adapter.fetchPublicationReadback!=='function') throw new Error('Publication blocked: this imported source has no supported exact provider readback producer.');
+      const observed=await adapter.fetchPublicationReadback(account,approvedIdentity.workspaceId);
+      if(observed.providerUserId!==approvedIdentity.workspaceId||observed.providerAccountId!==approvedIdentity.providerAccountId||observed.handle!==approvedIdentity.handle||observed.platform!==approvedIdentity.platform) throw new Error('Publication blocked: live exact provider user/account/handle changed after owner review.');
+      prefetchedReadback=observed as UnifiedReadback;
     }
   } catch (error) {
     throw new PermanentJobFailure((error as Error).message, 'Refresh verified account readback and obtain owner reapproval for the current exact publication.');
   }
+
+  // ── 3b. Identity refresh, immediately before submission (owner decision 2026-12-08) ──────────────
+  // Every local gate above has passed. ONE read-only provider call (none when the imported-Studio gate
+  // already made the unified read in this attempt) re-reads which account the credential acts as, and
+  // compares every field with the identity the owner approved. A read that fails is retriable and
+  // submits nothing; a difference is permanent. The five-minute rule still applies, to the readback the
+  // refresh just signed.
+  try {
+    const refreshed = await refreshPublicationIdentity({
+      adapter, account, approved: approvedIdentity, accountRow: { id: accountRow.id }, platform: item.platform,
+      usingUnified, prefetched: prefetchedReadback, key: process.env.HALYARD_PUBLICATION_APPROVAL_KEY,
+    });
+    requireUnchangedPublication(ownerApproval, current, refreshed.readback, process.env.HALYARD_PUBLICATION_APPROVAL_KEY);
+    await ctx.pool.query(
+      `insert into audit_log (actor, action, entity_type, entity_id, detail)
+       values ('worker', 'publication_identity_refreshed', 'content_item', $1, $2)`,
+      [item.id, {
+        platform: item.platform, accountId: accountRow.id, comparedFields: ['accountId', 'platform', 'handle', 'providerAccountId', 'platformUserId', 'provider'],
+        observationSha256: refreshed.observationSha256, providerReads: refreshed.providerReads, worker: ctx.workerId,
+      }],
+    );
+  } catch (error) {
+    if (error instanceof IdentityRefreshUnavailable) {
+      await ctx.pool.query(
+        `insert into audit_log (actor, action, entity_type, entity_id, detail)
+         values ('worker', 'publication_identity_refresh_unavailable', 'content_item', $1, $2)`,
+        [item.id, { platform: item.platform, reason: scrubString(error.message).slice(0, 500), attempt: job.attempts, submitted: false, worker: ctx.workerId }],
+      );
+      throw error; // retriable: not a PermanentJobFailure, no claim row exists, nothing was sent.
+    }
+    if (error instanceof IdentityRefreshRefused) {
+      await ctx.pool.query(
+        `insert into audit_log (actor, action, entity_type, entity_id, detail)
+         values ('worker', 'publication_identity_refresh_refused', 'content_item', $1, $2)`,
+        [item.id, { platform: item.platform, differs: error.fields, submitted: false, worker: ctx.workerId }],
+      );
+    }
+    throw new PermanentJobFailure((error as Error).message, 'Refresh verified account readback and obtain owner reapproval for the current exact publication.');
+  }
   let publicationId: string;
+  // One key per placement and exact approved snapshot. Providers do not honour it, so
+  // the unique claim row below is what enforces it, and it is KEPT after an ambiguous
+  // outcome, so a retry meets the claim and stops (see the catch below).
+  const placementKey = placementIdempotencyKey({
+    contentItemId: item.id,
+    accountId: item.account_id,
+    snapshotSha256: ownerApproval.snapshotSha256,
+  });
   try {
     const claim = await ctx.pool.query<{ id: string }>(
-      `insert into publications (content_item_id, account_id, platform, publish_mode)
-       values ($1, $2, $3, 'direct')
+      `insert into publications (content_item_id, account_id, platform, publish_mode, raw_response, outcome)
+       values ($1, $2, $3, 'direct', $4, 'pending')
        returning id`,
-      [item.id, item.account_id, item.platform],
+      [item.id, item.account_id, item.platform, { idempotencyKey: placementKey }],
     );
     publicationId = claim.rows[0]!.id;
   } catch (err) {
@@ -648,9 +740,12 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
       );
     }
 
+    // Exact approved byte lengths for the adapters' size limits. The approval digest was
+    // computed on `assets` without them, so they are added only on this adapter-bound copy.
+    const adapterAssets = assets.map((a) => ({ ...a, bytes: approvedBytes.get(a.id) }));
     let result: Awaited<ReturnType<typeof adapter.publish>>;
     try {
-      result = await adapter.publish(publishItem, assets, account);
+      result = await adapter.publish(publishItem, adapterAssets, account);
     } catch (err) {
       // ── Token expiry mid-publish (build pack §3) ─────────────────────────
       //
@@ -685,7 +780,7 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
         contentItemId: item.id,
         platform: item.platform,
       });
-      result = await adapter.publish(publishItem, assets, refreshed);
+      result = await adapter.publish(publishItem, adapterAssets, refreshed);
     }
 
     if (result.pending) {
@@ -695,7 +790,7 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
         // escalate instead of pretending the request failed cleanly.
         await ctx.pool.query(
           `update publications
-              set raw_response = $2, needs_reconciliation = true,
+              set raw_response = $2, needs_reconciliation = true, outcome = 'unknown',
                   error = 'Provider accepted an asynchronous publish but returned no submission id.'
             where id = $1`,
           [publicationId, result.raw ?? null],
@@ -718,6 +813,10 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
       await ctx.pool.query(
         `update publications
             set platform_post_id = $2,
+                -- The typed receipt. platform_post_id still carries it too until a provider readback supplies the
+                -- real post id: unified analytics and reconcile_delivery key on it. Readers prefer submission_id.
+                submission_id = $2,
+                outcome = 'pending',
                 publish_mode = 'direct',
                 raw_response = $3,
                 needs_reconciliation = false,
@@ -767,7 +866,8 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
               link_reply_post_id = $6,
               published_at = now(),
               raw_response = $7,
-              needs_reconciliation = $8
+              needs_reconciliation = $8,
+              outcome = $9
         where id = $1`,
       [
         publicationId,
@@ -778,6 +878,9 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
         result.linkReplyPostId ?? null,
         result.raw ?? null,
         result.malformedResponse === true,
+        // A response with no usable post id is unknown, never published. A draft or private delivery
+        // is not a post either (statusAfterDelivery says the same for the item).
+        result.malformedResponse === true ? 'unknown' : statusAfterDelivery(result.mode).published ? 'published' : 'not_published',
       ],
     );
 
@@ -831,11 +934,7 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
 
     // Metrics polling, and comment polling for the first 24 hours (v2 I.1).
     if (published && result.platformPostId) {
-      await ctx.enqueue(
-        'collect_metrics',
-        { publicationId },
-        { runAfter: new Date(Date.now() + 60 * 60_000), dedupeKey: `metrics:${publicationId}:1h` },
-      );
+      await enqueueMetricWindows(ctx, publicationId);
       await ctx.enqueue(
         'collect_comments',
         { publicationId, pollNumber: 1 },
@@ -850,6 +949,36 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
     });
   } catch (err) {
     const error = err as PublishError;
+
+    // H5. An ambiguous outcome (timeout, dropped connection, 5xx after the final
+    // submit) is NOT a failure we may retry: the post may exist. Record it as
+    // `unknown`, keep the claim so a retry hits the unique index and stops, and hand
+    // it to a person (or a provider readback) to reconcile. Never release, never retry.
+    if (error?.ambiguous === true) {
+      const message = scrubString(error.message).slice(0, 2000);
+      await ctx.pool.query(
+        `update publications
+            set needs_reconciliation = true, error = $2, outcome = 'unknown',
+                raw_response = $3
+          where id = $1`,
+        [publicationId, message, { outcome: 'unknown', idempotencyKey: placementKey, status: error.status ?? null, reason: message }],
+      );
+      await ctx.pool.query(
+        `insert into audit_log (actor, action, entity_type, entity_id, detail)
+         values ('worker', 'publish_outcome_unknown', 'content_item', $1, $2)`,
+        [item.id, { platform: item.platform, idempotencyKey: placementKey, status: error.status ?? null, worker: ctx.workerId }],
+      );
+      await notify(
+        ctx,
+        'duplicate_publish_abort',
+        'critical',
+        `${item.platform} publish outcome unknown`,
+        'The provider did not give a usable answer after the final submit. The post may be live. It will not be retried; check the account, then reconcile.',
+        item.id,
+      );
+      throw new PermanentJobFailure(`${message} (outcome unknown; not retried)`, 'Outcome unknown: verify on the platform before any retry. The claim is kept so nothing posts twice.');
+    }
+
     const kind =
       error.kind === 'auth' ||
       error.kind === 'rate_limit' ||
@@ -860,10 +989,14 @@ export async function publishHandler(job: Job, ctx: HandlerContext): Promise<voi
           : 'transient';
     const policy = publishFailurePolicy(kind, job.attempts, error.retryAfterSeconds);
 
-    await ctx.pool.query(`update publications set error = $2 where id = $1`, [
-      publicationId,
-      scrubString(error.message).slice(0, 2000),
-    ]);
+    await ctx.pool.query(
+      // A malformed provider response keeps the claim (below), so it must also say the post may exist.
+      `update publications set error = $2,
+              outcome = case when $3::boolean then 'unknown' else outcome end,
+              needs_reconciliation = case when $3::boolean then true else needs_reconciliation end
+        where id = $1`,
+      [publicationId, scrubString(error.message).slice(0, 2000), kind === 'malformed_response'],
+    );
 
     if (policy.setAccountState === 'error') {
       await ctx.pool.query(

@@ -131,6 +131,78 @@ export const FORBIDDEN_INPUT_PATTERNS: readonly RegExp[] = [
   /\bssn\b|social[-_ ]?security/i,
 ];
 
+/**
+ * Words that mean "this makes the product call a paid model".
+ *
+ * RecipeFix's adapt, create, refine and rescale actions each cost one to twenty
+ * model calls and a credit on the exploration account. Replaying a claim about
+ * one of them is not a read: it spends the product's money every six hours.
+ * Kept apart from `TRANSACTIONAL_TERMS` on purpose: those are refused for every
+ * flow, always, because they spend the OPERATOR's money. These are a deliberate
+ * trade the owner may make, so they are refused by default and allowed only by
+ * `paidReplayAllowed`.
+ */
+export const PAID_ACTION_TERMS: readonly string[] = [
+  'adapt',
+  'generate',
+  'regenerate',
+  'rewrite',
+  'refine',
+  'rescale',
+  'make it',
+];
+
+/** Pages whose form submission is a paid action, so a bare Enter on one is paid too. */
+export const PAID_PAGE_PATHS: readonly RegExp[] = [/\/(?:adapt|create|refine|rescale)(?:[/?#]|$)/i];
+
+/**
+ * The explicit switch that lets a replay trigger a paid product action.
+ * Off unless set to `on`; anything else, including unset, is off.
+ */
+export function paidReplayAllowed(env: NodeJS.ProcessEnv): boolean {
+  return (env.HALYARD_VERIFY_PAID_ACTIONS ?? '').trim().toLowerCase() === 'on';
+}
+
+export interface PaidActionStep {
+  stepIndex: number;
+  stepName: string;
+  why: string;
+}
+
+/**
+ * Steps in a flow that would trigger a paid product action.
+ *
+ * Only an interaction can: a `goto` or an expectation reads. Pure and
+ * deterministic, like the rest of this file; the caller decides what to do with
+ * the answer (the replay handler refuses unless `paidReplayAllowed`).
+ */
+export function paidActionSteps(steps: ExplorerStep[]): PaidActionStep[] {
+  const found: PaidActionStep[] = [];
+  let onPaidPage = false;
+  steps.forEach((step, index) => {
+    if (step.action === 'goto') {
+      const url = step.value ?? step.target ?? '';
+      let path = url;
+      try {
+        path = new URL(url, 'https://example.invalid').pathname;
+      } catch {
+        // keep the raw string
+      }
+      onPaidPage = PAID_PAGE_PATHS.some((pattern) => pattern.test(path));
+      return;
+    }
+    if (step.action !== 'click' && step.action !== 'press') return;
+    const surface = `${step.target ?? ''} ${step.selector ?? ''} ${step.name}`;
+    const term = matches(surface, PAID_ACTION_TERMS);
+    if (term) {
+      found.push({ stepIndex: index, stepName: step.name, why: `Matches '${term}': this triggers a paid model call.` });
+    } else if (step.action === 'press' && onPaidPage && /^enter$/i.test(step.value ?? 'Enter')) {
+      found.push({ stepIndex: index, stepName: step.name, why: 'Enter on a page whose form submission is a paid model call.' });
+    }
+  });
+  return found;
+}
+
 /** A flow longer than this is not a feature demonstration, it is a wander. */
 export const MAX_STEPS = 40;
 

@@ -19,6 +19,7 @@ import {
   PublishError,
   composeCaption,
   platformFetch,
+  submitStep,
   type CapabilityReport,
   type MetricSnapshot,
   type OAuthClientOptions,
@@ -35,6 +36,7 @@ import {
   type TokenSet,
 } from './types.js';
 import { clockFor, maxPollsFor } from './clock.js';
+import { preflightPublish } from './preflight.js';
 
 /**
  * Pinned deliberately. v2 A.3: "Meta versions the Graph API quarterly and
@@ -492,14 +494,16 @@ export class InstagramAdapter implements PlatformAdapter {
     account: PublishAccount,
   ): Promise<PublishResult> {
     const igUserId = requireIgUserId(account);
+    // H5: child count, aspect ratio, duration, format and size, before any container exists.
+    preflightPublish(item, assets, { transport: 'direct' }, this.constraints);
     const { text } = composeCaption(item, this.constraints);
 
-    if (assets.length === 0) {
-      throw new PublishError('Instagram requires media. A text-only post is not possible.', 'permanent');
-    }
     for (const asset of assets) {
       assertPublicUrl(asset);
     }
+    // is_ai_generated belongs on the container that is published (the Reel, the
+    // single image, or the carousel PARENT). On a carousel child Meta returns an error.
+    const aiFields: Record<string, string> = item.requiresAiLabel ? { is_ai_generated: 'true' } : {};
 
     const commercialFields = instagramCommercialFields(item, account);
     let containerId: string;
@@ -510,12 +514,15 @@ export class InstagramAdapter implements PlatformAdapter {
       }
       assertUniformAspectRatio(assets);
 
+      // Child containers first, each polled to FINISHED, then the parent, also
+      // polled, then publish. A child that ends ERROR/EXPIRED fails the whole
+      // post here, before anything is public.
       const childIds: string[] = [];
       for (const asset of assets) {
         const child = (await this.post(
           `/${igUserId}/media`,
           {
-            ...mediaFieldsFor(asset),
+            ...carouselChildFields(asset),
             is_carousel_item: 'true',
           },
           account,
@@ -523,14 +530,16 @@ export class InstagramAdapter implements PlatformAdapter {
         if (!child.id) throw new PublishError('Carousel child container had no id.', 'malformed_response');
         childIds.push(child.id);
       }
+      for (const childId of childIds) await this.waitForContainer(childId, account);
 
       const parent = (await this.post(
         `/${igUserId}/media`,
-        { media_type: 'CAROUSEL', children: childIds.join(','), caption: text, ...commercialFields },
+        { media_type: 'CAROUSEL', children: childIds.join(','), caption: text, ...commercialFields, ...aiFields },
         account,
       )) as { id?: string };
       if (!parent.id) throw new PublishError('Carousel parent container had no id.', 'malformed_response');
       containerId = parent.id;
+      await this.waitForContainer(containerId, account);
     } else if (item.format === 'video') {
       const asset = assets[0]!;
       const created = (await this.post(
@@ -540,7 +549,7 @@ export class InstagramAdapter implements PlatformAdapter {
           video_url: asset.publicUrl,
           caption: text,
           ...commercialFields,
-          ...(item.requiresAiLabel ? { is_ai_generated: 'true' } : {}),
+          ...aiFields,
         },
         account,
       )) as { id?: string };
@@ -551,17 +560,19 @@ export class InstagramAdapter implements PlatformAdapter {
       const asset = assets[0]!;
       const created = (await this.post(
         `/${igUserId}/media`,
-        { ...mediaFieldsFor(asset), caption: text, ...commercialFields },
+        { ...mediaFieldsFor(asset), caption: text, ...commercialFields, ...aiFields },
         account,
       )) as { id?: string };
       if (!created.id) throw new PublishError('Media container had no id.', 'malformed_response');
       containerId = created.id;
+      await this.waitForContainer(containerId, account);
     }
 
-    const published = (await this.post(
-      `/${igUserId}/media_publish`,
-      { creation_id: containerId },
-      account,
+    // The only call that makes the post public. A timeout or 5xx here cannot say
+    // whether Instagram published, so it is marked ambiguous and never retried.
+    const published = (await submitStep(
+      () => this.post(`/${igUserId}/media_publish`, { creation_id: containerId }, account),
+      'Instagram media_publish',
     )) as { id?: string };
 
     if (!published.id) {
@@ -753,6 +764,14 @@ function grantedFrom(permissions: unknown): string[] {
     return permissions.split(/[\s,]+/).filter(Boolean);
   }
   return [];
+}
+
+/** Carousel children are IMAGE or VIDEO containers; REELS is not a legal child type. */
+function carouselChildFields(asset: PublishAsset): Record<string, string> {
+  if (asset.kind === 'video') return { media_type: 'VIDEO', video_url: asset.publicUrl };
+  const fields: Record<string, string> = { image_url: asset.publicUrl };
+  if (asset.altText) fields.alt_text = asset.altText;
+  return fields;
 }
 
 function mediaFieldsFor(asset: PublishAsset): Record<string, string> {

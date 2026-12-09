@@ -1,3 +1,19 @@
+## December 8 — owner opens paid creative generation
+
+[Paid-enabled hybrid creative studio](PAID_HYBRID_CREATIVE_STUDIO_20261208.md) supersedes the previous blanket no-paid-generation restriction for bounded authorized creative work. Use quality-first model/asset/voice/video routing with existing budgets and isolated reservations; no cap increase, subscription, publication or global switch activation implied. The earlier pipeline gates, historical evidence and other phase plans remain in force.
+
+## December 8 — creative pipeline convergence and quality recovery
+
+Read [pipeline convergence plan](CREATIVE_PIPELINE_CONVERGENCE_20261208.md). The failed premium pilot (1/7 pass) changes H1/H2/H3 execution: enforce existing independent preproduction gates, improve asset/art direction, add rough-cut review, and prove three distinct formats before scaling. Preserve historical evidence and the current campaign. Other phase plans and owner-only controls remain in force.
+
+## December 8 — scoped next execution program
+
+Read [detailed next-phase plan](NEXT_PHASE_EXECUTION_20261208.md) for owner-directed execution, acceptance criteria and priorities. This expands the morning reconciliation; historical records below remain evidence, not current instructions. No runtime or publication authorization is implied.
+
+## December 7 late review — current execution authority
+
+See [current reconciled plan](NEXT_CREATIVE_ACCEPTANCE_20261207.md). This checkpoint supersedes older pending-release/creative statements only where the new evidence establishes completion; historical receipts are retained.
+
 > **December5 execution:** [Actual bounded evidence and current acceptance limits](CREATIVE_ACCEPTANCE_20261205.md). Independent coordinator accepted sampled garlic prop correction, intro still continuity and actual new static deck/cover correction; final movie human listening/rubric/owner publication HOLDs remain. Exact fullattempt and recovered fixture are recorded without a cleanfreshwholepass claim.
 
 > **December 4 current receipt:** Runtime `52d425d4f6411155174317027138b2914a9ce386` passed a fresh 4,660 tests across 404 files with 0 skips, eight typechecks/lint/clean build. Actual same-workflow Pip films, immutable all-cue/review/replay and canonical 53 drafts with zero approvals/publication jobs are documented in [STATUS](STATUS.md), the [repeatability audit](CREATIVE_REPEATABILITY_20261204.md) and [owner shortlist](OWNER_CREATIVE_SHORTLIST_20261204.md). Final human audiovisual, 8.5/10 creative and publication acceptance remains HOLD. Broad brand/format authoring and non-Studio checkpoint wiring remain partial; no generalized premium or viral claim. Preserve original 51 drafts/all 38 placements, historical raw failures and legacy media. Hosted migration/account/public delivery activation and exact 68 branch exceptions remain separate holds. No further creative cycle or full gates after documentation-only updates.

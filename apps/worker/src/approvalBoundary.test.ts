@@ -19,7 +19,7 @@ import { sealToken } from '../../../packages/core/src/crypto/tokenCrypto.js';
 import { createIsolatedPool, databaseAvailable } from '../../../packages/db/src/__tests__/testDb.js';
 import { DuplicatePublishAbort, publishHandler } from './handlers/publish.js';
 import { testContext } from './testContext.js';
-import { approveTextFixture, PUBLICATION_FIXTURE_KEY } from './publishApproval.testHelpers.js';
+import { approveTextFixture, identityAwareFetch, PUBLICATION_FIXTURE_KEY } from './publishApproval.testHelpers.js';
 import { PermanentJobFailure, type HandlerContext, type Job } from './poller.js';
 
 const available = await databaseAvailable();
@@ -143,7 +143,7 @@ function context(): HandlerContext {
 }
 
 function job(contentItemId: string, attempts = 1, fetchImpl: typeof fetch = countingFetch): Job {
-  vi.stubGlobal('fetch', fetchImpl);
+  vi.stubGlobal('fetch', identityAwareFetch(pool, fetchImpl, () => accountId));
   return {
     id: randomBytes(16).toString('hex'),
     kind: 'publish',

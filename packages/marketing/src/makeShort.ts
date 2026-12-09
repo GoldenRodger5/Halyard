@@ -17,6 +17,10 @@ import { loadLocalAsset, loadProvenancedPhoto, sha256, type AssetRecord } from '
 import sharp from 'sharp';
 import { supportedBy } from './formats/carousel.js';
 import { buildRecord, diffCopy, writeBrief } from './makeCarousel.js';
+import { brandKit, needVoice, type BrandId } from './brandKit.js';
+import { generateAndSettle, GenerationStore } from './generationJobs.js';
+import type { Ledger } from './ledger.js';
+import { elevenLabsTtsAdapter, elevenLabsUsdPer1k, elevenLabsVoiceParams, RIGHTS, syncAnswerMeta } from './providerAdapters.js';
 import { openRun, proofExcerpts, readJsonIfExists, REPO_ROOT, writeJson, type ShotSpec } from './runContext.js';
 import { writePreview } from './preview.js';
 import { qaVideo } from './qa/video.js';
@@ -24,8 +28,6 @@ import { qaVideo } from './qa/video.js';
 export const FPS = 30;
 export const TEXT_BOX = { x0: 120, y0: 270, x1: 900, y1: 1250 };
 export const WHISPER_MODEL = process.env.WHISPER_MODEL || path.join(process.env.HOME ?? '', '.halyard-models/ggml-base.en.bin');
-/** Halyard's own figure for ElevenLabs (`ELEVENLABS_USD_PER_1K_CHARS`, default $0.22). An estimate, not a bill. */
-const ELEVENLABS_USD_PER_1K = Number(process.env.ELEVENLABS_USD_PER_1K_CHARS || 0.22);
 
 export interface ShortCopy {
   beats: Array<{ role: string; kicker: string; on_screen: string; vo: string; source?: string; claim_ids?: string[]; fact_ids?: string[]; /** One-line headline over a real-screen beat (V2). */ head?: string }>;
@@ -182,18 +184,25 @@ export function captionCues(timed: TimedWord[], fps = FPS, opts: CaptionCueOptio
  * the synthesiser's own clock rather than a transcription of it (whisper
  * base.en word times jitter 0.3–0.7 s between passes on the same audio).
  */
-export async function synthWithTimestamps(script: string): Promise<{ audio: Buffer; words: TimedWord[] }> {
-  const key = process.env.ELEVENLABS_API_KEY;
-  const voice = process.env.ELEVENLABS_VOICE_ID;
-  if (!key || !voice) throw new Error('ELEVENLABS_API_KEY / ELEVENLABS_VOICE_ID not set');
-  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}/with-timestamps?output_format=mp3_44100_128`, {
-    method: 'POST',
-    headers: { 'xi-api-key': key, 'content-type': 'application/json' },
-    body: JSON.stringify({ text: script, model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.5, similarity_boost: 0.8, use_speaker_boost: true } }),
-  });
-  if (!r.ok) throw new Error(`ElevenLabs with-timestamps ${r.status}: ${(await r.text()).slice(0, 300)}`);
-  const j = (await r.json()) as { audio_base64: string; alignment: { characters: string[]; character_start_times_seconds: number[]; character_end_times_seconds: number[] } };
-  const a = j.alignment;
+export async function synthWithTimestamps(script: string, brand: BrandId, spend: { ledger: Ledger; run: string; purpose: string }): Promise<{ audio: Buffer; words: TimedWord[]; usd: number; generationKey: string }> {
+  // The voice is the BRAND's: needVoice throws for a brand with none, and the id is read from the variable the kit names.
+  const voiceEnv = needVoice(brandKit(brand)).voiceIdEnv;
+  if (!process.env.ELEVENLABS_API_KEY || !process.env[voiceEnv]) throw new Error(`ELEVENLABS_API_KEY / ${voiceEnv} not set`);
+  // Reserve -> send -> persist answer -> verify (ffprobe) -> settle, via the generation lifecycle.
+  const store = new GenerationStore(path.join(path.dirname(spend.ledger.file), '_generations'));
+  const deps = { store, ledger: spend.ledger, adapter: elevenLabsTtsAdapter({ store }), commercialRights: RIGHTS.elevenlabs, run: spend.run };
+  const record = await generateAndSettle(deps, {
+    brand, modelEntryId: 'elevenlabs-multilingual-v2', provider: 'elevenlabs-tts', modelId: 'eleven_multilingual_v2', modelVersion: 'v2', mode: 'tts',
+    prompt: script, params: elevenLabsVoiceParams(voiceEnv), purpose: 'production',
+  }, (script.length / 1000) * elevenLabsUsdPer1k());
+  const alignment = syncAnswerMeta(store, record.key)?.alignment as ElevenAlignment;
+  return { audio: readFileSync(record.media.file), words: alignmentToWords(alignment), usd: record.settlement.actualUsd, generationKey: record.key };
+}
+
+export interface ElevenAlignment { characters: string[]; character_start_times_seconds: number[]; character_end_times_seconds: number[] }
+
+/** ElevenLabs character alignment -> words with the synthesiser's own start and end times. */
+export function alignmentToWords(a: ElevenAlignment): TimedWord[] {
   const out: TimedWord[] = [];
   let cur: TimedWord | null = null;
   a.characters.forEach((ch, i) => {
@@ -207,7 +216,7 @@ export async function synthWithTimestamps(script: string): Promise<{ audio: Buff
     cur.end = a.character_end_times_seconds[i]!;
   });
   if (cur) out.push(cur);
-  return { audio: Buffer.from(j.audio_base64, 'base64'), words: out };
+  return out;
 }
 
 // ─── make ────────────────────────────────────────────────────────────────────
@@ -266,8 +275,8 @@ const PROOF_NOTES = [
   { file: 'recipefix-adapt-b1-tomato-sauce-note.png', step: 3, crop: { left: 175, top: 1045, width: 960, height: 410 } },
 ];
 
-export async function makeShort(ideaId: string, opts: { copyFile?: string; date?: string; voice: boolean }): Promise<void> {
-  const ctx = openRun(ideaId, opts.date);
+export async function makeShort(ideaId: string, opts: { brand: BrandId; copyFile?: string; date?: string; voice: boolean }): Promise<void> {
+  const ctx = openRun(ideaId, opts.brand, opts.date);
   const { idea } = ctx;
   writeBrief(ctx);
   const roles = (idea.beats ?? []).map((b) => b.role);
@@ -348,21 +357,11 @@ export async function makeShort(ideaId: string, opts: { copyFile?: string; date?
     const alignFile = path.join(ctx.dir, 'vo-alignment.json');
     const same = existsSync(voMp3) && existsSync(scriptFile) && existsSync(alignFile) && readFileSync(scriptFile, 'utf8') === script;
     if (!same) {
-      const est = (script.length / 1000) * ELEVENLABS_USD_PER_1K;
-      ctx.ledger.assertCanSpend(est);
-      const { audio, words: aligned } = await synthWithTimestamps(script);
+      // Reserved, sent, verified (ffprobe) and settled through the generation lifecycle.
+      const { audio, words: aligned } = await synthWithTimestamps(script, ctx.brand, { ledger: ctx.ledger, run: ctx.runId, purpose: 'voiceover (with-timestamps)' });
       writeFileSync(voMp3, audio);
       writeFileSync(scriptFile, script);
       writeJson(alignFile, aligned);
-      ctx.ledger.record({
-        run: ctx.runId,
-        provider: 'elevenlabs',
-        model: 'eleven_multilingual_v2',
-        purpose: 'voiceover (with-timestamps)',
-        units: { characters: script.length },
-        usd: Number(est.toFixed(4)),
-        basis: `characters × $${ELEVENLABS_USD_PER_1K}/1k (Halyard ELEVENLABS_USD_PER_1K_CHARS; plan-dependent estimate)`,
-      });
     }
     voiced = true;
     assets.push({

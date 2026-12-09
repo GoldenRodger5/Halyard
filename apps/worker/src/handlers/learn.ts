@@ -8,7 +8,10 @@
  *
  * ## What it learns from
  *
- * `performance_scores` joined to the creative decisions the item embodied —
+ * `performance_family_scores` — one score per post per FAMILY (attention,
+ * loyalty, acquisition), read at ONE window (`LEARNING_WINDOW_HOURS`) so every
+ * post in a cohort is the same age — joined to the creative decisions the item
+ * embodied —
  * `generation_meta.creative.type`, the format, the hour it went out. Those are
  * the features a later decision can actually act on; learning that "recipes do
  * well" changes nothing, because nothing chooses whether to be a recipe.
@@ -20,19 +23,36 @@
  * across accounts that behave differently — so the scopes are stored separately
  * and the consumer prefers the narrowest one that has earned confidence.
  *
+ * ## Three families, never blended
+ *
+ * A belief is learned from ONE family and says which. There is no combined
+ * score, so "this treatment gets seen" and "this treatment gets saved" cannot
+ * average into a belief that is true of neither. Each belief also stores how many
+ * of its posts actually had each of the family's metrics.
+ *
+ * ## One brand at a time
+ *
+ * Every pass is for one product. Without a `productId` the job runs once per
+ * product that has scores, and no pass reads another product's posts. The stored
+ * belief is keyed by product and family, so two brands behaving alike do not
+ * share (and overwrite) one row.
+ *
  * ## Unmeasured is not zero
  *
- * `performance_scores` already excludes posts whose metrics were never
- * collected (gotcha 9), and the join here is an inner one, so an uncollected
- * post contributes to no cohort rather than contributing a zero. A fabricated
- * zero would move the mean of every real observation beside it.
+ * The join is an inner one, so a post with no score for the window contributes
+ * to no cohort rather than contributing a zero. A fabricated zero would move the
+ * mean of every real observation beside it.
  */
 import {
+  LEARNING_WINDOW_HOURS,
+  METRIC_FAMILIES,
   computeInsights,
+  coverageOf,
   reconcileInsight,
   type ContentObservation,
   type Insight,
   type InsightScope,
+  type MetricFamily,
 } from '@halyard/core';
 import type { JobHandler } from '../poller.js';
 
@@ -42,6 +62,7 @@ interface ObservationRow {
   account_id: string;
   published_at: string;
   score: string | null;
+  metrics_measured: string[];
   creative_type: string | null;
   format: string | null;
   posting_hour: string | null;
@@ -91,14 +112,53 @@ function toStoredInsight(row: StoredRow, template: Insight): Insight {
 }
 
 export const learnFromPerformanceHandler: JobHandler = async (job, ctx) => {
-  const productId = (job.payload.productId as string | undefined) ?? null;
+  const requested = (job.payload.productId as string | undefined) ?? null;
 
+  /*
+   * Never `null` into a query. A null product used to mean "everything", which
+   * pooled every brand's posts into one cohort and wrote the result under no
+   * brand at all. Each product is now its own pass.
+   */
+  const productIds = requested
+    ? [requested]
+    : (
+        await ctx.pool.query<{ product_id: string }>(
+          `select distinct product_id from performance_family_scores where window_hours = $1`,
+          [LEARNING_WINDOW_HOURS],
+        )
+      ).rows.map((r) => r.product_id);
+
+  const minSample = (
+    await ctx.pool.query<{ n: number }>(
+      'select learning_min_posts_per_category as n from settings limit 1',
+    )
+  ).rows[0]?.n;
+
+  if (productIds.length === 0) {
+    ctx.log('nothing measured to learn from yet', { productId: requested });
+    return;
+  }
+
+  for (const productId of productIds) {
+    for (const family of METRIC_FAMILIES) {
+      await learnOne(ctx, productId, family, minSample);
+    }
+  }
+};
+
+async function learnOne(
+  ctx: Parameters<JobHandler>[1],
+  productId: string,
+  family: MetricFamily,
+  minSample: number | undefined,
+): Promise<void> {
   const { rows } = await ctx.pool.query<ObservationRow>(
     `select ci.id               as content_item_id,
             ci.platform,
             ci.account_id::text as account_id,
             ci.published_at,
-            ps.score,
+            pf.score,
+            pf.metrics_measured,
             ci.generation_meta -> 'creative' ->> 'type' as creative_type,
             ci.format,
             /* The hour it actually went out, in UTC. A later decision can act
@@ -114,7 +174,11 @@ export const learnFromPerformanceHandler: JobHandler = async (job, ctx) => {
               else 'over_60s'
             end as duration_bucket
        from content_items ci
-       join performance_scores ps on ps.content_item_id = ci.id
+       join performance_family_scores pf
+         on pf.content_item_id = ci.id
+        and pf.family = $1
+        and pf.window_hours = $2
+        and pf.product_id = $3
        left join lateral (
          select av.duration_seconds
            from renders r
@@ -124,18 +188,21 @@ export const learnFromPerformanceHandler: JobHandler = async (job, ctx) => {
        ) a on true
       where ci.status = 'published'
         and ci.published_at is not null
-        /* Excluded at the source: a score computed on unmeasured impressions is
+        /* Both sides name the product: the score row and the content row must
+           agree, so a mislabelled row cannot smuggle a post into another brand. */
+        and ci.product_id = $3
+        /* Excluded at the source: a score computed on unmeasured exposure is
            not a weak observation, it is not an observation. */
-        and ps.low_confidence is not true
-        and ($1::text is null or ci.product_id = $1)`,
-    [productId],
+        and pf.low_confidence is not true`,
+    [family, LEARNING_WINDOW_HOURS, productId],
   );
 
   if (rows.length === 0) {
-    ctx.log('nothing measured to learn from yet', { productId });
+    ctx.log('nothing measured to learn from yet', { productId, family });
     return;
   }
 
+  const measuredBy = new Map(rows.map((r) => [r.content_item_id, r.metrics_measured ?? []]));
   const observations: ContentObservation[] = rows.map((r) => ({
     contentItemId: r.content_item_id,
     platform: r.platform,
@@ -150,16 +217,11 @@ export const learnFromPerformanceHandler: JobHandler = async (job, ctx) => {
     score: r.score === null ? null : Number(r.score),
   }));
 
-  const minSample = (
-    await ctx.pool.query<{ n: number }>(
-      'select learning_min_posts_per_category as n from settings limit 1',
-    )
-  ).rows[0]?.n;
-
   /*
    * Account first, then platform, then everything. Computed separately rather
    * than derived from one another: an account's cohort is not a slice of the
-   * global one once different accounts post different things.
+   * global one once different accounts post different things. "Everything" here
+   * is everything of THIS product.
    */
   const groups: Array<{ scope: InsightScope; rows: ContentObservation[] }> = [];
   for (const accountId of new Set(observations.map((o) => o.accountId))) {
@@ -177,6 +239,10 @@ export const learnFromPerformanceHandler: JobHandler = async (job, ctx) => {
     const insights = computeInsights(group.rows, group.scope, {
       ...(minSample ? { minSample } : {}),
     });
+    const coverage = coverageOf(
+      family,
+      group.rows.map((o) => ({ measured: measuredBy.get(o.contentItemId) ?? [] })),
+    );
 
     for (const incoming of insights) {
       const existing = (
@@ -185,11 +251,15 @@ export const learnFromPerformanceHandler: JobHandler = async (job, ctx) => {
             where scope = $1
               and coalesce(platform,'') = coalesce($2,'')
               and coalesce(account_id::text,'') = coalesce($3,'')
-              and feature = $4 and feature_value = $5`,
+              and coalesce(product_id,'') = $4
+              and coalesce(family,'') = $5
+              and feature = $6 and feature_value = $7`,
           [
             incoming.scope,
             incoming.platform,
             incoming.accountId,
+            productId,
+            family,
             incoming.feature,
             incoming.featureValue,
           ],
@@ -204,15 +274,16 @@ export const learnFromPerformanceHandler: JobHandler = async (job, ctx) => {
 
       await ctx.pool.query(
         `insert into learned_insights (
-           scope, platform, account_id, product_id, feature, feature_value,
+           scope, platform, account_id, product_id, family, feature, feature_value,
            cohort_mean, baseline_mean, lift, sample_size, baseline_size,
            status, confidence, corroborations,
            supporting_content_ids, contradicting_content_ids,
            evidence_window_start, evidence_window_end,
-           observation, recommendation, review_after
-         ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
+           observation, recommendation, review_after, metric_coverage
+         ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)
          on conflict (scope, coalesce(platform,''),
                       coalesce(account_id,'00000000-0000-0000-0000-000000000000'::uuid),
+                      coalesce(product_id,''), coalesce(family,''),
                       feature, feature_value)
          do update set
            cohort_mean = excluded.cohort_mean,
@@ -230,12 +301,14 @@ export const learnFromPerformanceHandler: JobHandler = async (job, ctx) => {
            observation = excluded.observation,
            recommendation = excluded.recommendation,
            review_after = excluded.review_after,
+           metric_coverage = excluded.metric_coverage,
            updated_at = now()`,
         [
           merged.scope,
           merged.platform,
           merged.accountId,
           productId,
+          family,
           merged.feature,
           merged.featureValue,
           merged.cohortMean,
@@ -253,6 +326,7 @@ export const learnFromPerformanceHandler: JobHandler = async (job, ctx) => {
           merged.observation,
           merged.recommendation,
           merged.reviewAfter,
+          JSON.stringify(coverage),
         ],
       );
       written += 1;
@@ -260,8 +334,15 @@ export const learnFromPerformanceHandler: JobHandler = async (job, ctx) => {
   }
 
   ctx.log('learning pass complete', {
+    productId,
+    family,
+    windowHours: LEARNING_WINDOW_HOURS,
     observations: observations.length,
     insights: written,
     reversed,
+    coverage: coverageOf(
+      family,
+      observations.map((o) => ({ measured: measuredBy.get(o.contentItemId) ?? [] })),
+    ),
   });
-};
+}

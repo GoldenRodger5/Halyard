@@ -5,11 +5,12 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from
 import path from 'node:path';
 import { cueChecks } from './localNarration.js';
 import { REPO_ROOT } from './runContext.js';
+import { requireBrand, type BrandId } from './brandKit.js';
 import { openStudio, qaFilmCaptions, type StudioRecord } from './studio.js';
 import type { SocialCaptionCue } from '../video/SocialCaptions.js';
 const sha=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex');
 const words=(value:string)=>value.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-export async function recheckCaptionRun(options:{runDir:string;propsFile:string;outDir:string;platform:string}) {
+export async function recheckCaptionRun(options:{brand:BrandId;runDir:string;propsFile:string;outDir:string;platform:string}) {
   const source=realpathSync(options.runDir),propsFile=realpathSync(options.propsFile),out=path.resolve(options.outDir);
   const inside=(file:string)=>{const r=path.relative(source,file);return r!=='' && r!=='..' && !r.startsWith(`..${path.sep}`) && !path.isAbsolute(r);};
   if (out===source || inside(out) || existsSync(out)) throw new Error('Choose a new QC directory outside the preserved source run.');
@@ -42,7 +43,7 @@ export async function recheckCaptionRun(options:{runDir:string;propsFile:string;
   const alignment=path.join(path.dirname(propsFile),'caption-alignment.json');
   if (!receipt.propsSha256 && (!existsSync(alignment) || JSON.stringify(JSON.parse(readFileSync(alignment,'utf8')).cues)!==JSON.stringify(props.captions))) throw new Error('Legacy props need matching original caption-alignment evidence.');
   mkdirSync(out,{recursive:true});
-  const studio=openStudio('qa','caption-recheck',undefined,path.join(out,'_work'),{brandMark:null});
+  const studio=openStudio('qa','caption-recheck',undefined,path.join(out,'_work'),{brand:requireBrand(options.brand,'recheck-captions'),brandMark:false});
   const fresh=await qaFilmCaptions(studio,movie,cueChecks(props.captions));
   const carried=record.qa.checks.filter(c=>!/^caption-\d+:/.test(c.id) && c.id!=='captions.qa_available');
   const coverage={id:'caption-recheck.coverage',passed:fresh.filter(c=>/^caption-\d+:still.text_readback$/.test(c.id)).length===props.captions.length,detail:`All ${props.captions.length} original cues checked on the unchanged movie.`,problems:[] as string[]};

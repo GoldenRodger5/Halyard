@@ -16,6 +16,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { requireProductWordmark } from './handlers/productWordmark.js';
 
 const REPO = path.resolve(__dirname, '../../..');
 const renderSource = readFileSync(path.join(REPO, 'apps/worker/src/handlers/render.ts'), 'utf8');
@@ -38,7 +39,18 @@ describe('§521 a video carries its own product', () => {
     expect(renderSource).not.toMatch(/\{ brand: brandTokens \}/);
   });
 
-  it('only sends a wordmark when there is one, so a null product does not print "undefined"', () => {
-    expect(renderSource).toMatch(/\.\.\.\(wordmark \? \{ wordmark \} : \{\}\)/);
+  it('refuses a video render that has no product instead of letting the sample wordmark sign it', () => {
+    /* The old guard, `...(wordmark ? { wordmark } : {})`, let a null product through to the composition
+     * default, which is 'recipefix'. The prop is now always the resolved product wordmark. */
+    expect(renderSource).not.toMatch(/\.\.\.\(wordmark \? \{ wordmark \} : \{\}\)/);
+    expect(renderSource).toMatch(/productWordmark = requireProductWordmark\(wordmark, render\.id\)/);
+    expect(renderSource).toMatch(/wordmark: productWordmark,/);
+  });
+
+  it('requireProductWordmark returns the product mark and throws on a missing or blank one', () => {
+    expect(requireProductWordmark('kinolog', 'r1')).toBe('kinolog');
+    expect(requireProductWordmark('  recipefix ', 'r2')).toBe('recipefix');
+    expect(() => requireProductWordmark(undefined, 'r3')).toThrow(/render r3 has no product/);
+    expect(() => requireProductWordmark('   ', 'r4')).toThrow(/no wordmark/);
   });
 });

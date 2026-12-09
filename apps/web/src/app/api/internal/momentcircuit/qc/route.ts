@@ -10,6 +10,7 @@ import { applyRepair, sampleTimesWithCues, type QcCaptionCue, type RepairPlan } 
 import { assessCaptionAlignment } from '@/lib/momentcircuit/av-qc';
 import { audiovisualLayer, coldViewerLayer, exactFinalPass, technicalLayer } from '@/lib/momentcircuit/quality-gates';
 import {reserveHalyardSpend,settleHalyardSpend} from '@/lib/halyard-spend-guard';
+import {generationRefusal} from '@/lib/switchGates';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -577,6 +578,10 @@ async function processRender(renderId: string) {
 export async function POST(request: NextRequest) {
   try {
     authorize(request);
+    // The global generation kill switch: after authentication, before any job is
+    // claimed or any model is called.
+    const switchRefusal=await generationRefusal();
+    if(switchRefusal) return switchRefusal;
     const body = await request.json() as {id?:string};
     if (!body.id) return NextResponse.json({error:'id_required'},{status:400});
     return NextResponse.json({ok:true,result:await processRender(body.id)});

@@ -1,3 +1,27 @@
+## December 8 evening - integration candidate and deployment packet
+
+Current authority for what is done: `NEXT_PHASE_EXECUTION_20261208.md` section 11 (classified exit criteria) and `production/HALYARD_DEPLOYMENT_PACKET_20261208.md` (deploy order, verification, rollback; owner approval pending). Production unchanged. Publishing, generation and token refresh OFF.
+
+## December 8 — owner opens paid creative generation
+
+[Paid-enabled hybrid creative studio](PAID_HYBRID_CREATIVE_STUDIO_20261208.md) supersedes the previous blanket no-paid-generation restriction for bounded authorized creative work. Use quality-first model/asset/voice/video routing with existing budgets and isolated reservations; no cap increase, subscription, publication or global switch activation implied. The earlier pipeline gates, historical evidence and other phase plans remain in force.
+
+## December 8 — creative pipeline convergence and quality recovery
+
+Read [pipeline convergence plan](CREATIVE_PIPELINE_CONVERGENCE_20261208.md). The failed premium pilot (1/7 pass) changes H1/H2/H3 execution: enforce existing independent preproduction gates, improve asset/art direction, add rough-cut review, and prove three distinct formats before scaling. Preserve historical evidence and the current campaign. Other phase plans and owner-only controls remain in force.
+
+## December 8 — scoped next execution program
+
+Read [detailed next-phase plan](NEXT_PHASE_EXECUTION_20261208.md) for owner-directed execution, acceptance criteria and priorities. This expands the morning reconciliation; historical records below remain evidence, not current instructions. No runtime or publication authorization is implied.
+
+## December 8 morning independent checkpoint
+
+See [overnight reconciliation](OVERNIGHT_RECONCILIATION_20261208.md) for current verified/partial/open phase state; historical receipts remain below.
+
+## December 7 late review — current execution authority
+
+See [current reconciled plan](NEXT_CREATIVE_ACCEPTANCE_20261207.md). This checkpoint supersedes older pending-release/creative statements only where the new evidence establishes completion; historical receipts are retained.
+
 ## December 7 final production release
 
 Qualified runtime**097a80c6471e33bd259be254eb5515ccd80d22ec**, tree5ce3938a8e769d5c57aa52b2aa5513d18c42dc7a, reached main through normal PR131/132 after capture guard review. All four permanent roles synchronize by contained fast-forward. Vercel**dpl_E2hmGGKdqiL7PfbSsysijUC2zctM READY** and actual health200 report exact097a80c/reachable DB/correct pooler; signin200 and anonymous root/floor/OAuth307 tosignin. Subsequent checkpoint changes are documentation only.
