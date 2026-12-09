@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -98,6 +98,18 @@ describe('stale lock recovery', () => {
     expect(() => ledger.reserve(0.1, meta('x'))).toThrow(/lock .* is held/);
     expect(readFileSync(lock, 'utf8')).toBe(`${process.pid}:live-holder`);
     expect(ledger.reserved()).toBe(0);
+  });
+
+  it('locks the real file: a ledger reached through a symlink (another worktree) waits for the same lock', () => {
+    const dir = tmp();
+    const real = path.join(dir, 'canonical.jsonl');
+    writeFileSync(real, '');
+    const link = path.join(dir, 'worktree-ledger.jsonl');
+    symlinkSync(real, link);
+    writeFileSync(`${real}.lock`, `${process.pid}:other-worktree-holder`);
+    const viaLink = new Ledger(link, 1, { lockTimeoutMs: 200 });
+    expect(() => viaLink.reserve(0.1, meta('s'))).toThrow(/lock .* is held/);
+    expect(viaLink.reserved()).toBe(0);
   });
 
   it('breaks a lock left by a process that no longer exists', () => {

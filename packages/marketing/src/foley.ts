@@ -12,7 +12,8 @@ export type FoleyKind = 'tick' | 'tock' | 'ding' | 'sizzle' | 'thump' | 'whoosh'
 export interface FoleyCue { kind: FoleyKind; at: number; gain?: number; seconds?: number }
 
 /** [lavfi source, optional filter chain, default seconds] — generated, never sampled. */
-const RECIPES: Record<FoleyKind, { src: (d: number) => string; af?: string; seconds: number }> = {
+/** `af` may depend on the rendered length, so a held sound's fade-out sits at its end, not at a fixed time. */
+const RECIPES: Record<FoleyKind, { src: (d: number) => string; af?: string | ((d: number) => string); seconds: number }> = {
   tick: { src: (d) => `aevalsrc=sin(2*PI*2600*t)*exp(-110*t):s=48000:d=${d}`, seconds: 0.07 },
   tock: { src: (d) => `aevalsrc=sin(2*PI*1750*t)*exp(-90*t):s=48000:d=${d}`, seconds: 0.08 },
   ding: { src: (d) => `aevalsrc=(sin(2*PI*1760*t)+0.5*sin(2*PI*2637*t)+0.25*sin(2*PI*3520*t))*exp(-4.5*t)*(0.55+0.45*sin(2*PI*38*t)):s=48000:d=${d}`, seconds: 1.4 },
@@ -38,8 +39,8 @@ const RECIPES: Record<FoleyKind, { src: (d: number) => string; af?: string; seco
   squeak: { src: (d) => `aevalsrc=sin(2*PI*(1500+1400*t/${d})*t)*exp(-9*t)*0.7:s=48000:d=${d}`, seconds: 0.14 },
   /** A quiet room: low brown noise, so silence between gags is a place and not a hole. */
   room: { src: (d) => `anoisesrc=d=${d}:c=brown:r=48000:a=0.9`, af: 'lowpass=f=420,volume=0.5', seconds: 9.6 },
-  /** A refrigerator's compressor: 60 Hz with two harmonics, steady and low. */
-  hum: { src: (d) => `aevalsrc=(sin(2*PI*60*t)+0.5*sin(2*PI*120*t)+0.2*sin(2*PI*180*t))*0.55:s=48000:d=${d}`, af: 'afade=t=in:d=0.4,afade=t=out:st=0.1:d=0.4', seconds: 5 },
+  /** A refrigerator's compressor: 60 Hz with two harmonics, steady and low, held for the whole cue (fade in 0.4 s, out over the last 0.4 s). */
+  hum: { src: (d) => `aevalsrc=(sin(2*PI*60*t)+0.5*sin(2*PI*120*t)+0.2*sin(2*PI*180*t))*0.55:s=48000:d=${d}`, af: (d) => `afade=t=in:d=${Math.min(0.4, d / 4)},afade=t=out:st=${Math.max(0, d - Math.min(0.4, d / 4)).toFixed(3)}:d=${Math.min(0.4, d / 4)}`, seconds: 5 },
   /** A hinge: pink noise through a narrow band, shuddering. */
   creak: { src: (d) => `anoisesrc=d=${d}:c=pink:r=48000:a=0.9`, af: 'bandpass=f=720:w=260,tremolo=f=15:d=0.95,afade=t=in:d=0.1,afade=t=out:st=0.4:d=0.4', seconds: 0.8 },
   /** One soft chew: low-passed noise, a short muffled burst. */
@@ -64,7 +65,8 @@ export function renderFoley(dir: string, cues: readonly FoleyCue[]) {
     const key = `${cue.kind}-${seconds}`;
     if (!made.has(key)) {
       const file = path.join(dir, `foley-${key}.wav`);
-      const filters = ['volume=0.9', recipe.af].filter(Boolean).join(',');
+      const af = typeof recipe.af === 'function' ? recipe.af(seconds) : recipe.af;
+      const filters = ['volume=0.9', af].filter(Boolean).join(',');
       execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', recipe.src(seconds), '-af', filters, '-ar', '48000', '-ac', '1', file]);
       made.set(key, file);
     }

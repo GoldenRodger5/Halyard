@@ -23,7 +23,8 @@ import { synthWithTimestamps, type TimedWord } from './makeShort.js';
 import { qaStill, qaSocialCaption, tokens } from './qa/image.js';
 import { wer } from './qa/video.js';
 import type { GateCheck } from './copyGate.js';
-import { marketingOpenAIKey } from './openaiKey.js';
+import { generateAndSettle, GenerationStore } from './generationJobs.js';
+import { openAIImageAdapter, RIGHTS } from './providerAdapters.js';
 import { assertCompositionBrand, brandKit, needLogo, needVoice, requireBrand, requireFormatOwner, type BrandId } from './brandKit.js';
 
 export const FPS = 30;
@@ -31,7 +32,6 @@ export const SAFE = { x0: 120, y0: 270, x1: 900, y1: 1250 };
 export const RECIPEFIX_REPO = '/Users/isaacmineo/PROJECT_2025/recipe-fix';
 /** Photos and the logo are read at this RecipeFix commit (main, released 2026-10-26). */
 export const RECIPEFIX_REF = 'a82f8bb9aff1cea7d5539156c807faa2602c9e29';
-const ELEVENLABS_USD_PER_1K = Number(process.env.ELEVENLABS_USD_PER_1K_CHARS || 0.22);
 const VO_CACHE = path.join(RUNS_DIR, '_cache', 'vo');
 
 export interface Studio {
@@ -128,6 +128,9 @@ const IMG_CACHE = path.join(RUNS_DIR, '_cache', 'img');
 const IMAGE_USD = Number(process.env.MK_IMAGE_USD || 0.05);
 /** The model RecipeFix's own recipe-image function uses (supabase/functions/recipe-image). */
 const IMAGE_MODEL = process.env.MK_IMAGE_MODEL || 'gpt-image-2.5-sunburst';
+/** The studio's generation job store, beside the ledger it spends on. */
+export const studioGenerations = (s: Studio) => new GenerationStore(path.join(path.dirname(s.ledger.file), '_generations'));
+
 export async function generatedPhoto(s: Studio, prompt: string, name: string, shape: 'wide' | 'tall' = 'wide'): Promise<string> {
   requireFormatOwner('generatedPhoto (RecipeFix ingredient stills)', 'recipefix', s.brand);
   const size = shape === 'tall' ? '1024x1536' : '1536x1024';
@@ -135,19 +138,15 @@ export async function generatedPhoto(s: Studio, prompt: string, name: string, sh
   const key = sha256(`${IMAGE_MODEL}|${size}|candid-v2|${prompt}`).slice(0, 24);
   const cached = path.join(IMG_CACHE, `${key}.jpg`);
   if (!existsSync(cached)) {
-    const apiKey = marketingOpenAIKey();
-    s.ledger.assertCanSpend(IMAGE_USD);
     // Candid, not catalogue: viewer reviews flagged glossy generated food as "stock/AI" (2026-10-27).
     const full = `${prompt}. Candid photo taken on a phone in a real home kitchen, slightly imperfect framing, everyday light, a little mess, natural colours, not a styled food shoot, no text, no readable brand names, no people, no hands.`;
-    const r = await fetch('https://api.openai.com/v1/images/generations', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: IMAGE_MODEL, prompt: full, size, quality: 'medium', n: 1 }),
-    });
-    if (!r.ok) throw new Error(`OpenAI images ${r.status}: ${(await r.text()).slice(0, 300)}`);
-    const j = (await r.json()) as { data: Array<{ b64_json: string }> };
-    await sharp(Buffer.from(j.data[0]!.b64_json, 'base64')).jpeg({ quality: 90 }).toFile(cached);
-    s.ledger.record({ run: s.id, provider: 'openai', model: IMAGE_MODEL, purpose: `image: ${name}`, units: { images: 1 }, usd: IMAGE_USD, basis: 'image medium 1536x1024 estimate' });
+    // Reserve -> send -> persist -> verify dimensions -> settle at usage, via the generation lifecycle.
+    const store = studioGenerations(s);
+    const record = await generateAndSettle({ store, ledger: s.ledger, adapter: openAIImageAdapter({ store }), commercialRights: RIGHTS.openai, run: s.id }, {
+      brand: s.brand, modelEntryId: 'openai-image-sunburst', provider: 'openai-images', modelId: IMAGE_MODEL, modelVersion: IMAGE_MODEL.replace(/^gpt-image-/, ''),
+      mode: 't2i', prompt: full, aspectRatio: shape === 'tall' ? '2:3' : '3:2', params: { size, quality: 'medium' }, purpose: 'production',
+    }, IMAGE_USD);
+    await sharp(readFileSync(record.media.file)).jpeg({ quality: 90 }).toFile(cached);
   }
   const out = `gen-${name}${shape === 'tall' ? '-tall' : ''}.jpg`;
   copyFileSync(cached, path.join(s.pub, out));
@@ -170,20 +169,10 @@ export async function voice(s: Studio, text: string, name: string): Promise<Voic
   const mp3 = path.join(VO_CACHE, `${key}.mp3`);
   const align = path.join(VO_CACHE, `${key}.json`);
   if (!existsSync(mp3) || !existsSync(align)) {
-    const est = (text.length / 1000) * ELEVENLABS_USD_PER_1K;
-    s.ledger.assertCanSpend(est);
-    const { audio, words } = await synthWithTimestamps(text, s.brand);
+    // Reserved, verified (ffprobe) and settled through the generation lifecycle (synthWithTimestamps).
+    const { audio, words } = await synthWithTimestamps(text, s.brand, { ledger: s.ledger, run: s.id, purpose: `voice: ${name}` });
     writeFileSync(mp3, audio);
     writeFileSync(align, JSON.stringify({ text, words }));
-    s.ledger.record({
-      run: s.id,
-      provider: 'elevenlabs',
-      model: 'eleven_multilingual_v2',
-      purpose: `voice: ${name}`,
-      units: { characters: text.length },
-      usd: Number(est.toFixed(4)),
-      basis: `characters × $${ELEVENLABS_USD_PER_1K}/1k (plan-dependent estimate)`,
-    });
   }
   const out = `vo-${name}.mp3`;
   copyFileSync(mp3, path.join(s.pub, out));

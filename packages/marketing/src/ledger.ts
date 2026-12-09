@@ -17,8 +17,9 @@
  *  - `reservation` and `release`: carry `usd: 0` so an older reader still sums.
  */
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, closeSync, existsSync, linkSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
+import { breakStaleLock, tryLock, unlock } from './fileLock.js';
 
 export interface LedgerEntry {
   at: string;
@@ -88,10 +89,6 @@ export interface LedgerOptions {
 }
 
 const sleep = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-
-function alive(pid: number): boolean {
-  try { process.kill(pid, 0); return true; } catch (e) { return (e as NodeJS.ErrnoException).code === 'EPERM'; }
-}
 
 export class Ledger {
   private readonly options: Required<LedgerOptions>;
@@ -170,7 +167,7 @@ export class Ledger {
       const settlement: Settlement = {
         kind: 'settlement', reservationId, at: new Date().toISOString(), run: open.run, provider: open.provider, model: open.model,
         purpose: open.purpose, operationKey: open.operationKey, units: details.units ?? {}, usd: actualUsd, estimateUsd: open.estimateUsd,
-        source, outcome: details.outcome, basis: source === 'provider' ? 'provider billed figure' : 'Halyard price table estimate',
+        source, outcome: details.outcome, basis: source === 'provider' ? 'provider billed figure or returned usage at list price' : 'Halyard price table estimate',
       };
       this.append(settlement);
       return settlement;
@@ -188,6 +185,16 @@ export class Ledger {
     });
   }
 
+  /** The settlement already written for a reservation, if any (a crash may have hit between ledger and job file). */
+  settlementFor(reservationId: string): Settlement | undefined {
+    return this.lines().find((l): l is Settlement => l.kind === 'settlement' && l.reservationId === reservationId);
+  }
+
+  /** An open reservation already held for this operation (left by a crash before the job file recorded it). */
+  openReservationFor(operationKey: string): Reservation | undefined {
+    return this.openReservations().find((r) => r.operationKey === operationKey);
+  }
+
   private requireOpen(reservationId: string): Reservation {
     const open = this.openReservations().find((r) => r.id === reservationId);
     if (!open) throw new Error(`Reservation ${reservationId} is not open (unknown, settled or released).`);
@@ -199,48 +206,66 @@ export class Ledger {
     appendFileSync(this.file, `${JSON.stringify(line)}\n`);
   }
 
-  /** Exclusive O_EXCL lock file beside the ledger, with stale-lock recovery for a dead holder. */
+  /**
+   * Exclusive O_EXCL lock file beside the ledger's REAL path: a ledger reached through a
+   * symlink (every worktree's runs/ledger.jsonl points at one canonical file) must share
+   * one lock with every other path to the same file, or two worktrees race.
+   */
+  private lockPath(): string {
+    let real = this.file;
+    try { real = realpathSync(this.file); } catch { /* not created yet: the path is the file */ }
+    return `${real}.lock`;
+  }
+
   private withLock<T>(fn: () => T): T {
-    const lock = `${this.file}.lock`;
+    const lock = this.lockPath();
     mkdirSync(path.dirname(this.file), { recursive: true });
-    const token = `${process.pid}:${randomUUID()}`;
     const deadline = Date.now() + this.options.lockTimeoutMs;
-    for (;;) {
-      try {
-        const fd = openSync(lock, 'wx');
-        writeSync(fd, token);
-        closeSync(fd);
-        break;
-      } catch (e) {
-        if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
-        this.breakStaleLock(lock);
-        if (Date.now() > deadline) throw new Error(`Ledger lock ${lock} is held; gave up after ${this.options.lockTimeoutMs} ms.`);
-        sleep(5);
-      }
+    let token: string | null;
+    while (!(token = tryLock(lock))) {
+      breakStaleLock(lock, this.options.staleLockMs);
+      if (Date.now() > deadline) throw new Error(`Ledger lock ${lock} is held; gave up after ${this.options.lockTimeoutMs} ms.`);
+      sleep(5);
     }
     try {
       return fn();
     } finally {
-      try { if (readFileSync(lock, 'utf8') === token) unlinkSync(lock); } catch { /* already broken as stale */ }
+      unlock(lock, token);
     }
   }
+}
 
-  private breakStaleLock(lock: string): void {
-    let held: string;
-    let age: number;
-    try { held = readFileSync(lock, 'utf8'); age = Date.now() - statSync(lock).mtimeMs; } catch { return; }
-    const pid = Number(held.split(':')[0]);
-    // A holder whose pid we can read is stale only when that process is gone: a live but slow
-    // holder keeps its lock however old it is. Age decides only when no pid can be read.
-    const dead = Number.isInteger(pid) && pid > 0 ? !alive(pid) : age > this.options.staleLockMs;
-    if (!dead) return;
-    // Move it aside atomically, then confirm we moved the lock we judged stale and not a new one.
-    const tomb = `${lock}.stale-${process.pid}-${randomUUID()}`;
-    try { renameSync(lock, tomb); } catch { return; }
-    try {
-      if (readFileSync(tomb, 'utf8') !== held) {
-        try { linkSync(tomb, lock); } catch { /* someone already holds a fresh lock */ }
-      }
-    } finally { try { unlinkSync(tomb); } catch { /* ignore */ } }
+/** The provider certainly charged nothing (nothing sent, or an HTTP error with no output). */
+export class NotBilledError extends Error {
+  constructor(message: string) { super(message); this.name = 'NotBilledError'; }
+}
+
+export interface PaidCallResult<T> {
+  value: T;
+  /** The actual charge; omitted means the estimate stands. */
+  actualUsd?: number;
+  /** `provider`: billed figure or usage priced at list; `estimate`: no usage came back. */
+  source?: 'provider' | 'estimate';
+  units?: Record<string, number>;
+  outcome?: string;
+}
+
+/**
+ * Synchronous paid call (a text or vision completion) through the reservation lifecycle:
+ * reserve the estimate -> call -> settle the actual (even above the estimate). A
+ * `NotBilledError` releases; any other failure settles at the estimate, because a call
+ * whose outcome is unknown may have been billed and under-reporting is the dangerous error.
+ */
+export async function paidCall<T>(ledger: Ledger, estimateUsd: number, meta: ReservationMeta, call: () => Promise<PaidCallResult<T>>): Promise<T> {
+  const reservation = ledger.reserve(estimateUsd, meta);
+  let result: PaidCallResult<T>;
+  try {
+    result = await call();
+  } catch (e) {
+    if (e instanceof NotBilledError) ledger.release(reservation.id, `not billed: ${e.message.slice(0, 200)}`);
+    else ledger.settle(reservation.id, estimateUsd, 'estimate', { outcome: `failed_unknown_billing: ${(e as Error).message.slice(0, 120)}` });
+    throw e;
   }
+  ledger.settle(reservation.id, result.actualUsd ?? estimateUsd, result.actualUsd === undefined ? 'estimate' : (result.source ?? 'provider'), { outcome: result.outcome ?? 'completed', units: result.units });
+  return result.value;
 }

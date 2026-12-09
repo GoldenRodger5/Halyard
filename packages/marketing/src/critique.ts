@@ -16,13 +16,16 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { Ledger } from './ledger.js';
+import { randomUUID } from 'node:crypto';
+import { Ledger, NotBilledError, paidCall } from './ledger.js';
 import { LEDGER_FILE, REPO_ROOT, SPEND_CAP_USD } from './runContext.js';
 import { duration, type StudioRecord } from './studio.js';
 import { marketingOpenAIKey } from './openaiKey.js';
 
 const MODEL = process.env.MK_CRITIC_MODEL || 'gpt-5.5';
 const PRICE = { input: 1.75, output: 14 }; // $/Mtok, Halyard PRICING_PER_MTOK['gpt-5.5'] (estimate)
+/** Reserved per sample before it is sent; the usage-priced actual settles, even above it. */
+const CRITIQUE_ESTIMATE_USD = 0.03;
 export const POST_BAR = { stop: 7, stay: 7, engage: 6, human: 7 };
 
 export interface Critique {
@@ -110,25 +113,27 @@ export async function critique(runDir: string, opts: { samples?: number } = {}):
     ]),
   ];
   type One = Omit<Critique, 'verdict' | 'samples'> & { verdict: Critique['verdict'] };
-  const once = async (): Promise<{ parsed: One; usd: number }> => {
+  // Each sample is reserved before it is sent and settles at its usage-priced cost; an HTTP error
+  // (no output, no charge) releases; a parse failure after a 200 is billed and settles.
+  const once = (i: number) => paidCall(ledger, CRITIQUE_ESTIMATE_USD, { purpose: 'viewer critique (vision)', provider: 'openai', model: MODEL, run: record.id, operationKey: `critique:${record.id}:${i}:${randomUUID()}` }, async () => {
     const r = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
       headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
       // Reasoning tokens count against max_output_tokens: a small budget truncated the JSON once (2026-10-27).
       body: JSON.stringify({ model: MODEL, input: [{ role: 'user', content }], max_output_tokens: 8000, reasoning: { effort: 'low' }, text: { format: { type: 'json_object' } } }),
     });
-    if (!r.ok) throw new Error(`OpenAI ${r.status}: ${(await r.text()).slice(0, 300)}`);
+    if (!r.ok) throw new NotBilledError(`OpenAI ${r.status}: ${(await r.text()).slice(0, 300)}`);
     const j = (await r.json()) as { output?: Array<{ content?: Array<{ type: string; text?: string }> }>; usage?: { input_tokens: number; output_tokens: number } };
     const text = (j.output ?? []).flatMap((o) => o.content ?? []).filter((c) => c.type === 'output_text').map((c) => c.text ?? '').join('');
-    const usd = Number((((j.usage?.input_tokens ?? 0) / 1e6) * PRICE.input + ((j.usage?.output_tokens ?? 0) / 1e6) * PRICE.output).toFixed(5));
-    ledger.record({ run: record.id, provider: 'openai', model: MODEL, purpose: 'viewer critique (vision)', units: { inputTokens: j.usage?.input_tokens ?? 0, outputTokens: j.usage?.output_tokens ?? 0 }, usd, basis: 'Halyard price table estimate' });
-    return { parsed: JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)) as One, usd };
-  };
+    const usd = j.usage ? Number(((j.usage.input_tokens / 1e6) * PRICE.input + (j.usage.output_tokens / 1e6) * PRICE.output).toFixed(5)) : undefined;
+    let parsed: One | null = null;
+    try { parsed = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)) as One; } catch { /* billed all the same; thrown below after settling */ }
+    return { value: { parsed, usd: usd ?? CRITIQUE_ESTIMATE_USD }, actualUsd: usd, source: 'provider' as const, units: { inputTokens: j.usage?.input_tokens ?? 0, outputTokens: j.usage?.output_tokens ?? 0 }, outcome: parsed ? 'completed' : 'unparseable_billed' };
+  }).then((x) => { if (!x.parsed) throw new Error('critique answer was not JSON (billed and settled)'); return { parsed: x.parsed, usd: x.usd }; });
   // One review moves a point either way on the same video (2026-10-27), so the gate reads the
   // median of several, and the pro-team and cringe calls by majority.
   const n = Math.max(1, opts.samples ?? Number(process.env.MK_CRITIC_SAMPLES ?? 3));
-  ledger.assertCanSpend(0.03 * n);
-  const runs = await Promise.all(Array.from({ length: n }, () => once()));
+  const runs = await Promise.all(Array.from({ length: n }, (_, i) => once(i)));
   const out = aggregate(runs.map((x) => x.parsed));
   out.cost_usd = Number(runs.reduce((a, x) => a + x.usd, 0).toFixed(5));
   out.model = MODEL;

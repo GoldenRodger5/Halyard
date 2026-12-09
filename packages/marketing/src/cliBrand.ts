@@ -23,7 +23,7 @@ export const RECIPEFIX_ONLY_COMMANDS = [
 export const ANY_BRAND_COMMANDS = ['brief', 'plan', 'make', 'gate', 'import-campaign', 'import-captures', 'recheck-captions', 'run-plan', 'deck', 'audit-brand'] as const;
 
 /** Reads or checks something that carries its own brand (a run record) or none (the ledger). */
-export const BRAND_FREE_COMMANDS = ['critique', 'attach-review', 'accounts', 'publish', 'status', 'ledger'] as const;
+export const BRAND_FREE_COMMANDS = ['critique', 'attach-review', 'accounts', 'publish', 'status', 'ledger', 'jobs'] as const;
 
 export function classify(cmd: string | undefined): 'recipefix-only' | 'any' | 'free' | 'unknown' {
   if (!cmd) return 'unknown';

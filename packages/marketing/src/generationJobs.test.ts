@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -20,7 +20,7 @@ function png(width: number, height: number): Buffer {
 }
 
 const request = (over: Partial<GenerationRequest> = {}): GenerationRequest => ({
-  modelEntryId: 'openai-image-flare', provider: 'fake', modelId: 'fake-image', modelVersion: '1', mode: 't2i',
+  brand: 'recipefix', modelEntryId: 'openai-image-flare', provider: 'fake', modelId: 'fake-image', modelVersion: '1', mode: 't2i',
   prompt: 'Pip in a night kitchen', aspectRatio: '9:16', purpose: 'calibration', ...over,
 });
 
@@ -55,11 +55,11 @@ describe('durable generation lifecycle', () => {
     expect(ledger.reserved()).toBeCloseTo(0.1);
     const done = reviewGeneration(deps, rec.key, { verdict: 'accepted', reviewer: 'independent', reason: 'Identity holds.' });
     expect(done.state).toBe('settled');
-    expect(done.settlement).toEqual({ actualUsd: 0.04, source: 'provider' });
+    expect(done.settlement).toEqual({ actualUsd: 0.04, estimateUsd: 0.1, source: 'provider' });
     expect(ledger.spent()).toBeCloseTo(0.04);
     expect(ledger.reserved()).toBe(0);
     // Same request, different key order and whitespace: cached, no new reservation, no provider call.
-    const again = await generate(deps, { purpose: 'calibration', aspectRatio: '9:16', prompt: '  Pip in a   night kitchen ', mode: 't2i', modelVersion: '1', modelId: 'fake-image', provider: 'fake', modelEntryId: 'openai-image-flare' }, 0.1);
+    const again = await generate(deps, { purpose: 'calibration', aspectRatio: '9:16', prompt: '  Pip in a   night kitchen ', mode: 't2i', modelVersion: '1', modelId: 'fake-image', provider: 'fake', modelEntryId: 'openai-image-flare', brand: ' recipefix ' }, 0.1);
     expect(again.key).toBe(rec.key);
     expect(again.media!.sha256).toBe(rec.media!.sha256);
     expect(calls.submit).toBe(1);
@@ -71,7 +71,7 @@ describe('durable generation lifecycle', () => {
     const { store, ledger } = setup();
     const deps = { store, ledger, adapter: fakeAdapter().adapter, commercialRights: 'r' };
     const rec = await generate(deps, request(), 0.1);
-    expect(reviewGeneration(deps, rec.key, { verdict: 'rejected', reviewer: 'independent', reason: 'Wrong character.' }).settlement).toEqual({ actualUsd: 0.04, source: 'provider' });
+    expect(reviewGeneration(deps, rec.key, { verdict: 'rejected', reviewer: 'independent', reason: 'Wrong character.' }).settlement).toEqual({ actualUsd: 0.04, estimateUsd: 0.1, source: 'provider' });
     const billedFail = await generate({ ...deps, adapter: fakeAdapter({ polls: [{ status: 'failed', billed: true, error: 'moderation after render' }] }).adapter }, request({ prompt: 'b' }), 0.1);
     expect(billedFail).toMatchObject({ state: 'failed', settlement: { actualUsd: 0.1, source: 'estimate' } });
     const unbilled = await generate({ ...deps, adapter: fakeAdapter({ polls: [{ status: 'failed', billed: false, error: 'queue dropped' }] }).adapter }, request({ prompt: 'c' }), 0.1);
@@ -116,6 +116,10 @@ describe('durable generation lifecycle', () => {
     void generate({ store, ledger, adapter: crash.adapter, commercialRights: 'r' }, request(), 0.1);
     await new Promise((r) => setTimeout(r, 20));
     expect(store.read(generationKey(request()))!.state).toBe('dispatching');
+    // A live holder is advancing it, so resume leaves it alone; once the holder is dead
+    // (pid 2^22-1 exists on no macOS/Linux host) its lock is broken and the send is flagged.
+    expect(await resumeGenerations({ store, ledger, adapters: { fake: fakeAdapter().adapter }, rightsFor: () => 'r' })).toHaveLength(0);
+    writeFileSync(store.lockPath(generationKey(request())), '4194303:dead-holder');
     const [flagged] = await resumeGenerations({ store, ledger, adapters: { fake: fakeAdapter().adapter }, rightsFor: () => 'r' });
     expect(flagged!.state).toBe('submit_unknown');
     reconcileSubmitUnknown({ store, ledger }, flagged!.key, { notSubmitted: true, evidence: 'no job in dashboard' });

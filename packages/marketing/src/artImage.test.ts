@@ -21,7 +21,7 @@ function tempLedger(spentUsd: number, cap = 15): Ledger {
 function request(over: Partial<ArtImageRequest> = {}): ArtImageRequest {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'artimg-out-'));
   return {
-    run: 'test-run', purpose: 'unit', model: 'gpt-image-2.6-flare', prompt: 'p', size: '1024x1024', quality: 'low',
+    run: 'test-run', brand: 'recipefix', purpose: 'unit', model: 'gpt-image-2.6-flare', prompt: 'p', size: '1024x1024', quality: 'low',
     outFile: path.join(dir, 'out.png'), estimateUsd: 0.05, stopAtTotalUsd: 13.85, ...over,
   };
 }
@@ -68,7 +68,8 @@ describe('artImage spend', () => {
     const e = l.entries();
     expect(e).toHaveLength(1);
     expect(e[0]!.usd).toBeCloseTo(0.03068, 6);
-    expect(e[0]!.basis).toMatch(/^usage tokens/);
+    expect(e[0]).toMatchObject({ kind: 'settlement', source: 'provider', estimateUsd: 0.05 });
+    expect(r.basis).toMatch(/^usage tokens/);
     expect(readFileSync(r.file).length).toBeGreaterThan(0);
   });
   it('uses the edits endpoint with reference images and ledgers the estimate when usage is missing', async () => {
@@ -79,13 +80,31 @@ describe('artImage spend', () => {
     const r = await artImage(l, request({ refs: [ref], estimateUsd: 0.07 }), okFetch(calls, null));
     expect(calls).toEqual(['https://api.openai.com/v1/images/edits']);
     expect(l.entries()[0]!.usd).toBe(0.07);
-    expect(l.entries()[0]!.basis).toMatch(/^estimate/);
+    expect(l.entries()[0]).toMatchObject({ kind: 'settlement', source: 'estimate' });
+    expect(r.basis).toMatch(/^estimate/);
     expect(r.refs).toHaveLength(1);
   });
-  it('does not ledger an HTTP error', async () => {
+  it('does not charge an HTTP error: the reservation is released', async () => {
     const l = tempLedger(0);
     const bad = (async () => new Response('nope', { status: 400 })) as unknown as typeof fetch;
     await expect(artImage(l, request(), bad)).rejects.toThrow(/400/);
     expect(l.entries()).toHaveLength(0);
+    expect(l.openReservations()).toHaveLength(0);
+  });
+  it('reserves before the call, settles usage above the estimate, and reuses an identical request without calling', async () => {
+    const calls: string[] = [];
+    const l = tempLedger(0);
+    const big = { input_tokens: 100, output_tokens: 10_000, input_tokens_details: { text_tokens: 100 } };
+    const req = request({ estimateUsd: 0.05 });
+    const r = await artImage(l, req, okFetch(calls, big));
+    expect(r).toMatchObject({ estimateUsd: 0.05, reused: false });
+    expect(r.actualUsd).toBeCloseTo(0.3005, 6);
+    const again = await artImage(l, { ...req, outFile: req.outFile.replace(/out\.png$/, 'again.png') }, okFetch(calls, big));
+    expect(again).toMatchObject({ reused: true, sha256: r.sha256 });
+    expect(calls).toHaveLength(1);
+    expect(l.entries()).toHaveLength(1);
+    const other = await artImage(l, { ...req, brand: 'kinolog' }, okFetch(calls, big));
+    expect(other.generationKey).not.toBe(r.generationKey);
+    expect(calls).toHaveLength(2);
   });
 });
