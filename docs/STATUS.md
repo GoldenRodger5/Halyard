@@ -11,7 +11,8 @@ Review integrity:
 - Generated shots now need independent acceptance (`hybridShotAcceptance.ts`).
 - The acceptance binds the takes, trims, narration, derived media, shot plan and renderer by full sha256.
 - The producer cannot sign its own acceptance.
-- Earlier renders are labelled `legacy_producer_selection`.
+- Earlier renders are labelled `legacy_producer_selection`. The legacy path is now an immutable allowlist (A1 v2 and B1 v5 reproducible only from their pinned inputs; B1 v1 to v4 and both `-final` renders archive-only), burns an on-frame banner, never overwrites archived bytes, and its 7 archived hashes are refused by studio qualification and the generated-production review that publication needs.
+- The reviewer is a structured `independent_review_receipt` (kind, actor/run provenance, decision enum, time, scope, subject hash, every examined file by full hash); it is a file somebody else authors and carries no signature. New generated takes and narration need an accepted, settled generation record (exact model entry, version, capability, mode, product, bytes); only 11 pinned historical files are exempt. A model is production-eligible only through an owner-signed `modelAcceptance` on its calibration receipt (the old `humanReview` prefix test is gone); none exists, so no model is eligible. Owner HMAC publication approval is untouched.
 
 Hybrid proofs now take the brand as a parameter. A KinoLog binding cannot carry the RecipeFix mark.
 
