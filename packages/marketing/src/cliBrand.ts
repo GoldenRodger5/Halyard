@@ -22,8 +22,12 @@ export const RECIPEFIX_ONLY_COMMANDS = [
 /** Brand-parameterised: any registered brand, still named explicitly. */
 export const ANY_BRAND_COMMANDS = ['brief', 'plan', 'make', 'gate', 'import-campaign', 'import-captures', 'recheck-captions', 'run-plan', 'deck', 'audit-brand'] as const;
 
-/** Reads or checks something that carries its own brand (a run record) or none (the ledger). */
-export const BRAND_FREE_COMMANDS = ['critique', 'attach-review', 'accounts', 'publish', 'status', 'ledger', 'jobs'] as const;
+/**
+ * Reads or checks something that carries its own brand (a run record) or none (the ledger). The four `hybrid-*` proof commands
+ * take their brand from the proof's own declaration (`hybridBrand` in formats/hybridProofs.ts, pinned by hybridBrandIsolation.test.ts),
+ * never from a flag or a literal in the entrypoint, so a KinoLog proof cannot silently get RecipeFix.
+ */
+export const BRAND_FREE_COMMANDS = ['critique', 'attach-review', 'accounts', 'publish', 'status', 'ledger', 'jobs', 'hybrid-note', 'hybrid-onion', 'hybrid-shot-binding', 'hybrid-review-manifest'] as const;
 
 export function classify(cmd: string | undefined): 'recipefix-only' | 'any' | 'free' | 'unknown' {
   if (!cmd) return 'unknown';

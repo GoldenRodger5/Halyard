@@ -66,7 +66,9 @@ describe('the CLI names a product for every command that renders or writes copy'
     expect(new Set(all).size).toBe(all.length);
     expect(RECIPEFIX_ONLY_COMMANDS.length).toBe(30);
     expect(ANY_BRAND_COMMANDS.length).toBe(10);
-    expect(BRAND_FREE_COMMANDS.length).toBe(7);
+    expect(BRAND_FREE_COMMANDS.length).toBe(11);
+    // named literally: the four hybrid proof commands are brand-free because the PROOF declares its brand
+    for (const c of ['hybrid-note', 'hybrid-onion', 'hybrid-shot-binding', 'hybrid-review-manifest']) expect(classify(c)).toBe('free');
   });
 
   it.each([['quiz'], ['egg'], ['cheese'], ['rf-film'], ['plan-week']])('%s with no --brand is an error, not RecipeFix', (cmd) => {
