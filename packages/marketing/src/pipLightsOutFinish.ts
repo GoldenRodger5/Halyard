@@ -1,10 +1,11 @@
+/* eslint-disable no-console -- local-only pilot script run by hand: stdout is its interface */
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildBake, FPS, FRAMES, pipBox, screenOf, SHOTS, SECONDS, type Frame } from './pipLightsOutBake.js';
-import { renderLightsOutSound, lightsOutFoley } from './pipLightsOutSound.js';
+import { buildBake, FPS, FRAMES, pipBox, screenOf, SHOTS, type Frame } from './pipLightsOutBake.js';
+import { renderLightsOutSound } from './pipLightsOutSound.js';
 import { captionCollisions, firstClearBand, type CaptionBox, type Rect } from '../video/choreo/clearZone.js';
 import { deadHolds } from '../video/choreo/holds.js';
 import { REPO_ROOT } from './runContext.js';

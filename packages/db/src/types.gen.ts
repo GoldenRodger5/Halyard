@@ -1060,7 +1060,8 @@ export interface ContentItemsRow {
   vo_lines: Json | null;
   screenplay: Json | null;
   caption_shape: string | null;
-  production_recipe_id: string | null;  replaces_publication_id: string | null;
+  production_recipe_id: string | null;
+  replaces_publication_id: string | null;
 }
 
 export interface ContentItemsInsert {
@@ -1130,7 +1131,8 @@ export interface ContentItemsInsert {
   vo_lines?: Json | null;
   screenplay?: Json | null;
   caption_shape?: string | null;
-  production_recipe_id?: string | null;  replaces_publication_id?: string | null;
+  production_recipe_id?: string | null;
+  replaces_publication_id?: string | null;
 }
 
 export interface ContentItemsUpdate {
@@ -1200,7 +1202,8 @@ export interface ContentItemsUpdate {
   vo_lines?: Json | null;
   screenplay?: Json | null;
   caption_shape?: string | null;
-  production_recipe_id?: string | null;  replaces_publication_id?: string | null;
+  production_recipe_id?: string | null;
+  replaces_publication_id?: string | null;
 }
 
 export interface ContentIterationsRow {
@@ -1852,6 +1855,8 @@ export interface LearnedInsightsRow {
   review_after: string;
   created_at: string;
   updated_at: string;
+  family: 'attention' | 'loyalty' | 'acquisition' | null;
+  metric_coverage: Json | null;
 }
 
 export interface LearnedInsightsInsert {
@@ -1879,6 +1884,8 @@ export interface LearnedInsightsInsert {
   review_after: string;
   created_at?: string;
   updated_at?: string;
+  family?: 'attention' | 'loyalty' | 'acquisition' | null;
+  metric_coverage?: Json | null;
 }
 
 export interface LearnedInsightsUpdate {
@@ -1906,6 +1913,8 @@ export interface LearnedInsightsUpdate {
   review_after?: string;
   created_at?: string;
   updated_at?: string;
+  family?: 'attention' | 'loyalty' | 'acquisition' | null;
+  metric_coverage?: Json | null;
 }
 
 export interface LinkClicksRow {
@@ -4785,6 +4794,42 @@ export interface PendingConnectionsUpdate {
   expires_at?: string;
 }
 
+export interface PerformanceFamilyScoresRow {
+  content_item_id: string;
+  family: 'attention' | 'loyalty' | 'acquisition';
+  window_hours: number;
+  product_id: string;
+  score: number;
+  metrics_measured: string[];
+  metrics_missing: Json;
+  low_confidence: boolean;
+  computed_at: string;
+}
+
+export interface PerformanceFamilyScoresInsert {
+  content_item_id: string;
+  family: 'attention' | 'loyalty' | 'acquisition';
+  window_hours: number;
+  product_id: string;
+  score: number;
+  metrics_measured: string[];
+  metrics_missing?: Json;
+  low_confidence: boolean;
+  computed_at?: string;
+}
+
+export interface PerformanceFamilyScoresUpdate {
+  content_item_id?: string;
+  family?: 'attention' | 'loyalty' | 'acquisition';
+  window_hours?: number;
+  product_id?: string;
+  score?: number;
+  metrics_measured?: string[];
+  metrics_missing?: Json;
+  low_confidence?: boolean;
+  computed_at?: string;
+}
+
 export interface PerformanceScoresRow {
   content_item_id: string;
   score: number;
@@ -4956,6 +5001,36 @@ export interface PlatformVariantsUpdate {
   updated_at?: string;
 }
 
+export interface PostMetricUnavailableRow {
+  id: string;
+  publication_id: string;
+  window_hours: number;
+  reason_code: string;
+  detail: string;
+  source: 'direct' | 'unified' | null;
+  recorded_at: string;
+}
+
+export interface PostMetricUnavailableInsert {
+  id?: string;
+  publication_id: string;
+  window_hours: number;
+  reason_code: string;
+  detail: string;
+  source?: 'direct' | 'unified' | null;
+  recorded_at?: string;
+}
+
+export interface PostMetricUnavailableUpdate {
+  id?: string;
+  publication_id?: string;
+  window_hours?: number;
+  reason_code?: string;
+  detail?: string;
+  source?: 'direct' | 'unified' | null;
+  recorded_at?: string;
+}
+
 export interface PostMetricsRow {
   id: string;
   publication_id: string;
@@ -4973,6 +5048,9 @@ export interface PostMetricsRow {
   follows: number | null;
   raw: Json | null;
   purge_after: string | null;
+  window_hours: number | null;
+  metric_reasons: Json;
+  source: 'direct' | 'unified' | null;
 }
 
 export interface PostMetricsInsert {
@@ -4992,6 +5070,9 @@ export interface PostMetricsInsert {
   follows?: number | null;
   raw?: Json | null;
   purge_after?: string | null;
+  window_hours?: number | null;
+  metric_reasons?: Json;
+  source?: 'direct' | 'unified' | null;
 }
 
 export interface PostMetricsUpdate {
@@ -5011,6 +5092,9 @@ export interface PostMetricsUpdate {
   follows?: number | null;
   raw?: Json | null;
   purge_after?: string | null;
+  window_hours?: number | null;
+  metric_reasons?: Json;
+  source?: 'direct' | 'unified' | null;
 }
 
 export interface ProductArtifactsRow {
@@ -5385,6 +5469,54 @@ export interface ProviderCapabilitiesUpdate {
   method?: 'live_api' | 'dry_run' | 'manual' | null;
 }
 
+export interface PublicationDeleteAttemptsRow {
+  id: string;
+  publication_id: string;
+  nonce: string;
+  account_id: string;
+  platform: string;
+  platform_post_id: string;
+  state: 'requested' | 'succeeded' | 'failed' | 'unknown';
+  authorized_by: string;
+  requested_by: string;
+  authorization_expires_at: string;
+  requested_at: string;
+  settled_at: string | null;
+  detail: Json | null;
+}
+
+export interface PublicationDeleteAttemptsInsert {
+  id?: string;
+  publication_id: string;
+  nonce: string;
+  account_id: string;
+  platform: string;
+  platform_post_id: string;
+  state: 'requested' | 'succeeded' | 'failed' | 'unknown';
+  authorized_by: string;
+  requested_by: string;
+  authorization_expires_at: string;
+  requested_at?: string;
+  settled_at?: string | null;
+  detail?: Json | null;
+}
+
+export interface PublicationDeleteAttemptsUpdate {
+  id?: string;
+  publication_id?: string;
+  nonce?: string;
+  account_id?: string;
+  platform?: string;
+  platform_post_id?: string;
+  state?: 'requested' | 'succeeded' | 'failed' | 'unknown';
+  authorized_by?: string;
+  requested_by?: string;
+  authorization_expires_at?: string;
+  requested_at?: string;
+  settled_at?: string | null;
+  detail?: Json | null;
+}
+
 export interface PublicationsRow {
   id: string;
   content_item_id: string;
@@ -5399,7 +5531,8 @@ export interface PublicationsRow {
   raw_response: Json | null;
   needs_reconciliation: boolean;
   link_reply_post_id: string | null;
-  created_at: string;  outcome: 'pending' | 'published' | 'unknown' | 'not_published' | 'deleted' | 'delete_unknown' | null;
+  created_at: string;
+  outcome: 'pending' | 'published' | 'unknown' | 'not_published' | 'deleted' | 'delete_unknown' | null;
   submission_id: string | null;
   deleted_at: string | null;
   deleted_by: string | null;
@@ -5419,7 +5552,8 @@ export interface PublicationsInsert {
   raw_response?: Json | null;
   needs_reconciliation?: boolean;
   link_reply_post_id?: string | null;
-  created_at?: string;  outcome?: 'pending' | 'published' | 'unknown' | 'not_published' | 'deleted' | 'delete_unknown' | null;
+  created_at?: string;
+  outcome?: 'pending' | 'published' | 'unknown' | 'not_published' | 'deleted' | 'delete_unknown' | null;
   submission_id?: string | null;
   deleted_at?: string | null;
   deleted_by?: string | null;
@@ -5439,7 +5573,8 @@ export interface PublicationsUpdate {
   raw_response?: Json | null;
   needs_reconciliation?: boolean;
   link_reply_post_id?: string | null;
-  created_at?: string;  outcome?: 'pending' | 'published' | 'unknown' | 'not_published' | 'deleted' | 'delete_unknown' | null;
+  created_at?: string;
+  outcome?: 'pending' | 'published' | 'unknown' | 'not_published' | 'deleted' | 'delete_unknown' | null;
   submission_id?: string | null;
   deleted_at?: string | null;
   deleted_by?: string | null;
@@ -6827,10 +6962,12 @@ export interface Database {
     notifications: { Row: NotificationsRow; Insert: NotificationsInsert; Update: NotificationsUpdate; Relationships: [] };
     onboarding_state: { Row: OnboardingStateRow; Insert: OnboardingStateInsert; Update: OnboardingStateUpdate; Relationships: [] };
     pending_connections: { Row: PendingConnectionsRow; Insert: PendingConnectionsInsert; Update: PendingConnectionsUpdate; Relationships: [] };
+    performance_family_scores: { Row: PerformanceFamilyScoresRow; Insert: PerformanceFamilyScoresInsert; Update: PerformanceFamilyScoresUpdate; Relationships: [] };
     performance_scores: { Row: PerformanceScoresRow; Insert: PerformanceScoresInsert; Update: PerformanceScoresUpdate; Relationships: [] };
     pinterest_boards: { Row: PinterestBoardsRow; Insert: PinterestBoardsInsert; Update: PinterestBoardsUpdate; Relationships: [] };
     platform_requests: { Row: PlatformRequestsRow; Insert: PlatformRequestsInsert; Update: PlatformRequestsUpdate; Relationships: [] };
     platform_variants: { Row: PlatformVariantsRow; Insert: PlatformVariantsInsert; Update: PlatformVariantsUpdate; Relationships: [] };
+    post_metric_unavailable: { Row: PostMetricUnavailableRow; Insert: PostMetricUnavailableInsert; Update: PostMetricUnavailableUpdate; Relationships: [] };
     post_metrics: { Row: PostMetricsRow; Insert: PostMetricsInsert; Update: PostMetricsUpdate; Relationships: [] };
     product_artifacts: { Row: ProductArtifactsRow; Insert: ProductArtifactsInsert; Update: ProductArtifactsUpdate; Relationships: [] };
     product_evidence: { Row: ProductEvidenceRow; Insert: ProductEvidenceInsert; Update: ProductEvidenceUpdate; Relationships: [] };
@@ -6839,6 +6976,7 @@ export interface Database {
     production_recipes: { Row: ProductionRecipesRow; Insert: ProductionRecipesInsert; Update: ProductionRecipesUpdate; Relationships: [] };
     products: { Row: ProductsRow; Insert: ProductsInsert; Update: ProductsUpdate; Relationships: [] };
     provider_capabilities: { Row: ProviderCapabilitiesRow; Insert: ProviderCapabilitiesInsert; Update: ProviderCapabilitiesUpdate; Relationships: [] };
+    publication_delete_attempts: { Row: PublicationDeleteAttemptsRow; Insert: PublicationDeleteAttemptsInsert; Update: PublicationDeleteAttemptsUpdate; Relationships: [] };
     publications: { Row: PublicationsRow; Insert: PublicationsInsert; Update: PublicationsUpdate; Relationships: [] };
     references_swipe: { Row: ReferencesSwipeRow; Insert: ReferencesSwipeInsert; Update: ReferencesSwipeUpdate; Relationships: [] };
     rejection_clusters: { Row: RejectionClustersRow; Insert: RejectionClustersInsert; Update: RejectionClustersUpdate; Relationships: [] };
