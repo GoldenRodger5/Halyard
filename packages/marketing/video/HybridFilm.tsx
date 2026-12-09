@@ -30,7 +30,9 @@ export interface NoteLayer {
 }
 export interface TextLayer {
   type: 'text'; from: number; to: number; text: string; x: number; y: number; w: number; size: number;
-  font?: 'serif' | 'sans' | 'bold'; color?: string; bg?: string; align?: 'left' | 'center' | 'right'; fade?: number;
+  font?: 'serif' | 'sans' | 'bold'; color?: string; bg?: string; align?: 'left' | 'center' | 'right';
+  /** Seconds, both ends (default 0.25); `fadeIn` / `fadeOut` override one end, and 0 means no ramp at all: the text is fully opaque on its first (or last) frame, so two titles can hand over with no frame between them. */
+  fade?: number; fadeIn?: number; fadeOut?: number;
 }
 export interface RectLayer { type: 'rect'; from: number; to: number; x: number; y: number; w: number; h: number; color: string; opacity?: Keys; radius?: number; border?: string }
 export interface DropletLayer { type: 'droplets'; from: number; to: number; x: number; y: number; n: number; seed: number; spread: number; speed: number; color?: string }
@@ -162,9 +164,15 @@ const Note: React.FC<{ l: NoteLayer; t: number; f: number }> = ({ l, t, f }) => 
 };
 
 const FONT_OF = { serif: "'Instrument Serif'", sans: 'Inter', bold: 'Inter' } as const;
+/** A ramp of `d` seconds over `x` seconds into it; d <= 0 is no ramp (opaque from the first instant). */
+const ramp = (x: number, d: number): number => (d <= 0 ? 1 : clamp(x / d));
+/** The opacity of a text layer at film time `t`. Pure, so a test can walk every frame and find a dropout. */
+export function textOpacity(l: Pick<TextLayer, 'from' | 'to' | 'fade' | 'fadeIn' | 'fadeOut'>, t: number): number {
+  if (t < l.from || t >= l.to) return 0;
+  return ramp(t - l.from, l.fadeIn ?? l.fade ?? 0.25) * ramp(l.to - t, l.fadeOut ?? l.fade ?? 0.25);
+}
 const Text: React.FC<{ l: TextLayer; t: number }> = ({ l, t }) => {
-  const fd = l.fade ?? 0.25;
-  const op = clamp((t - l.from) / fd) * clamp((l.to - t) / fd);
+  const op = textOpacity(l, t);
   return (
     <div style={{ position: 'absolute', left: l.x, top: l.y, width: l.w, textAlign: l.align ?? 'center', opacity: op }}>
       <span style={{ display: 'inline-block', fontFamily: FONT_OF[l.font ?? 'sans'], fontWeight: l.font === 'bold' ? 600 : 400, fontSize: l.size, lineHeight: 1.15, color: l.color ?? '#FFF6E6', background: l.bg, padding: l.bg ? '10px 22px' : undefined, borderRadius: l.bg ? 18 : undefined, whiteSpace: 'pre-line' }}>{l.text}</span>
@@ -172,7 +180,7 @@ const Text: React.FC<{ l: TextLayer; t: number }> = ({ l, t }) => {
   );
 };
 const Caption: React.FC<{ l: CaptionLayer; t: number }> = ({ l, t }) => {
-  const op = clamp((t - l.from) / (l.fadeIn ?? 0.12)) * clamp((l.to - t) / (l.fadeOut ?? 0.12));
+  const op = ramp(t - l.from, l.fadeIn ?? 0.12) * ramp(l.to - t, l.fadeOut ?? 0.12);
   return (
     <div style={{ position: 'absolute', left: 40, right: 40, top: l.y ?? 1500, display: 'flex', justifyContent: 'center', opacity: op }}>
       <div style={{ fontFamily: 'Inter', fontWeight: 600, fontSize: 46, lineHeight: 1.2, color: '#FFF6E6', textAlign: 'center', padding: '12px 28px', borderRadius: 26, background: 'rgba(8,12,24,0.74)', whiteSpace: 'pre-line' }}>{l.text}</div>
@@ -230,7 +238,7 @@ export const HybridFilm: React.FC<HybridFilmProps> = ({ layers, end, audio, draf
         <div style={{ fontFamily: "'Instrument Serif'", fontSize: 140, lineHeight: 1.0 }}>{end.title}</div>
         {end.subtitle && <div style={{ fontFamily: 'Inter', fontWeight: 600, fontSize: 52, marginTop: 24, color: end.accent ?? '#E8A184' }}>{end.subtitle}</div>}
         <div style={{ marginTop: end.image ? 60 : 110 }}>
-          {end.lines.map((l, i) => { const o = typeof l === 'string' ? { text: l, size: 42 } : l; return <div key={i} style={{ fontFamily: 'Inter', fontWeight: (o as { bold?: boolean }).bold ? 600 : 400, fontSize: o.size, lineHeight: 1.3, marginTop: (o as { gap?: number }).gap ?? 18, color: end.ink ?? 'rgba(255,246,230,0.9)' }}>{o.text}</div>; })}
+          {end.lines.map((l, i) => { const o = typeof l === 'string' ? { text: l, size: 42 } : l; return <div key={i} style={{ fontFamily: 'Inter', fontWeight: (o as { bold?: boolean }).bold ? 600 : 400, fontSize: o.size, lineHeight: 1.3, whiteSpace: 'pre', marginTop: (o as { gap?: number }).gap ?? 18, color: end.ink ?? 'rgba(255,246,230,0.9)' }}>{o.text}</div>; })}
         </div>
       </div>
       {draftLabel && <div style={{ position: 'absolute', left: 24, right: 24, top: 24, height: 54, borderRadius: 10, background: 'rgba(179,38,30,0.92)', color: '#fff', fontFamily: 'Inter', fontWeight: 600, fontSize: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{draftLabel}</div>}

@@ -193,27 +193,28 @@ export const KNIFE_PAPER = 'rgb(250, 237, 208)';
 const PAPER = '#FAEDD0', NAVY = '#1B2A4A', RED = '#B3261E', AMBER = '#8A5A00';
 const toB = (x: number, y: number): [number, number] => [90 + x * 900 / 1024, 120 + y * 1350 / 1536];
 
+/** The ONE affine every relay-plate layer shares from frame 0 to the bridge (ink box y 130 to 1455): the one-line title sits above it, the notes below. */
+export const B1_PLATE: Affine = { s: 1.22, tx: -118, ty: -154 };
+/** Measured in plates.json (plate pixels): the second key's overlay box, and the knife illustration's band on its 1080x1920 plate. */
+export const B1_KEY2_BOX: [number, number, number, number] = [326, 1032, 726, 1287];
+export const B1_KNIFE_BAND = { top: 330, height: 865 };
 export function b1Timeline(): { layers: Layer[]; end: EndCard; seconds: number } {
   const v = Object.fromEntries(B1_VO.map((l) => [l.id, l])) as Record<string, (typeof B1_VO)[number]>;
-  // v2: the relay plate (art box x 132..946, y 233..1319 on the 1080x1920 canvas) is scaled 1.22 about its top-left so the
-  // diagram uses the frame down to y 1455; every label is placed through the SAME affine so it stays on its part of the art.
-  const PLATE: Affine = { s: 1.22, tx: -118, ty: -154 };
+  // v5: ONE affine for the whole diagram, frame 0 to the bridge. The relay art (ink box x 132..946, y 233..1319 on the 1080x1920 canvas) is scaled
+  // 1.22 (top y 130, bottom y 1455); every label goes through the SAME affine. v4 held the diagram at 1.0 and dissolved this 1.22 copy over it,
+  // which printed a double-exposed ghost at 4.3 to 4.7 s. The titles are ONE line (72 px, ends y 123) so they clear the art at that scale;
+  // a smaller diagram with a two-line title failed the critique frameUse check (62 percent of frames, bar 50).
+  const PLATE = B1_PLATE;
   const onPlate = (x: number, y: number): [number, number] => mapPoint(PLATE, x, y);
-  // the opening frames show the same plate at its natural size (art box top at y 233), leaving the top band for the title
-  const OPEN: Affine = { s: 1, tx: 0, ty: 0 };
-  const KNIFE_DY = 110;
-  const tag = (from: number, to: number, text: string, x: number, y: number, bg: string, size = 44, fade?: number): Layer => ({ type: 'text', from, to, text, x, y, w: 1000, size, font: 'bold', bg, color: '#FFF6E5', align: 'left', ...(fade ? { fade } : {}) });
+  const KNIFE_DY = 100;
+  const tag = (from: number, to: number, text: string, x: number, y: number, bg: string, size = 44, fade?: number, edge: { fadeIn?: number; fadeOut?: number } = {}): Layer => ({ type: 'text', from, to, text, x, y, w: 1000, size, font: 'bold', bg, color: '#FFF6E5', align: 'left', ...(fade ? { fade } : {}), ...edge });
   const note = (from: number, to: number, text: string, y: number, size = 34): Layer => ({ type: 'text', from, to, text, x: 60, y, w: 960, size, font: 'sans', color: '#3A3F55' });
   const img = (src: string, from: number, to: number, extra: Record<string, unknown> = {}): Layer => ({ type: 'media', kind: 'image', src, from, to, ...extra } as Layer);
   const plate = (src: string, from: number, to: number, extra: Record<string, unknown> = {}): Layer => img(src, from, to, { affine: PLATE, ...extra });
-  const plate0 = (src: string, from: number, to: number): Layer => img(src, from, to, { affine: OPEN });
-  const tag0 = tag;
   const raw = (x: number, y: number): [number, number] => [90 + x * 900 / 1024, 120 + y * 1350 / 1536];
   const toB = (x: number, y: number): [number, number] => onPlate(...raw(x, y));
-  const [k1x0, k1y0] = mapPoint(OPEN, ...raw(300, 410)), [k2x0, k2y0] = mapPoint(OPEN, ...raw(268, 1210));
   const [k1x, k1y] = toB(300, 410), [dx, dy] = toB(560, 770), [k2x, k2y] = toB(268, 1210), [px, py] = toB(600, 900), [ax, ay] = raw(560, 800);
-  // v4: the in-film AI-diagram label is 46 px coded (about 36 px as the OCR word box the disclosure check reads), clear of the 1650 caption and the 1514 note
-  const XFADE = 0.3, LABEL_SIZE = 46, LABEL_Y = 1596, INSET: [number, number, number, number] = [60, 1322, 960, 268];
+  const XFADE = 0.3, LABEL_SIZE = 46, LABEL_Y = 1596;
   const hookEnd = 2.0, plateFrom = 4.45, reveal = 9.75, silence = v.l4!.at + 0.1, bridge = 24.05, knife = 28.3, endAt = 33.9;
   const elsewhere = v.l4!.at + v.l4!.elsewhereAt!;
   const stat = (x: number, y: number, label: string, big: string, c: string): Layer[] => [
@@ -221,29 +222,23 @@ export function b1Timeline(): { layers: Layer[]; end: EndCard; seconds: number }
     { type: 'text', from: silence + 0.6, to: bridge, text: `${label}\ncut by up to`, x, y: y + 18, w: 400, size: 36, font: 'bold', color: '#1E1B18' },
     { type: 'text', from: silence + 0.6, to: bridge, text: big, x, y: y + 110, w: 400, size: 64, font: 'bold', color: c },
   ];
-  const ktop = 330 + KNIFE_DY, kh = Math.round(820 * 1080 / 1024);
+  const ktop = B1_KNIFE_BAND.top + KNIFE_DY, kh = B1_KNIFE_BAND.height;
   const lift: Affine = { s: 1, tx: 0, ty: KNIFE_DY };
   const layers: Layer[] = [
-    // 1 the hook (v4): ONE continuous idea from frame 0 to `plateFrom`. The two-key diagram never leaves the screen; at `hookEnd` the title
-    //   changes to "Two enzymes, not one." and the real onion comes in as an INSET strip under the diagram (v3 hard-cut to a full-frame photo and
-    //   snapped back to an emptied diagram). The relay plate then dissolves into its zoomed, key-one-only state over `XFADE` seconds.
-    plate0('b1/plate-hidden.png', 0, plateFrom + XFADE),
-    plate0('b1/key2.png', 0, plateFrom + XFADE),
-    { type: 'text', from: 0, to: hookEnd, text: 'It takes two keys\nto make you cry.', x: 40, y: 36, w: 1000, size: 76, font: 'bold', color: NAVY, fade: 0.12 },
-    { type: 'text', from: hookEnd, to: plateFrom + XFADE, text: 'Two enzymes,\nnot one.', x: 40, y: 36, w: 1000, size: 76, font: 'bold', color: NAVY, fade: 0.12 },
-    tag0(0.25, plateFrom + XFADE, 'KEY 1: alliinase', k1x0 - 250, k1y0 - 54, NAVY, 44, XFADE),
-    tag0(0.9, plateFrom + XFADE, 'KEY 2: LFS', k2x0 - 40, k2y0 + 66, '#B07A00', 44, XFADE),
-    // the real onion: the promise, as a still inset strip below the diagram (no push: a media layer does not clip to its rect), nothing generated
-    img('b1/onion-inset.png', hookEnd, plateFrom + XFADE, { rect: INSET, wipeIn: 0.3, fadeOut: XFADE }),
-    { type: 'rect', from: hookEnd, to: plateFrom + XFADE, x: INSET[0], y: INSET[1], w: INSET[2], h: INSET[3], color: 'transparent', border: `6px solid ${NAVY}`, radius: 0, opacity: [[hookEnd, 0], [hookEnd + 0.3, 1], [plateFrom, 1], [plateFrom + XFADE, 0]] },
-    { type: 'text', from: hookEnd, to: plateFrom, text: 'Photo: Ocdp, CC0, Wikimedia Commons', x: INSET[0] + INSET[2] - 740, y: INSET[1] + INSET[3] - 58, w: 720, size: 32, font: 'sans', color: '#fff', bg: 'rgba(0,0,0,0.55)', align: 'right', fade: 0.12 },
-    // 2 the relay plate, key two not drawn yet (it dissolves in over the opening diagram, which stays opaque beneath it)
-    plate('b1/plate-hidden.png', plateFrom, bridge, { fadeIn: XFADE }),
-    tag(plateFrom + 0.3, bridge, 'KEY 1: alliinase', k1x - 250, k1y - 54, NAVY),
+    // 1 the hook (v5): the relay plate is ONE layer from frame 0 to the bridge, at ONE affine, and the title, KEY 1 and KEY 2 labels are readable on frame 0.
+    //   The second key is its own overlay on that same plate: it is on screen through the first narration line, leaves (0.3 s) when the line ends, and
+    //   comes back at the reveal. No picture is ever dissolved into a differently scaled copy of itself.
+    plate('b1/plate-hidden.png', 0, bridge),
+    plate('b1/key2.png', 0, bridge, { opacity: [[0, 1], [plateFrom, 1], [plateFrom + XFADE, 0], [reveal + 0.3, 0], [reveal + 0.8, 1], [silence, 1], [silence + 0.5, 0]] }),
+    // the title hands over HARD at hookEnd: the first is opaque on its last frame and the second on its first (no fade-to-zero between them)
+    { type: 'text', from: 0, to: hookEnd, text: 'Two keys make you cry.', x: 40, y: 40, w: 1000, size: 72, font: 'bold', color: NAVY, fadeIn: 0, fadeOut: 0 },
+    { type: 'text', from: hookEnd, to: plateFrom + XFADE, text: 'Two enzymes, not one.', x: 40, y: 40, w: 1000, size: 72, font: 'bold', color: NAVY, fadeIn: 0, fadeOut: XFADE },
+    tag(0, bridge, 'KEY 1: alliinase', k1x - 250, k1y - 54, NAVY, 44, 0.25, { fadeIn: 0 }),
+    tag(0, plateFrom + XFADE, 'KEY 2: LFS', k2x - 40, k2y + 66, '#B07A00', 44, 0.25, { fadeIn: 0, fadeOut: XFADE }),
+    // 2 the relay: key two is not drawn between the first line and the reveal
     tag(v.l2!.at + 3.0, reveal + 0.2, 'sulfenic acid', dx + 40, dy - 50, AMBER, 40),
     // 3 the reveal: the drop travels on, key two fades in and fires, the plume rises
     plate('b1/drop.png', reveal - 0.15, reveal + 0.75, { dy: [[reveal - 0.15, 0], [reveal + 0.6, 230]], opacity: [[reveal - 0.15, 0], [reveal, 1], [reveal + 0.5, 1], [reveal + 0.75, 0]] }),
-    plate('b1/key2.png', reveal + 0.3, bridge, { opacity: [[reveal + 0.3, 0], [reveal + 0.8, 1], [silence, 1], [silence + 0.5, 0]] }),
     plate('b1/plume.png', reveal + 0.8, bridge, { dy: [[reveal + 0.8, 70], [reveal + 1.8, 0]], opacity: [[reveal + 0.8, 0], [reveal + 1.6, 1], [silence + 0.6, 1], [silence + 1.8, 0.18]] }),
     tag(reveal + 0.5, silence, 'KEY 2: LFS', k2x - 40, k2y + 66, '#B07A00'),
     tag(v.l3r!.at + 3.6, silence, 'tear factor', px + 120, py - 60, AMBER, 40),
@@ -259,30 +254,33 @@ export function b1Timeline(): { layers: Layer[]; end: EndCard; seconds: number }
     { type: 'arrow', from: elsewhere, to: bridge, draw: 0.6, color: AMBER, width: 10, affine: PLATE, d: `M ${ax + 20} ${ay + 10} C ${ax + 200} ${ay + 40}, ${ax + 260} ${ay + 120}, ${ax + 270} ${ay + 210} M ${ax + 248} ${ay + 190} l 24 34 l 20 -38` },
     tag(elsewhere + 0.4, bridge, 'thiosulfinates', ...mapPoint(PLATE, ax + 90, ay + 240), AMBER, 40),
     // the label: ONE layer from frame 0 to the bridge (it never dips at the dissolve), drawn ABOVE every plate state (a plate is opaque and would hide it)
-    note(0, bridge, 'Illustration, AI-generated diagram', LABEL_Y, LABEL_SIZE), // one layer across the dissolve, so it never dips
+    { ...(note(0, bridge, 'Illustration, AI-generated diagram', LABEL_Y, LABEL_SIZE) as object), fadeIn: 0 } as Layer, // one layer for the whole diagram, opaque on frame 0
     // 6 bridge: from research plants to the reader's knife
     { type: 'rect', from: bridge, to: knife, x: 0, y: 0, w: 1080, h: 1920, color: PAPER },
     plate('b1/plate-silenced.png', bridge, knife, { opacity: [[bridge, 1], [bridge + 0.4, 0.28]] }),
     tag(bridge + 0.2, knife, 'glasshouse research plants, 2008', 130, 1010, NAVY, 52),
     { type: 'text', from: v.l5!.at + 1.8, to: knife, text: 'What you can change:', x: 40, y: 1150, w: 1000, size: 76, font: 'bold', color: NAVY },
     { type: 'text', from: v.l5!.at + 2.4, to: knife, text: 'your knife.', x: 40, y: 1250, w: 1000, size: 120, font: 'bold', color: RED },
-    // 7 the knife: an illustration of what the lab measured, with deterministic droplets (the whole group sits lower, centred in the frame)
-    //   v4: the plate is lowered by KNIFE_DY, which used to expose the film's dark base across the top ~110 px for 4.4 s; the paper behind it fills that strip with the plate's own background
+    // 7 the knife (v5): one group, composed on purpose. Title (two lines, 76 px) above the art band, "Illustration" in the empty right of the title row,
+    //   the two measured claims side by side UNDER their own onion (never over the art), the source note below, and the whole stack centred in the
+    //   frame above the caption. Nothing sits on the knife: every label is outside the art band [ktop, ktop + kh].
     { type: 'rect', from: knife, to: endAt, x: 0, y: 0, w: 1080, h: 1920, color: KNIFE_PAPER },
     img('b1/knife.png', knife, endAt, { affine: lift }),
-    { type: 'text', from: knife, to: endAt, text: 'Sharp vs blunt: the droplets', x: 40, y: 190 + KNIFE_DY, w: 1000, size: 52, font: 'bold', color: NAVY },
-    { type: 'text', from: knife, to: endAt, text: 'Illustration', x: 40, y: ktop + 14, w: 1000, size: 34, font: 'bold', color: '#FFF6E5', bg: 'rgba(27,42,74,0.85)', align: 'left' },
+    { type: 'text', from: knife, to: endAt, text: 'Sharp vs blunt:\nthe droplets', x: 40, y: 220, w: 1000, size: 76, font: 'bold', color: NAVY, align: 'left' },
+    { type: 'text', from: knife, to: endAt, text: 'Illustration', x: 40, y: 220, w: 1000, size: 38, font: 'bold', color: '#FFF6E5', bg: 'rgba(27,42,74,0.85)', align: 'right' },
     { type: 'droplets', from: knife + 0.5, to: endAt, x: 236, y: ktop + 200, n: 6, seed: 7, spread: 1.0, speed: 380 },
     { type: 'droplets', from: knife + 0.5, to: endAt, x: 836, y: ktop + 215, n: 26, seed: 11, spread: 2.2, speed: 820 },
-    tag(knife + 2.0, endAt, 'sharp: fewer, slower', 120, ktop + kh + 36, NAVY),
-    tag(knife + 3.0, endAt, 'blunt: more, faster', 560, ktop + kh + 146, RED),
-    note(knife, endAt, 'Wu et al. 2025, preprint arXiv:2505.06016;\nit measured droplets, not tears', 1540),
+    tag(knife + 2.0, endAt, 'sharp: fewer, slower', 60, ktop + kh + 30, NAVY, 40),
+    tag(knife + 3.0, endAt, 'blunt: more, faster', 570, ktop + kh + 30, RED, 40),
+    note(knife, endAt, 'Wu et al. 2025, preprint arXiv:2505.06016;\nit measured droplets, not tears', ktop + kh + 150, 40),
     // captions: the narration, line by line
     // l2's caption is held to the instant l3r's begins (a hard hand-over), so the ~0.5 s pause at 9.5 s no longer drops the text
     ...B1_VO.flatMap((l, i): Layer[] => {
       const next = B1_VO[i + 1];
       const hold = l.id === 'l2' && next ? { to: next.at, fadeOut: 0.01 } : { to: l.at + l.seconds };
       const join = l.id === 'l3r' ? { fadeIn: 0.01 } : {};
+      // the first line is on screen from frame 0 (narration starts at 0.15 s): a thumbnail or first-frame grab carries the words
+      if (l.id === 'l1') return [{ type: 'caption', from: 0, text: l.text, y: 1650, to: l.at + l.seconds, fadeIn: 0 } as Layer];
       if (l.id !== 'l4') return [{ type: 'caption', from: l.at, text: l.text, y: 1650, ...hold, ...join } as Layer];
       const e = l.at + l.elsewhereAt!;
       return [{ type: 'caption', from: l.at, to: e - 0.15, text: l.text, y: 1650 }, { type: 'caption', from: e, to: l.at + l.seconds, text: 'The sulfur went elsewhere.', y: 1650 }];
@@ -291,11 +289,11 @@ export function b1Timeline(): { layers: Layer[]; end: EndCard; seconds: number }
   return {
     layers, seconds: 36.5,
     end: {
-      from: endAt, title: 'Sources', subtitle: '', bg: '#F6EBD3', ink: '#1E1B18', top: 215, brand: { icon: 'b1/recipefix-icon.svg', name: 'RecipeFix', line: B1_BRAND_LINE, top: 60 }, image: { src: 'b1/end-knife.png', rect: [60, 1170, 960, 640], radius: 28 },
+      from: endAt, title: 'Sources', subtitle: '', bg: '#F6EBD3', ink: '#1E1B18', top: 215, brand: { icon: 'b1/recipefix-icon.svg', name: 'RecipeFix', line: B1_BRAND_LINE, top: 60 }, image: { src: 'b1/end-onions.png', rect: [60, 1170, 960, 640], radius: 28 },
       lines: [
         { text: 'LFS first reported by Imai et al., Nature 2002,', size: 44, gap: 14 }, { text: 'as described by Eady et al. 2008 (Imai not read)', size: 44, gap: 8 },
-        { text: 'Eady et al., Plant Physiology 147:2096 (2008)', size: 44, gap: 22 }, { text: 'Wu et al. 2025, arXiv:2505.06016 (preprint read)', size: 44, gap: 22 },
-        { text: 'Onion photo: Ocdp, CC0, Wikimedia Commons', size: 44, gap: 22 }, { text: 'Diagrams and illustrations are AI-generated.', size: 50, bold: true, gap: 70 },
+        { text: 'Eady et al., Plant Physiology 147:2096 (2008)', size: 44, gap: 22 }, { text: 'Wu et al. 2025, arXiv:2505.06016\n(preprint read)', size: 44, gap: 22 },
+        { text: 'Onion photo: Ocdp, CC0, Wikimedia Commons', size: 44, gap: 22 }, { text: 'Diagrams and illustrations\nare AI-generated.', size: 50, bold: true, gap: 70 },
         { text: 'Voiceover is synthetic.', size: 64, bold: true, gap: 20 },
       ],
     },
@@ -373,10 +371,8 @@ export async function makeHybridOnion(opts: HybridOpts) {
   const icon = path.join(plates, 'recipefix-icon.svg');
   if (shaFile(icon) !== RECIPEFIX_ICON_SHA256) throw new Error(`The RecipeFix mark at ${icon} is not the pinned file (${RECIPEFIX_ICON_SHA256}); copy recipe-fix/src/assets/recipefix-icon.svg there`);
   stage(st.pub, { 'b1/recipefix-icon.svg': icon });
-  // end card picture: the knife illustration already in the film, cropped (no new generation)
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(plates, 'knife.png'), '-vf', 'crop=960:640:60:400', '-frames:v', '1', path.join(st.pub, 'b1/end-knife.png')]);
-  // the opening inset: a crop of the same CC0 photograph (two whole onions above the cut face), no new generation
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(plates, 'onion.png'), '-vf', 'crop=1080:302:0:560,scale=960:268', '-frames:v', '1', path.join(st.pub, 'b1/onion-inset.png')]);
+  // end card picture: the CC0 photograph the credit line names (two whole onions above the cut face), cropped; no new generation. The opening no longer carries a photo inset (v4's overlapped KEY 2).
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(plates, 'onion.png'), '-vf', 'crop=1080:720:0:500,scale=960:640', '-frames:v', '1', path.join(st.pub, 'b1/end-onions.png')]);
   const film = b1Timeline();
   const foley = renderFoley(path.join(st.dir, 'foley'), B1_FOLEY);
   mkdirSync(path.join(st.pub, 'audio'), { recursive: true });
