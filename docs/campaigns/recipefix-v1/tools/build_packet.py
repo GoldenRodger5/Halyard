@@ -35,14 +35,17 @@ def main(packet, manifest, docs):
         return (p['week'] or 9, DAYS.index(p['day']) if p['day'] else 9, 0 if p['variant'].endswith('_9x16') else 1 if 'carousel' in p['variant'] else 2 if 'image' in p['variant'] else 3, cid)
     order = sorted(groups, key=key)
     kind = lambda p: 'video' if p['variant'].endswith('_9x16') else 'carousel' if 'carousel' in p['variant'] else 'image' if 'image' in p['variant'] else 'text'
-    planned = [c for c in order if not groups[c][0].get('optional')]
+    allplanned = [c for c in order if not groups[c][0].get('optional')]
+    planned = [c for c in allplanned if not groups[c][0].get('reserve')]
+    reserve = [c for c in allplanned if groups[c][0].get('reserve')]
     n_prod = sum(1 for c in planned if groups[c][0]['productLed'])
     # ---------------- calendar markdown
     L = ['# RecipeFix campaign v1: four-week calendar PROPOSAL (2026-12-09)', '',
          'Status: PROPOSAL. Nothing here is approved, scheduled or published; every placement is `humanApprovalStatus: pending` in `CAMPAIGN_MANIFEST_20261209.json`. Days are for the owner to move.',
          'Authority: `docs/RECIPEFIX_CAMPAIGN_V1_20261208.md` (set and order), `docs/DISTRIBUTION_QUALIFICATION_20261208.md` (per-platform rules), `FINAL_PRODUCT_CAMPAIGN_CLOSURE_20261209.md` H3.', '',
          '## Rules this calendar keeps', '',
-         '- Video on Mon, Wed and Fri of weeks 1 to 4 (12 slots). The 13th video (`w4-reel-extra`, the Reel cut) is an EXPLICIT week-4 extra on Sunday.',
+         '- Video on Mon, Wed and Fri of weeks 1 to 4 (12 slots). The 13th video (`w4-reel-extra`, the Reel cut) is RESERVE: a week-4 Sunday extra the owner may add back.',
+         '- **Scheduled mix about one third product** (about two thirds useful, witty or entertaining). Twelve product-led pieces are marked `reserve` (kept whole in the manifest, never deleted) and are NOT in the tables below; see "Reserve" at the end of the weeks.',
          '- **No product-led piece on two days running.** Product-led pieces sit only on Wed, Fri and Sun; Mon, Tue, Thu and Sat carry brand, useful or witty pieces. Checked by `campaignManifest.test.ts`.',
          '- One placement per account and asset: the X and Threads copies of an image that a text post already carries are not posted twice (image 2 goes to X and Threads through the week-2 Wednesday text post only).',
          '- X text goes first; the Threads copy follows it. Videos: the same file to TikTok, Instagram Reels and YouTube Shorts on the same day (three accounts, no duplicate within one).',
@@ -61,10 +64,12 @@ def main(packet, manifest, docs):
         L.append('')
     nv = sum(1 for c in planned if kind(groups[c][0]) == 'video'); pv = sum(1 for c in planned if kind(groups[c][0]) == 'video' and groups[c][0]['productLed'])
     kinds = collections.Counter((kind(groups[c][0]), groups[c][0]['productLed']) for c in planned)
-    L += ['## Mix (by piece, 33 planned)', '',
+    L += [f'## Mix (by piece, {len(planned)} scheduled of {len(allplanned)} planned)', '',
           f'- Product-led pieces: **{n_prod} of {len(planned)} ({100*n_prod/len(planned):.0f}%)**; useful, witty or entertaining: {len(planned)-n_prod} ({100*(len(planned)-n_prod)/len(planned):.0f}%).',
-          f"- Videos: {pv} of {nv} product-led ({100*pv/nv:.0f}%), close to the one-third target. Carousels: {kinds[('carousel',True)]} of 4 product-led. Images: {kinds[('image',True)]} of 4. Text posts: {kinds[('text',True)]} of 12 (the 12 campaign texts were all product posts; three were rewritten into a witty observation, a pan-area fact and a question).",
-          '- **This does NOT reach two thirds non-product.** The set the owner planned is 58% product by piece because all 12 campaign texts and 3 of 4 carousels sell the product. Levers, owner decision: (a) add the two optional utility carousels (pan areas, safe temperatures) on Thursdays of weeks 1 and 3; (b) hold back product text posts (x04, x09, x07) for week 5; (c) rewrite more texts from the 7 pilot text posts that are not product (they would need independent scoring). None is done here.', '',
+          f"- Scheduled by type, product-led of total: videos {pv} of {nv}; carousels {kinds[('carousel',True)]} of {kinds[('carousel',True)]+kinds[('carousel',False)]}; images {kinds[('image',True)]} of {kinds[('image',True)]+kinds[('image',False)]}; text posts {kinds[('text',True)]} of {kinds[('text',True)]+kinds[('text',False)]} (all 12 campaign texts were product posts; three were rewritten into a witty observation, a pan-area fact and a question, and eight product texts are now reserve).",
+          f'- Reserve (product-led, held out of the schedule, status `reserve`): {len(reserve)} pieces. Adding any back raises the product share above one third; adding all of them is the original 58%. The test `campaignManifest.test.ts` pins the scheduled share to 30 to 37%.', '',
+          '## Reserve (product-led pieces, kept whole, not scheduled)', '', 'Original slot shown; the owner may restore any of them. Text posts first because they repeat a message a scheduled film or image already makes.', '', '| Original slot | Piece | Type | Why reserve |', '|---|---|---|---|',
+          *[f"| W{groups[c][0]['week']} {groups[c][0]['day']} | {titles.get(c.replace('rfv1-', ''), c)} | {kind(groups[c][0])} | {groups[c][0]['reserveReason']} |" for c in reserve], '',
           '## Optional additions and swaps (not scheduled)', '',
           '- Carousel "Pan math" (`carousel-pan-areas`, 8.75) and carousel "Three numbers, six food groups" (`carousel-know-your-number`, 8.75): utility, no product; slot on a Thursday if wanted. The pan carousel pairs with the week-2 pan-area text (x11).',
           '- A1 and B1: swap for a Mon or Fri brand video only after human listening plus a receipt; both have no approved copy yet.', '',
@@ -84,10 +89,10 @@ def main(packet, manifest, docs):
          f'<li><a href="{furl(HYB + "/OWNER_LISTENING_SHEET_20261209.md")}">Listening sheet for the optional hybrid films A1 and B1</a> and <a href="{furl(HYB + "/OWNER_GALLERY_20261209.md")}">hybrid gallery</a></li>',
          f'<li><a href="{furl("/Volumes/T9/Halyard-media/claude-20261208-owner-gallery/index.html")}">Ledger-generated owner gallery (2026-12-08, every finding)</a>; the machine-readable <a href="{furl("/Users/isaacmineo/PROJECT_2025/halyard-proofs-20261208/docs/campaigns/recipefix-v1/CAMPAIGN_MANIFEST_20261209.json")}">manifest</a> and <a href="{furl("/Users/isaacmineo/PROJECT_2025/halyard-proofs-20261208/docs/campaigns/recipefix-v1/CALENDAR_PROPOSAL_20261209.md")}">calendar</a></li>',
          f'<li>Technical QC stills: <a href="{furl(packet + "/qc/sheet1.jpg")}">films 1 to 7</a>, <a href="{furl(packet + "/qc/sheet2.jpg")}">films 8 to 13</a> (frame 0, middle, last frame); <a href="{furl(packet + "/qc/video_qc.json")}">ffprobe and loudness data</a></li></ul>']
-    H.append(f'<p>Planned: {len(planned)} pieces, {n_prod} product-led ({100*n_prod//len(planned)}%). See the calendar for the mix and the levers.</p><h2>Pieces in posting order</h2>')
+    H.append(f'<p>Scheduled: {len(planned)} pieces, {n_prod} product-led ({100*n_prod//len(planned)}%); plus {len(reserve)} product-led RESERVE pieces (labelled below, kept whole). See the calendar.</p><h2>Pieces in posting order</h2>')
     for c in order:
         g = groups[c]; p = g[0]; k = kind(p)
-        wk = f"Week {p['week']} {p['day']}" if p['week'] else 'Optional'
+        wk = (f"RESERVE (was week {p['week']} {p['day']})" if p.get('reserve') else f"Week {p['week']} {p['day']}") if p['week'] else 'Optional'
         H.append(f'<div class="card"><b>{e(wk)}: {e(titles.get(c.replace("rfv1-", ""), c))}</b> <span class="tag {"p" if p["productLed"] else "n"}">{"product" if p["productLed"] else "no product"}</span><span class="tag">{k}</span> <span class="tag">{e(p["qualificationStatus"])}</span><br>')
         H.append('<span class="small">' + ', '.join(f"{x['platform']} {e(str(x['account']['handle']))}" for x in g) + f' | CTA: {e(p["cta"])} | <code>{e(p["destinationUrl"])}</code></span><br>')
         if k == 'video':
@@ -112,12 +117,12 @@ def main(packet, manifest, docs):
          '## 1. Listen to every film (13, plus 2 optional)', '',
          'Headphones, then a phone speaker. Pass only if you would be happy to hear it in a feed; otherwise write FIX and the time. The voice is synthetic (Kokoro); the end card says so.', '',
          '| Done | Film | Length | What to listen for |', '|---|---|---|---|']
-    for c in planned:
+    for c in allplanned:
         p = groups[c][0]
         if kind(p) != 'video': continue
         t = titles.get(c.replace('rfv1-', ''), c); d = p['qc']['durationSeconds']
         hint = HINTS.get(re.sub(r'^w\d-', '', c.replace('rfv1-', '')), '')
-        C.append(f"| [ ] | W{p['week']} {p['day']}: {t}{' (week-4 extra)' if c == 'rfv1-w4-reel-extra' else ''} | {d:.1f} s | {hint} |")
+        C.append(f"| [ ] | W{p['week']} {p['day']}: {t}{' (week-4 extra, RESERVE: listen only if you add it back)' if c == 'rfv1-w4-reel-extra' else ''} | {d:.1f} s | {hint} |")
     C += ['', '- Optional A1 "The Note" (door 8.3 to 9.6 s, chews 10.4, 11.1, 11.8 s, click 12.8 s) and B1 "Onion\'s Second Key" ("alliinase" about 4.5 to 9.5 s, last line 28.45 s): use `OWNER_LISTENING_SHEET_20261209.md`. A1 v2 and B1 v5 can qualify only with an independent receipt over their pinned historical inputs; none exists, so they stay swaps on hold.', '',
          '## 2. Watch the 13 films once at full speed', '',
          '- [ ] Frame 0 reads as a complete cover; captions never cover the subject; the last line is not clipped; "Voiceover is synthetic." is readable at the end.',
@@ -131,12 +136,12 @@ def main(packet, manifest, docs):
          '- [ ] Read x04, x06, x08 and x09 with care: a second reviewer scored them below 8.5 (8.0, 7.5, 6.5, 8.0) though the ledger set review passed 9.0. A privacy-scoped rewrite of x08 scored 7.0 and was NOT adopted.',
          '- [ ] x07: confirm the 41 ingredient lines against the live landing before it goes out.', '',
          '## 5. Decide', '',
-         '- [ ] Product share is 58% by piece against a two-thirds non-product target: choose a lever from the calendar (optional carousels, hold product texts, more non-product texts).',
+         '- [ ] Scheduled mix is now 7 product-led of 21 pieces (33%). Twelve product-led pieces are RESERVE (listed in the calendar): leave them out, or restore any you want. Check that no two product-led pieces fall on consecutive days if you move anything.',
          '- [ ] Platform-native AI labels (TikTok, Instagram, YouTube) are set at upload; you confirm them.',
          '- [ ] Accounts: TikTok @recipefix, Instagram @recipe.fix, YouTube @recipefix, X @Recipe_Fix, Threads @recipe.fix come from the repo registry (August 2026); confirm they are the intended accounts and that the Blotato map matches before any canary.',
          '- [ ] Privacy line on the Cook with AI carousel last slide and film: "Photos are read to see what is in them, then discarded. RecipeFix never saves them." is the approved claim C11; the Privacy page also says the AI provider may keep request data for up to 30 days. Decide whether the wording stays.', '',
          '## What stays held until you do the above', '',
-         '- Every placement (85) is `pending`. Publication also needs your signed publication approval and the first-publication canary; this packet is neither.']
+         '- Every placement (85, including the 22 reserve placements) is `pending`. Publication also needs your signed publication approval and the first-publication canary; this packet is neither.']
     t = '\n'.join(C)
     open(f'{packet}/OWNER_CHECKLIST_20261209.md', 'w').write(t); open(f'{docs}/OWNER_CHECKLIST_20261209.md', 'w').write(t)
     print('planned', len(planned), 'product', n_prod, 'placements', len(m['placements']))

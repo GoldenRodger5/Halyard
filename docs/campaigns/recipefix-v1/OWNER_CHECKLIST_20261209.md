@@ -20,7 +20,7 @@ Headphones, then a phone speaker. Pass only if you would be happy to hear it in 
 | [ ] | W4 Mon: The popsicle and the patent | 39.8 s | "Epperson" and "Eppsicle"; "Pop's 'sicles"; the 1923 patent line. |
 | [ ] | W4 Wed: The Cook with AI story | 38.7 s | "38 g protein, 641 calories" read as an estimate; "Plus"; the test-image disclosure. |
 | [ ] | W4 Fri: Pip reads the whole recipe (pilot) | 69.1 s | The 65 to 90 s pilot: pacing over a long film; "SURPRISE"; the recipe steps read out. |
-| [ ] | W4 Sun: Reel cut, mid-week extra (week-4 extra) | 18.2 s | Same checks as the before-and-after film: flour, "three batches". |
+| [ ] | W4 Sun: Reel cut, mid-week extra (week-4 extra, RESERVE: listen only if you add it back) | 18.2 s | Same checks as the before-and-after film: flour, "three batches". |
 
 - Optional A1 "The Note" (door 8.3 to 9.6 s, chews 10.4, 11.1, 11.8 s, click 12.8 s) and B1 "Onion's Second Key" ("alliinase" about 4.5 to 9.5 s, last line 28.45 s): use `OWNER_LISTENING_SHEET_20261209.md`. A1 v2 and B1 v5 can qualify only with an independent receipt over their pinned historical inputs; none exists, so they stay swaps on hold.
 
@@ -43,11 +43,11 @@ Headphones, then a phone speaker. Pass only if you would be happy to hear it in 
 
 ## 5. Decide
 
-- [ ] Product share is 58% by piece against a two-thirds non-product target: choose a lever from the calendar (optional carousels, hold product texts, more non-product texts).
+- [ ] Scheduled mix is now 7 product-led of 21 pieces (33%). Twelve product-led pieces are RESERVE (listed in the calendar): leave them out, or restore any you want. Check that no two product-led pieces fall on consecutive days if you move anything.
 - [ ] Platform-native AI labels (TikTok, Instagram, YouTube) are set at upload; you confirm them.
 - [ ] Accounts: TikTok @recipefix, Instagram @recipe.fix, YouTube @recipefix, X @Recipe_Fix, Threads @recipe.fix come from the repo registry (August 2026); confirm they are the intended accounts and that the Blotato map matches before any canary.
 - [ ] Privacy line on the Cook with AI carousel last slide and film: "Photos are read to see what is in them, then discarded. RecipeFix never saves them." is the approved claim C11; the Privacy page also says the AI provider may keep request data for up to 30 days. Decide whether the wording stays.
 
 ## What stays held until you do the above
 
-- Every placement (85) is `pending`. Publication also needs your signed publication approval and the first-publication canary; this packet is neither.
+- Every placement (85, including the 22 reserve placements) is `pending`. Publication also needs your signed publication approval and the first-publication canary; this packet is neither.

@@ -31,6 +31,14 @@ DEST = {
  'optional-swap-a1-the-note': ('/', 'none (bio link)', False), 'optional-swap-b1-onion-second-key': ('/', 'none (bio link)', False),
 }
 
+
+# Product-led pieces held in RESERVE so the scheduled mix is about 1/3 product (7 of 21 pieces). Text posts and pieces that repeat a message another scheduled piece already makes go first.
+RESERVE = {
+ 'w1-x01': 'text; repeats the week-1 intro film', 'w1-carousel-adapted': 'repeats the intro film and image 1', 'w1-x03': 'text; one recorded example, image 1 already shows an example',
+ 'w2-x02': 'text; repeats the before-and-after film', 'w2-x04': 'text; repeats image 2', 'w3-x06': 'text; repeats the plan-your-dinners film (second reviewer 7)',
+ 'w3-carousel-grocery': 'repeats the plan-your-dinners film', 'w3-x07': 'text; repeats the plan-your-dinners film', 'w4-x08': 'text; repeats the Cook with AI film (second reviewer 6)',
+ 'w4-carousel-cook-with-ai': 'repeats the Cook with AI film', 'w4-x09': 'text; repeats the Cook with AI film', 'w4-reel-extra': 'repeats the before-and-after film (a week-4 extra)',
+}
 import re
 clean = lambda c: re.sub(r'^(w\d)-(mon|tue|wed|thu|fri|sat|sun)-', r'\1-', c)
 
@@ -175,6 +183,12 @@ def main(packet, texts_path, out):
                      holds=['Optional swap only; requires human listening (OWNER_LISTENING_SHEET_20261209.md).', 'Needs an independent_review_receipt over the pinned historical inputs and the exact final file before it can qualify (packages/core/src/production/reviewReceipt.ts); none exists.', 'No approved copy.'],
                      qualificationStatus='held', optional=True)
             place.append(p)
+    # reserve: product-led pieces the owner can add back; kept whole (never deleted) so the scheduled mix is about one third product
+    for p in place:
+        r = RESERVE.get(p['contentId'].replace('rfv1-', ''))
+        if r:
+            p['reserve'] = True; p['reserveReason'] = r
+            p['holds'] = p['holds'] + [f'Optional / reserve: not in the scheduled mix ({r}); the owner may add it back.']
     # no duplicate posting: one placement per account and asset set
     seen = {}
     for p in place:

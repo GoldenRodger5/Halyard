@@ -443,8 +443,12 @@
     "onCurrentBytes": null,
     "reviewedFile": "slide-v2-01.png..slide-v2-07.png (7 slides)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review"
+   "holds": [
+    "Optional / reserve: not in the scheduled mix (repeats the intro film and image 1); the owner may add it back."
+   ],
+   "qualificationStatus": "qualified_pending_human_review",
+   "reserve": true,
+   "reserveReason": "repeats the intro film and image 1"
   },
   {
    "campaignId": "recipefix-v1",
@@ -2800,8 +2804,12 @@
     "onCurrentBytes": null,
     "reviewedFile": "slide-v3-01.png..slide-v3-06.png (6 slides)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review"
+   "holds": [
+    "Optional / reserve: not in the scheduled mix (repeats the plan-your-dinners film); the owner may add it back."
+   ],
+   "qualificationStatus": "qualified_pending_human_review",
+   "reserve": true,
+   "reserveReason": "repeats the plan-your-dinners film"
   },
   {
    "campaignId": "recipefix-v1",
@@ -4110,8 +4118,12 @@
     "onCurrentBytes": null,
     "reviewedFile": "slide-v2-01.png..slide-v2-06.png (6 slides)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review"
+   "holds": [
+    "Optional / reserve: not in the scheduled mix (repeats the Cook with AI film); the owner may add it back."
+   ],
+   "qualificationStatus": "qualified_pending_human_review",
+   "reserve": true,
+   "reserveReason": "repeats the Cook with AI film"
   },
   {
    "campaignId": "recipefix-v1",
@@ -4514,9 +4526,12 @@
    },
    "holds": [
     "Audio not listened to by a person (owner gate).",
-    "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4)."
+    "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4).",
+    "Optional / reserve: not in the scheduled mix (repeats the before-and-after film (a week-4 extra)); the owner may add it back."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "reserve": true,
+   "reserveReason": "repeats the before-and-after film (a week-4 extra)"
   },
   {
    "campaignId": "recipefix-v1",
@@ -4611,9 +4626,12 @@
     "reviewedFile": "recipefix-reel-v3.mp4"
    },
    "holds": [
-    "Audio not listened to by a person (owner gate)."
+    "Audio not listened to by a person (owner gate).",
+    "Optional / reserve: not in the scheduled mix (repeats the before-and-after film (a week-4 extra)); the owner may add it back."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "reserve": true,
+   "reserveReason": "repeats the before-and-after film (a week-4 extra)"
   },
   {
    "campaignId": "recipefix-v1",
@@ -4708,9 +4726,12 @@
     "reviewedFile": "recipefix-reel-v3.mp4"
    },
    "holds": [
-    "Audio not listened to by a person (owner gate)."
+    "Audio not listened to by a person (owner gate).",
+    "Optional / reserve: not in the scheduled mix (repeats the before-and-after film (a week-4 extra)); the owner may add it back."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "reserve": true,
+   "reserveReason": "repeats the before-and-after film (a week-4 extra)"
   },
   {
    "campaignId": "recipefix-v1",
@@ -5605,9 +5626,13 @@
     "onCurrentBytes": null,
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
-   "holds": [],
+   "holds": [
+    "Optional / reserve: not in the scheduled mix (text; repeats the week-1 intro film); the owner may add it back."
+   ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; repeats the week-1 intro film"
   },
   {
    "campaignId": "recipefix-v1",
@@ -5674,10 +5699,13 @@
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
    "holds": [
-    "Threads: post after the X copy goes out."
+    "Threads: post after the X copy goes out.",
+    "Optional / reserve: not in the scheduled mix (text; repeats the week-1 intro film); the owner may add it back."
    ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; repeats the week-1 intro film"
   },
   {
    "campaignId": "recipefix-v1",
@@ -5748,9 +5776,13 @@
     "onCurrentBytes": null,
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
-   "holds": [],
+   "holds": [
+    "Optional / reserve: not in the scheduled mix (text; repeats the before-and-after film); the owner may add it back."
+   ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; repeats the before-and-after film"
   },
   {
    "campaignId": "recipefix-v1",
@@ -5822,10 +5854,13 @@
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
    "holds": [
-    "Threads: post after the X copy goes out."
+    "Threads: post after the X copy goes out.",
+    "Optional / reserve: not in the scheduled mix (text; repeats the before-and-after film); the owner may add it back."
    ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; repeats the before-and-after film"
   },
   {
    "campaignId": "recipefix-v1",
@@ -5898,10 +5933,13 @@
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
    "holds": [
-    "Recorded example: confirm the recording provenance in the record before posting."
+    "Recorded example: confirm the recording provenance in the record before posting.",
+    "Optional / reserve: not in the scheduled mix (text; one recorded example, image 1 already shows an example); the owner may add it back."
    ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; one recorded example, image 1 already shows an example"
   },
   {
    "campaignId": "recipefix-v1",
@@ -5975,10 +6013,13 @@
    },
    "holds": [
     "Recorded example: confirm the recording provenance in the record before posting.",
-    "Threads: post after the X copy goes out."
+    "Threads: post after the X copy goes out.",
+    "Optional / reserve: not in the scheduled mix (text; one recorded example, image 1 already shows an example); the owner may add it back."
    ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; one recorded example, image 1 already shows an example"
   },
   {
    "campaignId": "recipefix-v1",
@@ -6051,10 +6092,13 @@
    },
    "holds": [
     "Second independent reviewer (2026-12-09) scored this post 8.0, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
-    "Recorded example: confirm the recording provenance in the record before posting."
+    "Recorded example: confirm the recording provenance in the record before posting.",
+    "Optional / reserve: not in the scheduled mix (text; repeats image 2); the owner may add it back."
    ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; repeats image 2"
   },
   {
    "campaignId": "recipefix-v1",
@@ -6128,10 +6172,13 @@
    "holds": [
     "Second independent reviewer (2026-12-09) scored this post 8.0, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
     "Recorded example: confirm the recording provenance in the record before posting.",
-    "Threads: post after the X copy goes out."
+    "Threads: post after the X copy goes out.",
+    "Optional / reserve: not in the scheduled mix (text; repeats image 2); the owner may add it back."
    ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; repeats image 2"
   },
   {
    "campaignId": "recipefix-v1",
@@ -6344,10 +6391,13 @@
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
    "holds": [
-    "Second independent reviewer (2026-12-09) scored this post 7.5, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving."
+    "Second independent reviewer (2026-12-09) scored this post 7.5, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
+    "Optional / reserve: not in the scheduled mix (text; repeats the plan-your-dinners film (second reviewer 7)); the owner may add it back."
    ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; repeats the plan-your-dinners film (second reviewer 7)"
   },
   {
    "campaignId": "recipefix-v1",
@@ -6421,10 +6471,13 @@
    },
    "holds": [
     "Second independent reviewer (2026-12-09) scored this post 7.5, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
-    "Threads: post after the X copy goes out."
+    "Threads: post after the X copy goes out.",
+    "Optional / reserve: not in the scheduled mix (text; repeats the plan-your-dinners film (second reviewer 7)); the owner may add it back."
    ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; repeats the plan-your-dinners film (second reviewer 7)"
   },
   {
    "campaignId": "recipefix-v1",
@@ -6498,10 +6551,13 @@
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
    "holds": [
-    "Confirm the 41 ingredient lines on the live landing before posting (evidence pack C14)."
+    "Confirm the 41 ingredient lines on the live landing before posting (evidence pack C14).",
+    "Optional / reserve: not in the scheduled mix (text; repeats the plan-your-dinners film); the owner may add it back."
    ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; repeats the plan-your-dinners film"
   },
   {
    "campaignId": "recipefix-v1",
@@ -6576,10 +6632,13 @@
    },
    "holds": [
     "Confirm the 41 ingredient lines on the live landing before posting (evidence pack C14).",
-    "Threads: post after the X copy goes out."
+    "Threads: post after the X copy goes out.",
+    "Optional / reserve: not in the scheduled mix (text; repeats the plan-your-dinners film); the owner may add it back."
    ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; repeats the plan-your-dinners film"
   },
   {
    "campaignId": "recipefix-v1",
@@ -6652,10 +6711,13 @@
    },
    "holds": [
     "Second independent reviewer (2026-12-09) scored this post 6.5, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
-    "A privacy-scoped rewrite was tried and scored 7.0 (fail), so the qualified original is kept. Do not add an absolute privacy claim; current Privacy page: photos are not stored by RecipeFix, request data may be kept by the AI provider up to 30 days."
+    "A privacy-scoped rewrite was tried and scored 7.0 (fail), so the qualified original is kept. Do not add an absolute privacy claim; current Privacy page: photos are not stored by RecipeFix, request data may be kept by the AI provider up to 30 days.",
+    "Optional / reserve: not in the scheduled mix (text; repeats the Cook with AI film (second reviewer 6)); the owner may add it back."
    ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; repeats the Cook with AI film (second reviewer 6)"
   },
   {
    "campaignId": "recipefix-v1",
@@ -6729,10 +6791,13 @@
    "holds": [
     "Second independent reviewer (2026-12-09) scored this post 6.5, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
     "A privacy-scoped rewrite was tried and scored 7.0 (fail), so the qualified original is kept. Do not add an absolute privacy claim; current Privacy page: photos are not stored by RecipeFix, request data may be kept by the AI provider up to 30 days.",
-    "Threads: post after the X copy goes out."
+    "Threads: post after the X copy goes out.",
+    "Optional / reserve: not in the scheduled mix (text; repeats the Cook with AI film (second reviewer 6)); the owner may add it back."
    ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; repeats the Cook with AI film (second reviewer 6)"
   },
   {
    "campaignId": "recipefix-v1",
@@ -6807,10 +6872,13 @@
    },
    "holds": [
     "Second independent reviewer (2026-12-09) scored this post 8.0, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
-    "Recorded example: confirm the recording provenance in the record before posting."
+    "Recorded example: confirm the recording provenance in the record before posting.",
+    "Optional / reserve: not in the scheduled mix (text; repeats the Cook with AI film); the owner may add it back."
    ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; repeats the Cook with AI film"
   },
   {
    "campaignId": "recipefix-v1",
@@ -6886,10 +6954,13 @@
    "holds": [
     "Second independent reviewer (2026-12-09) scored this post 8.0, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
     "Recorded example: confirm the recording provenance in the record before posting.",
-    "Threads: post after the X copy goes out."
+    "Threads: post after the X copy goes out.",
+    "Optional / reserve: not in the scheduled mix (text; repeats the Cook with AI film); the owner may add it back."
    ],
    "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "textRewrite": null,
+   "reserve": true,
+   "reserveReason": "text; repeats the Cook with AI film"
   },
   {
    "campaignId": "recipefix-v1",

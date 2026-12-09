@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { REGISTERED_HANDLES, campaignManifestProblems, campaignManifestSchema, type CampaignManifest } from './campaignManifest.js';
+import { PRODUCT_SHARE_BAND, REGISTERED_HANDLES, campaignManifestProblems, campaignManifestSchema, scheduledMix, type CampaignManifest } from './campaignManifest.js';
 
 const load = (): CampaignManifest => JSON.parse(readFileSync(new URL('../../../docs/campaigns/recipefix-v1/CAMPAIGN_MANIFEST_20261209.json', import.meta.url), 'utf8'));
 const planned = (m: CampaignManifest) => m.placements.filter((p) => !p.optional);
+const scheduled = (m: CampaignManifest) => planned(m).filter((p) => !p.reserve);
 
 describe('RecipeFix campaign v1 manifest', () => {
   it('is valid and internally honest', () => {
@@ -31,17 +32,29 @@ describe('RecipeFix campaign v1 manifest', () => {
     expect(m.filter((p) => p.variant === 'text' && p.platform === 'threads')).toHaveLength(12);
     expect(Object.keys(REGISTERED_HANDLES).sort()).toEqual(['instagram', 'threads', 'tiktok', 'x', 'youtube']);
   });
-  it('the calendar never puts product-led pieces on two days running, and keeps video to Mon, Wed and Fri with one named week-4 extra', () => {
+  it('the SCHEDULED calendar never puts product-led pieces on two days running, and keeps video to Mon, Wed and Fri; the week-4 extra is reserve', () => {
     const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const dayNo = (p: { week: number | null; day: string | null }) => (p.week! - 1) * 7 + DAYS.indexOf(p.day!);
-    const m = planned(load());
+    const m = scheduled(load());
     const productDays = [...new Set(m.filter((p) => p.productLed).map(dayNo))].sort((a, b) => a - b);
-    expect(productDays.length).toBeGreaterThan(8);
+    expect(productDays).toHaveLength(7);
     for (let i = 1; i < productDays.length; i++) expect(productDays[i]! - productDays[i - 1]!).toBeGreaterThan(1);
     const films = m.filter((p) => p.variant.endsWith('_9x16') && p.platform === 'tiktok');
-    const extra = films.filter((p) => !['Mon', 'Wed', 'Fri'].includes(p.day!));
-    expect(extra.map((p) => [p.contentId, p.week, p.day])).toEqual([['rfv1-w4-reel-extra', 4, 'Sun']]);
-    for (const w of [1, 2, 3]) expect(films.filter((p) => p.week === w).map((p) => p.day)).toEqual(['Mon', 'Wed', 'Fri']);
+    expect(films.filter((p) => !['Mon', 'Wed', 'Fri'].includes(p.day!))).toEqual([]);
+    for (const w of [1, 2, 3, 4]) expect(films.filter((p) => p.week === w).map((p) => p.day)).toEqual(['Mon', 'Wed', 'Fri']);
+    expect(planned(load()).filter((p) => p.reserve && p.variant.endsWith('_9x16')).map((p) => [p.contentId, p.week, p.day])).toEqual(['tiktok', 'instagram', 'youtube'].map(() => ['rfv1-w4-reel-extra', 4, 'Sun']));
+  });
+  it('the scheduled mix is about one third product-led by piece, and the reserve is exactly the twelve named product pieces, all kept in the manifest', () => {
+    const m = load();
+    expect(scheduledMix(m)).toEqual({ pieces: 21, product: 7, share: 7 / 21 });
+    expect(scheduledMix(m).share).toBeGreaterThanOrEqual(PRODUCT_SHARE_BAND.min);
+    expect(scheduledMix(m).share).toBeLessThanOrEqual(PRODUCT_SHARE_BAND.max);
+    expect([...new Set(m.placements.filter((p) => p.reserve).map((p) => p.contentId))].sort()).toEqual([
+      'rfv1-w1-carousel-adapted', 'rfv1-w1-x01', 'rfv1-w1-x03', 'rfv1-w2-x02', 'rfv1-w2-x04', 'rfv1-w3-carousel-grocery', 'rfv1-w3-x06', 'rfv1-w3-x07', 'rfv1-w4-carousel-cook-with-ai', 'rfv1-w4-reel-extra', 'rfv1-w4-x08', 'rfv1-w4-x09',
+    ]);
+    expect(m.placements.filter((p) => p.reserve && !p.productLed)).toEqual([]);
+    expect(m.placements.filter((p) => p.reserve && !p.holds.some((h) => h.startsWith('Optional / reserve')))).toEqual([]);
+    expect(new Set(m.placements.filter((p) => !p.optional && !p.productLed).map((p) => p.contentId)).size).toBe(14);
   });
   it('keeps the held optional swaps out of the planned set and marks them held', () => {
     const opt = load().placements.filter((p) => p.optional);
@@ -57,6 +70,9 @@ describe('RecipeFix campaign v1 manifest', () => {
     ['a destination that disagrees with its UTM', (m: CampaignManifest) => { m.placements[0]!.destinationUrl = m.placements[0]!.destinationUrl.replace('utm_campaign=recipefix_v1', 'utm_campaign=x'); }],
     ['an over-long X post', (m: CampaignManifest) => { const p = m.placements.find((x) => x.platform === 'x' && x.variant === 'text')!; p.copy = 'a'.repeat(281); }],
     ['a duplicate to the same account', (m: CampaignManifest) => { const p = m.placements.find((x) => x.platform === 'tiktok')!; m.placements.push({ ...p, placementId: `${p.placementId}-again`, attribution: { ...p.attribution, placementId: `${p.placementId}-again` } }); }],
+    ['a reserve piece that is not product-led', (m: CampaignManifest) => { const p = m.placements.find((x) => !x.productLed && !x.optional)!; p.reserve = true; p.reserveReason = 'x'; }],
+    ['a reserve piece with no reason', (m: CampaignManifest) => { const p = m.placements.find((x) => x.reserve)!; delete p.reserveReason; }],
+    ['a scheduled mix drifting back to mostly product (a reserve piece returned to the schedule)', (m: CampaignManifest) => { for (const p of m.placements) if (p.reserve) { delete p.reserve; delete p.reserveReason; } }],
     ['an unresolved {link}', (m: CampaignManifest) => { const p = m.placements.find((x) => x.platform === 'x' && x.variant === 'text')!; p.copy = 'Try it {link}'; }],
   ])('rejects %s', (_why, mutate) => {
     const m = load();

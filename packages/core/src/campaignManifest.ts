@@ -48,6 +48,9 @@ export const placementSchema = z.object({
   humanApprovalStatus: z.literal('pending'),
   holds: z.array(z.string()),
   optional: z.boolean().optional(),
+  /** A product-led piece held out of the scheduled mix (kept whole; the owner may add it back). Never a deletion. */
+  reserve: z.boolean().optional(),
+  reserveReason: z.string().min(1).optional(),
 }).passthrough();
 export type Placement = z.infer<typeof placementSchema>;
 
@@ -61,6 +64,15 @@ export const campaignManifestSchema = z.object({
   placements: z.array(placementSchema).min(1),
 }).strict();
 export type CampaignManifest = z.infer<typeof campaignManifestSchema>;
+
+/** The scheduled mix is about one third product-led, counted by PIECE (contentId): the planned set, optional swaps and reserve excluded. */
+export const PRODUCT_SHARE_BAND = { min: 0.3, max: 0.37 } as const;
+export function scheduledMix(m: { placements: Placement[] }): { pieces: number; product: number; share: number } {
+  const byPiece = new Map<string, boolean>();
+  for (const x of m.placements) if (!x.optional && !x.reserve) byPiece.set(x.contentId, x.productLed);
+  const pieces = byPiece.size, product = [...byPiece.values()].filter(Boolean).length;
+  return { pieces, product, share: pieces ? product / pieces : 0 };
+}
 
 /** Cross-field rules a per-field schema cannot say. Empty list: the manifest is internally honest. */
 export function campaignManifestProblems(input: unknown): string[] {
@@ -84,6 +96,7 @@ export function campaignManifestProblems(input: unknown): string[] {
     if (x.copy !== null && x.copy.includes('{link}')) p.push(`${x.placementId}: unresolved {link}`);
     if (x.platform === 'x' && x.variant === 'text' && x.copy && xPostLength(x.copy) > 280) p.push(`${x.placementId}: over 280 characters`);
     if (x.platform === 'threads' && x.copy && x.copy.length > 500) p.push(`${x.placementId}: over 500 characters`);
+    if (x.reserve && (!x.reserveReason || !x.productLed || x.optional)) p.push(`${x.placementId}: a reserve piece must be a planned product-led piece with a reason`);
     if (!x.optional) {
       const key = [x.platform, x.account.handle, x.variant === 'text' ? x.copySha256 : x.assetSha256].join('|');
       const was = posted.get(key);
@@ -91,5 +104,7 @@ export function campaignManifestProblems(input: unknown): string[] {
       posted.set(key, x.placementId);
     }
   }
+  const mix = scheduledMix(m);
+  if (mix.share < PRODUCT_SHARE_BAND.min || mix.share > PRODUCT_SHARE_BAND.max) p.push(`scheduled mix is ${mix.product} of ${mix.pieces} pieces product-led (${(mix.share * 100).toFixed(0)}%), outside ${PRODUCT_SHARE_BAND.min * 100} to ${PRODUCT_SHARE_BAND.max * 100}%`);
   return p;
 }
