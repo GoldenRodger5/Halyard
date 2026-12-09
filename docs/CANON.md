@@ -1,3 +1,7 @@
+## December 9 — final product and campaign closure
+
+Read [current closure plan, code findings and acceptance criteria](FINAL_PRODUCT_CAMPAIGN_CLOSURE_20261209.md). Reconciles PR517 and PR165 after overnight delivery. Finish guest/account correctness, premium Your Kitchen art and motion, exact approval integrity, campaign manifest and release preparation. Do not re-render passing films or repeat broad test suites; no unauthorized rollout/publication.
+
 ## December 9 — overnight scoped execution
 
 Read [current overnight checkpoint and acceptance criteria](NEXT_OVERNIGHT_EXECUTION_20261209.md). Your Kitchen implementation is the priority; Halyard bounded final media correction and exact approval/asset integrity follow in parallel. No long regression suites tonight, no gate bypass, no unauthorized rollout or social publication. Prior receipts remain historical.
