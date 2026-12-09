@@ -6,6 +6,7 @@ import { publicationCopyLines, type PublicationPublicCopy } from './publicationP
 import { disclosureSatisfied, type AiComponent } from './qc/index.js';
 import { verifyPublicationEvidence } from './publicationEvidence.js';
 import { requireProductionReview } from './creative/productionReview.js';
+import { legacyHybridMediaProblems } from './production/reviewReceipt.js';
 export interface StudioRightsProof {
   subjectSha256: string;
   licence: 'first_party_owned' | 'CC-BY-4.0' | 'CC0-1.0' | 'MIT' | 'Apache-2.0' | 'SIL-OFL-1.1' | 'Pexels' | 'specific_commercial_grant';
@@ -35,7 +36,7 @@ function sign(value: unknown, key: string | undefined) {
   return createHmac('sha256', key).update(`studio-qualification-v1\n${publicationDigest(value)}`).digest('hex');
 }
 export function studioQualificationProblems(item: Record<string, unknown>, source: StudioImportEvidence): string[] {
-  const problems: string[] = [];
+  const problems: string[] = legacyHybridMediaProblems(source.media as Array<{ sha256?: unknown }>);
   try {
     const disclosures = source.snapshot.disclosures as Record<string, unknown> | undefined;
     const posts = Object.values((source.snapshot.posts ?? {}) as Record<string, { kind?: string }>);

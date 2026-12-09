@@ -25,6 +25,8 @@
     "./publicationPayload": "./src/publicationPayload.ts",
     "./publicationEvidence": "./src/publicationEvidence.ts",
     "./productionReview": "./src/productionReview.ts",
+    "./production/reviewReceipt": "./src/production/reviewReceipt.ts",
+    "./production/models": "./src/production/models.ts",
     "./studioQualification": "./src/studioQualification.ts",
     "./studioSourceReview": "./src/studioSourceReview.ts",
     "./observability": "./src/observability/index.ts",
