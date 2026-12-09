@@ -5,7 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { A_CAPS, A_FRAMES, A_SECONDS } from '../video/premium/onionScript.js';
 import { B_CAPS, B_FRAMES, B_SECONDS } from '../video/premium/shadowScript.js';
+import { OC_CAPS, OC_FRAMES, OC_SECONDS } from '../video/premium/onionCutScript.js';
+import { SF_CAPS, SF_FRAMES, SF_SECONDS } from '../video/premium/shadowFairScript.js';
 import { lastCaptionEnd } from '../video/premium/pilotText.js';
+import { REVEAL_AT } from '../video/premium/onionCutScript.js';
 import { renderFoley, mixTimeline, type FoleyCue } from './foley.js';
 import { normaliseWav } from './pourBeatSound.js';
 import { REPO_ROOT } from './runContext.js';
@@ -15,6 +18,7 @@ import { contactSheet, loudnessChecked, openStudio, probe, renderStills, renderV
  * Everything is local. No provider call. Temp work lives under <root>/_work-ab and the studio dir is removed after a render.
  */
 const ROOT = '/Volumes/T9/Halyard-media/claude-20261208-premium-pilot';
+const SCRATCH = '/private/tmp/claude-501/s/415827211594/scratchpad/pilotfix-ab';
 const sha = (f: string) => createHash('sha256').update(readFileSync(f)).digest('hex');
 const git = () => execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 
@@ -37,8 +41,30 @@ const SHADOW_CUES: FoleyCue[] = [
   cue('plink', 29.5, 0.14), cue('plink', 30.1, 0.1),
 ];
 
-interface Piece { slug: string; comp: string; frames: number; seconds: number; cues: FoleyCue[]; lastWordEnd: number; caps: typeof A_CAPS; id: string; title: string; summary: string; scripts: string[]; palette: string }
+const ONION2_CUES: FoleyCue[] = [
+  cue('room', 0, 0.3, OC_SECONDS), cue('swell', 0.0, 0.16, 3.2), ...[0.8, 1.6, 2.4].map((t) => cue('plink', t, 0.12)),
+  cue('whoosh', 3.2, 0.18), cue('plink', 3.4, 0.16), cue('plink', 3.9, 0.16), cue('plink', 4.4, 0.16), cue('tick', 5.4, 0.1), cue('tick', 6.4, 0.1),
+  cue('whoosh', 7.2, 0.2), cue('riser', 6.9, 0.2, 1.0), cue('ding', REVEAL_AT, 0.36), cue('clack', REVEAL_AT, 0.2), cue('plink', REVEAL_AT + 0.3, 0.18), cue('tick', 10.2, 0.1),
+  cue('whoosh', 12.4, 0.2), cue('clack', 12.7, 0.2), ...Array.from({ length: 16 }, (_, i) => cue(i % 2 ? 'tock' : 'tick', 13.8 + i * 0.175, 0.1 + 0.006 * i)), cue('thump', 16.65, 0.4), cue('ding', 16.7, 0.3),
+  cue('whoosh', 19.4, 0.2), cue('slosh', 19.7, 0.1, 1.0), cue('plink', 21.4, 0.18),
+  cue('whoosh', 23.2, 0.2), cue('plink', 23.4, 0.16), cue('plink', 23.6, 0.16), cue('plink', 23.8, 0.16), cue('clack', 24.6, 0.24), cue('riser', 25.0, 0.2, 1.3), cue('ding', 26.4, 0.26), cue('thump', 27.2, 0.46), cue('stamp', 27.25, 0.3), cue('plink', 27.8, 0.16),
+  cue('whoosh', 31.0, 0.18), cue('stamp', 31.5, 0.2), cue('plink', 31.8, 0.14), cue('swell', 32.6, 0.22, 2.4),
+];
+const SHADOW2_CUES: FoleyCue[] = [
+  cue('room', 0, 0.26, SF_SECONDS), cue('whoosh', 0.3, 0.14, 1.0), cue('tick', 2.4, 0.08), cue('whoosh', 5.0, 0.26, 1.3), cue('ding', 6.4, 0.3), cue('plink', 6.55, 0.16),
+  cue('whoosh', 8.5, 0.24, 0.9), ...[9.6, 9.72, 9.84].map((t) => cue('plink', t, 0.14)), ...[11.8, 12.8, 13.8].map((t) => cue('tick', t, 0.18)), cue('riser', 13.0, 0.2, 1.8), cue('whoosh', 14.8, 0.28, 1.3), cue('ding', 16.4, 0.3), cue('clack', 16.4, 0.14),
+  cue('whoosh', 21.0, 0.24, 0.9), ...[22.0, 22.12, 22.24].map((t) => cue('plink', t, 0.14)), ...[25.6, 26.6, 27.6].map((t) => cue('tick', t, 0.18)), cue('riser', 26.2, 0.24, 2.4), cue('whoosh', 28.6, 0.3, 1.4), cue('ding', 30.2, 0.34), cue('clack', 30.2, 0.14),
+  cue('whoosh', 33.4, 0.16), cue('plink', 34.0, 0.14), cue('swell', 33.8, 0.2, 2.6),
+];
+
+interface Piece { folder?: string; suffix?: string; disclosure?: string; slug: string; comp: string; frames: number; seconds: number; cues: FoleyCue[]; lastWordEnd: number; caps: typeof A_CAPS; id: string; title: string; summary: string; scripts: string[]; palette: string }
 const PIECES: Record<string, Piece> = {
+  onion2: { folder: 'onion-missing-step', suffix: '-v2', slug: 'onion-missing-step', comp: 'OnionCut', frames: OC_FRAMES, seconds: OC_SECONDS, cues: ONION2_CUES, lastWordEnd: 33.8, caps: OC_CAPS, id: 'onion-missing-step', title: 'Who builds the onion’s tears? The missing step (v2)',
+    summary: 'A 36 s silent re-cut of the onion film: a drawn cut onion on frame 0, the textbook chain with its missing middle, the second enzyme (LFS) named on screen before 12 s, a log gauge up to 1,544-fold, the aroma that was absent, the sulfur that moved, and taste tests still pending. Large type, synthesized foley, both papers on the end card.',
+    scripts: ['video/OnionCut.tsx', 'video/premium/onionCutScript.ts', 'video/premium/pilotText.ts', 'video/premium/pilotCaption.tsx', 'src/pilotABRun.ts'], palette: 'ink navy, saffron, terracotta' },
+  shadow2: { folder: 'shadow-play', suffix: '-v2', disclosure: 'Animated illustration with synthesized sound effects. No voice. The tools are drawings and the shadows are computed, not photographed.', slug: 'shadow-play', comp: 'ShadowFair', frames: SF_FRAMES, seconds: SF_SECONDS, cues: SHADOW2_CUES, lastWordEnd: 37.2, caps: SF_CAPS, id: 'shadow-play', title: 'Name the tool from its shadow (v2, harder)',
+    summary: 'A 38 s visual game: three kitchen tools hang on a rail and cast distorted shadows on a lit wall. Round one is easy, rounds two and three are squashed and sheared until the outline reads as something else, with three choices and a held guess beat; the reveal eases the distortion away so the shadow collapses into the lit tool, and names the clue (slots, rows of holes). The end asks which round fooled you.',
+    scripts: ['video/ShadowFair.tsx', 'video/premium/shadowFairScript.ts', 'video/premium/pilotText.ts', 'video/premium/pilotCaption.tsx', 'src/pilotABRun.ts'], palette: 'warm charcoal, amber key light, cream' },
   onion: { slug: 'onion-missing-step', comp: 'OnionMissingStep', frames: A_FRAMES, seconds: A_SECONDS, cues: ONION_CUES, lastWordEnd: 64.0, caps: A_CAPS, id: 'onion-missing-step', title: 'Who builds the tears? The missing step in the onion',
     summary: 'A 66 s silent-first food-science mystery: the textbook gave onion tears one enzyme; lachrymatory-factor synthase (LFS) turned out to build the tear factor; switching its gene off cut the activity up to 1,544-fold, and the sulfur chemistry moved elsewhere while formal taste testing was still pending. Shapes-and-light documentary, seven settings, kinetic type, synthesized foley.',
     scripts: ['video/OnionMissingStep.tsx', 'video/premium/onionScript.ts', 'video/premium/pilotText.ts', 'video/premium/pilotCaption.tsx', 'src/pilotABRun.ts'], palette: 'ink navy, saffron, terracotta' },
@@ -111,7 +137,7 @@ async function main() {
   const which = whichArg ?? '';
   const p = PIECES[which];
   if (!p || !mode) throw new Error('usage: tsx pilotABRun.ts <onion|shadow> <stills a,b|render>');
-  const out = path.join(ROOT, p.slug), work = path.join(ROOT, '_work-ab', p.slug);
+  const out = path.join(ROOT, p.folder ?? p.slug), work = path.join(SCRATCH, p.slug + (p.suffix ?? '')); const sfx = p.suffix ?? '';
   cleanCheck(p.caps.map((c) => c.text));
   mkdirSync(work, { recursive: true });
   const st = openStudio('original', `pilot-ab-${which}`, '2026-12-08', work, { brand: 'recipefix' });
@@ -123,19 +149,19 @@ async function main() {
   copyFileSync(wav, path.join(st.pub, 'audio', 'episode.wav'));
   if (mode === 'stills') {
     const times = (arg ?? '0').split(',').map(Number);
-    const files = await renderStills(st, p.comp, { audio: null }, times.map((s) => Math.round(s * 30)), `still-${which}`, { scale: 0.5, outDir: path.join(ROOT, '_work-ab', 'stills') });
+    const files = await renderStills(st, p.comp, { audio: null }, times.map((s) => Math.round(s * 30)), `still-${which}`, { scale: 0.5, outDir: path.join(SCRATCH, 'stills') });
     console.log(files.join('\n'));
     return;
   }
   const loadBefore = os.loadavg();
   const t0 = Date.now();
-  const video = await renderVideo(st, p.comp, { audio: 'audio/episode.wav' }, p.frames, p.slug, { outDir: out, audio: 'normalise', crf: 17 });
+  const video = await renderVideo(st, p.comp, { audio: 'audio/episode.wav' }, p.frames, p.slug + sfx, { outDir: out, audio: 'normalise', crf: 17 });
   const renderSeconds = (Date.now() - t0) / 1000;
   const meta = probe(video), loud = loudnessChecked(video);
-  contactSheet(video, path.join(out, 'contact-sheet-0.5s.jpg'), 0.5);
+  contactSheet(video, path.join(out, `contact-sheet-0.5s${sfx}.jpg`), 0.5);
   const lce = lastCaptionEnd(p.caps);
   const sourceFiles = p.scripts.map((f) => ({ id: f, sha256: sha(path.join(REPO_ROOT, 'packages/marketing', f)), licence: 'first-party original source', provenance: 'Authored in this repository for the 2026-12-08 premium pilot.' }));
-  writeFileSync(path.join(out, 'render-receipt.json'), JSON.stringify({
+  writeFileSync(path.join(out, `render-receipt${sfx}.json`), JSON.stringify({
     piece: p.id, renderSeconds: Number(renderSeconds.toFixed(1)), frames: p.frames, fps: 30, resolution: `${meta.width}x${meta.height}`,
     machine: { cpus: os.cpus().length, loadAvgBefore: loadBefore.map((v) => Number(v.toFixed(2))), loadAvgAfter: os.loadavg().map((v) => Number(v.toFixed(2))), platform: `${os.type()} ${os.release()}` },
     video: { file: video, sha256: sha(video), bytes: meta.bytes, seconds: Number(meta.seconds.toFixed(2)), codec: meta.codec, audio: meta.audio, lufs: loud.lufs, truePeakDb: loud.peak },
@@ -143,19 +169,19 @@ async function main() {
   }, null, 2));
   const record = {
     schema: 1, id: p.id, brand: 'recipefix', format: 'premium-pilot', title: p.title, made_at: new Date().toISOString(), summary: p.summary,
-    outputs: { video, contactSheet: path.join(out, 'contact-sheet-0.5s.jpg') },
+    outputs: { video, contactSheet: path.join(out, `contact-sheet-0.5s${sfx}.jpg`) },
     final: { file: path.basename(video), durationSeconds: Number(meta.seconds.toFixed(2)), lastCaptionEnd: lce },
-    sources: which === 'onion' ? SOURCES_A : [], claims: which === 'onion' ? CLAIMS_A : {},
+    sources: which.startsWith('onion') ? SOURCES_A : [], claims: which.startsWith('onion') ? CLAIMS_A : {},
     cost_usd: 0, publication: 'none; produced for owner review, not published or scheduled', review: 'PENDING', audioListened: false,
     assets: [...FONT_ASSETS, { id: 'all shapes, tools, rings, dials, textures', licence: 'first-party original', provenance: `Drawn in code in this repo (${p.scripts[0]}); no image, model or texture was downloaded.` }, ...sourceFiles,
       { id: 'episode.wav', licence: 'first-party original; synthesized by ffmpeg lavfi expressions', provenance: 'src/foley.ts recipes mixed by mixTimeline; no sample, no voice, no third-party audio.' }, ...foley.assets],
-    disclosures: { syntheticMedia: 'Animated illustration with synthesized sound effects. No voice. Not footage of a real onion experiment or kitchen.', review: 'PENDING. Producer cannot hear audio; human playback at phone size is still open.' },
+    disclosures: { syntheticMedia: p.disclosure ?? 'Animated illustration with synthesized sound effects. No voice. Not footage of a real onion experiment or kitchen.', review: 'PENDING. Producer cannot hear audio; human playback at phone size is still open.' },
     palette: p.palette,
   };
   cleanCheck([JSON.stringify(record)]);
-  writeFileSync(path.join(out, 'record.json'), JSON.stringify(record, null, 2));
-  cleanCheck([POSTS[which]!]);
-  writeFileSync(path.join(out, 'post.txt'), POSTS[which]!);
+  writeFileSync(path.join(out, `record${sfx}.json`), JSON.stringify(record, null, 2));
+  cleanCheck([POSTS[which.replace('2', '')]!]);
+  writeFileSync(path.join(out, `post${sfx}.txt`), POSTS[which.replace('2', '')]!);
   rmSync(work, { recursive: true, force: true });
   console.log(JSON.stringify({ video, seconds: meta.seconds, renderSeconds, lufs: loud.lufs, lastCaptionEnd: lce }));
 }

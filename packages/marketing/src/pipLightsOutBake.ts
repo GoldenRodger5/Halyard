@@ -6,7 +6,7 @@ import type { Rect } from '../video/choreo/clearZone.js';
  * Blender (tools/blender/lightsOutScene.py) only plays them back. World axes are Blender's: x right, y away from the default camera, z up. Time in seconds.
  */
 export const FPS = 30;
-export const SECONDS = 32.5;
+export const SECONDS = 34.0;
 export const FRAMES = Math.round(FPS * SECONDS);
 export const GEOM = { fx0: 0.35, fx1: 1.05, fy0: 0.9, fy1: 1.55, fh: 1.15, doorW: 0.7, shelves: [0.35, 0.62, 0.92], ledges: [0.08, 0.4, 0.72] } as const;
 const HINGE: V3 = [GEOM.fx1, GEOM.fy0, 0];
@@ -47,6 +47,12 @@ const doorKeys: Key[] = [
   { t: 15.9, v: 90, ease: 'inOut' }, { t: 17.05, v: 3, ease: 'in' }, { t: 17.15, v: 0, ease: 'out' }, { t: 17.27, v: 4, ease: 'out' }, { t: 17.45, v: 0, ease: 'inOut' },
   { t: 20.99, v: 0, ease: 'linear' }, { t: 21.3, v: 106, ease: 'out' }, { t: 21.9, v: 96, ease: 'inOut' }, { t: SECONDS, v: 96, ease: 'linear' },
 ];
+/** M's shadow on the fridge back wall: neck-base position, then three keyed channels. arm is degrees about the shoulder (0 = fork pointing at Pip, negative = hanging); nod is degrees about the neck (negative = chin down). */
+export const M_POS: V3 = [0.62, 1.525, 0.66];
+const mk = (rows: Array<[number, number, EaseName?]>): Key[] => rows.map(([t, v, e]) => ({ t, v, ease: e ?? 'inOut' }));
+export const M_LOOM = mk([[0, 0.45], [EVENTS.lightOn, 0.45, 'linear'], [EVENTS.lightOn + 1.1, 1.0, 'out'], [SECONDS, 1.0, 'linear']]);
+export const M_ARM = mk([[0, -84], [26.9, -84, 'linear'], [28.0, -14, 'out'], [28.25, -14, 'linear'], [28.45, -28, 'inOut'], [28.8, -12, 'out'], [SECONDS, -12, 'linear']]);
+export const M_NOD = mk([[0, 0], [28.9, 0, 'linear'], [29.15, -13, 'out'], [29.55, 0, 'inOut'], [29.95, -13, 'out'], [30.35, 0, 'inOut'], [SECONDS, 0, 'linear']]);
 export const doorDeg = (t: number) => track(doorKeys, t);
 
 /** A point on the door: radial distance r from the hinge, height z, and `off` out along the inner normal. */
@@ -147,7 +153,7 @@ export interface Frame {
   pip: Record<string, unknown>;
   gaze: V3; door: number; fridge: number; room: number; moon: number; seam: number;
   plate: { p: V3; rot: V3; smash: number; note: number; cherry: number };
-  M: { on: number; p: V3; arm: number; yaw: number };
+  M: { on: number; p: V3; arm: number; nod: number; bob: number; scale: number };
   cam: { p: V3; target: V3; fov: number; focus: number; fstop: number };
 }
 
@@ -213,9 +219,9 @@ export function buildBake() {
   // S5 ride: he grips the edge of the ledge beside him, white knuckled, then both hands up in alarm
   hand(aL, 15.4, [-0.12, -0.08, 0.1]); hand(aR, 15.4, [0.12, -0.08, 0.1]); hand(aL, 16.0, [-0.12, -0.1, 0.34]); hand(aR, 16.0, [0.12, -0.1, 0.34]); hand(aL, 16.9, [-0.16, -0.02, 0.42]); hand(aR, 16.9, [0.16, -0.02, 0.42]); hand(aL, 17.3, [-0.1, -0.05, 0.2]); hand(aR, 17.3, [0.1, -0.05, 0.2]);
   // S6-S7: both hands hold the plate in front of his chest, then a fork's worth of cake
-  hand(aL, 18.2, [-0.1, -0.13, 0.15]); hand(aR, 18.2, [0.1, -0.13, 0.15]); hand(aL, 20.0, [-0.1, -0.14, 0.17]); hand(aR, 20.0, [0.1, -0.14, 0.17]); hand(aL, 21.9, [-0.1, -0.15, 0.17]); hand(aR, 21.9, [0.1, -0.15, 0.17]);
-  hand(aL, 25.6, [-0.1, -0.15, 0.17]); hand(aR, 25.6, [0.1, -0.15, 0.17]); hand(aL, 27.0, [-0.1, -0.16, 0.19]); hand(aR, 27.0, [0.12, -0.2, 0.22]); hand(aL, 28.6, [-0.1, -0.17, 0.2]); hand(aR, 28.6, [0.14, -0.22, 0.24]);
-  hand(aL, SECONDS, [-0.1, -0.17, 0.2]); hand(aR, SECONDS, [0.14, -0.22, 0.24]);
+  hand(aL, 18.2, [-0.1, -0.15, 0.08]); hand(aR, 18.2, [0.1, -0.15, 0.08]); hand(aL, 20.0, [-0.1, -0.16, 0.09]); hand(aR, 20.0, [0.1, -0.16, 0.09]); hand(aL, 21.9, [-0.1, -0.17, 0.09]); hand(aR, 21.9, [0.1, -0.17, 0.09]);
+  hand(aL, 25.6, [-0.1, -0.17, 0.09]); hand(aR, 25.6, [0.1, -0.17, 0.09]); hand(aL, 27.0, [-0.1, -0.18, 0.1]); hand(aR, 27.0, [0.12, -0.22, 0.14]); hand(aL, 28.6, [-0.1, -0.19, 0.1]); hand(aR, 28.6, [0.15, -0.25, 0.16]);
+  hand(aL, SECONDS, [-0.1, -0.19, 0.1]); hand(aR, SECONDS, [0.15, -0.25, 0.16]);
 
   // feet: local, with the walk and the jumps authored; planted otherwise
   const fL: Key3[] = [], fR: Key3[] = [];
@@ -239,7 +245,7 @@ export function buildBake() {
     const sh = SHOTS.find((s) => t >= s.from && t < s.to) ?? SHOTS[SHOTS.length - 1]!;
     const u = t - sh.from;
     switch (sh.id) {
-      case 'sneak': return camTrack([{ t: 0, p: [-0.5, -1.1, 0.14], target: [0.3, 0.5, 0.2], fov: 50, focus: 1.7 }, { t: 3.4, p: [-0.1, -1.0, 0.15], target: [0.5, 0.55, 0.24], fov: 48, focus: 1.6 }], t);
+      case 'sneak': return camTrack([{ t: 0, p: [-0.12, -0.72, 0.26], target: [0.05, 0.55, 0.5], fov: 50, fstop: 3.0, focus: 1.3 }, { t: 3.4, p: [0.32, -0.62, 0.27], target: [0.52, 0.58, 0.46], fov: 48, fstop: 3.0, focus: 1.25 }], t);
       case 'back-glow': return camTrack([{ t: 3.4, p: [0.5, 0.1, 0.14], target: [0.62, 1.15, 0.6], fov: 64, fstop: 1.8, focus: 0.45 }, { t: 4.1, p: [0.52, 0.14, 0.16], target: [0.64, 1.16, 0.72], fov: 62, fstop: 1.8, focus: 1.1 }, { t: 4.9, p: [0.54, 0.2, 0.2], target: [0.66, 1.18, 0.82], fov: 60, fstop: 1.8, focus: 1.05 }], t);
       case 'cake-note': return camTrack([{ t: 4.9, p: [0.5, 0.55, 1.08], target: [0.67, 1.12, 0.94], fov: 40, fstop: 2.0, focus: [0.67, 1.08, 0.95] }, { t: 6.3, p: [0.58, 0.72, 1.04], target: [0.67, 1.1, 0.95], fov: 30, fstop: 2.0, focus: [0.67, 1.08, 0.95] }], t);
       case 'face-awe': return camTrack([{ t: 6.3, p: [0.55, -0.12, 0.3], target: pipHead(6.3), fov: 32, fstop: 1.8, focus: 0.45 }, { t: 7.3, p: [0.55, -0.02, 0.31], target: pipHead(7.3), fov: 28, fstop: 1.8, focus: 0.36 }], t);
@@ -248,8 +254,8 @@ export function buildBake() {
       case 'ride': return camTrack([{ t: 14.8, p: [0.4, -0.85, 0.84], target: [1.0, 0.55, 0.74], fov: 46, fstop: 2.2, focus: 1.5 }, { t: 16.2, p: [0.25, -0.8, 0.84], target: [0.9, 0.6, 0.7], fov: 44, fstop: 2.2, focus: 1.45 }, { t: 17.8, p: [0.4, -1.1, 0.8], target: [0.7, 0.9, 0.7], fov: 42, fstop: 2.6, focus: 2.0 }], t);
       case 'closed-hold': return camTrack([{ t: 17.8, p: [0.62, -1.7, 0.6], target: [0.7, 0.9, 0.58], fov: 40, fstop: 3.2, focus: 2.6 }, { t: 21.0, p: [0.64, -1.3, 0.62], target: [0.7, 0.9, 0.6], fov: 36, fstop: 3.2, focus: 2.2 }], t);
       case 'pop-open': return camTrack([{ t: 21.0, p: [0.64, -1.3, 0.62], target: [0.82, 0.9, 0.66], fov: 40, fstop: 2.6, focus: 2.1 }, { t: 23.8, p: [0.35, -1.0, 0.62], target: [0.98, 0.6, 0.7], fov: 40, fstop: 2.4, focus: 1.8 }], t);
-      case 'light-on': return camTrack([{ t: 23.8, p: [0.35, -1.0, 0.6], target: [0.8, 0.6, 0.72], fov: 38, fstop: 2.4, focus: 1.8 }, { t: 29.3, p: [0.3, -1.05, 0.6], target: [0.78, 0.6, 0.7], fov: 40, fstop: 2.4, focus: 1.9 }], t);
-      default: return camTrack([{ t: 29.3, p: [0.3, -1.05, 0.6], target: [0.78, 0.6, 0.7], fov: 40, fstop: 2.4, focus: 1.9 }, { t: SECONDS, p: [0.25, -1.15, 0.62], target: [0.76, 0.6, 0.72], fov: 44, fstop: 2.4, focus: 2.0 }], t);
+      case 'light-on': return camTrack([{ t: 23.8, p: [0.35, -1.0, 0.6], target: [0.8, 0.6, 0.72], fov: 38, fstop: 2.4, focus: 1.8 }, { t: 25.8, p: [0.44, -1.1, 0.62], target: [0.87, 0.6, 0.7], fov: 47, fstop: 2.6, focus: 2.0 }, { t: 29.3, p: [0.44, -1.1, 0.62], target: [0.87, 0.6, 0.7], fov: 47, fstop: 2.6, focus: 2.0 }], t);
+      default: return camTrack([{ t: 29.3, p: [0.44, -1.1, 0.62], target: [0.87, 0.6, 0.7], fov: 47, fstop: 2.6, focus: 2.0 }, { t: SECONDS, p: [0.42, -1.15, 0.62], target: [0.87, 0.6, 0.71], fov: 45, fstop: 2.6, focus: 2.05 }], t);
     }
     void u;
   };
@@ -287,13 +293,14 @@ export function buildBake() {
     const pl = (): Frame['plate'] => {
       if (t < 18.0) return { p: PLATE, rot: [0, 0, 0], smash: 0, note: 1, cherry: 1 };
       // after the dark: the plate is in his hands, cake wrecked
-      const w = toWorld([0, -0.17, 0.13], t);
+      const w = toWorld([0, -0.2, 0.045], t);
       return { p: [w[0], w[1], w[2]], rot: [0, 0, 0], smash: 1, note: 0, cherry: 0 };
     };
     const lightOn = t >= EVENTS.lightOn ? 1 : 0;
     const fridgeOn = Math.min(1, Math.max(0, door / 12));
     const mOn = Math.min(1, Math.max(0, (t - EVENTS.lightOn - 0.25) / 0.5));
-    const mArm = t < EVENTS.offer ? 175 : t < EVENTS.forkIn ? 175 - 40 * Math.min(1, (t - EVENTS.offer) / 1.2) : 135 - 70 * Math.min(1, (t - EVENTS.forkIn) / 0.5) + 6 * Math.sin((t - EVENTS.forkIn) * 9);
+    const mArm = track(M_ARM, t), mNod = track(M_NOD, t), mScale = 0.8 * track(M_LOOM, t);
+    const mBob = t > EVENTS.lightOn ? 0.006 * Math.sin((t - EVENTS.lightOn) * 2.6) : 0;
     const shoulderW = (side: number) => side; void shoulderW;
     frames.push({
       t,
@@ -304,7 +311,7 @@ export function buildBake() {
       gaze: [P.gx(t), P.gy(t), P.gz(t)], door,
       fridge: fridgeOn * (door > 0.5 ? 1 : 0) * (0.9 + 0.1 * Math.sin(t * 40)), room: lightOn * Math.min(1, (t - EVENTS.lightOn) / 0.08), moon: 1,
       seam: door < 12 ? Math.max(0, 1 - door / 12) * (t < 17.2 ? 1 : (0.55 + 0.45 * Math.sin(t * 23)) * (t > 18 ? 0.9 : 0.4)) : 0,
-      plate: pl(), M: { on: mOn * lightOn, p: [0.7, 1.5, 0.88], arm: mArm, yaw: 0 },
+      plate: pl(), M: { on: mOn * lightOn, p: M_POS, arm: mArm, nod: mNod, bob: mBob, scale: mScale },
       cam: { p: cam.p, target: cam.target, fov: cam.fov, focus: cam.focus, fstop: cam.fstop },
     });
   }

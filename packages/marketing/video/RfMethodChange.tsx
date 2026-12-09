@@ -42,7 +42,7 @@ const Window: React.FC<{ beat: Beat }> = ({ beat }) => {
   const ty = anchor[1] - cam.focus[1] * s;
   const o = ease(f, [beat.from === 0 ? -XFADE : 0, beat.from === 0 ? 0 : XFADE], [0, 1], EASE.inOut);
   return (
-    <div style={{ position: 'absolute', left: WIN.x, top: WIN.y, width: WIN.w, height: WIN.h, borderRadius: 22, overflow: 'hidden', background: '#F7F4ED', opacity: o, boxShadow: '0 22px 60px rgba(0,0,0,0.5), 0 0 0 3px rgba(245,237,228,0.16)' }}>
+    <div style={{ position: 'absolute', left: WIN.x, top: WIN.y, width: WIN.w, height: WIN.h, borderRadius: 22, overflow: 'hidden', background: '#F7F4ED', opacity: o, WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, #000 34px, #000 calc(100% - 34px), transparent 100%)', boxShadow: '0 22px 60px rgba(0,0,0,0.5), 0 0 0 3px rgba(245,237,228,0.16)' }}>
       <div style={{ position: 'absolute', left: 0, top: 0, width: CAP.w, height: CAP.h, transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) scale(${s})` }}>
         <Img src={staticFile(beat.still)} style={{ width: CAP.w, height: CAP.h, display: 'block' }} />
         <svg width={CAP.w} height={CAP.h} viewBox={`0 0 ${CAP.w} ${CAP.h}`} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
@@ -76,9 +76,9 @@ const Notes: React.FC<{ beat: Beat }> = ({ beat }) => {
   const w = NOTE_ZONE.x1 - NOTE_ZONE.x0, h = NOTE_ZONE.y1 - NOTE_ZONE.y0;
   return (
     <div style={{ position: 'absolute', left: NOTE_ZONE.x0, top: NOTE_ZONE.y0, width: w, height: h, borderRadius: 18, background: 'rgba(250,247,240,0.97)', boxShadow: '0 -6px 26px rgba(0,0,0,0.35)', opacity: tag, transform: `translateY(${(1 - tag) * 18}px)` }}>
-      {beat.notes.map((n, i) => <MarginNote key={i} text={n.text} x={30} y={26} width={760} at={n.at} out={n.out} size={n.size ?? 50} rotate={-0.8} />)}
+      {beat.notes.map((n, i) => <MarginNote key={i} text={n.text} x={30} y={20} width={900} at={n.at} out={n.out} size={n.size ?? 52} rotate={-0.8} />)}
       {beat.statement ? (
-        <div style={{ position: 'absolute', left: 30, top: 16, width: 760, fontFamily: SANS, fontWeight: 600, fontSize: 36, lineHeight: 1.3, color: INK, opacity: sf, transform: `translateY(${(1 - sf) * 12}px)` }}>{beat.statement.text}</div>
+        <div style={{ position: 'absolute', left: 30, top: 14, width: 900, fontFamily: SANS, fontWeight: 600, fontSize: 38, lineHeight: 1.3, color: INK, opacity: sf, transform: `translateY(${(1 - sf) * 12}px)` }}>{beat.statement.text}</div>
       ) : null}
     </div>
   );
@@ -99,16 +99,16 @@ const EndCard: React.FC = () => {
   const d = ease(f, [END.disclosureAt - END.from, END.disclosureAt - END.from + 14], [0, 1], EASE.settle);
   const drift = ease(f, [0, END.frames], [0, -10], EASE.inOut);
   return (
-    <div style={{ position: 'absolute', left: HEAD_X, top: 290, width: 780, transform: `translateY(${drift}px)` }}>
+    <div style={{ position: 'absolute', left: HEAD_X, top: 380, width: 800, transform: `translateY(${drift}px)` }}>
       <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 34, letterSpacing: 3.4, color: CORAL, opacity: a }}>FREE AND PLUS</div>
-      <div style={{ marginTop: 16, fontFamily: SERIF, fontSize: 96, lineHeight: 1.0, color: CREAM, opacity: a, transform: `translateY(${(1 - a) * 24}px)` }}>{END_LINES.head1}</div>
+      <div style={{ marginTop: 16, fontFamily: SERIF, fontSize: 108, lineHeight: 1.0, color: CREAM, opacity: a, transform: `translateY(${(1 - a) * 24}px)` }}>{END_LINES.head1}</div>
       <div style={{ marginTop: 22, fontFamily: SERIF, fontStyle: 'italic', fontSize: 76, lineHeight: 1.04, color: CORAL, opacity: b, transform: `translateY(${(1 - b) * 24}px)` }}>Adapting a recipe<br />is free to start.</div>
       <div style={{ marginTop: 36, display: 'flex', alignItems: 'center', gap: 34, opacity: c }}>
-        <Brand wordmark="RecipeFix" mark="brand/recipefix-mark-512.png" size={82} />
+        <Brand wordmark="RecipeFix" mark="brand/recipefix-mark-512.png" size={96} />
         <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: 40, color: CREAM }}>{END_LINES.url}</span>
       </div>
       <div style={{ marginTop: 16, fontFamily: SANS, fontSize: 36, color: 'rgba(245,237,228,0.88)', opacity: c }}>{END_LINES.product}</div>
-      <div style={{ marginTop: 36, borderTop: '2px solid rgba(245,237,228,0.25)', paddingTop: 22, fontFamily: SANS, fontSize: 40, lineHeight: 1.3, color: 'rgba(245,237,228,0.94)', opacity: d }}>{END_LINES.disclosure}</div>
+      <div style={{ marginTop: 90, borderTop: '2px solid rgba(245,237,228,0.25)', paddingTop: 26, fontFamily: SANS, fontSize: 42, lineHeight: 1.3, color: 'rgba(245,237,228,0.94)', opacity: d }}>{END_LINES.disclosure}</div>
     </div>
   );
 };

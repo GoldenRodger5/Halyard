@@ -7,7 +7,8 @@ import bpy, bmesh, json, math, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector, Matrix
 from blenderKit import *
-from pipRig import Pip, make_mats, EGG_RX, EGG_RZ
+from pipRig import Pip, make_mats, EGG_RX, EGG_RZ, BAND_Z
+from shadowFigure import build_shadow_images
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 def arg(name, default=None): return argv[argv.index(name) + 1] if name in argv else default
@@ -30,14 +31,12 @@ sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = 0.35
 M = make_mats(mat, noise_bump)
 m_fridge = mat('fridge', (0.50, 0.74, 0.66), 0.22, **{'Coat Weight': 0.6, 'Coat Roughness': 0.08})
 m_inside = mat('inside', (0.88, 0.92, 0.94), 0.35)
-m_glass = mat('glass', (0.8, 0.95, 1.0), 0.05, **{'Alpha': 0.35, 'Coat Weight': 1.0})
-try: m_glass.surface_render_method = 'BLENDED'
-except Exception: pass
+m_glass = mat('shelfplastic', (0.74, 0.82, 0.84), 0.4, **{'Coat Weight': 0.25, 'Coat Roughness': 0.3})  # opaque frosted plastic: a fridge, not a display case
 m_chrome = mat('chrome', (0.85, 0.85, 0.88), 0.12, 1.0)
 m_rubber = mat('gasket', (0.05, 0.05, 0.06), 0.7)
 m_wall = mat('wall', (0.10, 0.17, 0.24), 0.7)
 m_wain = mat('wain', (0.16, 0.26, 0.33), 0.5, **{'Coat Weight': 0.15})
-m_floor = mat('floor', (0.5, 0.5, 0.5), 0.16, **{'Coat Weight': 0.5, 'Coat Roughness': 0.1})
+m_floor = mat('floor', (0.5, 0.5, 0.5), 0.3, **{'Coat Weight': 0.18, 'Coat Roughness': 0.25})
 m_frame = mat('frame', (0.78, 0.74, 0.66), 0.5)
 m_paper = mat('paper', (0.85, 0.7, 0.28), 0.8)
 m_text = mat('text', (0.55, 0.05, 0.05), 0.6)
@@ -90,8 +89,10 @@ box('f_inL', (0.0001, 0.01, 0.01), (0, 0, 0), m_inside)
 # interior linings so the cavity reads white
 box('i_left', (0.004, FY1 - FY0 - 0.03, FH - 0.05), (FX0 + 0.022, (FY0 + FY1) / 2 + 0.01, FH / 2), m_inside); box('i_right', (0.004, FY1 - FY0 - 0.03, FH - 0.05), (FX1 - 0.022, (FY0 + FY1) / 2 + 0.01, FH / 2), m_inside)
 for z in G['shelves']:
-    box('shelf', (FX1 - FX0 - 0.05, FY1 - FY0 - 0.12, 0.008), ((FX0 + FX1) / 2, (FY0 + FY1) / 2 + 0.05, z), m_glass)
+    box('shelf', (FX1 - FX0 - 0.05, FY1 - FY0 - 0.12, 0.016), ((FX0 + FX1) / 2, (FY0 + FY1) / 2 + 0.05, z), m_glass)
     box('shelfEdge', (FX1 - FX0 - 0.05, 0.01, 0.014), ((FX0 + FX1) / 2, FY0 + 0.1, z), m_chrome)
+for nm, sz, lc in (('sealT', (FX1 - FX0, 0.012, 0.03), ((FX0 + FX1) / 2, FY0 - 0.002, FH - 0.015)), ('sealL', (0.03, 0.012, FH), (FX0 + 0.015, FY0 - 0.002, FH / 2)), ('sealR', (0.03, 0.012, FH), (FX1 - 0.015, FY0 - 0.002, FH / 2)), ('sealB', (FX1 - FX0, 0.012, 0.03), ((FX0 + FX1) / 2, FY0 - 0.002, 0.015))):
+    box(nm, sz, lc, m_rubber)
 # jars on the lower shelves, so the cavity is a place and not a cabinet
 for i, (x, z, c, h) in enumerate(((0.52, 0.30, (0.9, 0.5, 0.2), 0.1), (0.68, 0.30, (0.55, 0.7, 0.35), 0.13), (0.86, 0.55, (0.85, 0.25, 0.3), 0.09), (0.5, 0.55, (0.9, 0.85, 0.3), 0.12))):
     cyl('jar%d' % i, 0.034, h, (x, 1.28, z + h / 2 + 0.004), mat('jarm%d' % i, c, 0.25, **{'Coat Weight': 0.6}))
@@ -128,18 +129,31 @@ for i, (r, z, m_, rr, h) in enumerate(((0.6, 0.42, m_bottle, 0.022, 0.2), (0.55,
 seam = box('seam', (DW + 0.02, 0.006, 0.01), (-DW / 2 + 0.0, FY0 - 0.004, FH - 0.012), m_seam, parent=None); seam.location = (FX1 - DW / 2, FY0 - 0.0035, FH - 0.025); seam.scale = (DW + 0.0, 0.004, 0.012)
 seam2 = box('seam2', (0.006, 0.004, FH - 0.04), (FX0 + 0.004, FY0 - 0.0035, FH / 2), m_seam)
 # tubs (the tower): three yogurt tubs
-# M's shadow: a flat cutout only a spotlight sees
+# M's shadow: a person-shaped soft shadow on the fridge back wall, built from signed-distance images (shadowFigure.py), in three parts so it can act:
+# the body (robe, shoulders, a hand on the hip), the head (hair bun, nose, a nod) and the fork arm (shoulder pivot, raised, dipped).
+SHADOW_IMGS = build_shadow_images()
+m_shadow = mat('shadowcut', (0.012, 0.02, 0.04), 1.0)
+sn_ = m_shadow.node_tree; pb_ = sn_.nodes['Principled BSDF']; tx_ = sn_.nodes.new('ShaderNodeTexImage'); sn_.links.new(tx_.outputs['Alpha'], pb_.inputs['Alpha'])
+try: m_shadow.surface_render_method = 'BLENDED'
+except Exception: pass
+def shadow_mat(img):
+    m2 = m_shadow.copy(); n2 = m2.node_tree; n2.nodes['Image Texture'].image = img; n2.nodes['Image Texture'].interpolation = 'Linear'; return m2
+def shadow_plane(name, spec, parent, origin=(0.0, 0.0)):
+    img, (x0, x1, z0, z1) = spec; x0, x1 = x0 - origin[0], x1 - origin[0]; z0, z1 = z0 - origin[1], z1 - origin[1]
+    bm = bmesh.new(); vs = [bm.verts.new((x, z, 0)) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]; bm.faces.new(vs)
+    uv = bm.loops.layers.uv.new('uv'); 
+    for f in bm.faces:
+        for l, (u, v) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = (u, v)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); o.data.materials.append(shadow_mat(img)); o.parent = parent
+    o.visible_glossy = False; o.visible_shadow = False; return o
 mroot = empty('Mroot', None, (0, 0, 0))
-head = [(0.00, 0.00), (0.06, 0.02), (0.09, 0.08), (0.075, 0.16), (0.12, 0.20), (0.05, 0.215), (0.07, 0.27), (0.0, 0.245), (-0.03, 0.30), (-0.06, 0.24), (-0.1, 0.27), (-0.085, 0.19), (-0.115, 0.14), (-0.09, 0.07), (-0.06, 0.02)]
-body = [(-0.1, 0.0), (0.1, 0.0), (0.2, -0.45), (0.28, -1.0), (-0.28, -1.0), (-0.2, -0.45)]
-mhead = polygon('Mhead', head, m_shadow, (0, 0, 0)); mhead.parent = mroot; mhead.location = (0, 0, 0.05)
-mbody = polygon('Mbody', body, m_shadow, (0, 0, 0)); mbody.parent = mroot
-marm = empty('Marm', mroot, (0.19, 0, -0.1))
-arm_poly = polygon('MarmP', [(-0.045, 0), (0.045, 0), (0.05, -0.5), (-0.05, -0.5)], m_shadow, (0, 0, 0)); arm_poly.parent = marm
-fork = polygon('Mfork', [(-0.03, 0), (0.03, 0), (0.03, 0.06), (0.02, 0.06), (0.02, 0.1), (0.01, 0.1), (0.01, 0.06), (-0.01, 0.06), (-0.01, 0.1), (-0.02, 0.1), (-0.02, 0.06), (-0.03, 0.06)], m_shadow, (0, 0, -0.5)); fork.parent = marm
-for o in (mhead, mbody, arm_poly, fork):
-    o.visible_glossy = False; o.visible_shadow = False
-
+mbody = shadow_plane('Mbody', SHADOW_IMGS['body'], mroot)
+mhead_p = empty('MheadPivot', mroot, SHADOW_IMGS['headPivot']); mhead = shadow_plane('Mhead', SHADOW_IMGS['head'], mhead_p, SHADOW_IMGS['headPivot'][:2])
+marm = empty('Marm', mroot, SHADOW_IMGS['armPivot']); marm_o = shadow_plane('MarmP', SHADOW_IMGS['arm'], marm); marm_o.scale = (0.78, 0.78, 1.0)
+for o_ in (mroot, mhead_p, marm): o_.rotation_mode = 'XYZ'
+# the planes are built in the local XY plane (y is up the wall): turn the root so their normal faces the camera (-y)
+mroot.rotation_euler = (math.pi / 2, 0, 0)
 # ---------- Pip ----------
 def rx_at(z):
     u = max(-1.0, min(1.0, z / EGG_RZ)); return EGG_RX * (1 - 0.16 * u) * math.sqrt(max(0.0, 1 - u * u))
@@ -172,17 +186,18 @@ def update(scene):
         sq = max(0.1, min(1.2, open_ if open_ < 1 else 1 + 0.15 * (open_ - 1)))
         ec = e['c']; ew = bw @ ec; d = (g - ew).normalized(); dl = (bw.to_3x3().inverted() @ d).normalized()
         if dl.y > -0.55: dl.y = -0.55; dl.normalize()
-        e['pup'].location = ec + Vector((dl.x * 0.022, dl.y * 0.0085, dl.z * 0.028 * sq - 0.038 * (1 - sq) * 0.55)); e['pup'].scale = (0.0205 * (1 + 0.1 * wide), 0.008, 0.027 * min(1.0, 0.55 + 0.6 * sq))
-        e['glint'].location = e['pup'].location + Vector((-0.006, -0.008, 0.009)); e['glint'].scale = (1, 1, 1) if sq > 0.4 else (0.001, 0.001, 0.001)
-        e['white'].scale = (0.03 * (1 + 0.06 * wide), 0.015, 0.038 * sq); e['white'].location = ec + Vector((0, 0, -0.038 * (1 - sq) * 0.55))
-        iz = 0.064 + 0.014 * p['brow'] + 0.020 * p['worry'] + 0.012 * wide; oz = 0.062 + 0.006 * p['brow'] - 0.010 * p['worry'] + 0.008 * wide
+        eye_loc = ec + Vector((dl.x * 0.007, 0, dl.z * 0.008 - 0.026 * (1 - sq) * 0.5))
+        e['white'].location = eye_loc; e['white'].scale = (0.018 * (1 + 0.05 * wide), 0.012, 0.026 * sq * (1 + 0.1 * wide))
+        e['pup'].location = eye_loc; e['pup'].scale = (0.0006, 0.0006, 0.0006)
+        e['glint'].location = eye_loc + Vector((-0.0045, -0.0105, 0.008 * sq)); e['glint'].scale = (1, 1, 1) if sq > 0.4 else (0.001, 0.001, 0.001)
+        iz = 0.046 + 0.014 * p['brow'] + 0.020 * p['worry'] + 0.012 * wide; oz = 0.044 + 0.006 * p['brow'] - 0.010 * p['worry'] + 0.008 * wide
         ix = s * 0.02; ox = s * 0.066; pts = []
         for u in [k / 6 for k in range(7)]:
             x = ix + (ox - ix) * u; z = iz + (oz - iz) * u + 0.008 * math.sin(math.pi * u); pts.append(Vector((x, surf_y(x, z) - 0.003, z)))
-        set_tube(e['brow'], pts, [0.0045] * 7, 8)
+        set_tube(e['brow'], pts, [0.0048] * 7, 8)
         pf = 1.0 + p['puff'] * 0.55; e['blush'].scale = (0.016 * pf, 0.003 + 0.004 * p['puff'], 0.009 * pf)
         fs = p['frost']; e['frost'].scale = (0.001, 0.001, 0.001) if fs < 0.02 else (0.026 * fs, 0.006 * fs, 0.02 * fs)
-    cz = -0.05; pts = []
+    cz = -0.062; pts = []
     for u in [k / 8 for k in range(9)]:
         x = (u - 0.5) * 0.05; z = cz + 0.012 * p['mouth'] * ((2 * u - 1) ** 2) - 0.006 * p['mouth']; pts.append(Vector((x, surf_y(x, z) - 0.002, z)))
     jaw = p['jaw']; set_tube(pip.mouth, pts if jaw < 0.3 else [], [0.0035] * 9, 8)
@@ -191,9 +206,9 @@ def update(scene):
     ch = p['cherry']; pip.cherry.scale = (1, 1, 1) if ch > 0.5 else (0.001, 0.001, 0.001)
     set_tube(pip.cherry_stem, [V((0, 0, EGG_RZ + 0.004)), V((0.004, 0, EGG_RZ + 0.03)), V((0.016, 0, EGG_RZ + 0.045))] if ch > 0.5 else [], [0.0012] * 3, 6)
     # headband tails: a spring-follow trail computed by the bake (world-agnostic: local offsets)
-    kn = V((-rx_at(0.078) - 0.004, 0.014, 0.078))
+    kn = V((-rx_at(BAND_Z) - 0.006, 0.014, BAND_Z))
     for t in range(2):
-        a = kn; b = kn + V(p['tail'][t]); set_tube(pip.tails[t], [a, a.lerp(b, 0.5) + V((0, 0, 0.004)), b], [0.0125, 0.0115, 0.009], 8)
+        a = kn; b = kn + V(p['tail'][t]); set_ribbon(pip.tails[t], [a, a.lerp(b, 0.5) + V((0, 0, 0.004)), b], [0.02, 0.019, 0.011], (-0.7, -0.7, 0))
     # fridge door, lights, seam
     deg = fr['door']; hinge.rotation_euler = (0, 0, math.radians(deg))
     fridge_in.data.energy = 30 * fr['fridge']; fridge_spill.data.energy = 80 * fr['fridge']; room.data.energy = 18 * fr['room']; moon.data.energy = 2.4 * fr['moon']
@@ -206,8 +221,11 @@ def update(scene):
     slice_root.scale = ((1 + 0.25 * k) * 1.25, (1 + 0.2 * k) * 1.25, (1 - 0.55 * k) * 1.7); slice_root.rotation_euler = (0, 0, math.radians(18 * k)); note.scale = (1, 1, 1) if pl['note'] else (0.001, 0.001, 0.001); stick.scale = note.scale
     cake_cherry.scale = (1, 1, 1) if pl['cherry'] else (0.001, 0.001, 0.001)
     # M's shadow
-    Mf = fr['M']; mroot.location = Mf['p']; marm.rotation_euler = (0, math.radians(Mf['arm']), 0); mroot.rotation_euler = (0, 0, math.radians(Mf['yaw']))
-    mroot.scale = (0.75, 0.75, 0.75) if Mf['on'] > 0.01 else (0.001, 0.001, 0.001)
+    Mf = fr['M']; mroot.location = Mf['p']; sc_ = Mf['scale'] if Mf['on'] > 0.01 else 0.001; mroot.scale = (sc_, sc_, sc_)
+    mroot.rotation_euler = (math.pi / 2, 0, 0)
+    marm.rotation_euler = (0, 0, math.radians(Mf['arm'])); mhead_p.rotation_euler = (0, 0, math.radians(Mf['nod'])); mbody.location = (0, Mf['bob'], 0)
+    for o_ in (mbody, mhead, marm_o): o_.hide_render = Mf['on'] <= 0.01
+
     # camera
     c = fr['cam']; cam.location = V(c['p']); cam.rotation_euler = (V(c['target']) - cam.location).to_track_quat('-Z', 'Y').to_euler()
     cam_d.angle = math.radians(c['fov']); cam_d.dof.focus_distance = max(0.05, c['focus']); cam_d.dof.aperture_fstop = c['fstop']

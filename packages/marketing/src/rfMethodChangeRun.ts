@@ -12,7 +12,7 @@ import { BEATS, END, FPS, HEAD_ZONE, LAST_CAPTION_AT, NOTE_ZONE, SOUND_SECONDS, 
 
 /** rf-method-change: usage  tsx rfMethodChangeRun.ts <stills a,b,c | render | qa>. Everything local; no provider call. */
 const ROOT = '/Volumes/T9/Halyard-media/claude-20261208-premium-pilot/rf-method-change';
-const WORK = path.join(ROOT, '_work');
+const WORK = '/private/tmp/claude-501/s/415827211594/scratchpad/pilotfix-rf';
 const sha = (f: string) => createHash('sha256').update(readFileSync(f)).digest('hex');
 
 export function cues(): FoleyCue[] {
@@ -57,7 +57,7 @@ async function main() {
     console.log(JSON.stringify({ collisions: hit.length + endHit.length, hit, endHit }));
     return;
   }
-  if (!existsSync(path.join(WORK, 'frames'))) throw new Error('frames missing');
+  if (!existsSync(path.join(WORK, 'frames'))) { mkdirSync(path.join(WORK, 'frames'), { recursive: true }); for (const f of BEATS.map((b) => path.basename(b.still))) copyFileSync(path.join(ROOT, 'evidence', f), path.join(WORK, 'frames', f)); }
   const st = stage();
   const soundDir = path.join(WORK, 'sound');
   const foley = renderFoley(path.join(soundDir, 'foley'), cues());
@@ -72,11 +72,11 @@ async function main() {
   if (mode !== 'render') throw new Error('usage: stills <t,..> | render | qa');
   const loadBefore = os.loadavg();
   const t0 = Date.now();
-  const video = await renderVideo(st, 'RfMethodChange', { audio: 'audio/episode.wav' }, TOTAL_FRAMES, 'rf-method-change', { outDir: ROOT, audio: 'normalise', crf: 17 });
+  const video = await renderVideo(st, 'RfMethodChange', { audio: 'audio/episode.wav' }, TOTAL_FRAMES, 'rf-method-change-v2', { outDir: ROOT, audio: 'normalise', crf: 17 });
   const renderSeconds = (Date.now() - t0) / 1000;
   const meta = probe(video), loud = loudnessChecked(video);
-  contactSheet(video, path.join(ROOT, 'contact-sheet-0.5s.jpg'), 0.5);
-  writeFileSync(path.join(ROOT, 'render-receipt.json'), JSON.stringify({
+  contactSheet(video, path.join(ROOT, 'contact-sheet-0.5s-v2.jpg'), 0.5);
+  writeFileSync(path.join(ROOT, 'render-receipt-v2.json'), JSON.stringify({
     piece: 'rf-method-change', renderSeconds: Number(renderSeconds.toFixed(1)), frames: TOTAL_FRAMES, fps: FPS, resolution: `${meta.width}x${meta.height}`,
     machine: { cpus: os.cpus().length, loadAvgBefore: loadBefore.map((v) => Number(v.toFixed(2))), loadAvgAfter: os.loadavg().map((v) => Number(v.toFixed(2))), platform: `${os.type()} ${os.release()}` },
     video: { file: video, sha256: sha(video), bytes: meta.bytes, seconds: Number(meta.seconds.toFixed(2)), codec: meta.codec, audio: meta.audio, lufs: loud.lufs, truePeakDb: loud.peak },

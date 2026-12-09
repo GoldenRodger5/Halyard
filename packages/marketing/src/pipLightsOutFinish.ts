@@ -26,7 +26,7 @@ async function main() {
   const out = path.resolve(process.argv[2]!), framesDir = process.argv[3]!;
   const rs = process.argv.includes('--renderSeconds') ? Number(process.argv[process.argv.indexOf('--renderSeconds') + 1]) : 0;
   mkdirSync(out, { recursive: true });
-  const work = path.join(out, '_work'); const loadBefore = os.loadavg();
+  const work = '/private/tmp/claude-501/s/415827211594/scratchpad/pilotfix-pipwork'; const loadBefore = os.loadavg();
   const bake = buildBake(); const frames: Frame[] = bake.frames;
   const at = (t: number) => frames[Math.min(frames.length - 1, Math.max(0, Math.round(t * FPS)))]!;
   const platePt = (f: Frame): Rect => { const s = screenOf(f.cam, f.plate.p); return { x0: s.x - 160, x1: s.x + 160, y0: s.y - 160, y1: s.y + 160 }; };
@@ -47,25 +47,25 @@ async function main() {
   const base = path.join(st.pub, 'base.mp4');
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(framesDir, 'f_%04d.jpg'), '-c:v', 'libx264', '-crf', '12', '-preset', 'medium', '-pix_fmt', 'yuv420p', base]);
   const t0 = Date.now();
-  const video = await renderVideo(st, 'PipLightsOutOverlay', { video: 'base.mp4', audio: 'audio/episode.wav', captions: planned.filter((c) => c.band), endFrom: 30.8 }, FRAMES, 'pip-lights-out', { outDir: out, audio: 'normalise', crf: 16 });
+  const video = await renderVideo(st, 'PipLightsOutOverlay', { video: 'base.mp4', audio: 'audio/episode.wav', captions: planned.filter((c) => c.band), endFrom: 31.3 }, FRAMES, 'pip-lights-out-v2', { outDir: out, audio: 'normalise', crf: 16 });
   const overlaySeconds = (Date.now() - t0) / 1000;
   const meta = probe(video), loud = loudnessChecked(video);
-  contactSheet(video, path.join(out, 'contact-sheet-0.5s.jpg'), 0.5);
-  const srcs = ['tools/blender/lightsOutScene.py', 'tools/blender/pipRig.py', 'tools/blender/blenderKit.py', 'src/pipLightsOutBake.ts', 'src/pipLightsOutSound.ts', 'src/pipLightsOutFinish.ts', 'video/PipLightsOutOverlay.tsx', 'video/choreo/twoBoneIK3.ts', 'video/choreo/holds.ts', 'video/choreo/clearZone.ts', 'src/foley.ts'];
-  writeFileSync(path.join(out, 'render-receipt.json'), JSON.stringify({ piece: 'pip-lights-out', blenderRenderSeconds: rs, overlayRenderSeconds: Number(overlaySeconds.toFixed(1)), frames: FRAMES, fps: FPS, resolution: `${meta.width}x${meta.height}`, machine: { cpus: os.cpus().length, loadAvgBefore: loadBefore.map((v) => Number(v.toFixed(2))), loadAvgAfter: os.loadavg().map((v) => Number(v.toFixed(2))) }, video: { file: video, sha256: sha(video), bytes: meta.bytes, seconds: Number(meta.seconds.toFixed(2)), codec: meta.codec, audio: meta.audio, lufs: loud.lufs, truePeakDb: loud.peak }, sourceHead: execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), captionCollisions: collisions.length, deadHoldsInBake: holds, shots: SHOTS }, null, 2));
+  contactSheet(video, path.join(out, 'contact-sheet-0.5s-v2.jpg'), 0.5);
+  const srcs = ['tools/blender/lightsOutScene.py', 'tools/blender/pipRig.py', 'tools/blender/blenderKit.py', 'tools/blender/shadowFigure.py', 'src/pipLightsOutBake.ts', 'src/pipLightsOutSound.ts', 'src/pipLightsOutFinish.ts', 'video/PipLightsOutOverlay.tsx', 'video/choreo/twoBoneIK3.ts', 'video/choreo/holds.ts', 'video/choreo/clearZone.ts', 'src/foley.ts'];
+  writeFileSync(path.join(out, 'render-receipt-v2.json'), JSON.stringify({ piece: 'pip-lights-out', blenderRenderSeconds: rs, overlayRenderSeconds: Number(overlaySeconds.toFixed(1)), frames: FRAMES, fps: FPS, resolution: `${meta.width}x${meta.height}`, machine: { cpus: os.cpus().length, loadAvgBefore: loadBefore.map((v) => Number(v.toFixed(2))), loadAvgAfter: os.loadavg().map((v) => Number(v.toFixed(2))) }, video: { file: video, sha256: sha(video), bytes: meta.bytes, seconds: Number(meta.seconds.toFixed(2)), codec: meta.codec, audio: meta.audio, lufs: loud.lufs, truePeakDb: loud.peak }, sourceHead: execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), captionCollisions: collisions.length, deadHoldsInBake: holds, shots: SHOTS }, null, 2));
   const assets = [
     { id: 'InstrumentSerif-Regular.ttf, Inter-Regular.woff, Inter-SemiBold.woff', licence: 'SIL-OFL-1.1', provenance: 'Captions, end card and the recipe-note lettering in the 3D set.' },
     { id: 'all geometry, materials, textures, lighting', licence: 'first-party original', provenance: 'Built procedurally in Blender 5.2.2 (GPL tool, author-owned output) by tools/blender/*.py; no downloaded model, HDRI or texture.' },
     { id: 'episode.wav', licence: 'first-party original; synthesized by ffmpeg lavfi expressions', provenance: 'src/foley.ts recipes mixed by src/pipLightsOutSound.ts; no sample, no voice, no third-party audio.' },
     ...srcs.map((f) => ({ id: f, sha256: sha(path.join(REPO_ROOT, 'packages/marketing', f)), licence: 'first-party original source', provenance: 'Authored in this repository for the 2026-12-08 premium pilot.' })),
   ];
-  writeFileSync(path.join(out, 'record.json'), JSON.stringify({
-    schema: 1, id: 'pip-lights-out', brand: 'recipefix', format: 'pip-3d-comedy', title: 'Pip: Lights Out (3D comedy episode)', made_at: new Date().toISOString(),
+  writeFileSync(path.join(out, 'record-v2.json'), JSON.stringify({
+    schema: 1, id: 'pip-lights-out', brand: 'recipefix', format: 'pip-3d-comedy', title: 'Pip: Lights Out (3D comedy episode, v2)', made_at: new Date().toISOString(),
     summary: 'Pip sneaks into a night kitchen for the last slice of cake. Three attempts escalate: a jump that falls short, a climb up the fridge door, and a ride on the door that closes with him on it. Sealed in the dark he eats. The door opens, the light snaps on, a giant shadow looms, and he offers half.',
-    outputs: { video, contactSheet: path.join(out, 'contact-sheet-0.5s.jpg') }, sources: [], claims: [], claimsMap: {}, cost_usd: 0,
+    outputs: { video, contactSheet: path.join(out, 'contact-sheet-0.5s-v2.jpg') }, sources: [], claims: [], claimsMap: {}, cost_usd: 0,
     posts: { tiktok: { platform: 'tiktok', kind: 'video', media: [video], text: 'Pip, 2:07 AM, one slice of cake, a fridge door with opinions. Part of Pip Kitchen Disasters.', ai_voice: false } },
     assets, final: { file: path.basename(video), durationSeconds: Number(meta.seconds.toFixed(2)), lastCaptionEnd: 31.3, sha256: sha(video) },
-    disclosures: { syntheticMedia: 'Animated 3D comedy with synthesized sound effects. No voice, so no voiceover disclosure applies. Fictional character and kitchen; no cooked outcome, product feature or claim is shown.', review: 'PENDING', audioListened: false, rights: 'All picture, sound and type are first-party or OFL; no third-party footage, music or model.' },
+    disclosures: { syntheticMedia: 'Animated 3D comedy with synthesized sound effects. No voice. The end card says so on screen (synthetic sound effects). Fictional character and kitchen; no cooked outcome, product feature or claim is shown.', review: 'PENDING', audioListened: false, rights: 'All picture, sound and type are first-party or OFL; no third-party footage, music or model.' },
   }, null, 2));
   console.log(JSON.stringify({ video, seconds: meta.seconds, lufs: loud.lufs, peak: loud.peak, overlaySeconds }));
   rmSync(work, { recursive: true, force: true });
