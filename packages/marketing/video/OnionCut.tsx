@@ -92,7 +92,7 @@ const SceneDial: React.FC<{ t: number }> = ({ t }) => {
   const s = sc('dial'), a = win(t, s.from, s.to);
   const enter = pop(t, 12.6, 0.6);
   const fold = Math.exp(ease(t, [13.8, 16.6], [0, Math.log(FULL_FOLD)], EASE.camera));
-  const f = gaugeFraction(fold), tip = gp(f, G.r - 40);
+  const f = gaugeFraction(fold);
   const tremor = f < 0.995 ? Math.sin(t * 33) * 0.012 * (1 - f) : Math.sin(t * 18) * 0.004;
   const tip2 = gp(Math.min(1, f + tremor), G.r - 40);
   const ticks = [1, 10, 100, 1000];

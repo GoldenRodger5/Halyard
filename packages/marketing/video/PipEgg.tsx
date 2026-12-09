@@ -61,7 +61,7 @@ function hook(f: number): Out {
 
 function panic(f: number): Out {
   const a = pipBase(480);
-  let front: React.ReactNode = null;
+  let front: React.ReactNode;
   const top = f < 34;
   if (f < 62) {
     a.pose = 'alarmed'; a.x = kf(f, [[0, 500], [18, 420], [44, 520], [62, 470]]); a.stride = f * 0.9; a.lean = wob(f, 0.9, 4);
@@ -88,7 +88,6 @@ function panic(f: number): Out {
 
 function idea(f: number): Out {
   const a = pipBase(f < 52 ? 420 : 470);
-  let held: React.ReactNode = null, front: React.ReactNode = null;
     if (f < 52) {
     a.pose = pick(f, [[0, 'thinking'], [26, 'presenting']]); a.lean = wob(f, 0.4, 3); a.look = 1;
     const fall = kf(f, [[14, 260], [23, 1020]], EASE.exit), bounce = f > 23 ? Math.max(0, 14 * Math.exp(-(f - 23) / 5) * Math.sin((f - 23) * 1.3)) : 0;
@@ -105,7 +104,7 @@ function idea(f: number): Out {
   a.pose = u < 48 ? 'determined' : 'gleeful'; a.eyesClosed = false; a.squash = cracked && u < 60 ? 0.1 * Math.sin((u - 48) / 12 * Math.PI) : 0; a.lean = cracked ? 0 : kf(u, [[0, 0], [14, 6]]);
   if (!cracked) a.R = pipLocal(ex - 6, ey - 55, a.x);
   const yolk = kf(u, [[48, 0], [56, 1]], EASE.settle);
-  front = <>
+  const front = <>
     {!cracked && <PlainEgg x={ex} y={ey} scale={1.1} angle={u > 30 ? -14 : 0}/>}
     {cracked && <>
       <Shell x={kf(u, [[48, 700], [66, 640]], EASE.settle)} y={kf(u, [[48, 880], [54, 800], [66, 960]], EASE.settle)} angle={kf(u, [[48, 0], [66, -70]])} scale={1.1}/>
@@ -114,7 +113,6 @@ function idea(f: number): Out {
     </>}
     <Burst x={BOWL_X} y={880} t={(u - 48) / 10} r={50}/>
   </>;
-  void held;
   return { act: a, behind: <><CuttingBoard x={BOARD_X + 20} y={BOARD_Y} w={300}/><MixBowl x={BOWL_X} y={1040} scale={0.8} level={0.33} yolk={yolk} uid="i-bowl"/></>, front };
 }
 

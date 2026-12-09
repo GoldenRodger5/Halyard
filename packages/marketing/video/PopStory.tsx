@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, Sequence, spring, staticFile, useCurrentFrame } from 'remotion';
 import { KineticCaptions, type KineticCue } from './KineticCaptions.js';
 import { FONTS } from './kit.js';
-import { KineticType, POP, PuzzleBackground, PuzzleTable, RevealStamp } from './trivia/kinetic.js';
+import { KineticType, POP, PuzzleBackground, PuzzleTable } from './trivia/kinetic.js';
 import { Sparkle } from './props/KitchenProps.js';
 import { ease, EASE } from './premium/motion.js';
 import type { NarrationBeat } from '../src/localNarration.js';
@@ -12,7 +12,7 @@ export const POP_BEATS = ['hook', 'night', 'morning', 'name', 'wait', 'twist', '
 export const POP_VISIBLE_COPY = ['FOOD HISTORY', 'THE STORY GOES', 'AGE 11', 'POPSICLE?', '1905', 'SODA POWDER', 'WATER', 'STICK', 'OUTSIDE OVERNIGHT', 'FROZEN SOLID', 'HOT WATER', 'EPPSICLES', "POP'S 'SICLES", 'PATENT FILED 1923', '18 YEARS', 'US 1,505,592', 'FROZEN CONFECTIONERY', 'AUG. 19, 1924', 'TEST TUBES', 'HANDLE STICK', 'THE OVERNIGHT STORY', 'FILED 1923', 'THE PAPER TRAIL STARTS IN 1923', 'Sources: History.com; US Patent 1,505,592', 'Voiceover is synthetic.'];
 export interface PopStoryProps { beats: NarrationBeat[]; frames: number; audio: string | null; captions: KineticCue[] }
 
-const CREAM = '#FFF5DA', GOLD = '#FFD76A', ICE = '#9FE3FF', PINK = '#FF7AA2', INK = '#2A2433', PAPER = '#F3EBD7', LIME = '#C6F24E';
+const CREAM = '#FFF5DA', GOLD = '#FFD76A', ICE = '#9FE3FF', PINK = '#FF7AA2', INK = '#2A2433', PAPER = '#F3EBD7';
 const Tag: React.FC = () => <g><rect x="360" y="246" width="360" height="58" rx="29" fill={GOLD}/><text x="540" y="288" textAnchor="middle" fontFamily="Lilita One" fontSize="38" fill="#12141C" letterSpacing="4">FOOD HISTORY</text></g>;
 const pop = (f: number, at: number) => spring({ frame: f - at, fps: 30, config: POP });
 

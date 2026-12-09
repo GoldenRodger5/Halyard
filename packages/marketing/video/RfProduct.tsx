@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from 'remotion';
 import { KineticCaptions, type KineticCue } from './KineticCaptions.js';
 import { ease, EASE } from './premium/motion.js';
 import type { NarrationBeat } from '../src/localNarration.js';
@@ -236,7 +236,7 @@ export const RfCarousel: React.FC<RfCarouselProps> = ({ slides, total }) => {
   const s = slides[Math.min(frame, slides.length - 1)];
   if (!s) return <AbsoluteFill style={{ background: CREAM }}/>;
   const n = Math.min(frame, slides.length - 1) + 1;
-  const hd = (lines: HeadWord[][], size: number) => lines.map((line, r) => <div key={r}>{line.map((w, i) => <span key={i} style={{ marginRight: '0.26em', fontStyle: w.em ? 'italic' : 'normal', color: w.em ? TERRA : INK }}>{w.t}</span>)}</div>);
+  const hd = (lines: HeadWord[][], _size: number) => lines.map((line, r) => <div key={r}>{line.map((w, i) => <span key={i} style={{ marginRight: '0.26em', fontStyle: w.em ? 'italic' : 'normal', color: w.em ? TERRA : INK }}>{w.t}</span>)}</div>);
   return <AbsoluteFill><style>{RF_FONTS}</style>
     {s.kind === 'end' ? <AbsoluteFill style={{ background: `radial-gradient(120% 80% at 50% 0%, #FBF6EC 0%, ${CREAM} 60%, #F1E7D6 100%)`, alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0 90px' }}>
