@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -7,6 +8,8 @@ import { finalProductionGate, productionReviewBinding, type ProductionSubject } 
 import { contactSheet, loudnessChecked, openStudio, probe, renderStills, renderVideo } from '../studio.js';
 import { mixTimeline, renderFoley, type FoleyCue } from '../foley.js';
 import { aboutPoint, mapPoint, type Affine, type EndCard, type HybridFilmProps, type Layer } from '../../video/HybridFilm.js';
+import { hybridShotBinding, LEGACY_SHOT_SELECTION, requireHybridShotAcceptance, shaOfFile, shaOfJson, type HybridShotBinding, type HybridShotInputs } from '../hybridShotAcceptance.js';
+import type { GenerationRecord } from '../generationJobs.js';
 
 /**
  * The two hybrid proofs of 2026-12-08, each behind `finalProductionGate`:
@@ -304,7 +307,15 @@ export const B1_FOLEY: FoleyCue[] = [{ kind: 'swell', at: 9.6, gain: 0.25 }, { k
 // ─── entrypoints ─────────────────────────────────────────────────────────────
 
 /** `candidate`: a suffix ("v2-candidate") that names the render beside the reviewed finals instead of overwriting them; the gate is unchanged. */
-interface HybridOpts { outDir: string; reviewManifest?: string; stillsOnly?: boolean; root?: string; workDir?: string; candidate?: string }
+interface HybridOpts {
+  outDir: string; reviewManifest?: string; stillsOnly?: boolean; root?: string; workDir?: string; candidate?: string;
+  /** An independent reviewer's acceptance of the exact generated shots (see hybridShotAcceptance.ts). Required for any full export. */
+  shotAcceptance?: string;
+  /** Migration path for the historical A1/B1 candidates, which were cut from the producer's selection.json before shot acceptance existed. Candidate only, never `-final`. */
+  legacyShotSelection?: boolean;
+  /** Accepted, settled generation records by take id (new proofs); binds each take to the generation that made it. */
+  generations?: Record<string, GenerationRecord>;
+}
 
 function stage(pub: string, files: Record<string, string>): void {
   for (const [as, from] of Object.entries(files)) { mkdirSync(path.dirname(path.join(pub, as)), { recursive: true }); copyFileSync(from, path.join(pub, as)); }
@@ -329,54 +340,123 @@ async function finish(proof: Proof, st: ReturnType<typeof openStudio>, film: { l
 }
 
 /** A1 "The Note". The gate runs first: nothing is staged or rendered without a current independent review. */
+/** Everything makeHybridNote reads from disk after the gate, named once so the render and the shot binding cannot disagree about it. */
+export function a1Inputs(root: string) {
+  const a1 = path.join(root, 'A1-the-note'), prod = path.join(a1, 'production');
+  const sel = (JSON.parse(readFileSync(path.join(prod, 'selection.json'), 'utf8')) as { shots: Record<string, { take: string; window: [number, number] }> }).shots;
+  const clips = path.join(prod, 'clips'), frames = path.join(prod, 'frames'), ov = path.join(a1, 'storyboard-v2/overlays');
+  const boards = ['k1v2-hook', 'k2v2-books-try', 'k2b-books-fail', 'k4-attempt-inside', 'k5-sealed'];
+  const paid = (id: 's0506' | 's09' | 's10'): string => path.join(clips, `paid-${sel[id]!.take}.mp4`);
+  const stageMap: Record<string, string> = {
+    ...Object.fromEntries(boards.map((b) => [`a1/board-${b}-1080.png`, path.join(frames, `board-${b}-1080.png`)])),
+    'a1/cutin-slice-alone-1080.png': path.join(frames, 'cutin-slice-alone-1080.png'),
+    ...Object.fromEntries(readdirSync(ov).filter((f) => f.endsWith('.png')).sort().map((f) => [`a1/${f}`, path.join(ov, f)])),
+    'a1/paid-s0506.mp4': paid('s0506'), 'a1/paid-s09.mp4': paid('s09'), 'a1/paid-s10.mp4': paid('s10'),
+    'a1/bridge.mp4': path.join(clips, 'bridge.mp4'),
+  };
+  const trackFiles = { swing: path.join(clips, 'note-track.json'), bridge: path.join(clips, 'bridge-note-track.json') };
+  const tracks = { swing: JSON.parse(readFileSync(trackFiles.swing, 'utf8')), bridge: JSON.parse(readFileSync(trackFiles.bridge, 'utf8')) };
+  return { sel, paid, stageMap, trackFiles, tracks, clips };
+}
+const RENDERER = fileURLToPath(new URL('../../video/HybridFilm.tsx', import.meta.url));
+function preproductionOf(proof: Proof, root: string) {
+  const b = productionReviewBinding(hybridSubject(proof, root));
+  return { concept: b.concept, storyboard: b.storyboard, animatic: b.roughCut!.sha256 };
+}
+export function a1ShotInputs(root: string, film: { layers: Layer[]; end: EndCard; seconds: number }, generations?: Record<string, GenerationRecord>): HybridShotInputs {
+  const i = a1Inputs(root), ids = ['s0506', 's09', 's10'] as const;
+  return {
+    proof: 'a1', preproduction: preproductionOf('a1', root), plan: film, rendererFile: RENDERER, ...(generations ? { generations } : {}),
+    takes: ids.map((id) => ({ id, file: i.paid(id) })),
+    trims: ids.map((id) => ({ id, window: i.sel[id]!.window })),
+    narration: [],
+    derived: [...Object.entries(i.stageMap).filter(([as]) => !/paid-s/.test(as)).map(([as, file]) => ({ id: as, file })), { id: 'note-track.json', file: i.trackFiles.swing }, { id: 'bridge-note-track.json', file: i.trackFiles.bridge }],
+  };
+}
+/**
+ * The generated-shot stage, after the preproduction gate and before any media is loaded. A full export needs an independent
+ * acceptance of the exact bytes; the legacy path exists only so the historical candidates stay reproducible and is labelled.
+ */
+function shotGate(proof: Proof, opts: HybridOpts, status: string, review: ProductionReview | undefined, inputs: () => HybridShotInputs) {
+  if (status !== 'approved_for_final') return { status: 'not_applicable_unapproved_draft' as const };
+  if (opts.shotAcceptance && opts.legacyShotSelection) throw new Error('Pass either --shot-acceptance or --legacy-shot-selection, not both.');
+  if (!opts.shotAcceptance && opts.legacyShotSelection) {
+    if (!opts.candidate) throw new Error('--legacy-shot-selection renders a labelled candidate only: pass --candidate <suffix>.');
+    return { ...LEGACY_SHOT_SELECTION };
+  }
+  const binding: HybridShotBinding = hybridShotBinding(inputs());
+  const a = requireHybridShotAcceptance(opts.shotAcceptance, binding, review!);
+  return { status: 'accepted' as const, reviewer: a.reviewer, at: a.at, acceptanceSha256: shaOfFile(opts.shotAcceptance!), bindingSha256: shaOfJson(binding) };
+}
+/** What a reviewer is shown: the exact current bytes of every generated shot and its plan. It never carries a verdict. */
+export function hybridShotBindingFor(proof: Proof, root = HYBRID_STUDIO, generations?: Record<string, GenerationRecord>): HybridShotBinding {
+  return hybridShotBinding(proof === 'a1' ? a1ShotInputs(root, a1FilmFor(root), generations) : b1ShotInputs(root, b1Timeline(), generations));
+}
+const a1FilmFor = (root: string) => a1Timeline(a1Inputs(root).tracks);
+
 export async function makeHybridNote(opts: HybridOpts) {
   const root = opts.root ?? HYBRID_STUDIO;
   const { status, review } = finalProductionGate(opts, hybridSubject('a1', root));
   const a1 = path.join(root, 'A1-the-note'), prod = path.join(a1, 'production');
+  let film: ReturnType<typeof a1Timeline> | undefined;
+  const shot = shotGate('a1', opts, status, review, () => a1ShotInputs(root, (film = a1FilmFor(root)), opts.generations));
   const st = openStudio('hybrid', 'a1-the-note', '2026-12-08', opts.workDir ?? path.join(prod, '_render'), { brand: 'recipefix', brandMark: false });
-  const sel = (JSON.parse(readFileSync(path.join(prod, 'selection.json'), 'utf8')) as { shots: Record<string, { take: string }> }).shots;
-  const clips = path.join(prod, 'clips'), frames = path.join(prod, 'frames'), ov = path.join(a1, 'storyboard-v2/overlays');
-  const boards = ['k1v2-hook', 'k2v2-books-try', 'k2b-books-fail', 'k4-attempt-inside', 'k5-sealed'];
-  stage(st.pub, {
-    ...Object.fromEntries(boards.map((b) => [`a1/board-${b}-1080.png`, path.join(frames, `board-${b}-1080.png`)])),
-    'a1/cutin-slice-alone-1080.png': path.join(frames, 'cutin-slice-alone-1080.png'),
-    ...Object.fromEntries(readdirSync(ov).filter((f) => f.endsWith('.png')).map((f) => [`a1/${f}`, path.join(ov, f)])),
-    'a1/paid-s0506.mp4': path.join(clips, `paid-${sel.s0506!.take}.mp4`), 'a1/paid-s09.mp4': path.join(clips, `paid-${sel.s09!.take}.mp4`), 'a1/paid-s10.mp4': path.join(clips, `paid-${sel.s10!.take}.mp4`),
-    'a1/bridge.mp4': path.join(clips, 'bridge.mp4'),
-  });
+  const i = a1Inputs(root);
+  stage(st.pub, i.stageMap);
   // end card picture: Pip's grin from the last paid shot, cropped to the lower half of the card (no new generation)
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', '2.7', '-i', path.join(clips, `paid-${sel.s10!.take}.mp4`), '-vf', 'crop=960:700:60:560', '-frames:v', '1', path.join(st.pub, 'a1/end-pip.png')]);
-  const film = a1Timeline({ swing: JSON.parse(readFileSync(path.join(clips, 'note-track.json'), 'utf8')), bridge: JSON.parse(readFileSync(path.join(clips, 'bridge-note-track.json'), 'utf8')) });
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', '2.7', '-i', i.paid('s10'), '-vf', 'crop=960:700:60:560', '-frames:v', '1', path.join(st.pub, 'a1/end-pip.png')]);
+  film = film ?? a1Timeline(i.tracks);
   const foley = renderFoley(path.join(st.dir, 'foley'), A1_FOLEY);
   mkdirSync(path.join(st.pub, 'audio'), { recursive: true });
   mixTimeline({ inputs: foley.inputs, seconds: film.seconds, out: path.join(st.pub, 'audio/a1.wav') });
   const res = await finish('a1', st, film, 'audio/a1.wav', opts.outDir, opts.candidate ? `A1-the-note-${opts.candidate}` : status === 'approved_for_final' ? 'A1-the-note-final' : 'A1-the-note', status, status !== 'approved_for_final');
-  return { ...res, preproductionReview: review ? { producer: review.producer, reviewers: review.reviews.map((r) => r.reviewer) } : null, foley: foley.assets, staged: st.pub };
+  return { ...res, preproductionReview: review ? { producer: review.producer, reviewers: review.reviews.map((r) => r.reviewer) } : null, shotAcceptance: shot, foley: foley.assets, staged: st.pub };
 }
 
-/** B1 "The Onion's Second Key". The gate runs first. */
+/** Everything makeHybridOnion reads from disk after the gate. The two keyframes are the generated pictures the plates are cut from. */
+export function b1Inputs(root: string) {
+  const prod = path.join(root, 'B1-onion-second-key/production'), plates = path.join(prod, 'plates'), takes = path.join(prod, 'takes');
+  const plateNames = ['onion', 'plate-hidden', 'plate-silenced', 'plume', 'key2', 'drop', 'knife'];
+  const stageMap: Record<string, string> = Object.fromEntries(plateNames.map((f) => [`b1/${f}.png`, path.join(plates, `${f}.png`)]));
+  const manifest = path.join(plates, 'plates.json');
+  const recorded = existsSync(manifest) ? (JSON.parse(readFileSync(manifest, 'utf8')) as { inputs: Record<'relay' | 'knife' | 'photo', { file: string }> }).inputs : null;
+  return { prod, plates, takes, stageMap, manifest, recorded, icon: path.join(plates, 'recipefix-icon.svg'), take: (l: { id: string; take?: string }) => path.join(takes, `${b1TakeOf(l)}.mp3`) };
+}
+export function b1ShotInputs(root: string, film: { layers: Layer[]; end: EndCard; seconds: number }, generations?: Record<string, GenerationRecord>): HybridShotInputs {
+  const i = b1Inputs(root);
+  if (!i.recorded) throw new Error(`Build the plates first: python3 -I tools/hybrid/b1_plates.py ${root} ${i.plates}`);
+  return {
+    proof: 'b1', preproduction: preproductionOf('b1', root), plan: film, rendererFile: RENDERER, markFile: i.icon, brandLine: B1_BRAND_LINE, ...(generations ? { generations } : {}),
+    takes: [{ id: 'relay-keyframe', file: i.recorded.relay.file }, { id: 'knife-keyframe', file: i.recorded.knife.file }],
+    trims: [],
+    narration: B1_VO.map((l) => ({ id: l.id, take: b1TakeOf(l), file: i.take(l), at: l.at, seconds: l.seconds })),
+    derived: [...Object.entries(i.stageMap).map(([as, file]) => ({ id: as, file })), { id: 'b1/recipefix-icon.svg', file: i.icon }, { id: 'photo-onions-cc0', file: i.recorded.photo.file }],
+  };
+}
+
+/** B1 "The Onion's Second Key". The preproduction gate runs first, then the generated-shot gate, then anything is loaded. */
 export async function makeHybridOnion(opts: HybridOpts) {
   const root = opts.root ?? HYBRID_STUDIO;
   const { status, review } = finalProductionGate(opts, hybridSubject('b1', root));
-  const prod = path.join(root, 'B1-onion-second-key/production'), plates = path.join(prod, 'plates'), takes = path.join(prod, 'takes');
+  const film = b1Timeline();
+  const shot = shotGate('b1', opts, status, review, () => b1ShotInputs(root, film, opts.generations));
+  const { prod, plates, stageMap, icon } = b1Inputs(root);
   const st = openStudio('hybrid', 'b1-onion-second-key', '2026-12-08', opts.workDir ?? path.join(prod, '_render'), { brand: 'recipefix', brandMark: false });
   if (!existsSync(path.join(plates, 'plates.json'))) throw new Error(`Build the plates first: python3 -I tools/hybrid/b1_plates.py ${root} ${plates}`);
-  stage(st.pub, Object.fromEntries(['onion', 'plate-hidden', 'plate-silenced', 'plume', 'key2', 'drop', 'knife'].map((f) => [`b1/${f}.png`, path.join(plates, `${f}.png`)])));
+  stage(st.pub, stageMap);
   for (const l of B1_VO) {
-    const f = path.join(takes, `${b1TakeOf(l)}.mp3`);
+    const f = b1Inputs(root).take(l);
     const d = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { encoding: 'utf8' }));
     if (Math.abs(d - l.seconds) > 0.05) throw new Error(`Narration ${l.id} is ${d.toFixed(3)} s, not the ${l.seconds} s the cut was timed to: re-measure and recut`);
   }
   // the product mark, byte-pinned: copied beside the plates by hand from recipe-fix/src/assets/recipefix-icon.svg (what the web header renders)
-  const icon = path.join(plates, 'recipefix-icon.svg');
   if (shaFile(icon) !== RECIPEFIX_ICON_SHA256) throw new Error(`The RecipeFix mark at ${icon} is not the pinned file (${RECIPEFIX_ICON_SHA256}); copy recipe-fix/src/assets/recipefix-icon.svg there`);
   stage(st.pub, { 'b1/recipefix-icon.svg': icon });
   // end card picture: the CC0 photograph the credit line names (two whole onions above the cut face), cropped; no new generation. The opening no longer carries a photo inset (v4's overlapped KEY 2).
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(plates, 'onion.png'), '-vf', 'crop=1080:720:0:500,scale=960:640', '-frames:v', '1', path.join(st.pub, 'b1/end-onions.png')]);
-  const film = b1Timeline();
   const foley = renderFoley(path.join(st.dir, 'foley'), B1_FOLEY);
   mkdirSync(path.join(st.pub, 'audio'), { recursive: true });
-  mixTimeline({ inputs: [...B1_VO.map((l) => ({ file: path.join(takes, `${b1TakeOf(l)}.mp3`), at: l.at, gain: 1 })), ...foley.inputs], seconds: film.seconds, out: path.join(st.pub, 'audio/b1.wav'), lastWordEnd: B1_VO[5]!.at + B1_VO[5]!.seconds });
+  mixTimeline({ inputs: [...B1_VO.map((l) => ({ file: b1Inputs(root).take(l), at: l.at, gain: 1 })), ...foley.inputs], seconds: film.seconds, out: path.join(st.pub, 'audio/b1.wav'), lastWordEnd: B1_VO[5]!.at + B1_VO[5]!.seconds });
   const res = await finish('b1', st, film, 'audio/b1.wav', opts.outDir, opts.candidate ? `B1-onion-second-key-${opts.candidate}` : status === 'approved_for_final' ? 'B1-onion-second-key-final' : 'B1-onion-second-key', status, status !== 'approved_for_final');
-  return { ...res, preproductionReview: review ? { producer: review.producer, reviewers: review.reviews.map((r) => r.reviewer) } : null, foley: foley.assets, staged: st.pub };
+  return { ...res, preproductionReview: review ? { producer: review.producer, reviewers: review.reviews.map((r) => r.reviewer) } : null, shotAcceptance: shot, foley: foley.assets, staged: st.pub };
 }
