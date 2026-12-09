@@ -50,6 +50,7 @@ const Rings: React.FC<{ t: number; at: number; x: number; y: number; color: stri
   <g>{[0, 0.14, 0.28].map((d, i) => { const u = ease(t, [at + d, at + d + 0.9], [0, 1], EASE.settle); return <circle key={i} cx={x} cy={y} r={60 + 360 * u} fill="none" stroke={color} strokeWidth={10 * (1 - u)} opacity={(1 - u) * 0.8} />; })}</g>
 );
 
+const STAGE_DROP = 190;
 const COL_X = 160, COL_W = 760, TH = 124, Y1 = 590, Y2 = 806, Y3 = 1022;
 const SceneHook: React.FC<{ t: number }> = ({ t }) => {
   const a = win(t, 0, 3.4, 0.3), rise = 1 + 0.04 * Math.sin(t * 1.4);
@@ -159,8 +160,8 @@ export const OnionCut: React.FC<OnionCutProps> = ({ audio }) => {
         </defs>
         <rect width={1080} height={1920} fill="url(#ocBg)" />
         <circle cx={540} cy={840} r={560} fill="url(#ocGlow)" />
-        <g opacity={0.16} transform={`translate(540 1700) rotate(${t * 1.2})`}>{Array.from({ length: 9 }, (_, i) => <ellipse key={i} rx={90 + i * 80} ry={(90 + i * 80) * 1.15} fill="none" stroke={saffron} strokeWidth={4} />)}</g>
-        <SceneHook t={t} /><SceneBook t={t} /><SceneReveal t={t} /><SceneDial t={t} /><SceneSmell t={t} /><SceneMoved t={t} /><SceneEnd t={t} />
+        <g opacity={0.14} transform={`translate(540 1560) rotate(${t * 1.2})`}>{Array.from({ length: 16 }, (_, i) => <ellipse key={i} rx={70 + i * 62} ry={(70 + i * 62) * 1.15} fill="none" stroke={saffron} strokeWidth={10} />)}</g>
+        <g transform={`translate(0 ${STAGE_DROP})`}><SceneHook t={t} /><SceneBook t={t} /><SceneReveal t={t} /><SceneDial t={t} /><SceneSmell t={t} /><SceneMoved t={t} /></g><SceneEnd t={t} />
       </svg>
       {OC_CAPS.map((c) => <Caption key={c.id} cap={c} fps={OC_FPS} />)}
       <div style={{ position: 'absolute', left: 120, top: 780, opacity: brandK }}><Brand wordmark="RecipeFix" mark="brand/recipefix-mark-512.png" size={96} color={cream} /></div>

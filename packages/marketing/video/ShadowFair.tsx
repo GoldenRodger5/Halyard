@@ -10,7 +10,7 @@ import { FAIR_ROUNDS, SF_CAPS, SF_FPS, SF_PAL, mapAt, revealAmount, roundIndexAt
  * distortion back to nothing so the shadow collapses into the lit tool. Every frame is a function of time only. */
 export interface ShadowFairProps { audio: string | null }
 const { wall, amber, amberDeep, cream, ink } = SF_PAL;
-const HOOK_Y = 640, HOOK_X = 540;
+const HOOK_Y = 850, HOOK_X = 540;
 /** Where each tool's hang point is in its own (y up negative) drawing, and the scale that keeps it inside the stage. */
 const HANG: Record<'whisk' | 'spoon' | 'grater', { flip: boolean; at: number; k: number }> = { whisk: { flip: true, at: 118, k: 1.3 }, spoon: { flip: true, at: 118, k: 1.22 }, grater: { flip: false, at: 418, k: 1.0 } };
 const hangTransform = (id: 'whisk' | 'spoon' | 'grater') => { const h = HANG[id]; return h.flip ? `scale(${h.k} ${-h.k}) translate(0 ${h.at})` : `scale(${h.k}) translate(0 ${h.at})`; };
@@ -26,7 +26,7 @@ const Chips: React.FC<{ t: number; i: number }> = ({ t, i }) => {
         const hit = k === r.answer && t > r.revealAt + 0.6, dim = t > r.revealAt + 0.6 && k !== r.answer;
         const words = o.split(' ');
         return (
-          <g key={o} opacity={dim ? 0.3 : 1} transform={`translate(${x0 + k * (W + G)} ${1100 + (1 - inK) * 24})`}>
+          <g key={o} opacity={dim ? 0.3 : 1} transform={`translate(${x0 + k * (W + G)} ${1330 + (1 - inK) * 24})`}>
             <rect width={W} height={140} rx={26} fill={hit ? amber : 'rgba(246,235,217,0.1)'} stroke={hit ? amber : 'rgba(246,235,217,0.55)'} strokeWidth={4} />
             {words.map((w, j) => <text key={j} x={W / 2} y={70 + (j - (words.length - 1) / 2) * 52 + 15} textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize={words.length > 1 ? 46 : 52} fill={hit ? ink : cream}>{w}</text>)}
           </g>
@@ -41,7 +41,7 @@ const Countdown: React.FC<{ t: number; i: number }> = ({ t, i }) => {
   const left = r.revealAt - t;
   if (left <= 0 || left > 3) return null;
   const n = Math.ceil(left), frac = left - Math.floor(left) || 1;
-  return <g transform="translate(880 760)"><circle r={78} fill="rgba(10,7,5,0.55)" /><circle r={78} fill="none" stroke={amber} strokeWidth={8} strokeDasharray={`${490 * frac} 490`} transform="rotate(-90)" /><text textAnchor="middle" y={30} fontFamily="Inter" fontWeight={600} fontSize={92} fill={cream}>{n}</text></g>;
+  return <g transform="translate(900 950)"><circle r={78} fill="rgba(10,7,5,0.55)" /><circle r={78} fill="none" stroke={amber} strokeWidth={8} strokeDasharray={`${490 * frac} 490`} transform="rotate(-90)" /><text textAnchor="middle" y={30} fontFamily="Inter" fontWeight={600} fontSize={92} fill={cream}>{n}</text></g>;
 };
 const Round: React.FC<{ t: number; i: number }> = ({ t, i }) => {
   const r = FAIR_ROUNDS[i]!;
@@ -77,7 +77,7 @@ export const ShadowFair: React.FC<ShadowFairProps> = ({ audio }) => {
           <radialGradient id="fairVig" cx="0.5" cy="0.45" r="0.8"><stop offset="0.5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity="0.55" /></radialGradient>
         </defs>
         <rect width={1080} height={1920} fill={wall} />
-        <ellipse cx={540 + swing} cy={860} rx={820} ry={900} fill="url(#fairLight)" />
+        <ellipse cx={540 + swing} cy={1000} rx={820} ry={900} fill="url(#fairLight)" />
         {Array.from({ length: 6 }, (_, k) => <rect key={k} x={0} y={380 + k * 230} width={1080} height={3} fill="#000" opacity={0.12} />)}
         <rect x={0} y={1500} width={1080} height={420} fill="url(#counter)" /><rect x={0} y={1496} width={1080} height={8} fill="#6A4A2E" opacity={0.8} />
         <rect x={150} y={HOOK_Y - 52} width={780} height={26} rx={10} fill="#3A2A1D" stroke="#0A0705" strokeWidth={3} />
@@ -87,7 +87,7 @@ export const ShadowFair: React.FC<ShadowFairProps> = ({ audio }) => {
         <g opacity={endK}><rect width={1080} height={1920} fill={wall} opacity={0.55} /></g>
       </svg>
       {SF_CAPS.map((c) => <Caption key={c.id} cap={c} fps={SF_FPS} />)}
-      <div style={{ position: 'absolute', left: 120, top: 1330, opacity: endK }}><Brand wordmark="RecipeFix" mark="brand/recipefix-mark-512.png" size={96} color={cream} /></div>
+      <div style={{ position: 'absolute', left: 120, top: 1400, opacity: endK }}><Brand wordmark="RecipeFix" mark="brand/recipefix-mark-512.png" size={96} color={cream} /></div>
     </AbsoluteFill>
   );
 };

@@ -49,7 +49,7 @@ export const distortion = (m: Map6): number => Math.abs(m.sx - 1) + Math.abs(m.s
 /** Seconds the viewer has to guess before the light lifts. */
 export const guessSeconds = (r: FairRound): number => r.revealAt - (r.choices ?? r.from + 0.6);
 
-export const SF_STAGE: Rect = { x0: 60, y0: 560, x1: 1020, y1: 1110 };
+export const SF_STAGE: Rect = { x0: 60, y0: 780, x1: 1020, y1: 1380 };
 const TX = 120, W = 840;
 const { cream, amber, mute } = SF_PAL;
 const tally = (id: string, from: number, to: number, text: string): Cap => ({ id, from, to, text, x: TX, y: 292, w: W, size: 54, family: 'sans', weight: 600, color: amber, card: true });
@@ -58,10 +58,10 @@ export const SF_CAPS: Cap[] = [
   tally('t1', 0, 8.6, 'Round 1 of 3 · Easy'), tally('t2', 8.6, 21.0, 'Round 2 of 3 · Medium'), tally('t3', 21.0, 33.4, 'Round 3 of 3 · Hard'),
   { id: 'n1', from: 6.6, to: 8.5, text: 'Balloon whisk', x: TX, y: 380, w: W, size: 112, family: 'serif', color: cream },
   { id: 'n2', from: 16.6, to: 20.9, text: 'Slotted spoon', x: TX, y: 380, w: W, size: 112, family: 'serif', color: cream },
-  { id: 'c2', from: 17.0, to: 20.9, text: 'The clue: slots in the bowl.', x: TX, y: 1150, w: W, size: 56, family: 'sans', weight: 600, color: amber },
+  { id: 'c2', from: 17.0, to: 20.9, text: 'The clue: slots in the bowl.', x: TX, y: 1400, w: W, size: 56, family: 'sans', weight: 600, color: amber },
   { id: 'n3', from: 30.5, to: 33.3, text: 'Box grater', x: TX, y: 380, w: W, size: 112, family: 'serif', color: cream },
-  { id: 'c3', from: 30.9, to: 33.3, text: 'The clue: rows of holes.', x: TX, y: 1150, w: W, size: 56, family: 'sans', weight: 600, color: amber },
-  { id: 'end1', from: 33.8, to: 37.0, text: 'Which round fooled you?', x: TX, y: 640, w: W, size: 112, family: 'serif', color: cream, lh: 1.02 },
-  { id: 'end2', from: 34.2, to: 37.0, text: 'Say how you knew.', x: TX, y: 960, w: W, size: 72, family: 'sans', weight: 600, color: amber },
+  { id: 'c3', from: 30.9, to: 33.3, text: 'The clue: rows of holes.', x: TX, y: 1400, w: W, size: 56, family: 'sans', weight: 600, color: amber },
+  { id: 'end1', from: 33.8, to: 37.0, text: 'Which round fooled you?', x: TX, y: 360, w: W, size: 112, family: 'serif', color: cream, lh: 1.02 },
+  { id: 'end2', from: 34.2, to: 37.0, text: 'Say how you knew.', x: TX, y: 660, w: W, size: 72, family: 'sans', weight: 600, color: amber },
   { id: 'disc', from: 34.6, to: SF_SECONDS, text: 'Animated, with synthetic sound. No voice.', x: TX, y: 1230, w: W, size: 44, family: 'sans', weight: 400, color: mute, card: true },
 ];

@@ -8,9 +8,9 @@ export const FPS = 30;
 export const TOTAL_FRAMES = 1200;
 export const CAP = { w: 720, h: 1564 } as const;
 /** The macro window on the 1080 x 1920 canvas. */
-export const WIN = { x: 20, y: 730, w: 1040, h: 770 } as const;
+export const WIN = { x: 20, y: 730, w: 1040, h: 920 } as const;
 /** Where the focus point sits inside the window: high, so the notes tag below it never covers the line being read. */
-export const ANCHOR = { x: 520, y: 385 } as const;
+export const ANCHOR = { x: 520, y: 460 } as const;
 /** The paper tag the notes are written on: its own band between the headline and the window, so a note never covers the text it annotates. Text sits inside x 140 to 900. */
 export const NOTE_ZONE = { x0: 60, y0: 530, x1: 1020, y1: 710 } as const;
 export const HEAD_ZONE = { x0: 120, y0: 270, x1: 900, y1: 515 } as const;
@@ -41,7 +41,7 @@ export const BEATS: Beat[] = [
     notes: [{ text: 'Steps 2 and 3, in the app’s own words.', at: -70 }] },
   { id: 'packages', from: 108, frames: 135, kicker: 'THE PROBLEM', head: ['Dinner for two,', 'from three packages.'], still: STILL('5.5'),
     camera: [{ at: 0, focus: [360, 520], zoom: 1 }, { at: 120, dur: 120, focus: [360, 580], zoom: 1 }],
-    pens: [{ at: 14, dur: 22, seed: 21, kind: 'circle', c: [457, 342], rx: 262, ry: 86 }, { at: 44, seed: 22, kind: 'line', a: [155, 484], b: [605, 484] }, { at: 56, seed: 23, kind: 'line', a: [155, 527], b: [222, 527] }],
+    pens: [{ at: 14, dur: 22, seed: 21, kind: 'circle', c: [474, 342], rx: 230, ry: 86 }, { at: 44, seed: 22, kind: 'line', a: [155, 484], b: [605, 484] }, { at: 56, seed: 23, kind: 'line', a: [155, 527], b: [222, 527] }],
     notes: [{ text: 'Three flat test labels, and one question.', at: 18 }] },
   { id: 'goal', from: 243, frames: 96, kicker: 'THE PROBLEM', head: ['At least 35 g protein.', 'Under 650 cal.'], still: STILL('18.5'),
     camera: [{ at: 0, focus: [360, 1280], zoom: 1 }, { at: 90, dur: 90, focus: [360, 1300], zoom: 1 }],

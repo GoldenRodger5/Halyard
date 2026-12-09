@@ -7,7 +7,7 @@ import { M_ARM, M_NOD, M_POS, buildBake, EVENTS, GEOM, SECONDS as PIP_SECONDS } 
 import { track } from '../choreo/posePath.js';
 import { BEATS, NOTE_ZONE, WIN, CAP, HEAD_ZONE } from '../rfMethodChangeScript.js';
 
-const SAFE: Rect = { x0: 120, y0: 270, x1: 960, y1: 1280 };
+const SAFE: Rect = { x0: 120, y0: 270, x1: 960, y1: 1630 };
 const boxes = (caps: readonly Cap[]) => caps.map((c) => ({ text: c.text, from: c.from, to: c.to, box: capRect(c) }));
 
 describe('onion re-cut (onion-missing-step v2)', () => {

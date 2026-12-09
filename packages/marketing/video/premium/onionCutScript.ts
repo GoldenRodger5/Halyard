@@ -21,7 +21,7 @@ export const OC_SCENES = [
 export type OcSceneId = (typeof OC_SCENES)[number]['id'];
 
 /** The graphic stage: no caption enters it. Headlines sit above, one support line below. */
-export const OC_STAGE: Rect = { x0: 60, y0: 560, x1: 1020, y1: 1110 };
+export const OC_STAGE: Rect = { x0: 60, y0: 750, x1: 1020, y1: 1405 };
 /** The second enzyme is named on screen at this second; the brief wants it inside 12 s. */
 export const REVEAL_AT = 7.8;
 
@@ -43,7 +43,7 @@ const TX = 120, W = 840;
 const top = (id: string, from: number, to: number, text: string, color: string, size = 100, extra: Partial<Cap> = {}): Cap => ({ id, from, to, text, x: TX, y: 270, w: W, size, family: 'serif', color, ...extra });
 const bottom = (id: string, from: number, to: number, text: string, color: string = OC_PAL.cream, size = 56): Cap => {
   const lines = wrapLines(text, size, 'sans', W).length;
-  return { id, from, to, text, x: TX, y: Math.round(1250 - lines * size * 1.2), w: W, size, family: 'sans', weight: 600, color, lh: 1.2 };
+  return { id, from, to, text, x: TX, y: Math.round(1590 - lines * size * 1.2), w: W, size, family: 'sans', weight: 600, color, lh: 1.2 };
 };
 const { cream, saffron, terracotta } = OC_PAL;
 

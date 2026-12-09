@@ -104,7 +104,8 @@ const PosterSlide: React.FC<{ p: Poster }> = ({ p }) => (
   </AbsoluteFill>
 );
 
-export const Cheat: React.FC<{ rows?: typeof CHEAT_ROWS }> = ({ rows = CHEAT_ROWS }) => (
+/** `barColor` lets a deck key the row bars to its own colour code (v4 keys them to the temperature, F6307bb1b); `null` draws a dashed outline. */
+export const Cheat: React.FC<{ rows?: typeof CHEAT_ROWS; barColor?: (t: number | null) => string | null }> = ({ rows = CHEAT_ROWS, barColor }) => (
   <AbsoluteFill style={{ background: '#F5EDE4', color: '#1F1A17' }}>
     <div style={{ position: 'absolute', left: 70, top: 56, width: 940 }}>
       <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, letterSpacing: 3.4, color: '#A65336', textTransform: 'uppercase' }}>Save this</div>
@@ -114,7 +115,9 @@ export const Cheat: React.FC<{ rows?: typeof CHEAT_ROWS }> = ({ rows = CHEAT_ROW
     <div style={{ position: 'absolute', left: 70, top: 278, width: 940, ...NUM }}>
       {rows.map(([t, food, notes, bar], i) => (
         <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 24, minHeight: 104, padding: '10px 0', borderTop: i === 0 ? '4px solid #1F1A17' : '2px solid rgba(31,26,23,0.3)', borderBottom: i === rows.length - 1 ? '4px solid #1F1A17' : undefined }}>
-          <div style={{ width: 22, alignSelf: 'stretch', background: bar === null ? 'transparent' : POSTERS[bar]!.bg, opacity: t === null ? 0.5 : 1, borderRadius: 4 }} />
+          {barColor
+            ? (() => { const c = barColor(t); return <div style={{ width: 22, alignSelf: 'stretch', boxSizing: 'border-box', background: c ?? 'transparent', border: c ? undefined : '3px dashed #1F1A17', borderRadius: 4 }} />; })()
+            : <div style={{ width: 22, alignSelf: 'stretch', background: bar === null ? 'transparent' : POSTERS[bar]!.bg, opacity: t === null ? 0.5 : 1, borderRadius: 4 }} />}
           {t === null
             ? <div style={{ width: 214, fontFamily: SERIF, fontSize: 56, lineHeight: 1, color: '#A65336' }}>no °F</div>
             : <div style={{ width: 214, fontFamily: SERIF, fontSize: 92, lineHeight: 1, letterSpacing: -3 }}>{t}<span style={{ fontSize: 44, color: '#A65336', marginLeft: 6 }}>°F</span></div>}

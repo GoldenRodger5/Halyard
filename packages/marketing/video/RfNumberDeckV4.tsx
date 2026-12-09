@@ -12,6 +12,8 @@ export interface RfNumberDeckV4Props { [k: string]: never }
 
 const SERIF = "'Instrument Serif', serif", SANS = 'Inter, sans-serif';
 const INK = '#1F1A17', CREAM = '#F5EDE4', TERRA = '#C1714F', SAFFRON = '#F4B83B', SAGE = '#A9C3A2', DEEP = '#A65336';
+/** The colour key of slides 1-5, reused by the cheat sheet so the slide people save keeps it (F6307bb1b): 165 terracotta, 160 saffron, 145 sage, no number dashed. */
+export const TEMP_COLOUR = (t: number | null): string | null => (t === 165 ? TERRA : t === 160 ? SAFFRON : t === 145 ? SAGE : null);
 const NUM: React.CSSProperties = { fontVariantNumeric: 'tabular-nums', fontFeatureSettings: '"tnum" 1' };
 const H = 1350, BAND = 1200;
 
@@ -157,6 +159,6 @@ const SShell: React.FC = () => (
 
 export const RfNumberDeckV4: React.FC<RfNumberDeckV4Props> = () => {
   const f = useCurrentFrame();
-  const slides = [<Cover key="c" />, <S165 key="a" />, <S160 key="b" />, <S145 key="d" />, <SShell key="e" />, <Cheat key="s" rows={CHEAT_ROWS_V4} />];
+  const slides = [<Cover key="c" />, <S165 key="a" />, <S160 key="b" />, <S145 key="d" />, <SShell key="e" />, <Cheat key="s" rows={CHEAT_ROWS_V4} barColor={TEMP_COLOUR} />];
   return <AbsoluteFill><style>{FONTS}</style>{slides[Math.min(f, slides.length - 1)]}</AbsoluteFill>;
 };
