@@ -8,7 +8,7 @@ import { finalProductionGate, productionReviewBinding, type ProductionSubject } 
 import { contactSheet, loudnessChecked, openStudio, probe, renderStills, renderVideo } from '../studio.js';
 import { mixTimeline, renderFoley, type FoleyCue } from '../foley.js';
 import { aboutPoint, mapPoint, type Affine, type EndCard, type HybridFilmProps, type Layer } from '../../video/HybridFilm.js';
-import { hybridShotBinding, LEGACY_SHOT_SELECTION, RECIPEFIX_ICON_SHA256, requireHybridShotAcceptance, shaOfFile, shaOfJson, type HybridShotBinding, type HybridShotInputs } from '../hybridShotAcceptance.js';
+import { DEFAULT_HYBRID_TRUST, hybridShotBinding, LEGACY_SHOT_SELECTION, legacyInputsSha256, RECIPEFIX_ICON_SHA256, requireHybridShotAcceptance, requireLegacyHistoricalCandidate, shaOfFile, shaOfJson, type HybridShotBinding, type HybridShotInputs, type HybridTrust } from '../hybridShotAcceptance.js';
 import type { GenerationRecord } from '../generationJobs.js';
 import type { BrandId } from '../brandKit.js';
 
@@ -314,8 +314,14 @@ interface HybridOpts {
   outDir: string; reviewManifest?: string; stillsOnly?: boolean; root?: string; workDir?: string; candidate?: string;
   /** An independent reviewer's acceptance of the exact generated shots (see hybridShotAcceptance.ts). Required for any full export. */
   shotAcceptance?: string;
-  /** Migration path for the historical A1/B1 candidates, which were cut from the producer's selection.json before shot acceptance existed. Candidate only, never `-final`. */
+  /**
+   * Reproduces ONLY a known historical A1/B1 candidate (an exact row of LEGACY_HYBRID_OUTPUTS, from the inputs that produced it), which was
+   * cut from the producer's selection.json before shot acceptance existed. The output is burned "UNAPPROVED LEGACY", is never `-final`, never
+   * overwrites the archived bytes, and cannot qualify, import as finished, or publish. Any other candidate name is refused.
+   */
   legacyShotSelection?: boolean;
+  /** Test seam: what counts as pinned history. The CLI never sets it; production always runs with DEFAULT_HYBRID_TRUST. */
+  trust?: HybridTrust;
   /** Accepted, settled generation records by take id (new proofs); binds each take to the generation that made it. */
   generations?: Record<string, GenerationRecord>;
 }
@@ -327,9 +333,13 @@ function receiptOf(file: string) {
   const m = probe(file), loud = loudnessChecked(file);
   return { file, sha256: shaFile(file), bytes: m.bytes, seconds: Number(m.seconds.toFixed(3)), resolution: `${m.width}x${m.height}`, fps: m.fps, codec: m.codec, audio: m.audio, lufs: loud.lufs, truePeakDb: loud.peak };
 }
-async function finish(proof: Proof, st: ReturnType<typeof openStudio>, film: { layers: Layer[]; end: EndCard; seconds: number }, audio: string, out: string, name: string, status: string, draft: boolean) {
+/** A draft and a legacy render both carry a banner on every frame; only a render through independent shot acceptance is clean. */
+export function hybridFilmProps(film: { layers: Layer[]; end: EndCard }, audio: string, name: string, draft: boolean, legacy: boolean): HybridFilmProps {
+  return { layers: film.layers, end: film.end, audio, ...(draft ? { draftLabel: `UNAPPROVED DRAFT · ${name}` } : legacy ? { draftLabel: `UNAPPROVED LEGACY CANDIDATE · ${name}` } : {}) };
+}
+async function finish(proof: Proof, st: ReturnType<typeof openStudio>, film: { layers: Layer[]; end: EndCard; seconds: number }, audio: string, out: string, name: string, status: string, draft: boolean, legacy = false) {
   mkdirSync(out, { recursive: true });
-  const props: HybridFilmProps = { layers: film.layers, end: film.end, audio, ...(draft ? { draftLabel: `UNAPPROVED DRAFT · ${name}` } : {}) };
+  const props = hybridFilmProps(film, audio, name, draft, legacy);
   const frames = Math.round(film.seconds * FPS);
   if (draft) {
     const stills = await renderStills(st, 'HybridFilm', props as unknown as Record<string, unknown>, [15, Math.round(frames * 0.3), Math.round(frames * 0.6), frames - 20], `${name}-draft`, { outDir: out, scale: 0.5 });
@@ -370,7 +380,7 @@ export function a1ShotInputs(root: string, film: { layers: Layer[]; end: EndCard
   const i = a1Inputs(root), ids = ['s0506', 's09', 's10'] as const;
   return {
     proof: 'a1', brand: PROOF.a1.brand, preproduction: preproductionOf('a1', root), plan: film, rendererFile: RENDERER, ...(generations ? { generations } : {}),
-    takes: ids.map((id) => ({ id, file: i.paid(id) })),
+    takes: ids.map((id) => ({ id, file: i.paid(id), capability: 'video_generation' as const })),
     trims: ids.map((id) => ({ id, window: i.sel[id]!.window })),
     narration: [],
     derived: [...Object.entries(i.stageMap).filter(([as]) => !/paid-s/.test(as)).map(([as, file]) => ({ id: as, file })), { id: 'note-track.json', file: i.trackFiles.swing }, { id: 'bridge-note-track.json', file: i.trackFiles.bridge }],
@@ -380,20 +390,24 @@ export function a1ShotInputs(root: string, film: { layers: Layer[]; end: EndCard
  * The generated-shot stage, after the preproduction gate and before any media is loaded. A full export needs an independent
  * acceptance of the exact bytes; the legacy path exists only so the historical candidates stay reproducible and is labelled.
  */
-function shotGate(proof: Proof, opts: HybridOpts, status: string, review: ProductionReview | undefined, inputs: () => HybridShotInputs) {
+function shotGate(proof: Proof, opts: HybridOpts, status: string, review: ProductionReview | undefined, inputs: () => HybridShotInputs, outFile: string) {
   if (status !== 'approved_for_final') return { status: 'not_applicable_unapproved_draft' as const };
   if (opts.shotAcceptance && opts.legacyShotSelection) throw new Error('Pass either --shot-acceptance or --legacy-shot-selection, not both.');
+  const trust = opts.trust ?? DEFAULT_HYBRID_TRUST;
   if (!opts.shotAcceptance && opts.legacyShotSelection) {
     if (!opts.candidate) throw new Error('--legacy-shot-selection renders a labelled candidate only: pass --candidate <suffix>.');
-    return { ...LEGACY_SHOT_SELECTION };
+    // only a known historical candidate, from the exact inputs that produced it; never over the archived bytes
+    const row = requireLegacyHistoricalCandidate(proof, opts.candidate, hybridShotBinding(inputs(), RECIPEFIX_ICON_SHA256, trust), trust.legacy);
+    if (existsSync(outFile)) throw new Error(`Legacy candidate ${proof}-${opts.candidate} already exists at ${outFile}; the archived bytes are never overwritten.`);
+    return { ...LEGACY_SHOT_SELECTION, candidate: row.candidate, archivedOutputSha256: row.outputSha256, publishable: false as const };
   }
-  const binding: HybridShotBinding = hybridShotBinding(inputs());
+  const binding: HybridShotBinding = hybridShotBinding(inputs(), RECIPEFIX_ICON_SHA256, trust);
   const a = requireHybridShotAcceptance(opts.shotAcceptance, binding, review!);
-  return { status: 'accepted' as const, reviewer: a.reviewer, at: a.at, acceptanceSha256: shaOfFile(opts.shotAcceptance!), bindingSha256: shaOfJson(binding) };
+  return { status: 'accepted' as const, reviewer: a.receipt.reviewer, provenance: a.receipt.provenance, decision: a.receipt.decision, at: a.receipt.at, acceptanceSha256: shaOfFile(opts.shotAcceptance!), bindingSha256: shaOfJson(binding) };
 }
 /** What a reviewer is shown: the exact current bytes of every generated shot and its plan. It never carries a verdict. */
-export function hybridShotBindingFor(proof: Proof, root = HYBRID_STUDIO, generations?: Record<string, GenerationRecord>): HybridShotBinding {
-  return hybridShotBinding(proof === 'a1' ? a1ShotInputs(root, a1FilmFor(root), generations) : b1ShotInputs(root, b1Timeline(), generations));
+export function hybridShotBindingFor(proof: Proof, root = HYBRID_STUDIO, generations?: Record<string, GenerationRecord>, trust: HybridTrust = DEFAULT_HYBRID_TRUST): HybridShotBinding {
+  return hybridShotBinding(proof === 'a1' ? a1ShotInputs(root, a1FilmFor(root), generations) : b1ShotInputs(root, b1Timeline(), generations), RECIPEFIX_ICON_SHA256, trust);
 }
 const a1FilmFor = (root: string) => a1Timeline(a1Inputs(root).tracks);
 
@@ -402,7 +416,8 @@ export async function makeHybridNote(opts: HybridOpts) {
   const { status, review } = finalProductionGate(opts, hybridSubject('a1', root));
   const a1 = path.join(root, 'A1-the-note'), prod = path.join(a1, 'production');
   let film: ReturnType<typeof a1Timeline> | undefined;
-  const shot = shotGate('a1', opts, status, review, () => a1ShotInputs(root, (film = a1FilmFor(root)), opts.generations));
+  const name = opts.candidate ? `A1-the-note-${opts.candidate}` : status === 'approved_for_final' ? 'A1-the-note-final' : 'A1-the-note';
+  const shot = shotGate('a1', opts, status, review, () => a1ShotInputs(root, (film = a1FilmFor(root)), opts.generations), path.join(opts.outDir, `${name}.mp4`));
   const st = openStudio('hybrid', 'a1-the-note', '2026-12-08', opts.workDir ?? path.join(prod, '_render'), { brand: PROOF.a1.brand, brandMark: false });
   const i = a1Inputs(root);
   stage(st.pub, i.stageMap);
@@ -412,7 +427,7 @@ export async function makeHybridNote(opts: HybridOpts) {
   const foley = renderFoley(path.join(st.dir, 'foley'), A1_FOLEY);
   mkdirSync(path.join(st.pub, 'audio'), { recursive: true });
   mixTimeline({ inputs: foley.inputs, seconds: film.seconds, out: path.join(st.pub, 'audio/a1.wav') });
-  const res = await finish('a1', st, film, 'audio/a1.wav', opts.outDir, opts.candidate ? `A1-the-note-${opts.candidate}` : status === 'approved_for_final' ? 'A1-the-note-final' : 'A1-the-note', status, status !== 'approved_for_final');
+  const res = await finish('a1', st, film, 'audio/a1.wav', opts.outDir, name, status, status !== 'approved_for_final', Boolean(opts.legacyShotSelection));
   return { ...res, preproductionReview: review ? { producer: review.producer, reviewers: review.reviews.map((r) => r.reviewer) } : null, shotAcceptance: shot, foley: foley.assets, staged: st.pub };
 }
 
@@ -430,7 +445,7 @@ export function b1ShotInputs(root: string, film: { layers: Layer[]; end: EndCard
   if (!i.recorded) throw new Error(`Build the plates first: python3 -I tools/hybrid/b1_plates.py ${root} ${i.plates}`);
   return {
     proof: 'b1', brand: PROOF.b1.brand, preproduction: preproductionOf('b1', root), plan: film, rendererFile: RENDERER, markFile: i.icon, brandLine: B1_BRAND_LINE, ...(generations ? { generations } : {}),
-    takes: [{ id: 'relay-keyframe', file: i.recorded.relay.file }, { id: 'knife-keyframe', file: i.recorded.knife.file }],
+    takes: [{ id: 'relay-keyframe', file: i.recorded.relay.file, capability: 'image_generation' as const }, { id: 'knife-keyframe', file: i.recorded.knife.file, capability: 'image_generation' as const }],
     trims: [],
     narration: B1_VO.map((l) => ({ id: l.id, take: b1TakeOf(l), file: i.take(l), at: l.at, seconds: l.seconds })),
     derived: [...Object.entries(i.stageMap).map(([as, file]) => ({ id: as, file })), { id: 'b1/recipefix-icon.svg', file: i.icon }, { id: 'photo-onions-cc0', file: i.recorded.photo.file }],
@@ -442,7 +457,8 @@ export async function makeHybridOnion(opts: HybridOpts) {
   const root = opts.root ?? HYBRID_STUDIO;
   const { status, review } = finalProductionGate(opts, hybridSubject('b1', root));
   const film = b1Timeline();
-  const shot = shotGate('b1', opts, status, review, () => b1ShotInputs(root, film, opts.generations));
+  const name = opts.candidate ? `B1-onion-second-key-${opts.candidate}` : status === 'approved_for_final' ? 'B1-onion-second-key-final' : 'B1-onion-second-key';
+  const shot = shotGate('b1', opts, status, review, () => b1ShotInputs(root, film, opts.generations), path.join(opts.outDir, `${name}.mp4`));
   const { prod, plates, stageMap, icon } = b1Inputs(root);
   const st = openStudio('hybrid', 'b1-onion-second-key', '2026-12-08', opts.workDir ?? path.join(prod, '_render'), { brand: PROOF.b1.brand, brandMark: false });
   if (!existsSync(path.join(plates, 'plates.json'))) throw new Error(`Build the plates first: python3 -I tools/hybrid/b1_plates.py ${root} ${plates}`);
@@ -460,6 +476,6 @@ export async function makeHybridOnion(opts: HybridOpts) {
   const foley = renderFoley(path.join(st.dir, 'foley'), B1_FOLEY);
   mkdirSync(path.join(st.pub, 'audio'), { recursive: true });
   mixTimeline({ inputs: [...B1_VO.map((l) => ({ file: b1Inputs(root).take(l), at: l.at, gain: 1 })), ...foley.inputs], seconds: film.seconds, out: path.join(st.pub, 'audio/b1.wav'), lastWordEnd: B1_VO[5]!.at + B1_VO[5]!.seconds });
-  const res = await finish('b1', st, film, 'audio/b1.wav', opts.outDir, opts.candidate ? `B1-onion-second-key-${opts.candidate}` : status === 'approved_for_final' ? 'B1-onion-second-key-final' : 'B1-onion-second-key', status, status !== 'approved_for_final');
+  const res = await finish('b1', st, film, 'audio/b1.wav', opts.outDir, name, status, status !== 'approved_for_final', Boolean(opts.legacyShotSelection));
   return { ...res, preproductionReview: review ? { producer: review.producer, reviewers: review.reviews.map((r) => r.reviewer) } : null, shotAcceptance: shot, foley: foley.assets, staged: st.pub };
 }
