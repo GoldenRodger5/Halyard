@@ -1,3 +1,34 @@
+## December 9 overnight - hybrid studio closeout (PR #165)
+B1 "The Onion's Second Key" v5 (sha256 78a7d778...0a127):
+- Scored 8.6 and PASSED the coordinator's independent sampled-frame review (hook 1.7, story 1.7, craft 1.7, truth 1.8, brand 1.7).
+- Recorded in the critique ledger as coordinator-review-20261209-b1-v5.
+- The B1 revision loop is closed.
+- A Gemini listening check heard the "alliinase" line as correct (cost about $0.003). That is model evidence, not human listening.
+
+A1 v2 (8.7) is unchanged. Its human listening checklist is next to the file.
+
+Review integrity:
+- Generated shots now need independent acceptance (`hybridShotAcceptance.ts`).
+- The acceptance binds the takes, trims, narration, derived media, shot plan and renderer by full sha256.
+- The producer cannot sign its own acceptance.
+- Earlier renders are labelled `legacy_producer_selection`.
+
+Hybrid proofs now take the brand as a parameter. A KinoLog binding cannot carry the RecipeFix mark.
+
+Proof C "Ready to Cook" is HELD:
+- p09-kitchen.mp4 does not show the ready-to-cook half.
+- An unapproved 18.4 s draft was cut from one real capture.
+
+Calibration receipt: `docs/production/HYBRID_CAPABILITY_CALIBRATION_20261209.md`. No provider is qualified to run unattended.
+
+Owner gallery: `/Volumes/T9/Halyard-media/claude-20261208-hybrid-studio/OWNER_GALLERY_20261209.md`.
+
+Spend: $18.405 of the $40.85 cap, 0 open reservations.
+
+Every asset is on publication HOLD until a person listens and the owner approves.
+
+Production is unchanged at schema 20261208003309, worker 097a80c6. The deploy of PR #147 waits on the Supabase `apply_migration` permission.
+
 ## December 8 late - release qualification branch (`release/qualify-20261208`)
 
 Docs reconciled (manager docs 7abe7f9a and deploy packet #162 merged; conflicts in STATUS, BUILD-PLAN and CANON kept both sides, newest first). `provider_capabilities.method` fixed in code: a confirmed publication is now `live_api`, no migration. Reusable `scripts/release/qualify-candidate.sh` (disposable Postgres, every migration from scratch, momentcircuit RLS invariance across 150000/170000, types, vitest, tsc, lint, builds). It found and this branch fixed: stale `types.gen.ts`, undocumented `DECK_WORK_DIR`, 12 per-package lint errors. Open: root `eslint .` (CI) has 23 errors in `packages/marketing/video/` compositions. Receipt: `production/HALYARD_QUALIFICATION_RECEIPT_20261208.md`; packet gains worker suspension (4a) and forward-fix rollback (5a), final SHA placeholder. Nothing deployed.
