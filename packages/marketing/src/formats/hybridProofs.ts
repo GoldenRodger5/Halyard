@@ -8,8 +8,9 @@ import { finalProductionGate, productionReviewBinding, type ProductionSubject } 
 import { contactSheet, loudnessChecked, openStudio, probe, renderStills, renderVideo } from '../studio.js';
 import { mixTimeline, renderFoley, type FoleyCue } from '../foley.js';
 import { aboutPoint, mapPoint, type Affine, type EndCard, type HybridFilmProps, type Layer } from '../../video/HybridFilm.js';
-import { hybridShotBinding, LEGACY_SHOT_SELECTION, requireHybridShotAcceptance, shaOfFile, shaOfJson, type HybridShotBinding, type HybridShotInputs } from '../hybridShotAcceptance.js';
+import { hybridShotBinding, LEGACY_SHOT_SELECTION, RECIPEFIX_ICON_SHA256, requireHybridShotAcceptance, shaOfFile, shaOfJson, type HybridShotBinding, type HybridShotInputs } from '../hybridShotAcceptance.js';
 import type { GenerationRecord } from '../generationJobs.js';
+import type { BrandId } from '../brandKit.js';
 
 /**
  * The two hybrid proofs of 2026-12-08, each behind `finalProductionGate`:
@@ -28,9 +29,11 @@ const sha = (b: Buffer | string): string => createHash('sha256').update(b).diges
 const shaFile = (f: string): string => sha(readFileSync(f));
 
 type Proof = 'a1' | 'b1';
+
+export const hybridBrand = (proof: 'a1' | 'b1'): BrandId => PROOF[proof].brand;
 const PROOF = {
-  a1: { episode: 'hybrid-a1-the-note', dir: 'A1-the-note', concept: 'concepts/A-pip-comedy.md', heading: '## A1 "The Note" v2', conceptHeading: '### Proof A' },
-  b1: { episode: 'hybrid-b1-onion-second-key', dir: 'B1-onion-second-key', concept: 'concepts/B-food-mystery.md', heading: '## B1 "The Onion\'s Second Key" v2', conceptHeading: '### Proof B' },
+  a1: { brand: 'recipefix' as BrandId, episode: 'hybrid-a1-the-note', dir: 'A1-the-note', concept: 'concepts/A-pip-comedy.md', heading: '## A1 "The Note" v2', conceptHeading: '### Proof A' },
+  b1: { brand: 'recipefix' as BrandId, episode: 'hybrid-b1-onion-second-key', dir: 'B1-onion-second-key', concept: 'concepts/B-food-mystery.md', heading: '## B1 "The Onion\'s Second Key" v2', conceptHeading: '### Proof B' },
 } as const;
 
 /** Direction the reviewer approved for production (REVIEW_C_ROUGHCUT_R3.md), restated as data so a change re-opens review. */
@@ -189,7 +192,7 @@ export const B1_VO = [
 ] as ReadonlyArray<{ id: string; at: number; seconds: number; text: string; take?: string; elsewhereAt?: number }>;
 export const b1TakeOf = (l: { id: string; take?: string }): string => l.take ?? `b1-el-brand-${l.id}`;
 /** The RecipeFix product mark: the file the web app's own header renders (recipe-fix/src/assets/recipefix-icon.svg), pinned by hash and copied beside the plates. */
-export const RECIPEFIX_ICON_SHA256 = 'dd6e01b59ead1f547cf958fecebc07fc6a823a76d7f96cad85257dd9fc0422dc';
+export { RECIPEFIX_ICON_SHA256 };
 export const B1_BRAND_LINE = 'Kitchen science from RecipeFix, recipefix.app';
 /** The knife plate's own flat background (every border pixel of plates/knife.png is rgb 250,237,208); the strip above the lowered plate is filled with exactly this. */
 export const KNIFE_PAPER = 'rgb(250, 237, 208)';
@@ -366,7 +369,7 @@ function preproductionOf(proof: Proof, root: string) {
 export function a1ShotInputs(root: string, film: { layers: Layer[]; end: EndCard; seconds: number }, generations?: Record<string, GenerationRecord>): HybridShotInputs {
   const i = a1Inputs(root), ids = ['s0506', 's09', 's10'] as const;
   return {
-    proof: 'a1', preproduction: preproductionOf('a1', root), plan: film, rendererFile: RENDERER, ...(generations ? { generations } : {}),
+    proof: 'a1', brand: PROOF.a1.brand, preproduction: preproductionOf('a1', root), plan: film, rendererFile: RENDERER, ...(generations ? { generations } : {}),
     takes: ids.map((id) => ({ id, file: i.paid(id) })),
     trims: ids.map((id) => ({ id, window: i.sel[id]!.window })),
     narration: [],
@@ -400,7 +403,7 @@ export async function makeHybridNote(opts: HybridOpts) {
   const a1 = path.join(root, 'A1-the-note'), prod = path.join(a1, 'production');
   let film: ReturnType<typeof a1Timeline> | undefined;
   const shot = shotGate('a1', opts, status, review, () => a1ShotInputs(root, (film = a1FilmFor(root)), opts.generations));
-  const st = openStudio('hybrid', 'a1-the-note', '2026-12-08', opts.workDir ?? path.join(prod, '_render'), { brand: 'recipefix', brandMark: false });
+  const st = openStudio('hybrid', 'a1-the-note', '2026-12-08', opts.workDir ?? path.join(prod, '_render'), { brand: PROOF.a1.brand, brandMark: false });
   const i = a1Inputs(root);
   stage(st.pub, i.stageMap);
   // end card picture: Pip's grin from the last paid shot, cropped to the lower half of the card (no new generation)
@@ -426,7 +429,7 @@ export function b1ShotInputs(root: string, film: { layers: Layer[]; end: EndCard
   const i = b1Inputs(root);
   if (!i.recorded) throw new Error(`Build the plates first: python3 -I tools/hybrid/b1_plates.py ${root} ${i.plates}`);
   return {
-    proof: 'b1', preproduction: preproductionOf('b1', root), plan: film, rendererFile: RENDERER, markFile: i.icon, brandLine: B1_BRAND_LINE, ...(generations ? { generations } : {}),
+    proof: 'b1', brand: PROOF.b1.brand, preproduction: preproductionOf('b1', root), plan: film, rendererFile: RENDERER, markFile: i.icon, brandLine: B1_BRAND_LINE, ...(generations ? { generations } : {}),
     takes: [{ id: 'relay-keyframe', file: i.recorded.relay.file }, { id: 'knife-keyframe', file: i.recorded.knife.file }],
     trims: [],
     narration: B1_VO.map((l) => ({ id: l.id, take: b1TakeOf(l), file: i.take(l), at: l.at, seconds: l.seconds })),
@@ -441,7 +444,7 @@ export async function makeHybridOnion(opts: HybridOpts) {
   const film = b1Timeline();
   const shot = shotGate('b1', opts, status, review, () => b1ShotInputs(root, film, opts.generations));
   const { prod, plates, stageMap, icon } = b1Inputs(root);
-  const st = openStudio('hybrid', 'b1-onion-second-key', '2026-12-08', opts.workDir ?? path.join(prod, '_render'), { brand: 'recipefix', brandMark: false });
+  const st = openStudio('hybrid', 'b1-onion-second-key', '2026-12-08', opts.workDir ?? path.join(prod, '_render'), { brand: PROOF.b1.brand, brandMark: false });
   if (!existsSync(path.join(plates, 'plates.json'))) throw new Error(`Build the plates first: python3 -I tools/hybrid/b1_plates.py ${root} ${plates}`);
   stage(st.pub, stageMap);
   for (const l of B1_VO) {

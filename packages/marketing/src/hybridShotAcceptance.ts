@@ -20,6 +20,10 @@ import { readFileSync } from 'node:fs';
 import { requireProductionReview, type ProductionReview } from '@halyard/core/productionReview';
 import { shotMediaFromGeneration, type ShotGeneratedMedia } from './productionReviewIntake.js';
 import type { GenerationRecord } from './generationJobs.js';
+import type { BrandId } from './brandKit.js';
+
+/** The RecipeFix product mark (recipe-fix/src/assets/recipefix-icon.svg), pinned by hash. It is RecipeFix's: no other brand's binding may carry it. */
+export const RECIPEFIX_ICON_SHA256 = 'dd6e01b59ead1f547cf958fecebc07fc6a823a76d7f96cad85257dd9fc0422dc';
 
 export const SHOT_ACCEPTANCE_SCOPE = 'generated_shots_and_final_plan' as const;
 const HEX64 = /^[a-f0-9]{64}$/;
@@ -50,7 +54,7 @@ export interface HybridShotBinding {
   plan: string;
   /** sha256 of the renderer source: the same plan rendered by other code is a different film. */
   renderer: string;
-  product: { brand: 'recipefix'; markSha256: string | null; line: string | null };
+  product: { brand: BrandId; markSha256: string | null; line: string | null };
 }
 
 export interface HybridShotAcceptance {
@@ -68,6 +72,8 @@ export interface HybridShotAcceptance {
 /** The inputs a producer gathers; hashing and ordering happen here so both proofs bind the same way. */
 export interface HybridShotInputs {
   proof: 'a1' | 'b1';
+  /** The product this proof is for. Required: nothing here may default to a brand. */
+  brand: BrandId;
   preproduction: { concept: string; storyboard: string; animatic: string };
   takes: Array<{ id: string; file: string }>;
   trims: Array<{ id: string; window: [number, number] }>;
@@ -80,7 +86,10 @@ export interface HybridShotInputs {
   generations?: Record<string, GenerationRecord>;
 }
 
-export function hybridShotBinding(i: HybridShotInputs): HybridShotBinding {
+export function hybridShotBinding(i: HybridShotInputs, recipefixMarkSha256: string = RECIPEFIX_ICON_SHA256): HybridShotBinding {
+  if (!i.brand) throw new Error('A hybrid shot binding needs a product (brand); refusing to default to any.');
+  const mark = i.markFile ? shaOfFile(i.markFile) : null;
+  if (i.brand !== 'recipefix' && mark === recipefixMarkSha256) throw new Error(`The ${i.brand} binding carries the RecipeFix mark.`);
   const byId = <T extends { id: string }>(xs: T[]): T[] => [...xs].sort((a, b) => a.id.localeCompare(b.id));
   const takes = byId(i.takes).map((t): BoundTake => {
     const bytes = shaOfFile(t.file);
@@ -96,7 +105,7 @@ export function hybridShotBinding(i: HybridShotInputs): HybridShotBinding {
     narration: i.narration.map((n) => ({ id: n.id, take: n.take, sha256: shaOfFile(n.file), at: n.at, seconds: n.seconds })),
     derived: byId(i.derived).map((d) => ({ id: d.id, sha256: shaOfFile(d.file) })),
     plan: shaOfJson(i.plan), renderer: shaOfFile(i.rendererFile),
-    product: { brand: 'recipefix', markSha256: i.markFile ? shaOfFile(i.markFile) : null, line: i.brandLine ?? null },
+    product: { brand: i.brand, markSha256: mark, line: i.brandLine ?? null },
   };
 }
 
