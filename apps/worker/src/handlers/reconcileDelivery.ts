@@ -221,11 +221,12 @@ export async function reconcileDeliveryHandler(job: Job, ctx: HandlerContext): P
 
     /*
      * Recorded AFTER the measurement is scheduled, and allowed to fail without
-     * undoing the settlement. `provider_capabilities.method` is checked against
-     * 'live_api' | 'dry_run' | 'manual' and this write says 'real_publication',
-     * so on a database with the check it throws. It used to throw BEFORE the
-     * metrics jobs were queued, so a unified post that had really published was
-     * never measured at all and the job retried a settlement it had finished.
+     * undoing the settlement. This write once said method = 'real_publication',
+     * which `provider_capabilities.method`'s check ('live_api' | 'dry_run' |
+     * 'manual') rejects, and it threw BEFORE the metrics jobs were queued, so a
+     * unified post that had really published was never measured at all. It now
+     * says 'live_api' (observed through the provider's live API); the ordering
+     * and the catch stay so a capability write can never undo a settlement.
      */
     if (!directTikTok) {
       try {
@@ -359,7 +360,7 @@ async function recordSuccessfulCapability(
 
   await ctx.pool.query(
     `update provider_capabilities
-        set capabilities = $2::jsonb, verified_at = now(), method = 'real_publication'
+        set capabilities = $2::jsonb, verified_at = now(), method = 'live_api'
       where provider = $1`,
     ['blotato', JSON.stringify(capabilities)],
   );

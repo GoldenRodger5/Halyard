@@ -397,5 +397,13 @@ d('every window is scheduled up front', () => {
       [72, `metrics:${publicationId}:72h`],
       [168, `metrics:${publicationId}:168h`],
     ]);
+
+    // The capability write must satisfy the real check constraint (it used to
+    // say 'real_publication', which the database refuses, and the catch hid it).
+    const cap = await pool.query<{ method: string | null; publish: string | null }>(
+      `select method, capabilities->'platforms'->'instagram'->>'publish' as publish
+         from provider_capabilities where provider = 'blotato'`,
+    );
+    expect(cap.rows).toEqual([{ method: 'live_api', publish: 'yes' }]);
   });
 });
