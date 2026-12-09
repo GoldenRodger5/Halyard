@@ -1,3 +1,32 @@
+## December 9 (closure pass) - campaign package, approval chain, Proof C, release readiness (PR #165)
+
+### Approval chain
+- Each new asset needs a structured independent review receipt and an accepted, settled generation record.
+- Legacy shot selection is locked to 7 archived hashes.
+- A1 v2 and B1 v5 qualify only with an independent receipt bound to their pinned inputs; none exists yet.
+- Model acceptance now needs an owner-signed `modelAcceptance`, so no model is production-eligible.
+
+### Campaign v1
+- 33 pieces, with technical checks passing: 13 of 13 videos and 8 of 8 carousels and images.
+- Three text posts were rewritten and score 8.5 or higher.
+- Manifest: 85 placements, every human-approval status `pending`.
+- The calendar has 21 scheduled pieces, 7 of them product (33%), plus 12 reserve pieces.
+- Owner packet: `/Volumes/T9/Halyard-media/recipefix-campaign-v1-20261209/index.html`.
+
+### Proof C
+- A genuine live recording was made on the eval account, and its pantry was restored to 0 items.
+- The 19.5 s cut is an UNAPPROVED rough cut. It is not creatively qualified: the screen is small and the recipe photo is a blank placeholder.
+
+### Release
+- Readiness doc: `docs/production/RELEASE_READINESS_20261209.md`.
+- PR #147 / fda617d3 needs a clean-tree requalification; the 2026-12-08 run passed 5,495 of 5,495 on a dirty tree.
+- The UTM scheme is undecided: `attribution.ts` uses the item UUID, while the manifest uses stable ids.
+- An X canary is prepared, not sent.
+- The deploy is still held on the migration permission.
+
+### Spend
+$18.807 of $40.85, 0 open reservations. This includes $0.402 of Gemini art for RecipeFix Your Kitchen.
+
 ## December 9 overnight - hybrid studio closeout (PR #165)
 B1 "The Onion's Second Key" v5 (sha256 78a7d778...0a127):
 - Scored 8.6 and PASSED the coordinator's independent sampled-frame review (hook 1.7, story 1.7, craft 1.7, truth 1.8, brand 1.7).
