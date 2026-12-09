@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 /**
  * Capability-level model routing: a sibling table to the coarse provider router.
  *
@@ -115,6 +116,22 @@ export interface ModelSelectionRequest {
   quotes?: Record<string, number>;
   env?: NodeJS.ProcessEnv;
   models?: readonly ProductionModelEntry[];
+  /** Was this calibration receipt accepted by a human look/listen? Default reads the receipt file. */
+  calibrationAccepted?: (evidencePath: string) => boolean;
+}
+
+/**
+ * A receipt counts as production evidence only once a person has accepted its output:
+ * `humanReview` must start with "ACCEPTED". A path alone, a missing or unreadable file, or a
+ * PENDING/REJECTED review keeps the model to calibration runs.
+ */
+export function receiptAccepted(evidencePath: string): boolean {
+  try {
+    const receipt = JSON.parse(readFileSync(evidencePath, 'utf8')) as { humanReview?: unknown };
+    return typeof receipt.humanReview === 'string' && /^ACCEPTED\b/.test(receipt.humanReview);
+  } catch {
+    return false;
+  }
 }
 
 export interface ModelSelection {
@@ -137,6 +154,7 @@ export function selectProductionModel(request: ModelSelectionRequest): { selecti
     const refuse = (reason: string) => { refusals.push({ id: model.id, reason }); };
     if (!model.available) { refuse(`${model.provider} is not configured (none of ${model.credentialEnv.join(', ')} is set)`); continue; }
     if (request.purpose === 'production' && !model.calibrationEvidence) { refuse('no calibration evidence; usable for calibration runs only'); continue; }
+    if (request.purpose === 'production' && !(request.calibrationAccepted ?? receiptAccepted)(model.calibrationEvidence!)) { refuse('calibration output not yet accepted by a human look/listen; usable for calibration runs only'); continue; }
     if (request.aspectRatio && model.aspectRatios.length && !model.aspectRatios.includes(request.aspectRatio)) { refuse(`aspect ${request.aspectRatio} unsupported`); continue; }
     if (request.seconds !== undefined && model.maxSeconds !== null && request.seconds > model.maxSeconds) { refuse(`${request.seconds}s exceeds ${model.maxSeconds}s`); continue; }
     if ((request.referenceCount ?? 0) > model.referenceInputs) { refuse(`${request.referenceCount} references exceed ${model.referenceInputs}`); continue; }

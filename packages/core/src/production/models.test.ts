@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { modelAvailability, PRODUCTION_MODELS, routeProductionWithModels, selectProductionModel, type ProductionModelEntry } from './models.js';
 
@@ -29,8 +32,28 @@ describe('capability-level model routing', () => {
     const calibration = selectProductionModel({ ...base, purpose: 'calibration', quotes: { 'openai-image-sunburst': 0.2 } });
     expect(calibration.selection).toMatchObject({ model: { id: 'openai-image-sunburst' }, estimateUsd: 0.2, humanReviewRequired: true });
     const calibrated: ProductionModelEntry[] = PRODUCTION_MODELS.map((m) => (m.id === 'openai-image-flare' ? { ...m, calibrationEvidence: 'docs/calibration/flare.json' } : m));
-    const ok = selectProductionModel({ ...base, purpose: 'production', models: calibrated, quotes: { 'openai-image-flare': 0.05 } });
+    const ok = selectProductionModel({ ...base, purpose: 'production', models: calibrated, quotes: { 'openai-image-flare': 0.05 }, calibrationAccepted: () => true });
     expect(ok.selection).toMatchObject({ model: { id: 'openai-image-flare' }, humanReviewRequired: false });
+  });
+
+  it('treats calibration evidence as production evidence only after a human accepted the receipt', () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'mk-calib-'));
+    try {
+      const receipt = path.join(dir, 'flare.receipt.json');
+      const calibrated: ProductionModelEntry[] = PRODUCTION_MODELS.map((m) => (m.id === 'openai-image-flare' ? { ...m, calibrationEvidence: receipt } : m));
+      const pick = () => selectProductionModel({ ...base, purpose: 'production', models: calibrated, quotes: { 'openai-image-flare': 0.05 } });
+      // A path to nothing, a PENDING review and a REJECTED review all keep the model out of production.
+      expect(pick().selection).toBeNull();
+      for (const humanReview of ['PENDING: needs a look', 'REJECTED: brush pops in', 'accepted, sort of']) {
+        writeFileSync(receipt, JSON.stringify({ humanReview }));
+        expect(pick().selection).toBeNull();
+        expect(pick().refusals.find((r) => r.id === 'openai-image-flare')!.reason).toMatch(/human/);
+      }
+      writeFileSync(receipt, JSON.stringify({ humanReview: 'ACCEPTED 2026-12-08 by owner: identity holds' }));
+      expect(pick().selection).toMatchObject({ model: { id: 'openai-image-flare' } });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('respects remaining reservable budget, price availability, duration and configured credentials', () => {
