@@ -185,6 +185,9 @@ export const B1_VO = [
   { id: 'l6', at: 28.45, seconds: 5.146, text: 'In lab tests, a sharp blade threw fewer,\nslower droplets than a blunt one.' },
 ] as ReadonlyArray<{ id: string; at: number; seconds: number; text: string; take?: string; elsewhereAt?: number }>;
 export const b1TakeOf = (l: { id: string; take?: string }): string => l.take ?? `b1-el-brand-${l.id}`;
+/** The RecipeFix product mark: the file the web app's own header renders (recipe-fix/src/assets/recipefix-icon.svg), pinned by hash and copied beside the plates. */
+export const RECIPEFIX_ICON_SHA256 = 'dd6e01b59ead1f547cf958fecebc07fc6a823a76d7f96cad85257dd9fc0422dc';
+export const B1_BRAND_LINE = 'Kitchen science from RecipeFix, recipefix.app';
 const PAPER = '#FAEDD0', NAVY = '#1B2A4A', RED = '#B3261E', AMBER = '#8A5A00';
 const toB = (x: number, y: number): [number, number] => [90 + x * 900 / 1024, 120 + y * 1350 / 1536];
 
@@ -194,15 +197,20 @@ export function b1Timeline(): { layers: Layer[]; end: EndCard; seconds: number }
   // diagram uses the frame down to y 1455; every label is placed through the SAME affine so it stays on its part of the art.
   const PLATE: Affine = { s: 1.22, tx: -118, ty: -154 };
   const onPlate = (x: number, y: number): [number, number] => mapPoint(PLATE, x, y);
+  // the opening frames show the same plate at its natural size (art box top at y 233), leaving the top band for the title
+  const OPEN: Affine = { s: 1, tx: 0, ty: 0 };
   const KNIFE_DY = 110;
   const tag = (from: number, to: number, text: string, x: number, y: number, bg: string, size = 44): Layer => ({ type: 'text', from, to, text, x, y, w: 1000, size, font: 'bold', bg, color: '#FFF6E5', align: 'left' });
   const note = (from: number, to: number, text: string, y: number): Layer => ({ type: 'text', from, to, text, x: 60, y, w: 960, size: 34, font: 'sans', color: '#3A3F55' });
   const img = (src: string, from: number, to: number, extra: Record<string, unknown> = {}): Layer => ({ type: 'media', kind: 'image', src, from, to, ...extra } as Layer);
   const plate = (src: string, from: number, to: number, extra: Record<string, unknown> = {}): Layer => img(src, from, to, { affine: PLATE, ...extra });
+  const plate0 = (src: string, from: number, to: number): Layer => img(src, from, to, { affine: OPEN });
+  const tag0 = tag;
   const raw = (x: number, y: number): [number, number] => [90 + x * 900 / 1024, 120 + y * 1350 / 1536];
   const toB = (x: number, y: number): [number, number] => onPlate(...raw(x, y));
+  const [k1x0, k1y0] = mapPoint(OPEN, ...raw(300, 410)), [k2x0, k2y0] = mapPoint(OPEN, ...raw(268, 1210));
   const [k1x, k1y] = toB(300, 410), [dx, dy] = toB(560, 770), [k2x, k2y] = toB(268, 1210), [px, py] = toB(600, 900), [ax, ay] = raw(560, 800);
-  const plateFrom = 4.45, reveal = 9.75, silence = v.l4!.at + 0.1, bridge = 24.05, knife = 28.3, endAt = 33.9;
+  const hookEnd = 2.0, plateFrom = 4.45, reveal = 9.75, silence = v.l4!.at + 0.1, bridge = 24.05, knife = 28.3, endAt = 33.9;
   const elsewhere = v.l4!.at + v.l4!.elsewhereAt!;
   const stat = (x: number, y: number, label: string, big: string, c: string): Layer[] => [
     { type: 'rect', from: silence + 0.6, to: bridge, x, y, w: 400, h: 190, color: '#FFF6E5', radius: 16, border: `4px solid ${c}`, opacity: [[silence + 0.6, 0], [silence + 0.9, 1]] },
@@ -212,11 +220,19 @@ export function b1Timeline(): { layers: Layer[]; end: EndCard; seconds: number }
   const ktop = 330 + KNIFE_DY, kh = Math.round(820 * 1080 / 1024);
   const lift: Affine = { s: 1, tx: 0, ty: KNIFE_DY };
   const layers: Layer[] = [
-    // 1 the real onion (frame 0), the promise: a slow push and drift, nothing generated
-    img('b1/onion.png', 0, plateFrom, { zoom: [1.22, 1], origin: [0.5, 0.35], dx: [[0, -30], [plateFrom, 0]], dy: [[0, 22], [plateFrom, 0]] }),
-    { type: 'rect', from: 0, to: plateFrom, x: 0, y: 230, w: 1080, h: 250, color: '#000', opacity: [[0, 0.45]] },
-    { type: 'text', from: 0, to: plateFrom, text: 'It takes two keys\nto make you cry.', x: 40, y: 262, w: 1000, size: 84, font: 'bold', color: '#fff', fade: 0.01 },
-    { type: 'text', from: 0, to: plateFrom, text: 'Photo: Ocdp, CC0, Wikimedia Commons', x: 40, y: 1540, w: 1000, size: 34, font: 'sans', color: '#fff', align: 'right', fade: 0.01 },
+    // 1 the hook (v3): the two-key diagram is on screen from frame 0, so the question is visible at once; key two stays on it
+    //   until the cut to the photograph at `hookEnd`. The same relay plate as every later state, at its own framing (the title sits above it).
+    plate0('b1/plate-hidden.png', 0, hookEnd),
+    plate0('b1/key2.png', 0, hookEnd),
+    { type: 'text', from: 0, to: hookEnd, text: 'It takes two keys\nto make you cry.', x: 40, y: 36, w: 1000, size: 76, font: 'bold', color: NAVY, fade: 0.01 },
+    tag0(0.25, hookEnd, 'KEY 1: alliinase', k1x0 - 250, k1y0 - 54, NAVY),
+    tag0(0.9, hookEnd, 'KEY 2: LFS', k2x0 - 40, k2y0 + 66, '#B07A00'),
+    note(0, hookEnd, 'Illustration, AI-generated diagram', 1612),
+    // the real onion: the promise, a slow push and drift, nothing generated
+    img('b1/onion.png', hookEnd, plateFrom, { zoom: [1.22, 1], origin: [0.5, 0.35], dx: [[hookEnd, -30], [plateFrom, 0]], dy: [[hookEnd, 22], [plateFrom, 0]], wipeIn: 0.3 }),
+    { type: 'rect', from: hookEnd, to: plateFrom, x: 0, y: 230, w: 1080, h: 250, color: '#000', opacity: [[0, 0.45]] },
+    { type: 'text', from: hookEnd + 0.1, to: plateFrom, text: 'Two enzymes,\nnot one.', x: 40, y: 262, w: 1000, size: 84, font: 'bold', color: '#fff', fade: 0.01 },
+    { type: 'text', from: hookEnd, to: plateFrom, text: 'Photo: Ocdp, CC0, Wikimedia Commons', x: 40, y: 1540, w: 1000, size: 34, font: 'sans', color: '#fff', align: 'right', fade: 0.01 },
     // 2 the relay plate, key two not drawn yet
     plate('b1/plate-hidden.png', plateFrom, bridge),
     tag(plateFrom + 0.3, bridge, 'KEY 1: alliinase', k1x - 250, k1y - 54, NAVY),
@@ -255,8 +271,12 @@ export function b1Timeline(): { layers: Layer[]; end: EndCard; seconds: number }
     tag(knife + 3.0, endAt, 'blunt: more, faster', 560, ktop + kh + 146, RED),
     note(knife, endAt, 'Wu et al. 2025, preprint arXiv:2505.06016;\nit measured droplets, not tears', 1540),
     // captions: the narration, line by line
-    ...B1_VO.flatMap((l): Layer[] => {
-      if (l.id !== 'l4') return [{ type: 'caption', from: l.at, to: l.at + l.seconds, text: l.text, y: 1650 }];
+    // l2's caption is held to the instant l3r's begins (a hard hand-over), so the ~0.5 s pause at 9.5 s no longer drops the text
+    ...B1_VO.flatMap((l, i): Layer[] => {
+      const next = B1_VO[i + 1];
+      const hold = l.id === 'l2' && next ? { to: next.at, fadeOut: 0.01 } : { to: l.at + l.seconds };
+      const join = l.id === 'l3r' ? { fadeIn: 0.01 } : {};
+      if (l.id !== 'l4') return [{ type: 'caption', from: l.at, text: l.text, y: 1650, ...hold, ...join } as Layer];
       const e = l.at + l.elsewhereAt!;
       return [{ type: 'caption', from: l.at, to: e - 0.15, text: l.text, y: 1650 }, { type: 'caption', from: e, to: l.at + l.seconds, text: 'The sulfur went elsewhere.', y: 1650 }];
     }),
@@ -264,7 +284,7 @@ export function b1Timeline(): { layers: Layer[]; end: EndCard; seconds: number }
   return {
     layers, seconds: 36.5,
     end: {
-      from: endAt, title: 'Sources', subtitle: '', bg: '#F6EBD3', ink: '#1E1B18', top: 230, image: { src: 'b1/end-knife.png', rect: [60, 1170, 960, 640], radius: 28 },
+      from: endAt, title: 'Sources', subtitle: '', bg: '#F6EBD3', ink: '#1E1B18', top: 215, brand: { icon: 'b1/recipefix-icon.svg', name: 'RecipeFix', line: B1_BRAND_LINE, top: 60 }, image: { src: 'b1/end-knife.png', rect: [60, 1170, 960, 640], radius: 28 },
       lines: [
         { text: 'LFS first reported by Imai et al., Nature 2002,', size: 44, gap: 14 }, { text: 'as described by Eady et al. 2008 (Imai not read)', size: 44, gap: 8 },
         { text: 'Eady et al., Plant Physiology 147:2096 (2008)', size: 44, gap: 22 }, { text: 'Wu et al. 2025, arXiv:2505.06016 (preprint read)', size: 44, gap: 22 },
@@ -342,6 +362,10 @@ export async function makeHybridOnion(opts: HybridOpts) {
     const d = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { encoding: 'utf8' }));
     if (Math.abs(d - l.seconds) > 0.05) throw new Error(`Narration ${l.id} is ${d.toFixed(3)} s, not the ${l.seconds} s the cut was timed to: re-measure and recut`);
   }
+  // the product mark, byte-pinned: copied beside the plates by hand from recipe-fix/src/assets/recipefix-icon.svg (what the web header renders)
+  const icon = path.join(plates, 'recipefix-icon.svg');
+  if (shaFile(icon) !== RECIPEFIX_ICON_SHA256) throw new Error(`The RecipeFix mark at ${icon} is not the pinned file (${RECIPEFIX_ICON_SHA256}); copy recipe-fix/src/assets/recipefix-icon.svg there`);
+  stage(st.pub, { 'b1/recipefix-icon.svg': icon });
   // end card picture: the knife illustration already in the film, cropped (no new generation)
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(plates, 'knife.png'), '-vf', 'crop=960:640:60:400', '-frames:v', '1', path.join(st.pub, 'b1/end-knife.png')]);
   const film = b1Timeline();

@@ -35,7 +35,8 @@ export interface TextLayer {
 export interface RectLayer { type: 'rect'; from: number; to: number; x: number; y: number; w: number; h: number; color: string; opacity?: Keys; radius?: number; border?: string }
 export interface DropletLayer { type: 'droplets'; from: number; to: number; x: number; y: number; n: number; seed: number; spread: number; speed: number; color?: string }
 export interface ArrowLayer { type: 'arrow'; from: number; to: number; d: string; draw: number; color?: string; width?: number; dash?: boolean }
-export interface CaptionLayer { type: 'caption'; from: number; to: number; text: string; y?: number }
+/** `fadeIn` / `fadeOut`: seconds (default 0.12); a tiny value is a hard cut, so two captions can hand over with no dark gap. */
+export interface CaptionLayer { type: 'caption'; from: number; to: number; text: string; y?: number; fadeIn?: number; fadeOut?: number }
 /** A recomposite applied to a whole layer about the frame's top-left: scale `s`, then move by (tx, ty) px. A note, a plate overlay or a tracked card wrapped in the SAME affine as the picture under it stays glued to it. */
 export interface Affine { s: number; tx: number; ty: number }
 /** The affine that scales about the point (ox, oy), given as fractions of the 1080x1920 frame. */
@@ -45,7 +46,9 @@ export const mapPoint = (a: Affine, x: number, y: number): [number, number] => [
 export type Layer = (MediaLayer | NoteLayer | TextLayer | RectLayer | DropletLayer | ArrowLayer | CaptionLayer) & { affine?: Affine };
 export type EndLine = string | { text: string; size: number; bold?: boolean; gap?: number };
 /** `image`: a picture under the text (lower half of the frame), `top`: where the title starts. */
-export interface EndCard { from: number; title: string; subtitle: string; lines: EndLine[]; bg?: string; accent?: string; ink?: string; top?: number; image?: { src: string; rect: [number, number, number, number]; radius?: number } }
+/** `brand`: the real product mark (a staged image) beside the wordmark in the product's heading face, a line under the picture. */
+export interface EndBrand { icon: string; name: string; line: string; top?: number }
+export interface EndCard { from: number; title: string; subtitle: string; lines: EndLine[]; brand?: EndBrand; bg?: string; accent?: string; ink?: string; top?: number; image?: { src: string; rect: [number, number, number, number]; radius?: number } }
 /** `draftLabel`: an unapproved preview carries this banner on every frame. */
 export interface HybridFilmProps { layers: Layer[]; end: EndCard; audio: string | null; draftLabel?: string }
 
@@ -169,7 +172,7 @@ const Text: React.FC<{ l: TextLayer; t: number }> = ({ l, t }) => {
   );
 };
 const Caption: React.FC<{ l: CaptionLayer; t: number }> = ({ l, t }) => {
-  const op = clamp((t - l.from) / 0.12) * clamp((l.to - t) / 0.12);
+  const op = clamp((t - l.from) / (l.fadeIn ?? 0.12)) * clamp((l.to - t) / (l.fadeOut ?? 0.12));
   return (
     <div style={{ position: 'absolute', left: 40, right: 40, top: l.y ?? 1500, display: 'flex', justifyContent: 'center', opacity: op }}>
       <div style={{ fontFamily: 'Inter', fontWeight: 600, fontSize: 46, lineHeight: 1.2, color: '#FFF6E6', textAlign: 'center', padding: '12px 28px', borderRadius: 26, background: 'rgba(8,12,24,0.74)', whiteSpace: 'pre-line' }}>{l.text}</div>
@@ -214,6 +217,15 @@ export const HybridFilm: React.FC<HybridFilmProps> = ({ layers, end, audio, draf
       })}
       <div style={{ position: 'absolute', inset: 0, background: end.bg ?? '#0B1220', opacity: 0.97 * e }} />
       {end.image && <Img src={staticFile(end.image.src)} style={{ position: 'absolute', left: end.image.rect[0], top: end.image.rect[1], width: end.image.rect[2], height: end.image.rect[3], objectFit: 'cover', borderRadius: end.image.radius ?? 0, opacity: e }} />}
+      {end.brand && (
+        <>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: end.brand.top ?? 64, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 24, opacity: e }}>
+            <Img src={staticFile(end.brand.icon)} style={{ width: 104, height: 104 }} />
+            <div style={{ fontFamily: "'Instrument Serif'", fontWeight: 600, fontSize: 96, lineHeight: 1.0, letterSpacing: '-0.01em', color: end.ink ?? '#FFF6E6' }}>{end.brand.name}</div>
+          </div>
+          <div style={{ position: 'absolute', left: 40, right: 40, top: 1838, textAlign: 'center', opacity: e, fontFamily: 'Inter', fontWeight: 600, fontSize: 42, lineHeight: 1.2, color: end.ink ?? '#FFF6E6' }}>{end.brand.line}</div>
+        </>
+      )}
       <div style={{ position: 'absolute', left: 40, right: 40, top: end.top ?? 560, textAlign: 'center', opacity: e, color: end.ink ?? '#FFF6E6' }}>
         <div style={{ fontFamily: "'Instrument Serif'", fontSize: 140, lineHeight: 1.0 }}>{end.title}</div>
         {end.subtitle && <div style={{ fontFamily: 'Inter', fontWeight: 600, fontSize: 52, marginTop: 24, color: end.accent ?? '#E8A184' }}>{end.subtitle}</div>}
