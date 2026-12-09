@@ -5,7 +5,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { publicationDigest, type PublicationSnapshot } from './publicationApproval.js';
 import { requireProductionReview, productionMediaDigest, type ProductionReview } from './creative/productionReview.js';
-import { legacyHybridMediaProblems } from './production/reviewReceipt.js';
+import { legacyEvidenceOf, legacyHybridMediaProblems } from './production/reviewReceipt.js';
 
 export interface GeneratedProductionReview {
   schema: 1;
@@ -51,7 +51,7 @@ function sign(value: unknown, key: string | undefined): string {
  */
 export function createGeneratedProductionReview(item: Record<string, unknown>, snapshot: PublicationSnapshot, review: ProductionReview, owner: string, key: string | undefined, now = Date.now()): GeneratedProductionReview {
   if (!item.id || !owner?.trim() || owner === 'dev@localhost') fail('an authenticated real owner is required');
-  const legacy = legacyHybridMediaProblems(snapshot.media);
+  const legacy = legacyHybridMediaProblems(snapshot.media, legacyEvidenceOf(snapshot.payload.disclosures));
   if (legacy.length) fail(legacy.join(' '));
   const { binding, digest } = subject(item, snapshot);
   requireProductionReview(review, 'final_media', { media: binding.media, moving: binding.moving, now });

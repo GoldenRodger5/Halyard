@@ -8,7 +8,8 @@
  *     This is the only place a model becomes production-eligible, and it is verified with an HMAC under its own domain, so a
  *     string in a receipt (the old `humanReview` prefix) cannot do it.
  *  3. The historical legacy table: candidates cut from the producer's own `selection.json` before shot acceptance existed.
- *     They stay as archived bytes; they can never qualify, be reviewed into a publication, or be imported as finished.
+ *     They stay as archived bytes and are refused. Only A1 v2 and B1 v5 (inputs still pinned) may qualify, and only with an independent
+ *     receipt over those inputs and the exact final file; A1 v1 and B1 v1-v4 never.
  *
  * The owner HMAC publication approval (publicationApproval.ts) is a separate, later decision and is not touched here.
  */
@@ -174,11 +175,75 @@ export const LEGACY_HYBRID_OUTPUTS: readonly LegacyHybridOutput[] = Object.freez
   { proof: 'b1', candidate: 'v5-candidate', outputSha256: '78a7d7780c65bc097cd7d77e01c0e66fc4d5d8864389c04f6ac463e7cee0a127', inputsSha256: '9ab2a0e916009d2fc42fead3cab3046aa7f85ce7ca6b33422326b8c5c79c7962' },
 ].map((e) => Object.freeze(e) as LegacyHybridOutput));
 
+/** The scope an independent receipt must carry to lift the refusal of ONE pinned archived render. Distinct from shot acceptance: it accepts no new shot. */
+export const LEGACY_HISTORICAL_SCOPE = 'legacy_hybrid_historical_bytes' as const;
+export const LEGACY_HISTORICAL_SUBJECT_KIND = 'legacy_hybrid_historical_binding' as const;
+
+/**
+ * What an independent reviewer was shown for an archived render: the exact final file, the pinned inputs that produced it
+ * (`inputsSha256` covers takes, trims, narration, derived media and product: the row's own pin) and the plan and renderer the
+ * reviewer examined. Plan and renderer moved after the historical renders, so the table cannot pin them; the receipt binds them.
+ */
+export interface LegacyHistoricalBinding {
+  proof: 'a1' | 'b1';
+  candidate: string;
+  outputSha256: string;
+  inputsSha256: string;
+  planSha256: string;
+  rendererSha256: string;
+}
+export interface LegacyHistoricalEvidence {
+  binding: LegacyHistoricalBinding;
+  /** The independent review receipt. Written by a reviewer; nothing in this repo mints one. */
+  receipt: unknown;
+  /** Who produced the archived render; the reviewer must be somebody else. */
+  producerId: string;
+}
+const BINDING_KEYS = ['proof', 'candidate', 'outputSha256', 'inputsSha256', 'planSha256', 'rendererSha256'] as const;
+/** Canonical subject hash: fixed key order, so the same binding always hashes the same. */
+export const legacyHistoricalSubjectSha256 = (b: LegacyHistoricalBinding): string =>
+  createHash('sha256').update(JSON.stringify(BINDING_KEYS.map((k) => [k, b[k]]))).digest('hex');
+export const legacyHistoricalExamined = (b: LegacyHistoricalBinding): Array<{ id: string; sha256: string }> => [
+  { id: 'final', sha256: b.outputSha256 },
+  { id: 'inputs', sha256: b.inputsSha256 },
+  { id: 'plan', sha256: b.planSha256 },
+  { id: 'renderer', sha256: b.rendererSha256 },
+];
+
+function legacyEvidenceProblems(row: LegacyHybridOutput, evidence: readonly LegacyHistoricalEvidence[] | undefined, now?: number): string[] {
+  const label = `${row.proof.toUpperCase()}-${row.candidate ?? 'final'}`;
+  if (!row.inputsSha256) return [`${label} is archive-only: the inputs that produced it were superseded, so no receipt can qualify it.`];
+  const mine = (evidence ?? []).filter((e) => e?.binding?.proof === row.proof && e.binding.candidate === row.candidate);
+  if (!mine.length) return [`${label} (${row.outputSha256.slice(0, 12)}) can qualify only with an independent_review_receipt over the pinned historical inputs that produced it (takes, trims, narration, derived media, plan, renderer) and the exact final file; none was supplied.`];
+  const why: string[] = [];
+  for (const e of mine) {
+    const b = e.binding, p: string[] = [];
+    for (const k of ['outputSha256', 'inputsSha256', 'planSha256', 'rendererSha256'] as const) if (!isFullSha256(b[k])) p.push(`${k} must be a full sha256`);
+    if (b.outputSha256 !== row.outputSha256) p.push('the bound final file is not these archived bytes');
+    if (b.inputsSha256 !== row.inputsSha256) p.push('the bound inputs are not the pinned historical inputs that produced this render');
+    if (!p.length) p.push(...independentReviewReceiptProblems(e.receipt, { scope: LEGACY_HISTORICAL_SCOPE, subject: { kind: LEGACY_HISTORICAL_SUBJECT_KIND, sha256: legacyHistoricalSubjectSha256(b) }, producerId: e.producerId ?? '', examined: legacyHistoricalExamined(b), now }));
+    if (!p.length) return [];
+    why.push(...p);
+  }
+  return [`${label} receipt does not hold: ${why.join('; ')}.`];
+}
+
 /**
  * Qualification and the generated-production review call this with the exact media they were handed. A legacy candidate is a
- * producer-selected render nobody independently accepted: it is refused here whatever else is attached to it.
+ * producer-selected render nobody independently accepted: it is refused unconditionally, EXCEPT that an archived render whose
+ * producing inputs are still pinned in the table (A1 v2, B1 v5) qualifies when an independent receipt binds those inputs and the
+ * exact final file. Every other legacy hash stays refused whatever else is attached to it.
  */
-export function legacyHybridMediaProblems(media: ReadonlyArray<{ sha256?: unknown }> | undefined): string[] {
+export function legacyHybridMediaProblems(media: ReadonlyArray<{ sha256?: unknown }> | undefined, evidence?: readonly LegacyHistoricalEvidence[], now?: number): string[] {
   const hits = (media ?? []).flatMap((m) => LEGACY_HYBRID_OUTPUTS.filter((e) => e.outputSha256 === m?.sha256));
-  return hits.map((e) => `Media is the legacy producer-selected hybrid render ${e.proof.toUpperCase()}${e.candidate ? `-${e.candidate}` : '-final'} (${e.outputSha256.slice(0, 12)}). It was never independently accepted and cannot qualify or be published; a new render needs a new independent shot acceptance.`);
+  return hits.flatMap((e) => {
+    const cannot = `Media is the legacy producer-selected hybrid render ${e.proof.toUpperCase()}${e.candidate ? `-${e.candidate}` : '-final'} (${e.outputSha256.slice(0, 12)}). It was never independently accepted and cannot qualify or be published; a new render needs a new independent shot acceptance.`;
+    const problems = legacyEvidenceProblems(e, evidence, now);
+    return problems.length ? [e.inputsSha256 ? `${cannot} ${problems.join(' ')}` : cannot] : [];
+  });
 }
+/** Where the downstream gates look for a legacy receipt: `disclosures.legacyHistoricalReceipts` on the snapshot being qualified. */
+export const legacyEvidenceOf = (disclosures: unknown): LegacyHistoricalEvidence[] => {
+  const v = (disclosures as { legacyHistoricalReceipts?: unknown } | null | undefined)?.legacyHistoricalReceipts;
+  return Array.isArray(v) ? (v as LegacyHistoricalEvidence[]) : [];
+};
