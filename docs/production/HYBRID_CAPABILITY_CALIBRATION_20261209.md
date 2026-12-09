@@ -44,4 +44,4 @@ The ledger has no per-film key, so the $2.53 of pictures cannot be split between
 
 ## Latest candidate hashes
 - A1 v2: `245339482f80fe8820a2023e5fd618d5d9d411c3437f1ba8bb9a7830fafbf432`.
-- B1 v4: `b40e1d231e324f90aa12eeadb530acc03f7280e254d6a7ccc152188ae89784a3`. B1 v5: see `FIXPASS_V5.md` for the full sha256 (recorded after the render).
+- B1 v4: `b40e1d231e324f90aa12eeadb530acc03f7280e254d6a7ccc152188ae89784a3`. B1 v5: `78a7d7780c65bc097cd7d77e01c0e66fc4d5d8864389c04f6ac463e7cee0a127` (unscored candidate; `FIXPASS_V5.md`). Proof C rough cut v1: `4f8b80a2a31be7860ae88ba2b9102dc1b62c56d53cce39ad6b375cfc2b653a14` (unapproved).
