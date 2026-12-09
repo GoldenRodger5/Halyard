@@ -1,0 +1,53 @@
+# Owner checklist: RecipeFix campaign v1 (one session, about 90 minutes)
+
+Nothing is approved, scheduled or published. Open `index.html` beside this file. Tick nothing on anyone's behalf; every box below is yours.
+
+## 1. Listen to every film (13, plus 2 optional)
+
+Headphones, then a phone speaker. Pass only if you would be happy to hear it in a feed; otherwise write FIX and the time. The voice is synthetic (Kokoro); the end card says so.
+
+| Done | Film | Length | What to listen for |
+|---|---|---|---|
+| [ ] | W1 Mon: Pip and the half egg | 30.7 s | Pip voice; "weigh it", "about 50 g"; the line "half the weight". |
+| [ ] | W1 Wed: RecipeFix product intro | 33.7 s | Voice and pace over the app screens; "Ingredients and steps, rewritten"; the Plus line. |
+| [ ] | W1 Fri: Which one is not a berry | 30.4 s | Quiz pace; "botanically"; the reveal that strawberry is not a berry. |
+| [ ] | W2 Mon: Pip and the three-minute rest | 28.7 s | The 3:00 timer beats; "145 degrees F" and "rest three minutes". |
+| [ ] | W2 Wed: Before and after | 25.3 s | The flour swap and "two more batches" lines; pace over the screen. |
+| [ ] | W2 Fri: The tomato that went to court | 39.8 s | "Nix v. Hedden", 1893; "botanically a fruit, legally a vegetable". |
+| [ ] | W3 Mon: Pip and the board that would not stay | 30.9 s | The damp paper towel step; Pip lines; sound effects. |
+| [ ] | W3 Wed: Plan your dinners | 22.3 s | Plan your dinners wording; "Plus"; the free list line. |
+| [ ] | W3 Fri: Which one is a true nut | 37.3 s | "drupes, not true nuts"; the 5 second pause; "hazelnut". |
+| [ ] | W4 Mon: The popsicle and the patent | 39.8 s | "Epperson" and "Eppsicle"; "Pop's 'sicles"; the 1923 patent line. |
+| [ ] | W4 Wed: The Cook with AI story | 38.7 s | "38 g protein, 641 calories" read as an estimate; "Plus"; the test-image disclosure. |
+| [ ] | W4 Fri: Pip reads the whole recipe (pilot) | 69.1 s | The 65 to 90 s pilot: pacing over a long film; "SURPRISE"; the recipe steps read out. |
+| [ ] | W4 Sun: Reel cut, mid-week extra (week-4 extra) | 18.2 s | Same checks as the before-and-after film: flour, "three batches". |
+
+- Optional A1 "The Note" (door 8.3 to 9.6 s, chews 10.4, 11.1, 11.8 s, click 12.8 s) and B1 "Onion's Second Key" ("alliinase" about 4.5 to 9.5 s, last line 28.45 s): use `OWNER_LISTENING_SHEET_20261209.md`. A1 v2 and B1 v5 can qualify only with an independent receipt over their pinned historical inputs; none exists, so they stay swaps on hold.
+
+## 2. Watch the 13 films once at full speed
+
+- [ ] Frame 0 reads as a complete cover; captions never cover the subject; the last line is not clipped; "Voiceover is synthetic." is readable at the end.
+- [ ] Product films only (intro, before and after, plan your dinners, Cook with AI, reel cut): screens match the real app and the claims below.
+
+## 3. Look at the 4 carousels and 4 images on a phone
+
+- [ ] Carousels: adapted (7), halve (7), grocery (6; slides 4 and 5 are typeset and labelled), Cook with AI (6). Each slide readable at phone size, footnotes present, order correct.
+- [ ] Images 1 to 4, both sizes. Read the alt text in the index for each and change any wording you dislike.
+- [ ] Optional: pan-areas and safe-temperatures carousels.
+
+## 4. Approve or change the text (12 posts)
+
+- [ ] Three posts were rewritten and independently scored: x05 (witty, 9.0), x11 (pan-area fact, 9.5), x12 (question, 8.5). The originals are kept in the manifest record.
+- [ ] Read x04, x06, x08 and x09 with care: a second reviewer scored them below 8.5 (8.0, 7.5, 6.5, 8.0) though the ledger set review passed 9.0. A privacy-scoped rewrite of x08 scored 7.0 and was NOT adopted.
+- [ ] x07: confirm the 41 ingredient lines against the live landing before it goes out.
+
+## 5. Decide
+
+- [ ] Product share is 58% by piece against a two-thirds non-product target: choose a lever from the calendar (optional carousels, hold product texts, more non-product texts).
+- [ ] Platform-native AI labels (TikTok, Instagram, YouTube) are set at upload; you confirm them.
+- [ ] Accounts: TikTok @recipefix, Instagram @recipe.fix, YouTube @recipefix, X @Recipe_Fix, Threads @recipe.fix come from the repo registry (August 2026); confirm they are the intended accounts and that the Blotato map matches before any canary.
+- [ ] Privacy line on the Cook with AI carousel last slide and film: "Photos are read to see what is in them, then discarded. RecipeFix never saves them." is the approved claim C11; the Privacy page also says the AI provider may keep request data for up to 30 days. Decide whether the wording stays.
+
+## What stays held until you do the above
+
+- Every placement (85) is `pending`. Publication also needs your signed publication approval and the first-publication canary; this packet is neither.

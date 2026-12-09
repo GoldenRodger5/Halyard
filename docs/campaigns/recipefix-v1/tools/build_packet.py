@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Writes the owner approval packet (index.html + OWNER_CHECKLIST) and the calendar proposal from the manifest. Read-only on media.
+usage: build_packet.py PACKET_DIR MANIFEST.json DOCS_DIR
+"""
+import html, json, os, re, sys, collections
+from urllib.parse import quote
+
+DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+e = html.escape
+furl = lambda p: 'file://' + quote(p)
+HYB = '/Volumes/T9/Halyard-media/claude-20261208-hybrid-studio'
+HINTS = {  # words and moments to listen for, taken from each film's own on-screen text
+ 'half-egg': 'Pip voice; "weigh it", "about 50 g"; the line "half the weight".', 'product-intro': 'Voice and pace over the app screens; "Ingredients and steps, rewritten"; the Plus line.',
+ 'berry-trivia': 'Quiz pace; "botanically"; the reveal that strawberry is not a berry.', 'three-minute-rest': 'The 3:00 timer beats; "145 degrees F" and "rest three minutes".',
+ 'before-after': 'The flour swap and "two more batches" lines; pace over the screen.', 'tomato-court': '"Nix v. Hedden", 1893; "botanically a fruit, legally a vegetable".',
+ 'pip-board': 'The damp paper towel step; Pip lines; sound effects.', 'one-week-one-list': 'Plan your dinners wording; "Plus"; the free list line.',
+ 'nut-puzzle': '"drupes, not true nuts"; the 5 second pause; "hazelnut".', 'popsicle-story': '"Epperson" and "Eppsicle"; "Pop\'s \'sicles"; the 1923 patent line.',
+ 'cook-with-ai-story': '"38 g protein, 641 calories" read as an estimate; "Plus"; the test-image disclosure.', 'reel-extra': 'Same checks as the before-and-after film: flour, "three batches".',
+ 'pilot': 'The 65 to 90 s pilot: pacing over a long film; "SURPRISE"; the recipe steps read out.'}
+
+def main(packet, manifest, docs):
+    m = json.load(open(manifest))
+    inv = json.load(open(f'{packet}/inventory.json'))
+    qc = {q['folder']: q for q in json.load(open(f'{packet}/qc/video_qc.json'))}
+    titles = {}
+    for s in inv['slots']:
+        titles[re.sub(r'^(w\d)-(mon|tue|wed|thu|fri|sat|sun)-', r'\1-', s['id'])] = s['title']
+    groups = collections.OrderedDict()
+    for p0 in m['placements']:
+        if p0['variant'] == 'text': titles[p0['contentId'].replace('rfv1-', '')] = re.sub(r'^w\d-', '', p0['contentId'].replace('rfv1-', '')) + ': ' + (p0['copyTemplate'] if 'copyTemplate' in p0 else p0['copy'])[:60].rstrip() + '...'
+    for p in m['placements']:
+        groups.setdefault(p['contentId'], []).append(p)
+    def key(cid):
+        p = groups[cid][0]
+        return (p['week'] or 9, DAYS.index(p['day']) if p['day'] else 9, 0 if p['variant'].endswith('_9x16') else 1 if 'carousel' in p['variant'] else 2 if 'image' in p['variant'] else 3, cid)
+    order = sorted(groups, key=key)
+    kind = lambda p: 'video' if p['variant'].endswith('_9x16') else 'carousel' if 'carousel' in p['variant'] else 'image' if 'image' in p['variant'] else 'text'
+    planned = [c for c in order if not groups[c][0].get('optional')]
+    n_prod = sum(1 for c in planned if groups[c][0]['productLed'])
+    # ---------------- calendar markdown
+    L = ['# RecipeFix campaign v1: four-week calendar PROPOSAL (2026-12-09)', '',
+         'Status: PROPOSAL. Nothing here is approved, scheduled or published; every placement is `humanApprovalStatus: pending` in `CAMPAIGN_MANIFEST_20261209.json`. Days are for the owner to move.',
+         'Authority: `docs/RECIPEFIX_CAMPAIGN_V1_20261208.md` (set and order), `docs/DISTRIBUTION_QUALIFICATION_20261208.md` (per-platform rules), `FINAL_PRODUCT_CAMPAIGN_CLOSURE_20261209.md` H3.', '',
+         '## Rules this calendar keeps', '',
+         '- Video on Mon, Wed and Fri of weeks 1 to 4 (12 slots). The 13th video (`w4-reel-extra`, the Reel cut) is an EXPLICIT week-4 extra on Sunday.',
+         '- **No product-led piece on two days running.** Product-led pieces sit only on Wed, Fri and Sun; Mon, Tue, Thu and Sat carry brand, useful or witty pieces. Checked by `campaignManifest.test.ts`.',
+         '- One placement per account and asset: the X and Threads copies of an image that a text post already carries are not posted twice (image 2 goes to X and Threads through the week-2 Wednesday text post only).',
+         '- X text goes first; the Threads copy follows it. Videos: the same file to TikTok, Instagram Reels and YouTube Shorts on the same day (three accounts, no duplicate within one).',
+         '- A1 "The Note" and B1 "The Onion\'s Second Key" appear ONLY as optional swaps for a brand slot (Mon or Fri video), after the owner has listened and an independent receipt exists (see the packet checklist). They are not scheduled.', '',
+         '## Weeks', '']
+    for w in (1, 2, 3, 4):
+        L += [f'### Week {w}', '', '| Day | Piece | Type | Where (account) | Product-led | Score | Holds |', '|---|---|---|---|---|---|---|']
+        for d in DAYS:
+            for c in planned:
+                g = groups[c]; p = g[0]
+                if p['week'] != w or p['day'] != d: continue
+                where = ', '.join(f"{x['platform']} {x['account']['handle']}" for x in g)
+                tag = ' (WEEK-4 EXTRA)' if c == 'rfv1-w4-reel-extra' else ''
+                rv = p['review']; hold = '; '.join(h.split('.')[0][:70] for h in p['holds'][:2])
+                L.append(f"| {d} | {titles.get(c.replace('rfv1-', ''), c)}{tag} | {kind(p)} | {where} | {'yes' if p['productLed'] else 'no'} | {rv['total']} | {e(hold)} |")
+        L.append('')
+    nv = sum(1 for c in planned if kind(groups[c][0]) == 'video'); pv = sum(1 for c in planned if kind(groups[c][0]) == 'video' and groups[c][0]['productLed'])
+    kinds = collections.Counter((kind(groups[c][0]), groups[c][0]['productLed']) for c in planned)
+    L += ['## Mix (by piece, 33 planned)', '',
+          f'- Product-led pieces: **{n_prod} of {len(planned)} ({100*n_prod/len(planned):.0f}%)**; useful, witty or entertaining: {len(planned)-n_prod} ({100*(len(planned)-n_prod)/len(planned):.0f}%).',
+          f"- Videos: {pv} of {nv} product-led ({100*pv/nv:.0f}%), close to the one-third target. Carousels: {kinds[('carousel',True)]} of 4 product-led. Images: {kinds[('image',True)]} of 4. Text posts: {kinds[('text',True)]} of 12 (the 12 campaign texts were all product posts; three were rewritten into a witty observation, a pan-area fact and a question).",
+          '- **This does NOT reach two thirds non-product.** The set the owner planned is 58% product by piece because all 12 campaign texts and 3 of 4 carousels sell the product. Levers, owner decision: (a) add the two optional utility carousels (pan areas, safe temperatures) on Thursdays of weeks 1 and 3; (b) hold back product text posts (x04, x09, x07) for week 5; (c) rewrite more texts from the 7 pilot text posts that are not product (they would need independent scoring). None is done here.', '',
+          '## Optional additions and swaps (not scheduled)', '',
+          '- Carousel "Pan math" (`carousel-pan-areas`, 8.75) and carousel "Three numbers, six food groups" (`carousel-know-your-number`, 8.75): utility, no product; slot on a Thursday if wanted. The pan carousel pairs with the week-2 pan-area text (x11).',
+          '- A1 and B1: swap for a Mon or Fri brand video only after human listening plus a receipt; both have no approved copy yet.', '',
+          '## Platform notes (from the adapters and qualification doc)', '',
+          '- TikTok: manual upload or draft until the app leaves sandbox. Instagram Reels 3 to 900 s in the adapter; YouTube Shorts up to 180 s (`youtube/variant.ts`), so the 69 s pilot is a Short; TikTok 3 to 600 s. All 13 films are 1080x1920 at 30 fps.',
+          '- X: text or one image now (video upload unverified); X length counts a URL as 23. Threads: text and one image, 500 characters. Carousels are Instagram only (JPEG derivatives, originals kept).',
+          '- Links: captions on TikTok, Reels and Shorts carry plain `recipefix.app`; the UTM destination is for the bio or description link. Every URL carries `utm_source` (platform), `utm_medium=organic_social`, `utm_campaign=recipefix_v1`, `utm_content` (content id).',
+          '- Accounts (configured registry, not re-verified live): TikTok @recipefix, Instagram @recipe.fix, YouTube @recipefix, X @Recipe_Fix, Threads @recipe.fix. Pinterest and Bluesky are out of this campaign; no account is configured for them here.', '']
+    open(f'{docs}/CALENDAR_PROPOSAL_20261209.md', 'w').write('\n'.join(L))
+    # ---------------- html
+    css = 'body{font:15px/1.45 system-ui;margin:24px auto;max-width:1100px;padding:0 16px;color:#222}h1{font-size:24px}h2{margin-top:32px;border-bottom:2px solid #eee}.card{border:1px solid #ddd;border-radius:8px;padding:12px;margin:12px 0}.hold{color:#9a3b00}.ok{color:#14661f}code{font-size:12px;background:#f4f4f4;padding:1px 4px}.sl img{height:180px;margin:2px;border:1px solid #ccc}video{max-width:260px;margin-right:8px;vertical-align:top}.small{font-size:12px;color:#555}.tag{display:inline-block;padding:1px 6px;border-radius:4px;background:#eee;font-size:12px;margin-right:4px}.p{background:#ffe8cc}.n{background:#d8f2dc}'
+    H = [f'<!doctype html><meta charset="utf-8"><title>RecipeFix campaign v1: owner approval packet</title><style>{css}</style>',
+         '<h1>RecipeFix campaign v1: owner approval packet (2026-12-09)</h1>',
+         '<p><b>Nothing here is approved, scheduled or published.</b> Every placement is <code>pending</code>. Reviewers cannot hear audio: you must listen to all 13 films. Scores are independent-review scores recorded in the critique ledger; they are not approval.</p>',
+         '<h2>Start here</h2><ul>',
+         f'<li><a href="{furl(packet + "/OWNER_CHECKLIST_20261209.md")}">One-page checklist: exactly what to watch, listen to and approve</a></li>',
+         f'<li><a href="{furl(HYB + "/OWNER_LISTENING_SHEET_20261209.md")}">Listening sheet for the optional hybrid films A1 and B1</a> and <a href="{furl(HYB + "/OWNER_GALLERY_20261209.md")}">hybrid gallery</a></li>',
+         f'<li><a href="{furl("/Volumes/T9/Halyard-media/claude-20261208-owner-gallery/index.html")}">Ledger-generated owner gallery (2026-12-08, every finding)</a>; the machine-readable <a href="{furl("/Users/isaacmineo/PROJECT_2025/halyard-proofs-20261208/docs/campaigns/recipefix-v1/CAMPAIGN_MANIFEST_20261209.json")}">manifest</a> and <a href="{furl("/Users/isaacmineo/PROJECT_2025/halyard-proofs-20261208/docs/campaigns/recipefix-v1/CALENDAR_PROPOSAL_20261209.md")}">calendar</a></li>',
+         f'<li>Technical QC stills: <a href="{furl(packet + "/qc/sheet1.jpg")}">films 1 to 7</a>, <a href="{furl(packet + "/qc/sheet2.jpg")}">films 8 to 13</a> (frame 0, middle, last frame); <a href="{furl(packet + "/qc/video_qc.json")}">ffprobe and loudness data</a></li></ul>']
+    H.append(f'<p>Planned: {len(planned)} pieces, {n_prod} product-led ({100*n_prod//len(planned)}%). See the calendar for the mix and the levers.</p><h2>Pieces in posting order</h2>')
+    for c in order:
+        g = groups[c]; p = g[0]; k = kind(p)
+        wk = f"Week {p['week']} {p['day']}" if p['week'] else 'Optional'
+        H.append(f'<div class="card"><b>{e(wk)}: {e(titles.get(c.replace("rfv1-", ""), c))}</b> <span class="tag {"p" if p["productLed"] else "n"}">{"product" if p["productLed"] else "no product"}</span><span class="tag">{k}</span> <span class="tag">{e(p["qualificationStatus"])}</span><br>')
+        H.append('<span class="small">' + ', '.join(f"{x['platform']} {e(str(x['account']['handle']))}" for x in g) + f' | CTA: {e(p["cta"])} | <code>{e(p["destinationUrl"])}</code></span><br>')
+        if k == 'video':
+            f = p['assetFiles'][0]; qd = p['qc']
+            H.append(f'<video controls preload="none" src="{furl(f["path"])}"></video><div class="small">{os.path.basename(f["path"])}<br>sha256 <code>{f["sha256"]}</code><br>{qd.get("width")}x{qd.get("height")} @ {qd.get("fps")} fps, {qd.get("durationSeconds")} s, {qd.get("lufs")} LUFS, audio {qd.get("audio")}; technical QC {"PASS" if qd.get("passed") else "see note"}</div>')
+        elif k in ('carousel', 'image'):
+            H.append('<div class="sl">' + ''.join(f'<a href="{furl(f["path"])}"><img src="{furl(f["path"])}" loading="lazy"></a>' for f in p['assetFiles']) + '</div>')
+            H.append(f'<div class="small">asset set sha256 <code>{p["assetSha256"]}</code><br>Instagram JPEG derivative set sha256 <code>{p.get("derivativeSha256")}</code> (originals untouched)</div>')
+            at = p.get('altText'); H.append('<details><summary>Alt text</summary>' + ('<ol>' + ''.join(f'<li>{e(a)}</li>' for a in at) + '</ol>' if isinstance(at, list) else f'<p>{e(str(at))}</p>') + '</details>')
+        else:
+            H.append(f'<blockquote>{e(p["copy"])}</blockquote>')
+            H.append('<div class="small">' + ''.join(f"{x['platform']}: {x['qc']['chars']} chars (limit {x['qc']['limit']}); " for x in g) + (f'rewrite of {p["textRewrite"]["replaces"]}: {p["textRewrite"]["originalScore"]} to {p["textRewrite"]["score"]}' if p.get('textRewrite') else '') + '</div>')
+        if k != 'text' and p.get('copy'): H.append(f'<details><summary>Caption (sha256 {p["copySha256"][:12]})</summary><p>{e(p["copy"])}</p></details>')
+        H.append(f'<div class="small">Score {p["review"]["total"]} ({e(str(p["review"]["reviewedFile"]))}) | rights: {e(p["rights"]["summary"][:160])}</div>')
+        for h in p['holds']: H.append(f'<div class="hold small">HOLD: {e(h)}</div>')
+        H.append('</div>')
+    H.append('<p class="small">Generated by docs/campaigns/recipefix-v1/tools/build_packet.py from the manifest. Not edited by hand.</p>')
+    open(f'{packet}/index.html', 'w').write('\n'.join(H))
+    # ---------------- checklist
+    C = ['# Owner checklist: RecipeFix campaign v1 (one session, about 90 minutes)', '',
+         'Nothing is approved, scheduled or published. Open `index.html` beside this file. Tick nothing on anyone\'s behalf; every box below is yours.', '',
+         '## 1. Listen to every film (13, plus 2 optional)', '',
+         'Headphones, then a phone speaker. Pass only if you would be happy to hear it in a feed; otherwise write FIX and the time. The voice is synthetic (Kokoro); the end card says so.', '',
+         '| Done | Film | Length | What to listen for |', '|---|---|---|---|']
+    for c in planned:
+        p = groups[c][0]
+        if kind(p) != 'video': continue
+        t = titles.get(c.replace('rfv1-', ''), c); d = p['qc']['durationSeconds']
+        hint = HINTS.get(re.sub(r'^w\d-', '', c.replace('rfv1-', '')), '')
+        C.append(f"| [ ] | W{p['week']} {p['day']}: {t}{' (week-4 extra)' if c == 'rfv1-w4-reel-extra' else ''} | {d:.1f} s | {hint} |")
+    C += ['', '- Optional A1 "The Note" (door 8.3 to 9.6 s, chews 10.4, 11.1, 11.8 s, click 12.8 s) and B1 "Onion\'s Second Key" ("alliinase" about 4.5 to 9.5 s, last line 28.45 s): use `OWNER_LISTENING_SHEET_20261209.md`. A1 v2 and B1 v5 can qualify only with an independent receipt over their pinned historical inputs; none exists, so they stay swaps on hold.', '',
+         '## 2. Watch the 13 films once at full speed', '',
+         '- [ ] Frame 0 reads as a complete cover; captions never cover the subject; the last line is not clipped; "Voiceover is synthetic." is readable at the end.',
+         '- [ ] Product films only (intro, before and after, plan your dinners, Cook with AI, reel cut): screens match the real app and the claims below.', '',
+         '## 3. Look at the 4 carousels and 4 images on a phone', '',
+         '- [ ] Carousels: adapted (7), halve (7), grocery (6; slides 4 and 5 are typeset and labelled), Cook with AI (6). Each slide readable at phone size, footnotes present, order correct.',
+         '- [ ] Images 1 to 4, both sizes. Read the alt text in the index for each and change any wording you dislike.',
+         '- [ ] Optional: pan-areas and safe-temperatures carousels.', '',
+         '## 4. Approve or change the text (12 posts)', '',
+         '- [ ] Three posts were rewritten and independently scored: x05 (witty, 9.0), x11 (pan-area fact, 9.5), x12 (question, 8.5). The originals are kept in the manifest record.',
+         '- [ ] Read x04, x06, x08 and x09 with care: a second reviewer scored them below 8.5 (8.0, 7.5, 6.5, 8.0) though the ledger set review passed 9.0. A privacy-scoped rewrite of x08 scored 7.0 and was NOT adopted.',
+         '- [ ] x07: confirm the 41 ingredient lines against the live landing before it goes out.', '',
+         '## 5. Decide', '',
+         '- [ ] Product share is 58% by piece against a two-thirds non-product target: choose a lever from the calendar (optional carousels, hold product texts, more non-product texts).',
+         '- [ ] Platform-native AI labels (TikTok, Instagram, YouTube) are set at upload; you confirm them.',
+         '- [ ] Accounts: TikTok @recipefix, Instagram @recipe.fix, YouTube @recipefix, X @Recipe_Fix, Threads @recipe.fix come from the repo registry (August 2026); confirm they are the intended accounts and that the Blotato map matches before any canary.',
+         '- [ ] Privacy line on the Cook with AI carousel last slide and film: "Photos are read to see what is in them, then discarded. RecipeFix never saves them." is the approved claim C11; the Privacy page also says the AI provider may keep request data for up to 30 days. Decide whether the wording stays.', '',
+         '## What stays held until you do the above', '',
+         '- Every placement (85) is `pending`. Publication also needs your signed publication approval and the first-publication canary; this packet is neither.']
+    t = '\n'.join(C)
+    open(f'{packet}/OWNER_CHECKLIST_20261209.md', 'w').write(t); open(f'{docs}/OWNER_CHECKLIST_20261209.md', 'w').write(t)
+    print('planned', len(planned), 'product', n_prod, 'placements', len(m['placements']))
+
+if __name__ == '__main__':
+    main(*sys.argv[1:4])
