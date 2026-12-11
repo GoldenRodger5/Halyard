@@ -1,3 +1,7 @@
+## December 11 — current release reconciliation and execution order
+
+Read [the independently reconciled checkpoint and acceptance plan](RELEASE_RECONCILIATION_20261211.md). Latest RecipeFix main has moved beyond Your Kitchen PR517 and has an outstanding release gate; Halyard campaign is prepared, not approved or deployed. Prior December 9 status is historical. Fix actual main failures and re-integrate onboarding; qualify exact campaign media/attribution and preserve migration/owner holds. No new scope, no bypass, no unauthorized production activation.
+
 ## December 9 — final product and campaign closure
 
 Read [current closure plan, code findings and acceptance criteria](FINAL_PRODUCT_CAMPAIGN_CLOSURE_20261209.md). Reconciles PR517 and PR165 after overnight delivery. Finish guest/account correctness, premium Your Kitchen art and motion, exact approval integrity, campaign manifest and release preparation. Do not re-render passing films or repeat broad test suites; no unauthorized rollout/publication.
