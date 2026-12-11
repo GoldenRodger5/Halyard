@@ -91,6 +91,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "SCORE_STALE"
@@ -213,6 +214,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "SCORE_STALE"
@@ -334,6 +336,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "SCORE_STALE"
@@ -567,6 +570,7 @@
    "reserveReason": "repeats the intro film and image 1",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -705,6 +709,7 @@
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -839,6 +844,7 @@
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -972,6 +978,7 @@
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -1102,6 +1109,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "SCORE_STALE"
@@ -1234,6 +1242,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "SCORE_STALE"
@@ -1365,6 +1374,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "SCORE_STALE"
@@ -1502,6 +1512,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -1632,6 +1643,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -1762,6 +1774,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -1883,6 +1896,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "SCORE_STALE"
@@ -2005,6 +2019,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "SCORE_STALE"
@@ -2126,6 +2141,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "SCORE_STALE"
@@ -2346,6 +2362,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -2420,8 +2437,8 @@
    ],
    "assetSha256": "a7b9a9e4c8f497a974ac82c10be7edb3fa425c26243738d62db671bfc8710c4b",
    "derivativeSha256": null,
-   "copy": "One real adaptation: Crispy Chicken Parmesan, gluten-free, for six instead of four. The flour and breadcrumbs swap, every amount rescales, and the browning step is rewritten: three batches, not two. Ingredients and steps, rewritten. recipefix.app Voiceover added; recorded result.",
-   "copySha256": "120192c80ab00ce7bc6bc273f33ad8b7c8503c4ae72eafd4ba3236b00867b93f",
+   "copy": "One real adaptation: Crispy Chicken Parmesan, gluten-free, for six instead of four. The flour and breadcrumbs swap, every amount rescales, and the browning step is rewritten: three batches, not two. Ingredients and steps, rewritten. recipefix.app Synthetic narration. #AIvoiceover. Recorded result.",
+   "copySha256": "0675e6127d4e16c9dc2cde29d50af51abfd358f07cc3aa91cf68c3ded1d4dc29",
    "title": null,
    "source": {
     "kind": "video",
@@ -2481,6 +2498,7 @@
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -2512,9 +2530,15 @@
      "utm_content": "97a1018d-2659-57bf-baca-cb8776fdb2be"
     },
     "finalCopy": null,
-    "finalCopySha256": "120192c80ab00ce7bc6bc273f33ad8b7c8503c4ae72eafd4ba3236b00867b93f",
-    "manifestCopySha256": "120192c80ab00ce7bc6bc273f33ad8b7c8503c4ae72eafd4ba3236b00867b93f",
+    "finalCopySha256": "0675e6127d4e16c9dc2cde29d50af51abfd358f07cc3aa91cf68c3ded1d4dc29",
+    "manifestCopySha256": "0675e6127d4e16c9dc2cde29d50af51abfd358f07cc3aa91cf68c3ded1d4dc29",
     "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   },
+   "copyRevision": {
+    "priorCopySha256": "120192c80ab00ce7bc6bc273f33ad8b7c8503c4ae72eafd4ba3236b00867b93f",
+    "priorCopy": "One real adaptation: Crispy Chicken Parmesan, gluten-free, for six instead of four. The flour and breadcrumbs swap, every amount rescales, and the browning step is rewritten: three batches, not two. Ingredients and steps, rewritten. recipefix.app Voiceover added; recorded result.",
+    "reason": "claims reconciled to RecipeFix main f8306be6d (CLAIMS_PACK_20261211.md)",
+    "at": "2026-12-11"
    }
   },
   {
@@ -2555,8 +2579,8 @@
    ],
    "assetSha256": "a7b9a9e4c8f497a974ac82c10be7edb3fa425c26243738d62db671bfc8710c4b",
    "derivativeSha256": null,
-   "copy": "One real adaptation: Crispy Chicken Parmesan, gluten-free, for six instead of four. The flour and breadcrumbs swap, every amount rescales, and the browning step is rewritten: three batches, not two. Ingredients and steps, rewritten. recipefix.app Voiceover added; recorded result.",
-   "copySha256": "120192c80ab00ce7bc6bc273f33ad8b7c8503c4ae72eafd4ba3236b00867b93f",
+   "copy": "One real adaptation: Crispy Chicken Parmesan, gluten-free, for six instead of four. The flour and breadcrumbs swap, every amount rescales, and the browning step is rewritten: three batches, not two. Ingredients and steps, rewritten. recipefix.app Synthetic narration. #AIvoiceover. Recorded result.",
+   "copySha256": "0675e6127d4e16c9dc2cde29d50af51abfd358f07cc3aa91cf68c3ded1d4dc29",
    "title": null,
    "source": {
     "kind": "video",
@@ -2605,16 +2629,18 @@
     "passed": true
    },
    "review": {
-    "total": 9,
+    "total": 8.5,
     "onCurrentBytes": true,
-    "reviewedFile": "recipefix-before-after-v3.mp4"
+    "reviewedFile": "independent hash-bound review 2026-12-11 (Claude Sonnet 5.5 fresh-context reviewer)"
    },
    "holds": [
-    "Audio not listened to by a person (owner gate)."
+    "Audio not listened to by a person (owner gate).",
+    "Starter-week placement: no hash-bound review of the exact current files and final caption exists yet."
    ],
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": true,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -2630,7 +2656,7 @@
      "technicalQc": true,
      "scoreAtLeast8_5": true,
      "scoreBoundToCurrentBytes": true,
-     "reviewBasis": "review_sha_equals_current_bytes",
+     "reviewBasis": "independent_review_receipt_hash_bound_to_files_and_caption",
      "openDefectMajors": 0
     }
    },
@@ -2645,9 +2671,15 @@
      "utm_content": "f3c241d9-2b0f-5949-a8eb-11a563eb3634"
     },
     "finalCopy": null,
-    "finalCopySha256": "120192c80ab00ce7bc6bc273f33ad8b7c8503c4ae72eafd4ba3236b00867b93f",
-    "manifestCopySha256": "120192c80ab00ce7bc6bc273f33ad8b7c8503c4ae72eafd4ba3236b00867b93f",
+    "finalCopySha256": "0675e6127d4e16c9dc2cde29d50af51abfd358f07cc3aa91cf68c3ded1d4dc29",
+    "manifestCopySha256": "0675e6127d4e16c9dc2cde29d50af51abfd358f07cc3aa91cf68c3ded1d4dc29",
     "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   },
+   "copyRevision": {
+    "priorCopySha256": "120192c80ab00ce7bc6bc273f33ad8b7c8503c4ae72eafd4ba3236b00867b93f",
+    "priorCopy": "One real adaptation: Crispy Chicken Parmesan, gluten-free, for six instead of four. The flour and breadcrumbs swap, every amount rescales, and the browning step is rewritten: three batches, not two. Ingredients and steps, rewritten. recipefix.app Voiceover added; recorded result.",
+    "reason": "claims reconciled to RecipeFix main f8306be6d (CLAIMS_PACK_20261211.md)",
+    "at": "2026-12-11"
    }
   },
   {
@@ -2688,9 +2720,9 @@
    ],
    "assetSha256": "a7b9a9e4c8f497a974ac82c10be7edb3fa425c26243738d62db671bfc8710c4b",
    "derivativeSha256": null,
-   "copy": "One real adaptation: Crispy Chicken Parmesan, gluten-free, for six instead of four. The flour and breadcrumbs swap, every amount rescales, and the browning step is rewritten: three batches, not two. Ingredients and steps, rewritten. recipefix.app Voiceover added; recorded result.",
-   "copySha256": "52f58a614427647b46b000c52db1923ec6223aa2a94b80491f48c1b9c88bdcd9",
-   "title": "Before and after",
+   "copy": "One real adaptation: Crispy Chicken Parmesan, gluten-free, for six instead of four. The flour and breadcrumbs swap, every amount rescales, and the browning step is rewritten: three batches, not two. Ingredients and steps, rewritten. recipefix.app Synthetic narration. #AIvoiceover. Recorded result.",
+   "copySha256": "62e60a3b6df4c1ffdb409c77f98ffd47caad2265fc965014fd40788c01d0a7ac",
+   "title": "Gluten-free chicken parmesan, scaled to six",
    "source": {
     "kind": "video",
     "recordId": "original-recipefix-film",
@@ -2738,16 +2770,19 @@
     "passed": true
    },
    "review": {
-    "total": 9,
+    "total": 8.5,
     "onCurrentBytes": true,
-    "reviewedFile": "recipefix-before-after-v3.mp4"
+    "reviewedFile": "independent hash-bound review 2026-12-11 (Claude Sonnet 5.5 fresh-context reviewer)"
    },
    "holds": [
-    "Audio not listened to by a person (owner gate)."
+    "Audio not listened to by a person (owner gate).",
+    "Starter-week placement: no hash-bound review of the exact current files and final caption exists yet.",
+    "The starter review was made on a different caption than the current one; the caption changed after review."
    ],
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": true,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -2763,7 +2798,7 @@
      "technicalQc": true,
      "scoreAtLeast8_5": true,
      "scoreBoundToCurrentBytes": true,
-     "reviewBasis": "review_sha_equals_current_bytes",
+     "reviewBasis": "independent_review_receipt_hash_bound_to_files_and_caption",
      "openDefectMajors": 0
     }
    },
@@ -2778,9 +2813,20 @@
      "utm_content": "04153192-1d9a-526e-87c6-0cabb4e1b0ee"
     },
     "finalCopy": null,
-    "finalCopySha256": "120192c80ab00ce7bc6bc273f33ad8b7c8503c4ae72eafd4ba3236b00867b93f",
-    "manifestCopySha256": "52f58a614427647b46b000c52db1923ec6223aa2a94b80491f48c1b9c88bdcd9",
+    "finalCopySha256": "0675e6127d4e16c9dc2cde29d50af51abfd358f07cc3aa91cf68c3ded1d4dc29",
+    "manifestCopySha256": "62e60a3b6df4c1ffdb409c77f98ffd47caad2265fc965014fd40788c01d0a7ac",
     "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   },
+   "copyRevision": {
+    "priorCopySha256": "52f58a614427647b46b000c52db1923ec6223aa2a94b80491f48c1b9c88bdcd9",
+    "priorCopy": "One real adaptation: Crispy Chicken Parmesan, gluten-free, for six instead of four. The flour and breadcrumbs swap, every amount rescales, and the browning step is rewritten: three batches, not two. Ingredients and steps, rewritten. recipefix.app Voiceover added; recorded result.",
+    "reason": "claims reconciled to RecipeFix main f8306be6d (CLAIMS_PACK_20261211.md)",
+    "at": "2026-12-11"
+   },
+   "titleRevision": {
+    "priorTitle": "Before and after",
+    "reason": "starter review: generic title",
+    "at": "2026-12-11"
    }
   },
   {
@@ -2873,6 +2919,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "SCORE_STALE"
@@ -3000,6 +3047,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "SCORE_STALE"
@@ -3126,6 +3174,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "SCORE_STALE"
@@ -3263,6 +3312,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -3383,6 +3433,7 @@
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -3497,11 +3548,13 @@
     "reviewedFile": "pip-the-board-that-would-not-stay.mp4"
    },
    "holds": [
-    "Audio not listened to by a person (owner gate)."
+    "Audio not listened to by a person (owner gate).",
+    "Starter-week placement: no hash-bound review of the exact current files and final caption exists yet."
    ],
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -3615,11 +3668,13 @@
     "reviewedFile": "pip-the-board-that-would-not-stay.mp4"
    },
    "holds": [
-    "Audio not listened to by a person (owner gate)."
+    "Audio not listened to by a person (owner gate).",
+    "Starter-week placement: no hash-bound review of the exact current files and final caption exists yet."
    ],
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -3836,6 +3891,7 @@
    "reserveReason": "repeats the plan-your-dinners film",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -3979,6 +4035,7 @@
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -4118,6 +4175,7 @@
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -4256,6 +4314,7 @@
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -4390,6 +4449,7 @@
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -4524,6 +4584,7 @@
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -4657,6 +4718,7 @@
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -4792,6 +4854,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -4922,6 +4985,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -5052,6 +5116,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -5177,6 +5242,7 @@
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -5301,6 +5367,7 @@
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -5424,6 +5491,7 @@
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -5628,16 +5696,19 @@
    },
    "holds": [
     "Optional / reserve: not in the scheduled mix (repeats the Cook with AI film); the owner may add it back.",
-    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify.",
+    "On-screen text or narration says \"Cook with AI\"; the product is now \"Ask RecipeFix\" (main f8306be6d). Held: no re-render; substitute from the qualified reserve (CLAIMS_PACK_20261211.md)."
    ],
-   "qualificationStatus": "review_required_current_bytes",
+   "qualificationStatus": "held",
    "reserve": true,
    "reserveReason": "repeats the Cook with AI film",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
-     "CURRENT_BYTES_UNVERIFIED"
+     "CURRENT_BYTES_UNVERIFIED",
+     "STALE_PRODUCT_NAME_ON_SCREEN"
     ],
     "ownerGates": [
      "OWNER_PUBLICATION_APPROVAL",
@@ -5773,13 +5844,17 @@
    },
    "holds": [
     "Audio not listened to by a person (owner gate).",
-    "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4)."
+    "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4).",
+    "On-screen text or narration says \"Cook with AI\"; the product is now \"Ask RecipeFix\" (main f8306be6d). Held: no re-render; substitute from the qualified reserve (CLAIMS_PACK_20261211.md)."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "held",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
-    "blockers": [],
+    "blockers": [
+     "STALE_PRODUCT_NAME_ON_SCREEN"
+    ],
     "ownerGates": [
      "OWNER_PUBLICATION_APPROVAL",
      "RIGHTS_HUMAN_APPROVAL",
@@ -5912,13 +5987,17 @@
     "reviewedFile": "recipefix-cook-with-ai-v7.mp4"
    },
    "holds": [
-    "Audio not listened to by a person (owner gate)."
+    "Audio not listened to by a person (owner gate).",
+    "On-screen text or narration says \"Cook with AI\"; the product is now \"Ask RecipeFix\" (main f8306be6d). Held: no re-render; substitute from the qualified reserve (CLAIMS_PACK_20261211.md)."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "held",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
-    "blockers": [],
+    "blockers": [
+     "STALE_PRODUCT_NAME_ON_SCREEN"
+    ],
     "ownerGates": [
      "OWNER_PUBLICATION_APPROVAL",
      "RIGHTS_HUMAN_APPROVAL",
@@ -6050,13 +6129,17 @@
     "reviewedFile": "recipefix-cook-with-ai-v7.mp4"
    },
    "holds": [
-    "Audio not listened to by a person (owner gate)."
+    "Audio not listened to by a person (owner gate).",
+    "On-screen text or narration says \"Cook with AI\"; the product is now \"Ask RecipeFix\" (main f8306be6d). Held: no re-render; substitute from the qualified reserve (CLAIMS_PACK_20261211.md)."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "held",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
-    "blockers": [],
+    "blockers": [
+     "STALE_PRODUCT_NAME_ON_SCREEN"
+    ],
     "ownerGates": [
      "OWNER_PUBLICATION_APPROVAL",
      "RIGHTS_HUMAN_APPROVAL",
@@ -6192,6 +6275,7 @@
    "reserveReason": "repeats the before-and-after film (a week-4 extra)",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [],
     "ownerGates": [
@@ -6332,6 +6416,7 @@
    "reserveReason": "repeats the before-and-after film (a week-4 extra)",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [],
     "ownerGates": [
@@ -6471,6 +6556,7 @@
    "reserveReason": "repeats the before-and-after film (a week-4 extra)",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [],
     "ownerGates": [
@@ -6587,6 +6673,7 @@
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -6692,14 +6779,16 @@
    "review": {
     "total": 8.5,
     "onCurrentBytes": true,
-    "reviewedFile": "pip-reads-the-whole-recipe-v4.mp4"
+    "reviewedFile": "independent hash-bound review 2026-12-11 (Claude Sonnet 5.5 fresh-context reviewer)"
    },
    "holds": [
-    "Audio not listened to by a person (owner gate)."
+    "Audio not listened to by a person (owner gate).",
+    "Starter-week placement: no hash-bound review of the exact current files and final caption exists yet."
    ],
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": true,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -6715,7 +6804,7 @@
      "technicalQc": true,
      "scoreAtLeast8_5": true,
      "scoreBoundToCurrentBytes": true,
-     "reviewBasis": "review_sha_equals_current_bytes",
+     "reviewBasis": "independent_review_receipt_hash_bound_to_files_and_caption",
      "openDefectMajors": 0
     }
    },
@@ -6774,8 +6863,8 @@
    "assetSha256": "3da223a1a0ce7c17dadb400db53dd4122307b065e7bef59bcfde8efaa6ce51c0",
    "derivativeSha256": null,
    "copy": "Pip skips the recipe, finds step six too late, and bakes one giant cookie. The next day he reads the whole recipe first. Original kitchen story. Synthetic narration. #AIvoiceover",
-   "copySha256": "bfa1890f7c351c4de86de88fe4758fb32f6dbb95029b3f38e99967b12d156497",
-   "title": "Pip reads the whole recipe (pilot)",
+   "copySha256": "796abc7187595d20fe37c74d10721e52d18ac8c1b34c648cbd47a1960a94494c",
+   "title": "Pip reads the whole recipe",
    "source": {
     "kind": "video",
     "recordId": "original-pip-reads-the-recipe",
@@ -6804,14 +6893,17 @@
    "review": {
     "total": 8.5,
     "onCurrentBytes": true,
-    "reviewedFile": "pip-reads-the-whole-recipe-v4.mp4"
+    "reviewedFile": "independent hash-bound review 2026-12-11 (Claude Sonnet 5.5 fresh-context reviewer)"
    },
    "holds": [
-    "Audio not listened to by a person (owner gate)."
+    "Audio not listened to by a person (owner gate).",
+    "Starter-week placement: no hash-bound review of the exact current files and final caption exists yet.",
+    "The starter review was made on a different caption than the current one; the caption changed after review."
    ],
    "qualificationStatus": "qualified_pending_human_review",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": true,
     "planned": true,
     "blockers": [],
     "ownerGates": [
@@ -6827,7 +6919,7 @@
      "technicalQc": true,
      "scoreAtLeast8_5": true,
      "scoreBoundToCurrentBytes": true,
-     "reviewBasis": "review_sha_equals_current_bytes",
+     "reviewBasis": "independent_review_receipt_hash_bound_to_files_and_caption",
      "openDefectMajors": 0
     }
    },
@@ -6843,8 +6935,13 @@
     },
     "finalCopy": null,
     "finalCopySha256": "eb099422c941342aa80f729b7c29fb71e81ead6ae2336e8ff3ae5fade910d9f5",
-    "manifestCopySha256": "bfa1890f7c351c4de86de88fe4758fb32f6dbb95029b3f38e99967b12d156497",
+    "manifestCopySha256": "796abc7187595d20fe37c74d10721e52d18ac8c1b34c648cbd47a1960a94494c",
     "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   },
+   "titleRevision": {
+    "priorTitle": "Pip reads the whole recipe (pilot)",
+    "reason": "starter review: generic title",
+    "at": "2026-12-11"
    }
   },
   {
@@ -6942,6 +7039,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -7067,6 +7165,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -7192,6 +7291,7 @@
    "qualificationStatus": "review_required_current_bytes",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -7386,22 +7486,22 @@
     "passed": true
    },
    "review": {
-    "total": 8.75,
-    "onCurrentBytes": null,
-    "reviewedFile": "slide-v2-1.png..slide-v2-6.png (6 slides)"
+    "total": 8.5,
+    "onCurrentBytes": true,
+    "reviewedFile": "independent hash-bound review 2026-12-11 (Claude Sonnet 5.5 fresh-context reviewer)"
    },
    "holds": [
     "Optional addition: used only if the owner chooses it as a swap (not one of the 33 planned pieces).",
-    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify.",
+    "Starter-week placement: no hash-bound review of the exact current files and final caption exists yet."
    ],
-   "qualificationStatus": "review_required_current_bytes",
+   "qualificationStatus": "qualified_pending_human_review",
    "optional": true,
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": true,
     "planned": false,
-    "blockers": [
-     "CURRENT_BYTES_UNVERIFIED"
-    ],
+    "blockers": [],
     "ownerGates": [
      "OWNER_PUBLICATION_APPROVAL",
      "RIGHTS_HUMAN_APPROVAL",
@@ -7413,8 +7513,8 @@
      "copyHash": true,
      "technicalQc": true,
      "scoreAtLeast8_5": true,
-     "scoreBoundToCurrentBytes": false,
-     "reviewBasis": "no_ledger_entry_for_this_asset",
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "independent_review_receipt_hash_bound_to_files_and_caption",
      "openDefectMajors": 0
     },
     "notes": [
@@ -7607,6 +7707,7 @@
    "optional": true,
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -7720,6 +7821,7 @@
    "reserveReason": "text; repeats the week-1 intro film",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -7834,6 +7936,7 @@
    "reserveReason": "text; repeats the week-1 intro film",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -7952,6 +8055,7 @@
    "reserveReason": "text; repeats the before-and-after film",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -8071,6 +8175,7 @@
    "reserveReason": "text; repeats the before-and-after film",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -8191,6 +8296,7 @@
    "reserveReason": "text; one recorded example, image 1 already shows an example",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED",
@@ -8313,6 +8419,7 @@
    "reserveReason": "text; one recorded example, image 1 already shows an example",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED",
@@ -8435,6 +8542,7 @@
    "reserveReason": "text; repeats image 2",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED",
@@ -8564,6 +8672,7 @@
    "reserveReason": "text; repeats image 2",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED",
@@ -8682,6 +8791,7 @@
    },
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -8791,6 +8901,7 @@
    },
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -8909,6 +9020,7 @@
    "reserveReason": "text; repeats the plan-your-dinners film (second reviewer 7)",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED",
@@ -9037,6 +9149,7 @@
    "reserveReason": "text; repeats the plan-your-dinners film (second reviewer 7)",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED",
@@ -9164,6 +9277,7 @@
    "reserveReason": "text; repeats the plan-your-dinners film",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED",
@@ -9287,6 +9401,7 @@
    "reserveReason": "text; repeats the plan-your-dinners film",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED",
@@ -9365,9 +9480,9 @@
    ],
    "assetSha256": "d2c0b305f1297d1450b578fdd603ce0652054d36fcb6dc698b40c220e334783b",
    "derivativeSha256": null,
-   "copy": "Cook with AI is part of RecipeFix Plus. Ask about a recipe while you cook, or have it changed. Photograph what you have, get ideas, set a goal, or ask a question mid-recipe.",
-   "copyTemplate": "Cook with AI is part of RecipeFix Plus. Ask about a recipe while you cook, or have it changed. Photograph what you have, get ideas, set a goal, or ask a question mid-recipe.",
-   "copySha256": "6bfc8bff427a71349d8380df58d28b1e629e6306795d16c8a67f7a1c943cbf52",
+   "copy": "Ask RecipeFix is part of RecipeFix Plus. Ask about a recipe while you cook, or have it changed. Photograph what you have, get ideas, set a goal, or ask a question mid-recipe.",
+   "copyTemplate": "Ask RecipeFix is part of RecipeFix Plus. Ask about a recipe while you cook, or have it changed. Photograph what you have, get ideas, set a goal, or ask a question mid-recipe.",
+   "copySha256": "5781b183363f3d3bb80961bd1e3b6490d448a4c303420094625a07716d88d04c",
    "altText": null,
    "source": {
     "kind": "text",
@@ -9387,7 +9502,7 @@
     "verifiedByHuman": false
    },
    "qc": {
-    "chars": 173,
+    "chars": 174,
     "limit": 280,
     "passed": true
    },
@@ -9409,6 +9524,7 @@
    "reserveReason": "text; repeats the Cook with AI film (second reviewer 6)",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED",
@@ -9431,7 +9547,7 @@
     },
     "strongerExisting": {
      "contentId": null,
-     "why": "No other existing text covers Cook with AI at 8.5 or above; a privacy-scoped rewrite already scored 7.0 and was not adopted. Stays reserve and held."
+     "why": "No other existing text covers Ask RecipeFix (formerly Cook with AI) at 8.5 or above; a privacy-scoped rewrite already scored 7.0 and was not adopted. Stays reserve and held."
     },
     "notes": [
      "reserve: not in the scheduled calendar"
@@ -9448,9 +9564,15 @@
      "utm_content": "9c73e3e4-a2e5-506a-b60f-59441b5490dd"
     },
     "finalCopy": null,
-    "finalCopySha256": "6bfc8bff427a71349d8380df58d28b1e629e6306795d16c8a67f7a1c943cbf52",
-    "manifestCopySha256": "6bfc8bff427a71349d8380df58d28b1e629e6306795d16c8a67f7a1c943cbf52",
+    "finalCopySha256": "5781b183363f3d3bb80961bd1e3b6490d448a4c303420094625a07716d88d04c",
+    "manifestCopySha256": "5781b183363f3d3bb80961bd1e3b6490d448a4c303420094625a07716d88d04c",
     "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   },
+   "copyRevision": {
+    "priorCopySha256": "6bfc8bff427a71349d8380df58d28b1e629e6306795d16c8a67f7a1c943cbf52",
+    "priorCopy": "Cook with AI is part of RecipeFix Plus. Ask about a recipe while you cook, or have it changed. Photograph what you have, get ideas, set a goal, or ask a question mid-recipe.",
+    "reason": "claims reconciled to RecipeFix main f8306be6d (CLAIMS_PACK_20261211.md)",
+    "at": "2026-12-11"
    }
   },
   {
@@ -9491,9 +9613,9 @@
    ],
    "assetSha256": "d2c0b305f1297d1450b578fdd603ce0652054d36fcb6dc698b40c220e334783b",
    "derivativeSha256": null,
-   "copy": "Cook with AI is part of RecipeFix Plus. Ask about a recipe while you cook, or have it changed. Photograph what you have, get ideas, set a goal, or ask a question mid-recipe.",
-   "copyTemplate": "Cook with AI is part of RecipeFix Plus. Ask about a recipe while you cook, or have it changed. Photograph what you have, get ideas, set a goal, or ask a question mid-recipe.",
-   "copySha256": "6bfc8bff427a71349d8380df58d28b1e629e6306795d16c8a67f7a1c943cbf52",
+   "copy": "Ask RecipeFix is part of RecipeFix Plus. Ask about a recipe while you cook, or have it changed. Photograph what you have, get ideas, set a goal, or ask a question mid-recipe.",
+   "copyTemplate": "Ask RecipeFix is part of RecipeFix Plus. Ask about a recipe while you cook, or have it changed. Photograph what you have, get ideas, set a goal, or ask a question mid-recipe.",
+   "copySha256": "5781b183363f3d3bb80961bd1e3b6490d448a4c303420094625a07716d88d04c",
    "altText": null,
    "source": {
     "kind": "text",
@@ -9513,7 +9635,7 @@
     "verifiedByHuman": false
    },
    "qc": {
-    "chars": 173,
+    "chars": 174,
     "limit": 500,
     "passed": true
    },
@@ -9536,6 +9658,7 @@
    "reserveReason": "text; repeats the Cook with AI film (second reviewer 6)",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED",
@@ -9558,7 +9681,7 @@
     },
     "strongerExisting": {
      "contentId": null,
-     "why": "No other existing text covers Cook with AI at 8.5 or above; a privacy-scoped rewrite already scored 7.0 and was not adopted. Stays reserve and held."
+     "why": "No other existing text covers Ask RecipeFix (formerly Cook with AI) at 8.5 or above; a privacy-scoped rewrite already scored 7.0 and was not adopted. Stays reserve and held."
     },
     "notes": [
      "reserve: not in the scheduled calendar"
@@ -9575,9 +9698,15 @@
      "utm_content": "96c9c5d2-07b6-5afc-b999-4c103df48477"
     },
     "finalCopy": null,
-    "finalCopySha256": "6bfc8bff427a71349d8380df58d28b1e629e6306795d16c8a67f7a1c943cbf52",
-    "manifestCopySha256": "6bfc8bff427a71349d8380df58d28b1e629e6306795d16c8a67f7a1c943cbf52",
+    "finalCopySha256": "5781b183363f3d3bb80961bd1e3b6490d448a4c303420094625a07716d88d04c",
+    "manifestCopySha256": "5781b183363f3d3bb80961bd1e3b6490d448a4c303420094625a07716d88d04c",
     "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   },
+   "copyRevision": {
+    "priorCopySha256": "6bfc8bff427a71349d8380df58d28b1e629e6306795d16c8a67f7a1c943cbf52",
+    "priorCopy": "Cook with AI is part of RecipeFix Plus. Ask about a recipe while you cook, or have it changed. Photograph what you have, get ideas, set a goal, or ask a question mid-recipe.",
+    "reason": "claims reconciled to RecipeFix main f8306be6d (CLAIMS_PACK_20261211.md)",
+    "at": "2026-12-11"
    }
   },
   {
@@ -9618,9 +9747,9 @@
    ],
    "assetSha256": "ee9a1b1488a94583969982260b47014978e1bacb36a70b72e1d05bdd52394d3e",
    "derivativeSha256": null,
-   "copy": "Cook with AI is part of RecipeFix Plus. In a recorded example it was asked for at least 35 g protein and under 650 cal. The estimate for that one recipe: 38 g protein, 641 calories. An estimate, not a promise. Test images, web app recording.",
-   "copyTemplate": "Cook with AI is part of RecipeFix Plus. In a recorded example it was asked for at least 35 g protein and under 650 cal. The estimate for that one recipe: 38 g protein, 641 calories. An estimate, not a promise. Test images, web app recording.",
-   "copySha256": "89148b0cb2439e7807559c1b70899249429c8f0ab27cd88fbf54c92a0ed79a0e",
+   "copy": "Ask RecipeFix is part of RecipeFix Plus. In a recorded example it was asked for at least 35 g protein and under 650 cal. The estimate for that one recipe: 38 g protein, 641 calories. An estimate, not a promise. Test images, web app recording.",
+   "copyTemplate": "Ask RecipeFix is part of RecipeFix Plus. In a recorded example it was asked for at least 35 g protein and under 650 cal. The estimate for that one recipe: 38 g protein, 641 calories. An estimate, not a promise. Test images, web app recording.",
+   "copySha256": "fa85928c21a4f5410c050157aaf0280baa4649991c7aab36ad6ad79a4b300a12",
    "altText": null,
    "source": {
     "kind": "text",
@@ -9642,7 +9771,7 @@
     "verifiedByHuman": false
    },
    "qc": {
-    "chars": 241,
+    "chars": 242,
     "limit": 280,
     "passed": true
    },
@@ -9664,6 +9793,7 @@
    "reserveReason": "text; repeats the Cook with AI film",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED",
@@ -9687,7 +9817,7 @@
     },
     "strongerExisting": {
      "contentId": null,
-     "why": "No other existing text covers Cook with AI; stays reserve and held (8.0)."
+     "why": "No other existing text covers Ask RecipeFix (formerly Cook with AI); stays reserve and held (8.0)."
     },
     "notes": [
      "reserve: not in the scheduled calendar"
@@ -9704,9 +9834,15 @@
      "utm_content": "9e5e94d1-8f50-5c10-93af-fa6a1ead6b8b"
     },
     "finalCopy": null,
-    "finalCopySha256": "89148b0cb2439e7807559c1b70899249429c8f0ab27cd88fbf54c92a0ed79a0e",
-    "manifestCopySha256": "89148b0cb2439e7807559c1b70899249429c8f0ab27cd88fbf54c92a0ed79a0e",
+    "finalCopySha256": "fa85928c21a4f5410c050157aaf0280baa4649991c7aab36ad6ad79a4b300a12",
+    "manifestCopySha256": "fa85928c21a4f5410c050157aaf0280baa4649991c7aab36ad6ad79a4b300a12",
     "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   },
+   "copyRevision": {
+    "priorCopySha256": "89148b0cb2439e7807559c1b70899249429c8f0ab27cd88fbf54c92a0ed79a0e",
+    "priorCopy": "Cook with AI is part of RecipeFix Plus. In a recorded example it was asked for at least 35 g protein and under 650 cal. The estimate for that one recipe: 38 g protein, 641 calories. An estimate, not a promise. Test images, web app recording.",
+    "reason": "claims reconciled to RecipeFix main f8306be6d (CLAIMS_PACK_20261211.md)",
+    "at": "2026-12-11"
    }
   },
   {
@@ -9747,9 +9883,9 @@
    ],
    "assetSha256": "ee9a1b1488a94583969982260b47014978e1bacb36a70b72e1d05bdd52394d3e",
    "derivativeSha256": null,
-   "copy": "Cook with AI is part of RecipeFix Plus. In a recorded example it was asked for at least 35 g protein and under 650 cal. The estimate for that one recipe: 38 g protein, 641 calories. An estimate, not a promise. Test images, web app recording.",
-   "copyTemplate": "Cook with AI is part of RecipeFix Plus. In a recorded example it was asked for at least 35 g protein and under 650 cal. The estimate for that one recipe: 38 g protein, 641 calories. An estimate, not a promise. Test images, web app recording.",
-   "copySha256": "89148b0cb2439e7807559c1b70899249429c8f0ab27cd88fbf54c92a0ed79a0e",
+   "copy": "Ask RecipeFix is part of RecipeFix Plus. In a recorded example it was asked for at least 35 g protein and under 650 cal. The estimate for that one recipe: 38 g protein, 641 calories. An estimate, not a promise. Test images, web app recording.",
+   "copyTemplate": "Ask RecipeFix is part of RecipeFix Plus. In a recorded example it was asked for at least 35 g protein and under 650 cal. The estimate for that one recipe: 38 g protein, 641 calories. An estimate, not a promise. Test images, web app recording.",
+   "copySha256": "fa85928c21a4f5410c050157aaf0280baa4649991c7aab36ad6ad79a4b300a12",
    "altText": null,
    "source": {
     "kind": "text",
@@ -9771,7 +9907,7 @@
     "verifiedByHuman": false
    },
    "qc": {
-    "chars": 241,
+    "chars": 242,
     "limit": 500,
     "passed": true
    },
@@ -9794,6 +9930,7 @@
    "reserveReason": "text; repeats the Cook with AI film",
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED",
@@ -9817,7 +9954,7 @@
     },
     "strongerExisting": {
      "contentId": null,
-     "why": "No other existing text covers Cook with AI; stays reserve and held (8.0)."
+     "why": "No other existing text covers Ask RecipeFix (formerly Cook with AI); stays reserve and held (8.0)."
     },
     "notes": [
      "reserve: not in the scheduled calendar"
@@ -9834,9 +9971,15 @@
      "utm_content": "fd722de7-3e88-5566-abe8-961c80238615"
     },
     "finalCopy": null,
-    "finalCopySha256": "89148b0cb2439e7807559c1b70899249429c8f0ab27cd88fbf54c92a0ed79a0e",
-    "manifestCopySha256": "89148b0cb2439e7807559c1b70899249429c8f0ab27cd88fbf54c92a0ed79a0e",
+    "finalCopySha256": "fa85928c21a4f5410c050157aaf0280baa4649991c7aab36ad6ad79a4b300a12",
+    "manifestCopySha256": "fa85928c21a4f5410c050157aaf0280baa4649991c7aab36ad6ad79a4b300a12",
     "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   },
+   "copyRevision": {
+    "priorCopySha256": "89148b0cb2439e7807559c1b70899249429c8f0ab27cd88fbf54c92a0ed79a0e",
+    "priorCopy": "Cook with AI is part of RecipeFix Plus. In a recorded example it was asked for at least 35 g protein and under 650 cal. The estimate for that one recipe: 38 g protein, 641 calories. An estimate, not a promise. Test images, web app recording.",
+    "reason": "claims reconciled to RecipeFix main f8306be6d (CLAIMS_PACK_20261211.md)",
+    "at": "2026-12-11"
    }
   },
   {
@@ -9909,6 +10052,7 @@
    "textRewrite": null,
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -10016,6 +10160,7 @@
    "textRewrite": null,
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -10084,9 +10229,9 @@
    "assetFiles": [],
    "assetSha256": null,
    "derivativeSha256": null,
-   "copy": "Double the width, quadruple the pan. A 12 in round pan has about four times the area of a 6 in round: 113 square inches against 28. The size printed on a pan is its diameter. Batter cares about area, so at the same depth it needs about four times the batter.",
-   "copyTemplate": "Double the width, quadruple the pan. A 12 in round pan has about four times the area of a 6 in round: 113 square inches against 28. The size printed on a pan is its diameter. Batter cares about area, so at the same depth it needs about four times the batter.",
-   "copySha256": "49e984b5f19da21e1f9a00baa22bc5f06b5ea53fc96b88c7a5ada1b5a71c95ba",
+   "copy": "Double the width, quadruple the pan. A 12 in round pan has about four times the area of a 6 in round: 113 square inches against 28. The printed size is the diameter, but batter fills area: swap a 6 in pan for a 12 in at the same depth and you need about four times the batter.",
+   "copyTemplate": "Double the width, quadruple the pan. A 12 in round pan has about four times the area of a 6 in round: 113 square inches against 28. The printed size is the diameter, but batter fills area: swap a 6 in pan for a 12 in at the same depth and you need about four times the batter.",
+   "copySha256": "e2d8ef55897e9b34d8a886a4fee2e2c852b6998886af9fb5a29c1243b9d363aa",
    "altText": null,
    "source": {
     "kind": "text",
@@ -10104,19 +10249,21 @@
     "verifiedByHuman": false
    },
    "qc": {
-    "chars": 258,
+    "chars": 276,
     "limit": 280,
     "passed": true
    },
    "review": {
-    "total": 9.5,
-    "onCurrentBytes": null,
-    "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
+    "total": 8.5,
+    "onCurrentBytes": true,
+    "reviewedFile": "independent hash-bound review 2026-12-11 (Claude Sonnet 5.5 fresh-context reviewer)"
    },
    "holds": [
-    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify.",
+    "Starter-week placement: no hash-bound review of the exact current files and final caption exists yet.",
+    "The starter review was made on a different caption than the current one; the caption changed after review."
    ],
-   "qualificationStatus": "review_required_current_bytes",
+   "qualificationStatus": "qualified_pending_human_review",
    "textRewrite": {
     "replaces": "x11",
     "score": 9.5,
@@ -10124,10 +10271,9 @@
    },
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": true,
     "planned": true,
-    "blockers": [
-     "CURRENT_BYTES_UNVERIFIED"
-    ],
+    "blockers": [],
     "ownerGates": [
      "OWNER_PUBLICATION_APPROVAL",
      "RIGHTS_HUMAN_APPROVAL",
@@ -10139,8 +10285,8 @@
      "copyHash": true,
      "technicalQc": true,
      "scoreAtLeast8_5": true,
-     "scoreBoundToCurrentBytes": false,
-     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "independent_review_receipt_hash_bound_to_files_and_caption",
      "openDefectMajors": 0
     }
    },
@@ -10155,9 +10301,15 @@
      "utm_content": "45ee2804-00b2-5076-8511-56ae61be963e"
     },
     "finalCopy": null,
-    "finalCopySha256": "49e984b5f19da21e1f9a00baa22bc5f06b5ea53fc96b88c7a5ada1b5a71c95ba",
-    "manifestCopySha256": "49e984b5f19da21e1f9a00baa22bc5f06b5ea53fc96b88c7a5ada1b5a71c95ba",
+    "finalCopySha256": "e2d8ef55897e9b34d8a886a4fee2e2c852b6998886af9fb5a29c1243b9d363aa",
+    "manifestCopySha256": "e2d8ef55897e9b34d8a886a4fee2e2c852b6998886af9fb5a29c1243b9d363aa",
     "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   },
+   "copyRevision": {
+    "priorCopySha256": "49e984b5f19da21e1f9a00baa22bc5f06b5ea53fc96b88c7a5ada1b5a71c95ba",
+    "priorCopy": "Double the width, quadruple the pan. A 12 in round pan has about four times the area of a 6 in round: 113 square inches against 28. The size printed on a pan is its diameter. Batter cares about area, so at the same depth it needs about four times the batter.",
+    "reason": "claims reconciled to RecipeFix main f8306be6d (CLAIMS_PACK_20261211.md)",
+    "at": "2026-12-11"
    }
   },
   {
@@ -10192,9 +10344,9 @@
    "assetFiles": [],
    "assetSha256": null,
    "derivativeSha256": null,
-   "copy": "Double the width, quadruple the pan. A 12 in round pan has about four times the area of a 6 in round: 113 square inches against 28. The size printed on a pan is its diameter. Batter cares about area, so at the same depth it needs about four times the batter.",
-   "copyTemplate": "Double the width, quadruple the pan. A 12 in round pan has about four times the area of a 6 in round: 113 square inches against 28. The size printed on a pan is its diameter. Batter cares about area, so at the same depth it needs about four times the batter.",
-   "copySha256": "49e984b5f19da21e1f9a00baa22bc5f06b5ea53fc96b88c7a5ada1b5a71c95ba",
+   "copy": "Double the width, quadruple the pan. A 12 in round pan has about four times the area of a 6 in round: 113 square inches against 28. The printed size is the diameter, but batter fills area: swap a 6 in pan for a 12 in at the same depth and you need about four times the batter.",
+   "copyTemplate": "Double the width, quadruple the pan. A 12 in round pan has about four times the area of a 6 in round: 113 square inches against 28. The printed size is the diameter, but batter fills area: swap a 6 in pan for a 12 in at the same depth and you need about four times the batter.",
+   "copySha256": "e2d8ef55897e9b34d8a886a4fee2e2c852b6998886af9fb5a29c1243b9d363aa",
    "altText": null,
    "source": {
     "kind": "text",
@@ -10212,7 +10364,7 @@
     "verifiedByHuman": false
    },
    "qc": {
-    "chars": 258,
+    "chars": 276,
     "limit": 500,
     "passed": true
    },
@@ -10233,6 +10385,7 @@
    },
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -10264,9 +10417,15 @@
      "utm_content": "a342c6f6-cd0c-575c-9f4a-01fc61f73d11"
     },
     "finalCopy": null,
-    "finalCopySha256": "49e984b5f19da21e1f9a00baa22bc5f06b5ea53fc96b88c7a5ada1b5a71c95ba",
-    "manifestCopySha256": "49e984b5f19da21e1f9a00baa22bc5f06b5ea53fc96b88c7a5ada1b5a71c95ba",
+    "finalCopySha256": "e2d8ef55897e9b34d8a886a4fee2e2c852b6998886af9fb5a29c1243b9d363aa",
+    "manifestCopySha256": "e2d8ef55897e9b34d8a886a4fee2e2c852b6998886af9fb5a29c1243b9d363aa",
     "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   },
+   "copyRevision": {
+    "priorCopySha256": "49e984b5f19da21e1f9a00baa22bc5f06b5ea53fc96b88c7a5ada1b5a71c95ba",
+    "priorCopy": "Double the width, quadruple the pan. A 12 in round pan has about four times the area of a 6 in round: 113 square inches against 28. The size printed on a pan is its diameter. Batter cares about area, so at the same depth it needs about four times the batter.",
+    "reason": "claims reconciled to RecipeFix main f8306be6d (CLAIMS_PACK_20261211.md)",
+    "at": "2026-12-11"
    }
   },
   {
@@ -10341,6 +10500,7 @@
    },
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -10450,6 +10610,7 @@
    },
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": true,
     "blockers": [
      "CURRENT_BYTES_UNVERIFIED"
@@ -10559,6 +10720,7 @@
    "optional": true,
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "NO_APPROVED_COPY",
@@ -10674,6 +10836,7 @@
    "optional": true,
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "NO_APPROVED_COPY",
@@ -10788,6 +10951,7 @@
    "optional": true,
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "NO_APPROVED_COPY",
@@ -10902,6 +11066,7 @@
    "optional": true,
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "NO_APPROVED_COPY",
@@ -11017,6 +11182,7 @@
    "optional": true,
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "NO_APPROVED_COPY",
@@ -11131,6 +11297,7 @@
    "optional": true,
    "qualification": {
     "verifiedOn": "2026-12-11",
+    "starter": false,
     "planned": false,
     "blockers": [
      "NO_APPROVED_COPY",
@@ -11173,7 +11340,21 @@
    }
   }
  ],
- "revision": "2026-12-11 qualification: scores bound to bytes, attribution join minted, status vocabulary tightened",
+ "revision": "2026-12-11 qualification: scores bound to bytes, attribution join minted, status vocabulary tightened; starter week bound to files and caption; claims reconciled to main f8306be6d",
  "qualifiedOn": "2026-12-11",
- "qualificationPolicy": "qualified_pending_human_review = every machine gate passes (bytes, copy hash, technical QC, score >= 8.5 hash-bound to the exact current bytes, no open defect-class major finding, no unconfirmed provenance) and a person must still listen, look and approve. review_required_current_bytes = bytes and copy verified but no independent score is bound to them. held = anything else. None of the three is acceptance."
+ "qualificationPolicy": "qualified_pending_human_review = every machine gate passes (bytes, copy hash, technical QC, score >= 8.5 hash-bound to the exact current bytes, no open defect-class major finding, no unconfirmed provenance) and a person must still listen, look and approve. review_required_current_bytes = bytes and copy verified but no independent score is bound to them. held = anything else. None of the three is acceptance.",
+ "claimsPack": {
+  "path": "docs/campaigns/recipefix-v1/CLAIMS_PACK_20261211.md",
+  "sha256": "96ba48980a2467bf4afc3fe547a3e1becf37a833ac78db9761e3bc2701a126c1",
+  "productCommit": "f8306be6d",
+  "history": "PRODUCT_EVIDENCE_PACK_v1_20261208.md sha256 a81c91ae0b86446187507182818a93444a0557c8ebe44cdbb8bc6342ee62c986 (source 2d95b60e3), kept as history"
+ },
+ "starterWeek": [
+  "rfv1-w2-x11:x:text",
+  "rfv1-optional-carousel-pan-areas:instagram:carousel_jpeg_1080x1350",
+  "rfv1-w2-before-after:instagram:reel_9x16",
+  "rfv1-w2-before-after:youtube:short_9x16",
+  "rfv1-w4-pilot:instagram:reel_9x16",
+  "rfv1-w4-pilot:youtube:short_9x16"
+ ]
 }

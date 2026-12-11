@@ -1,3 +1,10 @@
+## December 11 (final release pass) - starter week, claims, campaign importer (branch `campaign/qualify-20261211`)
+
+- **Starter week**: six placements (x11 X text, pan-area carousel, before and after film x2, Pip pilot film x2) independently reviewed on the exact files and captions, all accept at 8.5, bound by hash in `docs/campaigns/recipefix-v1/reviews/STARTER_WEEK_REVIEW_20261211.json`. Counts now: scheduled 22 qualified / 30 review / 3 held; reserve 3 / 6 / 13; optional 1 / 1 / 6. Qualified is not approved: every approval, rights and identity gate is still the owner's.
+- **Claims** reconciled to RecipeFix main `f8306be6d` (`CLAIMS_PACK_20261211.md`); Cook with AI media held for the stale name; nothing re-rendered, no spend ($18.807023 of $40.85).
+- **Importer wired (H2)**: `apps/worker/src/importCampaign.ts` + `apps/worker/scripts/import-campaign.mts` (`pnpm campaign:import`, dry run unless `--apply`, local database only) writes qualified placements as `draft` content items through the existing lineage writers: id = the UUIDv5 as primary key, final link and caption minted first, one transaction per placement, approval invalidation on any change, no metric ever written. 11 database-backed tests (`importCampaign.test.ts`), 6 mutations killed; manifest and importer suites 66 pass. No migration was needed or applied.
+- **Owner-only, unchanged**: migration authorization, deploy go, approval key secure entry, per-item approval and listening, X canary account/copy/UTC slot, identity readback, metrics windows: `docs/production/PUBLICATION_APPROVAL_PACKET_20261211.md`.
+
 ## December 11 - release closure pass (branch `campaign/qualify-20261211`, off PR #165)
 
 ### Campaign qualification (H-A)

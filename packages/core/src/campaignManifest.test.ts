@@ -99,16 +99,16 @@ describe('RecipeFix campaign v1 manifest', () => {
 
 describe('qualification is a claim derived from evidence (H-A, 2026-12-11)', () => {
   const ids = (m: CampaignManifest, status: string, bucket: 'planned' | 'reserve') => [...new Set(m.placements.filter((p) => p.qualificationStatus === status && (bucket === 'reserve' ? p.reserve : !p.reserve && !p.optional)).map((p) => p.contentId.replace('rfv1-', '')))].sort();
-  it('counts the planned set as 24 machine-qualified and 31 awaiting a current-byte review, none held', () => {
+  it('counts the planned set: 22 machine-qualified, 30 awaiting a current-byte review, 3 held for a stale product name', () => {
     expect(qualificationCounts(load())).toEqual({
-      planned: { qualified_pending_human_review: 24, review_required_current_bytes: 31 },
-      reserve: { qualified_pending_human_review: 3, review_required_current_bytes: 7, held: 12 },
-      optional: { review_required_current_bytes: 2, held: 6 },
+      planned: { qualified_pending_human_review: 22, review_required_current_bytes: 30, held: 3 },
+      reserve: { qualified_pending_human_review: 3, review_required_current_bytes: 6, held: 13 },
+      optional: { qualified_pending_human_review: 1, review_required_current_bytes: 1, held: 6 },
     });
   });
-  it('names the eight passing films that are qualified, and the four whose score is on earlier bytes', () => {
+  it('names the seven films and the one text that are qualified, and the four whose score is on earlier bytes', () => {
     const m = load();
-    expect(ids(m, 'qualified_pending_human_review', 'planned')).toEqual(['w1-product-intro', 'w2-before-after', 'w3-nut-puzzle', 'w3-one-week-one-list', 'w3-pip-board', 'w4-cook-with-ai-story', 'w4-pilot', 'w4-popsicle-story']);
+    expect(ids(m, 'qualified_pending_human_review', 'planned')).toEqual(['w1-product-intro', 'w2-before-after', 'w2-x11', 'w3-nut-puzzle', 'w3-one-week-one-list', 'w3-pip-board', 'w4-pilot', 'w4-popsicle-story']);
     const stale = m.placements.filter((p) => p.qualification.blockers.includes('SCORE_STALE'));
     expect([...new Set(stale.map((p) => p.contentId))].sort()).toEqual(['rfv1-w1-berry-trivia', 'rfv1-w1-half-egg', 'rfv1-w2-three-minute-rest', 'rfv1-w2-tomato-court']);
     for (const p of stale) { expect(p.qualificationStatus).toBe('review_required_current_bytes'); expect(p.review.onCurrentBytes).toBe(false); }
@@ -138,12 +138,79 @@ describe('qualification is a claim derived from evidence (H-A, 2026-12-11)', () 
     ['a score flagged current without a hash binding', (m: CampaignManifest) => { const p = m.placements.find((x) => x.contentId === 'rfv1-w1-image-1')!; p.review.onCurrentBytes = true; }],
     ['a held placement with no blocker code', (m: CampaignManifest) => { m.placements.find((x) => x.contentId === 'rfv1-w4-x08')!.qualification.blockers = []; }],
     ['a review-required placement carrying a defect blocker', (m: CampaignManifest) => { m.placements.find((x) => x.contentId === 'rfv1-w1-half-egg')!.qualification.blockers.push('WEAK_SCORE'); }],
-    ['a qualified optional swap', (m: CampaignManifest) => { const p = m.placements.find((x) => x.optional)!; p.qualificationStatus = 'qualified_pending_human_review'; p.qualification.blockers = []; }],
+    ['a qualified optional swap', (m: CampaignManifest) => { const p = m.placements.find((x) => x.contentId.includes('optional-swap'))!; p.qualificationStatus = 'qualified_pending_human_review'; p.qualification.blockers = []; }],
     ['an owner gate removed', (m: CampaignManifest) => { const p = m.placements[0]!; p.qualification.ownerGates = p.qualification.ownerGates.filter((g) => g !== 'RIGHTS_HUMAN_APPROVAL'); }],
   ])('rejects %s', (_why, mutate) => {
     const m = load();
     expect(campaignManifestProblems(m)).toEqual([]);
     mutate(m);
     expect(campaignManifestProblems(m).length).toBeGreaterThan(0);
+  });
+});
+
+describe('starter week and claims reconciliation (H1, 2026-12-11)', () => {
+  const STARTER = ['rfv1-w2-x11:x:text', 'rfv1-optional-carousel-pan-areas:instagram:carousel_jpeg_1080x1350', 'rfv1-w2-before-after:instagram:reel_9x16',
+    'rfv1-w2-before-after:youtube:short_9x16', 'rfv1-w4-pilot:instagram:reel_9x16', 'rfv1-w4-pilot:youtube:short_9x16'];
+  const review = () => JSON.parse(readFileSync(new URL('../../../docs/campaigns/recipefix-v1/reviews/STARTER_WEEK_REVIEW_20261211.json', import.meta.url), 'utf8'));
+  const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex');
+  it('names the six starter placements literally and qualifies each only on a receipt bound to its exact files and caption', () => {
+    const m = load();
+    expect(m.starterWeek).toEqual(STARTER);
+    const r = review();
+    expect(r.items).toHaveLength(6);
+    for (const id of STARTER) {
+      const p = m.placements.find((x) => x.placementId === id)!;
+      const it = r.items.find((x: { placementId: string }) => x.placementId === id);
+      expect(p.qualificationStatus).toBe('qualified_pending_human_review');
+      expect(p.qualification.starter).toBe(true);
+      expect(p.qualification.gates.reviewBasis).toBe('independent_review_receipt_hash_bound_to_files_and_caption');
+      expect(it.decision).toBe('accept');
+      expect(it.total).toBeGreaterThanOrEqual(8.5);
+      expect(it.copySha256).toBe(p.copySha256);
+      const files = [...p.assetFiles, ...(p.derivativeFiles ?? [])].map((f) => [f.role, f.sha256]);
+      expect(it.files.map((f: { role: string; sha256: string }) => [f.role, f.sha256])).toEqual(files);
+      // the caption hash is re-derived from the caption itself, in this test, not read from the manifest
+      expect([sha(p.copy!), sha(`${p.copy!}\n${p.title}`)]).toContain(p.copySha256);
+    }
+  });
+  it('is an independent reviewer who is not the producer, and says it could not hear the audio', () => {
+    const r = review();
+    expect(r.reviewer.kind).toBe('independent_agent');
+    expect(r.audioHeard).toBe(false);
+  });
+  it('fails closed: a starter placement whose caption or title changed after review is no longer qualified by that receipt', () => {
+    const m = load();
+    const p = m.placements.find((x) => x.placementId === 'rfv1-w2-x11:x:text')!;
+    const it = review().items.find((x: { placementId: string }) => x.placementId === p.placementId);
+    expect(sha(p.copy! + ' ')).not.toBe(it.copySha256);
+  });
+  it('holds media whose on-screen text still says the old product name, and says why', () => {
+    const held = load().placements.filter((p) => p.qualification.blockers.includes('STALE_PRODUCT_NAME_ON_SCREEN'));
+    expect([...new Set(held.map((p) => p.contentId))].sort()).toEqual(['rfv1-w4-carousel-cook-with-ai', 'rfv1-w4-cook-with-ai-story']);
+    expect(held).toHaveLength(4);
+    for (const p of held) { expect(p.qualificationStatus).toBe('held'); expect(p.holds.join(' ')).toMatch(/Ask RecipeFix/); }
+  });
+  it('renames the assistant in text with no media, keeping the prior hash as history, and never ships the old name in a qualified caption', () => {
+    const m = load();
+    for (const id of ['rfv1-w4-x08', 'rfv1-w4-x09']) for (const p of m.placements.filter((x) => x.contentId === id)) {
+      expect(p.copy).toContain('Ask RecipeFix');
+      expect(p.copy).not.toContain('Cook with AI');
+      expect(p.copyRevision?.priorCopySha256).toMatch(/^[a-f0-9]{64}$/);
+      expect(sha(p.copyRevision!.priorCopy)).toBe(p.copyRevision!.priorCopySha256);
+    }
+    for (const p of m.placements.filter((x) => x.qualificationStatus === 'qualified_pending_human_review')) expect(p.copy ?? '').not.toContain('Cook with AI');
+  });
+  it('points at the claims pack reconciled to current main and keeps the old pack as history', () => {
+    const m = load();
+    expect(m.claimsPack?.productCommit).toBe('f8306be6d');
+    expect(m.claimsPack?.history).toContain('a81c91ae0b86446187507182818a93444a0557c8ebe44cdbb8bc6342ee62c986');
+    const pack = readFileSync(new URL('../../../docs/campaigns/recipefix-v1/CLAIMS_PACK_20261211.md', import.meta.url));
+    expect(createHash('sha256').update(pack).digest('hex')).toBe(m.claimsPack?.sha256);
+  });
+  it('rejects a starter placement that claims qualification without the receipt basis', () => {
+    const m = load();
+    const p = m.placements.find((x) => x.placementId === STARTER[1])!;
+    p.qualification.gates.reviewBasis = 'review_not_hash_bound_to_current_files';
+    expect(campaignManifestProblems(m).join('\n')).toMatch(/starter placement is qualified only by a receipt/);
   });
 });

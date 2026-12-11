@@ -15,7 +15,7 @@ HINTS = {  # words and moments to listen for, taken from each film's own on-scre
  'before-after': 'The flour swap and "two more batches" lines; pace over the screen.', 'tomato-court': '"Nix v. Hedden", 1893; "botanically a fruit, legally a vegetable".',
  'pip-board': 'The damp paper towel step; Pip lines; sound effects.', 'one-week-one-list': 'Plan your dinners wording; "Plus"; the free list line.',
  'nut-puzzle': '"drupes, not true nuts"; the 5 second pause; "hazelnut".', 'popsicle-story': '"Epperson" and "Eppsicle"; "Pop\'s \'sicles"; the 1923 patent line.',
- 'cook-with-ai-story': '"38 g protein, 641 calories" read as an estimate; "Plus"; the test-image disclosure.', 'reel-extra': 'Same checks as the before-and-after film: flour, "three batches".',
+ 'cook-with-ai-story': 'HELD: the film says "Cook with AI" on screen; the product is now Ask RecipeFix. Do not post; substitute from the qualified reserve.', 'reel-extra': 'Same checks as the before-and-after film: flour, "three batches".',
  'pilot': 'The 65 to 90 s pilot: pacing over a long film; "SURPRISE"; the recipe steps read out.'}
 
 def main(packet, manifest, docs):
@@ -50,6 +50,8 @@ def main(packet, manifest, docs):
          '- One placement per account and asset: the X and Threads copies of an image that a text post already carries are not posted twice (image 2 goes to X and Threads through the week-2 Wednesday text post only).',
          '- X text goes first; the Threads copy follows it. Videos: the same file to TikTok, Instagram Reels and YouTube Shorts on the same day (three accounts, no duplicate within one).',
          '- A1 "The Note" and B1 "The Onion\'s Second Key" appear ONLY as optional swaps for a brand slot (Mon or Fri video), after the owner has listened and an independent receipt exists (see the packet checklist). They are not scheduled.', '',
+         '- **Week 4 Wednesday "Cook with AI story" is HELD** (film and carousel still say "Cook with AI"; the product is now Ask RecipeFix). Substitute `w4-reel-extra` (qualified reserve) or leave the slot empty; no re-render.',
+         '- **Starter week (2026-12-11):** the six reviewed placements are listed at the top of the packet gallery. This calendar is unchanged by them.',
          '## Weeks', '']
     for w in (1, 2, 3, 4):
         L += [f'### Week {w}', '', '| Day | Piece | Type | Where (account) | Product-led | Score (status) | Holds |', '|---|---|---|---|---|---|---|']
@@ -98,6 +100,39 @@ def main(packet, manifest, docs):
         b = 'optional' if groups[c][0].get('optional') else 'reserve' if groups[c][0].get('reserve') else 'scheduled'
         for x in groups[c]: cnt[(b, x['qualificationStatus'])] += 1
     rows = ''.join(f"<tr><td>{b}</td>" + ''.join(f"<td>{cnt[(b, st)]}</td>" for st in STL) + f"<td>{sum(cnt[(b, st)] for st in STL)}</td></tr>" for b in ('scheduled', 'reserve', 'optional'))
+
+    # ---------------- starter week (the small first set, reviewed on the exact current files and caption)
+    rvp = os.path.join(os.path.dirname(os.path.abspath(manifest)), 'reviews', 'STARTER_WEEK_REVIEW_20261211.json')
+    R = json.load(open(rvp)) if os.path.exists(rvp) else {}
+    rit = {i['placementId']: i for i in R.get('items', [])}
+    byid = {x['placementId']: x for x in m['placements']}
+    SW = [byid[i] for i in m.get('starterWeek', [])]
+    def sw_card(p):
+        it = rit.get(p['placementId']); j = p['attributionJoin']
+        files = [*(p.get('derivativeFiles') or p['assetFiles'])]
+        out = [f'<div class="card"><b>{e(p["placementId"])}</b> <span class="tag">{e(p["platform"])} {e(str(p["account"]["handle"]))}</span> <span class="tag st-q">machine-qualified, pending you</span>']
+        k = 'video' if p['variant'].endswith('_9x16') else 'carousel' if 'carousel' in p['variant'] else 'text'
+        if k == 'video': out.append(f'<video controls preload="none" src="{furl(files[0]["path"])}"></video>')
+        elif k == 'carousel': out.append('<div class="sl">' + ''.join(f'<a href="{furl(f["path"])}"><img src="{furl(f["path"])}" loading="lazy"></a>' for f in files) + '</div>')
+        out.append('<div class="small"><b>Exact files</b>: ' + ('none (text only)' if not files else '<br>'.join(f'{e(os.path.basename(f["path"]))} <code>{f["sha256"]}</code>' for f in files)) + '</div>')
+        out.append(f'<div class="small"><b>Final caption</b> (sha256 <code>{p["copySha256"]}</code>' + (f'; hashed with the title' if p.get('title') else '') + ')</div>')
+        out.append(f'<blockquote>{e(j["finalCopy"] or p["copy"])}</blockquote>')
+        if p.get('title'): out.append(f'<div class="small"><b>Title</b>: {e(p["title"])}</div>')
+        d = p['disclosure']
+        out.append(f'<div class="small"><b>Disclosure</b>: AI voice {"yes" if d["aiVoice"] else "no"}; caption line: {e(str(d.get("captionLine")))}; platform label: {e(str(d["platformLabel"]))}; verified by a human: no.</div>')
+        out.append(f'<div class="small"><b>Final link field</b> (minted, frozen): <code>{e(j["finalLinkUrl"])}</code><br>content item id <code>{j["contentItemId"]}</code></div>')
+        if it:
+            sc = it['scores']
+            out.append(f'<div class="small"><b>Independent review</b>: {it["total"]} ({", ".join(f"{k} {v}" for k, v in sc.items())}), decision <b>{e(it["decision"])}</b>, reviewer {e(R["reviewer"]["id"])} ({e(R["reviewer"]["kind"])}), round {R.get("round")}, audio not heard. Bound to the file hashes and caption hash above.</div>')
+            out.append('<div class="small">' + e(it['summary']) + '</div>')
+            for f in it['findings']:
+                if f['severity'] != 'minor' or f['category'] in ('audio_unverified', 'truth', 'brand'): out.append(f'<div class="hold small">{e(f["severity"])} / {e(f["category"])}: {e(f["detail"][:260])}</div>')
+        out.append(f'<div class="small"><b>Rights</b>: {e(p["rights"]["summary"][:200])} Human rights approval: <b>{e(p["rights"]["humanRightsApproval"])}</b>. Owner gates open: {e(", ".join(p["qualification"]["ownerGates"]))}.</div>')
+        out.append('<div class="ck"><label><input type="checkbox" disabled> Owner: approve THIS exact placement (pending; nothing is approved or scheduled)</label></div></div>')
+        return ''.join(out)
+    H.append('<h2>Starter week: the first small set (read this first)</h2><p>Six placements across four pieces, each reviewed by an independent fresh-context reviewer on the exact files and the exact final caption shown here (hashes recorded in <code>reviews/STARTER_WEEK_REVIEW_20261211.json</code>, bound by <code>qualify_manifest.py</code>). Order to consider: the X text first (no link, canary), then the carousel, the before and after film, the Pip film. This is a proposal: nothing is approved, scheduled or published, and the reviewers could not hear audio.</p>')
+    H.extend(sw_card(p) for p in SW)
+    H.append('<h2>Everything else</h2>')
     H.append('<h2>Where each placement stands (placements, not pieces)</h2><table class="cnt"><tr><th></th>' + ''.join(f'<th>{k}</th>' for k in STL) + '<th>total</th></tr>' + rows + '</table>')
     H.append('<p class="small">' + ' | '.join(f'<span class="tag {v[0]}">{k}</span> {e(v[1])}' for k, v in STL.items()) + '</p>')
     H.append('<h2>Approval checklist (every box is yours; all pending)</h2><div class="ck">' + ''.join(f'<label><input type="checkbox" disabled> {e(t)}</label>' for t in (
@@ -110,7 +145,7 @@ def main(packet, manifest, docs):
         'Rights: I accept or reject the voice (Kokoro Apache-2.0; eSpeak GPL-3.0 runtime retained locally) and the recorded-example provenance (x03, x04, x09 are reserve and held).',
         'Accounts: the handles come from the August 2026 registry, NOT a live readback. A fresh signed identity readback is required immediately before any canary.',
         'Links: the final link is minted at import (utm_medium=social, utm_content=content item UUID) and frozen before any snapshot; I approve the exact link shown on each link-bearing card.',
-        'Product claims are pinned to the 2026-12-08 evidence pack; they were NOT re-reconciled against RecipeFix main in this pass (recipe UX and plan tiers may have changed).',
+        'Product claims were reconciled to RecipeFix main f8306be6d on 2026-12-11 (CLAIMS_PACK_20261211.md): the assistant is Ask RecipeFix, Find is a web tab, adaptation starts from Open recipe then Make it fit. Main after the last full test run is not release-qualified, so re-read the product before posting.',
         'Publication itself: nothing is scheduled. Approval of any placement is a separate signed owner publication approval, not a tick here.')) + '</div>')
     H.append(f'<p>Scheduled: {len(planned)} pieces, {n_prod} product-led ({100*n_prod//len(planned)}%); plus {len(reserve)} product-led RESERVE pieces (labelled below, kept whole). See the calendar.</p><h2>Pieces in posting order</h2>')
     for c in order:
@@ -142,8 +177,16 @@ def main(packet, manifest, docs):
     H.append('<p class="small">Generated by docs/campaigns/recipefix-v1/tools/build_packet.py from the manifest. Not edited by hand.</p>')
     open(f'{packet}/index.html', 'w').write('\n'.join(H))
     # ---------------- checklist
+
+    swl = ['## 0b. Starter week (decide this first; six placements, four pieces)', '',
+           'Each was reviewed by an independent fresh-context reviewer on the exact current files and the exact final caption (receipt: `reviews/STARTER_WEEK_REVIEW_20261211.json`). The gallery leads with them. Not approved, not scheduled.', '']
+    for p in SW:
+        it = rit.get(p['placementId'])
+        swl.append(f"- [ ] `{p['placementId']}`: {p['platform']} {p['account']['handle']}; review {it['total'] if it else 'none'} ({it['decision'] if it else 'missing'}); caption sha256 `{p['copySha256'][:16]}`; AI voice {'yes: confirm the platform AI label' if p['disclosure']['aiVoice'] else 'no'}. You listen/look, then approve or change.")
+    swl.append('')
     C = ['# Owner checklist: RecipeFix campaign v1 (one session, about 90 minutes)', '',
          'Nothing is approved, scheduled or published. Open `index.html` beside this file. Tick nothing on anyone\'s behalf; every box below is yours.', '',
+         *swl,
          '## 0. What the status labels mean (read first)', '',
          '- `qualified_pending_human_review`: the machine gates pass (file and copy hashes recomputed from disk, technical QC, an independent score of 8.5 or more that is hash-bound to the exact current bytes, no open defect-class major finding). A person still has to listen, look and approve. It is NOT accepted creative.',
          '- `review_required_current_bytes`: bytes and copy verified, but the independent score is on earlier bytes (four films) or is not bound to these exact bytes (images, carousels, the scheduled texts). An independent review of the exact current bytes is required before it can qualify.',
@@ -174,7 +217,7 @@ def main(packet, manifest, docs):
          '- [ ] Scheduled mix is now 7 product-led of 21 pieces (33%). Twelve product-led pieces are RESERVE (listed in the calendar): leave them out, or restore any you want. Check that no two product-led pieces fall on consecutive days if you move anything.',
          '- [ ] Platform-native AI labels (TikTok, Instagram, YouTube) are set at upload; you confirm them.',
          '- [ ] Accounts: TikTok @recipefix, Instagram @recipe.fix, YouTube @recipefix, X @Recipe_Fix, Threads @recipe.fix come from the repo registry (August 2026); confirm they are the intended accounts and that the Blotato map matches before any canary.',
-         '- [ ] Privacy line on the Cook with AI carousel last slide and film: "Photos are read to see what is in them, then discarded. RecipeFix never saves them." is the approved claim C11; the Privacy page also says the AI provider may keep request data for up to 30 days. Decide whether the wording stays.', '',
+         '- [ ] Privacy wording: do not repeat an absolute ("never saves", "only you") in social copy. The Cook with AI carousel and film are HELD (they carry the old product name); claims C11 and C12 are not approved for social use (CLAIMS_PACK_20261211.md).',
          '## What stays held until you do the above', '',
          '- Every placement (85, including the 22 reserve placements) is `pending`. Publication also needs your signed publication approval and the first-publication canary; this packet is neither.']
     t = '\n'.join(C)

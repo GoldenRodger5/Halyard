@@ -16,6 +16,7 @@
     "./crypto": "./src/crypto/index.ts",
     "./publicationApproval": "./src/publicationApproval.ts",
     "./campaignImport": "./src/campaignImport.ts",
+    "./campaignManifest": "./src/campaignManifest.ts",
     "./publicationControl": "./src/publicationControl.ts",
     "./operatorAuthority": "./src/operatorAuthority.ts",
     "./publicationDeletionAuth": "./src/publicationDeletionAuth.ts",

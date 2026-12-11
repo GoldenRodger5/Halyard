@@ -22,12 +22,13 @@ const UTM = z.object({ utm_source: z.enum(PLATFORMS), utm_medium: z.literal('org
 
 export const QUALIFICATION_STATUSES = ['qualified_pending_human_review', 'review_required_current_bytes', 'held'] as const;
 /** Blockers that an independent review of the exact current bytes can clear. Every other blocker means `held`. */
-export const REVIEWABLE_BLOCKERS = ['SCORE_STALE', 'CURRENT_BYTES_UNVERIFIED'] as const;
+export const REVIEWABLE_BLOCKERS = ['SCORE_STALE', 'CURRENT_BYTES_UNVERIFIED', 'STARTER_REVIEW_MISSING', 'REVIEW_NOT_BOUND_TO_CURRENT_FILES', 'REVIEW_NOT_BOUND_TO_CURRENT_COPY'] as const;
 export const QUALIFICATION_BAR = 8.5;
 
 const qualificationSchema = z.object({
   verifiedOn: z.string().min(1),
   planned: z.boolean(),
+  starter: z.boolean().optional(),
   blockers: z.array(z.string()),
   /** Gates only a person can clear. Always present: no machine field stands in for them. */
   ownerGates: z.array(z.string()).min(1),
@@ -87,6 +88,9 @@ export const placementSchema = z.object({
    * else that stops it is `held`. See `qualification` for the gates and the codes.
    */
   qualificationStatus: z.enum(QUALIFICATION_STATUSES),
+  /** A caption or title fixed against current main by qualify_manifest.py; the prior hash stays as history. */
+  copyRevision: z.object({ priorCopySha256: sha.nullable(), priorCopy: z.string(), reason: z.string().min(1), at: z.string() }).optional(),
+  titleRevision: z.object({ priorTitle: z.string().nullable(), reason: z.string().min(1), at: z.string() }).optional(),
   review: z.object({ total: z.number().nullable(), onCurrentBytes: z.boolean().nullable(), reviewedFile: z.string() }).passthrough(),
   qualification: qualificationSchema,
   attributionJoin: attributionJoinSchema,
@@ -107,6 +111,10 @@ export const campaignManifestSchema = z.object({
   revision: z.string().optional(),
   qualifiedOn: z.string().optional(),
   qualificationPolicy: z.string().optional(),
+  /** The current-main claims reconciliation (docs/campaigns/recipefix-v1/CLAIMS_PACK_20261211.md); the old pack stays as history. */
+  claimsPack: z.object({ path: z.string().min(1), sha256: sha.nullable(), productCommit: z.string().min(1), history: z.string().min(1) }).optional(),
+  /** Placement ids reviewed on the exact current files and caption (reviews/STARTER_WEEK_REVIEW_20261211.json). Not scheduled, not approved. */
+  starterWeek: z.array(z.string().min(1)).optional(),
   accountRegistrySource: z.string().min(1),
   evidenceSource: z.string().min(1),
   placements: z.array(placementSchema).min(1),
@@ -170,7 +178,9 @@ export function qualificationProblems(x: Placement): string[] {
   if (x.disclosure.aiVoice && !q.ownerGates.includes('LISTEN_TO_AUDIO')) p.push(`${id}: an AI-voice placement without the listening gate`);
   const review = x.review;
   if (x.qualificationStatus === 'qualified_pending_human_review') {
-    if (x.optional) p.push(`${id}: an optional swap cannot be qualified`);
+    // A swap (A1/B1) never qualifies from a producer score; an optional piece qualifies only as a STARTER, on a receipt bound to its exact files and caption.
+    if (x.optional && !q.starter) p.push(`${id}: an optional swap cannot be qualified`);
+    if (q.starter && g.reviewBasis !== 'independent_review_receipt_hash_bound_to_files_and_caption') p.push(`${id}: a starter placement is qualified only by a receipt bound to its files and caption`);
     if (q.blockers.length) p.push(`${id}: qualified with open blockers ${q.blockers.join(',')}`);
     if (g.bytesOnDisk === false || g.copyHash === false || g.technicalQc === false) p.push(`${id}: qualified with a failed byte, copy or QC gate`);
     if (!g.scoreAtLeast8_5 || typeof review.total !== 'number' || review.total < QUALIFICATION_BAR) p.push(`${id}: qualified below the ${QUALIFICATION_BAR} bar`);

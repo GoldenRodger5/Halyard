@@ -12,6 +12,8 @@ Authority: `docs/RECIPEFIX_CAMPAIGN_V1_20261208.md` (set and order), `docs/DISTR
 - X text goes first; the Threads copy follows it. Videos: the same file to TikTok, Instagram Reels and YouTube Shorts on the same day (three accounts, no duplicate within one).
 - A1 "The Note" and B1 "The Onion's Second Key" appear ONLY as optional swaps for a brand slot (Mon or Fri video), after the owner has listened and an independent receipt exists (see the packet checklist). They are not scheduled.
 
+- **Week 4 Wednesday "Cook with AI story" is HELD** (film and carousel still say "Cook with AI"; the product is now Ask RecipeFix). Substitute `w4-reel-extra` (qualified reserve) or leave the slot empty; no re-render.
+- **Starter week (2026-12-11):** the six reviewed placements are listed at the top of the packet gallery. This calendar is unchanged by them.
 ## Weeks
 
 ### Week 1
@@ -31,7 +33,7 @@ Authority: `docs/RECIPEFIX_CAMPAIGN_V1_20261208.md` (set and order), `docs/DISTR
 | Mon | Pip and the three-minute rest | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 8.5 (review of current bytes required) | Audio not listened to by a person (owner gate); Independent score (8 |
 | Tue | How to halve a recipe properly | carousel | instagram @recipe.fix | no | 9 (review of current bytes required) | No independent score is hash-bound to these exact current bytes; an in |
 | Wed | Before and after | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | yes | 9 (qualified, pending human review) | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
-| Thu | x11: Double the width, quadruple the pan. A 12 in round pan has a... | text | x @Recipe_Fix, threads @recipe.fix | no | 9.5 (review of current bytes required) | No independent score is hash-bound to these exact current bytes; an in |
+| Thu | x11: Double the width, quadruple the pan. A 12 in round pan has a... | text | x @Recipe_Fix, threads @recipe.fix | no | 8.5 (qualified, pending human review) | No independent score is hash-bound to these exact current bytes; an in; Starter-week placement: no hash-bound review of the exact current file |
 | Fri | The tomato that went to court | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 9 (review of current bytes required) | Audio not listened to by a person (owner gate); Independent score (9) is on an earlier file (the-tomato-that-went-to-c |
 | Sun | One cooking step, before and after (image 2) | image | instagram @recipe.fix | yes | 8.5 (review of current bytes required) | No independent score is hash-bound to these exact current bytes; an in |
 
@@ -51,7 +53,7 @@ Authority: `docs/RECIPEFIX_CAMPAIGN_V1_20261208.md` (set and order), `docs/DISTR
 |---|---|---|---|---|---|---|
 | Mon | The popsicle and the patent | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 8.5 (qualified, pending human review) | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
 | Tue | x12: What is the house rule that corrects the recipe in your kitc... | text | x @Recipe_Fix, threads @recipe.fix | no | 8.5 (review of current bytes required) | No independent score is hash-bound to these exact current bytes; an in |
-| Wed | The Cook with AI story | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | yes | 8.5 (qualified, pending human review) | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
+| Wed | The Cook with AI story | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | yes | 8.5 (held) | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
 | Thu | Pip tip card on halving an egg (image 4) | image | instagram @recipe.fix, x @Recipe_Fix, threads @recipe.fix | no | 9 (review of current bytes required) | No independent score is hash-bound to these exact current bytes; an in |
 | Fri | Pip reads the whole recipe (pilot) | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 8.5 (qualified, pending human review) | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
 
@@ -75,9 +77,9 @@ Original slot shown; the owner may restore any of them. Text posts first because
 | W3 Wed | x06: A shopping list comes with every recipe. Plan your week and... | text | text; repeats the plan-your-dinners film (second reviewer 7) |
 | W3 Fri | One grocery list for the week | carousel | repeats the plan-your-dinners film |
 | W3 Fri | x07: Sample week: four dinners, 41 ingredient lines, merged by ai... | text | text; repeats the plan-your-dinners film |
-| W4 Wed | x08: Cook with AI is part of RecipeFix Plus. Ask about a recipe w... | text | text; repeats the Cook with AI film (second reviewer 6) |
+| W4 Wed | x08: Ask RecipeFix is part of RecipeFix Plus. Ask about a recipe... | text | text; repeats the Cook with AI film (second reviewer 6) |
 | W4 Fri | What Cook with AI does | carousel | repeats the Cook with AI film |
-| W4 Fri | x09: Cook with AI is part of RecipeFix Plus. In a recorded exampl... | text | text; repeats the Cook with AI film |
+| W4 Fri | x09: Ask RecipeFix is part of RecipeFix Plus. In a recorded examp... | text | text; repeats the Cook with AI film |
 | W4 Sun | Reel cut, mid-week extra | video | repeats the before-and-after film (a week-4 extra) |
 
 ## Optional additions and swaps (not scheduled)
