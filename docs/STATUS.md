@@ -1,3 +1,18 @@
+## December 11 - release closure pass (branch `campaign/qualify-20261211`, off PR #165)
+
+### Campaign qualification (H-A)
+- Status labels are now derived from evidence and cannot imply acceptance: `qualified_pending_human_review` needs a score of 8.5 or more hash-bound to the exact current bytes, matching file and copy hashes, passed QC and no open defect-class major finding. Otherwise `review_required_current_bytes` or `held`.
+- Placements (85): scheduled 24 qualified / 31 need a current-byte review / 0 held; reserve 3 / 7 / 12; optional 0 / 2 / 6. Four films are scored on earlier bytes (half-egg, berry, rest, tomato court). Weak texts x04, x06, x08, x09 are reserve and held. A1 and B1 stay held.
+- Owner gallery regenerated at `/Volumes/T9/Halyard-media/recipefix-campaign-v1-20261209/index.html`; every approval box pending. Receipt: `docs/campaigns/recipefix-v1/QUALIFICATION_RECEIPT_20261211.md`.
+
+### Attribution (H-B)
+- Decided: keep the production UUID join (`utm_medium=social`, `utm_content=<UUID>`); `packages/core/src/campaignImport.ts` mints a deterministic UUID and the final link BEFORE the copy hash and snapshot, and maps stable campaign, content and placement ids at import. Never restamped. Not yet called by the worker or web, and not in PR #147.
+
+### Release candidate (H-C)
+- `docs/production/RELEASE_CANDIDATE_PR147_20261211.md`: candidate `fda617d3`, reconciled packet and receipt, exact deploy sequence, the X canary packet, metric windows. The clean full gate is HELD (a RecipeFix job held the shared lock and load was 79); no gate is green for `fda617d3` on a clean tree.
+- The first X canary text (x11) is now `review_required_current_bytes`: its score is not bound to the exact string.
+- Still held on the owner: migration permission, deploy go, approval-key step, canary slot and publication approval, listening to the films, A1/B1 legacy acceptance. Spend unchanged ($18.807 of $40.85).
+
 ## December 9 (closure pass) - campaign package, approval chain, Proof C, release readiness (PR #165)
 
 ### Approval chain
