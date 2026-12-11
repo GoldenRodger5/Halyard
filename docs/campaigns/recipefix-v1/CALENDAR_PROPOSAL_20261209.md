@@ -16,44 +16,44 @@ Authority: `docs/RECIPEFIX_CAMPAIGN_V1_20261208.md` (set and order), `docs/DISTR
 
 ### Week 1
 
-| Day | Piece | Type | Where (account) | Product-led | Score | Holds |
+| Day | Piece | Type | Where (account) | Product-led | Score (status) | Holds |
 |---|---|---|---|---|---|---|
-| Mon | Pip and the half egg | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 9.5 | Audio not listened to by a person (owner gate); Independent score (9 |
-| Tue | x05: Prep time: 15 minutes, it says. That assumes the onions are... | text | x @Recipe_Fix, threads @recipe.fix | no | 9.0 |  |
-| Wed | RecipeFix product intro | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | yes | 8.5 | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
-| Fri | Which one is not a berry | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 8.5 | Audio not listened to by a person (owner gate); Independent score (8 |
-| Sun | One ingredient line, before and after (image 1) | image | instagram @recipe.fix, x @Recipe_Fix, threads @recipe.fix | yes | 9.5 |  |
+| Mon | Pip and the half egg | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 9.5 (review of current bytes required) | Audio not listened to by a person (owner gate); Independent score (9 |
+| Tue | x05: Prep time: 15 minutes, it says. That assumes the onions are... | text | x @Recipe_Fix, threads @recipe.fix | no | 9.0 (review of current bytes required) | No independent score is hash-bound to these exact current bytes; an in |
+| Wed | RecipeFix product intro | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | yes | 8.5 (qualified, pending human review) | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
+| Fri | Which one is not a berry | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 8.5 (review of current bytes required) | Audio not listened to by a person (owner gate); Independent score (8 |
+| Sun | One ingredient line, before and after (image 1) | image | instagram @recipe.fix, x @Recipe_Fix, threads @recipe.fix | yes | 9.5 (review of current bytes required) | No independent score is hash-bound to these exact current bytes; an in |
 
 ### Week 2
 
-| Day | Piece | Type | Where (account) | Product-led | Score | Holds |
+| Day | Piece | Type | Where (account) | Product-led | Score (status) | Holds |
 |---|---|---|---|---|---|---|
-| Mon | Pip and the three-minute rest | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 8.5 | Audio not listened to by a person (owner gate); Independent score (8 |
-| Tue | How to halve a recipe properly | carousel | instagram @recipe.fix | no | 9 |  |
-| Wed | Before and after | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | yes | 9 | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
-| Thu | x11: Double the width, quadruple the pan. A 12 in round pan has a... | text | x @Recipe_Fix, threads @recipe.fix | no | 9.5 |  |
-| Fri | The tomato that went to court | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 9 | Audio not listened to by a person (owner gate); Independent score (9) is on an earlier file (the-tomato-that-went-to-c |
-| Sun | One cooking step, before and after (image 2) | image | instagram @recipe.fix | yes | 8.5 |  |
+| Mon | Pip and the three-minute rest | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 8.5 (review of current bytes required) | Audio not listened to by a person (owner gate); Independent score (8 |
+| Tue | How to halve a recipe properly | carousel | instagram @recipe.fix | no | 9 (review of current bytes required) | No independent score is hash-bound to these exact current bytes; an in |
+| Wed | Before and after | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | yes | 9 (qualified, pending human review) | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
+| Thu | x11: Double the width, quadruple the pan. A 12 in round pan has a... | text | x @Recipe_Fix, threads @recipe.fix | no | 9.5 (review of current bytes required) | No independent score is hash-bound to these exact current bytes; an in |
+| Fri | The tomato that went to court | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 9 (review of current bytes required) | Audio not listened to by a person (owner gate); Independent score (9) is on an earlier file (the-tomato-that-went-to-c |
+| Sun | One cooking step, before and after (image 2) | image | instagram @recipe.fix | yes | 8.5 (review of current bytes required) | No independent score is hash-bound to these exact current bytes; an in |
 
 ### Week 3
 
-| Day | Piece | Type | Where (account) | Product-led | Score | Holds |
+| Day | Piece | Type | Where (account) | Product-led | Score (status) | Holds |
 |---|---|---|---|---|---|---|
-| Mon | Pip and the board that would not stay | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 8.5 | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
-| Tue | The berry puzzle question (image 3) | image | instagram @recipe.fix, x @Recipe_Fix, threads @recipe.fix | no | 9 |  |
-| Wed | Plan your dinners | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | yes | 8.5 | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
-| Fri | Which one is a true nut | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 9 | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
-| Sun | x10: See what you can cook from what you have. Looking is free. P... | text | x @Recipe_Fix, threads @recipe.fix | yes | 8.5 |  |
+| Mon | Pip and the board that would not stay | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 8.5 (qualified, pending human review) | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
+| Tue | The berry puzzle question (image 3) | image | instagram @recipe.fix, x @Recipe_Fix, threads @recipe.fix | no | 9 (review of current bytes required) | No independent score is hash-bound to these exact current bytes; an in |
+| Wed | Plan your dinners | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | yes | 8.5 (qualified, pending human review) | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
+| Fri | Which one is a true nut | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 9 (qualified, pending human review) | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
+| Sun | x10: See what you can cook from what you have. Looking is free. P... | text | x @Recipe_Fix, threads @recipe.fix | yes | 8.5 (review of current bytes required) | No independent score is hash-bound to these exact current bytes; an in |
 
 ### Week 4
 
-| Day | Piece | Type | Where (account) | Product-led | Score | Holds |
+| Day | Piece | Type | Where (account) | Product-led | Score (status) | Holds |
 |---|---|---|---|---|---|---|
-| Mon | The popsicle and the patent | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 8.5 | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
-| Tue | x12: What is the house rule that corrects the recipe in your kitc... | text | x @Recipe_Fix, threads @recipe.fix | no | 8.5 |  |
-| Wed | The Cook with AI story | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | yes | 8.5 | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
-| Thu | Pip tip card on halving an egg (image 4) | image | instagram @recipe.fix, x @Recipe_Fix, threads @recipe.fix | no | 9 |  |
-| Fri | Pip reads the whole recipe (pilot) | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 8.5 | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
+| Mon | The popsicle and the patent | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 8.5 (qualified, pending human review) | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
+| Tue | x12: What is the house rule that corrects the recipe in your kitc... | text | x @Recipe_Fix, threads @recipe.fix | no | 8.5 (review of current bytes required) | No independent score is hash-bound to these exact current bytes; an in |
+| Wed | The Cook with AI story | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | yes | 8.5 (qualified, pending human review) | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
+| Thu | Pip tip card on halving an egg (image 4) | image | instagram @recipe.fix, x @Recipe_Fix, threads @recipe.fix | no | 9 (review of current bytes required) | No independent score is hash-bound to these exact current bytes; an in |
+| Fri | Pip reads the whole recipe (pilot) | video | tiktok @recipefix, instagram @recipe.fix, youtube @recipefix | no | 8.5 (qualified, pending human review) | Audio not listened to by a person (owner gate); TikTok: manual upload or draft only until the app leaves sandbox (docs |
 
 ## Mix (by piece, 21 scheduled of 33 planned)
 

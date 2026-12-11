@@ -15,6 +15,7 @@
     "./scoring": "./src/scoring/index.ts",
     "./crypto": "./src/crypto/index.ts",
     "./publicationApproval": "./src/publicationApproval.ts",
+    "./campaignImport": "./src/campaignImport.ts",
     "./publicationControl": "./src/publicationControl.ts",
     "./operatorAuthority": "./src/operatorAuthority.ts",
     "./publicationDeletionAuth": "./src/publicationDeletionAuth.ts",

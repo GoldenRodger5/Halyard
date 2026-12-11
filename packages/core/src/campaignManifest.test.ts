@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PRODUCT_SHARE_BAND, REGISTERED_HANDLES, campaignManifestProblems, campaignManifestSchema, scheduledMix, type CampaignManifest } from './campaignManifest.js';
+import { PRODUCT_SHARE_BAND, REGISTERED_HANDLES, campaignManifestProblems, campaignManifestSchema, qualificationCounts, scheduledMix, type CampaignManifest } from './campaignManifest.js';
 
 const load = (): CampaignManifest => JSON.parse(readFileSync(new URL('../../../docs/campaigns/recipefix-v1/CAMPAIGN_MANIFEST_20261209.json', import.meta.url), 'utf8'));
 const planned = (m: CampaignManifest) => m.placements.filter((p) => !p.optional);
@@ -94,5 +94,56 @@ describe('RecipeFix campaign v1 manifest', () => {
     }
     expect(n).toBeGreaterThan(100);
     expect(bad).toEqual([]);
+  });
+});
+
+describe('qualification is a claim derived from evidence (H-A, 2026-12-11)', () => {
+  const ids = (m: CampaignManifest, status: string, bucket: 'planned' | 'reserve') => [...new Set(m.placements.filter((p) => p.qualificationStatus === status && (bucket === 'reserve' ? p.reserve : !p.reserve && !p.optional)).map((p) => p.contentId.replace('rfv1-', '')))].sort();
+  it('counts the planned set as 24 machine-qualified and 31 awaiting a current-byte review, none held', () => {
+    expect(qualificationCounts(load())).toEqual({
+      planned: { qualified_pending_human_review: 24, review_required_current_bytes: 31 },
+      reserve: { qualified_pending_human_review: 3, review_required_current_bytes: 7, held: 12 },
+      optional: { review_required_current_bytes: 2, held: 6 },
+    });
+  });
+  it('names the eight passing films that are qualified, and the four whose score is on earlier bytes', () => {
+    const m = load();
+    expect(ids(m, 'qualified_pending_human_review', 'planned')).toEqual(['w1-product-intro', 'w2-before-after', 'w3-nut-puzzle', 'w3-one-week-one-list', 'w3-pip-board', 'w4-cook-with-ai-story', 'w4-pilot', 'w4-popsicle-story']);
+    const stale = m.placements.filter((p) => p.qualification.blockers.includes('SCORE_STALE'));
+    expect([...new Set(stale.map((p) => p.contentId))].sort()).toEqual(['rfv1-w1-berry-trivia', 'rfv1-w1-half-egg', 'rfv1-w2-three-minute-rest', 'rfv1-w2-tomato-court']);
+    for (const p of stale) { expect(p.qualificationStatus).toBe('review_required_current_bytes'); expect(p.review.onCurrentBytes).toBe(false); }
+  });
+  it('holds the four weak texts out of the schedule, named literally, with the stronger existing text where one exists', () => {
+    const m = load();
+    const weak = m.placements.filter((p) => ['rfv1-w2-x04', 'rfv1-w3-x06', 'rfv1-w4-x08', 'rfv1-w4-x09'].includes(p.contentId));
+    expect(weak).toHaveLength(8);
+    for (const p of weak) { expect(p.reserve).toBe(true); expect(p.qualificationStatus).toBe('held'); expect(p.qualification.blockers).toContain('WEAK_SCORE'); }
+    expect(Object.fromEntries(weak.map((p) => [p.contentId, p.qualification.strongerExisting?.contentId ?? null]))).toEqual({ 'rfv1-w2-x04': 'rfv1-w2-x02', 'rfv1-w3-x06': 'rfv1-w3-x07', 'rfv1-w4-x08': null, 'rfv1-w4-x09': null });
+  });
+  it('keeps the hybrid swaps held on a missing independent receipt, never qualified', () => {
+    const sw = load().placements.filter((p) => p.contentId.includes('optional-swap'));
+    expect(sw).toHaveLength(6);
+    for (const p of sw) { expect(p.qualificationStatus).toBe('held'); expect(p.qualification.blockers).toContain('NO_INDEPENDENT_REVIEW_RECEIPT'); }
+  });
+  it('never counts a machine gate as an owner decision: every placement keeps the owner gates open', () => {
+    for (const p of load().placements) for (const g of ['OWNER_PUBLICATION_APPROVAL', 'RIGHTS_HUMAN_APPROVAL', 'ACCOUNT_IDENTITY_LIVE_READBACK']) expect(p.qualification.ownerGates).toContain(g);
+  });
+  it.each([
+    ['a stale-score film labelled qualified', (m: CampaignManifest) => { m.placements.find((p) => p.contentId === 'rfv1-w1-half-egg')!.qualificationStatus = 'qualified_pending_human_review'; }],
+    ['an unbound image set labelled qualified', (m: CampaignManifest) => { m.placements.find((p) => p.contentId === 'rfv1-w1-image-1')!.qualificationStatus = 'qualified_pending_human_review'; }],
+    ['a weak text labelled qualified', (m: CampaignManifest) => { const p = m.placements.find((x) => x.contentId === 'rfv1-w4-x08')!; p.qualificationStatus = 'qualified_pending_human_review'; p.qualification.blockers = []; }],
+    ['a qualified film with a score below the bar', (m: CampaignManifest) => { const p = m.placements.find((x) => x.contentId === 'rfv1-w1-product-intro')!; p.review.total = 8.0; }],
+    ['a qualified film with an open major defect', (m: CampaignManifest) => { m.placements.find((x) => x.contentId === 'rfv1-w1-product-intro')!.qualification.gates.openDefectMajors = 1; }],
+    ['a qualified film whose bytes no longer match', (m: CampaignManifest) => { m.placements.find((x) => x.contentId === 'rfv1-w1-product-intro')!.qualification.gates.bytesOnDisk = false; }],
+    ['a score flagged current without a hash binding', (m: CampaignManifest) => { const p = m.placements.find((x) => x.contentId === 'rfv1-w1-image-1')!; p.review.onCurrentBytes = true; }],
+    ['a held placement with no blocker code', (m: CampaignManifest) => { m.placements.find((x) => x.contentId === 'rfv1-w4-x08')!.qualification.blockers = []; }],
+    ['a review-required placement carrying a defect blocker', (m: CampaignManifest) => { m.placements.find((x) => x.contentId === 'rfv1-w1-half-egg')!.qualification.blockers.push('WEAK_SCORE'); }],
+    ['a qualified optional swap', (m: CampaignManifest) => { const p = m.placements.find((x) => x.optional)!; p.qualificationStatus = 'qualified_pending_human_review'; p.qualification.blockers = []; }],
+    ['an owner gate removed', (m: CampaignManifest) => { const p = m.placements[0]!; p.qualification.ownerGates = p.qualification.ownerGates.filter((g) => g !== 'RIGHTS_HUMAN_APPROVAL'); }],
+  ])('rejects %s', (_why, mutate) => {
+    const m = load();
+    expect(campaignManifestProblems(m)).toEqual([]);
+    mutate(m);
+    expect(campaignManifestProblems(m).length).toBeGreaterThan(0);
   });
 });

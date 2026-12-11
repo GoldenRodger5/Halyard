@@ -20,6 +20,42 @@ export const REGISTERED_HANDLES: Record<(typeof PLATFORMS)[number], string> = {
 
 const UTM = z.object({ utm_source: z.enum(PLATFORMS), utm_medium: z.literal('organic_social'), utm_campaign: z.string().min(1), utm_content: z.string().min(1) });
 
+export const QUALIFICATION_STATUSES = ['qualified_pending_human_review', 'review_required_current_bytes', 'held'] as const;
+/** Blockers that an independent review of the exact current bytes can clear. Every other blocker means `held`. */
+export const REVIEWABLE_BLOCKERS = ['SCORE_STALE', 'CURRENT_BYTES_UNVERIFIED'] as const;
+export const QUALIFICATION_BAR = 8.5;
+
+const qualificationSchema = z.object({
+  verifiedOn: z.string().min(1),
+  planned: z.boolean(),
+  blockers: z.array(z.string()),
+  /** Gates only a person can clear. Always present: no machine field stands in for them. */
+  ownerGates: z.array(z.string()).min(1),
+  gates: z.object({
+    bytesOnDisk: z.boolean().nullable(),
+    copyHash: z.boolean().nullable(),
+    technicalQc: z.boolean().nullable(),
+    scoreAtLeast8_5: z.boolean(),
+    scoreBoundToCurrentBytes: z.boolean(),
+    reviewBasis: z.string().min(1),
+    openDefectMajors: z.number().int().min(0),
+  }),
+  strongerExisting: z.object({ contentId: z.string().nullable(), score: z.number().optional(), why: z.string().min(1) }).optional(),
+  notes: z.array(z.string()).optional(),
+});
+
+/** The production scoring join minted at import (campaignImport.ts). The manifest's own stable utm block stays documentation. */
+const attributionJoinSchema = z.object({
+  contentItemId: z.string().uuid(),
+  linkUrl: z.string().url(),
+  finalLinkUrl: z.string().url(),
+  scoringUtm: z.object({ utm_source: z.enum(PLATFORMS), utm_medium: z.literal('social'), utm_campaign: z.string().min(1), utm_content: z.string().uuid() }),
+  finalCopy: z.string().nullable(),
+  finalCopySha256: sha.nullable(),
+  manifestCopySha256: sha.nullable(),
+  note: z.string().min(1),
+});
+
 export const placementSchema = z.object({
   campaignId: z.string().min(1),
   contentId: z.string().min(1),
@@ -44,7 +80,16 @@ export const placementSchema = z.object({
   source: z.object({ kind: z.string() }).passthrough(),
   rights: z.object({ summary: z.string().min(1), humanRightsApproval: z.literal('pending') }),
   disclosure: z.object({ aiVoice: z.boolean(), platformLabel: z.string(), verifiedByHuman: z.literal(false) }).passthrough(),
-  qualificationStatus: z.enum(['qualified_pending_human_review', 'held']),
+  /**
+   * `qualified_pending_human_review` means ONLY that every machine gate passed (bytes, copy hash, technical QC, a score of at
+   * least 8.5 that is hash-bound to the exact current bytes, no open defect-class major finding) and a person must still
+   * listen, look and approve. It is never "accepted". A stale or unbound score is `review_required_current_bytes`; anything
+   * else that stops it is `held`. See `qualification` for the gates and the codes.
+   */
+  qualificationStatus: z.enum(QUALIFICATION_STATUSES),
+  review: z.object({ total: z.number().nullable(), onCurrentBytes: z.boolean().nullable(), reviewedFile: z.string() }).passthrough(),
+  qualification: qualificationSchema,
+  attributionJoin: attributionJoinSchema,
   humanApprovalStatus: z.literal('pending'),
   holds: z.array(z.string()),
   optional: z.boolean().optional(),
@@ -59,6 +104,9 @@ export const campaignManifestSchema = z.object({
   campaignId: z.string().min(1),
   generatedOn: z.string(),
   status: z.string().regex(/nothing approved, scheduled or published/),
+  revision: z.string().optional(),
+  qualifiedOn: z.string().optional(),
+  qualificationPolicy: z.string().optional(),
   accountRegistrySource: z.string().min(1),
   evidenceSource: z.string().min(1),
   placements: z.array(placementSchema).min(1),
@@ -92,6 +140,7 @@ export function campaignManifestProblems(input: unknown): string[] {
     if (x.assetFiles.length && x.assetSha256 === null) p.push(`${x.placementId}: files without an asset hash`);
     if (x.copy !== null && x.copySha256 === null) p.push(`${x.placementId}: copy without a copy hash`);
     if (x.variant !== 'text' && x.qualificationStatus === 'qualified_pending_human_review' && !x.assetFiles.length) p.push(`${x.placementId}: qualified media placement without files`);
+    p.push(...qualificationProblems(x));
     if (x.qualificationStatus === 'held' && !x.holds.length) p.push(`${x.placementId}: held without a reason`);
     if (x.copy !== null && x.copy.includes('{link}')) p.push(`${x.placementId}: unresolved {link}`);
     if (x.platform === 'x' && x.variant === 'text' && x.copy && xPostLength(x.copy) > 280) p.push(`${x.placementId}: over 280 characters`);
@@ -107,4 +156,45 @@ export function campaignManifestProblems(input: unknown): string[] {
   const mix = scheduledMix(m);
   if (mix.share < PRODUCT_SHARE_BAND.min || mix.share > PRODUCT_SHARE_BAND.max) p.push(`scheduled mix is ${mix.product} of ${mix.pieces} pieces product-led (${(mix.share * 100).toFixed(0)}%), outside ${PRODUCT_SHARE_BAND.min * 100} to ${PRODUCT_SHARE_BAND.max * 100}%`);
   return p;
+}
+
+/**
+ * A status is a CLAIM, so it is derived from the evidence on the same placement and refused when they disagree. The case
+ * this exists for: a placement labelled qualified while its score is on earlier bytes, its score is below the bar, a
+ * defect-class major finding is open, or a hash does not match.
+ */
+export function qualificationProblems(x: Placement): string[] {
+  const p: string[] = [], q = x.qualification, g = q.gates, id = x.placementId;
+  const ownerNeeds = ['OWNER_PUBLICATION_APPROVAL', 'RIGHTS_HUMAN_APPROVAL', 'ACCOUNT_IDENTITY_LIVE_READBACK'];
+  for (const need of ownerNeeds) if (!q.ownerGates.includes(need)) p.push(`${id}: owner gate ${need} is missing`);
+  if (x.disclosure.aiVoice && !q.ownerGates.includes('LISTEN_TO_AUDIO')) p.push(`${id}: an AI-voice placement without the listening gate`);
+  const review = x.review;
+  if (x.qualificationStatus === 'qualified_pending_human_review') {
+    if (x.optional) p.push(`${id}: an optional swap cannot be qualified`);
+    if (q.blockers.length) p.push(`${id}: qualified with open blockers ${q.blockers.join(',')}`);
+    if (g.bytesOnDisk === false || g.copyHash === false || g.technicalQc === false) p.push(`${id}: qualified with a failed byte, copy or QC gate`);
+    if (!g.scoreAtLeast8_5 || typeof review.total !== 'number' || review.total < QUALIFICATION_BAR) p.push(`${id}: qualified below the ${QUALIFICATION_BAR} bar`);
+    if (!g.scoreBoundToCurrentBytes || review.onCurrentBytes !== true) p.push(`${id}: qualified without a score bound to the exact current bytes`);
+    if (g.openDefectMajors > 0) p.push(`${id}: qualified with an open major finding`);
+  } else if (x.qualificationStatus === 'review_required_current_bytes') {
+    if (!q.blockers.length || !q.blockers.every((b) => (REVIEWABLE_BLOCKERS as readonly string[]).includes(b))) p.push(`${id}: review_required_current_bytes must carry only reviewable blockers`);
+    if (!x.holds.length) p.push(`${id}: review_required_current_bytes without a hold the reader can see`);
+  } else if (!q.blockers.length) p.push(`${id}: held without a blocker code`);
+  if (review.onCurrentBytes === true && !g.scoreBoundToCurrentBytes) p.push(`${id}: onCurrentBytes is true but no score is hash-bound to the current bytes`);
+  const j = x.attributionJoin;
+  if (j.scoringUtm.utm_content !== j.contentItemId || new URL(j.finalLinkUrl).searchParams.get('utm_content') !== j.contentItemId) p.push(`${id}: final link does not carry the content item UUID`);
+  if (new URL(j.finalLinkUrl).searchParams.get('utm_medium') !== 'social') p.push(`${id}: final link medium is not 'social' (the scoring query reads only that)`);
+  if (j.finalCopy !== null && (j.finalCopy.includes('{link}') || j.finalCopy.includes('organic_social'))) p.push(`${id}: final copy carries an unresolved or manifest-stamped link`);
+  if (x.copy && x.copy.includes(x.destinationUrl) && (j.finalCopySha256 === null || j.finalCopySha256 === j.manifestCopySha256)) p.push(`${id}: link-bearing copy was not re-hashed after the final link was minted`);
+  return p;
+}
+
+/** Counts by status for the PLANNED set (scheduled, not reserve, not optional): what a morning report quotes. */
+export function qualificationCounts(m: { placements: Placement[] }): Record<string, Record<string, number>> {
+  const out: Record<string, Record<string, number>> = { planned: {}, reserve: {}, optional: {} };
+  for (const x of m.placements) {
+    const bucket = x.optional ? 'optional' : x.reserve ? 'reserve' : 'planned';
+    out[bucket]![x.qualificationStatus] = (out[bucket]![x.qualificationStatus] ?? 0) + 1;
+  }
+  return out;
 }

@@ -88,7 +88,46 @@
     "Independent score (9.5) is on an earlier file (pip-half-an-egg-v3.mp4); later fixes are verified by automated checks and stills only.",
     "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "SCORE_STALE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM",
+     "TIKTOK_SANDBOX_MANUAL_ONLY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_is_of_earlier_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "8f94d70a-3a5b-5ddb-8bf0-1612310657cf",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=recipefix_v1&utm_content=8f94d70a-3a5b-5ddb-8bf0-1612310657cf",
+    "scoringUtm": {
+     "utm_source": "tiktok",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "8f94d70a-3a5b-5ddb-8bf0-1612310657cf"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "118d59928909c521f0131436c2e249b3aa32372d1bb7dbadfa31f3e0f78acc40",
+    "manifestCopySha256": "118d59928909c521f0131436c2e249b3aa32372d1bb7dbadfa31f3e0f78acc40",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -171,7 +210,45 @@
     "Audio not listened to by a person (owner gate).",
     "Independent score (9.5) is on an earlier file (pip-half-an-egg-v3.mp4); later fixes are verified by automated checks and stills only."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "SCORE_STALE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_is_of_earlier_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "8ba415e1-f0ef-57d3-9828-c85fc6e6808c",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=8ba415e1-f0ef-57d3-9828-c85fc6e6808c",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "8ba415e1-f0ef-57d3-9828-c85fc6e6808c"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "118d59928909c521f0131436c2e249b3aa32372d1bb7dbadfa31f3e0f78acc40",
+    "manifestCopySha256": "118d59928909c521f0131436c2e249b3aa32372d1bb7dbadfa31f3e0f78acc40",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -254,7 +331,45 @@
     "Audio not listened to by a person (owner gate).",
     "Independent score (9.5) is on an earlier file (pip-half-an-egg-v3.mp4); later fixes are verified by automated checks and stills only."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "SCORE_STALE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_is_of_earlier_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "6f71b4bc-892b-57b6-a59a-968c3b36708d",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=recipefix_v1&utm_content=6f71b4bc-892b-57b6-a59a-968c3b36708d",
+    "scoringUtm": {
+     "utm_source": "youtube",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "6f71b4bc-892b-57b6-a59a-968c3b36708d"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "118d59928909c521f0131436c2e249b3aa32372d1bb7dbadfa31f3e0f78acc40",
+    "manifestCopySha256": "f7694aa506b5e9f6953632c3dde8f9d6535b9ee10d2a59980c1716dcb7ff36f1",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -444,11 +559,52 @@
     "reviewedFile": "slide-v2-01.png..slide-v2-07.png (7 slides)"
    },
    "holds": [
-    "Optional / reserve: not in the scheduled mix (repeats the intro film and image 1); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (repeats the intro film and image 1); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "review_required_current_bytes",
    "reserve": true,
-   "reserveReason": "repeats the intro film and image 1"
+   "reserveReason": "repeats the intro film and image 1",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_not_hash_bound_to_current_files",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "c1f1c01f-d9d6-5462-8bf1-5275156bbe56",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=c1f1c01f-d9d6-5462-8bf1-5275156bbe56",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "c1f1c01f-d9d6-5462-8bf1-5275156bbe56"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "3a20eb8b270599d50bf6195701685e2e6ac19f9180541b69359e9bbe50856b5f",
+    "manifestCopySha256": "3a20eb8b270599d50bf6195701685e2e6ac19f9180541b69359e9bbe50856b5f",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -546,7 +702,44 @@
     "Audio not listened to by a person (owner gate).",
     "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM",
+     "TIKTOK_SANDBOX_MANUAL_ONLY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "173ed305-267a-513c-9338-b7db1b52e6ea",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=tiktok&utm_medium=social&utm_campaign=recipefix_v1&utm_content=173ed305-267a-513c-9338-b7db1b52e6ea",
+    "scoringUtm": {
+     "utm_source": "tiktok",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "173ed305-267a-513c-9338-b7db1b52e6ea"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "29ab6a0c0565e01089039f4429b4b839728914bd4f3e243080e63efef3eeac71",
+    "manifestCopySha256": "29ab6a0c0565e01089039f4429b4b839728914bd4f3e243080e63efef3eeac71",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -643,7 +836,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "e9e8d33c-c723-5c71-9854-0d094cbcefe1",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=e9e8d33c-c723-5c71-9854-0d094cbcefe1",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "e9e8d33c-c723-5c71-9854-0d094cbcefe1"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "29ab6a0c0565e01089039f4429b4b839728914bd4f3e243080e63efef3eeac71",
+    "manifestCopySha256": "29ab6a0c0565e01089039f4429b4b839728914bd4f3e243080e63efef3eeac71",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -740,7 +969,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "c536f3d0-2ef0-57c8-9552-d55014c80296",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=youtube&utm_medium=social&utm_campaign=recipefix_v1&utm_content=c536f3d0-2ef0-57c8-9552-d55014c80296",
+    "scoringUtm": {
+     "utm_source": "youtube",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "c536f3d0-2ef0-57c8-9552-d55014c80296"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "29ab6a0c0565e01089039f4429b4b839728914bd4f3e243080e63efef3eeac71",
+    "manifestCopySha256": "6eb91b63167e771d6ac35864f85fc3ec9bb0a7fdeb0eae50357bb0985e906d76",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -834,7 +1099,46 @@
     "Independent score (8.5) is on an earlier file (which-isnt-a-berry-v2.mp4); later fixes are verified by automated checks and stills only.",
     "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "SCORE_STALE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM",
+     "TIKTOK_SANDBOX_MANUAL_ONLY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_is_of_earlier_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "cbae5d29-0822-5e6f-95a6-a6d1fb192130",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=recipefix_v1&utm_content=cbae5d29-0822-5e6f-95a6-a6d1fb192130",
+    "scoringUtm": {
+     "utm_source": "tiktok",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "cbae5d29-0822-5e6f-95a6-a6d1fb192130"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "7c8715754d646d27231aaa3298337ae4154a208d339d571cbc922455bb46c1f2",
+    "manifestCopySha256": "7c8715754d646d27231aaa3298337ae4154a208d339d571cbc922455bb46c1f2",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -927,7 +1231,45 @@
     "Audio not listened to by a person (owner gate).",
     "Independent score (8.5) is on an earlier file (which-isnt-a-berry-v2.mp4); later fixes are verified by automated checks and stills only."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "SCORE_STALE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_is_of_earlier_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "2d07c637-589b-5402-b4e0-48f00ad1c8ac",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=2d07c637-589b-5402-b4e0-48f00ad1c8ac",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "2d07c637-589b-5402-b4e0-48f00ad1c8ac"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "7c8715754d646d27231aaa3298337ae4154a208d339d571cbc922455bb46c1f2",
+    "manifestCopySha256": "7c8715754d646d27231aaa3298337ae4154a208d339d571cbc922455bb46c1f2",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -1020,7 +1362,45 @@
     "Audio not listened to by a person (owner gate).",
     "Independent score (8.5) is on an earlier file (which-isnt-a-berry-v2.mp4); later fixes are verified by automated checks and stills only."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "SCORE_STALE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_is_of_earlier_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "1ab52aad-944e-54fe-afc5-0e849316911a",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=recipefix_v1&utm_content=1ab52aad-944e-54fe-afc5-0e849316911a",
+    "scoringUtm": {
+     "utm_source": "youtube",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "1ab52aad-944e-54fe-afc5-0e849316911a"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "7c8715754d646d27231aaa3298337ae4154a208d339d571cbc922455bb46c1f2",
+    "manifestCopySha256": "b16d9c83c8895c80bf95c8d0b70405c703a399bf966b617293903a038805df2c",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -1116,8 +1496,47 @@
     "onCurrentBytes": null,
     "reviewedFile": "image-1080x1350.png..image-1600x900.png (2 slides)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review"
+   "holds": [
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+   ],
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_not_hash_bound_to_current_files",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "bf0e7a80-7902-53b6-a6fc-7b857ff91e80",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=bf0e7a80-7902-53b6-a6fc-7b857ff91e80",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "bf0e7a80-7902-53b6-a6fc-7b857ff91e80"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "942254f2211b7770e6c40fb597de087879b997fa862e5add971d53ab66f6b26b",
+    "manifestCopySha256": "942254f2211b7770e6c40fb597de087879b997fa862e5add971d53ab66f6b26b",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -1207,8 +1626,47 @@
     "onCurrentBytes": null,
     "reviewedFile": "image-1080x1350.png..image-1600x900.png (2 slides)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review"
+   "holds": [
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+   ],
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_not_hash_bound_to_current_files",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "551c8c61-8aa4-5e32-8c95-35b8cf1fb93f",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=551c8c61-8aa4-5e32-8c95-35b8cf1fb93f",
+    "scoringUtm": {
+     "utm_source": "x",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "551c8c61-8aa4-5e32-8c95-35b8cf1fb93f"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "942254f2211b7770e6c40fb597de087879b997fa862e5add971d53ab66f6b26b",
+    "manifestCopySha256": "942254f2211b7770e6c40fb597de087879b997fa862e5add971d53ab66f6b26b",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -1298,8 +1756,47 @@
     "onCurrentBytes": null,
     "reviewedFile": "image-1080x1350.png..image-1600x900.png (2 slides)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review"
+   "holds": [
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+   ],
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_not_hash_bound_to_current_files",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "e748a96a-4af6-50b9-a95f-cd862142cf06",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=e748a96a-4af6-50b9-a95f-cd862142cf06",
+    "scoringUtm": {
+     "utm_source": "threads",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "e748a96a-4af6-50b9-a95f-cd862142cf06"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "942254f2211b7770e6c40fb597de087879b997fa862e5add971d53ab66f6b26b",
+    "manifestCopySha256": "942254f2211b7770e6c40fb597de087879b997fa862e5add971d53ab66f6b26b",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -1383,7 +1880,46 @@
     "Independent score (8.5) is on an earlier file (pip-three-minute-rest-v2.mp4); later fixes are verified by automated checks and stills only.",
     "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "SCORE_STALE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM",
+     "TIKTOK_SANDBOX_MANUAL_ONLY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_is_of_earlier_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "8f8b4930-6981-5b7f-abfc-65d8f777ce5e",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=recipefix_v1&utm_content=8f8b4930-6981-5b7f-abfc-65d8f777ce5e",
+    "scoringUtm": {
+     "utm_source": "tiktok",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "8f8b4930-6981-5b7f-abfc-65d8f777ce5e"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "ec8f6e2ceb1d3ecbf5c2e9fa3f6c3746aec5503d6fdb086634b1b1d9e0cf7059",
+    "manifestCopySha256": "ec8f6e2ceb1d3ecbf5c2e9fa3f6c3746aec5503d6fdb086634b1b1d9e0cf7059",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -1466,7 +2002,45 @@
     "Audio not listened to by a person (owner gate).",
     "Independent score (8.5) is on an earlier file (pip-three-minute-rest-v2.mp4); later fixes are verified by automated checks and stills only."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "SCORE_STALE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_is_of_earlier_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "1d7968cd-c7d9-5e4c-b5f5-69a5d78458cd",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=1d7968cd-c7d9-5e4c-b5f5-69a5d78458cd",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "1d7968cd-c7d9-5e4c-b5f5-69a5d78458cd"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "ec8f6e2ceb1d3ecbf5c2e9fa3f6c3746aec5503d6fdb086634b1b1d9e0cf7059",
+    "manifestCopySha256": "ec8f6e2ceb1d3ecbf5c2e9fa3f6c3746aec5503d6fdb086634b1b1d9e0cf7059",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -1549,7 +2123,45 @@
     "Audio not listened to by a person (owner gate).",
     "Independent score (8.5) is on an earlier file (pip-three-minute-rest-v2.mp4); later fixes are verified by automated checks and stills only."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "SCORE_STALE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_is_of_earlier_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "0587180d-347e-52d2-be24-d474ac6f6086",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=recipefix_v1&utm_content=0587180d-347e-52d2-be24-d474ac6f6086",
+    "scoringUtm": {
+     "utm_source": "youtube",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "0587180d-347e-52d2-be24-d474ac6f6086"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "ec8f6e2ceb1d3ecbf5c2e9fa3f6c3746aec5503d6fdb086634b1b1d9e0cf7059",
+    "manifestCopySha256": "bf8aabb69f28e9ca83259ce8d2066b3c362d4b134966d3fbbfb91584a865d692",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -1728,8 +2340,47 @@
     "onCurrentBytes": null,
     "reviewedFile": "slide-v2-01.png..slide-v2-07.png (7 slides)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review"
+   "holds": [
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+   ],
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_not_hash_bound_to_current_files",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "670ac15f-3b9f-551d-b9e3-25febd6eab59",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=670ac15f-3b9f-551d-b9e3-25febd6eab59",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "670ac15f-3b9f-551d-b9e3-25febd6eab59"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "e906df73ed221189e61d05d987e6fd64546029e1fb8b1025c3f2ccae1db1f07e",
+    "manifestCopySha256": "e906df73ed221189e61d05d987e6fd64546029e1fb8b1025c3f2ccae1db1f07e",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -1827,7 +2478,44 @@
     "Audio not listened to by a person (owner gate).",
     "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM",
+     "TIKTOK_SANDBOX_MANUAL_ONLY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "97a1018d-2659-57bf-baca-cb8776fdb2be",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=tiktok&utm_medium=social&utm_campaign=recipefix_v1&utm_content=97a1018d-2659-57bf-baca-cb8776fdb2be",
+    "scoringUtm": {
+     "utm_source": "tiktok",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "97a1018d-2659-57bf-baca-cb8776fdb2be"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "120192c80ab00ce7bc6bc273f33ad8b7c8503c4ae72eafd4ba3236b00867b93f",
+    "manifestCopySha256": "120192c80ab00ce7bc6bc273f33ad8b7c8503c4ae72eafd4ba3236b00867b93f",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -1924,7 +2612,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "f3c241d9-2b0f-5949-a8eb-11a563eb3634",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=f3c241d9-2b0f-5949-a8eb-11a563eb3634",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "f3c241d9-2b0f-5949-a8eb-11a563eb3634"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "120192c80ab00ce7bc6bc273f33ad8b7c8503c4ae72eafd4ba3236b00867b93f",
+    "manifestCopySha256": "120192c80ab00ce7bc6bc273f33ad8b7c8503c4ae72eafd4ba3236b00867b93f",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -2021,7 +2745,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "04153192-1d9a-526e-87c6-0cabb4e1b0ee",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=youtube&utm_medium=social&utm_campaign=recipefix_v1&utm_content=04153192-1d9a-526e-87c6-0cabb4e1b0ee",
+    "scoringUtm": {
+     "utm_source": "youtube",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "04153192-1d9a-526e-87c6-0cabb4e1b0ee"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "120192c80ab00ce7bc6bc273f33ad8b7c8503c4ae72eafd4ba3236b00867b93f",
+    "manifestCopySha256": "52f58a614427647b46b000c52db1923ec6223aa2a94b80491f48c1b9c88bdcd9",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -2110,7 +2870,46 @@
     "Independent score (9) is on an earlier file (the-tomato-that-went-to-court-v2.mp4); later fixes are verified by automated checks and stills only.",
     "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "SCORE_STALE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM",
+     "TIKTOK_SANDBOX_MANUAL_ONLY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_is_of_earlier_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "a6e01479-af16-5516-900f-24d915b27af3",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=recipefix_v1&utm_content=a6e01479-af16-5516-900f-24d915b27af3",
+    "scoringUtm": {
+     "utm_source": "tiktok",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "a6e01479-af16-5516-900f-24d915b27af3"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "a0f72cd6807ffebb7abe12e6dd33baef7c4788a5afc099a5129e1755183457cb",
+    "manifestCopySha256": "a0f72cd6807ffebb7abe12e6dd33baef7c4788a5afc099a5129e1755183457cb",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -2198,7 +2997,45 @@
     "Audio not listened to by a person (owner gate).",
     "Independent score (9) is on an earlier file (the-tomato-that-went-to-court-v2.mp4); later fixes are verified by automated checks and stills only."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "SCORE_STALE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_is_of_earlier_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "3dc3359a-524b-5d2c-b1ff-db725bf2ba9b",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=3dc3359a-524b-5d2c-b1ff-db725bf2ba9b",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "3dc3359a-524b-5d2c-b1ff-db725bf2ba9b"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "a0f72cd6807ffebb7abe12e6dd33baef7c4788a5afc099a5129e1755183457cb",
+    "manifestCopySha256": "a0f72cd6807ffebb7abe12e6dd33baef7c4788a5afc099a5129e1755183457cb",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -2286,7 +3123,45 @@
     "Audio not listened to by a person (owner gate).",
     "Independent score (9) is on an earlier file (the-tomato-that-went-to-court-v2.mp4); later fixes are verified by automated checks and stills only."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "SCORE_STALE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_is_of_earlier_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "9c54da80-1a34-56a8-a4ac-fd1c1260141c",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=recipefix_v1&utm_content=9c54da80-1a34-56a8-a4ac-fd1c1260141c",
+    "scoringUtm": {
+     "utm_source": "youtube",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "9c54da80-1a34-56a8-a4ac-fd1c1260141c"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "a0f72cd6807ffebb7abe12e6dd33baef7c4788a5afc099a5129e1755183457cb",
+    "manifestCopySha256": "290edb42004035c50ae23c5b1d619d11344ce20a2f92e85c4b900066651dab05",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -2382,8 +3257,47 @@
     "onCurrentBytes": null,
     "reviewedFile": "image-1080x1350.png..image-1600x900.png (2 slides)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review"
+   "holds": [
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+   ],
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_not_hash_bound_to_current_files",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "3b2a79c0-bced-55ce-b29a-f07368d102df",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=3b2a79c0-bced-55ce-b29a-f07368d102df",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "3b2a79c0-bced-55ce-b29a-f07368d102df"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "aac04fc83f13093931071e88fb8d67b7ecbd1a37b31f290e5c5c4a43db0ded13",
+    "manifestCopySha256": "aac04fc83f13093931071e88fb8d67b7ecbd1a37b31f290e5c5c4a43db0ded13",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -2466,7 +3380,44 @@
     "Audio not listened to by a person (owner gate).",
     "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM",
+     "TIKTOK_SANDBOX_MANUAL_ONLY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "0fc22ed1-df7a-5766-a6be-0f1372610c44",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=recipefix_v1&utm_content=0fc22ed1-df7a-5766-a6be-0f1372610c44",
+    "scoringUtm": {
+     "utm_source": "tiktok",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "0fc22ed1-df7a-5766-a6be-0f1372610c44"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "36de5f5927a5fc64044626918c4c151b0f36f62622664f9eac7cd770d9d6a01e",
+    "manifestCopySha256": "36de5f5927a5fc64044626918c4c151b0f36f62622664f9eac7cd770d9d6a01e",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -2548,7 +3499,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "34e75d10-a1df-5441-9285-456252095fd8",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=34e75d10-a1df-5441-9285-456252095fd8",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "34e75d10-a1df-5441-9285-456252095fd8"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "36de5f5927a5fc64044626918c4c151b0f36f62622664f9eac7cd770d9d6a01e",
+    "manifestCopySha256": "36de5f5927a5fc64044626918c4c151b0f36f62622664f9eac7cd770d9d6a01e",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -2630,7 +3617,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "f0e092f0-54cb-54db-addc-952e188c8802",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=recipefix_v1&utm_content=f0e092f0-54cb-54db-addc-952e188c8802",
+    "scoringUtm": {
+     "utm_source": "youtube",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "f0e092f0-54cb-54db-addc-952e188c8802"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "36de5f5927a5fc64044626918c4c151b0f36f62622664f9eac7cd770d9d6a01e",
+    "manifestCopySha256": "4d5e6d4131b21c73d89791193a4e7def7764f6536c759d95536ad890b8387736",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -2805,11 +3828,52 @@
     "reviewedFile": "slide-v3-01.png..slide-v3-06.png (6 slides)"
    },
    "holds": [
-    "Optional / reserve: not in the scheduled mix (repeats the plan-your-dinners film); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (repeats the plan-your-dinners film); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "review_required_current_bytes",
    "reserve": true,
-   "reserveReason": "repeats the plan-your-dinners film"
+   "reserveReason": "repeats the plan-your-dinners film",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_not_hash_bound_to_current_files",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "44c2ef44-6c25-537c-9b8d-6a021194c751",
+    "linkUrl": "https://recipefix.app/plan",
+    "finalLinkUrl": "https://recipefix.app/plan?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=44c2ef44-6c25-537c-9b8d-6a021194c751",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "44c2ef44-6c25-537c-9b8d-6a021194c751"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "ab0990a7e9e33e3a3b0fdc6573d9e85bc78b6cebaa92f22523fcb6c59c7fac4d",
+    "manifestCopySha256": "ab0990a7e9e33e3a3b0fdc6573d9e85bc78b6cebaa92f22523fcb6c59c7fac4d",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -2912,7 +3976,44 @@
     "Audio not listened to by a person (owner gate).",
     "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM",
+     "TIKTOK_SANDBOX_MANUAL_ONLY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "154b38f5-65a5-5f26-b368-76211647cd0f",
+    "linkUrl": "https://recipefix.app/plan",
+    "finalLinkUrl": "https://recipefix.app/plan?utm_source=tiktok&utm_medium=social&utm_campaign=recipefix_v1&utm_content=154b38f5-65a5-5f26-b368-76211647cd0f",
+    "scoringUtm": {
+     "utm_source": "tiktok",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "154b38f5-65a5-5f26-b368-76211647cd0f"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "4104bc25ba13961195fa57fe6b14151e8b6558f19d846b969d6b7c9358cf5f3c",
+    "manifestCopySha256": "4104bc25ba13961195fa57fe6b14151e8b6558f19d846b969d6b7c9358cf5f3c",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -3014,7 +4115,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "c899c647-fe1e-5812-9b30-58716b9932ec",
+    "linkUrl": "https://recipefix.app/plan",
+    "finalLinkUrl": "https://recipefix.app/plan?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=c899c647-fe1e-5812-9b30-58716b9932ec",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "c899c647-fe1e-5812-9b30-58716b9932ec"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "4104bc25ba13961195fa57fe6b14151e8b6558f19d846b969d6b7c9358cf5f3c",
+    "manifestCopySha256": "4104bc25ba13961195fa57fe6b14151e8b6558f19d846b969d6b7c9358cf5f3c",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -3116,7 +4253,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "18a11053-0b91-5a8f-b117-0146304f0735",
+    "linkUrl": "https://recipefix.app/plan",
+    "finalLinkUrl": "https://recipefix.app/plan?utm_source=youtube&utm_medium=social&utm_campaign=recipefix_v1&utm_content=18a11053-0b91-5a8f-b117-0146304f0735",
+    "scoringUtm": {
+     "utm_source": "youtube",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "18a11053-0b91-5a8f-b117-0146304f0735"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "4104bc25ba13961195fa57fe6b14151e8b6558f19d846b969d6b7c9358cf5f3c",
+    "manifestCopySha256": "b83386d8d5a06aadadaeb60ab8e6dcc2d93382fb81c5920f49a73beef55357eb",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -3214,7 +4387,44 @@
     "Audio not listened to by a person (owner gate).",
     "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM",
+     "TIKTOK_SANDBOX_MANUAL_ONLY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "06fce5b7-3473-5630-8584-eac53e34ebfe",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=recipefix_v1&utm_content=06fce5b7-3473-5630-8584-eac53e34ebfe",
+    "scoringUtm": {
+     "utm_source": "tiktok",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "06fce5b7-3473-5630-8584-eac53e34ebfe"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "fabf7007529ae45e618af8f46946b586b695b3551ef44a0ccf59c0c36b14dbef",
+    "manifestCopySha256": "fabf7007529ae45e618af8f46946b586b695b3551ef44a0ccf59c0c36b14dbef",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -3311,7 +4521,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "6c7e17f0-885d-535d-9c83-93f72a3dfda1",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=6c7e17f0-885d-535d-9c83-93f72a3dfda1",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "6c7e17f0-885d-535d-9c83-93f72a3dfda1"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "fabf7007529ae45e618af8f46946b586b695b3551ef44a0ccf59c0c36b14dbef",
+    "manifestCopySha256": "fabf7007529ae45e618af8f46946b586b695b3551ef44a0ccf59c0c36b14dbef",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -3408,7 +4654,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "61732d5b-339c-573b-a16d-d053cf100c6e",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=recipefix_v1&utm_content=61732d5b-339c-573b-a16d-d053cf100c6e",
+    "scoringUtm": {
+     "utm_source": "youtube",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "61732d5b-339c-573b-a16d-d053cf100c6e"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "fabf7007529ae45e618af8f46946b586b695b3551ef44a0ccf59c0c36b14dbef",
+    "manifestCopySha256": "b3b5c1bf7e4079b72210cc3665886ddb193b2ad4c70b2f261579e26fb3b9a163",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -3504,8 +4786,47 @@
     "onCurrentBytes": null,
     "reviewedFile": "image-v2-1080x1350.png..image-v2-1600x900.png (2 slides)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review"
+   "holds": [
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+   ],
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_not_hash_bound_to_current_files",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "5bc0b2b4-8a9f-558a-915d-5be4bf55998e",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=5bc0b2b4-8a9f-558a-915d-5be4bf55998e",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "5bc0b2b4-8a9f-558a-915d-5be4bf55998e"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "6a570bc8d1fa4e022444962e86db01edb8ea3941e04afcb0486bde78f761529d",
+    "manifestCopySha256": "6a570bc8d1fa4e022444962e86db01edb8ea3941e04afcb0486bde78f761529d",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -3595,8 +4916,47 @@
     "onCurrentBytes": null,
     "reviewedFile": "image-v2-1080x1350.png..image-v2-1600x900.png (2 slides)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review"
+   "holds": [
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+   ],
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_not_hash_bound_to_current_files",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "21c259c9-9c8d-5de8-8c18-c0e3cb4cff08",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=21c259c9-9c8d-5de8-8c18-c0e3cb4cff08",
+    "scoringUtm": {
+     "utm_source": "x",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "21c259c9-9c8d-5de8-8c18-c0e3cb4cff08"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "6a570bc8d1fa4e022444962e86db01edb8ea3941e04afcb0486bde78f761529d",
+    "manifestCopySha256": "6a570bc8d1fa4e022444962e86db01edb8ea3941e04afcb0486bde78f761529d",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -3686,8 +5046,47 @@
     "onCurrentBytes": null,
     "reviewedFile": "image-v2-1080x1350.png..image-v2-1600x900.png (2 slides)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review"
+   "holds": [
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+   ],
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_not_hash_bound_to_current_files",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "9b858cbb-8be2-5ae2-9802-832ca5b226f0",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=9b858cbb-8be2-5ae2-9802-832ca5b226f0",
+    "scoringUtm": {
+     "utm_source": "threads",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "9b858cbb-8be2-5ae2-9802-832ca5b226f0"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "6a570bc8d1fa4e022444962e86db01edb8ea3941e04afcb0486bde78f761529d",
+    "manifestCopySha256": "6a570bc8d1fa4e022444962e86db01edb8ea3941e04afcb0486bde78f761529d",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -3775,7 +5174,44 @@
     "Audio not listened to by a person (owner gate).",
     "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM",
+     "TIKTOK_SANDBOX_MANUAL_ONLY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "44c0e6c0-ecc7-5c73-ae2d-3c6d38ca46dc",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=recipefix_v1&utm_content=44c0e6c0-ecc7-5c73-ae2d-3c6d38ca46dc",
+    "scoringUtm": {
+     "utm_source": "tiktok",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "44c0e6c0-ecc7-5c73-ae2d-3c6d38ca46dc"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "b8eb22f424379cd9c41f59f4b955897cedece8391a31fc5c245240e2f56011a4",
+    "manifestCopySha256": "b8eb22f424379cd9c41f59f4b955897cedece8391a31fc5c245240e2f56011a4",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -3862,7 +5298,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "a79a371d-5acd-55a3-a161-6743783c259a",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=a79a371d-5acd-55a3-a161-6743783c259a",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "a79a371d-5acd-55a3-a161-6743783c259a"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "b8eb22f424379cd9c41f59f4b955897cedece8391a31fc5c245240e2f56011a4",
+    "manifestCopySha256": "b8eb22f424379cd9c41f59f4b955897cedece8391a31fc5c245240e2f56011a4",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -3949,7 +5421,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "0f39da7e-8b1a-5cbc-82d7-89a0c7f7d277",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=recipefix_v1&utm_content=0f39da7e-8b1a-5cbc-82d7-89a0c7f7d277",
+    "scoringUtm": {
+     "utm_source": "youtube",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "0f39da7e-8b1a-5cbc-82d7-89a0c7f7d277"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "b8eb22f424379cd9c41f59f4b955897cedece8391a31fc5c245240e2f56011a4",
+    "manifestCopySha256": "e68141b241fcae1d4c1ea544aa23566185be8d5ca2000bf6d0b162f28262b46e",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -4119,11 +5627,52 @@
     "reviewedFile": "slide-v2-01.png..slide-v2-06.png (6 slides)"
    },
    "holds": [
-    "Optional / reserve: not in the scheduled mix (repeats the Cook with AI film); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (repeats the Cook with AI film); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "review_required_current_bytes",
    "reserve": true,
-   "reserveReason": "repeats the Cook with AI film"
+   "reserveReason": "repeats the Cook with AI film",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_not_hash_bound_to_current_files",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "0029898a-ef91-515a-8508-a17d614ca336",
+    "linkUrl": "https://recipefix.app/pricing",
+    "finalLinkUrl": "https://recipefix.app/pricing?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=0029898a-ef91-515a-8508-a17d614ca336",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "0029898a-ef91-515a-8508-a17d614ca336"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "8a5c02cd9709c5fdcd6f32acd5455b57a6761493f61b0eb4ab9a349a33cbbd11",
+    "manifestCopySha256": "8a5c02cd9709c5fdcd6f32acd5455b57a6761493f61b0eb4ab9a349a33cbbd11",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -4226,7 +5775,44 @@
     "Audio not listened to by a person (owner gate).",
     "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM",
+     "TIKTOK_SANDBOX_MANUAL_ONLY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "1e11ac16-f5a3-50d2-92c5-15b4eb083a4e",
+    "linkUrl": "https://recipefix.app/pricing",
+    "finalLinkUrl": "https://recipefix.app/pricing?utm_source=tiktok&utm_medium=social&utm_campaign=recipefix_v1&utm_content=1e11ac16-f5a3-50d2-92c5-15b4eb083a4e",
+    "scoringUtm": {
+     "utm_source": "tiktok",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "1e11ac16-f5a3-50d2-92c5-15b4eb083a4e"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "db6f18e359a237b537624807abf9db618716ad44cfb61cd74be9bac219726cbe",
+    "manifestCopySha256": "db6f18e359a237b537624807abf9db618716ad44cfb61cd74be9bac219726cbe",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -4328,7 +5914,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "8d4b7f05-1d9f-5afb-b041-4e80709784be",
+    "linkUrl": "https://recipefix.app/pricing",
+    "finalLinkUrl": "https://recipefix.app/pricing?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=8d4b7f05-1d9f-5afb-b041-4e80709784be",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "8d4b7f05-1d9f-5afb-b041-4e80709784be"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "db6f18e359a237b537624807abf9db618716ad44cfb61cd74be9bac219726cbe",
+    "manifestCopySha256": "db6f18e359a237b537624807abf9db618716ad44cfb61cd74be9bac219726cbe",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -4430,7 +6052,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "4ed5414c-4aeb-52ba-95e3-a7863a113f6b",
+    "linkUrl": "https://recipefix.app/pricing",
+    "finalLinkUrl": "https://recipefix.app/pricing?utm_source=youtube&utm_medium=social&utm_campaign=recipefix_v1&utm_content=4ed5414c-4aeb-52ba-95e3-a7863a113f6b",
+    "scoringUtm": {
+     "utm_source": "youtube",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "4ed5414c-4aeb-52ba-95e3-a7863a113f6b"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "db6f18e359a237b537624807abf9db618716ad44cfb61cd74be9bac219726cbe",
+    "manifestCopySha256": "51aba6c9fa330ad639fd89ad0063b23cf07d27e0f55ef1064c4b21c3238c22ec",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -4531,7 +6189,47 @@
    ],
    "qualificationStatus": "qualified_pending_human_review",
    "reserve": true,
-   "reserveReason": "repeats the before-and-after film (a week-4 extra)"
+   "reserveReason": "repeats the before-and-after film (a week-4 extra)",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM",
+     "TIKTOK_SANDBOX_MANUAL_ONLY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "d0a6ade9-ba91-5bfe-99fd-3d961559024c",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=tiktok&utm_medium=social&utm_campaign=recipefix_v1&utm_content=d0a6ade9-ba91-5bfe-99fd-3d961559024c",
+    "scoringUtm": {
+     "utm_source": "tiktok",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "d0a6ade9-ba91-5bfe-99fd-3d961559024c"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "09a64be0da0170b9733d2466c56e7594e0dff6648abfa741a2c193d784070f3f",
+    "manifestCopySha256": "09a64be0da0170b9733d2466c56e7594e0dff6648abfa741a2c193d784070f3f",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -4631,7 +6329,46 @@
    ],
    "qualificationStatus": "qualified_pending_human_review",
    "reserve": true,
-   "reserveReason": "repeats the before-and-after film (a week-4 extra)"
+   "reserveReason": "repeats the before-and-after film (a week-4 extra)",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "a9a99319-05ca-5bd2-9f29-4be834725de4",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=a9a99319-05ca-5bd2-9f29-4be834725de4",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "a9a99319-05ca-5bd2-9f29-4be834725de4"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "09a64be0da0170b9733d2466c56e7594e0dff6648abfa741a2c193d784070f3f",
+    "manifestCopySha256": "09a64be0da0170b9733d2466c56e7594e0dff6648abfa741a2c193d784070f3f",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -4731,7 +6468,46 @@
    ],
    "qualificationStatus": "qualified_pending_human_review",
    "reserve": true,
-   "reserveReason": "repeats the before-and-after film (a week-4 extra)"
+   "reserveReason": "repeats the before-and-after film (a week-4 extra)",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "6a0eace2-b44b-5a12-9ad7-7c4c054a2aa1",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=youtube&utm_medium=social&utm_campaign=recipefix_v1&utm_content=6a0eace2-b44b-5a12-9ad7-7c4c054a2aa1",
+    "scoringUtm": {
+     "utm_source": "youtube",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "6a0eace2-b44b-5a12-9ad7-7c4c054a2aa1"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "09a64be0da0170b9733d2466c56e7594e0dff6648abfa741a2c193d784070f3f",
+    "manifestCopySha256": "ec1ccf8d3a0949457a73ea3393f45bb2cb158fe28dc7af9b31e2eba7af194493",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -4808,7 +6584,44 @@
     "Audio not listened to by a person (owner gate).",
     "TikTok: manual upload or draft only until the app leaves sandbox (docs/RECIPEFIX_CAMPAIGN_V1_20261208.md section 4)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM",
+     "TIKTOK_SANDBOX_MANUAL_ONLY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "fefc5146-7588-5a52-b61a-9ed5a4ca5e91",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=recipefix_v1&utm_content=fefc5146-7588-5a52-b61a-9ed5a4ca5e91",
+    "scoringUtm": {
+     "utm_source": "tiktok",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "fefc5146-7588-5a52-b61a-9ed5a4ca5e91"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "eb099422c941342aa80f729b7c29fb71e81ead6ae2336e8ff3ae5fade910d9f5",
+    "manifestCopySha256": "eb099422c941342aa80f729b7c29fb71e81ead6ae2336e8ff3ae5fade910d9f5",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -4884,7 +6697,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "b79da7ed-8294-5628-8aa4-ee8def0b4b17",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=b79da7ed-8294-5628-8aa4-ee8def0b4b17",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "b79da7ed-8294-5628-8aa4-ee8def0b4b17"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "eb099422c941342aa80f729b7c29fb71e81ead6ae2336e8ff3ae5fade910d9f5",
+    "manifestCopySha256": "eb099422c941342aa80f729b7c29fb71e81ead6ae2336e8ff3ae5fade910d9f5",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -4960,7 +6809,43 @@
    "holds": [
     "Audio not listened to by a person (owner gate)."
    ],
-   "qualificationStatus": "qualified_pending_human_review"
+   "qualificationStatus": "qualified_pending_human_review",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": true,
+     "reviewBasis": "review_sha_equals_current_bytes",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "eddd8f1c-0db4-530b-b0e8-95efe9ae8b45",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=recipefix_v1&utm_content=eddd8f1c-0db4-530b-b0e8-95efe9ae8b45",
+    "scoringUtm": {
+     "utm_source": "youtube",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "eddd8f1c-0db4-530b-b0e8-95efe9ae8b45"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "eb099422c941342aa80f729b7c29fb71e81ead6ae2336e8ff3ae5fade910d9f5",
+    "manifestCopySha256": "bfa1890f7c351c4de86de88fe4758fb32f6dbb95029b3f38e99967b12d156497",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -5051,8 +6936,47 @@
     "onCurrentBytes": null,
     "reviewedFile": "image-v2-1080x1350.png..image-v2-1600x900.png (2 slides)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review"
+   "holds": [
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+   ],
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_not_hash_bound_to_current_files",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "41a38e70-7c57-5d03-bd41-d96ebf45fdf5",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=41a38e70-7c57-5d03-bd41-d96ebf45fdf5",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "41a38e70-7c57-5d03-bd41-d96ebf45fdf5"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "3eef67fac66ba378d04a5b32331c08a08e066fbd1c1de301b8605eb0fdc4e929",
+    "manifestCopySha256": "3eef67fac66ba378d04a5b32331c08a08e066fbd1c1de301b8605eb0fdc4e929",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -5137,8 +7061,47 @@
     "onCurrentBytes": null,
     "reviewedFile": "image-v2-1080x1350.png..image-v2-1600x900.png (2 slides)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review"
+   "holds": [
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+   ],
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_not_hash_bound_to_current_files",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "087729c1-6a53-5e2e-8260-b8b957c6043f",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=087729c1-6a53-5e2e-8260-b8b957c6043f",
+    "scoringUtm": {
+     "utm_source": "x",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "087729c1-6a53-5e2e-8260-b8b957c6043f"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "3eef67fac66ba378d04a5b32331c08a08e066fbd1c1de301b8605eb0fdc4e929",
+    "manifestCopySha256": "3eef67fac66ba378d04a5b32331c08a08e066fbd1c1de301b8605eb0fdc4e929",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -5223,8 +7186,47 @@
     "onCurrentBytes": null,
     "reviewedFile": "image-v2-1080x1350.png..image-v2-1600x900.png (2 slides)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review"
+   "holds": [
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+   ],
+   "qualificationStatus": "review_required_current_bytes",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "review_not_hash_bound_to_current_files",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "1bcc5b61-9cdc-55eb-82a5-0148d1b8bc40",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=1bcc5b61-9cdc-55eb-82a5-0148d1b8bc40",
+    "scoringUtm": {
+     "utm_source": "threads",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "1bcc5b61-9cdc-55eb-82a5-0148d1b8bc40"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "3eef67fac66ba378d04a5b32331c08a08e066fbd1c1de301b8605eb0fdc4e929",
+    "manifestCopySha256": "3eef67fac66ba378d04a5b32331c08a08e066fbd1c1de301b8605eb0fdc4e929",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -5389,10 +7391,51 @@
     "reviewedFile": "slide-v2-1.png..slide-v2-6.png (6 slides)"
    },
    "holds": [
-    "Optional addition: used only if the owner chooses it as a swap (not one of the 33 planned pieces)."
+    "Optional addition: used only if the owner chooses it as a swap (not one of the 33 planned pieces).",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
-   "optional": true
+   "qualificationStatus": "review_required_current_bytes",
+   "optional": true,
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "no_ledger_entry_for_this_asset",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "optional: not one of the planned pieces"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "a1c286da-ee33-594e-a70e-cb125f8c1cf7",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=a1c286da-ee33-594e-a70e-cb125f8c1cf7",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "a1c286da-ee33-594e-a70e-cb125f8c1cf7"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "548b1941365a1b8f43311318b8847cfaa94da6368600f56b6381745593f82565",
+    "manifestCopySha256": "548b1941365a1b8f43311318b8847cfaa94da6368600f56b6381745593f82565",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -5557,10 +7600,51 @@
     "reviewedFile": "slide-v4-1.png..slide-v4-6.png (6 slides)"
    },
    "holds": [
-    "Optional addition: used only if the owner chooses it as a swap (not one of the 33 planned pieces)."
+    "Optional addition: used only if the owner chooses it as a swap (not one of the 33 planned pieces).",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
-   "optional": true
+   "qualificationStatus": "review_required_current_bytes",
+   "optional": true,
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LOOK_AT_EXACT_FILES"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "no_ledger_entry_for_this_asset",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "optional: not one of the planned pieces"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "191ecd11-1e23-5f82-ac11-09651be6a85f",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=191ecd11-1e23-5f82-ac11-09651be6a85f",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "191ecd11-1e23-5f82-ac11-09651be6a85f"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "5fb4baf6554ba9125d954be9f50bdeeef498a605c7e59a3a458c91aad23f6f35",
+    "manifestCopySha256": "5fb4baf6554ba9125d954be9f50bdeeef498a605c7e59a3a458c91aad23f6f35",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -5627,12 +7711,53 @@
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
    "holds": [
-    "Optional / reserve: not in the scheduled mix (text; repeats the week-1 intro film); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; repeats the week-1 intro film); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "review_required_current_bytes",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; repeats the week-1 intro film"
+   "reserveReason": "text; repeats the week-1 intro film",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": null,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "43d7843b-c9f8-55c6-9903-d844ba25b82d",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=43d7843b-c9f8-55c6-9903-d844ba25b82d",
+    "scoringUtm": {
+     "utm_source": "x",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "43d7843b-c9f8-55c6-9903-d844ba25b82d"
+    },
+    "finalCopy": "Your recipe, rewritten for how you eat. Bring a link, pasted text or a photo, and RecipeFix rewrites the ingredients and the steps. Free, no account to start. https://recipefix.app/adapt?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=43d7843b-c9f8-55c6-9903-d844ba25b82d",
+    "finalCopySha256": "6bc79798bc6bb3c1ff53d56dba2efd5301404f02f65d2153818c6d57f3fef976",
+    "manifestCopySha256": "94bb4c5ce5f37524de09abe4554346ec569e8644545976dba833a5cb424c8e32",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -5700,12 +7825,53 @@
    },
    "holds": [
     "Threads: post after the X copy goes out.",
-    "Optional / reserve: not in the scheduled mix (text; repeats the week-1 intro film); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; repeats the week-1 intro film); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "review_required_current_bytes",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; repeats the week-1 intro film"
+   "reserveReason": "text; repeats the week-1 intro film",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": null,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "986ae76b-f992-5b63-8a0e-77ff0ff035ca",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=986ae76b-f992-5b63-8a0e-77ff0ff035ca",
+    "scoringUtm": {
+     "utm_source": "threads",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "986ae76b-f992-5b63-8a0e-77ff0ff035ca"
+    },
+    "finalCopy": "Your recipe, rewritten for how you eat. Bring a link, pasted text or a photo, and RecipeFix rewrites the ingredients and the steps. Free, no account to start. https://recipefix.app/adapt?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=986ae76b-f992-5b63-8a0e-77ff0ff035ca",
+    "finalCopySha256": "71f161fa82a918e0210ef18bd9676e275342d5631a660db30f229ea295e0faa9",
+    "manifestCopySha256": "742cd6bd0fed38f7ca22a00723c7328593290f06a5d0dec24e70b706846754be",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -5777,12 +7943,53 @@
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
    "holds": [
-    "Optional / reserve: not in the scheduled mix (text; repeats the before-and-after film); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; repeats the before-and-after film); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "review_required_current_bytes",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; repeats the before-and-after film"
+   "reserveReason": "text; repeats the before-and-after film",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "3dd8be40-0d11-5d6f-ba69-fce38a3dd1bb",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=3dd8be40-0d11-5d6f-ba69-fce38a3dd1bb",
+    "scoringUtm": {
+     "utm_source": "x",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "3dd8be40-0d11-5d6f-ba69-fce38a3dd1bb"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "67b78bf4b6dc3c30429275ce0249f084aabbf99411667decf765cedcd7a02561",
+    "manifestCopySha256": "67b78bf4b6dc3c30429275ce0249f084aabbf99411667decf765cedcd7a02561",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -5855,12 +8062,53 @@
    },
    "holds": [
     "Threads: post after the X copy goes out.",
-    "Optional / reserve: not in the scheduled mix (text; repeats the before-and-after film); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; repeats the before-and-after film); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "review_required_current_bytes",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; repeats the before-and-after film"
+   "reserveReason": "text; repeats the before-and-after film",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "a5fe4d9e-0d26-5879-9ce0-5362b3bbb3a1",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=a5fe4d9e-0d26-5879-9ce0-5362b3bbb3a1",
+    "scoringUtm": {
+     "utm_source": "threads",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "a5fe4d9e-0d26-5879-9ce0-5362b3bbb3a1"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "67b78bf4b6dc3c30429275ce0249f084aabbf99411667decf765cedcd7a02561",
+    "manifestCopySha256": "67b78bf4b6dc3c30429275ce0249f084aabbf99411667decf765cedcd7a02561",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -5934,12 +8182,54 @@
    },
    "holds": [
     "Recorded example: confirm the recording provenance in the record before posting.",
-    "Optional / reserve: not in the scheduled mix (text; one recorded example, image 1 already shows an example); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; one recorded example, image 1 already shows an example); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "held",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; one recorded example, image 1 already shows an example"
+   "reserveReason": "text; one recorded example, image 1 already shows an example",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED",
+     "PROVENANCE_UNCONFIRMED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "941d0119-a3fb-5446-b49a-84d18135f3d7",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=941d0119-a3fb-5446-b49a-84d18135f3d7",
+    "scoringUtm": {
+     "utm_source": "x",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "941d0119-a3fb-5446-b49a-84d18135f3d7"
+    },
+    "finalCopy": "One recorded example: Crispy Chicken Parmesan, gluten-free, for six instead of four. The flour and breadcrumbs swap, every amount rescales, and the browning step becomes three batches, not two. https://recipefix.app/adapt?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=941d0119-a3fb-5446-b49a-84d18135f3d7",
+    "finalCopySha256": "ecb845aa0a990b5df7c575c5c7c647df40699191640a439c4b6b3556ab192c65",
+    "manifestCopySha256": "ef17e67ed2db6d11cb09aa1a1ac3134e7b82c4efd760cae3689f33c1d40b20bd",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -6014,12 +8304,54 @@
    "holds": [
     "Recorded example: confirm the recording provenance in the record before posting.",
     "Threads: post after the X copy goes out.",
-    "Optional / reserve: not in the scheduled mix (text; one recorded example, image 1 already shows an example); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; one recorded example, image 1 already shows an example); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "held",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; one recorded example, image 1 already shows an example"
+   "reserveReason": "text; one recorded example, image 1 already shows an example",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED",
+     "PROVENANCE_UNCONFIRMED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "cf23d6a6-f0fe-517b-91fe-e56aa086dbc3",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=cf23d6a6-f0fe-517b-91fe-e56aa086dbc3",
+    "scoringUtm": {
+     "utm_source": "threads",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "cf23d6a6-f0fe-517b-91fe-e56aa086dbc3"
+    },
+    "finalCopy": "One recorded example: Crispy Chicken Parmesan, gluten-free, for six instead of four. The flour and breadcrumbs swap, every amount rescales, and the browning step becomes three batches, not two. https://recipefix.app/adapt?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=cf23d6a6-f0fe-517b-91fe-e56aa086dbc3",
+    "finalCopySha256": "5492e46f59f43d03b7ce6ba8b83879f7748261c14ad32d911772f8d645870b28",
+    "manifestCopySha256": "5628cf0239e13d4b534d03dc90281fff9689829971f627b7dd747a70db816200",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -6093,12 +8425,61 @@
    "holds": [
     "Second independent reviewer (2026-12-09) scored this post 8.0, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
     "Recorded example: confirm the recording provenance in the record before posting.",
-    "Optional / reserve: not in the scheduled mix (text; repeats image 2); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; repeats image 2); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify.",
+    "Independent score 8.0 is below the 8.5 bar; it cannot qualify as it stands."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "held",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; repeats image 2"
+   "reserveReason": "text; repeats image 2",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED",
+     "PROVENANCE_UNCONFIRMED",
+     "WEAK_SCORE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": false,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "strongerExisting": {
+     "contentId": "rfv1-w2-x02",
+     "score": 9.0,
+     "why": "x02 makes the same point (the steps are the point) at 9.0 with no provenance hold; both are reserve"
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "39c6ea13-b679-5a74-a220-928fdfcbb79c",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=39c6ea13-b679-5a74-a220-928fdfcbb79c",
+    "scoringUtm": {
+     "utm_source": "x",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "39c6ea13-b679-5a74-a220-928fdfcbb79c"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "4400c5dcb2792d075957f87ebf14ec9002e333ad97edf3bb197fb5e94a194afc",
+    "manifestCopySha256": "4400c5dcb2792d075957f87ebf14ec9002e333ad97edf3bb197fb5e94a194afc",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -6173,12 +8554,61 @@
     "Second independent reviewer (2026-12-09) scored this post 8.0, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
     "Recorded example: confirm the recording provenance in the record before posting.",
     "Threads: post after the X copy goes out.",
-    "Optional / reserve: not in the scheduled mix (text; repeats image 2); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; repeats image 2); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify.",
+    "Independent score 8.0 is below the 8.5 bar; it cannot qualify as it stands."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "held",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; repeats image 2"
+   "reserveReason": "text; repeats image 2",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED",
+     "PROVENANCE_UNCONFIRMED",
+     "WEAK_SCORE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": false,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "strongerExisting": {
+     "contentId": "rfv1-w2-x02",
+     "score": 9.0,
+     "why": "x02 makes the same point (the steps are the point) at 9.0 with no provenance hold; both are reserve"
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "74368bfa-b7a4-50b9-8805-dc1c1587b0c3",
+    "linkUrl": "https://recipefix.app/adapt",
+    "finalLinkUrl": "https://recipefix.app/adapt?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=74368bfa-b7a4-50b9-8805-dc1c1587b0c3",
+    "scoringUtm": {
+     "utm_source": "threads",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "74368bfa-b7a4-50b9-8805-dc1c1587b0c3"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "4400c5dcb2792d075957f87ebf14ec9002e333ad97edf3bb197fb5e94a194afc",
+    "manifestCopySha256": "4400c5dcb2792d075957f87ebf14ec9002e333ad97edf3bb197fb5e94a194afc",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -6241,12 +8671,51 @@
     "onCurrentBytes": null,
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review",
+   "holds": [
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+   ],
+   "qualificationStatus": "review_required_current_bytes",
    "textRewrite": {
     "replaces": "x05",
     "score": 9.0,
     "originalScore": 7.5
+   },
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": null,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "16620f92-d554-5d1f-9040-b992e7e34039",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=16620f92-d554-5d1f-9040-b992e7e34039",
+    "scoringUtm": {
+     "utm_source": "x",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "16620f92-d554-5d1f-9040-b992e7e34039"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "330b0026dcd983188013f84b6f77d3d33a4227d511dcb462d9f2685ff5bece37",
+    "manifestCopySha256": "330b0026dcd983188013f84b6f77d3d33a4227d511dcb462d9f2685ff5bece37",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
    }
   },
   {
@@ -6311,13 +8780,51 @@
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
    "holds": [
-    "Threads: post after the X copy goes out."
+    "Threads: post after the X copy goes out.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "review_required_current_bytes",
    "textRewrite": {
     "replaces": "x05",
     "score": 9.0,
     "originalScore": 7.5
+   },
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": null,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "b71ea258-f164-5eac-acce-db678bc0168d",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=b71ea258-f164-5eac-acce-db678bc0168d",
+    "scoringUtm": {
+     "utm_source": "threads",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "b71ea258-f164-5eac-acce-db678bc0168d"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "330b0026dcd983188013f84b6f77d3d33a4227d511dcb462d9f2685ff5bece37",
+    "manifestCopySha256": "330b0026dcd983188013f84b6f77d3d33a4227d511dcb462d9f2685ff5bece37",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
    }
   },
   {
@@ -6392,12 +8899,60 @@
    },
    "holds": [
     "Second independent reviewer (2026-12-09) scored this post 7.5, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
-    "Optional / reserve: not in the scheduled mix (text; repeats the plan-your-dinners film (second reviewer 7)); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; repeats the plan-your-dinners film (second reviewer 7)); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify.",
+    "Independent score 7.5 is below the 8.5 bar; it cannot qualify as it stands."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "held",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; repeats the plan-your-dinners film (second reviewer 7)"
+   "reserveReason": "text; repeats the plan-your-dinners film (second reviewer 7)",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED",
+     "WEAK_SCORE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": false,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "strongerExisting": {
+     "contentId": "rfv1-w3-x07",
+     "score": 8.5,
+     "why": "x07 covers the plan-your-week-to-one-list message at 8.5; it carries its own hold (confirm the 41 lines)"
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "c7744780-e8e9-548b-9bb0-5fdb07f9d65c",
+    "linkUrl": "https://recipefix.app/plan",
+    "finalLinkUrl": "https://recipefix.app/plan?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=c7744780-e8e9-548b-9bb0-5fdb07f9d65c",
+    "scoringUtm": {
+     "utm_source": "x",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "c7744780-e8e9-548b-9bb0-5fdb07f9d65c"
+    },
+    "finalCopy": "A shopping list comes with every recipe. Plan your week and turn it into one grocery list: that part is Plus. https://recipefix.app/plan?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=c7744780-e8e9-548b-9bb0-5fdb07f9d65c",
+    "finalCopySha256": "101ae159db9f226c80b4d8cebebd11b901cbe224bbb116c88b5a32704b807927",
+    "manifestCopySha256": "54666f892432586f8081aaea599c16d2ab32834e3e552677d5efe8e7f5aa1060",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -6472,12 +9027,60 @@
    "holds": [
     "Second independent reviewer (2026-12-09) scored this post 7.5, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
     "Threads: post after the X copy goes out.",
-    "Optional / reserve: not in the scheduled mix (text; repeats the plan-your-dinners film (second reviewer 7)); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; repeats the plan-your-dinners film (second reviewer 7)); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify.",
+    "Independent score 7.5 is below the 8.5 bar; it cannot qualify as it stands."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "held",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; repeats the plan-your-dinners film (second reviewer 7)"
+   "reserveReason": "text; repeats the plan-your-dinners film (second reviewer 7)",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED",
+     "WEAK_SCORE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": false,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "strongerExisting": {
+     "contentId": "rfv1-w3-x07",
+     "score": 8.5,
+     "why": "x07 covers the plan-your-week-to-one-list message at 8.5; it carries its own hold (confirm the 41 lines)"
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "97f408a1-5c27-55ce-93f6-84254576833b",
+    "linkUrl": "https://recipefix.app/plan",
+    "finalLinkUrl": "https://recipefix.app/plan?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=97f408a1-5c27-55ce-93f6-84254576833b",
+    "scoringUtm": {
+     "utm_source": "threads",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "97f408a1-5c27-55ce-93f6-84254576833b"
+    },
+    "finalCopy": "A shopping list comes with every recipe. Plan your week and turn it into one grocery list: that part is Plus. https://recipefix.app/plan?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=97f408a1-5c27-55ce-93f6-84254576833b",
+    "finalCopySha256": "41dff2e312f3c456f18206a5b8fd4bf51f328258c8302e2fbf4298b772107a0b",
+    "manifestCopySha256": "742ae085c90fd0708dbaeaf42247721c49c551bd8ed136bd763bc1f4c8e43449",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -6552,12 +9155,54 @@
    },
    "holds": [
     "Confirm the 41 ingredient lines on the live landing before posting (evidence pack C14).",
-    "Optional / reserve: not in the scheduled mix (text; repeats the plan-your-dinners film); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; repeats the plan-your-dinners film); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "held",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; repeats the plan-your-dinners film"
+   "reserveReason": "text; repeats the plan-your-dinners film",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED",
+     "PROVENANCE_UNCONFIRMED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "f3d0ff30-57f1-5f08-b17f-d233fc337a5b",
+    "linkUrl": "https://recipefix.app/plan",
+    "finalLinkUrl": "https://recipefix.app/plan?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=f3d0ff30-57f1-5f08-b17f-d233fc337a5b",
+    "scoringUtm": {
+     "utm_source": "x",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "f3d0ff30-57f1-5f08-b17f-d233fc337a5b"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "b7dcfe12ecd1e6721da3d6f12121c861549f64be6320a8bb0fa4ff2166c17076",
+    "manifestCopySha256": "b7dcfe12ecd1e6721da3d6f12121c861549f64be6320a8bb0fa4ff2166c17076",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -6633,12 +9278,54 @@
    "holds": [
     "Confirm the 41 ingredient lines on the live landing before posting (evidence pack C14).",
     "Threads: post after the X copy goes out.",
-    "Optional / reserve: not in the scheduled mix (text; repeats the plan-your-dinners film); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; repeats the plan-your-dinners film); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "held",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; repeats the plan-your-dinners film"
+   "reserveReason": "text; repeats the plan-your-dinners film",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED",
+     "PROVENANCE_UNCONFIRMED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "fd7e51a9-6d45-56a7-8b14-d82507c38a65",
+    "linkUrl": "https://recipefix.app/plan",
+    "finalLinkUrl": "https://recipefix.app/plan?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=fd7e51a9-6d45-56a7-8b14-d82507c38a65",
+    "scoringUtm": {
+     "utm_source": "threads",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "fd7e51a9-6d45-56a7-8b14-d82507c38a65"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "b7dcfe12ecd1e6721da3d6f12121c861549f64be6320a8bb0fa4ff2166c17076",
+    "manifestCopySha256": "b7dcfe12ecd1e6721da3d6f12121c861549f64be6320a8bb0fa4ff2166c17076",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -6712,12 +9399,59 @@
    "holds": [
     "Second independent reviewer (2026-12-09) scored this post 6.5, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
     "A privacy-scoped rewrite was tried and scored 7.0 (fail), so the qualified original is kept. Do not add an absolute privacy claim; current Privacy page: photos are not stored by RecipeFix, request data may be kept by the AI provider up to 30 days.",
-    "Optional / reserve: not in the scheduled mix (text; repeats the Cook with AI film (second reviewer 6)); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; repeats the Cook with AI film (second reviewer 6)); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify.",
+    "Independent score 6.5 is below the 8.5 bar; it cannot qualify as it stands."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "held",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; repeats the Cook with AI film (second reviewer 6)"
+   "reserveReason": "text; repeats the Cook with AI film (second reviewer 6)",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED",
+     "WEAK_SCORE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": false,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "strongerExisting": {
+     "contentId": null,
+     "why": "No other existing text covers Cook with AI at 8.5 or above; a privacy-scoped rewrite already scored 7.0 and was not adopted. Stays reserve and held."
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "9c73e3e4-a2e5-506a-b60f-59441b5490dd",
+    "linkUrl": "https://recipefix.app/pricing",
+    "finalLinkUrl": "https://recipefix.app/pricing?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=9c73e3e4-a2e5-506a-b60f-59441b5490dd",
+    "scoringUtm": {
+     "utm_source": "x",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "9c73e3e4-a2e5-506a-b60f-59441b5490dd"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "6bfc8bff427a71349d8380df58d28b1e629e6306795d16c8a67f7a1c943cbf52",
+    "manifestCopySha256": "6bfc8bff427a71349d8380df58d28b1e629e6306795d16c8a67f7a1c943cbf52",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -6792,12 +9526,59 @@
     "Second independent reviewer (2026-12-09) scored this post 6.5, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
     "A privacy-scoped rewrite was tried and scored 7.0 (fail), so the qualified original is kept. Do not add an absolute privacy claim; current Privacy page: photos are not stored by RecipeFix, request data may be kept by the AI provider up to 30 days.",
     "Threads: post after the X copy goes out.",
-    "Optional / reserve: not in the scheduled mix (text; repeats the Cook with AI film (second reviewer 6)); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; repeats the Cook with AI film (second reviewer 6)); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify.",
+    "Independent score 6.5 is below the 8.5 bar; it cannot qualify as it stands."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "held",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; repeats the Cook with AI film (second reviewer 6)"
+   "reserveReason": "text; repeats the Cook with AI film (second reviewer 6)",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED",
+     "WEAK_SCORE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": false,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "strongerExisting": {
+     "contentId": null,
+     "why": "No other existing text covers Cook with AI at 8.5 or above; a privacy-scoped rewrite already scored 7.0 and was not adopted. Stays reserve and held."
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "96c9c5d2-07b6-5afc-b999-4c103df48477",
+    "linkUrl": "https://recipefix.app/pricing",
+    "finalLinkUrl": "https://recipefix.app/pricing?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=96c9c5d2-07b6-5afc-b999-4c103df48477",
+    "scoringUtm": {
+     "utm_source": "threads",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "96c9c5d2-07b6-5afc-b999-4c103df48477"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "6bfc8bff427a71349d8380df58d28b1e629e6306795d16c8a67f7a1c943cbf52",
+    "manifestCopySha256": "6bfc8bff427a71349d8380df58d28b1e629e6306795d16c8a67f7a1c943cbf52",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -6873,12 +9654,60 @@
    "holds": [
     "Second independent reviewer (2026-12-09) scored this post 8.0, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
     "Recorded example: confirm the recording provenance in the record before posting.",
-    "Optional / reserve: not in the scheduled mix (text; repeats the Cook with AI film); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; repeats the Cook with AI film); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify.",
+    "Independent score 8.0 is below the 8.5 bar; it cannot qualify as it stands."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "held",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; repeats the Cook with AI film"
+   "reserveReason": "text; repeats the Cook with AI film",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED",
+     "PROVENANCE_UNCONFIRMED",
+     "WEAK_SCORE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": false,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "strongerExisting": {
+     "contentId": null,
+     "why": "No other existing text covers Cook with AI; stays reserve and held (8.0)."
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "9e5e94d1-8f50-5c10-93af-fa6a1ead6b8b",
+    "linkUrl": "https://recipefix.app/pricing",
+    "finalLinkUrl": "https://recipefix.app/pricing?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=9e5e94d1-8f50-5c10-93af-fa6a1ead6b8b",
+    "scoringUtm": {
+     "utm_source": "x",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "9e5e94d1-8f50-5c10-93af-fa6a1ead6b8b"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "89148b0cb2439e7807559c1b70899249429c8f0ab27cd88fbf54c92a0ed79a0e",
+    "manifestCopySha256": "89148b0cb2439e7807559c1b70899249429c8f0ab27cd88fbf54c92a0ed79a0e",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -6955,12 +9784,60 @@
     "Second independent reviewer (2026-12-09) scored this post 8.0, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
     "Recorded example: confirm the recording provenance in the record before posting.",
     "Threads: post after the X copy goes out.",
-    "Optional / reserve: not in the scheduled mix (text; repeats the Cook with AI film); the owner may add it back."
+    "Optional / reserve: not in the scheduled mix (text; repeats the Cook with AI film); the owner may add it back.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify.",
+    "Independent score 8.0 is below the 8.5 bar; it cannot qualify as it stands."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "held",
    "textRewrite": null,
    "reserve": true,
-   "reserveReason": "text; repeats the Cook with AI film"
+   "reserveReason": "text; repeats the Cook with AI film",
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED",
+     "PROVENANCE_UNCONFIRMED",
+     "WEAK_SCORE"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": false,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    },
+    "strongerExisting": {
+     "contentId": null,
+     "why": "No other existing text covers Cook with AI; stays reserve and held (8.0)."
+    },
+    "notes": [
+     "reserve: not in the scheduled calendar"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "fd722de7-3e88-5566-abe8-961c80238615",
+    "linkUrl": "https://recipefix.app/pricing",
+    "finalLinkUrl": "https://recipefix.app/pricing?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=fd722de7-3e88-5566-abe8-961c80238615",
+    "scoringUtm": {
+     "utm_source": "threads",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "fd722de7-3e88-5566-abe8-961c80238615"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "89148b0cb2439e7807559c1b70899249429c8f0ab27cd88fbf54c92a0ed79a0e",
+    "manifestCopySha256": "89148b0cb2439e7807559c1b70899249429c8f0ab27cd88fbf54c92a0ed79a0e",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -7025,9 +9902,48 @@
     "onCurrentBytes": null,
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "holds": [
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+   ],
+   "qualificationStatus": "review_required_current_bytes",
+   "textRewrite": null,
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": null,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "989a6a84-e408-520f-91e4-d30243718231",
+    "linkUrl": "https://recipefix.app/what-can-i-make",
+    "finalLinkUrl": "https://recipefix.app/what-can-i-make?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=989a6a84-e408-520f-91e4-d30243718231",
+    "scoringUtm": {
+     "utm_source": "x",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "989a6a84-e408-520f-91e4-d30243718231"
+    },
+    "finalCopy": "See what you can cook from what you have. Looking is free. Putting the missing items on your list in one tap is Plus. https://recipefix.app/what-can-i-make?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=989a6a84-e408-520f-91e4-d30243718231",
+    "finalCopySha256": "cab5ece13a47c24963394f18118ac64827da5d07f09865dd968a4de057ca09b7",
+    "manifestCopySha256": "5053f176a0d35b6ecf95b679fa3425dc93ba52874fd80e20d3039e0ad94fa791",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -7093,10 +10009,48 @@
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
    "holds": [
-    "Threads: post after the X copy goes out."
+    "Threads: post after the X copy goes out.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
-   "textRewrite": null
+   "qualificationStatus": "review_required_current_bytes",
+   "textRewrite": null,
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": null,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "2276fa6a-0549-5768-89d4-029ed5d6c80a",
+    "linkUrl": "https://recipefix.app/what-can-i-make",
+    "finalLinkUrl": "https://recipefix.app/what-can-i-make?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=2276fa6a-0549-5768-89d4-029ed5d6c80a",
+    "scoringUtm": {
+     "utm_source": "threads",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "2276fa6a-0549-5768-89d4-029ed5d6c80a"
+    },
+    "finalCopy": "See what you can cook from what you have. Looking is free. Putting the missing items on your list in one tap is Plus. https://recipefix.app/what-can-i-make?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=2276fa6a-0549-5768-89d4-029ed5d6c80a",
+    "finalCopySha256": "a208c897214c9e03cd4a9691fd5be65d33dc2a50e49fd8b9bd5ae7d710b38cc2",
+    "manifestCopySha256": "83538b57debbc069993092b95b4d1888bd63e3f7c7b5dec05a3ab273a097eabc",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -7159,12 +10113,51 @@
     "onCurrentBytes": null,
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review",
+   "holds": [
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+   ],
+   "qualificationStatus": "review_required_current_bytes",
    "textRewrite": {
     "replaces": "x11",
     "score": 9.5,
     "originalScore": 5.5
+   },
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": null,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "45ee2804-00b2-5076-8511-56ae61be963e",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=45ee2804-00b2-5076-8511-56ae61be963e",
+    "scoringUtm": {
+     "utm_source": "x",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "45ee2804-00b2-5076-8511-56ae61be963e"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "49e984b5f19da21e1f9a00baa22bc5f06b5ea53fc96b88c7a5ada1b5a71c95ba",
+    "manifestCopySha256": "49e984b5f19da21e1f9a00baa22bc5f06b5ea53fc96b88c7a5ada1b5a71c95ba",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
    }
   },
   {
@@ -7229,13 +10222,51 @@
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
    "holds": [
-    "Threads: post after the X copy goes out."
+    "Threads: post after the X copy goes out.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "review_required_current_bytes",
    "textRewrite": {
     "replaces": "x11",
     "score": 9.5,
     "originalScore": 5.5
+   },
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": null,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "a342c6f6-cd0c-575c-9f4a-01fc61f73d11",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=a342c6f6-cd0c-575c-9f4a-01fc61f73d11",
+    "scoringUtm": {
+     "utm_source": "threads",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "a342c6f6-cd0c-575c-9f4a-01fc61f73d11"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "49e984b5f19da21e1f9a00baa22bc5f06b5ea53fc96b88c7a5ada1b5a71c95ba",
+    "manifestCopySha256": "49e984b5f19da21e1f9a00baa22bc5f06b5ea53fc96b88c7a5ada1b5a71c95ba",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
    }
   },
   {
@@ -7299,12 +10330,51 @@
     "onCurrentBytes": null,
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
-   "holds": [],
-   "qualificationStatus": "qualified_pending_human_review",
+   "holds": [
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
+   ],
+   "qualificationStatus": "review_required_current_bytes",
    "textRewrite": {
     "replaces": "x12",
     "score": 8.5,
     "originalScore": 6.5
+   },
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": null,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "b434d66c-2789-5e92-8dc7-bc54f6401931",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=x&utm_medium=social&utm_campaign=recipefix_v1&utm_content=b434d66c-2789-5e92-8dc7-bc54f6401931",
+    "scoringUtm": {
+     "utm_source": "x",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "b434d66c-2789-5e92-8dc7-bc54f6401931"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "abe13d531b8674a554f2a8adb9944183de511bdb28a523069107daccb39d2b31",
+    "manifestCopySha256": "abe13d531b8674a554f2a8adb9944183de511bdb28a523069107daccb39d2b31",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
    }
   },
   {
@@ -7369,13 +10439,51 @@
     "reviewedFile": "independent text review 2026-12-09 (second reviewer)"
    },
    "holds": [
-    "Threads: post after the X copy goes out."
+    "Threads: post after the X copy goes out.",
+    "No independent score is hash-bound to these exact current bytes; an independent review of the current bytes is required before this can qualify."
    ],
-   "qualificationStatus": "qualified_pending_human_review",
+   "qualificationStatus": "review_required_current_bytes",
    "textRewrite": {
     "replaces": "x12",
     "score": 8.5,
     "originalScore": 6.5
+   },
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": true,
+    "blockers": [
+     "CURRENT_BYTES_UNVERIFIED"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "READ_FINAL_COPY"
+    ],
+    "gates": {
+     "bytesOnDisk": null,
+     "copyHash": true,
+     "technicalQc": true,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "text_score_is_not_hash_bound_to_this_copy",
+     "openDefectMajors": 0
+    }
+   },
+   "attributionJoin": {
+    "contentItemId": "b3c16825-d490-523f-b8f6-a9323b72adb5",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=threads&utm_medium=social&utm_campaign=recipefix_v1&utm_content=b3c16825-d490-523f-b8f6-a9323b72adb5",
+    "scoringUtm": {
+     "utm_source": "threads",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "b3c16825-d490-523f-b8f6-a9323b72adb5"
+    },
+    "finalCopy": null,
+    "finalCopySha256": "abe13d531b8674a554f2a8adb9944183de511bdb28a523069107daccb39d2b31",
+    "manifestCopySha256": "abe13d531b8674a554f2a8adb9944183de511bdb28a523069107daccb39d2b31",
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
    }
   },
   {
@@ -7439,7 +10547,7 @@
    },
    "review": {
     "total": 8.7,
-    "onCurrentBytes": true,
+    "onCurrentBytes": null,
     "reviewedFile": "A1-the-note-v2-candidate.mp4"
    },
    "holds": [
@@ -7448,7 +10556,50 @@
     "No approved copy."
    ],
    "qualificationStatus": "held",
-   "optional": true
+   "optional": true,
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "NO_APPROVED_COPY",
+     "NO_INDEPENDENT_REVIEW_RECEIPT"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM",
+     "TIKTOK_SANDBOX_MANUAL_ONLY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": null,
+     "technicalQc": null,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "sampled_frame_candidate_no_independent_receipt",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "optional: not one of the planned pieces"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "7bb8b799-a0da-55d7-bcfb-d86e64d4f051",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=recipefix_v1&utm_content=7bb8b799-a0da-55d7-bcfb-d86e64d4f051",
+    "scoringUtm": {
+     "utm_source": "tiktok",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "7bb8b799-a0da-55d7-bcfb-d86e64d4f051"
+    },
+    "finalCopy": null,
+    "finalCopySha256": null,
+    "manifestCopySha256": null,
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -7511,7 +10662,7 @@
    },
    "review": {
     "total": 8.7,
-    "onCurrentBytes": true,
+    "onCurrentBytes": null,
     "reviewedFile": "A1-the-note-v2-candidate.mp4"
    },
    "holds": [
@@ -7520,7 +10671,49 @@
     "No approved copy."
    ],
    "qualificationStatus": "held",
-   "optional": true
+   "optional": true,
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "NO_APPROVED_COPY",
+     "NO_INDEPENDENT_REVIEW_RECEIPT"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": null,
+     "technicalQc": null,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "sampled_frame_candidate_no_independent_receipt",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "optional: not one of the planned pieces"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "a1cddd59-3602-58f6-96c2-bbf900948ee7",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=a1cddd59-3602-58f6-96c2-bbf900948ee7",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "a1cddd59-3602-58f6-96c2-bbf900948ee7"
+    },
+    "finalCopy": null,
+    "finalCopySha256": null,
+    "manifestCopySha256": null,
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -7583,7 +10776,7 @@
    },
    "review": {
     "total": 8.7,
-    "onCurrentBytes": true,
+    "onCurrentBytes": null,
     "reviewedFile": "A1-the-note-v2-candidate.mp4"
    },
    "holds": [
@@ -7592,7 +10785,49 @@
     "No approved copy."
    ],
    "qualificationStatus": "held",
-   "optional": true
+   "optional": true,
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "NO_APPROVED_COPY",
+     "NO_INDEPENDENT_REVIEW_RECEIPT"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": null,
+     "technicalQc": null,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "sampled_frame_candidate_no_independent_receipt",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "optional: not one of the planned pieces"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "8fc909e5-0afb-5e00-b8af-bcdabe5e5e3a",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=recipefix_v1&utm_content=8fc909e5-0afb-5e00-b8af-bcdabe5e5e3a",
+    "scoringUtm": {
+     "utm_source": "youtube",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "8fc909e5-0afb-5e00-b8af-bcdabe5e5e3a"
+    },
+    "finalCopy": null,
+    "finalCopySha256": null,
+    "manifestCopySha256": null,
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -7655,7 +10890,7 @@
    },
    "review": {
     "total": 8.6,
-    "onCurrentBytes": true,
+    "onCurrentBytes": null,
     "reviewedFile": "B1-onion-second-key-v5-candidate.mp4"
    },
    "holds": [
@@ -7664,7 +10899,50 @@
     "No approved copy."
    ],
    "qualificationStatus": "held",
-   "optional": true
+   "optional": true,
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "NO_APPROVED_COPY",
+     "NO_INDEPENDENT_REVIEW_RECEIPT"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM",
+     "TIKTOK_SANDBOX_MANUAL_ONLY"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": null,
+     "technicalQc": null,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "sampled_frame_candidate_no_independent_receipt",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "optional: not one of the planned pieces"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "0836c392-9077-57b1-9ada-de75f49ba7cd",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=tiktok&utm_medium=social&utm_campaign=recipefix_v1&utm_content=0836c392-9077-57b1-9ada-de75f49ba7cd",
+    "scoringUtm": {
+     "utm_source": "tiktok",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "0836c392-9077-57b1-9ada-de75f49ba7cd"
+    },
+    "finalCopy": null,
+    "finalCopySha256": null,
+    "manifestCopySha256": null,
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -7727,7 +11005,7 @@
    },
    "review": {
     "total": 8.6,
-    "onCurrentBytes": true,
+    "onCurrentBytes": null,
     "reviewedFile": "B1-onion-second-key-v5-candidate.mp4"
    },
    "holds": [
@@ -7736,7 +11014,49 @@
     "No approved copy."
    ],
    "qualificationStatus": "held",
-   "optional": true
+   "optional": true,
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "NO_APPROVED_COPY",
+     "NO_INDEPENDENT_REVIEW_RECEIPT"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": null,
+     "technicalQc": null,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "sampled_frame_candidate_no_independent_receipt",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "optional: not one of the planned pieces"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "e121710c-8ed5-591c-ab05-6f4fa14dfb12",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=instagram&utm_medium=social&utm_campaign=recipefix_v1&utm_content=e121710c-8ed5-591c-ab05-6f4fa14dfb12",
+    "scoringUtm": {
+     "utm_source": "instagram",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "e121710c-8ed5-591c-ab05-6f4fa14dfb12"
+    },
+    "finalCopy": null,
+    "finalCopySha256": null,
+    "manifestCopySha256": null,
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   },
   {
    "campaignId": "recipefix-v1",
@@ -7799,7 +11119,7 @@
    },
    "review": {
     "total": 8.6,
-    "onCurrentBytes": true,
+    "onCurrentBytes": null,
     "reviewedFile": "B1-onion-second-key-v5-candidate.mp4"
    },
    "holds": [
@@ -7808,7 +11128,52 @@
     "No approved copy."
    ],
    "qualificationStatus": "held",
-   "optional": true
+   "optional": true,
+   "qualification": {
+    "verifiedOn": "2026-12-11",
+    "planned": false,
+    "blockers": [
+     "NO_APPROVED_COPY",
+     "NO_INDEPENDENT_REVIEW_RECEIPT"
+    ],
+    "ownerGates": [
+     "OWNER_PUBLICATION_APPROVAL",
+     "RIGHTS_HUMAN_APPROVAL",
+     "ACCOUNT_IDENTITY_LIVE_READBACK",
+     "LISTEN_TO_AUDIO",
+     "VERIFY_AI_DISCLOSURE_ON_PLATFORM"
+    ],
+    "gates": {
+     "bytesOnDisk": true,
+     "copyHash": null,
+     "technicalQc": null,
+     "scoreAtLeast8_5": true,
+     "scoreBoundToCurrentBytes": false,
+     "reviewBasis": "sampled_frame_candidate_no_independent_receipt",
+     "openDefectMajors": 0
+    },
+    "notes": [
+     "optional: not one of the planned pieces"
+    ]
+   },
+   "attributionJoin": {
+    "contentItemId": "75805aa0-2bcc-5903-8b78-a5deaf5a1298",
+    "linkUrl": "https://recipefix.app/",
+    "finalLinkUrl": "https://recipefix.app/?utm_source=youtube&utm_medium=social&utm_campaign=recipefix_v1&utm_content=75805aa0-2bcc-5903-8b78-a5deaf5a1298",
+    "scoringUtm": {
+     "utm_source": "youtube",
+     "utm_medium": "social",
+     "utm_campaign": "recipefix_v1",
+     "utm_content": "75805aa0-2bcc-5903-8b78-a5deaf5a1298"
+    },
+    "finalCopy": null,
+    "finalCopySha256": null,
+    "manifestCopySha256": null,
+    "note": "Production scoring join (scoring/attribution.ts): utm_medium=social, utm_content=content item UUID. The stable ids on this placement are the report keys; the UUID is only the join. Minted before any snapshot or copy hash; never restamped."
+   }
   }
- ]
+ ],
+ "revision": "2026-12-11 qualification: scores bound to bytes, attribution join minted, status vocabulary tightened",
+ "qualifiedOn": "2026-12-11",
+ "qualificationPolicy": "qualified_pending_human_review = every machine gate passes (bytes, copy hash, technical QC, score >= 8.5 hash-bound to the exact current bytes, no open defect-class major finding, no unconfirmed provenance) and a person must still listen, look and approve. review_required_current_bytes = bytes and copy verified but no independent score is bound to them. held = anything else. None of the three is acceptance."
 }

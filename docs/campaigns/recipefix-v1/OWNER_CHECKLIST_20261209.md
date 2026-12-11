@@ -2,6 +2,13 @@
 
 Nothing is approved, scheduled or published. Open `index.html` beside this file. Tick nothing on anyone's behalf; every box below is yours.
 
+## 0. What the status labels mean (read first)
+
+- `qualified_pending_human_review`: the machine gates pass (file and copy hashes recomputed from disk, technical QC, an independent score of 8.5 or more that is hash-bound to the exact current bytes, no open defect-class major finding). A person still has to listen, look and approve. It is NOT accepted creative.
+- `review_required_current_bytes`: bytes and copy verified, but the independent score is on earlier bytes (four films) or is not bound to these exact bytes (images, carousels, the scheduled texts). An independent review of the exact current bytes is required before it can qualify.
+- `held`: a weak score, unconfirmed provenance or missing receipt blocks it (x04, x06, x08, x09 and the two hybrid swaps).
+- Audio is never verified by a machine: every AI-voice film keeps the listening gate. Every placement keeps owner publication approval, rights approval and a live account identity readback open.
+
 ## 1. Listen to every film (13, plus 2 optional)
 
 Headphones, then a phone speaker. Pass only if you would be happy to hear it in a feed; otherwise write FIX and the time. The voice is synthetic (Kokoro); the end card says so.

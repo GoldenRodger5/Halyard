@@ -52,7 +52,7 @@ def main(packet, manifest, docs):
          '- A1 "The Note" and B1 "The Onion\'s Second Key" appear ONLY as optional swaps for a brand slot (Mon or Fri video), after the owner has listened and an independent receipt exists (see the packet checklist). They are not scheduled.', '',
          '## Weeks', '']
     for w in (1, 2, 3, 4):
-        L += [f'### Week {w}', '', '| Day | Piece | Type | Where (account) | Product-led | Score | Holds |', '|---|---|---|---|---|---|---|']
+        L += [f'### Week {w}', '', '| Day | Piece | Type | Where (account) | Product-led | Score (status) | Holds |', '|---|---|---|---|---|---|---|']
         for d in DAYS:
             for c in planned:
                 g = groups[c]; p = g[0]
@@ -60,7 +60,7 @@ def main(packet, manifest, docs):
                 where = ', '.join(f"{x['platform']} {x['account']['handle']}" for x in g)
                 tag = ' (WEEK-4 EXTRA)' if c == 'rfv1-w4-reel-extra' else ''
                 rv = p['review']; hold = '; '.join(h.split('.')[0][:70] for h in p['holds'][:2])
-                L.append(f"| {d} | {titles.get(c.replace('rfv1-', ''), c)}{tag} | {kind(p)} | {where} | {'yes' if p['productLed'] else 'no'} | {rv['total']} | {e(hold)} |")
+                L.append(f"| {d} | {titles.get(c.replace('rfv1-', ''), c)}{tag} | {kind(p)} | {where} | {'yes' if p['productLed'] else 'no'} | {rv['total']} ({p['qualificationStatus'].replace('qualified_pending_human_review','qualified, pending human review').replace('review_required_current_bytes','review of current bytes required')}) | {e(hold)} |")
         L.append('')
     nv = sum(1 for c in planned if kind(groups[c][0]) == 'video'); pv = sum(1 for c in planned if kind(groups[c][0]) == 'video' and groups[c][0]['productLed'])
     kinds = collections.Counter((kind(groups[c][0]), groups[c][0]['productLed']) for c in planned)
@@ -80,20 +80,49 @@ def main(packet, manifest, docs):
           '- Accounts (configured registry, not re-verified live): TikTok @recipefix, Instagram @recipe.fix, YouTube @recipefix, X @Recipe_Fix, Threads @recipe.fix. Pinterest and Bluesky are out of this campaign; no account is configured for them here.', '']
     open(f'{docs}/CALENDAR_PROPOSAL_20261209.md', 'w').write('\n'.join(L))
     # ---------------- html
-    css = 'body{font:15px/1.45 system-ui;margin:24px auto;max-width:1100px;padding:0 16px;color:#222}h1{font-size:24px}h2{margin-top:32px;border-bottom:2px solid #eee}.card{border:1px solid #ddd;border-radius:8px;padding:12px;margin:12px 0}.hold{color:#9a3b00}.ok{color:#14661f}code{font-size:12px;background:#f4f4f4;padding:1px 4px}.sl img{height:180px;margin:2px;border:1px solid #ccc}video{max-width:260px;margin-right:8px;vertical-align:top}.small{font-size:12px;color:#555}.tag{display:inline-block;padding:1px 6px;border-radius:4px;background:#eee;font-size:12px;margin-right:4px}.p{background:#ffe8cc}.n{background:#d8f2dc}'
+    css = 'body{font:15px/1.45 system-ui;margin:24px auto;max-width:1100px;padding:0 16px;color:#222}h1{font-size:24px}h2{margin-top:32px;border-bottom:2px solid #eee}.card{border:1px solid #ddd;border-radius:8px;padding:12px;margin:12px 0}.hold{color:#9a3b00}.ok{color:#14661f}code{font-size:12px;background:#f4f4f4;padding:1px 4px}.sl img{height:180px;margin:2px;border:1px solid #ccc}video{max-width:260px;margin-right:8px;vertical-align:top}.small{font-size:12px;color:#555}.tag{display:inline-block;padding:1px 6px;border-radius:4px;background:#eee;font-size:12px;margin-right:4px}.p{background:#ffe8cc}.n{background:#d8f2dc}.st-q{background:#d8f2dc}.st-r{background:#fff1b8}.st-h{background:#ffd6d6}.ck{margin-top:8px;padding:8px;border:1px dashed #bbb;border-radius:6px;font-size:13px}.ck label{display:block}table.cnt td,table.cnt th{border:1px solid #ddd;padding:3px 8px}'
     H = [f'<!doctype html><meta charset="utf-8"><title>RecipeFix campaign v1: owner approval packet</title><style>{css}</style>',
-         '<h1>RecipeFix campaign v1: owner approval packet (2026-12-09)</h1>',
+         '<h1>RecipeFix campaign v1: owner approval packet (qualified against current bytes 2026-12-11)</h1>',
          '<p><b>Nothing here is approved, scheduled or published.</b> Every placement is <code>pending</code>. Reviewers cannot hear audio: you must listen to all 13 films. Scores are independent-review scores recorded in the critique ledger; they are not approval.</p>',
          '<h2>Start here</h2><ul>',
          f'<li><a href="{furl(packet + "/OWNER_CHECKLIST_20261209.md")}">One-page checklist: exactly what to watch, listen to and approve</a></li>',
          f'<li><a href="{furl(HYB + "/OWNER_LISTENING_SHEET_20261209.md")}">Listening sheet for the optional hybrid films A1 and B1</a> and <a href="{furl(HYB + "/OWNER_GALLERY_20261209.md")}">hybrid gallery</a></li>',
-         f'<li><a href="{furl("/Volumes/T9/Halyard-media/claude-20261208-owner-gallery/index.html")}">Ledger-generated owner gallery (2026-12-08, every finding)</a>; the machine-readable <a href="{furl("/Users/isaacmineo/PROJECT_2025/halyard-proofs-20261208/docs/campaigns/recipefix-v1/CAMPAIGN_MANIFEST_20261209.json")}">manifest</a> and <a href="{furl("/Users/isaacmineo/PROJECT_2025/halyard-proofs-20261208/docs/campaigns/recipefix-v1/CALENDAR_PROPOSAL_20261209.md")}">calendar</a></li>',
+         f'<li><a href="{furl("/Volumes/T9/Halyard-media/claude-20261208-owner-gallery/index.html")}">Ledger-generated owner gallery (2026-12-08, every finding)</a>; the machine-readable <a href="{furl("/Users/isaacmineo/PROJECT_2025/halyard-qualify-20261211/docs/campaigns/recipefix-v1/CAMPAIGN_MANIFEST_20261209.json")}">manifest</a> and <a href="{furl("/Users/isaacmineo/PROJECT_2025/halyard-qualify-20261211/docs/campaigns/recipefix-v1/CALENDAR_PROPOSAL_20261209.md")}">calendar</a></li>',
          f'<li>Technical QC stills: <a href="{furl(packet + "/qc/sheet1.jpg")}">films 1 to 7</a>, <a href="{furl(packet + "/qc/sheet2.jpg")}">films 8 to 13</a> (frame 0, middle, last frame); <a href="{furl(packet + "/qc/video_qc.json")}">ffprobe and loudness data</a></li></ul>']
+
+    STL = {'qualified_pending_human_review': ('st-q', 'machine gates pass; still needs YOUR listening, looking and approval (this is not acceptance)'),
+           'review_required_current_bytes': ('st-r', 'bytes and copy verified, but no independent score is bound to these exact bytes: an independent review of the current bytes is required'),
+           'held': ('st-h', 'held: a defect, weak score, unconfirmed provenance or missing receipt blocks it')}
+    cnt = collections.Counter(); 
+    for c in order:
+        b = 'optional' if groups[c][0].get('optional') else 'reserve' if groups[c][0].get('reserve') else 'scheduled'
+        for x in groups[c]: cnt[(b, x['qualificationStatus'])] += 1
+    rows = ''.join(f"<tr><td>{b}</td>" + ''.join(f"<td>{cnt[(b, st)]}</td>" for st in STL) + f"<td>{sum(cnt[(b, st)] for st in STL)}</td></tr>" for b in ('scheduled', 'reserve', 'optional'))
+    H.append('<h2>Where each placement stands (placements, not pieces)</h2><table class="cnt"><tr><th></th>' + ''.join(f'<th>{k}</th>' for k in STL) + '<th>total</th></tr>' + rows + '</table>')
+    H.append('<p class="small">' + ' | '.join(f'<span class="tag {v[0]}">{k}</span> {e(v[1])}' for k, v in STL.items()) + '</p>')
+    H.append('<h2>Approval checklist (every box is yours; all pending)</h2><div class="ck">' + ''.join(f'<label><input type="checkbox" disabled> {e(t)}</label>' for t in (
+        'I listened to every scheduled film with sound on (headphones, then a phone speaker). Reviewers cannot hear audio.',
+        'Four films are scored on EARLIER bytes (half-egg v5 vs v3, berry v5 vs v2, three-minute-rest v4 vs v2, tomato-court v4 vs v2): I will either wait for an independent review of the current file or accept that risk knowingly.',
+        'Images, carousels and the four scheduled texts have no score hash-bound to their exact bytes: an independent current-byte review is required, or I accept the risk knowingly.',
+        'Optional A1 "The Note" 8.7 and B1 "The Onion\'s Second Key" 8.6 are sampled-frame candidates over exact prior hashes; the legacy acceptance record is still ABSENT. Playback: A1 door 8.3 to 9.6 s, chews 10.4, 11.1, 11.8 s, click 12.8 s; B1 "alliinase" about 4.5 to 9.5 s, last line 28.45 s. Not scheduled; need my listening plus an independent receipt.',
+        'Required legacy review: the independent_review_receipt over the pinned historical inputs and the exact final file for A1/B1 (packages/core/src/production/reviewReceipt.ts) does not exist; nothing here substitutes for it.',
+        'Current caption and AI disclosure: I checked the caption line and turned ON the platform AI label at upload (TikTok AI-generated content label, Instagram AI info label, YouTube altered or synthetic content). No platform label is pre-set.',
+        'Rights: I accept or reject the voice (Kokoro Apache-2.0; eSpeak GPL-3.0 runtime retained locally) and the recorded-example provenance (x03, x04, x09 are reserve and held).',
+        'Accounts: the handles come from the August 2026 registry, NOT a live readback. A fresh signed identity readback is required immediately before any canary.',
+        'Links: the final link is minted at import (utm_medium=social, utm_content=content item UUID) and frozen before any snapshot; I approve the exact link shown on each link-bearing card.',
+        'Product claims are pinned to the 2026-12-08 evidence pack; they were NOT re-reconciled against RecipeFix main in this pass (recipe UX and plan tiers may have changed).',
+        'Publication itself: nothing is scheduled. Approval of any placement is a separate signed owner publication approval, not a tick here.')) + '</div>')
     H.append(f'<p>Scheduled: {len(planned)} pieces, {n_prod} product-led ({100*n_prod//len(planned)}%); plus {len(reserve)} product-led RESERVE pieces (labelled below, kept whole). See the calendar.</p><h2>Pieces in posting order</h2>')
     for c in order:
         g = groups[c]; p = g[0]; k = kind(p)
         wk = (f"RESERVE (was week {p['week']} {p['day']})" if p.get('reserve') else f"Week {p['week']} {p['day']}") if p['week'] else 'Optional'
-        H.append(f'<div class="card"><b>{e(wk)}: {e(titles.get(c.replace("rfv1-", ""), c))}</b> <span class="tag {"p" if p["productLed"] else "n"}">{"product" if p["productLed"] else "no product"}</span><span class="tag">{k}</span> <span class="tag">{e(p["qualificationStatus"])}</span><br>')
+        H.append(f'<div class="card"><b>{e(wk)}: {e(titles.get(c.replace("rfv1-", ""), c))}</b> <span class="tag {"p" if p["productLed"] else "n"}">{"product" if p["productLed"] else "no product"}</span><span class="tag">{k}</span> <span class="tag {STL[p["qualificationStatus"]][0]}">{e(p["qualificationStatus"])}</span><br>')
+        q = p['qualification']
+        H.append(f'<div class="small"><b>{e(STL[p["qualificationStatus"]][1])}</b>' + (' | blockers: ' + ', '.join(q['blockers']) if q['blockers'] else '') + f' | review basis: {e(q["gates"]["reviewBasis"])} | open owner gates: {e(", ".join(q["ownerGates"]))}</div>')
+        sk = q.get('strongerExisting')
+        if sk: H.append('<div class="hold small">Stronger existing alternative: ' + (e(str(sk['contentId'])) + ' (' + str(sk.get('score')) + '). ' if sk.get('contentId') else 'none. ') + e(sk['why']) + '</div>')
+        j = p['attributionJoin']
+        H.append(f'<div class="small">Final link (minted at import, frozen): <code>{e(j["finalLinkUrl"])}</code></div>')
         H.append('<span class="small">' + ', '.join(f"{x['platform']} {e(str(x['account']['handle']))}" for x in g) + f' | CTA: {e(p["cta"])} | <code>{e(p["destinationUrl"])}</code></span><br>')
         if k == 'video':
             f = p['assetFiles'][0]; qd = p['qc']
@@ -108,12 +137,18 @@ def main(packet, manifest, docs):
         if k != 'text' and p.get('copy'): H.append(f'<details><summary>Caption (sha256 {p["copySha256"][:12]})</summary><p>{e(p["copy"])}</p></details>')
         H.append(f'<div class="small">Score {p["review"]["total"]} ({e(str(p["review"]["reviewedFile"]))}) | rights: {e(p["rights"]["summary"][:160])}</div>')
         for h in p['holds']: H.append(f'<div class="hold small">HOLD: {e(h)}</div>')
+        H.append('<div class="ck"><label><input type="checkbox" disabled> Owner: approve THIS piece exactly as shown (pending; nothing is approved)</label></div>')
         H.append('</div>')
     H.append('<p class="small">Generated by docs/campaigns/recipefix-v1/tools/build_packet.py from the manifest. Not edited by hand.</p>')
     open(f'{packet}/index.html', 'w').write('\n'.join(H))
     # ---------------- checklist
     C = ['# Owner checklist: RecipeFix campaign v1 (one session, about 90 minutes)', '',
          'Nothing is approved, scheduled or published. Open `index.html` beside this file. Tick nothing on anyone\'s behalf; every box below is yours.', '',
+         '## 0. What the status labels mean (read first)', '',
+         '- `qualified_pending_human_review`: the machine gates pass (file and copy hashes recomputed from disk, technical QC, an independent score of 8.5 or more that is hash-bound to the exact current bytes, no open defect-class major finding). A person still has to listen, look and approve. It is NOT accepted creative.',
+         '- `review_required_current_bytes`: bytes and copy verified, but the independent score is on earlier bytes (four films) or is not bound to these exact bytes (images, carousels, the scheduled texts). An independent review of the exact current bytes is required before it can qualify.',
+         '- `held`: a weak score, unconfirmed provenance or missing receipt blocks it (x04, x06, x08, x09 and the two hybrid swaps).',
+         '- Audio is never verified by a machine: every AI-voice film keeps the listening gate. Every placement keeps owner publication approval, rights approval and a live account identity readback open.', '',
          '## 1. Listen to every film (13, plus 2 optional)', '',
          'Headphones, then a phone speaker. Pass only if you would be happy to hear it in a feed; otherwise write FIX and the time. The voice is synthetic (Kokoro); the end card says so.', '',
          '| Done | Film | Length | What to listen for |', '|---|---|---|---|']
