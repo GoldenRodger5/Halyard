@@ -1,6 +1,6 @@
 # Release candidate: PR #147 (`fda617d3`), reconciled and gated, 2026-12-11
 
-Status: PREPARED, NOT EXECUTED. No migration, deploy, secret change, switch change, publication or provider call was made. The clean full gate is **HELD** (section 3). Nothing here is owner approval; each step in section 4 still needs the owner's explicit go.
+Status: PREPARED, NOT EXECUTED for production. No migration, deploy, secret change, switch change, publication or provider call was made. The clean full gate for `fda617d3` has PASSED (section 3). Nothing here is owner approval; each step in section 4 still needs the owner's explicit go.
 
 Supersedes for SHA and ordering: `HALYARD_DEPLOYMENT_PACKET_20261208.md` (names `cbe4604a`), `HALYARD_QUALIFICATION_RECEIPT_20261208.md` (ran at `68d261b8`, final SHA blank), and the "Coordinator note" in `RELEASE_READINESS_20261209.md`. Those stay as history; where they disagree with this file, this file wins.
 
@@ -24,16 +24,29 @@ Consequence to state plainly: the importer in section 5 is NOT in the candidate.
 | Packet 4a/5a: old worker `5ca3f97c` is a safe fallback | Withdrawn. After the migrations the old worker's `learn` upsert (`handlers/learn.ts`) breaks on `learned_insights_unique_idx`. **Forward-fix only; never resume the old worker.** |
 | Packet: "28 `momentcircuit_*` tables unchanged" | Receipt run measured 53 `momentcircuit_*` tables (52 RLS-enabled, 0 forced). Compare the SET of names plus `relrowsecurity` / `relforcerowsecurity` before and after, not a count. |
 | Packet step 3: "merge deploys Vercel" and implies the worker follows | Do not assume a merge deploys both. Section 4 deploys the worker and the web as two explicit, separately verified deployments, then merges. |
-| Receipt run 2 (2026-12-08, 20:28 ET): 107/107 migrations, 53 tables unchanged, types identical, 5,495/5,495, tsc, lint, builds | Real and useful, but the script recorded the tree as **DIRTY**, so it does not prove the committed candidate. Treat as a rehearsal, not a qualification. |
+| Receipt run 2 (2026-12-08, 20:28 ET): 107/107 migrations, 53 tables unchanged, types identical, 5,495/5,495, tsc, lint, builds | Real and useful, but the script recorded the tree as **DIRTY**, so it does not prove the committed candidate. Treat as a rehearsal, not a qualification; superseded by section 3. |
 | Coordinator read 2026-12-09 07:0x UTC: schema `20261208003309`, worker `097a80c6`, 198 `generate` + 18 `build_product_brain` queued | Not re-read in this pass (no runtime read was authorised). Re-read in step 0 before anything else. Queued paid-kind jobs stay frozen only while `settings.generation_enabled` is false. |
 | Approval key | `HALYARD_PUBLICATION_APPROVAL_KEY` must be the SAME value in Vercel production and the Railway worker; a mismatch makes every web-signed approval fail at the worker. Prove presence and length, never the value (section 4, step 9). |
 
-## 3. The clean gate: HELD
+## 3. The clean gate: PASSED on `fda617d3` (2026-12-11)
 
-- Command (run from a fresh worktree whose `git status --porcelain` is empty, at exactly `fda617d3`): `scripts/release/qualify-candidate.sh`. It takes `/tmp/heavy-recipefix.lock`, runs at nice 10 and waits for the 1-minute load to fall under 20.
-- **Held on 2026-12-11 01:26 local:** `/tmp/heavy-recipefix.lock` was present (a RecipeFix job running) and the 1-minute load average was 79. The standing rule is one heavy job at a time, so the gate was not started. An old receipt is not a pass; this gate has no receipt for `fda617d3` on a clean tree.
-- Expected evidence on completion (record all of these in a new receipt file named for the full SHA, never edit the 2026-12-08 receipt): full 40-character SHA; `clean tree`; migrations 107/107 from scratch and `150000` then `170000` on a 105-migration release-shaped database; `momentcircuit_*` set unchanged; generated types current; vitest total and failures (last rehearsal: 5,495/5,495); tsc in 8 workspaces; lint per package; web build (107 routes) and worker handler-registry load (35 handlers).
-- If the receipt shows a failure, fix it by a reviewed commit on `integration/20261208`; the candidate SHA then changes and the gate runs once more on the new SHA.
+Run from a fresh detached worktree at exactly `fda617d3779d114fe6bbca83dce9dd94b62f5c9e` (0 dirty files at start; tracked tree identical at the end: `git diff` empty), `scripts/release/qualify-candidate.sh`, nice 10, under `/tmp/heavy-halyard.lock` and the script's own shared lock, started when the 5-minute load was 19.8 and no RecipeFix lock existed. Logs: `/Volumes/T9/Halyard-media/_tmp/agent4/logs-fda617d3/` (`summary.txt`). Exit 0.
+
+| Step | Result |
+|---|---|
+| postgres | PASS 17.10, disposable, private port |
+| mig-fresh | PASS 107/107 from scratch |
+| mig-release | PASS 105 pre-release migrations, then 150000 + 170000; 53 `momentcircuit_*` tables (52 RLS-enabled, 0 forced) unchanged; marker `20261208170000`; outcome check present; `publication_delete_attempts` RLS enabled and forced, policy present, no anon/authenticated grant |
+| types | PASS `types.gen.ts` identical to the from-scratch schema |
+| vitest | PASS 5,495 tests / 468 files / 1,592 suites: 5,495 pass, 0 fail, 0 skipped |
+| tsc | PASS in all 8 workspaces |
+| lint | PASS in all 8 workspaces (`--max-warnings=0`) |
+| build-web | PASS `next build`, 107 routes |
+| build-worker | PASS handler registry loads, 35 handlers |
+
+Two honest notes. (1) The script printed `DIRTY tree`: it checks at the END, and the suite itself writes two untracked, hash-named files `apps/web/public/dev-assets/audio-5b0aff1db94f1661.mp3` and `audio-70c5be5aef8a47b5.mp3`. Both are byte-identical (same sha256) to the two untracked files already sitting in the `halyard-bypass-20261208` worktree, so they are deterministic test output, not a source change; no tracked file differs. This very likely also explains the "DIRTY" label on the 2026-12-08 run. (2) A first attempt the same day was INVALID and is not counted: the fresh worktree had no root `node_modules` link, so types, vitest, tsc and lint failed to start (Cannot find module). Its logs are kept at `.../agent4/logs-fda617d3.run1-invalid-no-root-node_modules`. The passing run is the second.
+
+This qualifies the committed candidate for the code and migrations only. It does not touch production: nothing was deployed, migrated or published, and the production state in section 2 is still the coordinator's 2026-12-09 read.
 
 ## 4. Exact safe deploy sequence (after the gate is green and the owner says go; migration permission was declined 2026-12-08 and is not assumed)
 
@@ -78,4 +91,4 @@ Instagram (carousel or Reel), YouTube Shorts and TikTok each need: their own exa
 
 ## 8. Not done here
 
-The gate (held), any runtime read, any migration, deploy, secret, switch or publication step; the independent review of the x11 string; live account identity readback. Owner-only: migration permission, deploy go, the approval-key step, the canary slot and publication approval, the legacy acceptance review for hybrids A1/B1, listening to the audio.
+Any runtime read, any migration, deploy, secret, switch or publication step; the independent review of the x11 string; live account identity readback. Owner-only: migration permission, deploy go, the approval-key step, the canary slot and publication approval, the legacy acceptance review for hybrids A1/B1, listening to the audio.

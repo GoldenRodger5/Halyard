@@ -9,7 +9,7 @@
 - Decided: keep the production UUID join (`utm_medium=social`, `utm_content=<UUID>`); `packages/core/src/campaignImport.ts` mints a deterministic UUID and the final link BEFORE the copy hash and snapshot, and maps stable campaign, content and placement ids at import. Never restamped. Not yet called by the worker or web, and not in PR #147.
 
 ### Release candidate (H-C)
-- `docs/production/RELEASE_CANDIDATE_PR147_20261211.md`: candidate `fda617d3`, reconciled packet and receipt, exact deploy sequence, the X canary packet, metric windows. The clean full gate is HELD (a RecipeFix job held the shared lock and load was 79); no gate is green for `fda617d3` on a clean tree.
+- `docs/production/RELEASE_CANDIDATE_PR147_20261211.md`: candidate `fda617d3`, reconciled packet and receipt, exact deploy sequence, the X canary packet, metric windows. The clean full gate PASSED on `fda617d3` (107/107 migrations, vitest 5,495/5,495, tsc and lint 8/8, builds). Nothing deployed.
 - The first X canary text (x11) is now `review_required_current_bytes`: its score is not bound to the exact string.
 - Still held on the owner: migration permission, deploy go, approval-key step, canary slot and publication approval, listening to the films, A1/B1 legacy acceptance. Spend unchanged ($18.807 of $40.85).
 

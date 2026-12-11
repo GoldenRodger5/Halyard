@@ -31,3 +31,7 @@ Resolution (no public URL or account identity changed): the UUID join is kept. `
 Focused tests, all passing: `packages/core/src/campaignImport.test.ts` (14: UUIDv5 known vector; all 85 placements import with no problem and unique ids; manifest join equals importer; stamp medium/UUID; production query medium; determinism; link minted before copy hash; readback refusals; approval invalidation using the real `requireUnchangedSnapshot`; brand isolation; missing is not zero) and `campaignManifest.test.ts` (37, 11 of them new status mutation rejections). Five mutations of the importer each fail the suite (brand dropped from the id, copy not rewritten, manifest link kept, missing coerced to zero, foreign brand accepted). `scripts/brand-dry-run.ts` 13/13.
 
 Not verified here: a live PostHog readback of a stamped link, and RecipeFix first-party capture of a real click (source read only). The importer is a pure library; nothing calls it from the worker or web yet, and it is not in PR #147.
+
+## H-C gate result (appended 2026-12-11)
+
+Clean exact-candidate gate for PR #147 at `fda617d3779d114fe6bbca83dce9dd94b62f5c9e`: all steps PASS (107/107 migrations from scratch, release-shaped 150000+170000, types, vitest 5,495/5,495, tsc and lint in 8 workspaces, web build 107 routes, worker 35 handlers). Detail, the invalid first attempt and the test-written untracked mp3 files that made the script print DIRTY: `docs/production/RELEASE_CANDIDATE_PR147_20261211.md` section 3.

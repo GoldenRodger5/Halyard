@@ -1,6 +1,6 @@
 ## December 11 - closure pass
 
-Campaign statuses are evidence-derived (`campaigns/recipefix-v1/QUALIFICATION_RECEIPT_20261211.md`); the attribution importer (`packages/core/src/campaignImport.ts`) keeps the UUID scoring join and mints the final link before any hash. Next, in order: (1) run `scripts/release/qualify-candidate.sh` once on a clean checkout of `fda617d3` when the shared lock is free (`production/RELEASE_CANDIDATE_PR147_20261211.md`); (2) independent current-byte review of the four stale films, the images and the four scheduled texts, then rerun `tools/qualify_manifest.py`; (3) merge the importer on its own after PR #147 is deployed, before any link-bearing post. No migration, deploy, publication or spend without the owner.
+Campaign statuses are evidence-derived (`campaigns/recipefix-v1/QUALIFICATION_RECEIPT_20261211.md`); the attribution importer (`packages/core/src/campaignImport.ts`) keeps the UUID scoring join and mints the final link before any hash. Next, in order: (1) gate on `fda617d3` PASSED (`production/RELEASE_CANDIDATE_PR147_20261211.md` section 3); the owner decides migration permission and deploy; (2) independent current-byte review of the four stale films, the images and the four scheduled texts, then rerun `tools/qualify_manifest.py`; (3) merge the importer on its own after PR #147 is deployed, before any link-bearing post. No migration, deploy, publication or spend without the owner.
 
 ## December 8 evening - integration candidate and deployment packet
 
