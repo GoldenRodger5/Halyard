@@ -1,3 +1,7 @@
+## December 11 — post-closure qualification checkpoint (02:43 ET)
+
+Read [current source reconciliation, design and campaign assessment](POST_CLOSURE_CHECKPOINT_20261211.md). Your Kitchen R4 passed 8.6; Halyard PR147 exact clean gate passed; RecipeFix main drift still requires a frozen integrated candidate. Campaign qualification and attribution improved but importer is not wired and human approvals remain pending. Prior checkpoint is historical; no new scope or unauthorized activation.
+
 ## December 11 — current release reconciliation and execution order
 
 Read [the independently reconciled checkpoint and acceptance plan](RELEASE_RECONCILIATION_20261211.md). Latest RecipeFix main has moved beyond Your Kitchen PR517 and has an outstanding release gate; Halyard campaign is prepared, not approved or deployed. Prior December 9 status is historical. Fix actual main failures and re-integrate onboarding; qualify exact campaign media/attribution and preserve migration/owner holds. No new scope, no bypass, no unauthorized production activation.
