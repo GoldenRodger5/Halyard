@@ -1,3 +1,7 @@
+## December 12 — premium marketing closeout authorized
+
+[Execution contract](PREMIUM_MARKETING_CLOSEOUT_20261212.md): two bounded creative and engineering workstreams, actual media and visual lock, exact release qualification, distribution and second-brand proof; no production publication or migration authorized.
+
 ## December 11 (final release pass) - starter week, claims, campaign importer (branch `campaign/qualify-20261211`)
 
 - **Starter week**: six placements (x11 X text, pan-area carousel, before and after film x2, Pip pilot film x2) independently reviewed on the exact files and captions, all accept at 8.5, bound by hash in `docs/campaigns/recipefix-v1/reviews/STARTER_WEEK_REVIEW_20261211.json`. Counts now: scheduled 22 qualified / 30 review / 3 held; reserve 3 / 6 / 13; optional 1 / 1 / 6. Qualified is not approved: every approval, rights and identity gate is still the owner's.
