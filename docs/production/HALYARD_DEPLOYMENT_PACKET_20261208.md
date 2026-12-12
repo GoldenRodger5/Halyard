@@ -1,5 +1,13 @@
 # Halyard deployment decision packet: integration/20261208
 
+## December12 09:33Z — narrow Content Rewards conflict diagnostic follow-through
+
+Approved diagnostic scope only: canonical `halyard-ten.vercel.app` independently resolves to `aa3db6546b82d4db96f9f9094a15af8aa346f570`, Vercel `dpl_ETDHp37JWKWsFVwM9sLiWkWEJHoP` READY. Exactly four files over previous actual live `d66b2177`; existing `fix/cr-submit-diagnostic-20261211` reused, same patch preserved on `release/qualify-20261208` as `a835a7f7`. The broad integration packet remains unexecuted.
+
+Actual MomentCircuit08:50IG retry returned409/CONFLICT_UNVERIFIED; exact lookup/account-bound review found no matching record. The earlier diagnostic excluded409 and returned before logging. Existing sanitized/bounded logger now runs before that branch and includes409;401/403/success/5xx stay excluded. Response statuses, lookup order, one native POST and retries remain unchanged. Two causal tests failed beforefix;50route/sanitizer tests pass on narrow and integration contexts, affected lint passes, independent review clear, Vercel build READY. Read-only canonical checks: unauthenticated401 and existingYT lookupFOUND native `6a136490-2ecc-4974-bfc7-77ec166660b2`. No submit action used to test this.
+
+Owner already connected Instagram; do not repeat sign-in. Fresh09:26exactIG lookup remainsNOT_FOUND. Earlier409 explanation cannot be reconstructed; a future native conflict explanation awaits an ordinary authorized attempt. No acceptance/approval/payment inferred, no attempts reset/repost, no migration/worker/switch/secret/budget change. Existing Halyard generation/publishing/token-refresh restrictions remain.
+
 > **Diagnostic acceptance verified Dec 12 04:05Z:** the ordinary MomentCircuit retry emitted `CONTENT_REWARDS_SUBMIT_REJECTED`
 > on the canonical domain, HTTP 422 `VALIDATION_ERROR`: “This campaign requires your instagram account to be connected by
 > signing in with instagram. Connect it with instagram in Settings, then submit again.” Campaign `89b88009-5202-4f0c-a071-ba4881a1578d`,
