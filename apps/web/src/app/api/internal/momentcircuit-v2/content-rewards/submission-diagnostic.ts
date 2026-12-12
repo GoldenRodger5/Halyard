@@ -4,7 +4,7 @@ export function submissionDiagnostic(
   error: { code?: unknown; message?: unknown } | null,
   secrets: readonly (string | undefined)[],
 ) {
-  if (status < 400 || status >= 500 || [401, 403, 409].includes(status)) return null;
+  if (status < 400 || status >= 500 || [401, 403].includes(status)) return null;
   const redact = (value: string) => {
     for (const secret of secrets) {
       if (secret) value = value.split(secret).join("[REDACTED]");

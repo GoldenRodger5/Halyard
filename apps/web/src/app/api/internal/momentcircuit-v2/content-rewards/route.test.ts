@@ -191,6 +191,26 @@ describe("private CR bridge protocol", () => {
       },
     });
   });
+  it.each([false, true])("logs native 409 diagnostics without changing exact readback or sending again (found=%s)", async (found) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const fetcher = vi.fn()
+        .mockResolvedValueOnce(listing([]))
+        .mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: "CONFLICT", message: "Fixture conflict. fixture-cookie" } }), { status: 409 }))
+        .mockResolvedValueOnce(listing([{ id: "s-exact", campaignId: found ? campaign : "foreign", url }]));
+      vi.stubGlobal("fetch", fetcher);
+      expect(await (await POST(request("submit"))).json()).toEqual({ ok: true, result: found
+        ? { status: "ALREADY_SUBMITTED", remote_id: "s-exact" }
+        : { status: "UNKNOWN", reason: "CONTENT_REWARDS_CONFLICT_UNVERIFIED" } });
+      expect(fetcher).toHaveBeenCalledTimes(3);
+      expect(fetcher.mock.calls.filter((call) => (call[1] as RequestInit | undefined)?.method === "POST")).toHaveLength(1);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(warn.mock.calls[0]![0] as string)).toMatchObject({
+        event: "CONTENT_REWARDS_SUBMIT_REJECTED", http_status: 409, native_code: "CONFLICT",
+        native_message: "Fixture conflict. [REDACTED]", campaign_id: campaign, public_url: url,
+      });
+    } finally { warn.mockRestore(); }
+  });
   it("successful POST with uncertain readback stays UNKNOWN and is not resent", async () => {
     const fetcher = vi
       .fn()
