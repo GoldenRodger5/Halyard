@@ -18,8 +18,8 @@ describe("submission diagnostics", () => {
     expect(result?.native_message?.startsWith("[REDACTED] ")).toBe(true);
   });
 
-  it("does not log authentication, conflicts, server errors, successes or arbitrary response fields", () => {
-    for (const status of [200, 401, 403, 409, 500]) expect(submissionDiagnostic(status, null, [])).toBeNull();
+  it("does not log authentication, server errors, successes or arbitrary response fields", () => {
+    for (const status of [200, 401, 403, 500]) expect(submissionDiagnostic(status, null, [])).toBeNull();
     const result = submissionDiagnostic(422, { message: { token: "private-body-value" } }, []);
     expect(result?.native_message).toBeNull();
     expect(JSON.stringify(result)).not.toContain("private-body-value");
