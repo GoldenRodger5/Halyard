@@ -15,7 +15,7 @@ import { KScale, MixBowl } from './props/PipProps.js';
  * Fractions go through `typesetFractions` so a mixed number can never read "11/2".
  */
 const SERIF = "'Instrument Serif', serif", SANS = 'Inter, sans-serif';
-const W = 1080, H = 1350, PAD = 80;
+const W = 1080, PAD = 80;
 
 export interface Mark { x: number; y: number; w: number; h: number }
 export interface Shot { src: string; srcW: number; srcH: number; crop: Crop; h: number; marks?: Mark[] }
@@ -240,7 +240,7 @@ const PipImage: React.FC<{ s: Extract<RfImageSpec, { kind: 'pip' }>; wide: boole
   const f = useCurrentFrame();
   const counter = wide ? 640 : 800;
   const px = wide ? 250 : 270, py = counter - 70, ps = wide ? 1.0 : 1.18;
-  const sx = wide ? 640 : 790, sy = counter - 30;
+  const sx = wide ? 640 : 790;
   const cardX = wide ? 800 : 60, cardY = wide ? 150 : 930, cardW = wide ? 720 : 960, cardH = wide ? 520 : 340;
   return <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
     <defs><linearGradient id="pw-wall" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#2E6B5E"/><stop offset="1" stopColor="#245A4F"/></linearGradient></defs>

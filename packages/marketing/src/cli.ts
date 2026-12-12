@@ -274,6 +274,30 @@ async function main(): Promise<void> {
     report(await makeGarlicComedy({ brand: brand!,reviewManifest:flag('--review-manifest'),outDir:flag('--out')!,narrationManifest:flag('--narration-manifest'),date:flag('--date'),stillsOnly:rest.includes('--stills-only'),scale:flag('--scale')?Number(flag('--scale')):0.5}));
     return;
   }
+  if (cmd === 'hybrid-note' || cmd === 'hybrid-onion') {
+    if (!flag('--out')) throw new Error(`usage: pnpm mk ${cmd} --out <dir> (--review-manifest <json> --shot-acceptance <json> [--candidate <suffix>] | --review-manifest <json> --legacy-shot-selection --candidate <suffix> | --stills-only)`);
+    const { makeHybridNote, makeHybridOnion } = await import('./formats/hybridProofs.js');
+    const make = cmd === 'hybrid-note' ? makeHybridNote : makeHybridOnion;
+    console.log(JSON.stringify(await make({ outDir: path.resolve(flag('--out')!), reviewManifest: flag('--review-manifest'), stillsOnly: rest.includes('--stills-only'), candidate: flag('--candidate'), shotAcceptance: flag('--shot-acceptance'), legacyShotSelection: rest.includes('--legacy-shot-selection') }), null, 1));
+    return;
+  }
+  if (cmd === 'hybrid-shot-binding') {
+    // what an independent reviewer is shown for generated-shot acceptance: the exact current bytes, never a verdict
+    const proof = flag('--proof'); if ((proof !== 'a1' && proof !== 'b1') || !flag('--out')) throw new Error('usage: pnpm mk hybrid-shot-binding --proof a1|b1 --out <json>');
+    const { hybridShotBindingFor } = await import('./formats/hybridProofs.js');
+    const { writeFileSync } = await import('node:fs');
+    const binding = hybridShotBindingFor(proof);
+    writeFileSync(path.resolve(flag('--out')!), JSON.stringify({ note: 'Binding only. An independent reviewer writes the acceptance (schema hybrid_generated_shot_acceptance) around this exact binding; code never writes a verdict.', binding }, null, 1));
+    console.log(`${proof}: ${binding.takes.length} takes, ${binding.narration.length} narration lines, ${binding.derived.length} derived files, plan ${binding.plan.slice(0, 12)} -> ${flag('--out')}`);
+    return;
+  }
+  if (cmd === 'hybrid-review-manifest') {
+    const proof = flag('--proof'); if ((proof !== 'a1' && proof !== 'b1') || !flag('--out')) throw new Error('usage: pnpm mk hybrid-review-manifest --proof a1|b1 --out <json>');
+    const { buildHybridReviewManifest } = await import('./formats/hybridProofs.js');
+    const m = buildHybridReviewManifest(proof, path.resolve(flag('--out')!));
+    console.log(`${proof}: ${m.review.reviews.map((r) => `${r.stage}=${r.verdict} by ${r.reviewer}`).join(', ')} -> ${flag('--out')}`);
+    return;
+  }
   if (cmd === 'rf-scripts') {
     if (!flag('--out')) throw new Error('usage: pnpm mk rf-scripts --out <new-batch-directory>');
     const { writeNarrationScripts } = await import('./formats/recipefixMedia.js');

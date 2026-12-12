@@ -1,0 +1,379 @@
+{
+ "posts": [
+  {
+   "id": "x01",
+   "week": 1,
+   "day": "Tue",
+   "text": "Your recipe, rewritten for how you eat. Bring a link, pasted text or a photo, and RecipeFix rewrites the ingredients and the steps. Free, no account to start. {link}",
+   "originalText": null,
+   "chars": 182,
+   "media": [],
+   "claims": [
+    "C1",
+    "C16"
+   ],
+   "basis": "Section 1 plain words; C1 \"Ingredients and steps, rewritten.\"; C16",
+   "productLed": true,
+   "path": "/adapt",
+   "cta": "Try one free adaptation",
+   "score": 8.5,
+   "scoreOf": "independent text review 2026-12-09 (second reviewer)",
+   "asset": "claude-20261208-recipefix-x-posts-v2",
+   "status": "qualified_pending_human_review",
+   "holds": [],
+   "rewrite": null,
+   "altText": null
+  },
+  {
+   "id": "x02",
+   "week": 2,
+   "day": "Tue",
+   "text": "Swapping an ingredient on a list is easy. Making the method still work is the point. RecipeFix rewrites the cooking steps, not just the ingredients.",
+   "originalText": null,
+   "chars": 148,
+   "media": [
+    "claude-20261208-recipefix-image-2/image-1600x900.png"
+   ],
+   "claims": [
+    "C1"
+   ],
+   "basis": "Section 1 (\"The steps are the point\"); C1",
+   "productLed": true,
+   "path": "/adapt",
+   "cta": "Try one free adaptation",
+   "score": 9.0,
+   "scoreOf": "independent text review 2026-12-09 (second reviewer)",
+   "asset": "claude-20261208-recipefix-x-posts-v2",
+   "status": "qualified_pending_human_review",
+   "holds": [],
+   "rewrite": null,
+   "altText": null
+  },
+  {
+   "id": "x03",
+   "week": 1,
+   "day": "Thu",
+   "text": "One recorded example: Crispy Chicken Parmesan, gluten-free, for six instead of four. The flour and breadcrumbs swap, every amount rescales, and the browning step becomes three batches, not two. {link}",
+   "originalText": null,
+   "chars": 217,
+   "media": [
+    "claude-20261208-recipefix-carousel-adapted/slide-v2-01.png"
+   ],
+   "claims": [
+    "C1",
+    "C2"
+   ],
+   "basis": "C1/C2 capture (adapt-phone-top, landing real result 2026-11-13, landingRealResult.ts)",
+   "productLed": true,
+   "path": "/adapt",
+   "cta": "Try one free adaptation",
+   "score": 8.5,
+   "scoreOf": "independent text review 2026-12-09 (second reviewer)",
+   "asset": "claude-20261208-recipefix-x-posts-v2",
+   "status": "qualified_pending_human_review",
+   "holds": [
+    "Recorded example: confirm the recording provenance in the record before posting."
+   ],
+   "rewrite": null,
+   "altText": null
+  },
+  {
+   "id": "x04",
+   "week": 2,
+   "day": "Thu",
+   "text": "A note RecipeFix wrote on a rewritten step: \"Plan on three batches rather than two, keeping the same time per batch; check the coating early and lower the heat if the gluten-free crumbs brown too quickly.\" From a recorded adaptation.",
+   "originalText": null,
+   "chars": 233,
+   "media": [
+    "claude-20261208-recipefix-carousel-adapted/slide-v2-05.png"
+   ],
+   "claims": [
+    "C1"
+   ],
+   "basis": "C1; the recorded step note, verbatim (landingRealResult.ts)",
+   "productLed": true,
+   "path": "/adapt",
+   "cta": "Try one free adaptation",
+   "score": 8.0,
+   "scoreOf": "independent text review 2026-12-09 (second reviewer)",
+   "asset": "claude-20261208-recipefix-x-posts-v2",
+   "status": "qualified_pending_human_review",
+   "holds": [
+    "Second independent reviewer (2026-12-09) scored this post 8.0, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
+    "Recorded example: confirm the recording provenance in the record before posting."
+   ],
+   "rewrite": null,
+   "altText": null
+  },
+  {
+   "id": "x05",
+   "week": 1,
+   "day": "Sat",
+   "text": "Prep time: 15 minutes, it says. That assumes the onions are already diced, the butter is already soft, and nobody ever goes looking for the other lid.",
+   "originalText": "Adapt a recipe for your diet, servings and substitutions. The result marks the changed lines and the rewritten steps, so you can see what moved. Free, no account to start. {link}",
+   "chars": 150,
+   "media": [],
+   "claims": [],
+   "basis": "Rewrite: opinion and observation, no product claim.",
+   "productLed": false,
+   "path": "/",
+   "cta": "none (witty, no product)",
+   "score": 9.0,
+   "scoreOf": "independent text review 2026-12-09 (second reviewer)",
+   "asset": "claude-20261208-recipefix-x-posts-v2",
+   "status": "qualified_pending_human_review",
+   "holds": [],
+   "rewrite": {
+    "replaces": "x05",
+    "score": 9.0,
+    "originalScore": 7.5
+   },
+   "altText": null
+  },
+  {
+   "id": "x06",
+   "week": 3,
+   "day": "Tue",
+   "text": "A shopping list comes with every recipe. Plan your week and turn it into one grocery list: that part is Plus. {link}",
+   "originalText": null,
+   "chars": 133,
+   "media": [
+    "claude-20261208-recipefix-carousel-grocery/slide-v3-02.png"
+   ],
+   "claims": [
+    "C5",
+    "C6"
+   ],
+   "basis": "C5 and C6 approved wordings",
+   "productLed": true,
+   "path": "/plan",
+   "cta": "Plan your week (Plus)",
+   "score": 7.5,
+   "scoreOf": "independent text review 2026-12-09 (second reviewer)",
+   "asset": "claude-20261208-recipefix-x-posts-v2",
+   "status": "qualified_pending_human_review",
+   "holds": [
+    "Second independent reviewer (2026-12-09) scored this post 7.5, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving."
+   ],
+   "rewrite": null,
+   "altText": null
+  },
+  {
+   "id": "x07",
+   "week": 3,
+   "day": "Thu",
+   "text": "Sample week: four dinners, 41 ingredient lines, merged by aisle into a shorter list. Planning a week is part of Plus; the shopping list for any recipe is free.",
+   "originalText": null,
+   "chars": 159,
+   "media": [
+    "claude-20261208-recipefix-carousel-grocery/slide-v4-05.png"
+   ],
+   "claims": [
+    "C14",
+    "C5",
+    "C6"
+   ],
+   "basis": "C14 safe form (41 pinned by landingPersuasion.test.tsx); C5; C6",
+   "productLed": true,
+   "path": "/plan",
+   "cta": "Plan your week (Plus)",
+   "score": 8.5,
+   "scoreOf": "independent text review 2026-12-09 (second reviewer)",
+   "asset": "claude-20261208-recipefix-x-posts-v2",
+   "status": "qualified_pending_human_review",
+   "holds": [
+    "Confirm the 41 ingredient lines on the live landing before posting (evidence pack C14)."
+   ],
+   "rewrite": null,
+   "altText": null
+  },
+  {
+   "id": "x08",
+   "week": 4,
+   "day": "Tue",
+   "text": "Cook with AI is part of RecipeFix Plus. Ask about a recipe while you cook, or have it changed. Photograph what you have, get ideas, set a goal, or ask a question mid-recipe.",
+   "originalText": null,
+   "chars": 173,
+   "media": [
+    "claude-20261208-recipefix-carousel-cook-with-ai/slide-v2-01.png"
+   ],
+   "claims": [
+    "C8"
+   ],
+   "basis": "C8 approved wording; section 5 recorded example beats",
+   "productLed": true,
+   "path": "/pricing",
+   "cta": "See Cook with AI (Plus)",
+   "score": 6.5,
+   "scoreOf": "independent text review 2026-12-09 (second reviewer)",
+   "asset": "claude-20261208-recipefix-x-posts-v2",
+   "status": "qualified_pending_human_review",
+   "holds": [
+    "Second independent reviewer (2026-12-09) scored this post 6.5, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
+    "A privacy-scoped rewrite was tried and scored 7.0 (fail), so the qualified original is kept. Do not add an absolute privacy claim; current Privacy page: photos are not stored by RecipeFix, request data may be kept by the AI provider up to 30 days."
+   ],
+   "rewrite": null,
+   "altText": null
+  },
+  {
+   "id": "x09",
+   "week": 4,
+   "day": "Thu",
+   "text": "Cook with AI is part of RecipeFix Plus. In a recorded example it was asked for at least 35 g protein and under 650 cal. The estimate for that one recipe: 38 g protein, 641 calories. An estimate, not a promise. Test images, web app recording.",
+   "originalText": null,
+   "chars": 241,
+   "media": [
+    "claude-20261208-recipefix-carousel-cook-with-ai/slide-v2-04.png"
+   ],
+   "claims": [
+    "C8",
+    "C13",
+    "C3"
+   ],
+   "basis": "Section 5 recorded example and its caveat; C8 (Plus); C13; C3. The independent review's exact rewrite (names the tier and the test-image disclosure).",
+   "productLed": true,
+   "path": "/pricing",
+   "cta": "See Cook with AI (Plus)",
+   "score": 8.0,
+   "scoreOf": "independent text review 2026-12-09 (second reviewer)",
+   "asset": "claude-20261208-recipefix-x-posts-v2",
+   "status": "qualified_pending_human_review",
+   "holds": [
+    "Second independent reviewer (2026-12-09) scored this post 8.0, below 8.5; the ledger set review (9.0 on x-posts-v2) stands as the qualification, but read this one before approving.",
+    "Recorded example: confirm the recording provenance in the record before posting."
+   ],
+   "rewrite": null,
+   "altText": null
+  },
+  {
+   "id": "x10",
+   "week": 3,
+   "day": "Sat",
+   "text": "See what you can cook from what you have. Looking is free. Putting the missing items on your list in one tap is Plus. {link}",
+   "originalText": null,
+   "chars": 141,
+   "media": [],
+   "claims": [
+    "C9"
+   ],
+   "basis": "C9 approved wording and tier note",
+   "productLed": true,
+   "path": "/what-can-i-make",
+   "cta": "See what you can cook",
+   "score": 8.5,
+   "scoreOf": "independent text review 2026-12-09 (second reviewer)",
+   "asset": "claude-20261208-recipefix-x-posts-v2",
+   "status": "qualified_pending_human_review",
+   "holds": [],
+   "rewrite": null,
+   "altText": null
+  },
+  {
+   "id": "x11",
+   "week": 2,
+   "day": "Sat",
+   "text": "Double the width, quadruple the pan. A 12 in round pan has about four times the area of a 6 in round: 113 square inches against 28. The size printed on a pan is its diameter. Batter cares about area, so at the same depth it needs about four times the batter.",
+   "originalText": "Cook Mode, step by step. Open a recipe and cook it one step at a time. The example here is Lemon Herb Roast Chicken, step 1 of 8. Cook Mode is free. {link}",
+   "chars": 258,
+   "media": [],
+   "claims": [],
+   "basis": "Rewrite: no product claim; pure arithmetic and general kitchen knowledge.",
+   "productLed": false,
+   "path": "/",
+   "cta": "none (useful food knowledge)",
+   "score": 9.5,
+   "scoreOf": "independent text review 2026-12-09 (second reviewer)",
+   "asset": "claude-20261208-recipefix-x-posts-v2",
+   "status": "qualified_pending_human_review",
+   "holds": [],
+   "rewrite": {
+    "replaces": "x11",
+    "score": 9.5,
+    "originalScore": 5.5
+   },
+   "altText": null
+  },
+  {
+   "id": "x12",
+   "week": 4,
+   "day": "Sat",
+   "text": "What is the house rule that corrects the recipe in your kitchen? Double the garlic, drop the oven 25 degrees, never trust the stated bake time. The more specific, the better.",
+   "originalText": "What is free and what is Plus. Free to start: adapt a recipe, a shopping list with every recipe, and Cook Mode. Plus: plan your week into one grocery list, and Cook with AI. No prices here, they are on the site. {link}",
+   "chars": 174,
+   "media": [],
+   "claims": [],
+   "basis": "Rewrite: opinion and observation, no product claim.",
+   "productLed": false,
+   "path": "/",
+   "cta": "none (question)",
+   "score": 8.5,
+   "scoreOf": "independent text review 2026-12-09 (second reviewer)",
+   "asset": "claude-20261208-recipefix-x-posts-v2",
+   "status": "qualified_pending_human_review",
+   "holds": [],
+   "rewrite": {
+    "replaces": "x12",
+    "score": 8.5,
+    "originalScore": 6.5
+   },
+   "altText": null
+  }
+ ],
+ "altText": {
+  "claude-20261208-recipefix-carousel-adapted": [
+   "Title card: What changes when a recipe is adapted. Crispy Chicken Parmesan, gluten-free, for six instead of four, with one flour line struck through and rewritten.",
+   "Struck-through 1/2 cup all-purpose flour replaced by 3/4 cup gluten-free all-purpose flour blend, and 1 1/2 cups panko by 2 1/4 cups gluten-free panko breadcrumbs.",
+   "Amounts rescaled: 4 chicken breast cutlets become 6, 2 eggs become 3, 3 tablespoons olive oil become 4 1/2 tablespoons, divided.",
+   "The browning step as written for four: heat 2 tablespoons of olive oil and cook two cutlets at a time.",
+   "The browning step rewritten for six: heat 1 1/2 tablespoons of oil, cook in batches, and repeat for two more batches. A note says to plan on three batches rather than two.",
+   "Crop of the real app showing changed lines and rewritten steps marked.",
+   "End card: RecipeFix, Ingredients and steps, rewritten. Free, no account to start. recipefix.app"
+  ],
+  "claude-20261208-recipefix-carousel-halve": [
+   "Title card: How to halve a recipe properly, four numbered steps: weigh it, split the egg, use a smaller pan, check the oven earlier.",
+   "Step 1, weigh then halve: 210 g of flour is 1 3/4 cups, so half is 105 g.",
+   "Step 2, split the egg by weight: a large egg out of its shell weighs about 50 g, so half is 25 g, shown on a kitchen scale.",
+   "Step 3, use a smaller pan: a 9 by 13 halved fits a 9 or 8 inch round or square pan.",
+   "Step 4, check the oven earlier: start checking at half the time; it could vary anywhere from 5 percent to 50 percent less.",
+   "Summary of the four steps with the line Save this for the next big recipe.",
+   "Sources: King Arthur Baking, How to reduce a recipe, published November 23, 2020. Kitchen notes."
+  ],
+  "claude-20261208-recipefix-carousel-grocery": [
+   "Title card: One grocery list for the week. Plan your week and turn it into one grocery list. Plus.",
+   "Open the list from the plan: a Crispy Gluten-Free Chicken Parmesan card with an Open grocery list button.",
+   "One list grouped by aisle, from a different example week in the app.",
+   "Typeset example, not a screenshot: shared ingredients merge into one line, for example 3 lemons and 13 cloves garlic.",
+   "Typeset example: four dinners, one list, with 41 ingredient lines merged by aisle into a shorter list.",
+   "End card: RecipeFix. One grocery list for the week. A shopping list comes with every recipe, free. Planning a week is part of Plus."
+  ],
+  "claude-20261208-recipefix-carousel-cook-with-ai": [
+   "Title card: What Cook with AI does. Part of RecipeFix Plus. Ask about a recipe while you cook, or have it changed.",
+   "Photos in, ideas out: three photographed ingredients and the ideas they suggest, labelled as test images.",
+   "Then ask for a goal: at least 35 g protein, under 650 calories, with an added cottage cheese change.",
+   "An estimate for this recipe: 38 g protein and 641 calories per serving. An estimate, not a promise.",
+   "Ask a question while you cook: when should I add the spinach? The answer quotes step 3 of the recipe.",
+   "End card: Cook with AI is part of Plus. Photos are read to see what is in them, then discarded. RecipeFix never saves them."
+  ],
+  "claude-20261208-recipefix-image-1": "Card: one recorded line, rewritten. 1 1/2 cups panko breadcrumbs struck through and replaced by 2 1/4 cups gluten-free panko breadcrumbs, from Crispy Chicken Parmesan adapted for gluten-free and six servings.",
+  "claude-20261208-recipefix-image-2": "Card: one rewritten step. The browning step as written for four beside the version rewritten for six, with the change to two more batches highlighted and a note about checking the coating early.",
+  "claude-20261208-recipefix-image-3": "Food puzzle card: Which one isn't a berry? Four options: banana, tomato, watermelon, strawberry.",
+  "claude-20261208-recipefix-image-4": "Pip the egg character beside a kitchen scale reading 25 g under the title Half an egg? Weigh it, with three steps: whisk the whole egg, a large egg without the shell is about 50 g, weigh out half. Source: King Arthur Baking.",
+  "carousel-pan-areas": [
+   "Pan math: the recipe calls for a 9 by 13 pan and you have an 8 by 8; the 8 by 8 covers 64 of 117 square inches.",
+   "Every pan drawn to scale with its area in square inches.",
+   "The swap rule: compare areas, not pan names. Rectangle is width times length, round is pi times radius squared, assuming the same batter depth.",
+   "The same sum in both directions: 64 divided by 117 is about 0.55, and 117 divided by 64 is about 1.8.",
+   "Depth decides when to check: a wider pan makes a thinner layer, so check earlier; the pan must be at least as deep as the batter needs.",
+   "Pan swap table: for each recipe pan, the two nearest pans by area and the multiplier of batter to use."
+  ],
+  "carousel-know-your-number": [
+   "Three numbers, six food groups: 165, 160 and 145 degrees Fahrenheit, with the question Which one is your chicken?",
+   "165 degrees F: poultry, including ground, and leftovers and casseroles.",
+   "160 degrees F: ground meats and egg dishes like frittata and quiche. Whole eggs have no number: cook until the yolk and white are firm.",
+   "145 degrees F with a 3 minute rest: steaks, chops and roasts of beef, pork, veal, lamb and bison. A chicken or turkey roast is poultry, so 165 degrees F.",
+   "145 degrees F for fish, or until it flakes. Shellfish has no number: cook until opaque or until the shells open.",
+   "Save this: safe minimum internal temperatures chart. Source FoodSafety.gov, reviewed November 21, 2024."
+  ]
+ },
+ "note": "All alt text written from the slides as rendered; review wording at approval."
+}

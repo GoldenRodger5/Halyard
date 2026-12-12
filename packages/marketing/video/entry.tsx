@@ -43,9 +43,11 @@ import { RfNumberDeckV4, type RfNumberDeckV4Props } from './RfNumberDeckV4.js';
 import { RfWideImage, type RfWideImageProps } from './RfWideImage.js';
 
 import { PipLightsOutOverlay, type PipLightsOutOverlayProps } from './PipLightsOutOverlay.js';
+import { HybridFilm, type HybridFilmProps } from './HybridFilm.js';
 
 const Root: React.FC = () => (
   <>
+  <Composition id="HybridFilm" component={HybridFilm as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={678} defaultProps={{ layers: [], end: { from: 20, title: '', subtitle: '', lines: [] }, audio: null } satisfies HybridFilmProps}/>
   <Composition id="PipLightsOutOverlay" component={PipLightsOutOverlay as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={975} defaultProps={{ video: '', audio: null, captions: [], endFrom: 31 } satisfies PipLightsOutOverlayProps}/>
   <Composition id="PanCapacityStudy" component={PanCapacityStudy} width={1080} height={1920} fps={30} durationInFrames={150} defaultProps={{}}/>
   <Composition id="FoodPuzzle" component={FoodPuzzle as unknown as React.FC<Record<string, unknown>>} width={1080} height={1920} fps={30} durationInFrames={30*32} defaultProps={{beats:[],frames:30*32,audio:null,captions:[]} satisfies FoodPuzzleProps} calculateMetadata={({props})=>({durationInFrames:Math.max(1,Number((props as unknown as FoodPuzzleProps).frames))})}/>

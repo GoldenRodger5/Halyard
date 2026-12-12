@@ -41,7 +41,7 @@ export const PipPourEditorial: React.FC<PipPourEditorialProps> = ({ audio }) => 
   const stream = streamFor(f, 18);
   // What the page says, in cups: the mark on the cup is 1 cup.
   const cups = (v: number) => v / FULL_MARK;
-  const poured = cups(f.spilledTotal), left = cups(f.cup.held);
+  const poured = cups(f.spilledTotal);
   // Layout: the top card panel opens at the notice, fills the screen for the insert, then settles to a band.
   const cardH = track([k(0, 0), k(E.notice - 0.04, 0), k(E.notice + 0.12, 1000, 'out'), k(E.cardIn, 1000, 'linear'), k(E.cardIn + 0.1, 1920, 'inOut'), k(E.cardOut, 1920, 'linear'), k(E.cardOut + 0.25, 620, 'inOut'), k(E.settled + 0.6, 620, 'linear'), k(E.settled + 1.1, 0, 'inOut')], t);
   const stageDim = track([k(0, 0), k(E.notice, 0), k(E.notice + 0.1, 0.35, 'out'), k(E.cardOut, 0.35), k(E.cardOut + 0.25, 0, 'inOut')], t);
@@ -51,7 +51,6 @@ export const PipPourEditorial: React.FC<PipPourEditorialProps> = ({ audio }) => 
   const armTo = (p: readonly [number, number], fromX: number) => <path d={`M${fromX} ${Y(p[1]) + 140}Q${(fromX + X(p[0])) / 2} ${Y(p[1]) + 170} ${X(p[0])} ${Y(p[1])}`} fill="none" stroke={INK} strokeWidth={22} strokeLinecap="round" />;
   const speed = Math.hypot(f.handR[0] - prev.handR[0], f.handR[1] - prev.handR[1]) * S;
   const ghosts = smearGhosts({ x: X(prev.cup.base[0]), y: Y(prev.cup.base[1]) }, { x: X(f.cup.base[0]), y: Y(f.cup.base[1]) }, 3, 14);
-  const wantLine = Y(0) - 0;
   const eyeOpen = Math.max(0.12, Math.min(1.1, f.pip.eyeOpen));
   const eyesIn = track([k(0, 0), k(E.notice - 0.02, 0), k(E.notice + 0.06, 1, 'out'), k(E.notice + 0.15, 1, 'linear'), k(E.cardIn, 0, 'in'), k(E.turnToCamera - 0.25, 0), k(E.turnToCamera + 0.35, 1, 'inOut')], t);
   const eyesBig = track([k(0, 0), k(E.turnToCamera + 0.35, 0), k(E.deadpan + 0.6, 1, 'inOut')], t);

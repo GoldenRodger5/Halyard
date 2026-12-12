@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 /**
  * Capability-level model routing: a sibling table to the coarse provider router.
  *
@@ -11,6 +10,7 @@ import { readFileSync } from 'node:fs';
  * provider is not configured stays in the table with `available: false`.
  */
 import type { ProductionCapability, ProductionRequirement } from '../creative/package.js';
+import { modelAcceptanceProblems } from './reviewReceipt.js';
 import { routeProduction, type ProductionProviderId, type ProductionRecipe, type ProductionRouteContext, type ProductionStep } from './router.js';
 
 export const GENERATION_MODES = ['t2i', 'i2i', 'reference', 'i2v', 't2v', 'tts', 'sfx', 'video_review'] as const;
@@ -116,22 +116,21 @@ export interface ModelSelectionRequest {
   quotes?: Record<string, number>;
   env?: NodeJS.ProcessEnv;
   models?: readonly ProductionModelEntry[];
-  /** Was this calibration receipt accepted by a human look/listen? Default reads the receipt file. */
-  calibrationAccepted?: (evidencePath: string) => boolean;
+  /** Was this calibration receipt accepted by the owner for this exact model and mode? Default verifies the signed `modelAcceptance` in the receipt. */
+  calibrationAccepted?: (evidencePath: string, expect: { model: ProductionModelEntry; mode: GenerationMode }) => boolean;
 }
 
 /**
- * A receipt counts as production evidence only once a person has accepted its output:
- * `humanReview` must start with "ACCEPTED". A path alone, a missing or unreadable file, or a
- * PENDING/REJECTED review keeps the model to calibration runs.
+ * A calibration receipt counts as production evidence only once the OWNER has accepted this exact model, version and mode on
+ * this receipt's own output, as a structured, signed decision (`modelAcceptance`, see reviewReceipt.ts). The old test was
+ * `humanReview` starting with "ACCEPTED": a prefix of a free-text note, which anyone (or any agent) could type and which named
+ * no model, version, mode or asset. A path alone, a missing/unreadable file, a note, a PENDING or REJECTED decision, a decision
+ * about another model/mode/asset, or a signature that does not verify keeps the model to calibration runs. No model is accepted
+ * by this repository: every shipped receipt is PENDING until the owner signs one.
  */
-export function receiptAccepted(evidencePath: string): boolean {
-  try {
-    const receipt = JSON.parse(readFileSync(evidencePath, 'utf8')) as { humanReview?: unknown };
-    return typeof receipt.humanReview === 'string' && /^ACCEPTED\b/.test(receipt.humanReview);
-  } catch {
-    return false;
-  }
+export function receiptAccepted(evidencePath: string, expect: { model: ProductionModelEntry; mode: GenerationMode }, env: NodeJS.ProcessEnv = process.env): boolean {
+  const { model, mode } = expect;
+  return modelAcceptanceProblems(evidencePath, { modelEntryId: model.id, modelId: model.modelId, version: model.version, capability: model.capability, mode }, env.HALYARD_PUBLICATION_APPROVAL_KEY).length === 0;
 }
 
 export interface ModelSelection {
@@ -154,7 +153,7 @@ export function selectProductionModel(request: ModelSelectionRequest): { selecti
     const refuse = (reason: string) => { refusals.push({ id: model.id, reason }); };
     if (!model.available) { refuse(`${model.provider} is not configured (none of ${model.credentialEnv.join(', ')} is set)`); continue; }
     if (request.purpose === 'production' && !model.calibrationEvidence) { refuse('no calibration evidence; usable for calibration runs only'); continue; }
-    if (request.purpose === 'production' && !(request.calibrationAccepted ?? receiptAccepted)(model.calibrationEvidence!)) { refuse('calibration output not yet accepted by a human look/listen; usable for calibration runs only'); continue; }
+    if (request.purpose === 'production' && !(request.calibrationAccepted ?? ((file, e) => receiptAccepted(file, e, request.env)))(model.calibrationEvidence!, { model, mode: request.mode })) { refuse('calibration output not yet accepted by the owner for this exact model, version and mode (signed structured decision); usable for calibration runs only'); continue; }
     if (request.aspectRatio && model.aspectRatios.length && !model.aspectRatios.includes(request.aspectRatio)) { refuse(`aspect ${request.aspectRatio} unsupported`); continue; }
     if (request.seconds !== undefined && model.maxSeconds !== null && request.seconds > model.maxSeconds) { refuse(`${request.seconds}s exceeds ${model.maxSeconds}s`); continue; }
     if ((request.referenceCount ?? 0) > model.referenceInputs) { refuse(`${request.referenceCount} references exceed ${model.referenceInputs}`); continue; }

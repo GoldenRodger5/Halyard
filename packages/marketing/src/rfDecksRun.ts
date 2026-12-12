@@ -10,7 +10,7 @@ const JOBS: Record<string, { comp: string; frames: number; out: string; prefix: 
   pan: { comp: 'RfPanDeck', frames: 6, out: 'carousel-pan-areas', prefix: 'slide-v2' },
   num: { comp: 'RfNumberDeck', frames: 7, out: 'carousel-know-your-number', prefix: 'slide-v3' },
   num4: { comp: 'RfNumberDeckV4', frames: 6, out: 'carousel-know-your-number', prefix: 'slide-v4' },
-  wide: { comp: 'RfWideImage', frames: 1, out: 'x-posts-pilot', prefix: 'lesson-round-pans' },
+  wide: { comp: 'RfWideImage', frames: 1, out: 'x-posts-pilot/image', prefix: 'lesson-round-pans-v3' },
 };
 async function main() {
   const job = JOBS[process.argv[2] ?? ''];

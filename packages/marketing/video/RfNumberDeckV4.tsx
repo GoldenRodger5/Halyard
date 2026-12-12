@@ -15,7 +15,7 @@ const INK = '#1F1A17', CREAM = '#F5EDE4', TERRA = '#C1714F', SAFFRON = '#F4B83B'
 /** The colour key of slides 1-5, reused by the cheat sheet so the slide people save keeps it (F6307bb1b): 165 terracotta, 160 saffron, 145 sage, no number dashed. */
 export const TEMP_COLOUR = (t: number | null): string | null => (t === 165 ? TERRA : t === 160 ? SAFFRON : t === 145 ? SAGE : null);
 const NUM: React.CSSProperties = { fontVariantNumeric: 'tabular-nums', fontFeatureSettings: '"tnum" 1' };
-const H = 1350, BAND = 1200;
+const BAND = 1200;
 
 const Frame: React.FC<{ bg: string; fg: string; n: number; children: React.ReactNode }> = ({ bg, fg, n, children }) => (
   <AbsoluteFill style={{ background: bg, color: fg }}>
