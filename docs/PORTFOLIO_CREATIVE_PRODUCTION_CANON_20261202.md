@@ -1,3 +1,7 @@
+## December 7 late review — current execution authority
+
+See [current reconciled plan](NEXT_CREATIVE_ACCEPTANCE_20261207.md). This checkpoint supersedes older pending-release/creative statements only where the new evidence establishes completion; historical receipts are retained.
+
 > **Current entry points:** [CANON.md](CANON.md) defines the four-branch operating model and creative/operational standards; [BUILD-PLAN.md](BUILD-PLAN.md) defines the owner-approved execution and qualification sequence. The research and source evidence below remain supporting scope.
 
 > **Implementation authority update:** Read [Halyard reconciliation and media pipeline implementation plan](HALYARD_RECONCILIATION_AND_MEDIA_PIPELINE_20261202.md) and the [complete Git ref inventory](HALYARD_REF_INVENTORY_20261202.md). These record the current branch/worktree audit, selected production tools, reusable character/illustration and footage capabilities, per-stage acceptance, and the required consolidation-first execution sequence. Do not mistake the existing draft PRs or historical test receipts for a qualified current integration. No runtime merge, installation, spend or publication was performed in this audit.

@@ -149,3 +149,21 @@ export async function prepareLocalNarration<Id extends string>(studio: Studio, s
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...voices.flatMap((voice) => ['-i', voice.file]), '-filter_complex', filters.join(';'), '-map', '[m]', '-ar', '48000', '-ac', '2', path.join(audioDir, 'narration.wav')]);
   return { ...timeline, captions: await prepareSocialCaptions(studio, timeline.beats, path.join(audioDir, 'narration.wav'), opts.captions), audio: 'audio/narration.wav', voices, voiceImport };
 }
+
+/** Gives each caption cue its words' measured start/end frames, from the same local Whisper alignment that cut the cues.
+ * `aligned` is the `aligned` array in `caption-alignment.json` (seconds on the narration timeline). */
+export function attachWordTimings(cues: readonly SocialCaptionCue[], aligned: ReadonlyArray<{ word: string; start: number; end: number }>, fps = FPS) {
+  let cursor = 0;
+  return cues.map((cue) => {
+    const count = cue.text.split(/\s+/).filter(Boolean).length;
+    const slice = aligned.slice(cursor, cursor + count);
+    cursor += count;
+    if (slice.length !== count) throw new Error('Caption cue words are not covered by the measured alignment.');
+    const words = slice.map((word, i) => {
+      const start = Math.round(word.start * fps);
+      const next = slice[i + 1] ? Math.round(slice[i + 1]!.start * fps) : Math.max(start + 1, Math.round(word.end * fps));
+      return { w: word.word, start, end: Math.max(start + 1, Math.min(next, cue.end)) };
+    });
+    return { ...cue, words };
+  });
+}
