@@ -9,6 +9,7 @@ import {
   type NativeReview,
 } from "./native-review";
 import { nativeJson } from "./native-json";
+import { submissionDiagnostic } from "./submission-diagnostic";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { publishingRefusal } from '@/lib/switchGates';
@@ -285,11 +286,18 @@ async function submit(
       status: "UNKNOWN" as const,
       reason: `CONTENT_REWARDS_HTTP_${response.status}`,
     };
-  if (!response.ok)
+  if (!response.ok) {
+    const diagnostic = submissionDiagnostic(response.status, parsed, [
+      ...Object.values(bundle.cookies),
+      process.env.MOMENTCIRCUIT_V2_CR_BRIDGE_SECRET,
+      process.env.SUPABASE_SERVICE_ROLE_KEY,
+    ]);
+    if (diagnostic) console.warn(JSON.stringify({ ...diagnostic, campaign_id: campaignId, public_url: publicUrl }));
     return {
       status: "REJECTED" as const,
       reason: `CONTENT_REWARDS_HTTP_${response.status}:${parsed?.code ?? "UNKNOWN"}`,
     };
+  }
   if (parsed)
     return {
       status: "REJECTED" as const,

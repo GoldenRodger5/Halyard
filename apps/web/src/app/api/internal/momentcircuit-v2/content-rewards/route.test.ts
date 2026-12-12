@@ -153,6 +153,26 @@ describe("private CR bridge protocol", () => {
     });
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
+  it("logs a sanitized native 422 explanation without changing the submission contract or resending", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const fetcher = vi.fn()
+        .mockResolvedValueOnce(listing([]))
+        .mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: "VALIDATION_ERROR", message: "Connect the Instagram account. fixture-cookie" } }), { status: 422 }));
+      vi.stubGlobal("fetch", fetcher);
+      expect(await (await POST(request("submit"))).json()).toEqual({ ok: true, result: {
+        status: "REJECTED", reason: "CONTENT_REWARDS_HTTP_422:VALIDATION_ERROR",
+      } });
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(warn.mock.calls[0]![0] as string)).toMatchObject({
+        event: "CONTENT_REWARDS_SUBMIT_REJECTED", http_status: 422, campaign_id: campaign, public_url: url,
+        native_message: "Connect the Instagram account. [REDACTED]",
+      });
+    } finally {
+      warn.mockRestore();
+    }
+  });
   it("does not turn an unverified 409 into another campaign's acceptance", async () => {
     const fetcher = vi
       .fn()
