@@ -1,5 +1,12 @@
 # Halyard deployment decision packet: integration/20261208
 
+> **Diagnostic acceptance verified Dec 12 04:05Z:** the ordinary MomentCircuit retry emitted `CONTENT_REWARDS_SUBMIT_REJECTED`
+> on the canonical domain, HTTP 422 `VALIDATION_ERROR`: “This campaign requires your instagram account to be connected by
+> signing in with instagram. Connect it with instagram in Settings, then submit again.” Campaign `89b88009-5202-4f0c-a071-ba4881a1578d`,
+> existing reel `https://www.instagram.com/reel/Dg0n2GWtsAS/`. Owner connection in Content Rewards Settings is required;
+> requested in the active session. No extra test submit, repost, credential handling or retry change. This closes the narrow
+> diagnostic-release acceptance, not Instagram monetization, sponsor approval or payment.
+
 > **Dec 11, 2026 diagnostic-only release (owner approved):** the live Content Rewards bridge on `halyard-ten.vercel.app` now runs
 > **d66b2177a6450e086228f2ac0863d302e2cabd84**, Vercel deployment `dpl_GQvi1tiUE5wPESgeQUET5Vx9QfE9` READY. This is the four-file
 > submission-diagnostic patch applied directly over the previous live `5ffd2216` baseline, on `fix/cr-submit-diagnostic-20261211`;
