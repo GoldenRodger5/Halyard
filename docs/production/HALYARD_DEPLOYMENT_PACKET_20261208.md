@@ -1,5 +1,18 @@
 # Halyard deployment decision packet: integration/20261208
 
+> **Dec 11, 2026 diagnostic-only release (owner approved):** the live Content Rewards bridge on `halyard-ten.vercel.app` now runs
+> **d66b2177a6450e086228f2ac0863d302e2cabd84**, Vercel deployment `dpl_GQvi1tiUE5wPESgeQUET5Vx9QfE9` READY. This is the four-file
+> submission-diagnostic patch applied directly over the previous live `5ffd2216` baseline, on `fix/cr-submit-diagnostic-20261211`;
+> the same changes are preserved on `release/qualify-20261208` through `cff5bb72`. No migration, worker release, switch or secret
+> change was performed. The larger integration packet below is still unexecuted and keeps its own approval requirements.
+> Seven focused tests and lint passed. The first diagnostic build caught a forbidden control-character regex; character-code
+> sanitization fixed it and the next cloud build passed. The canonical alias was independently read back to the new deployment;
+> unauthenticated bridge access still returns HTTP 401. Native 4xx submission errors now emit bounded internal
+> `CONTENT_REWARDS_SUBMIT_REJECTED` logs with known credentials redacted; response statuses, retry decisions, duplicate guards
+> and submit-call counts are unchanged. Await ordinary MomentCircuit retry for the actual Instagram 422 explanation; do not
+> manually resubmit a post to exercise diagnostics. Read-only post-release native checks confirm YouTube `igegukWwNuU` is
+> submission `6a136490-2ecc-4974-bfc7-77ec166660b2`, native `tracking` / `pending`, unflagged; both current Instagram URLs NOT_FOUND.
+
 Prepared 2026-12-08 by the root coordinator. Status: OWNER APPROVAL PENDING. Nothing in this
 packet has been executed. Publishing, generation and token refresh stay OFF through every step.
 
