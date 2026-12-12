@@ -9,7 +9,10 @@ export function submissionDiagnostic(
     for (const secret of secrets) {
       if (secret) value = value.split(secret).join("[REDACTED]");
     }
-    return value.replace(/[\u0000-\u001f\u007f]/g, " ").slice(0, 512);
+    return Array.from(value, (char) => {
+      const code = char.charCodeAt(0);
+      return code < 32 || code === 127 ? " " : char;
+    }).join("").slice(0, 512);
   };
   return {
     event: "CONTENT_REWARDS_SUBMIT_REJECTED",
