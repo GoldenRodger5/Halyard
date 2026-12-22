@@ -1,6 +1,6 @@
 /** §583. A device restates the line or it is not drawn. */
 import { describe, expect, it } from 'vitest';
-import { deviceFor } from './device.js';
+import { deviceFor, percentAt } from './device.js';
 
 describe('deviceFor', () => {
   it('draws a share only when the line says it is a share of something', () => {
@@ -14,6 +14,8 @@ describe('deviceFor', () => {
 
   it.each([
     ['a range', 'Between 10 to 25 percent of it stays'],
+    ['a dashed range', 'About 10 – 25 percent of it remains'],
+    ['a tight range', 'About 10-25% of it remains'],
     ['two figures', 'From 40% of cooks to 60% of cooks'],
     ['time', 'Rest it for 2 hours'],
     ['a fraction', 'Use 1/2 cups of milk'],
@@ -33,5 +35,12 @@ describe('deviceFor', () => {
   it('crosses out a myth and nothing else', () => {
     expect(deviceFor({ text: 'Searing seals in juice.', kicker: 'Myth' })).toEqual({ kind: 'strike' });
     expect(deviceFor({ text: 'It does cook off slowly.', kicker: 'Partly true' })).toBeNull();
+  });
+});
+
+describe('percentAt', () => {
+  it.each(['25%', '25.75%', '0.04%'])('lands on exactly %s', (label) => {
+    expect(percentAt(label, 1)).toBe(label);
+    expect(percentAt(label, 0.5)).toHaveLength(label.length);
   });
 });

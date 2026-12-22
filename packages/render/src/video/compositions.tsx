@@ -612,7 +612,7 @@ export const SubstitutionExplainer: React.FC<SubstitutionExplainerProps> = (prop
             {props.captions ? (
               <Captions
                 cues={shiftCues(props.captions, scene.startFrame, fps)}
-                brand={{ ...brand, background: cards[i]!.ground.bg, ink: cards[i]!.ground.fg, primary: cards[i]!.ground.mark }}
+                brand={brandOnGround(brand, cards[i]!.ground)}
               />
             ) : null}
           </Stage>
@@ -711,7 +711,7 @@ export const ScalingMathVideo: React.FC<ScalingMathVideoProps> = (props) => {
         </Rise>
       </Scene>
 
-      {props.captions ? <Captions cues={props.captions} brand={{ ...brand, background: ground.bg, ink: ground.fg }} /> : null}
+      {props.captions ? <Captions cues={props.captions} brand={brandOnGround(brand, ground)} /> : null}
     </Stage>
   );
 };
@@ -798,7 +798,7 @@ export const ChefNoteCardVideo: React.FC<ChefNoteCardProps> = (props) => {
         ) : null}
       </Scene>
 
-      {props.captions ? <Captions cues={props.captions} brand={{ ...brand, background: ground.bg, ink: ground.fg }} /> : null}
+      {props.captions ? <Captions cues={props.captions} brand={brandOnGround(brand, ground)} /> : null}
     </Stage>
   );
 };

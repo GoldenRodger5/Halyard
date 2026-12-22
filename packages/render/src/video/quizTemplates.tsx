@@ -267,21 +267,6 @@ export interface QuizPalette {
   onFill: string;
 }
 
-/** Step a hex colour toward another. Used only to rescue a failing accent. */
-function mix(hex: string, toward: string, amount: number): string {
-  const parse = (h: string) => {
-    const v = h.replace('#', '');
-    const full = v.length === 3 ? v.split('').map((c) => c + c).join('') : v;
-    return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
-  };
-  const [ar, ag, ab] = parse(hex);
-  const [br, bg, bb] = parse(toward);
-  const c = (a: number, b: number) => Math.round(a + (b - a) * amount);
-  return `#${[c(ar!, br!), c(ag!, bg!), c(ab!, bb!)]
-    .map((n) => n.toString(16).padStart(2, '0'))
-    .join('')}`;
-}
-
 /**
  * Move a colour toward the type colour until it is legible on its ground.
  *
@@ -300,7 +285,7 @@ function mix(hex: string, toward: string, amount: number): string {
  */
 function legibleAccent(colour: string, against: string, toward: string): string {
   for (let step = 0; step <= 10; step += 1) {
-    const out = mix(colour, toward, step / 10);
+    const out = blend(colour, toward, step / 10);
     if (contrastRatio(out, against) >= 4.5) return out;
   }
   return toward;
@@ -415,12 +400,15 @@ function optionState(p: QuizTemplateProps, i: number) {
   return {
     right,
     come,
-    /* Dropped back, not hidden: still readable next to the right one. */
-    opacity: Math.min(1, come * 2) * (known && !right ? 1 - Math.min(1, p.reveal) * 0.45 : 1),
-    ink: right ? p.palette.onFill : p.palette.fg,
+    opacity: Math.min(1, come * 2),
+    /*
+     * A wrong option loses its tile and takes the label colour. Fading the
+     * whole tile undid the contrast the palette was solved for.
+     */
+    ink: right ? p.palette.onFill : known ? p.palette.dimmed : p.palette.fg,
     letter: right ? p.palette.onFill : p.palette.accent,
     plate: {
-      backgroundColor: right ? p.palette.fill : p.palette.surface,
+      backgroundColor: right ? p.palette.fill : known ? 'transparent' : p.palette.surface,
       border: `3px solid ${right ? p.palette.fill : p.palette.border}`,
     } as React.CSSProperties,
     scale: right ? 1 + 0.035 * p.reveal : 1,

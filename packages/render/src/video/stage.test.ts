@@ -8,6 +8,13 @@ const BRANDS: Record<string, BrandTokens> = {
   light: DEFAULT_BRAND,
   dark: { ...DEFAULT_BRAND, primary: '#E8B04B', background: '#101014', ink: '#F4F1EA', accent: '#5B7FFF' },
   pale: { ...DEFAULT_BRAND, primary: '#FFE066', background: '#FFFFFF', ink: '#333333', accent: '#C8F7DC' },
+  functional: {
+    ...DEFAULT_BRAND,
+    primary: 'hsl(18, 51%, 53%)',
+    background: 'rgb(250, 248, 243)',
+    ink: 'hsl(18, 14%, 15%)',
+    accent: 'rgb(92 122 94)',
+  },
   midtone: { ...DEFAULT_BRAND, primary: '#808080', background: '#9A9A9A', ink: '#5A5A5A', accent: '#777777' },
 };
 
@@ -18,6 +25,14 @@ describe('stage grounds', () => {
       expect(contrastRatio(g.soft, g.bg), `${g.id} labels`).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(g.waiting, g.bg), `${g.id} waiting words`).toBeGreaterThanOrEqual(3);
       expect(contrastRatio(g.mark, g.bg), `${g.id} marks`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('keeps the brand colours whichever way they are written', () => {
+    const hex = stageGrounds(DEFAULT_BRAND);
+    const css = stageGrounds(BRANDS.functional!);
+    for (const id of ['primary', 'accent', 'tint'] as const) {
+      expect(contrastRatio(css[id].bg, hex[id].bg), id).toBeLessThan(1.05);
     }
   });
 

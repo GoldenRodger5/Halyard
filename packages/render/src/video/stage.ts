@@ -13,7 +13,7 @@
  * No Node imports (gotcha 10).
  */
 import type { BrandTokens } from '../brand.js';
-import { contrastRatio } from './captionStyle.js';
+import { contrastRatio, parseColor } from './captionStyle.js';
 
 export const GROUND_IDS = ['paper', 'ink', 'primary', 'accent', 'tint'] as const;
 export type GroundId = (typeof GROUND_IDS)[number];
@@ -33,17 +33,12 @@ export interface StageGround {
 
 const WHITE = '#FFFFFF';
 
-function parse(hex: string): [number, number, number] {
-  const v = hex.replace('#', '');
-  const full = v.length === 3 ? [...v].map((c) => c + c).join('') : v;
-  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as [number, number, number];
-}
-
 /** `amount` of the way from one colour to another. */
 export function blend(from: string, to: string, amount: number): string {
-  const a = parse(from);
-  const b = parse(to);
-  return `#${a.map((v, i) => Math.round(v + (b[i]! - v) * amount).toString(16).padStart(2, '0')).join('')}`;
+  /* Brand tokens may be hex, rgb() or hsl(), so this reads whatever the contrast check reads. */
+  const { r, g, b } = parseColor(from);
+  const end = parseColor(to);
+  return `#${[[r, end.r], [g, end.g], [b, end.b]].map(([v, t]) => Math.round(v! + (t! - v!) * amount).toString(16).padStart(2, '0')).join('')}`;
 }
 
 /** Step `colour` toward `toward` until it clears `ratio` on `against`. */

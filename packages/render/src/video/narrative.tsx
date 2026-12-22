@@ -621,8 +621,28 @@ export function planScenes(input: {
     return Math.min(frames[i]!, frames[i - 1] ?? Infinity) > handover * 2 ? wanted : 'cut';
   });
 
+  const own = beats.map((beat, i) =>
+    sceneLayout({
+      treatment: treatments[lead[i]!]!,
+      picture: Boolean(beat.backgroundVideoFile || beat.backgroundDataUri || input.fallbackPicture),
+      kicker: Boolean(beat.kicker),
+      device: ['percent', 'year', 'count'].includes(deviceFor(beat)?.kind ?? ''),
+      ...(beat.opening ? { opening: beat.opening } : {}),
+      frame: { width: input.width, height: input.height },
+    }),
+  );
+  /*
+   * Only the first part of a sentence carries the label, and a label changes how
+   * much room the picture gets. The second part keeps the first one's framing,
+   * or the photograph jumps in the middle of a sentence.
+   */
+  const layouts = own.map((layout, i) => {
+    const first = own[lead[i]!]!;
+    return continues[i] && layout.picture && first.picture ? { ...first, bigKicker: layout.bigKicker } : layout;
+  });
+
   let from = 0;
-  return beats.map((beat, i) => {
+  return beats.map((_, i) => {
     const first = lead[i]!;
     const group = beats.map((_, j) => j).filter((j) => lead[j] === first);
     const at = from;
@@ -636,14 +656,7 @@ export function planScenes(input: {
       direction: outgoing.x === 0 && outgoing.y === 0 ? { x: 1, y: 0 } : outgoing,
       continues: continues[i]!,
       ground: colours[leads.indexOf(first)]!,
-      layout: sceneLayout({
-        treatment: treatments[first]!,
-        picture: Boolean(beat.backgroundVideoFile || beat.backgroundDataUri || input.fallbackPicture),
-        kicker: Boolean(beat.kicker),
-        device: ['percent', 'year', 'count'].includes(deviceFor(beat)?.kind ?? ''),
-        ...(beat.opening ? { opening: beat.opening } : {}),
-        frame: { width: input.width, height: input.height },
-      }),
+      layout: layouts[i]!,
       pictureFrames: group.reduce((sum, j) => sum + frames[j]!, 0),
       startedFrames: group.filter((j) => j < i).reduce((sum, j) => sum + frames[j]!, 0),
     };

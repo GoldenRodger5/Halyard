@@ -35,8 +35,8 @@ export function deviceFor(line: { text: string; kicker?: string | null }): Devic
     const match = percents[0]!;
     const before = text.slice(0, match.index);
     const after = text.slice(match.index + match[0].length);
-    /* "10 to 25 percent" is a range. */
-    if (/\d\s*(?:to|or|and)\s*$/i.test(before)) return null;
+    /* "10 to 25 percent" is a range, and so is "10 – 25 percent". */
+    if (/\d\s*(?:to|or|and|[-–—])\s*$/i.test(before)) return null;
     const value = Number(match[1]);
     const share = value > 0 && value <= 100 && /^\s+of\b/i.test(after);
     return { kind: 'percent', label: `${match[1]}%`, fill: share ? value / 100 : null };
@@ -55,4 +55,11 @@ export function deviceFor(line: { text: string; kicker?: string | null }): Devic
     }
   }
   return null;
+}
+
+/** A percentage part way through counting up. It lands on exactly what the line says. */
+export function percentAt(label: string, run: number): string {
+  if (run >= 1) return label;
+  const places = label.replace('%', '').split('.')[1]?.length ?? 0;
+  return `${(Number.parseFloat(label) * run).toFixed(places)}%`;
 }

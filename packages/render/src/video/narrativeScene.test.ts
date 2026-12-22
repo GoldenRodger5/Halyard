@@ -58,6 +58,22 @@ describe('planScenes', () => {
   });
 });
 
+it('does not move the photograph in the middle of a sentence', () => {
+  const pictured = { backgroundDataUri: 'data:,', photographGroup: 0 };
+  for (const before of [[], ['statement'], ['statement', 'anchored', 'split_rule']] as const) {
+    const [a, b] = planScenes({
+      beats: [beat({ ...pictured, kicker: 'Before' }), beat(pictured)],
+      before: [...before],
+      fallbackPicture: false,
+      fps: 30,
+      width: 1080,
+      height: 1920,
+    });
+    expect(b!.layout.picture).toEqual(a!.layout.picture);
+    expect(b!.layout.bigKicker).toBe(false);
+  }
+});
+
 describe('cameraFor', () => {
   it('lets the screenplay win over the motion director', () => {
     expect(cameraFor('hold', motion({ camera: 'push' }))).toEqual(cameraFor('hold'));

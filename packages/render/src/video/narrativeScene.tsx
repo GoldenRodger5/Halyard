@@ -13,7 +13,7 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { RenderTypography } from '../typography.js';
-import type { Device } from './device.js';
+import { percentAt, type Device } from './device.js';
 import type { BeatMark, NarrativeTreatment } from './narrative.js';
 import { VOICE_LEAD_SECONDS, motionAt, staggerDelay, wordTimes } from './motionSystem.js';
 import { advanceFor, blend, fitType, until, type StageGround } from './stage.js';
@@ -383,11 +383,7 @@ const DeviceArt: React.FC<{
   const size = Math.min(box.height / 0.92, box.width / (device.label.length * Math.max(0.5, advanceFor(type.display.family))));
   const run = motionAt('arrival', frame, fps * 0.6);
   let label = device.label;
-  if (device.kind === 'percent') {
-    const value = Number.parseFloat(device.label);
-    const places = device.label.includes('.') ? 1 : 0;
-    label = `${(value * run).toFixed(places)}%`;
-  }
+  if (device.kind === 'percent') label = percentAt(device.label, run);
   return (
     <div
       style={{
