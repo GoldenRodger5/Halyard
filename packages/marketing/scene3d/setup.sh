@@ -37,10 +37,12 @@ fi
 # Real recorded instruments for band.py. Public domain (CC0), only the ones we play.
 if [ ! -d "$models/vcsl/.git" ]; then
   git clone -q --filter=blob:none --no-checkout --depth 1 https://github.com/sgossner/VCSL.git "$models/vcsl"
-  git -C "$models/vcsl" sparse-checkout set --no-cone "/LICENSE" "*Special20_Vib_[A-G]*" "*BrettTenor_NV_Main_*_vl2_*" "*BrettTenor_Staccato*vl2*" \
-    "BassRecorder_Stac_*" "ocarina_*_staccato0*" "Cajon_hit*" "wood_click*" "FMPiano_*_vl2*" "LogDrum*_MedM_v2*" "Mid_ShakerDouble*" "windchimes_*" "chimes_*_ff_*" "gong_mf*" "*Player_vl2_rr1*" "Rode_Man3Open*" "Rode_Pedal*" "HiHat_*" "slapstick_rr*" "flexatone*" "BDrumNew*" "Tamb1_*" "SoloClap*" "Snare2_HitSN*" "Snare2_rollSN*" "Snare2_taps*"
-  git -C "$models/vcsl" checkout -q
 fi
+# Every time, so a machine set up last month still gets the instruments added since.
+git -C "$models/vcsl" sparse-checkout set --no-cone "/LICENSE" "*Special20_Vib_[A-G]*" "*BrettTenor_NV_Main_*_vl2_*" "*BrettTenor_Staccato*vl2*" \
+    "BassRecorder_Stac_*" "ocarina_*_staccato0*" "Cajon_hit*" "wood_click*" "FMPiano_*_vl2*" "LogDrum*_MedM_v2*" "Mid_ShakerDouble*" "windchimes_*" "chimes_*_ff_*" "gong_mf*" "*Player_vl2_rr1*" "Rode_Man3Open*" "Rode_Pedal*" "HiHat_*" "slapstick_rr*" "flexatone*" "BDrumNew*" "Tamb1_*" "SoloClap*" "Snare2_HitSN*" "Snare2_rollSN*" "Snare2_taps*" \
+    "BrettSaxello_SusNV_*_vl2_*" "BrettSaxello_Stcts_*" "Marimba_hit_*_med_*" "Vibes_soft_*_v2_*" "Conga_Hit*" "Tumba_Hit*" "Mid_ShakerLowFaster*" "Mid_ShakerHighFaster*"
+git -C "$models/vcsl" checkout -q
 
 # The owner's private kits and sample films travel as zips, because this repository is public.
 for z in "$models"/studio-*.zip; do
