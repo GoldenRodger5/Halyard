@@ -32,6 +32,7 @@ import {
   useVideoConfig,
 } from 'remotion';
 import type { BrandTokens } from '../brand.js';
+import { brandOnGround, groundsForScenes, stageGrounds, type StageGround } from './stage.js';
 import { geometryFor } from './geometry.js';
 import { layoutScenes, type CaptionCue, type Scene } from './timing.js';
 
@@ -814,6 +815,12 @@ export function beatScenes(beats: RenderableBeat[]): Scene[] {
   }));
 }
 
+/** §585. One ground per beat of a creative plan. */
+export function plannedGrounds(beats: RenderableBeat[], brand: BrandTokens, headline: string): StageGround[] {
+  const grounds = stageGrounds(brand);
+  return groundsForScenes(beats.map((b) => b.role), headline).map((id) => grounds[id]);
+}
+
 export const PlannedBeats: React.FC<{
   beats: RenderableBeat[];
   treatments: TreatmentSet;
@@ -823,7 +830,9 @@ export const PlannedBeats: React.FC<{
   /** §211. Absent means the editorial register, which is what every render
    *  queued before presentation modes existed was drawn in. */
   presentation?: RenderPresentation;
-}> = ({ beats, treatments, brand, headline, hasCaptions, presentation }) => {
+  /** §585. A colour per beat. Absent when a photograph runs behind the piece. */
+  grounds?: StageGround[] | undefined;
+}> = ({ beats, treatments, brand, headline, hasCaptions, presentation, grounds }) => {
   const { durationInFrames, fps, width, height } = useVideoConfig();
   /*
    * §222. The register decides how loud the type is; the frame decides how
@@ -845,6 +854,8 @@ export const PlannedBeats: React.FC<{
         const beat = beats[index]!;
         const Treatment = treatments[beat.role];
         if (!Treatment) return null;
+        /* A beat with its own picture has its ground already. */
+        const ground = beat.image ? undefined : grounds?.[index];
         return (
           /*
            * §220. A transition is an overlap, not an effect layer.
@@ -862,6 +873,9 @@ export const PlannedBeats: React.FC<{
               scene.durationFrames + transitionFrames(beats[index - 1]?.motion, fps)
             }
           >
+            {ground ? (
+              <BeatGround ground={ground} fadeFrames={transitionFrames(beats[index - 1]?.motion, fps)} />
+            ) : null}
             {/* §211. The product's own picture, full-bleed and moving, behind
                 whatever the role draws on top of it. */}
             {beat.image ? (
@@ -897,7 +911,7 @@ export const PlannedBeats: React.FC<{
                 <Enter motion={beat.motion ?? STILL_MOTION} fps={fps}>
                   <Treatment
                     beat={beat}
-                    brand={brand}
+                    brand={ground ? brandOnGround(brand, ground) : brand}
                     headline={headline}
                     band={bandFor({ width, height }, hasCaptions, spec)}
                     presentation={spec}
@@ -909,6 +923,16 @@ export const PlannedBeats: React.FC<{
         );
       })}
     </>
+  );
+};
+
+/** The beat's colour, coming up across the overlap a transition already has. §220. */
+const BeatGround: React.FC<{ ground: StageGround; fadeFrames: number }> = ({ ground, fadeFrames }) => {
+  const frame = useCurrentFrame();
+  return (
+    <AbsoluteFill
+      style={{ backgroundColor: ground.bg, opacity: fadeFrames > 0 ? Math.min(1, (frame + 1) / fadeFrames) : 1 }}
+    />
   );
 };
 

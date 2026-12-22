@@ -14360,3 +14360,28 @@ After actual session recovery, the authenticated campaign endpoint supplies full
 ## §580 · Reward review is a scoped read, distinct from enrollment and cash
 
 Use the observed native submission envelope, same-row authenticated user/campaign/URL and complete bounded pagination for a unique postpublication review. Refuse partial pages, foreign accounts, conflicting records, duplicate original JSON keys and unknown statuses. Return only the closed review vocabulary and fraud flag; no estimated earnings, settlement, application acceptance or brand preapproval. Read-only diagnostics expose counts of known review words, never private submission URLs or user identifiers. Mutations remain killed and the separate Halyard product/worker stays unchanged.
+
+
+## §581 · One motion system for the render package
+
+Motion is named by its job (change, arrival, emphasis, handover, stroke) in `video/motionSystem.ts`, and only emphasis overshoots. Dozens of slightly different springs read as assembled rather than varied. Adapted as an idea from the MIT `motion-system` skill in 60fps-Design/plugin; its SwiftUI values were rejected because a video has no touch and does have cuts and a voice. `treatments.tsx` keeps its own easing for now: it is one curve already, and moving it would retime planned pieces for no visible gain.
+
+## §582 · A scene stands on one of the brand's colours, and its type fills the room
+
+Grounds are derived from brand tokens and solved to measured contrast, so a dark brand needs no configuration. Consecutive scenes never share one, and the start is seeded by the piece's words so re-renders match. Rejected: a fixed palette per format, which would make every quiz look alike again, and random choice, which cannot be re-rendered. Scenes still begin on their old frames; a transition holds the outgoing scene underneath instead of moving the incoming one, because narration was placed against those frames.
+
+## §583 · A line is illustrated only with what it already says
+
+`device.ts` draws a percentage, year, count or crossed-out myth found in the text, and returns nothing for ranges, two figures, times, money or fractions. Asking a model to propose a figure was rejected: it could invent one.
+
+## §584 · The quiz countdown is the frame, and the answer changes the ground
+
+The frame drains behind the question, so time is visible without looking away. The answer sweeps in on a ground from the other side of light and dark, with the layout unchanged. The right option is the ground inverted rather than green, which would depend on colour vision and leave the brand.
+
+## §585 · Older cards share the stage, and the scaling headline is neutral
+
+The scaling card said "Doubling is not multiplication" for eight servings cut to two. Creative plans get a ground per beat only when no photograph runs behind them.
+
+## §586 · Each format has a motion language
+
+`LANGUAGE_FOR_FORMAT` replaces one default for all formats. It is keyed by format rather than merged into the treatment map, because a comparison treatment and a comparison format are different pieces. A test fails when a format is missing or two narrative formats move alike.

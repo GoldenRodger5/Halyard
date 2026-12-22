@@ -30,15 +30,25 @@ import {
   OffthreadVideo,
   Sequence,
   interpolate,
-  spring,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
 import type { BrandTokens } from '../brand.js';
 import { brandTypography, type RenderTypography } from '../typography.js';
+import { deviceFor } from './device.js';
 import { Fonts } from './fonts.js';
-import { quizPalette, type QuizPalette } from './quizTemplates.js';
+import { framesFor, motionAt } from './motionSystem.js';
+import {
+  SAFE,
+  Scene,
+  sceneLayout,
+  type BeatMotion,
+  type NarrativeOpening,
+  type SceneLayout,
+} from './narrativeScene.js';
+import { quizPalette } from './quizTemplates.js';
+import { groundsForScenes, stageGrounds } from './stage.js';
 
 /** What a beat is doing, which is what decides how hard it lands. */
 export const BEAT_ROLES = ['hook', 'setup', 'turn', 'detail', 'payoff', 'close'] as const;
@@ -171,6 +181,19 @@ export interface NarrativeBeat {
    * mechanical mark that every beat used to get.
    */
   markDirected?: boolean;
+  /**
+   * §426. The motion director's entrance, camera and transition for this beat.
+   *
+   * The worker has written this onto every beat since §426 and nothing here
+   * read it, so six entrances and four transitions were chosen, recorded and
+   * never drawn. §581. `move`, from the screenplay, wins over `camera`: it is a
+   * decision about this beat rather than about its format.
+   */
+  motion?: BeatMotion;
+  /** §220. How the first beat is composed. Only ever set on beat 0. */
+  opening?: NarrativeOpening;
+  /** For a `fragment` opening, how many words come first. */
+  holdWords?: number;
 }
 
 /**
@@ -285,374 +308,6 @@ export function treatmentsForBeats(
   });
 }
 
-const face = (t: RenderTypography | undefined, role: 'display' | 'body' | 'label') =>
-  t ? { fontFamily: t[role].family, fontWeight: t[role].weight } : {};
-
-/**
- * How big a line is set, from how long it is.
- *
- * A fixed size makes a four-word hook look timid and a twenty-word setup
- * overflow the frame. Stepped rather than continuous, so two beats of similar
- * length are set identically and the piece looks typeset rather than fitted.
- */
-function sizeFor(text: string, role: BeatRole): number {
-  const words = text.trim().split(/\s+/).length;
-  const base = role === 'hook' || role === 'turn' || role === 'payoff' ? 1 : 0.82;
-  const step = words <= 6 ? 128 : words <= 12 ? 96 : words <= 20 ? 74 : 58;
-  return Math.round(step * base);
-}
-
-const Kicker: React.FC<{ text: string; palette: QuizPalette; type?: RenderTypography }> = ({
-  text,
-  palette,
-  type,
-}) => (
-  <span
-    style={{
-      /*
-       * §315. A plate over a photograph. "AND THEN" sat on the bright crust of
-       * a loaf and vanished, while measuring as legible against the frame's
-       * average — an average cannot save 30px of type sitting on the one
-       * highlight it happens to cross.
-       */
-      alignSelf: 'flex-start',
-      fontSize: 32,
-      textTransform: 'uppercase',
-      letterSpacing: '0.14em',
-      color: palette.accent,
-      marginBottom: 22,
-      ...(palette.plate
-        ? { backgroundColor: palette.plate, padding: '10px 16px', borderRadius: 8 }
-        : {}),
-      ...face(type, 'label'),
-    }}
-  >
-    {text}
-  </span>
-);
-
-const Source: React.FC<{ text: string; palette: QuizPalette; type?: RenderTypography }> = ({
-  text,
-  palette,
-  type,
-}) => (
-  <span
-    style={{
-      alignSelf: 'flex-start',
-      fontSize: 24,
-      marginTop: 26,
-      color: palette.dimmed,
-      /* §315. Same reason as the kicker: a citation is the smallest type here. */
-      ...(palette.plate
-        ? { backgroundColor: palette.plate, padding: '8px 14px', borderRadius: 6 }
-        : {}),
-      ...face(type, 'body'),
-    }}
-  >
-    {text}
-  </span>
-);
-
-/**
- * §415. A drawn mark on the word that lands.
- *
- * The motif pack — two registers, four mark kinds, a stroke weight and a wobble
- * §330 calls "the single strongest signal of register" — has existed since §284
- * and **has never appeared in a rendered frame**. `<Annotations>` is rendered
- * nowhere and `annotationForPhrase` has no callers; the annotation director runs
- * for walkthroughs and only its yes/no survives, the kind and stroke discarded.
- *
- * ## Why the mark lives with the type rather than at a computed box
- *
- * `annotationForPhrase` resolves a phrase to a box in the frame, which is right
- * for pointing at a *captured region* — an external thing the composition did
- * not lay out. For type the composition **is** the layout, and a box computed
- * against a flex column is a guess that puts a wobbling line through the middle
- * of a sentence the moment the text wraps differently. Wrapping the phrase in
- * its own inline box and drawing under that is exact by construction, at any
- * measure and any wrap.
- *
- * ## Drawn on, not faded in
- *
- * A stroke that appears at full length is a graphic; one that travels is a
- * person with a pen, which is the whole reason the pack carries a wobble at
- * all. It travels by clip rather than by dash offset — see the `clipPath`.
- *
- * ## The wobble is seeded, not random
- *
- * `Math.random()` in a Remotion component gives a different line on every frame,
- * which reads as static rather than as a hand. Seeded from the phrase, the mark
- * is identical on every frame of the beat and identical on a re-render.
- */
-const Marked: React.FC<{
-  children: React.ReactNode;
-  mark: BeatMark;
-  colour: string;
-  /** 0..1, how much of the stroke is drawn. */
-  drawn: number;
-}> = ({ children, mark, colour, drawn }) => {
-  /* Deterministic jitter in [-1, 1] from the phrase and an offset. */
-  const jitter = (n: number) => {
-    let h = 2166136261;
-    for (let i = 0; i < mark.phrase.length; i += 1) h = Math.imul(h ^ mark.phrase.charCodeAt(i), 16777619);
-    h = Math.imul(h ^ n, 16777619);
-    return (((h >>> 0) % 2000) / 1000 - 1) * mark.wobble;
-  };
-
-  const path =
-    mark.kind === 'circle'
-      ? /* An open ring, drawn slightly wide of the word so it does not clip it. */
-        `M 2,${50 + jitter(1) * 8} C 2,${14 + jitter(2) * 10} 26,4 50,4 ` +
-        `C ${76 + jitter(3) * 4},4 98,${16 + jitter(4) * 8} 98,50 ` +
-        `C 98,${84 + jitter(5) * 8} ${74 + jitter(6) * 4},96 50,96 ` +
-        `C 24,96 2,${82 + jitter(7) * 8} 2,50`
-      : /*
-         * One pass under the word, sagging the way a hand sags.
-         *
-         * A single quadratic, deliberately. The first version chained `Q` into
-         * `T`, whose control point is a reflection — with `preserveAspectRatio
-         * ="none"` squashing the box to a third of the word's height, the
-         * reflected curve left the painted area and the underline rendered as
-         * two strokes with a hole under the middle of the word.
-         *
-         * The sag is small on purpose. A hand drawing under a word does not
-         * draw a bowl; the wobble that reads as a person is a few units of
-         * drift, and more than that reads as a mistake.
-         */
-        `M 3,${58 + jitter(1) * 6} Q 50,${74 + jitter(2) * 8} 97,${62 + jitter(3) * 6}`;
-
-  return (
-    <span style={{ position: 'relative', display: 'inline-block' }}>
-      {children}
-      <svg
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        style={{
-          position: 'absolute',
-          left: mark.kind === 'circle' ? '-6%' : 0,
-          top: mark.kind === 'circle' ? '-14%' : '76%',
-          width: mark.kind === 'circle' ? '112%' : '100%',
-          height: mark.kind === 'circle' ? '128%' : '34%',
-          overflow: 'visible',
-          pointerEvents: 'none',
-          /*
-           * §415. Revealed by a clip, not by a dash offset.
-           *
-           * `pathLength={1}` with `strokeDasharray={1}` is the usual way to
-           * draw a stroke on, and it is unreliable here: `preserveAspectRatio
-           * ="none"` scales x and y differently, and the path length the
-           * browser computes under that transform does not match the one the
-           * dash pattern is normalised against. The stroke rendered in
-           * fragments — a line under "mist", a hole, a line under "ke".
-           *
-           * An inset clip is exact under any transform, and says what it means:
-           * show the left `drawn` fraction of the mark.
-           */
-          clipPath: `inset(-40% ${((1 - drawn) * 100).toFixed(2)}% -40% -10%)`,
-        }}
-      >
-        <path
-          d={path}
-          fill="none"
-          stroke={colour}
-          /*
-           * Scaled to the type it sits under. `non-scaling-stroke` makes the
-           * width a count of screen pixels, so the pack's 3 is hairline against
-           * a 90px headline and heavy against a caption. Four times the pack's
-           * weight is what reads as drawn at display sizes without becoming a
-           * highlighter.
-           */
-          strokeWidth={mark.stroke * 4}
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-    </span>
-  );
-};
-
-/**
- * The line, split around the marked phrase.
- *
- * Literal match, and no match means no mark. Nothing here searches for
- * something close enough — a mark under the wrong words is worse than none,
- * and the worker picked the phrase from this exact text.
- */
-function splitAround(text: string, phrase: string): [string, string, string] | null {
-  const at = text.indexOf(phrase);
-  if (at === -1) return null;
-  return [text.slice(0, at), phrase, text.slice(at + phrase.length)];
-}
-
-/** One beat, drawn by its treatment. */
-const Beat: React.FC<{
-  beat: NarrativeBeat;
-  treatment: NarrativeTreatment;
-  palette: QuizPalette;
-  brand: BrandTokens;
-  type?: RenderTypography;
-}> = ({ beat, treatment, palette, brand, type }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-
-  /*
-   * §294's rule: the first frame is composed and legible before anything
-   * animates. So the entrance moves the line a little and never fades it in
-   * from nothing — a beat that starts invisible has spent the half second that
-   * decides whether anyone watches.
-   */
-  const rise = spring({ frame, fps, config: { damping: 200 }, durationInFrames: Math.round(fps * 0.35) });
-  const drift = interpolate(frame, [0, fps * 6], [0, -14], { extrapolateRight: 'clamp' });
-  const size = sizeFor(beat.text, beat.role);
-
-  /*
-   * §415. The mark is drawn after the line has settled.
-   *
-   * A stroke that arrives with the words competes with them; one that lands a
-   * beat later reads as somebody deciding that word mattered. Held until the
-   * entrance spring is done, then travelling over a third of a second.
-   */
-  const drawn = interpolate(frame, [fps * 0.45, fps * 0.8], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-  const parts = beat.mark ? splitAround(beat.text, beat.mark.phrase) : null;
-
-  const line = (
-    <span
-      style={{
-        fontSize: size,
-        lineHeight: 1.04,
-        letterSpacing: '-0.015em',
-        color: palette.fg,
-        transform: `translateY(${(1 - rise) * 16 + drift}px)`,
-        ...face(type, 'display'),
-      }}
-    >
-      {parts && beat.mark ? (
-        <>
-          {parts[0]}
-          <Marked mark={beat.mark} colour={palette.accent} drawn={drawn}>
-            {parts[1]}
-          </Marked>
-          {parts[2]}
-        </>
-      ) : (
-        beat.text
-      )}
-    </span>
-  );
-
-  const common: React.CSSProperties = {
-    padding: '150px 68px',
-    flexDirection: 'column',
-    backgroundColor: 'transparent',
-  };
-
-  if (treatment === 'statement') {
-    return (
-      <AbsoluteFill style={{ ...common, justifyContent: 'center' }}>
-        {beat.kicker ? <Kicker text={beat.kicker} palette={palette} type={type} /> : null}
-        {line}
-        {beat.source ? <Source text={beat.source} palette={palette} type={type} /> : null}
-      </AbsoluteFill>
-    );
-  }
-
-  if (treatment === 'anchored') {
-    /* Type held at the top, so a photograph below it is the subject. */
-    return (
-      <AbsoluteFill style={{ ...common, justifyContent: 'flex-start' }}>
-        {beat.kicker ? <Kicker text={beat.kicker} palette={palette} type={type} /> : null}
-        {line}
-        {beat.source ? <Source text={beat.source} palette={palette} type={type} /> : null}
-      </AbsoluteFill>
-    );
-  }
-
-  if (treatment === 'split_rule') {
-    /* A rule that draws itself as the line lands. Reads as a turn. */
-    return (
-      <AbsoluteFill style={{ ...common, justifyContent: 'center' }}>
-        {beat.kicker ? <Kicker text={beat.kicker} palette={palette} type={type} /> : null}
-        <div
-          style={{
-            height: 6,
-            width: `${Math.round(rise * 46)}%`,
-            backgroundColor: palette.accent,
-            marginBottom: 34,
-          }}
-        />
-        {line}
-        {beat.source ? <Source text={beat.source} palette={palette} type={type} /> : null}
-      </AbsoluteFill>
-    );
-  }
-
-  if (treatment === 'label_lead') {
-    /*
-     * The kicker at display size and the line beneath it. For a beat whose
-     * label is the point — "1728", "Myth", "Tip 3" — where setting the label
-     * small throws away the thing a viewer actually remembers.
-     */
-    return (
-      <AbsoluteFill style={{ ...common, justifyContent: 'center' }}>
-        {beat.kicker ? (
-          <span
-            style={{
-              fontSize: 156,
-              lineHeight: 0.94,
-              letterSpacing: '-0.03em',
-              color: palette.plate ? '#FFFFFF' : palette.rule,
-              marginBottom: 26,
-              transform: `translateY(${(1 - rise) * 20}px)`,
-              ...face(type, 'display'),
-            }}
-          >
-            {beat.kicker}
-          </span>
-        ) : null}
-        <span
-          style={{
-            fontSize: Math.round(size * 0.72),
-            lineHeight: 1.16,
-            color: palette.fg,
-            ...face(type, 'body'),
-          }}
-        >
-          {beat.text}
-        </span>
-        {beat.source ? <Source text={beat.source} palette={palette} type={type} /> : null}
-      </AbsoluteFill>
-    );
-  }
-
-  /* `quiet` — the close. Small, low, and deliberately not a headline. */
-  return (
-    <AbsoluteFill style={{ ...common, justifyContent: 'flex-end' }}>
-      <div
-        style={{
-          height: 4,
-          width: `${Math.round(rise * 28)}%`,
-          backgroundColor: brand.primary,
-          marginBottom: 26,
-        }}
-      />
-      <span
-        style={{
-          fontSize: 54,
-          lineHeight: 1.16,
-          color: palette.fg,
-          transform: `translateY(${(1 - rise) * 12}px)`,
-          ...face(type, 'body'),
-        }}
-      >
-        {beat.text}
-      </span>
-    </AbsoluteFill>
-  );
-};
-
 /**
  * §407. One beat's photograph, pushed slowly for the length of the beat.
  *
@@ -667,23 +322,6 @@ const Beat: React.FC<{
  * hard-sun macro and a soft-window wide need different amounts of help before
  * type is legible on them.
  */
-/**
- * Where a treatment puts its type, so the scrim can be dense in the same place.
- *
- * §407. The scrim was a fixed bottom-heavy gradient inherited from the quiz,
- * where the type is always low. `anchored` holds its type at the *top* and
- * `statement` centres it, so two of five treatments put white words exactly
- * where the picture was left brightest — and a bright photograph under
- * top-anchored type is unreadable however good the photograph is.
- */
-const TYPE_ANCHOR: Record<NarrativeTreatment, 'top' | 'center' | 'bottom'> = {
-  statement: 'center',
-  anchored: 'top',
-  split_rule: 'center',
-  label_lead: 'center',
-  quiet: 'bottom',
-};
-
 /** The scrim, as stops, dense where the type sits and light everywhere else. */
 export function scrimStops(
   anchor: 'top' | 'center' | 'bottom',
@@ -704,7 +342,28 @@ export function scrimStops(
   if (anchor === 'center') {
     return [[0, peak * 0.42], [30, peak * 0.86], [70, peak * 0.86], [100, foot]];
   }
-  return [[0, peak * 0.18], [45, peak * 0.5], [100, peak]];
+  return [[0, peak * 0.18], [38, peak * 0.5], [58, peak * 0.95], [100, peak]];
+}
+
+/** The camera for a picture: the screenplay's move, else the motion director's, else a push. */
+export function cameraFor(
+  move?: SceneMove,
+  motion?: Pick<BeatMotion, 'camera' | 'cameraAmount' | 'direction'>,
+): { from: number; to: number; panX: number } {
+  if (move) return MOVE_GRAMMAR[move];
+  switch (motion?.camera) {
+    case 'push':
+      return { from: 1, to: motion.cameraAmount, panX: 0 };
+    case 'pull':
+      return { from: motion.cameraAmount, to: 1, panX: 0 };
+    case 'pan':
+    case 'parallax':
+      return { ...MOVE_GRAMMAR.drift, panX: (motion.direction.x < 0 ? -1 : 1) * MOVE_GRAMMAR.drift.panX };
+    case 'still':
+      return MOVE_GRAMMAR.hold;
+    default:
+      return MOVE_GRAMMAR.push_in;
+  }
 }
 
 const Ground: React.FC<{
@@ -714,12 +373,17 @@ const Ground: React.FC<{
   videoSeconds?: number;
   luminance?: number;
   durationInFrames: number;
-  anchor: 'top' | 'center' | 'bottom';
+  /** Where type sits on the picture, or null when none does and it needs no scrim. */
+  anchor: 'top' | 'center' | 'bottom' | null;
   /** §441. What the screenplay asked this beat's frame to do. */
   move?: SceneMove;
-}> = ({ src, videoFile, videoSeconds, luminance, durationInFrames, anchor, move }) => {
+  /** §426. The motion director's camera, used when the screenplay said nothing. */
+  motion?: BeatMotion;
+  /** Frames of this picture already shown, when a sentence spans two beats. */
+  startedFrames: number;
+}> = ({ src, videoFile, videoSeconds, luminance, durationInFrames, anchor, move, motion, startedFrames }) => {
   const { fps } = useVideoConfig();
-  const frame = useCurrentFrame();
+  const frame = useCurrentFrame() + startedFrames;
   /*
    * §441. The screenplay's `move`, or the push every beat used to get.
    *
@@ -728,7 +392,7 @@ const Ground: React.FC<{
    * and had to be gentle enough not to tire. Now that it marks a reveal, it can
    * be a reveal.
    */
-  const grammar = MOVE_GRAMMAR[move ?? 'push_in'];
+  const grammar = cameraFor(move, motion);
   const span: [number, number] = [0, Math.max(1, durationInFrames)];
   const scale = interpolate(frame, span, [grammar.from, grammar.to], {
     extrapolateLeft: 'clamp',
@@ -738,9 +402,11 @@ const Ground: React.FC<{
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const stops = scrimStops(anchor, luminance ?? 0.5)
-    .map(([at, alpha]) => `rgba(0,0,0,${alpha.toFixed(3)}) ${at}%`)
-    .join(', ');
+  const stops = anchor
+    ? scrimStops(anchor, luminance ?? 0.5)
+        .map(([at, alpha]) => `rgba(0,0,0,${alpha.toFixed(3)}) ${at}%`)
+        .join(', ')
+    : null;
   return (
     <AbsoluteFill style={{ overflow: 'hidden' }}>
       {videoFile ? (
@@ -789,7 +455,7 @@ const Ground: React.FC<{
           }}
         />
       )}
-      <AbsoluteFill style={{ backgroundImage: `linear-gradient(to bottom, ${stops})` }} />
+      {stops ? <AbsoluteFill style={{ backgroundImage: `linear-gradient(to bottom, ${stops})` }} /> : null}
     </AbsoluteFill>
   );
 };
@@ -804,7 +470,7 @@ export const Narrative: React.FC<NarrativeProps> = ({
   audioSrc,
   wordmark,
 }) => {
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
   /*
    * §522. Two things every video in this format was missing.
    *
@@ -818,92 +484,229 @@ export const Narrative: React.FC<NarrativeProps> = ({
    */
   const type = typography ?? brandTypography(brand);
 
-  /*
-   * §407. Two palettes, chosen per beat by what is behind *that* beat.
-   *
-   * `quizPalette(brand, overPhoto)` returns white type over a photograph and
-   * the brand's ink over a flat card, because over a picture the ground is the
-   * scrim rather than the brand. Computed once for the whole video, it read the
-   * piece-level background — which per-beat pictures leave undefined — and set
-   * dark ink over four photographs. Every word went nearly invisible, and it
-   * looked exactly like a contrast bug in the scrim rather than what it was.
-   */
-  const overPhoto = React.useMemo(() => quizPalette(brand, true), [brand]);
-  const overCard = React.useMemo(() => quizPalette(brand, false), [brand]);
-  const treatments = React.useMemo(
-    () => treatmentsForBeats(beats.map((b) => b.role), before ?? []),
-    [beats, before],
-  );
+  const grounds = React.useMemo(() => stageGrounds(brand), [brand]);
+  /* Type standing on a photograph is white, whatever the brand's ink is. §407. */
+  const onPicture = React.useMemo(() => {
+    const over = quizPalette(brand, true);
+    return { fg: over.fg, waiting: '#C4C4C4', mark: over.accent, strike: brand.primary, soft: over.fg, plate: over.plate };
+  }, [brand]);
 
-  let from = 0;
+  const scenes = React.useMemo(
+    () => planScenes({ beats, before: before ?? [], fallbackPicture: Boolean(backgroundDataUri), fps, width, height }),
+    [beats, before, backgroundDataUri, fps, width, height],
+  );
 
   return (
     <AbsoluteFill style={{ backgroundColor: brand.background, fontFamily: brand.bodyFont }}>
       <Fonts />
       {audioSrc ? <Audio src={audioSrc} /> : null}
-
-
-      {beats.map((beat, i) => {
-        const durationInFrames = Math.max(1, Math.round(beat.seconds * fps));
-        const sequence = (
-          <Sequence key={`${beat.role}-${i}`} from={from} durationInFrames={durationInFrames}>
-            {/*
-              §407. This beat's picture, or the piece's if it has none of its
-              own. Inside the sequence, so it changes when the beat changes.
-            */}
-            {beat.backgroundVideoFile || (beat.backgroundDataUri ?? backgroundDataUri) ? (
-              <Ground
-                src={(beat.backgroundDataUri ?? backgroundDataUri) ?? ''}
-                {...(beat.backgroundVideoFile ? { videoFile: beat.backgroundVideoFile } : {})}
-                {...(beat.backgroundVideoSeconds ? { videoSeconds: beat.backgroundVideoSeconds } : {})}
-                luminance={beat.backgroundLuminance ?? backgroundLuminance}
-                durationInFrames={durationInFrames}
-                anchor={TYPE_ANCHOR[treatments[i]!]}
-                {...(beat.move ? { move: beat.move } : {})}
+      {scenes.map((scene, i) => {
+        const beat = beats[i]!;
+        const ground = grounds[scene.ground];
+        return (
+          <Sequence key={`${beat.role}-${i}`} from={scene.from} durationInFrames={scene.frames + scene.overlap}>
+            <Handover
+              arrives={scene.arrives}
+              leaves={scenes[i + 1]?.arrives ?? 'cut'}
+              frames={scene.frames}
+              direction={scene.direction}
+              leaveDirection={scenes[i + 1]?.direction ?? NO_DIRECTION}
+            >
+              <Scene
+                text={beat.text}
+                kicker={beat.kicker}
+                source={beat.source}
+                seconds={beat.seconds}
+                role={beat.role}
+                hold={beat.emphasis === 'hold'}
+                mark={beat.mark}
+                motion={beat.motion}
+                opening={beat.opening}
+                holdWords={beat.holdWords}
+                layout={scene.layout}
+                ground={ground}
+                onPicture={onPicture}
+                type={type}
+                device={deviceFor(beat)}
+                first={i === 0}
+                dissolving={scenes[i + 1]?.arrives === 'crossfade' ? scene.frames : Infinity}
+                arrivedMoving={scene.arrives === 'push_through' || scene.arrives === 'wipe'}
+                continues={scene.continues}
+                picture={
+                  scene.layout.picture ? (
+                    <Ground
+                      src={beat.backgroundDataUri ?? backgroundDataUri ?? ''}
+                      {...(beat.backgroundVideoFile ? { videoFile: beat.backgroundVideoFile } : {})}
+                      {...(beat.backgroundVideoSeconds ? { videoSeconds: beat.backgroundVideoSeconds } : {})}
+                      luminance={beat.backgroundLuminance ?? backgroundLuminance}
+                      durationInFrames={scene.pictureFrames}
+                      startedFrames={scene.startedFrames}
+                      anchor={scene.layout.overPicture ? scene.layout.align : null}
+                      {...(beat.move ? { move: beat.move } : {})}
+                      {...(beat.motion ? { motion: beat.motion } : {})}
+                    />
+                  ) : null
+                }
               />
-            ) : null}
-            <Beat
-              beat={beat}
-              treatment={treatments[i]!}
-              palette={
-                beat.backgroundVideoFile || (beat.backgroundDataUri ?? backgroundDataUri)
-                  ? overPhoto
-                  : overCard
-              }
-              brand={brand}
-              type={type}
-            />
+              {wordmark ? (
+                <Wordmark
+                  text={wordmark}
+                  /* Over a picture it gets the same plate as every other small label. §315. */
+                  {...(wordmarkOnPicture(scene.layout, height)
+                    ? { colour: onPicture.fg, plate: onPicture.plate }
+                    : { colour: ground.soft, plate: null })}
+                />
+              ) : null}
+            </Handover>
           </Sequence>
         );
-        from += durationInFrames;
-        return sequence;
       })}
-
-      {wordmark ? (
-        <AbsoluteFill style={{ justifyContent: 'flex-end', padding: 56, pointerEvents: 'none' }}>
-          <span
-            style={{
-              fontSize: 26,
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
-              /*
-               * The wordmark sits over whatever the last beat drew, and every
-               * beat in a photographed piece has a picture. The photo palette
-               * is the safe one: white dimmed reads on a scrim and on a card,
-               * where brand ink on a dark photograph does not.
-               */
-              color: (beats.some((b) => b.backgroundDataUri) || backgroundDataUri
-                ? overPhoto
-                : overCard).dimmed,
-            }}
-          >
-            {wordmark}
-          </span>
-        </AbsoluteFill>
-      ) : null}
     </AbsoluteFill>
   );
 };
+
+type Transition = BeatMotion['transitionOut'];
+const NO_DIRECTION = { x: 0, y: 0 };
+
+export interface PlannedScene {
+  from: number;
+  frames: number;
+  /** Extra frames this scene stays under the next one while it hands over. */
+  overlap: number;
+  arrives: Transition;
+  direction: { x: number; y: number };
+  /** This beat finishes the sentence the last one started. §417. */
+  continues: boolean;
+  ground: ReturnType<typeof groundsForScenes>[number];
+  layout: SceneLayout;
+  /** How long this picture is on screen, and how much of that has gone. */
+  pictureFrames: number;
+  startedFrames: number;
+}
+
+/**
+ * Where every scene sits in time and what it stands on.
+ *
+ * Pure, so a test can hold the rule that matters most here: a transition never
+ * moves a beat. Scenes start on the frame they always did, because the
+ * narration was placed against those frames. The outgoing scene stays a little
+ * longer underneath instead.
+ */
+export function planScenes(input: {
+  beats: NarrativeBeat[];
+  before: NarrativeTreatment[];
+  fallbackPicture: boolean;
+  fps: number;
+  width: number;
+  height: number;
+}): PlannedScene[] {
+  const { beats, fps } = input;
+  const continues = beats.map(
+    (b, i) => i > 0 && b.photographGroup !== undefined && b.photographGroup === beats[i - 1]!.photographGroup,
+  );
+  const lead = beats.map((_, i) => {
+    let at = i;
+    while (continues[at]) at -= 1;
+    return at;
+  });
+  const treatments = treatmentsForBeats(beats.map((b) => b.role), input.before);
+  const leads = [...new Set(lead)];
+  const colours = groundsForScenes(leads.map((i) => beats[i]!.role), beats[0]?.text ?? '');
+  const frames = beats.map((b) => Math.max(1, Math.round(b.seconds * fps)));
+  const handover = framesFor('handover', fps);
+
+  const arrives = beats.map((b, i): Transition => {
+    const wanted = i === 0 || continues[i] ? 'cut' : (beats[i - 1]!.motion?.transitionOut ?? 'cut');
+    /* A very short beat has no time to be handed over. */
+    return Math.min(frames[i]!, frames[i - 1] ?? Infinity) > handover * 2 ? wanted : 'cut';
+  });
+
+  let from = 0;
+  return beats.map((beat, i) => {
+    const first = lead[i]!;
+    const group = beats.map((_, j) => j).filter((j) => lead[j] === first);
+    const at = from;
+    from += frames[i]!;
+    const outgoing = beats[i - 1]?.motion?.direction ?? NO_DIRECTION;
+    return {
+      from: at,
+      frames: frames[i]!,
+      overlap: arrives[i + 1] && arrives[i + 1] !== 'cut' ? handover : 0,
+      arrives: arrives[i]!,
+      direction: outgoing.x === 0 && outgoing.y === 0 ? { x: 1, y: 0 } : outgoing,
+      continues: continues[i]!,
+      ground: colours[leads.indexOf(first)]!,
+      layout: sceneLayout({
+        treatment: treatments[first]!,
+        picture: Boolean(beat.backgroundVideoFile || beat.backgroundDataUri || input.fallbackPicture),
+        kicker: Boolean(beat.kicker),
+        device: ['percent', 'year', 'count'].includes(deviceFor(beat)?.kind ?? ''),
+        ...(beat.opening ? { opening: beat.opening } : {}),
+        frame: { width: input.width, height: input.height },
+      }),
+      pictureFrames: group.reduce((sum, j) => sum + frames[j]!, 0),
+      startedFrames: group.filter((j) => j < i).reduce((sum, j) => sum + frames[j]!, 0),
+    };
+  });
+}
+
+/** Whether the picture runs behind the last line of the safe area. */
+export function wordmarkOnPicture(layout: SceneLayout, height: number): boolean {
+  const y = height - SAFE.bottom;
+  return layout.picture !== null && layout.picture.y < y && layout.picture.y + layout.picture.height > y;
+}
+
+/** One scene giving way to the next. The incoming scene moves over the outgoing one. */
+const Handover: React.FC<{
+  arrives: Transition;
+  leaves: Transition;
+  frames: number;
+  direction: { x: number; y: number };
+  leaveDirection: { x: number; y: number };
+  children: React.ReactNode;
+}> = ({ arrives, leaves, frames, direction, leaveDirection, children }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const come = arrives === 'cut' ? 1 : motionAt('handover', frame + 1, fps);
+  const go = leaves === 'push_through' && frame >= frames ? motionAt('handover', frame - frames + 1, fps) : 0;
+  const style: React.CSSProperties = {};
+  if (come < 1) {
+    const away = 1 - come;
+    if (arrives === 'crossfade') style.opacity = come;
+    if (arrives === 'push_through') {
+      style.transform = `translate(${(away * direction.x * 100).toFixed(3)}%, ${(away * direction.y * 100).toFixed(3)}%)`;
+    }
+    if (arrives === 'wipe') style.clipPath = `inset(0 0 0 ${(away * 100).toFixed(3)}%)`;
+  }
+  if (go > 0) {
+    style.transform = `translate(${(-go * leaveDirection.x * 100).toFixed(3)}%, ${(-go * leaveDirection.y * 100).toFixed(3)}%)`;
+  }
+  return <AbsoluteFill style={style}>{children}</AbsoluteFill>;
+};
+
+/**
+ * The product's name, on the last line of the safe area.
+ *
+ * Drawn per scene because the colour behind it changes per scene. One wordmark
+ * for the whole piece was white on every flat card in a photographed piece, and
+ * could not be seen.
+ */
+const Wordmark: React.FC<{ text: string; colour: string; plate: string | null }> = ({ text, colour, plate }) => (
+  <span
+    style={{
+      position: 'absolute',
+      left: SAFE.left,
+      bottom: SAFE.bottom - 8,
+      fontSize: 30,
+      fontWeight: 600,
+      letterSpacing: '0.01em',
+      color: colour,
+      ...(plate ? { backgroundColor: plate, padding: '6px 16px', borderRadius: 999 } : {}),
+    }}
+  >
+    {text}
+  </span>
+);
 
 /** Total runtime, so the composition can describe its own length. */
 export function narrativeDurationSeconds(beats: Array<{ seconds: number }>): number {

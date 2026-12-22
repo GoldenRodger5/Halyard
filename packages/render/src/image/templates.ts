@@ -362,12 +362,16 @@ export function chefNoteQuote(props: ChefNoteProps): SatoriElement {
   );
 }
 
-/** "Doubling isn't multiplication", visualised as a table. */
+/** Why some amounts do not scale in a straight line, as a table. */
 export function scalingMath(props: ScalingMathProps): SatoriElement {
   return frame(
     props,
-    kicker(`${props.fromServings} servings down to ${props.toServings}`, props.brand),
-    text('Doubling is not multiplication', {
+    kicker(
+      `${props.fromServings} servings ${props.toServings < props.fromServings ? 'down' : 'up'} to ${props.toServings}`,
+      props.brand,
+    ),
+    /* §585. Said "Doubling" whatever the numbers were, including eight cut to two. */
+    text('Not everything scales the same', {
       fontFamily: props.brand.headingFont,
       fontSize: 68,
       lineHeight: 1.05,

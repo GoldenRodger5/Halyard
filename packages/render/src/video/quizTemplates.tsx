@@ -32,10 +32,10 @@
  * — which is precisely the thing the whole brand pipeline exists to prevent.
  */
 import React from 'react';
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { BrandTokens } from '../brand.js';
 import type { RenderTypography } from '../typography.js';
 import { contrastRatio } from './captionStyle.js';
+import { blend, fitType, type StageGround } from './stage.js';
 
 export const QUIZ_TEMPLATES = ['stack', 'rail', 'grid', 'spotlight', 'versus'] as const;
 export type QuizTemplateId = (typeof QUIZ_TEMPLATES)[number];
@@ -262,6 +262,9 @@ export interface QuizPalette {
    * scrim over the whole frame rather than tinting per piece.
    */
   plate: string | null;
+  /** §584. The right answer once it is out, and the type on it. */
+  fill: string;
+  onFill: string;
 }
 
 /** Step a hex colour toward another. Used only to rescue a failing accent. */
@@ -355,6 +358,28 @@ export function quizPalette(brand: BrandTokens, overPhoto: boolean): QuizPalette
      * from how it looks over one picture somebody happened to try.
      */
     plate: overPhoto ? 'rgba(0,0,0,0.78)' : null,
+    fill: '#FFFFFF',
+    onFill: '#000000',
+  };
+}
+
+/**
+ * §584. The same palette on one of the brand's grounds.
+ *
+ * The right answer is the ground turned inside out: the strongest contrast the
+ * frame has, on any ground, without relying on red and green.
+ */
+export function quizPaletteOn(ground: StageGround): QuizPalette {
+  return {
+    fg: ground.fg,
+    accent: ground.soft,
+    rule: ground.mark,
+    surface: blend(ground.bg, ground.fg, 0.1),
+    border: blend(ground.bg, ground.fg, 0.24),
+    dimmed: ground.soft,
+    plate: null,
+    fill: ground.fg,
+    onFill: ground.bg,
   };
 }
 
@@ -362,343 +387,285 @@ export interface QuizTemplateProps {
   question: string;
   options: string[];
   /** Set once the answer is out. Before that no option is marked. */
-  correctIndex?: number;
-  revealed: boolean;
-  brand: BrandTokens;
-  type?: RenderTypography;
-  /** 0..1, how far the entrance has run. */
-  rise: number;
+  correctIndex?: number | undefined;
+  type: RenderTypography;
+  /** 0..1, how far item `i` has arrived. The question is item 0. */
+  arrive: (i: number) => number;
   /** 0..1, how far the reveal has run. Zero before the reveal. */
   reveal: number;
   index: number;
   total: number;
-  /** §302. Type and surface colours, resolved once for the whole piece. */
+  /** §302. Type and surface colours for the ground this is drawn on. */
   palette: QuizPalette;
+  /** The room the question and its options share. */
+  box: { width: number; height: number };
 }
 
 /**
  * How an option looks once the answer is known.
  *
- * The right one is filled and the wrong ones drop back rather than vanishing —
- * a viewer who picked wrong needs to see *their* option still there to know
- * they were wrong, and an option that disappears leaves them unsure what
- * happened.
+ * The right one is filled and the wrong ones drop back rather than vanishing. A
+ * viewer who picked wrong needs to see *their* option still there to know they
+ * were wrong, and an option that disappears leaves them unsure what happened.
  */
-function optionState(i: number, correctIndex: number | undefined, reveal: number) {
-  if (reveal <= 0 || correctIndex === undefined) return { fill: 0, dim: 0 };
-  return i === correctIndex ? { fill: reveal, dim: 0 } : { fill: 0, dim: reveal * 0.62 };
+function optionState(p: QuizTemplateProps, i: number) {
+  const known = p.reveal > 0 && p.correctIndex !== undefined;
+  const right = known && i === p.correctIndex;
+  const come = p.arrive(i + 1);
+  return {
+    right,
+    come,
+    /* Dropped back, not hidden: still readable next to the right one. */
+    opacity: Math.min(1, come * 2) * (known && !right ? 1 - Math.min(1, p.reveal) * 0.45 : 1),
+    ink: right ? p.palette.onFill : p.palette.fg,
+    letter: right ? p.palette.onFill : p.palette.accent,
+    plate: {
+      backgroundColor: right ? p.palette.fill : p.palette.surface,
+      border: `3px solid ${right ? p.palette.fill : p.palette.border}`,
+    } as React.CSSProperties,
+    scale: right ? 1 + 0.035 * p.reveal : 1,
+  };
 }
 
-const Eyebrow: React.FC<{
-  index: number;
-  total: number;
-  palette: QuizPalette;
-  type?: RenderTypography;
-}> = ({ index, total, palette, type }) => (
+const Eyebrow: React.FC<QuizTemplateProps> = ({ index, total, palette, type }) => (
   <span
     style={{
       /*
-       * §315. Its own plate over a photograph, nothing on the brand ground.
-       * An accent computed from the frame's average was legible against a
-       * ground this label was never actually on — it sits wherever the layout
-       * puts it, which may be the one bright highlight in the picture.
+       * §315. Its own plate over a photograph, nothing on a flat ground. An
+       * accent measured against the frame's average was legible against a
+       * ground this label was never actually on.
        */
       alignSelf: 'flex-start',
-      fontSize: 32,
-      textTransform: 'uppercase',
-      letterSpacing: '0.12em',
+      fontSize: 38,
+      lineHeight: 1.1,
       color: palette.accent,
-      ...(palette.plate
-        ? { backgroundColor: palette.plate, padding: '10px 16px', borderRadius: 8 }
-        : {}),
+      ...(palette.plate ? { backgroundColor: palette.plate, padding: '8px 18px', borderRadius: 999 } : {}),
       ...face(type, 'label'),
     }}
   >
     Question {index + 1} of {total}
   </span>
 );
+/** The label and the gap under it. */
+const EYEBROW_HEIGHT = 76;
+
+/** The question, as large as the options leave room for. Present from the first frame (§294). */
+const Question: React.FC<QuizTemplateProps & { width: number; height: number; max: number }> = (p) => (
+  <span
+    style={{
+      fontSize: fitType(p.question, p, { max: p.max, min: 56, family: p.type.display.family, lineHeight: 1.04 }),
+      lineHeight: 1.02,
+      letterSpacing: '-0.018em',
+      textWrap: 'balance',
+      color: p.palette.fg,
+      transform: `translateY(${((1 - p.arrive(0)) * 36).toFixed(2)}px)`,
+      ...face(p.type, 'display'),
+    }}
+  >
+    {p.question}
+  </span>
+);
+
+/** One size for every option, set by the longest, so the list reads as a list. */
+function optionSize(p: QuizTemplateProps, box: { width: number; height: number }, max: number): number {
+  return Math.min(...p.options.map((o) => fitType(o, box, { max, min: 34, family: p.type.body.family, lineHeight: 1.12 })));
+}
 
 /** Stacked bars: the most legible treatment, and the one to fall back on. */
-export const StackTemplate: React.FC<QuizTemplateProps> = (p) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 28, width: '100%' }}>
-    <Eyebrow index={p.index} total={p.total} palette={p.palette} type={p.type} />
-    <span
-      style={{
-        fontSize: 94,
-        lineHeight: 1.04,
-        color: p.palette.fg,
-        opacity: p.rise,
-        transform: `translateY(${(1 - p.rise) * 22}px)`,
-        ...face(p.type, 'display'),
-      }}
-    >
-      {p.question}
-    </span>
-    {/*
-      §302. The bars take the height the question does not. Rendering the
-      top-aligned version left a dead band across the middle of the frame; a
-      quiz in a feed is chunky and edge-to-edge, not a form on a page.
-    */}
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 20,
-        /*
-         * Natural height. Stretching the bars gave 220px slabs with one line
-         * floating in each; centring the list on its own split the frame into
-         * three separate islands. The question and its options are one block,
-         * and the shell centres that block as a unit above the timer.
-         */
-      }}
-    >
-      {p.options.map((option, i) => {
-        const { fill, dim } = optionState(i, p.correctIndex, p.reveal);
-        /* Each bar arrives a beat after the one above it. */
-        const stagger = Math.max(0, Math.min(1, p.rise * 3 - i * 0.5));
-        return (
-          <div
-            key={option}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 26,
-              padding: '36px 34px',
-              borderRadius: 20,
-              border: `3px solid ${fill > 0.2 ? p.brand.primary : p.palette.border}`,
-              backgroundColor: fill > 0.2 ? p.brand.primary : p.palette.surface,
-              opacity: stagger * (1 - dim * 0.55),
-              transform: `translateX(${(1 - stagger) * -28}px)`,
-            }}
-          >
-            <span
+export const StackTemplate: React.FC<QuizTemplateProps> = (p) => {
+  const bar = 134;
+  const gap = 20;
+  const list = p.options.length * (bar + gap) - gap;
+  const size = optionSize(p, { width: p.box.width - 170, height: bar - 20 }, 62);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      <div style={{ height: EYEBROW_HEIGHT, display: 'flex' }}>
+        <Eyebrow {...p} />
+      </div>
+      <Question {...p} width={p.box.width} height={p.box.height - EYEBROW_HEIGHT - 48 - list} max={150} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap, marginTop: 48 }}>
+        {p.options.map((option, i) => {
+          const s = optionState(p, i);
+          return (
+            <div
+              key={option}
               style={{
-                fontSize: 40,
-                width: 56,
-                color: fill > 0.2 ? '#FFFFFF' : p.palette.accent,
-                ...face(p.type, 'label'),
+                display: 'flex',
+                alignItems: 'center',
+                gap: 24,
+                minHeight: bar,
+                boxSizing: 'border-box',
+                padding: '8px 36px',
+                borderRadius: 28,
+                ...s.plate,
+                opacity: s.opacity,
+                transform: `translateX(${((1 - s.come) * -80).toFixed(2)}px) scale(${s.scale.toFixed(4)})`,
+                transformOrigin: 'left center',
               }}
             >
-              {LETTERS[i]}
-            </span>
-            <span style={{ fontSize: 50, lineHeight: 1.1, color: fill > 0.2 ? '#FFFFFF' : p.palette.fg, ...face(p.type, 'body') }}>
-              {option}
-            </span>
-          </div>
-        );
-      })}
+              <span style={{ fontSize: 40, width: 46, color: s.letter, ...face(p.type, 'label') }}>{LETTERS[i]}</span>
+              <span style={{ fontSize: size, lineHeight: 1.12, color: s.ink, ...face(p.type, 'body') }}>{option}</span>
+            </div>
+          );
+        })}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /**
  * The left rail. The operator's idea, and the best of these on a phone.
  *
- * The question is held down the left at a fixed width so it never reflows as
- * options arrive, and the options step down the right. The eye goes left once
- * and then only travels down, which is the shortest path through a question a
- * viewer is giving three seconds to.
+ * The question holds the left at a fixed width so it never reflows, and the
+ * options step down the right. The eye goes left once and then only travels
+ * down.
+ *
+ * §425. Half and half: at 40% a question wrapped to one word a line, which reads
+ * as text squeezed beside a list.
  */
-export const RailTemplate: React.FC<QuizTemplateProps> = (p) => (
-  /*
-   * §425. 52/48, not 40/60.
-   *
-   * `rail` is what a five-option question gets, and at 40% of a 1080-wide frame
-   * the question column is 432px — about 180px on the phone this is watched on.
-   * Rendered there, "Which flour holds a loaf together without gluten?" wrapped
-   * to four lines of display serif in that column, which reads as text squeezed
-   * beside a list rather than a question with a rail of answers next to it.
-   *
-   * The options are short by construction — they are answer labels — so the
-   * width belongs to the question. Found by rendering the treatments side by
-   * side at the size a viewer sees them.
-   */
-  <div style={{ display: 'flex', gap: 36, width: '100%', alignItems: 'flex-start' }}>
-    <div style={{ width: '52%', display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <Eyebrow index={p.index} total={p.total} palette={p.palette} type={p.type} />
-      <span
-        style={{
-          fontSize: 62,
-          lineHeight: 1.05,
-          color: p.palette.fg,
-          opacity: p.rise,
-          transform: `translateY(${(1 - p.rise) * 20}px)`,
-          ...face(p.type, 'display'),
-        }}
-      >
-        {p.question}
-      </span>
-      {/*
-        A rule under the question, drawn as it lands. Fixed length, not
-        stretched: `flexGrow` ran it the whole height of the frame while the
-        options sat in the middle, which made the rail look like a mistake
-        rather than a device.
-      */}
-      <div
-        style={{
-          width: 6,
-          height: 96,
-          backgroundColor: p.palette.rule,
-          transform: `scaleY(${p.rise})`,
-          transformOrigin: 'top',
-        }}
+export const RailTemplate: React.FC<QuizTemplateProps> = (p) => {
+  const left = Math.round(p.box.width * 0.5);
+  const gap = 18;
+  const right = p.box.width - left - 40;
+  const tile = Math.min(200, (p.box.height - EYEBROW_HEIGHT - gap * (p.options.length - 1)) / p.options.length);
+  const size = optionSize(p, { width: right - 64, height: tile - 70 }, 84);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      <div style={{ height: EYEBROW_HEIGHT, display: 'flex' }}>
+        <Eyebrow {...p} />
+      </div>
+      <div style={{ display: 'flex', gap: 40, alignItems: 'flex-start' }}>
+        <div style={{ width: left, display: 'flex' }}>
+          <Question {...p} width={left} height={p.box.height - EYEBROW_HEIGHT} max={132} />
+        </div>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap }}>
+          {p.options.map((option, i) => {
+            const s = optionState(p, i);
+            return (
+              <div
+                key={option}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  minHeight: tile,
+                  boxSizing: 'border-box',
+                  padding: '16px 28px 20px',
+                  borderRadius: 24,
+                  ...s.plate,
+                  opacity: s.opacity,
+                  transform: `translateX(${((1 - s.come) * 90).toFixed(2)}px) scale(${s.scale.toFixed(4)})`,
+                }}
+              >
+                <span style={{ fontSize: 34, color: s.letter, ...face(p.type, 'label') }}>{LETTERS[i]}</span>
+                <span style={{ fontSize: size, lineHeight: 1.1, color: s.ink, ...face(p.type, 'body') }}>{option}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/** Tiles. Reads as a game rather than a document, which suits a light question. */
+export const GridTemplate: React.FC<QuizTemplateProps> = (p) => {
+  const gap = 22;
+  const tile = 238;
+  const rows = Math.ceil(p.options.length / 2);
+  const size = optionSize(p, { width: (p.box.width - gap) / 2 - 72, height: tile - 104 }, 84);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      <div style={{ height: EYEBROW_HEIGHT, display: 'flex' }}>
+        <Eyebrow {...p} />
+      </div>
+      <Question
+        {...p}
+        width={p.box.width}
+        height={p.box.height - EYEBROW_HEIGHT - 48 - rows * (tile + gap) + gap}
+        max={150}
       />
-    </div>
-
-    {/* Options start level with the question, not centred against it. */}
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16, paddingTop: 54 }}>
-      {p.options.map((option, i) => {
-        const { fill, dim } = optionState(i, p.correctIndex, p.reveal);
-        const stagger = Math.max(0, Math.min(1, p.rise * 3 - i * 0.4));
-        return (
-          <div
-            key={option}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 20,
-              padding: '26px 26px',
-              borderRadius: 16,
-              borderLeft: `8px solid ${fill > 0.2 ? p.brand.primary : p.palette.border}`,
-              backgroundColor: fill > 0.2 ? p.brand.primary : p.palette.surface,
-              opacity: stagger * (1 - dim * 0.55),
-              transform: `translateX(${(1 - stagger) * 34}px)`,
-            }}
-          >
-            <span style={{ fontSize: 34, color: fill > 0.2 ? '#FFFFFF' : p.palette.accent, ...face(p.type, 'label') }}>
-              {LETTERS[i]}
-            </span>
-            <span style={{ fontSize: 38, lineHeight: 1.12, color: fill > 0.2 ? '#FFFFFF' : p.palette.fg, ...face(p.type, 'body') }}>
-              {option}
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  </div>
-);
-
-/** Tiles. Reads as a game rather than a document — good for a light question. */
-export const GridTemplate: React.FC<QuizTemplateProps> = (p) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 32, width: '100%' }}>
-    <Eyebrow index={p.index} total={p.total} palette={p.palette} type={p.type} />
-    <span
-      style={{
-        fontSize: 78,
-        lineHeight: 1.05,
-        color: p.palette.fg,
-        opacity: p.rise,
-        ...face(p.type, 'display'),
-      }}
-    >
-      {p.question}
-    </span>
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20 }}>
-      {p.options.map((option, i) => {
-        const { fill, dim } = optionState(i, p.correctIndex, p.reveal);
-        const stagger = Math.max(0, Math.min(1, p.rise * 3 - i * 0.35));
-        /* An odd last tile spans the row rather than leaving a hole. */
-        const odd = p.options.length % 2 === 1 && i === p.options.length - 1;
-        return (
-          <div
-            key={option}
-            style={{
-              width: odd ? '100%' : 'calc(50% - 10px)',
-              minHeight: 200,
-              padding: 28,
-              borderRadius: 24,
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              backgroundColor: fill > 0.2 ? p.brand.primary : p.palette.surface,
-              border: `3px solid ${fill > 0.2 ? p.brand.primary : p.palette.border}`,
-              opacity: stagger * (1 - dim * 0.55),
-              transform: `scale(${0.9 + stagger * 0.1})`,
-            }}
-          >
-            <span style={{ fontSize: 34, color: fill > 0.2 ? '#FFFFFF' : p.palette.accent, ...face(p.type, 'label') }}>
-              {LETTERS[i]}
-            </span>
-            <span style={{ fontSize: 42, lineHeight: 1.1, color: fill > 0.2 ? '#FFFFFF' : p.palette.fg, ...face(p.type, 'body') }}>
-              {option}
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  </div>
-);
-
-/** Two panels. True on one side, false on the other, and the frame picks a side. */
-export const VersusTemplate: React.FC<QuizTemplateProps> = (p) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 36, width: '100%' }}>
-    <Eyebrow index={p.index} total={p.total} palette={p.palette} type={p.type} />
-    <span
-      style={{
-        fontSize: 82,
-        lineHeight: 1.05,
-        color: p.palette.fg,
-        opacity: p.rise,
-        ...face(p.type, 'display'),
-      }}
-    >
-      {p.question}
-    </span>
-    <div style={{ display: 'flex', gap: 22, minHeight: 320 }}>
-      {p.options.map((option, i) => {
-        const { fill, dim } = optionState(i, p.correctIndex, p.reveal);
-        const stagger = Math.max(0, Math.min(1, p.rise * 3 - i * 0.3));
-        return (
-          <div
-            key={option}
-            style={{
-              flex: 1,
-              borderRadius: 28,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: fill > 0.2 ? p.brand.primary : p.palette.surface,
-              border: `4px solid ${fill > 0.2 ? p.brand.primary : p.palette.border}`,
-              opacity: stagger * (1 - dim * 0.6),
-              /* The chosen panel grows a little. A reveal should feel decided. */
-              transform: `scale(${(0.92 + stagger * 0.08) * (1 + fill * 0.04)})`,
-            }}
-          >
-            <span
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap, marginTop: 48 }}>
+        {p.options.map((option, i) => {
+          const s = optionState(p, i);
+          /* An odd last tile spans the row rather than leaving a hole. */
+          const odd = p.options.length % 2 === 1 && i === p.options.length - 1;
+          return (
+            <div
+              key={option}
               style={{
-                fontSize: 78,
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
-                color: fill > 0.2 ? '#FFFFFF' : p.palette.fg,
-                ...face(p.type, 'display'),
+                width: odd ? '100%' : `calc(50% - ${gap / 2}px)`,
+                minHeight: tile,
+                boxSizing: 'border-box',
+                padding: 30,
+                borderRadius: 32,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                ...s.plate,
+                opacity: s.opacity,
+                transform: `scale(${((0.8 + 0.2 * s.come) * s.scale).toFixed(4)})`,
               }}
             >
-              {option}
-            </span>
-          </div>
-        );
-      })}
+              <span style={{ fontSize: 38, color: s.letter, ...face(p.type, 'label') }}>{LETTERS[i]}</span>
+              <span style={{ fontSize: size, lineHeight: 1.08, color: s.ink, ...face(p.type, 'body') }}>{option}</span>
+            </div>
+          );
+        })}
+      </div>
     </div>
-  </div>
-);
+  );
+};
+
+/** Two panels. True on one side, false on the other, and the frame picks a side. */
+export const VersusTemplate: React.FC<QuizTemplateProps> = (p) => {
+  const panel = 430;
+  const gap = 22;
+  const size = Math.min(
+    ...p.options.map((o) =>
+      fitType(o, { width: (p.box.width - gap) / 2 - 48, height: 150 }, { max: 140, min: 48, family: p.type.display.family }),
+    ),
+  );
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      <div style={{ height: EYEBROW_HEIGHT, display: 'flex' }}>
+        <Eyebrow {...p} />
+      </div>
+      <Question {...p} width={p.box.width} height={p.box.height - EYEBROW_HEIGHT - 52 - panel} max={160} />
+      <div style={{ display: 'flex', gap, height: panel, marginTop: 52 }}>
+        {p.options.map((option, i) => {
+          const s = optionState(p, i);
+          return (
+            <div
+              key={option}
+              style={{
+                flex: 1,
+                borderRadius: 36,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                ...s.plate,
+                opacity: s.opacity,
+                /* They come from opposite sides, because they disagree. */
+                transform: `translateX(${((1 - s.come) * (i === 0 ? -120 : 120)).toFixed(2)}px) scale(${s.scale.toFixed(4)})`,
+              }}
+            >
+              <span style={{ fontSize: size, color: s.ink, ...face(p.type, 'display') }}>{option}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
 
 /** No options. The question, at the size it deserves when it stands alone. */
 export const SpotlightTemplate: React.FC<QuizTemplateProps> = (p) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 34, width: '100%' }}>
-    <Eyebrow index={p.index} total={p.total} palette={p.palette} type={p.type} />
-    <span
-      style={{
-        fontSize: 118,
-        lineHeight: 0.98,
-        letterSpacing: '-0.02em',
-        color: p.palette.fg,
-        opacity: p.rise,
-        transform: `translateY(${(1 - p.rise) * 26}px)`,
-        ...face(p.type, 'display'),
-      }}
-    >
-      {p.question}
-    </span>
+  <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+    <div style={{ height: EYEBROW_HEIGHT, display: 'flex' }}>
+      <Eyebrow {...p} />
+    </div>
+    <Question {...p} width={p.box.width} height={p.box.height - EYEBROW_HEIGHT} max={200} />
   </div>
 );
 
@@ -709,28 +676,3 @@ export const QUIZ_TEMPLATE_COMPONENTS: Record<QuizTemplateId, React.FC<QuizTempl
   spotlight: SpotlightTemplate,
   versus: VersusTemplate,
 };
-
-/**
- * The entrance and reveal progress a template is drawn with.
- *
- * Kept here rather than in each template so five treatments cannot drift into
- * five slightly different senses of "arriving" — the thing that makes an
- * account feel assembled by one hand is that the *timing* is shared even when
- * the composition is not.
- */
-export function useQuizProgress(revealStartSeconds: number) {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const seconds = frame / fps;
-
-  const rise = spring({ frame, fps, config: { damping: 200 }, durationInFrames: Math.round(fps * 0.4) });
-  const reveal =
-    seconds < revealStartSeconds
-      ? 0
-      : interpolate(seconds - revealStartSeconds, [0, 0.45], [0, 1], {
-          extrapolateLeft: 'clamp',
-          extrapolateRight: 'clamp',
-        });
-
-  return { rise, reveal, revealed: seconds >= revealStartSeconds };
-}

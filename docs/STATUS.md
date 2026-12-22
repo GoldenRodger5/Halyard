@@ -1,3 +1,7 @@
+## December 22: video look upgrade (branch, not merged)
+
+The story, quiz, recipe-change and card videos in `packages/render` were redesigned after rendering and critiquing the current output. Full findings, what changed and what is unproven: [VIDEO_LOOK_UPGRADE_20261222.md](VIDEO_LOOK_UPGRADE_20261222.md), decisions §581 to §586. No publication, spend, migration, account or guard change. Creative acceptance remains HOLD for the owner. Next: time the words to the real voice recording.
+
 ## December 7 final production release
 
 Qualified runtime**097a80c6471e33bd259be254eb5515ccd80d22ec**, tree5ce3938a8e769d5c57aa52b2aa5513d18c42dc7a, reached main through normal PR131/132 after capture guard review. All four permanent roles synchronize by contained fast-forward. Vercel**dpl_E2hmGGKdqiL7PfbSsysijUC2zctM READY** and actual health200 report exact097a80c/reachable DB/correct pooler; signin200 and anonymous root/floor/OAuth307 tosignin. Subsequent checkpoint changes are documentation only.
