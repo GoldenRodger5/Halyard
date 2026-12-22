@@ -14417,3 +14417,23 @@ The owner loved Pip episode 1 and asked that the method not be forgotten and wor
 ## §594 · Pip is the host, and the running order waits for the films
 
 The owner withdrew the agreed lineup: make the ideas, choose the order afterwards. He also set the priority (entertaining, then funny, then educational) and asked for stars other than eggs, cliffhangers, and length decided by interest instead of a 25 second limit. Each idea is therefore cut as a small rough first (`--width 270 --samples 3 --step 2`), which takes minutes instead of hours, and only a rough he has watched earns a full render. Rejected: finishing one episode at full quality before showing the next.
+
+## §595 · A marketing plan is written by judgement and held by code
+
+`strategy.ts` refuses a plan whose shares do not add up, whose posts claim a feature the kit lacks, break a platform's limits, repeat a caption across platforms, or mostly ask for something, and any belief with neither a source nor the word guess. The calendar is worked out, not written, and an empty slot is printed as work to make. Rejected: having a model fill a month of posts, which hides the gap between ideas and finished pieces, and extending the RecipeFix schedule, which other apps cannot use.
+
+## §596 · Results are read against the account's own ordinary post
+
+`readResults` compares middles, not averages or records, on the one signal each platform counts, after 72 hours and 100 views, with at least three posts of a kind. Below that it says "too early" and moves nothing. A missing number is null, never zero. The limits (1.5 times, half, three posts) are starting choices, not findings. A test may change one trait only, or the plan is refused.
+
+## §597 · The rules of a play-along film are run, not animated
+
+`playOut` applies each letter rule to the words on the wall and throws unless every rule removes something and exactly one word is left, so a film cannot knock out a word that should have stayed. Recording now stops the page's clock before the first frame: a Sprint timer had been counting the time each screenshot took.
+
+## §598 · Narration is directed inside the model, not bent afterwards
+
+The owner found the narration flat in every film. `voice.py` now reads directions written into the script and applies them to Kokoro's own phoneme lengths, pitch and loudness before it makes sound, by opening the ONNX graph at those three points. A line is spoken in one pass and opened at its silences; speaking phrases separately was tried first and mumbled short words. Rejected: a vocoder over the finished recording, which smears it; Pocket TTS, which dropped words from our lines and needs credit; Supertonic, whose voices had less range in our test and use limits in the licence. Chatterbox could not be downloaded here and remains the one to try if real acting (sighs, laughs) is needed. Kokoro is Apache 2.0. Measured on the same line, pitch range went from 11.5 to 16.6 semitones. No one has judged it by ear yet.
+
+## §599 · A riddle film gives the answer
+
+The first cut of the word histories film left the answer for the comments. The owner wanted a wait and then an explanation, so `think` counts down on screen and a rung can break off the ladder. This replaces the plan to test held-back answers first.

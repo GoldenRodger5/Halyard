@@ -70,6 +70,8 @@ python finish.py episode_NN FINAL VOICE sound.wav episode.mp4
 
 Voices for the current cast: Pip `af_heart` pitch 1.13; tin `bm_fable` 1.08; sack `am_onyx` 0.88. A narrator the owner likes: `am_michael` at speed 0.95.
 
+Direct the delivery inside the lines file: see "Direct it" in the `voice-editor` skill.
+
 Setup is in `docs/PIP_3D_SPEC.md`.
 
 ## 6. Criticise it as other people

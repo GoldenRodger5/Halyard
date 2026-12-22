@@ -23,6 +23,8 @@ export type Step =
   | { do: 'hold'; seconds: number }
   | { do: 'tap'; target: string; film?: boolean; hold?: number }
   | { do: 'type'; target: string; text: string; perKey?: number }
+  /** Backspace over what is there, for a word the app turned down. */
+  | { do: 'erase'; target: string; letters: number; perKey?: number }
   | { do: 'scroll'; by: number; seconds: number }
   /** Name this moment, and note where an element is, for the edit. */
   | { do: 'mark'; name: string; focus?: string };
@@ -85,6 +87,8 @@ export async function record(walk: Walkthrough, outDir: string): Promise<Recordi
   let frame = 0;
   page.on('pageerror', (e) => events.push({ frame, kind: 'error', name: e.message.slice(0, 200) }));
   await page.clock.install({ time: new Date(walk.at) });
+  // Stopped, or a clock inside the app would also count the time each picture takes.
+  await page.clock.pauseAt(new Date(Date.parse(walk.at) + 1000));
 
   const advance = async () => {
     await page.clock.runFor(ms);
@@ -121,6 +125,14 @@ export async function record(walk: Walkthrough, outDir: string): Promise<Recordi
         events.push({ frame, kind: 'key', name: c, rect: (await el.boundingBox()) ?? undefined });
         await page.keyboard.type(c);
         await film(step.perKey ?? 0.1);
+      }
+    } else if (step.do === 'erase') {
+      const el = find(page, step.target);
+      await el.focus();
+      for (let i = 0; i < step.letters; i++) {
+        events.push({ frame, kind: 'key', name: 'Backspace' });
+        await page.keyboard.press('Backspace');
+        await film(step.perKey ?? 0.05);
       }
     } else if (step.do === 'scroll') {
       const n = Math.round(step.seconds * fps);
