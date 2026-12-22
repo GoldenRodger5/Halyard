@@ -2,6 +2,8 @@
 
     python finish.py episode_01 FRAMES VOICE_DIR sound.wav out.mp4 [--step 1]
     python finish.py episode_01 FRAMES VOICE_DIR - still.png --at 20.9
+
+VOICE_DIR may be `-` for a rough cut: captions are then timed by word length.
 """
 import argparse
 import importlib
@@ -29,8 +31,11 @@ def chunks(ep, voices):
     """Split each line into short groups, timed by their share of the audio."""
     out = []
     for i, (at, words) in enumerate(ep.LINES):
-        with wave.open(os.path.join(voices, f'{i:02d}.wav')) as w:
-            length = w.getnframes() / w.getframerate()
+        if voices == '-':  # a rough cut, before anybody has recorded it
+            length = 0.25 + 0.068 * len(words)
+        else:
+            with wave.open(os.path.join(voices, f'{i:02d}.wav')) as w:
+                length = w.getnframes() / w.getframerate()
         ws = words.split()
         cost = [len(w) + 1.5 + (4 if w[-1] in ',.!?' else 0) for w in ws]
         cost[-1] -= 4

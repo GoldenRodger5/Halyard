@@ -8,7 +8,7 @@ import math
 import bpy
 from mathutils import Euler, Matrix, Vector
 
-from kit import Tube, ball, empty, lathe, link, mat, show, tube, _dress
+from kit import TAU, Tube, ball, clamp, empty, lathe, lerp, link, mat, show, smooth, text, tube, _dress
 
 S = 0.62  # every egg in the show is this size
 LEG = 0.34
@@ -16,12 +16,6 @@ LEG = 0.34
 
 def radius(z):
     return 0.80 * math.sqrt(max(0.0, 1 - z * z)) * (1 - 0.17 * z)
-
-
-def skin(x, z, lift=0.0):
-    """The front surface of the shell at (x, z), pushed out by `lift`."""
-    r = radius(z)
-    return (x, -math.sqrt(max(0.0, r * r - x * x)) - lift, z)
 
 
 REST = dict(
@@ -34,6 +28,19 @@ REST = dict(
 
 
 class Egg:
+    radius = staticmethod(radius)  # how wide the body is at each height; other shapes replace it
+
+    def skin(self, x, z, lift=0.0):
+        r = self.radius(z)
+        return (x, -math.sqrt(max(0.0, r * r - x * x)) - lift, z)
+
+    def _shell(self, shell):
+        o = ball((0, 0, 0), 1, shell, self.mid, 96)
+        for v in o.data.vertices:
+            k = 0.80 * (1 - 0.17 * v.co.z)
+            v.co.x *= k
+            v.co.y *= k
+
     def __init__(self, name, shell, band=False, limbs=False, blush=(0.95, 0.42, 0.30)):
         ink = mat('ink', (0.03, 0.018, 0.03), 0.16, coat=1)
         white = mat('eye white', (0.96, 0.96, 0.94), 0.12, coat=1)
@@ -46,14 +53,10 @@ class Egg:
         self.lift = empty(name + ' lift', self.root)
         self.body = empty(name + ' body', self.lift, (0, 0, self.leg))
         self.mid = empty(name + ' mid', self.body, (0, 0, 1))
-        shell_o = ball((0, 0, 0), 1, shell, self.mid, 96)
-        for v in shell_o.data.vertices:
-            k = 0.80 * (1 - 0.17 * v.co.z)
-            v.co.x *= k
-            v.co.y *= k
+        self._shell(shell)
         self.eyes = []
         for side in (-1, 1):
-            c = skin(0.25 * side, 0.13)
+            c = self.skin(0.25 * side, 0.13)
             e = empty('eye', self.mid, c)
             e.rotation_euler = (0, 0, side * 0.16)
             sock = empty('ball', e, (0, 0.05, 0))
@@ -67,7 +70,7 @@ class Egg:
             ball((-0.030, -0.086, -0.050), (0.013, 0.008, 0.015), white, pup, 10)
             brow = Tube(3, 0.034, limb, self.mid, [0.75, 1.1, 0.7])
             self.eyes.append((side, sock, lid, low, pup, brow))
-            ch = ball(skin(side * 0.48, -0.12, -0.012), (0.09, 0.028, 0.055), mat('cheek', blush, 0.6), self.mid, 20)
+            ch = ball(self.skin(side * 0.48, -0.12, -0.012), (0.09, 0.028, 0.055), mat('cheek', blush, 0.6), self.mid, 20)
             ch.rotation_euler = (0, 0, side * 0.62)
         self.line = Tube(5, 0.026, ink, self.mid, [0.7, 1, 1, 1, 0.7])
         self.mouth = self._patch(mat('mouth', (0.10, 0.012, 0.02), 0.6))
@@ -112,7 +115,7 @@ class Egg:
             for i in range(u + 1):
                 a = -math.cos(math.pi * i / u)
                 z = top_edge(a) + (bottom_edge(a) - top_edge(a)) * j / v
-                co += skin(x0 + w * a, z, lift if on else -0.2)
+                co += self.skin(x0 + w * a, z, lift if on else -0.2)
         o.data.vertices.foreach_set('co', co)
         o.data.update()
 
@@ -138,7 +141,7 @@ class Egg:
             h = 0.43 + 0.05 * (k - 1) * 4 + 0.10 * p['browh']
             ang = p['browr'] if side > 0 and p['browr'] is not None else p['browa']
             pts = [(side * 0.11, h - 0.085 * ang), (side * 0.25, h + 0.045), (side * 0.40, h + 0.070 * ang - 0.01)]
-            brow.set([skin(x, min(z, 0.86), 0.032) for x, z in pts])
+            brow.set([self.skin(x, min(z, 0.86), 0.032) for x, z in pts])
         # Mouth
         w, z0, x0, sm, op = p['mw'], p['mz'], p['mx'], p['smile'], p['open']
 
@@ -149,7 +152,7 @@ class Egg:
             return upper(a) - 0.36 * op * math.sqrt(max(0.0, 1 - a * a))
 
         isopen = op > 0.03
-        self.line.set([skin(x0 + w * a, upper(a), 0.012 if not isopen else -0.1) for a in (-1, -0.5, 0, 0.5, 1)])
+        self.line.set([self.skin(x0 + w * a, upper(a), 0.012 if not isopen else -0.1) for a in (-1, -0.5, 0, 0.5, 1)])
         self._lay(self.mouth, upper, lower, w, x0, 0.012, isopen)
         mid = lambda a: lower(a) + min(0.10, 0.17 * op) * math.sqrt(max(0.0, 1 - a * a))
         self._lay(self.tongue, mid, lower, w * 0.72, x0, 0.02, isopen and op > 0.2)
@@ -201,6 +204,61 @@ def reach(p, point):
     root = Matrix.LocRotScale((p.get('x', 0), p.get('y', 0), p.get('z', 0)), Euler((0, 0, p.get('yaw', 0))), (S, S, S))
     v = (root @ body @ Matrix.Translation((0, 0, 1))).inverted() @ Vector(point)
     return (v.x, v.y, v.z)
+
+
+class Tin(Egg):
+    """A tin of chickpeas. The same face as the eggs, on a cylinder."""
+
+    radius = staticmethod(lambda z: 0.70)
+
+    def _shell(self, shell):
+        steel = mat('steel', (0.62, 0.60, 0.57), 0.22, metal=1)
+        lathe([(0, -1), (0.70, -1), (0.73, -0.97), (0.70, -0.93), (0.69, -0.90), (0.69, 0.84), (0.70, 0.88), (0.73, 0.92), (0.70, 0.95), (0.64, 0.94), (0.63, 0.6), (0, 0.6)], steel, self.mid)
+        lathe([(0.695, -0.84), (0.70, -0.82), (0.70, 0.74), (0.695, 0.76)], shell, self.mid)
+        for z in (-0.74, 0.66):
+            lathe([(0.703, z - 0.03), (0.703, z + 0.03)], mat('label band', (0.95, 0.80, 0.42), 0.6), self.mid)
+        self.inside = lathe([(0, 0.02), (0.62, 0)], mat('brine', (0.80, 0.62, 0.30), 0.08, coat=1), self.mid, (0, 0, 0.74))
+        pea = mat('chickpea', (0.80, 0.56, 0.26), 0.55, sss=0.15, bump=(9, 0.3))
+        for x, y in ((0, 0), (0.33, 0.1), (-0.32, 0.14), (0.1, -0.34), (-0.2, -0.3), (0.05, 0.36), (0.38, -0.22)):
+            ball((x, y, 0.77), (0.17, 0.17, 0.15), pea, self.mid, 20)
+        self.top = lathe([(0, 0.02), (0.60, 0.02), (0.68, 0.04), (0.68, 0), (0, 0)], steel, self.mid, (0, 0.66, 1.55))
+        self.top.rotation_euler = (1.25, 0, 0)  # peeled back, like a hat blown open
+
+
+def _sack(z):
+    if z > 0.66:  # tied at the neck, open above it
+        return 0.40 + 0.40 * (1 - math.sin(clamp((z - 0.66) / 0.16) * math.pi / 2)) + 0.20 * smooth(z, 0.84, 1.05)
+    return 0.80 + 0.06 * math.cos(2.2 * z + 0.9)
+
+
+class Sack(Egg):
+    """A flour sack: heavy, soft at the corners, sure of itself."""
+
+    radius = staticmethod(_sack)
+
+    def skin(self, x, z, lift=0.0):  # squarer than an egg, so the face lies flatter
+        r = self.radius(z)
+        return (x, -max(0.0, r ** 4 - x ** 4) ** 0.25 - lift, z)
+
+    def _shell(self, shell):
+        hs = [k / 24 for k in range(-23, 27)]
+        o = lathe([(0, -1), (0.62, -1)] + [(_sack(z), z) for z in hs] + [(0.50, 1.02), (0.30, 0.86), (0, 0.84)], shell, self.mid, seg=96)
+        for v in o.data.vertices:
+            x, y, z = v.co
+            r = math.hypot(x, y)
+            if r < 1e-6:
+                continue
+            a = math.atan2(y, x)
+            square = (abs(math.cos(a)) ** 4 + abs(math.sin(a)) ** 4) ** -0.25
+            body = 1 - smooth(z, 0.50, 0.74)
+            folds = 1 + 0.10 * math.cos(9 * a) * smooth(z, 0.55, 0.78)
+            v.co.x, v.co.y = x * lerp(1, square, body) * folds, y * lerp(1, square, body) * folds
+        rope = mat('twine', (0.62, 0.13, 0.06), 0.8)
+        for z in (0.80, 0.86):
+            tube([(0.47 * math.cos(q), 0.47 * math.sin(q), z) for q in [TAU * k / 16 for k in range(17)]], 0.045, rope, self.mid)
+        for e in (-0.35, 0.28):
+            tube([(0.05, -0.47, 0.83), (e, -0.58, 0.72), (e * 1.5, -0.62, 0.50)], 0.035, rope, self.mid)
+        text('FLOUR', 0.40, mat('sack ink', (0.10, 0.17, 0.32), 0.9), self.mid, (0, 0.89, -0.40), 'lilita-one', 'CENTER', (math.pi / 2, 0, math.pi))
 
 
 class Mitt:

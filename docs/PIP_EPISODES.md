@@ -18,25 +18,30 @@ That is the engine: **the stakes are silly, the fix is true.** Pip needs the sub
 
 Ep 1: mitt lifts an egg out; scooting along the carton; night sneak past the clock; pushing a card over; crossing out a line with a pencil as tall as Pip; stirring by running round a bowl; gloop string; mitt stopping mid-air; cut to black on the last word.
 
+Ep 2: looking up out of a bowl; a bowl stuck to a whisk; pouring from a height; a kick; one breath out per payment; flying round on a whisk; a bowl turned over a head; hats landing in a row; something big turning round behind Pip.
+
 ## 1. The List (built)
 
 At eight every morning someone goes. Pip is next, finds the pancake card, and learns that a recipe is a list and a list can be changed. Flax and water. Nobody at breakfast notices. The page turns: meringue, four egg whites. "Just the whites?"
 
-## 2. Just the Whites
+## 2. Just the Whites (rough cut built, waiting for voices)
 
 Fix: chickpea water whips like egg white. Egg-free, vegan.
 
+The opening changed from the first script. It used to count empty shells, which only worked for someone who had seen episode 1. Now one sentence carries the whole problem.
+
 | Seen | Said |
 |---|---|
-| Four clean, empty shells in a row, tops off like hats. Pip counts them, then counts again and is in the count | PIP: Just the whites. As if that's better. |
-| Pip beats flax gloop at full speed. It climbs the whisk and hugs it | PIP: Flax holds on. It does not let go. |
-| A tin of chickpeas is being drained. The water runs for the sink | PIP: What's that? TIN: That's just what they float in. |
-| Pip slides a bowl under the stream with a foot, not looking away from the tin | PIP: ...Float. |
-| Two tablespoons for each white, eight in the bowl, a pinch of cream of tartar like snow | PIP: Two spoons is one white. I need four whites. I need eight spoons. |
-| Whisk seen from inside the bowl. Water, then froth, then cloud | (no words, the music climbs) |
-| The bowl is turned over above Pip's head. Everyone in the carton looks away. Nothing falls | PIP: That's how you know. |
-| Meringues come out. The four shells are now wearing one each | PIP: Nobody was harmed. TIN: I was. |
-| Behind Pip, a flour sack turns round, slowly | SACK: Cute. Now try it without me. |
+| From the bottom of a bowl, looking up. Five eggs lean over the rim. Each looks at the next, all the way round, then all five are gone | PIP: Meringue. Four egg whites. There are five of us. |
+| Pip lifts the whisk out of the flax. The bowl comes up with it | PIP: Flax is glue. I need a cloud. |
+| A tin on a high step pours its water down a drain, chatting | PIP: What's that? TIN: This? Just what chickpeas float in. |
+| Close on Pip | PIP: Float... |
+| The bowl is kicked under the stream | (no words) |
+| Four eggs on a step, holding their breath. Every two spoons, one breathes out | PIP: Two spoons is one egg white. Four whites, eight spoons. |
+| The whisk speeds up until Pip is flying round on the handle. Water, froth, cloud | PIP: Now whisk. Keep whisking. |
+| The bowl goes over Pip's head, mouth towards us. Everyone looks away. Nothing falls | PIP: There's only one way to check. That's a cloud. |
+| Four meringues land on four heads, one at a time | PIP: Four whites. Zero eggs. TIN: I feel lighter. |
+| A flour sack behind Pip turns round, slowly | SACK: Cute. Now try it without me. |
 
 Sources: King Arthur, a guide to aquafaba: "2 tablespoons of aquafaba is equivalent to about 1 egg white", and "Just 1/8 teaspoon [cream of tartar] per 2 tablespoons aquafaba does the trick." https://www.kingarthurbaking.com/blog/2020/08/26/a-guide-to-aquafaba
 Question: What do you pour down the sink that you shouldn't?
@@ -133,4 +138,4 @@ Question: Send Pip a recipe. What should it fix?
 
 ## What to build next
 
-Episode 2 reuses the kitchen, Pip, the bowl and the whisk rig. New: the tin, the foam, the sack's reveal. Build it only after the owner has watched episode 1, because the voice and the pace will carry through every episode.
+Episode 2 is staged from start to finish in `scene3d/episode_02.py`, with captions timed by word length. What is left, in order: the owner's answer on Pip's voice, voices for Pip, the tin and the sack, shot lengths moved to fit them, sound, and the full render (about two hours).

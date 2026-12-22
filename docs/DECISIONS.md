@@ -14405,3 +14405,7 @@ Slides are layouts that change from one to the next (`climb`, `shelf`, `paper`) 
 ## §591 · Pip episodes are Python, and the stakes carry the lesson
 
 An episode file holds its own shots; the JSON scene plan in the first spec was dropped as a worse programming language. The premise is that Pip is next on the menu, so each substitution is survival, not a tip. RecipeFix is named in one episode of seven.
+
+## §592 · Every Pip episode opens on a problem a stranger can follow
+
+Episode 2 was written to open on empty shells, which only worked after episode 1. It now opens from the bottom of a bowl with "Four egg whites. There are five of us." Most people will meet the series in the middle, so no opening may depend on an earlier episode. The other characters share the eggs' face code (`Egg.radius`, `Egg.skin`), so a new character is a new outline, not a new rig. Silent cuts are timed by word length and are not a judgment of the final pace.
