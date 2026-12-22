@@ -3,6 +3,7 @@
 Everything here is made from scratch at run time, so the repository holds no
 model files and nothing needs a licence beyond the two OFL fonts in `fonts/`.
 """
+import json
 import math
 import os
 
@@ -72,14 +73,52 @@ def hop(t, a, b, height):
     return 0.0 if u <= 0 or u >= 1 else height * 4 * u * (1 - u)
 
 
+class Mouths:
+    """Lips that follow the recording. `say(t, who)` is 0 shut to 1 wide."""
+
+    def __init__(self, episode, lines, speakers, lead='pip'):
+        with open(os.path.join(HERE, episode + '.mouth.json')) as f:
+            self.lines = [(at, speakers.get(i, lead), m) for i, ((at, _), m) in enumerate(zip(lines, json.load(f)))]
+
+    def __call__(self, t, who='pip'):
+        for at, name, m in self.lines:
+            k = (t - at) * 24
+            if name == who and 0 <= k < len(m) - 1:
+                i = int(k)
+                return m[i] + (m[i + 1] - m[i]) * (k - i)
+        return 0.0
+
+
 # ── Materials ─────────────────────────────────────────────────────────────
 _mats = {}
+LOOK = 'glossy'
+
+
+def use_look(name):
+    """Dress everything made after this in one finish: 'glossy' toy, hand-pressed
+    'clay', or 'pebbled' like leather. Call it before the Stage is built."""
+    global LOOK
+    assert name in ('glossy', 'clay', 'pebbled'), name
+    LOOK = name
+    _mats.clear()
+
+
+def _finish(name, rough, coat, bump, sheen, metal, emit):
+    # Eyes stay wet in every finish. It is what keeps a face alive.
+    if LOOK == 'glossy' or emit or metal or name in ('ink', 'eye white'):
+        return rough, coat, bump, sheen
+    if LOOK == 'clay':  # matt, with the dents fingers leave
+        return max(rough, 0.62), 0.0, bump if bump and bump[0] > 20 else (3.2, 0.55), 0.0
+    return 0.97, 0.0, (55, 1.0), 0.12
+
+
 
 
 def mat(name, color, rough=0.5, sss=0.0, metal=0.0, emit=0.0, coat=0.0, alpha=1.0, bump=None, vary=None, sheen=0.0):
     """`bump` = (scale, strength); `vary` = (scale, other colour, sharpness, stretch)."""
     if name in _mats:
         return _mats[name]
+    rough, coat, bump, sheen = _finish(name, rough, coat, bump, sheen, metal, emit)
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree

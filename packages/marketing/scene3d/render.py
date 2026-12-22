@@ -16,6 +16,7 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kit  # noqa: E402
 
 
 def setup(width, samples):
@@ -52,9 +53,11 @@ def main():
     a.add_argument('--at', help='seconds, comma separated')
     a.add_argument('--shots', help='shot names, comma separated')
     a.add_argument('--step', type=int, default=1)
+    a.add_argument('--look', default='glossy', help='glossy, clay or pebbled: the finish on everything')
     a.add_argument('--part', default='0/1', help='n/m: draw every m-th frame, starting at n')
     o = a.parse_args()
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    kit.use_look(o.look)
     ep = importlib.import_module(o.episode)
     sc, cam = setup(o.width, o.samples)
     stage = ep.Stage()

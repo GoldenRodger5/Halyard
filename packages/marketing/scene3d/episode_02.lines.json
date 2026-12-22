@@ -1,0 +1,4 @@
+[["Meringue. Four egg whites.", 0.84], ["There are five of us.", 0.80], ["Flax is glue.", 0.78], ["I need a cloud.", 0.80], ["What's that?", 0.82],
+ ["This? Just what chickpeas float in.", 0.98, "bm_fable", 1.08],
+ ["Float...", 0.68], ["Two spoons is one egg white.", 0.84], ["Four whites, eight spoons.", 0.84], ["Now whisk!", 0.84], ["Keep whisking!", 0.86], ["There's only one way to check.", 0.82], ["That's a cloud.", 0.78], ["Four whites. Zero eggs!", 0.82],
+ ["I feel lighter.", 0.90, "bm_fable", 1.08], ["Cute.", 0.80, "am_onyx", 0.88], ["Now try it, without me.", 0.86, "am_onyx", 0.88]]

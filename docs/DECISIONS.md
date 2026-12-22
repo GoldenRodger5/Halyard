@@ -14410,14 +14410,18 @@ An episode file holds its own shots; the JSON scene plan in the first spec was d
 
 Episode 2 was written to open on empty shells, which only worked after episode 1. It now opens from the bottom of a bowl with "Four egg whites. There are five of us." Most people will meet the series in the middle, so no opening may depend on an earlier episode. The other characters share the eggs' face code (`Egg.radius`, `Egg.skin`), so a new character is a new outline, not a new rig. Silent cuts are timed by word length and are not a judgment of the final pace.
 
-## §593 · A marketing plan is written by judgement and held by code
+## §593 · The animation lane is a skill, and characters are outlines
+
+The owner loved Pip episode 1 and asked that the method not be forgotten and work for other characters, looks and apps. `animated-series` holds the method: story engine, writing rules, acting rules, order of work, critique. A character is a subclass of `Egg` with its own outline, a series has its own set file, and `--look` changes the finish. Proved with `sample_ledge.py`, which shares nothing with the kitchen. Rejected: a generic scene format, for the reason in §591. Known limit: a full episode still takes hours to draw on four cores.
+
+## §594 · A marketing plan is written by judgement and held by code
 
 `strategy.ts` refuses a plan whose shares do not add up, whose posts claim a feature the kit lacks, break a platform's limits, repeat a caption across platforms, or mostly ask for something, and any belief with neither a source nor the word guess. The calendar is worked out, not written, and an empty slot is printed as work to make. Rejected: having a model fill a month of posts, which hides the gap between ideas and finished pieces, and extending the RecipeFix schedule, which other apps cannot use.
 
-## §594 · Results are read against the account's own ordinary post
+## §595 · Results are read against the account's own ordinary post
 
 `readResults` compares middles, not averages or records, on the one signal each platform counts, after 72 hours and 100 views, with at least three posts of a kind. Below that it says "too early" and moves nothing. A missing number is null, never zero. The limits (1.5 times, half, three posts) are starting choices, not findings. A test may change one trait only, or the plan is refused.
 
-## §595 · The rules of a play-along film are run, not animated
+## §596 · The rules of a play-along film are run, not animated
 
 `playOut` applies each letter rule to the words on the wall and throws unless every rule removes something and exactly one word is left, so a film cannot knock out a word that should have stayed. Recording now stops the page's clock before the first frame: a Sprint timer had been counting the time each screenshot took.
