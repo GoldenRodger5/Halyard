@@ -14422,6 +14422,10 @@ RecipeFix edits a recipe, so its film has a printed recipe on a table and a red 
 
 The owner found the narration monotone. Directed lines with real pauses run about a third longer than flat ones, so the RecipeFix film was given three more seconds. A 3D shot now carries `drawn` (when it starts on its own render clock) and can sit later in the film; a phone shot can hold a still moment of the recording (`holds`); the pen's sounds move with their shot. `quiet` drops the band to one soft chord before the line that matters. Rejected: speeding the voice up to fit the picture, and `loudnorm` on the finished mix, which can lift the music in a pause and undo it. The mix gets one gain and a limiter.
 
+## §603 · Each film picks its own band, and a typed card can stand in for a cookbook page
+
+The owner noticed every demo sharing one voice and one background. `band` in a film script now picks what plays (`kitchen` or `guitar`), and the narrator is chosen per app. `paper_page.Card` draws an old typed recipe card. It is typed, not handwritten, because RecipeFix does not promise to read handwriting. Rough cuts draw every second 3D frame at half size, so the owner can react before the full render.
+
 ## §593 · The animation lane is a skill, and characters are outlines
 
 The owner loved Pip episode 1 and asked that the method not be forgotten and work for other characters, looks and apps. `animated-series` holds the method: story engine, writing rules, acting rules, order of work, critique. A character is a subclass of `Egg` with its own outline, a series has its own set file, and `--look` changes the finish. Proved with `sample_ledge.py`, which shares nothing with the kitchen. Rejected: a generic scene format, for the reason in §591. Known limit: a full episode still takes hours to draw on four cores.

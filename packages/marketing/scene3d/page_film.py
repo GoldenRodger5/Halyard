@@ -14,10 +14,10 @@ import os
 import random
 
 import bpy
-from mathutils import Vector
+from mathutils import Euler, Vector
 
-from kit import Tube, ball, box, empty, lathe, mat, track
-from paper_page import H, W, Ink, Page
+from kit import ball, box, empty, lathe, mat, track, tube
+from paper_page import H, W, Card, Ink, Page
 
 FILM = json.load(open(os.environ['PAGE_FILM']))
 FPS = 30
@@ -79,13 +79,13 @@ class Stage:
         sc.view_settings.view_transform = 'Standard'
         sc.view_settings.look = 'None'
         sc.view_settings.exposure = 0
-        self.page = Page(FILM['page'], FILM['fonts'])
+        self.page = (Card if FILM['page'].get('kind') == 'card' else Page)(FILM['page'], FILM['fonts'])
         self.ink = Ink(self.page, FILM['edits'])
         self.light()
         plane = lambda s, m, z: (bpy.ops.mesh.primitive_plane_add(size=s, location=(0, 0, z)), bpy.context.object.data.materials.append(m))
         plane(14, wood(), -0.01)
         self.sheet()
-        self.crumbs()
+        {'cook': self.crumbs, 'bake': self.baking}[FILM.get('dressing', 'cook')]()
         self.pen_parts()
         self.phone_parts()
 
@@ -151,9 +151,48 @@ class Stage:
         nt.links.new(bp.outputs[0], b.inputs['Normal'])
         b.inputs['Roughness'].default_value = 0.72
         me.materials.append(mt)
+        if FILM['page'].get('kind') == 'card':
+            return
         # The rest of the book, under it.
         for i, (dx, rot) in enumerate([(0.02, 0.008), (-0.015, -0.006)]):
             box((dx, -0.02 - i * 0.01, -0.001 - i * 0.004), (W * U, H * U, 0.004), mat('under', (0.85, 0.79, 0.68), 0.8), 0, None, (0, 0, rot))
+
+    def baking(self):
+        """What banana bread leaves on a table: the fruit, a photo of the loaf, a dusting of flour."""
+        m = bpy.data.materials.new('snapshot')
+        m.use_nodes = True
+        t = m.node_tree.nodes.new('ShaderNodeTexImage')
+        t.image = bpy.data.images.load(FILM['snapshot']['file'])
+        b = m.node_tree.nodes['Principled BSDF']
+        m.node_tree.links.new(t.outputs[0], b.inputs['Base Color'])
+        b.inputs['Roughness'].default_value = 0.28
+        g = empty('snapshot')
+        box((0, 0, 0), (1.06, 0.81, 0.005), mat('border', (0.9, 0.87, 0.8), 0.5), 0, g)
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0.0032))
+        p = bpy.context.object
+        p.scale, p.parent = (0.98, 0.735, 1), g
+        p.data.materials.append(m)
+        x, y, turn = FILM['snapshot']['lies']
+        g.location, g.rotation_euler = at(x, y, 0.045), (0, math.radians(-1.5), math.radians(turn))
+        skin = mat('banana', (0.80, 0.50, 0.045), 0.45, sss=0.1, vary=(7, (0.10, 0.045, 0.012), 0.13, (1, 1, 2.2)), bump=(6, 0.1))
+        tip = mat('banana tip', (0.05, 0.03, 0.015), 0.8)
+        for x, y, turn, flip in FILM.get('bananas', []):
+            c = at(x, y)
+            pts, n = [], 11
+            for i in range(n):
+                a = math.radians(-62 + 124 * i / (n - 1))
+                q = Vector((0.72 * math.sin(a), flip * (0.72 * math.cos(a) - 0.6), 0))
+                q.rotate(Euler((0, 0, math.radians(turn))))
+                pts.append((c.x + q.x, c.y + q.y, 0.125))
+            tube(pts, 0.125, skin, None, [0.16, 0.34, 0.72, 0.95, 1, 1, 1, 0.95, 0.8, 0.45, 0.2])
+            tube([pts[-1], tuple(2 * a - b for a, b in zip(pts[-1], pts[-2]))], 0.03, tip)
+        r, flour = random.Random(8), mat('flour', (0.86, 0.82, 0.74), 1)
+        for _ in range(420):
+            # A pinch beside the card, thinning out.
+            a, k = r.uniform(0, math.tau), abs(r.gauss(0, 0.24))
+            x, y = 1.42 + k * math.cos(a), -0.5 + 1.5 * k * math.sin(a)
+            s = r.uniform(0.002, 0.008)
+            ball((x, y, (curl(x, y) if abs(x) < W * U / 2 else 0) + s * 0.4), (s * 1.3, s, s * 0.6), flour, None, 6)
 
     def crumbs(self):
         r = random.Random(11)

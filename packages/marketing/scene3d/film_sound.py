@@ -2,9 +2,9 @@
 
     python film_sound.py plan.json out.wav
 
-Under the voice: a small kitchen band (plucked bass, marimba, soft pad) that
-leaves room, thins out for the quiet line, and runs up the scale with the pen
-when it races down the page.
+`band` picks what plays under the voice, so films do not all sound alike:
+`kitchen` is quick (bass, marimba, pad) and runs up the scale with the pen;
+`guitar` is one guitar and a clock in a quiet room. Both stop for `quiet`.
 """
 import json
 import re
@@ -14,7 +14,7 @@ import wave
 
 import numpy as np
 
-from sound import SR, celesta, clack, marimba, noise, pad, pizz, pop, read, secs, thump, tick, whoosh
+from sound import SR, celesta, clack, hz, marimba, noise, pad, pizz, pop, read, rng, secs, thump, tick, whoosh
 
 BEAT = 60 / 104
 # F, Dm, Bb, C: warm, never sad. (bass, chord)
@@ -29,31 +29,9 @@ def nib(length, seed):
     return noise(n, 1800, 6500) * (0.6 + 0.4 * np.sin(2 * np.pi * (13 + seed % 5) * t + seed)) * np.minimum(1, np.minimum(t / 0.012, (length - t) / 0.03)).clip(0)
 
 
-def main():
-    plan = json.load(open(sys.argv[1]))
+def kitchen(plan, put, music, fx, quick):
+    """Plucked bass, marimba and a soft pad at 104: quick, bright, busy hands."""
     total, end, cuts = plan['seconds'], plan['end'], plan['cuts']
-    fx, music, talk = (np.zeros(secs(total + 3)) for _ in range(3))
-
-    def put(bus, t, x, g=1.0):
-        i = secs(max(0, t))
-        x = x[: len(bus) - i]
-        bus[i:i + len(x)] += g * x
-
-    quick = [e for e in plan['edits'] if e['do'] == 'write' and e['takes'] < 0.12]
-    for k, e in enumerate(plan['edits']):
-        if e['takes'] < 0.05:
-            continue
-        put(fx, e['at'], nib(max(0.09, e['takes']), k), 0.75 if e['do'] == 'write' else 1.1)
-    for k, e in enumerate(quick):
-        put(music, e['at'], marimba(RUN[k % len(RUN)], 0.8), 0.85)
-        put(fx, e['at'], tick(0.6), 0.5)
-    for t in plan['taps']:
-        put(fx, t, pop(480, 0.8), 0.8)
-        put(fx, t, clack(0.35, 900), 0.5)
-    for c in cuts[1:]:
-        put(fx, c - 0.16, whoosh(0.36, 300, 2600, 0.7), 0.7)
-        put(music, c, thump(0.7), 0.5)
-
     racing = (quick[0]['at'], quick[-1]['at'] + 0.2) if quick else (0, 0)
     hush = plan.get('quiet') or (0, 0)
     b, t = 0, 0.0
@@ -78,6 +56,95 @@ def main():
     for j, n in enumerate([65, 69, 72, 77]):
         put(music, end + 0.1 * j, celesta(n, 0.8), 0.55)
     put(music, end, pizz(41, 1.0), 0.8)
+
+
+def nylon(note, vel=1.0, length=2.6):
+    """A gut string near the sound hole: soft attack, long ring, a little wood under it."""
+    n, p = secs(length), int(SR / hz(note))
+    buf = rng.uniform(-1, 1, p)
+    k = 9 if note < 55 else 6
+    buf = np.convolve(np.r_[buf[-k:], buf], np.ones(k + 1) / (k + 1), 'valid')
+    # Plucked a sixth of the way along: that harmonic and its multiples go missing.
+    buf = buf - 0.9 * np.roll(buf, max(1, p // 6))
+    out, keep = np.empty(n), 0.9975 if note < 55 else 0.996
+    for i in range(0, n, p):
+        m = min(p, n - i)
+        out[i:i + m] = buf[:m]
+        buf = keep * (0.62 * buf + 0.38 * np.roll(buf, 1))
+    t = np.arange(n) / SR
+    body = 0.16 * np.sin(2 * np.pi * 98 * t) * np.exp(-26 * t)
+    fade = np.minimum(1, (length - t) / 0.25)
+    return vel * (out / (np.abs(out).max() + 1e-9) * np.minimum(1, t / 0.003) + body) * fade
+
+
+def guitar(plan, put, music, fx, quick):
+    """One guitar picking a slow waltz in a quiet kitchen, with a clock on the wall.
+
+    In the hush the guitar stops and only the clock is left.
+    """
+    total, end = plan['seconds'], plan['end']
+    hush = plan.get('quiet') or (0, 0)
+    # G, Em, C, D over their roots, and a tune that only leans on the chord.
+    bars = [(43, (59, 62, 67), 71), (47, (59, 62, 67), 74), (40, (59, 64, 67), 71), (45, (60, 64, 69), 72), (48, (60, 64, 67), 76), (48, (60, 64, 67), 74), (50, (57, 62, 66), 69), (50, (60, 62, 66), 66)]
+    beat = 60 / 92
+    room = noise(secs(total + 1), 90, 420)
+    put(fx, 0, room, 0.05)
+    t, b = 0.0, 0
+    while t < end - 0.1:
+        root, chord, tune = bars[b % len(bars)]
+        for k, note in enumerate([root, chord[0], chord[1], chord[2], chord[1], chord[0]]):
+            at = t + k * beat / 2 + rng.uniform(-0.008, 0.012)
+            if hush[0] <= at < hush[1] or at >= end - 0.1:
+                continue
+            put(music, at, nylon(note, (0.85 if k == 0 else 0.5) * rng.uniform(0.88, 1.08)), 0.8)
+            if k == 0 and at > 1.5:
+                put(music, at + 0.012, nylon(tune, 0.62), 0.8)
+            if k == 4 and b % 2 and at > 1.5:
+                put(music, at, nylon(tune - (2 if tune in (76, 74, 69) else 0), 0.42), 0.8)
+        t, b = t + 3 * beat, b + 1
+    for s in np.arange(0.4, total, 1.0):
+        near = hush[0] - 0.2 < s < hush[1] + 0.3
+        put(fx, s, tick(0.9 if near else 0.22), 1.0)
+        if near:
+            put(fx, s, clack(0.16, 2100), 1.0)
+    for j, note in enumerate([43, 50, 55, 59, 62, 67, 71]):
+        put(music, end + 0.055 * j, nylon(note, 0.8, 3.6), 0.85)
+
+
+BANDS = {'kitchen': kitchen, 'guitar': guitar}
+
+
+def main():
+    plan = json.load(open(sys.argv[1]))
+    total, cuts = plan['seconds'], plan['cuts']
+    fx, music, talk = (np.zeros(secs(total + 3)) for _ in range(3))
+
+    def put(bus, t, x, g=1.0):
+        i = secs(max(0, t))
+        x = x[: len(bus) - i]
+        bus[i:i + len(x)] += g * x
+
+    quick = [e for e in plan['edits'] if e['do'] == 'write' and e['takes'] < 0.12]
+    for k, e in enumerate(plan['edits']):
+        if e['takes'] < 0.05:
+            continue
+        put(fx, e['at'], nib(max(0.09, e['takes']), k), 0.75 if e['do'] == 'write' else 1.1)
+    for k, e in enumerate(quick):
+        put(music, e['at'], marimba(RUN[k % len(RUN)], 0.8), 0.85)
+        put(fx, e['at'], tick(0.6), 0.5)
+    for t in plan['taps']:
+        put(fx, t, pop(480, 0.8), 0.8)
+        put(fx, t, clack(0.35, 900), 0.5)
+    for c in cuts[1:]:
+        soft = plan.get('band') == 'guitar'
+        put(fx, c - 0.16, whoosh(0.36, 300, 2600, 0.7), 0.25 if soft else 0.7)
+        if not soft:
+            put(music, c, thump(0.7), 0.5)
+    for t in plan.get('shutters', []):
+        put(fx, t, clack(0.9, 2600), 1.0)
+        put(fx, t + 0.07, clack(0.7, 1700), 1.0)
+
+    BANDS[plan.get('band', 'kitchen')](plan, put, music, fx, quick)
 
     for line in plan['voice']:
         x = read(line['file'])

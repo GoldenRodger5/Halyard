@@ -35,6 +35,8 @@ export interface AppFilmProps {
   /** Small print that keeps the film honest, such as a wait that was cut. */
   notes: Array<{ from: number; to: number; text: string }>;
   end: { from: number; logo: string; line: string; url: string };
+  /** Frames where a photo is taken. */
+  flashes: number[];
   audio: string | null;
   frames: number;
 }
@@ -112,6 +114,9 @@ export const AppFilm: React.FC<AppFilmProps> = (p) => {
         <div key={n.from} style={{ position: 'absolute', left: 0, right: 0, top: 1490, textAlign: 'center', opacity: interpolate(f, [n.from, n.from + 6, n.to - 6, n.to], [0, 1, 1, 0], clamp) }}>
           <span style={{ display: 'inline-block', padding: '12px 30px 15px', borderRadius: 40, background: `${look.ink}e0`, color: look.paper, fontFamily: 'AppAccent', fontStyle: look.accent.italic ? 'italic' : 'normal', fontSize: 40 }}>{n.text}</span>
         </div>
+      ))}
+      {p.flashes.map((at) => (
+        <AbsoluteFill key={at} style={{ background: '#fff', opacity: interpolate(f, [at - 1, at, at + 9], [0, 0.92, 0], clamp) }} />
       ))}
       {f >= end.from && (
         <AbsoluteFill>

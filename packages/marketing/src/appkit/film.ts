@@ -39,6 +39,10 @@ export interface FilmScript {
   end: { at: number; line: string };
   /** A stretch where the band drops to one soft chord, so the line after it lands. */
   quiet?: [number, number];
+  /** What plays under the voice (scene3d/film_sound.py). Films should not all sound alike. */
+  band?: 'kitchen' | 'guitar';
+  /** Seconds where a photo is taken: a flash and a shutter. */
+  shutters?: number[];
   seconds: number;
 }
 
@@ -105,7 +109,7 @@ export async function makeFilm(scriptFile: string, outDir: string, stills: numbe
     return x.phone ? [] : edits.filter((e) => e.at >= start && e.at < start + x.to - x.from).map((e) => ({ ...e, at: e.at + x.from - start }));
   });
   const plan = path.join(s.dir, 'sound.json');
-  writeFileSync(plan, JSON.stringify({ seconds: script.seconds, end: script.end.at, cuts: script.shots.map((x) => x.from), taps: shots.flatMap((x) => (x.kind === 'phone' ? x.taps.map((t) => t.frame / FPS) : [])), edits: heard, quiet: script.quiet, voice }));
+  writeFileSync(plan, JSON.stringify({ seconds: script.seconds, end: script.end.at, cuts: script.shots.map((x) => x.from), taps: shots.flatMap((x) => (x.kind === 'phone' ? x.taps.map((t) => t.frame / FPS) : [])), edits: heard, quiet: script.quiet, band: script.band, shutters: script.shutters, voice }));
   execFileSync(process.env.HALYARD_PYTHON || 'python3', [path.join(REPO_ROOT, 'packages/marketing/scene3d/film_sound.py'), plan, path.join(s.pub, 'mix.wav')], { stdio: 'inherit' });
 
   const { look } = kit;
@@ -125,6 +129,7 @@ export async function makeFilm(scriptFile: string, outDir: string, stills: numbe
     captions: script.captions.map((c, i) => ({ from: i === 0 ? -(c.text.split(' ').length * 2 + 14) : fr(c.at), to: fr(c.to ?? script.captions[i + 1]?.at ?? script.end.at), text: c.text, hot: c.hot, size: c.size })),
     notes: (script.notes ?? []).map((n) => ({ from: fr(n.from), to: fr(n.to), text: n.text })),
     end: { from: fr(script.end.at), logo: 'app/logo.png', line: script.end.line, url: kit.url },
+    flashes: (script.shutters ?? []).map(fr),
     audio: 'mix.wav',
     frames,
   };

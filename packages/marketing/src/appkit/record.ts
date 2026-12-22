@@ -24,6 +24,8 @@ export type Step =
   | { do: 'tap'; target: string; film?: boolean; hold?: number }
   | { do: 'type'; target: string; text: string; perKey?: number }
   | { do: 'scroll'; by: number; seconds: number }
+  /** Hand a file to an upload field, as the camera or the photo library would. */
+  | { do: 'file'; target: string; file: string }
   /** Bring an element to a height on screen (0 top, 1 bottom). No seconds means it is not filmed. */
   | { do: 'show'; target: string; at?: number; seconds?: number }
   /** Let unfilmed time pass until something is on screen. */
@@ -56,8 +58,10 @@ export interface Recording {
 
 /** Scrolls whatever scrolls: the page, or the tallest scrolling box on it, which is where React Native Web puts the screen. */
 const SCROLL = `(d) => {
-  const root = document.scrollingElement;
-  const boxes = [...document.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.clientHeight > 200);
+  // An open sheet is what a finger would move, not the page under it.
+  const sheet = [...document.querySelectorAll('[role=dialog]')].at(-1);
+  const root = sheet ? null : document.scrollingElement;
+  const boxes = [sheet, ...(sheet ?? document).querySelectorAll('*')].filter(Boolean).filter((e) => e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.clientHeight > 200);
   const box = root && root.scrollHeight > root.clientHeight + 4 ? root : boxes.sort((a, b) => b.clientHeight - a.clientHeight)[0];
   box?.scrollBy({ top: d, behavior: 'instant' });
 }`;
@@ -136,6 +140,7 @@ export async function filmPage(page: Page, walk: Walkthrough, outDir: string): P
   for (const step of walk.steps) {
     if (step.do === 'goto') await page.goto(step.url, { waitUntil: 'load' });
     else if (step.do === 'settle') await settle(step.seconds);
+    else if (step.do === 'file') await page.locator(step.target).first().setInputFiles(step.file);
     else if (step.do === 'wait') {
       if (!(await settle(step.seconds ?? 60, () => find(page, step.target).isVisible()))) throw new Error(`never appeared: ${step.target}`);
     } else if (step.do === 'show') {
