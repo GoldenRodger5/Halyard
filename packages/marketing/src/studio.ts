@@ -247,7 +247,6 @@ export async function renderVideo(s: Studio, compositionId: string, props: Recor
     outputLocation: raw,
     inputProps: props,
     chromiumOptions: { gl: 'swangle' },
-    browserExecutable: BROWSER,
     // Half the cores by default: faster than a fixed 4 on this machine, and leaves room for OCR QA.
     concurrency: Number(process.env.MK_RENDER_CONCURRENCY || Math.max(2, Math.floor(os.cpus().length / 2))),
     timeoutInMilliseconds: 120_000,
