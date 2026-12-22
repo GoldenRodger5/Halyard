@@ -14413,3 +14413,7 @@ Episode 2 was written to open on empty shells, which only worked after episode 1
 ## §593 · The animation lane is a skill, and characters are outlines
 
 The owner loved Pip episode 1 and asked that the method not be forgotten and work for other characters, looks and apps. `animated-series` holds the method: story engine, writing rules, acting rules, order of work, critique. A character is a subclass of `Egg` with its own outline, a series has its own set file, and `--look` changes the finish. Proved with `sample_ledge.py`, which shares nothing with the kitchen. Rejected: a generic scene format, for the reason in §591. Known limit: a full episode still takes hours to draw on four cores.
+
+## §594 · Pip is the host, and the running order waits for the films
+
+The owner withdrew the agreed lineup: make the ideas, choose the order afterwards. He also set the priority (entertaining, then funny, then educational) and asked for stars other than eggs, cliffhangers, and length decided by interest instead of a 25 second limit. Each idea is therefore cut as a small rough first (`--width 270 --samples 3 --step 2`), which takes minutes instead of hours, and only a rough he has watched earns a full render. Rejected: finishing one episode at full quality before showing the next.

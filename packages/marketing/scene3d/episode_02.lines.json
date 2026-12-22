@@ -1,4 +1,9 @@
-[["Meringue. Four egg whites.", 0.84], ["There are five of us.", 0.80], ["Flax is glue.", 0.78], ["I need a cloud.", 0.80], ["What's that?", 0.82],
- ["This? Just what chickpeas float in.", 0.98, "bm_fable", 1.08],
- ["Float...", 0.68], ["Two spoons is one egg white.", 0.84], ["Four whites, eight spoons.", 0.84], ["Now whisk!", 0.84], ["Keep whisking!", 0.86], ["There's only one way to check.", 0.82], ["That's a cloud.", 0.78], ["Four whites. Zero eggs!", 0.82],
- ["I feel lighter.", 0.90, "bm_fable", 1.08], ["Cute.", 0.80, "am_onyx", 0.88], ["Now try it, without me.", 0.86, "am_onyx", 0.88]]
+[["Dessert needs *four* egg whites.", 0.88], ["We took a vote.", 0.88, "bm_lewis", 1.02], ["{end up} *When?*", 0.90], ["{pitch -1} Just now.", 0.86, "bf_emma", 1.10],
+ ["It needs... [0.25] *four*.", 0.82],
+ ["Flax is *glue*.", 0.84], ["I need a *cloud*.", 0.84],
+ ["{end up} What's *that*?", 0.86], ["Chickpea water. [0.2] {pitch -1} I'm garbage.", 0.94, "bm_fable", 1.08], ["You... [0.2] *foam*.", 0.80],
+ ["Out of eggs? [0.15] *Two* spoons is one egg white.", 0.90], ["*Eight* spoons, [0.15] and everybody lives.", 0.90],
+ ["Now whisk!", 0.90], ["*Faster!* It's almost eight!", 0.96],
+ ["If this falls... [0.3] {pitch -1} so do we.", 0.86], ["That's a *cloud*.", 0.80],
+ ["Four whites. *Zero* eggs.", 0.86], ["{end up} So I'm... [0.2] *not* garbage?", 0.92, "bm_fable", 1.08], ["You're *dessert*.", 0.84],
+ ["{pitch 1, end up} Mmm! What's *in* this?", 0.90, "af_nicole", 1.0], ["*Me!*", 0.94, "bm_fable", 1.08], ["{pitch -2} Run.", 0.80]]
