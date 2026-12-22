@@ -51,8 +51,9 @@ def chunks(ep, voices):
                 out.append([t, t + spoken, ws[lo:hi]])
                 t += spoken
             i = j
-    for a, b in zip(out, out[1:]):  # hold through small gaps, never overlap
-        a[1] = min(a[1] + 0.35, b[0])
+    cuts = [shot[1] for shot in ep.SHOTS]
+    for a, b in zip(out, out[1:]):  # hold through small gaps, never overlap or outlive the picture
+        a[1] = min([a[1] + 0.35, b[0]] + [c for c in cuts if c >= a[1] - 0.05])
     return out
 
 

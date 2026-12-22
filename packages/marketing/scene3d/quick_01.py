@@ -15,8 +15,8 @@ TITLE = 'Sink or Float'
 
 LINES = [
     (1.75, 'He floats.'),
-    (3.15, "He's out. That's the rule."),
-    (5.35, 'Who made that rule?'),
+    (3.08, "He's out. That's the rule."),
+    (5.42, 'Who made that rule?'),
     (6.85, 'The internet.'),
     (8.35, 'Shells have tiny holes.'),
     (9.85, 'Water gets out. Air gets in.'),
@@ -24,7 +24,7 @@ LINES = [
     (13.80, "I'm roomy."),
     (15.45, "So how do we know if he's still good?"),
     (17.45, 'Crack him open, and smell him.'),
-    (19.65, 'Do what, to me?'),
+    (19.65, 'Do what to me?'),
     (24.55, 'Fresh.'),
 ]
 SPEAKERS = {0: 'bruno', 1: 'bruno', 3: 'bruno', 7: 'gus', 8: 'pearl', 10: 'gus', 11: 'bruno'}
@@ -187,7 +187,7 @@ def shot_rise(s, t):
     lay_spoon(s)
     up = track(t, (0.10, 0), (1.35, 1, 'back'))
     z = lerp(FLOOR + S * 1.2, WATER + 0.12, up)
-    s.umbrella.scale = (0.01,) * 3
+    s.umbrella.scale = (max(0.01, track(t, (1.50, 0), (1.72, 1, 'back'))),) * 3
     s.float_gus(X + 0.06 * math.sin(t * 5), -0.1, z + 0.05 * math.sin(t * 2.6) * smooth(t, 1.3, 1.6), ROLL * smooth(t, 0.7, 1.5) + 0.08 * math.sin(t * 7) * (1 - up), lid=0.25, smile=0.35 + 0.35 * smooth(t, 1.3, 1.6), mw=0.15, browh=0.2 + 0.4 * (1 - up), hl=(-0.95, -0.2, -0.2 + 0.4 * math.sin(t * 8) * (1 - up)), hr=(0.95, -0.2, -0.2 - 0.4 * math.sin(t * 8) * (1 - up)))
     look = clamp(up)
     for e, x, side in ((s.bruno, -1.18, 1), (s.pearl, 1.18, -1)):
@@ -197,7 +197,7 @@ def shot_rise(s, t):
     for i in range(12):  # he takes the fizz with him
         a = t - 0.15 - i * 0.09
         if a > 0:
-            n.append((0.5 * math.sin(i * 2.1), -0.4, min(WATER, FLOOR + 0.4 + a * (1.4 + 0.1 * i)), 0.05 + 0.02 * (i % 3)))
+            n.append((0.62 * math.sin(i * 2.1) + 0.06 * math.sin(a * 11 + i), -0.4 + 0.3 * math.cos(i * 3.3), min(WATER + 0.1, FLOOR + 0.3 + 0.35 * ((i * 0.618) % 1) + a * (1.1 + 0.9 * ((i * 0.39) % 1))), 0.05 + 0.02 * (i % 3)))
     s.fizz(n)
     s.k.light('day', centre=(X, 0))
     d = smooth(t, 0, 3)
@@ -223,9 +223,9 @@ def shot_who(s, t):
     s.only(s.glass, s.spoon, s.pip, s.gus)
     s.umbrella.scale = (1, 1, 1)
     lay_spoon(s, 0.02 * math.sin(t * 9) * math.exp(-t * 3))
-    lounge(s, 5.2 + t, 0.15, lid=0.5)
-    s.pip.act(lambda q: board(q, pitch=0.20, yaw=0.0, looky=-0.75, lookx=track(q, (0.1, 0.3), (0.4, -0.2)), browh=track(q, (0, 0.1), (0.35, 0.6, 'back')), browr=0.6, browa=-0.1, lid=0.16 + blink(q, 0.12), smile=0.05, mw=0.13, mx=0.04, open=0.34 * say(5.2 + q), teeth=1, hl=(-0.72, -0.62, -0.42), hr=(0.72, -0.62, -0.42)), t)
-    s.fizz(drift(5.2 + t))
+    lounge(s, 5.3 + t, 0.15, lid=0.5)
+    s.pip.act(lambda q: board(q, pitch=0.20, yaw=0.0, looky=-0.75, lookx=track(q, (0.1, 0.3), (0.4, -0.2)), browh=track(q, (0, 0.1), (0.35, 0.6, 'back')), browr=0.6, browa=-0.1, lid=0.16 + blink(q, 0.12), smile=0.05, mw=0.13, mx=0.04, open=0.34 * say(5.3 + q), teeth=1, hl=(-0.72, -0.62, -0.42), hr=(0.72, -0.62, -0.42)), t)
+    s.fizz(drift(5.3 + t))
     s.k.light('day', centre=(X, 0))
     return (X, -7.0, 3.75), (X, 0, 4.42), 41, 2.6, None
 
@@ -372,8 +372,8 @@ def shot_fresh(s, t):
 
 SHOTS = [
     ('rise', 0.0, 3.0, shot_rise),
-    ('rule', 3.0, 5.2, shot_rule),
-    ('who', 5.2, 6.6, shot_who),
+    ('rule', 3.0, 5.3, shot_rule),
+    ('who', 5.3, 6.6, shot_who),
     ('internet', 6.6, 8.1, shot_internet),
     ('candle', 8.1, 15.3, shot_candle),
     ('ask', 15.3, 17.3, shot_ask),
@@ -395,7 +395,7 @@ def score(m, a):
         fx(0.15 + i * 0.13, a.plop(1, 380 + 60 * i), 0.12, 0.3 * (-1) ** i)
     fx(0.55, a.whoosh(0.9, 120, 900), 0.26)
     fx(1.36, a.plop(1, 260), 0.42), mu(1.38, a.pizz(44), 0.32)
-    fx(1.55, a.squeak(520, 500, 0.10), 0.04)
+    fx(1.56, a.pop(620), 0.20)
     # The law
     mu(3.02, a.pizz(38), 0.36), mu(3.02, a.pad([38, 45, 50], 1.9), 0.22), fx(3.05, a.thump(), 0.25)
     fx(3.92, a.squeak(600, 540, 0.10), 0.05, 0.4)
