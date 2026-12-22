@@ -58,14 +58,16 @@ Write these down. If one is weak, the film will be too.
 Every show and every app has a card in `packages/marketing/scene3d/shows/`: its voices and its music. No two share a voice at the same pitch, or music. A new one starts with:
 
 ```
-.venv/bin/python new_show.py NAME --voices anna=af_nova:1.08,ben=am_eric:1.0 --music "upright bass and a stopped clock"
+.venv/bin/python new_show.py NAME --voices anna=af_nova:1.08,ben=am_eric:1.0 --music "vibraphone and a stopped clock"
 ```
 
 That writes the card, a world, a cast and a first episode that already draws. Replace the look at once: the outline of the character first, then the set. `broken_letters_world.py` and `broken_letters_01.py` were made this way.
 
 **Characters are acted, narrators are read.** Characters use `perform.py` (`.venv-acting/bin/python perform.py EPISODE VOICE`): each line has `who`, `say`, `heat`, `wpm` and `db`, and `docs/PIP_VOICES.md` has the table of settings. A new character also needs a line in `voices/cast.json` and a sample from `voices/make_refs.py`. Narrators and app films use `voice.py`.
 
-**Music is played, not synthesised.** `scene3d/band.py` plays recordings of real instruments (harmonica, tenor sax, upright piano, strumstick, pipe organ, drums, slapstick, flexatone), all public domain. The first films all used a few plucked and chimed sounds made in code, and the owner heard one soundtrack everywhere. Give each show a band nobody else has, and let it stay quiet until an important word has been heard. More instruments are in the same library: add the pattern to `setup.sh` and a line to `INSTRUMENTS`.
+**Music is played, not synthesised.** `scene3d/band.py` plays recordings of real instruments (harmonica, tenor sax, upright piano, bass recorder, ocarina, pipe organ, drums, slapstick, flexatone), all public domain. The first films all used a few plucked and chimed sounds made in code, and the owner heard one soundtrack everywhere. Give each show a band nobody else has, and let it stay quiet until an important word has been heard. More instruments are in the same library: add the pattern to `setup.sh` and a line to `INSTRUMENTS`.
+
+**No plucked strings.** The owner is tired of them: no pizzicato, guitar, ukulele, harp, strumstick or harpsichord, recorded or made in code. Use wind, brass, keys, bells, drums, or silence. `check_film.py` fails a show whose card or script has them. Only when he asks for strings by name does the card get `"strings_ok": "what he said, and when"`.
 
 `check_sound.py SHOW music.wav` listens to the music itself and fails it when it is the same band as another show, whatever the card says. Add `--keep` once the owner likes a film, so the next show is compared with it.
 

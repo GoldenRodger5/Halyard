@@ -25,7 +25,8 @@ INSTRUMENTS = {
     'sax': '**/Tenor Saxophone/Non-Vibrato/*_vl2_*.wav',
     'sax short': '**/Tenor Saxophone/Staccato/*_vl2_*.wav',
     'upright piano': '**/Upright Piano, Knight/Sustains/*_vl2_*.wav',
-    'strumstick': '**/Strumstick/Finger/*_vl2_*.wav',
+    'bass recorder': '**/Baroque Bass Recorder/Staccato/*.wav',
+    'ocarina': '**/Ocarina, Small/Staccato/*.wav',
     'organ': '**/Pipe Organ/Loud/*.wav',
     'organ pedals': '**/Pipe Organ/Loud Pedal/*.wav',
 }

@@ -4,7 +4,7 @@
 
 Every film gets its own band, not the same band in a different key:
 
-    paper   strumstick and harmonica on a doorstep, a slapstick, a tambourine
+    paper   a harmonica that chugs like a train leaving, a bass recorder, an ocarina, a cajon
     ink     stride piano, a tenor sax and brushes on a hi-hat, 120 to the minute
     clay    a pipe organ that thinks this is a soap opera, and a flexatone
 """
@@ -33,11 +33,16 @@ fx = lambda t, x, g=1.0, p=0.0: mix.put('fx', t, x, g, p)  # noqa: E731
 
 
 def paper():
-    pick, harp = Band('strumstick'), Band('harmonica')
+    bass, harp, whistle = Band('bass recorder'), Band('harmonica'), Band('ocarina')
     beat, t, i = 0.215, 0.0, 0
-    walk = (50, 62, 57, 66, 50, 62, 57, 66, 47, 62, 54, 66, 47, 62, 54, 66, 43, 59, 50, 62, 43, 59, 50, 62)
+    low = (50, 57, 50, 57, 54, 59, 54, 59, 55, 50, 57, 52)
+    puff = ((62, 66, 69), (62, 66, 69), (62, 66, 71), (62, 66, 71), (62, 67, 71), (61, 64, 69))
     while t < WHO['at'] - 0.20:  # a tune that sounds like leaving
-        mu(t, pick.play(walk[i % len(walk)] + (12 if walk[i % len(walk)] < 50 else 0), 0.9), 0.30 if i % 2 else 0.44, -0.25)
+        if i % 2 == 0:
+            mu(t, bass.play(low[i // 2 % len(low)], 0.17), 0.42, -0.25)
+            fx(t, hit('Cajon_hit1_mp_rr1', length=0.25), 0.22)
+        else:  # in, out, the way a harmonica does a train
+            mu(t, harp.chord(puff[i // 4 % len(puff)], 0.10), 0.17 if i % 4 == 1 else 0.24, 0.2)
         t, i = t + beat, i + 1
     mu(HURT, harp.play(69, max(0.5, MET['at'] - HURT), bend=-1.2), 0.17, 0.3)
     mu(MET['at'] + 0.35, harp.play(66, MET['dur'] - 0.1, bend=1.0), 0.15, 0.3)
@@ -45,17 +50,17 @@ def paper():
     fx(WHO['at'] - 0.12, hit('slapstick_rr1'), 0.55)
     mu(WHO['at'], harp.chord((81, 84), WHO['dur'], bend=-3), 0.12)
     for k, n in enumerate((57, 58)):
-        mu(QW['at'] + 0.1 + k * 0.42, pick.play(n, 0.8), 0.40)
-    for k in range(6):  # six cards on six strings
+        mu(QW['at'] + 0.1 + k * 0.42, bass.play(n, 0.28), 0.40)
+    for k in range(6):  # six cards drop in
         fx(WORD + k * 0.05 + 0.12, hit('SoloClap_vl2', length=0.12), 0.10, -0.7 + 0.28 * k)
-        mu(NAMED + k * 0.05, pick.play((62, 66, 69, 74, 78, 81)[k], 1.0), 0.40, -0.5 + 0.2 * k)
+        mu(NAMED + k * 0.05, whistle.play((81, 83, 86, 90, 93, 95)[k], 0.12), 0.24, -0.5 + 0.2 * k)
     mu(NAMED + 0.12, harp.chord((74, 78, 81), BOARD['at'] - NAMED - 0.16), 0.20, 0.2)
     fx(BOARD['at'] - 0.08, hit('Tamb1_Hit_v2_rr1_Mid'), 0.40)
     fx(SHOUT, hit('slapstick_rr2'), 0.55)
     fx(SHOUT, hit('Tamb1_Roll_v3_rr1_Mid', length=max(0.3, BUTTON - SHOUT)), 0.35)
     t = SHOUT
     while t < BUTTON - 0.05:
-        mu(t, pick.chord((50, 57, 63, 69), 0.12, roll=0.008), 0.50)
+        mu(t, harp.chord((62, 68, 71, 74), 0.08), 0.34), mu(t, bass.play(50, 0.08), 0.40)
         t += beat / 2
     mu(BUTTON + 0.02, harp.play(66, 0.22), 0.20), mu(BUTTON + 0.27, harp.play(62, END - BUTTON - 0.36, bend=1.5), 0.20)
     fx(BUTTON + 0.32, a.clack(1, 420), 0.40, 0.5)

@@ -38,7 +38,7 @@ fi
 if [ ! -d "$models/vcsl/.git" ]; then
   git clone -q --filter=blob:none --no-checkout --depth 1 https://github.com/sgossner/VCSL.git "$models/vcsl"
   git -C "$models/vcsl" sparse-checkout set --no-cone "/LICENSE" "*Special20_Vib_[A-G]*" "*BrettTenor_NV_Main_*_vl2_*" "*BrettTenor_Staccato*vl2*" \
-    "Strumstick_Finger*_vl2_rr1*" "*Player_vl2_rr1*" "Rode_Man3Open*" "Rode_Pedal*" "HiHat_*" "slapstick_rr*" "flexatone*" "BDrumNew*" "Tamb1_*" "SoloClap*" "Snare2_HitSN*" "Snare2_rollSN*" "Snare2_taps*"
+    "BassRecorder_Stac_*" "ocarina_*_staccato0*" "Cajon_hit*" "wood_click*" "*Player_vl2_rr1*" "Rode_Man3Open*" "Rode_Pedal*" "HiHat_*" "slapstick_rr*" "flexatone*" "BDrumNew*" "Tamb1_*" "SoloClap*" "Snare2_HitSN*" "Snare2_rollSN*" "Snare2_taps*"
   git -C "$models/vcsl" checkout -q
 fi
 

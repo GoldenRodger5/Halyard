@@ -1,6 +1,6 @@
 """Start a new 3D show: its world, its cast, its own voices and music, and a first episode that already draws.
 
-    python new_show.py night_shift --voices lamp=am_puck:0.96,moth=af_sarah:1.06 --music "upright bass and brushes, slow"
+    python new_show.py night_shift --voices lamp=am_puck:0.96,moth=af_sarah:1.06 --music "bass clarinet and brushes, slow"
 
 Writes shows/<name>.json (the card), <name>_world.py, <name>_01.py, its lines file
 and a fact file. Then change all of it: what comes out is a working skeleton with

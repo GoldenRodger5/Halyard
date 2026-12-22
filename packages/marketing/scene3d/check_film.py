@@ -116,7 +116,10 @@ def timing_checks(r, f, rows):
         r.hold(min(f['starts']) <= 1.0, 'time.hook', f'first words at {min(f["starts"]):.1f} s')
 
 
-def identity_checks(r, f, name, folders):
+PLUCKED = re.compile(r'pluck|pizz|guitar|ukulele|\bharp\b|strum|harpsichord|banjo|mandolin|\blute\b|zither|koto|upright bass|double bass', re.I)
+
+
+def identity_checks(r, f, name, folders, script=None):
     cards = {}
     for d in folders:
         for p in sorted(glob.glob(os.path.join(d, '*.json'))):
@@ -135,6 +138,10 @@ def identity_checks(r, f, name, folders):
     r.hold(not clash, 'identity.shared voice', '; '.join(clash) or 'no other show or app uses these voices', 'FAIL')
     same = [c['id'] for c in cards.values() if c['id'] != name and c['music'].strip().lower() == mine['music'].strip().lower()]
     r.hold(not same, 'identity.music', f'same music as {same}' if same else mine['music'], 'FAIL')
+    strings = PLUCKED.findall(mine['music'])
+    if script and os.path.exists(script):
+        strings += re.findall(r'\b(pizz|guitar)\(', open(script).read())
+    r.hold(not strings or mine.get('strings_ok'), 'identity.plucked strings', f'{sorted(set(strings))}: the owner is tired of them. Use wind, keys, bells or drums, or put his words in `strings_ok`' if strings else 'none', 'FAIL')
 
 
 NUMBER = re.compile(r"\d|\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|sixty|hundred|thousand|half|percent)\b", re.I)
@@ -243,7 +250,7 @@ def main():
     rows = measure(f['folder'], f['lines'])
     voice_checks(r, f, rows)
     timing_checks(r, f, rows)
-    identity_checks(r, f, o.show or f['show'] or o.what, [os.path.join(HERE, 'shows'), *o.shows])
+    identity_checks(r, f, o.show or f['show'] or o.what, [os.path.join(HERE, 'shows'), *o.shows], os.path.join(HERE, o.what + '.py'))
     music = o.music or (f['folder'] and os.path.join(f['folder'], 'music.wav'))
     if music and os.path.exists(music):
         import soundfile
