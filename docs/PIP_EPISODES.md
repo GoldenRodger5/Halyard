@@ -6,24 +6,22 @@ That is the engine: **the stakes are silly, the fix is true.** Pip needs the sub
 
 ## Rules for every episode
 
-- 35 to 45 seconds. Trouble is on screen in the first frame. No title card, no greeting.
-- One fix, with real amounts, each opened at its source before it is written.
-- One new character or object with a point of view. They are never lectured.
-- A physical idea nobody has seen in an earlier episode. Keep the ledger below. No gesture, camera move or gag is used twice.
-- It ends on the next problem, and the last line runs into the first when the video loops.
-- RecipeFix is named in one episode out of seven.
-- One fact worth repeating to a friend, and the joke is how you learn it. Dry, not cute: the eggs are adults with problems. The owner's words: not kiddy, enough substance, made for people on TikTok.
+The owner's order of priority: entertaining first, funny second, and the learning is a bonus. No running order is agreed; he chooses after the videos exist.
+
+- Trouble is on screen in the first frame. No title card, no greeting. 25 to 50 seconds, longer only while it stays interesting.
+- It matters to an ordinary cook, not to an egg enthusiast. Pip is the host, not the subject: other ingredients star, with adult problems of their own.
+- Close the loop. If Pip raises a question, the video answers it clearly enough to use that night. Test: could a viewer who missed one line still say what to do?
+- Pip escapes narrowly every time. Nobody dies on screen.
+- Some end on a cliffhanger. The rest end on the best line and stop.
+- Dry, not cute, and no joke explains itself. Nothing that can read as a race joke.
+- Real amounts, each opened at its source. Facts in `packages/marketing/scene3d/facts/`.
+- A physical idea nobody has seen in an earlier episode. Keep the ledger below.
 - The caption asks a question only when people really disagree about it. Otherwise it asks nothing.
+- RecipeFix is named in about one in seven.
 
-## The mix
+## The running mystery (pitched, not approved)
 
-The owner asked for education, history, trivia and entertainment together, and agreed to four Pips a week: one story, two shorts, one quick one.
-
-- **The story** (35 to 45 seconds): episodes 1 to 7 below. Each ends on the next problem. Mostly fixes.
-- **The shorts** (20 to 25 seconds): history, arguments, pure comedy. S1 to S5 below.
-- **The quick ones** (15 to 25 seconds): one trick to try at home. Q1 and Q2 below.
-
-First eight, in posting order: 1, Q1, S1, S4, then 2, Q2, S2, S3. RecipeFix is not mentioned in any of them.
+Where do the eggs go after eight o'clock? In the background of one video a tiny note says "I got out too." Pip does not notice it and the camera does not point at it.
 
 ## Used already
 
@@ -35,27 +33,9 @@ Ep 2: looking up out of a bowl; a bowl stuck to a whisk; pouring from a height; 
 
 At eight every morning someone goes. Pip is next, finds the pancake card, and learns that a recipe is a list and a list can be changed. Flax and water. Nobody at breakfast notices. The page turns: meringue, four egg whites. "Just the whites?"
 
-## 2. Just the Whites (built)
+## 2. Just the Whites (reworked, `episode_02.py`)
 
-Fix: chickpea water whips like egg white. Egg-free, vegan.
-
-The opening changed from the first script. It used to count empty shells, which only worked for someone who had seen episode 1. Now one sentence carries the whole problem.
-
-| Seen | Said |
-|---|---|
-| From the bottom of a bowl, looking up. Five eggs lean over the rim. Each looks at the next, all the way round, then all five are gone | PIP: Meringue. Four egg whites. There are five of us. |
-| Pip lifts the whisk out of the flax. The bowl comes up with it | PIP: Flax is glue. I need a cloud. |
-| A tin on a high step pours its water down a drain, chatting | PIP: What's that? TIN: This? Just what chickpeas float in. |
-| Close on Pip | PIP: Float... |
-| The bowl is kicked under the stream | (no words) |
-| Four eggs on a step, holding their breath. Every two spoons, one breathes out | PIP: Two spoons is one egg white. Four whites, eight spoons. |
-| The whisk speeds up until Pip is flying round on the handle. Water, froth, cloud | PIP: Now whisk. Keep whisking. |
-| The bowl goes over Pip's head, mouth towards us. Everyone looks away. Nothing falls | PIP: There's only one way to check. That's a cloud. |
-| Four meringues land on four heads, one at a time | PIP: Four whites. Zero eggs. TIN: I feel lighter. |
-| A flour sack behind Pip turns round, slowly | SACK: Cute. Now try it without me. |
-
-Sources: King Arthur, a guide to aquafaba: "2 tablespoons of aquafaba is equivalent to about 1 egg white", and "Just 1/8 teaspoon [cream of tartar] per 2 tablespoons aquafaba does the trick." https://www.kingarthurbaking.com/blog/2020/08/26/a-guide-to-aquafaba
-Question: What do you pour down the sink that you shouldn't?
+Chickpea water whips like egg white. The reason to care is that you are out of eggs, or cooking for someone who can't have them. The eggs vote not to help, a tin that thinks it is garbage pours itself down the drain, and it turns out to be dessert. Ends on a bite, a voice asking "What's in this?" and the tin shouting "Me!" Script: the `LINES` in the file. Facts: `facts/pip-02-aquafaba.md`.
 
 ## 3. The Sack
 
@@ -147,20 +127,9 @@ Question: What did you change in a recipe without telling anyone?
 Claims allowed here: `core.intake`, `core.rewrites_steps`, `core.reasons`, in the register's own words, over a real recording made with `mk app-record`.
 Question: Send Pip a recipe. What should it fix?
 
-## S1. The Earlobe (settle it)
+## S1. The Earlobe (`short_01.py`)
 
-Script under discussion with the owner. `short_01.py` still speaks the first draft.
-
-| Seen | Said |
-|---|---|
-| Bruno and Pearl nose to nose | BRUNO: I'm the healthy one. PEARL: You're beige. |
-| Pip slides in a family portrait of two hens | PIP: You're the same egg. It's just the hen. You can usually tell by the earlobes. |
-| Every egg tries to see the side of its own head | BRUNO: We don't have earlobes. |
-| Pip points at Bruno | PIP: And brown is only on the outside. Scratch him and he's white. BRUNO: Scratch who? |
-| Blue stands up | BLUE: What about me? PIP: Blue goes all the way through. BLUE: I've always felt deep. |
-
-Sources: Michigan State: brown pigment "tints only the surface of the egg", blue "permeates the egg shell", white ear lobes "typically" mean white eggs, "a brown chicken egg is not healthier than a white chicken egg". https://www.canr.msu.edu/news/why_are_chicken_eggs_different_colors
-Question: Do you pay extra for brown eggs?
+Brown eggs are not healthier. "I'm the healthy one" is said only so Pip can bust it. Facts: `facts/pip-s1-earlobe.md`.
 
 ## S2. Who Invited the Egg? (history)
 
@@ -196,39 +165,17 @@ Legend: a chef's hat has a hundred folds, one for each way to cook an egg. Nobod
 Source: Snopes found no verified origin. Food historian Maryann Tebben calls it "simply a story that has been passed down by chefs". https://www.snopes.com/articles/435023/folds-chefs-hat-eggs/
 Question: How do you like yours?
 
-## S4. The Disguise
+## S4. The Disguise (`short_04.py`)
 
-As built in `short_04.py`, plus one exchange still to add before the bat: BALL, proudly: Before us, they used champagne corks. PIP: What happened to the corks? Nobody answers. Everyone keeps smiling.
+Pip hides among ping-pong balls, which replaced champagne corks. The cork game is shown as a scrap of old film. Facts: `facts/pip-s4-disguise.md`.
 
-Then: It's game day! / What happens on game day? / They hit us! / I'm an egg! I'm an egg! / Oh.
+## Q1. Sink or Float (`quick_01.py`)
 
-Source: The Strong National Museum of Play: in 1880s Britain "the players used books or cigar-box lids for rackets, a cork from dinner's champagne bottle for a ball". https://www.museumofplay.org/?p=8224
-No question.
+Floating means old, not rotten. Then the smell, then the three-digit packing day on the carton, with a worked example. Facts: `facts/pip-q1-sink-or-float.md`.
 
-## Q1. Sink or Float (25 seconds, a myth on trial)
+## Q2. The Spin Test (`quick_02.py`)
 
-| Seen | Said |
-|---|---|
-| Bruno drops to the bottom of a glass. Gus floats over him on his back | BRUNO: He floats. He's out. PIP: Who made that rule? BRUNO: The internet. |
-| Pip on a spoon laid across the glass, like a diving board | PIP: A shell has about seventeen thousand tiny holes. As we age, water goes out and air comes in. He's not rotten. He's old. GUS: I'm roomy. |
-| Close on Gus | PIP: The real test is the smell. GUS: So smell me. PIP: We'd have to crack you. |
-| Gus grabs the nearest heavy thing, which is Pip's spoon. Both sink | BRUNO: Fresh. |
-
-Sources: USDA: "approximately 17,000 tiny pores", "air and moisture can pass through its pores", "The air cell grows larger as an egg ages." https://www.fsis.usda.gov/sites/default/files/media_file/2021-06/03_Biology_Eggs_Final_04282021.pdf . Nebraska Extension: a floating egg "is old, but it may be perfectly safe to use. Crack the egg into a bowl and examine it for an off-odor or unusual appearance". https://extension.unl.edu/statewide/lincolnmcpherson/egg-floats-still-fresh/
-Not to say: that floating means bad, or that sinking proves an egg is safe. No question.
-
-## Q2. The Spin Test (20 seconds, an interrogation)
-
-| Seen | Said |
-|---|---|
-| Two eggs under a desk lamp | PIP: One of you has been in hot water. |
-| Pip spins both, stops both, lets go. One starts again | PIP: Your shell stopped. Your insides didn't. RAW: I'm all liquid. I can't help it. |
-| The still one stares into the distance | BOILED: Twelve minutes. You don't come back the same. |
-| Spun harder, it rises and stands on its end | PIP: How are you doing that? BOILED: It took physicists until 2002. |
-| Pip spins itself, stops, starts again | PIP: Oh, good. ...Oh, no. |
-
-Sources: Exploratorium: "the liquid inside didn't stop moving when you stopped the shell." https://annex.exploratorium.edu/cooking/eggs/activity-spin.html . Cambridge, 28 March 2002, Moffatt and Shimomura in Nature; raw eggs do not rise. https://www.cam.ac.uk/node/21448
-No question.
+Raw or boiled, as an interrogation. Cliffhanger: the hand takes the raw one. Facts: `facts/pip-q2-spin-test.md`.
 
 ## S5. Fridge or Counter (proposed in place of S3)
 
@@ -242,6 +189,11 @@ Sources: Food Safety News: "USDA requires raw shell eggs to be washed before the
 Not to say: that an American should keep eggs on the counter.
 Question: Fridge or counter, and where are you from?
 
-## What to build next
+## The other ingredients (scripts pitched, not approved)
 
-Episode 2 is in its final render. S1 and S4 are drafted (`short_01.py`, `short_04.py`). The owner is settling the scripts one at a time; no short gets its final voices or render before that.
+Full scripts and sources are in the ideas doc. In one line each:
+
+- **The Onion**, a toxic ex. A sharp knife and slow cuts mean fewer droplets. Chilling the onion first made more, so the common tip is the joke.
+- **The Chili**, who said "I'm mild". Milk beats water, and skim worked as well as whole.
+- **The Bread**, who retires to the fridge. The fridge stales bread faster; the freezer nearly stops it; toasting only helps while it is warm.
+- **The Banana** (ethylene), **The Steak** (myoglobin, not blood), **The Avocado** (the stone protects only what it touches).
