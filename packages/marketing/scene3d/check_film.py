@@ -227,8 +227,12 @@ def packet(r, f, film, out, ears):
         from voice import listener
         hear = listener(ears)
         a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', film, '-ac', '1', '-ar', '24000', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32)
-        for t in np.arange(0, length, 5):  # what comes out of the speaker, music and all
-            heard.append(f'{t:.0f} to {min(t + 5, length):.0f} s: {hear(a[int(t * 24000):int((t + 5.4) * 24000)])}')
+        cuts = [0.0]  # a cut where each line begins: one inside a sentence loses its words, and so does a second line in the same piece
+        for t in sorted(f['starts']):
+            if t - cuts[-1] >= .8:
+                cuts.append(max(0.0, t - .1))
+        for t, u in zip(cuts, cuts[1:] + [length]):  # what comes out of the speaker, music and all
+            heard.append(f'{t:.0f} to {u:.0f} s: {hear(a[int(t * 24000):int(u * 24000)])}')
     else:
         heard = [f'{a:.1f} s: {t}' for a, t in sorted(zip(f['starts'], f['said']))]
     open(os.path.join(out, 'heard.txt'), 'w').write('\n'.join(heard) + '\n')
