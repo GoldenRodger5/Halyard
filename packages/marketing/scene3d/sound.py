@@ -210,6 +210,9 @@ def main():
         x = read(os.path.join(voices, f'{i:02d}.wav'))
         mix.put('voice', at, x * 0.115 * 10 ** (louder[i] / 20) / (np.sqrt((x[np.abs(x) > 0.02] ** 2).mean()) + 1e-9))
     ep.score(mix, sys.modules[__name__])
+    if '--music' in sys.argv:  # what plays under the voice, for check_sound.py
+        import soundfile
+        soundfile.write(out + '.music.wav', mix.bus['music'] + mix.bus['fx'], SR, subtype='FLOAT')
     x = mix.finish()
     with wave.open(out, 'wb') as w:
         w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)

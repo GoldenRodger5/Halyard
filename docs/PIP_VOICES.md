@@ -32,11 +32,12 @@ Licences: Chatterbox code and weights MIT, Kokoro Apache 2.0, both allow commerc
 
 | Kind of line | heat | words a minute | db |
 |---|---|---|---|
-| Panic, an argument, an interruption | 1.0 to 1.15 | 230 to 270 | +3 to +6 |
-| Explaining, quickly and brightly | 0.7 to 0.8 | 205 to 245 | 0 to +1 |
+| Panic, an argument, an interruption | 1.0 to 1.15 | 200 to 215 | +3 to +6 |
+| Explaining, quickly and brightly | 0.7 to 0.8 | 190 to 210 | 0 to +1 |
 | Dry, sulking, deadpan | 0.35 to 0.5 | 105 to 165 | -1 to -2 |
 | The held beat. At most three in a film | 0.35 | 70 to 100 | -2 to -3 |
 
+- Cap the pace at 215 words a minute. `perform.py` shortens pauses, never words; faster than that needs fewer words.
 - Above 1.2 heat it drops or invents words.
 - Punctuation is direction. `?!` lifts, a full stop drops, and splitting one sentence into two makes a breath.
 - One-word lines are the recogniser's weak spot: listen to those first.

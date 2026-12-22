@@ -76,7 +76,10 @@ def score(m, a): m = cut.mix(m)    # music keeps a steady beat, effects follow t
 - Talking lifts the brows and the body on loud syllables. Give loud lines `open=0.44 * say(...)`, quiet ones 0.32.
 - `Kitchen.light` puts window sun on the wall. The wall is dark on purpose, so faces are the brightest thing.
 - Focus is shallow. If two characters matter, keep them at the same depth.
-- `finish.py` grades: a little glow, cool shadows, darker corners.
+- `finish.py` adds color and a crisp edge, nothing else. No glow, tint or dark corners: the owner called that washed and old. Judge quality on a rough at `--width 540 --samples 4`, not smaller.
+- Music is recorded instruments (`band.py`, `grooves.py`), a different band per film, never plucked strings. Stop the groove dead for a joke. Check with `sound.py ... --music` and `check_sound.py`.
+- Two characters who look alike get a sign, a color or a prop the moment it matters which is which. If a mix-up is the joke, the audience must know first.
+- Finish the thought out loud: not only "air gets in" but "so he floats".
 - `render.py --blur 3` averages three moments a frame, for finals. Rough cuts use every frame (`--width 360 --samples 3`); half the frames makes good movement look jerky.
 
 ## 7. The order of work
