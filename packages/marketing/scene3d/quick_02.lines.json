@@ -6,11 +6,11 @@
  {"who": "raw", "say": "I am frozen! I'm not moving!", "heat": 1.1, "wpm": 215, "db": 3},
  {"who": "pip", "say": "Your shell stopped. Your insides didn't!", "heat": 0.8, "wpm": 215, "db": 1},
  {"who": "pip", "say": "You're raw.", "heat": 0.4, "wpm": 100, "db": -1},
- {"who": "boiled", "say": "Twelve minutes.", "heat": 0.4, "wpm": 95, "db": -2},
- {"who": "boiled", "say": "You don't come back... the same.", "heat": 0.5, "wpm": 125, "db": -2},
+ {"who": "boiled", "say": "Twelve minutes.", "then": true, "heat": 0.45, "wpm": 150, "db": -2},
+ {"who": "boiled", "say": "You don't come back the same.", "heat": 0.45, "wpm": 150, "db": -2},
  {"who": "pip", "say": "Okay! Spin it. Stop it. Let go!", "heat": 0.9, "wpm": 215, "db": 2},
  {"who": "pip", "say": "If it moves again, do not peel it.", "heat": 0.8, "wpm": 215, "db": 1},
  {"who": "pip", "say": "Wrong egg! Wrong egg! I'm raw! I'm raw!", "heat": 1.1, "wpm": 215, "db": 5},
  {"who": "pip", "say": "See? I'm raw.", "heat": 0.6, "wpm": 105},
- {"who": "boiled", "say": "I've been through worse.", "heat": 0.45, "wpm": 135, "db": -1}
+ {"who": "boiled", "say": "I've been through worse.", "heat": 0.55, "wpm": 180, "db": -1}
 ]

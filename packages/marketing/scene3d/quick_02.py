@@ -23,7 +23,7 @@ LINES = [  # on the story clock; `cut` below sets when they are heard
     (12.65, "Your shell stopped. Your insides didn't!"),
     (15.15, "You're raw."),
     (16.75, 'Twelve minutes.'),
-    (18.90, "You don't come back... the same."),
+    (18.90, "You don't come back the same."),
     (21.95, 'Okay! Spin it. Stop it. Let go!'),
     (24.30, 'If it moves again, do not peel it.'),
     (27.05, "Wrong egg! Wrong egg! I'm raw! I'm raw!"),
@@ -240,9 +240,9 @@ def shot_right(s, t):
     up = 3.6 * smooth(t, lift + 0.25, 3.0) ** 1.6 + 0.35 * smooth(t, lift, lift + 0.2)
     s.mitt.pose(x=track(t, (0, X - 1.6), (0.32, X - 0.72, 'out'), (0.66, X - 0.72), (grab - 0.12, rx + 0.55, 'back')), y=-0.35, z=track(t, (0, 5.5), (0.32, 3.45, 'out'), (0.66, 3.45), (0.86, 3.9), (grab - 0.12, 3.3), (grab, 2.72, 'in')) + up, tilt=0.10, yaw=0.15, grip=track(t, (0, -0.3), (grab, -0.4), (grab + 0.08, 0.9, 'back')))
     safe = smooth(t, 0.95, 1.35)
-    s.raw.pose(**spot(-1.18), lid=lerp(0.04, 0.45, smooth(t, 1.5, 1.9)) + 0.4 * blink(t, 1.45), eye=1.16 - 0.12 * safe, lookx=track(t, (0.66, 0.2), (0.9, 0.9), (2.6, 0.9)), looky=track(t, (0.1, 0.5), (0.3, 0.95), (0.66, 0.95), (1.0, 0.3), (1.4, 0.1), (2.2, 0.8)), browa=-0.9 + 0.4 * safe, browh=0.9 - 0.4 * safe, smile=lerp(-0.5, 0.55, smooth(t, 1.4, 1.8)), mw=0.13, open=0.18 * (1 - safe), sq=track(t, (0.2, 0), (0.36, -0.12), (0.66, -0.12), (0.9, 0), (1.4, 0.05), (1.9, -0.05)), roll=shiver(t, 0.012 * (1 - safe)))
+    s.raw.pose(**spot(-1.18), lid=lerp(0.04, 0.45, smooth(t, 1.5, 1.9)) + 0.4 * blink(t, 1.45), eye=1.16 - 0.12 * safe, lookx=track(t, (0.66, 0.2), (0.9, 0.9), (2.6, 0.9)), looky=track(t, (0.1, 0.5), (0.3, 0.95), (0.66, 0.95), (1.0, 0.3), (1.4, 0.1), (2.2, 0.8)), browa=-0.9 + 0.4 * safe, browh=0.9 - 0.4 * safe, smile=lerp(-0.5, 0.55, smooth(t, 1.4, 1.8)), mw=0.13, open=0.18 * (1 - safe), sq=track(t, (0.2, 0), (0.36, -0.12), (0.66, -0.12), (0.9, 0), (1.4, 0.05), (1.9, -0.05)), roll=shiver(t, 0.012 * (1 - safe)) + 0.10 * math.sin(3.2 * (t - 3.0)) * smooth(t, 3.0, 3.3))
     s.boiled.pose(**{**spot(1.18), 'z': up, 'seated': t < lift}, lid=0.50 + 0.4 * blink(t, 0.9), lookx=track(t, (0.3, -0.8), (0.8, -0.8), (1.0, 0)), looky=track(t, (0.9, 0), (1.05, 0.7), (1.25, 0.7), (1.4, 0)), browh=-0.1, browa=0.15, smile=-0.10, mw=0.14, open=0.34 * say(33.6 + t, 'boiled'), teeth=1, sq=track(t, (grab, 0), (grab + 0.08, -0.12), (lift + 0.1, 0.08), (1.8, 0)))
-    s.pip.act(lambda q: dict(x=X, y=0.05, yaw=track(q, (0.3, -0.25), (0.7, -0.25), (1.05, 0.25), (3.0, 0.25)), lookx=track(q, (0.1, -0.7), (0.66, -0.7), (0.95, 0.8), (2.75, 0.8), (2.88, 0)), looky=track(q, (0, 0.7), (0.66, 0.7), (1.0, 0.4), (1.5, 0.2), (2.6, 0.9), (2.75, 0.9), (2.88, 0)), lid=0.12 + blink(q, 0.72, 2.80), browh=0.4 + 0.3 * smooth(q, 2.8, 2.95), browr=0.5 * smooth(q, 2.8, 2.95), smile=lerp(0.1, 0.55, smooth(q, 1.1, 1.4)), mw=0.14, hl=(-0.80, -0.62, -0.25), hr=(lerp(0.80, 0.95, smooth(q, 0.62, 0.8)), lerp(-0.62, -0.45, smooth(q, 0.62, 0.8)), lerp(-0.25, 0.30, smooth(q, 0.62, 0.8) * (1 - smooth(q, 1.2, 1.5))))), t)
+    s.pip.act(lambda q: dict(x=X, y=0.05, yaw=track(q, (0.3, -0.25), (0.7, -0.25), (1.05, 0.25), (3.0, 0.25)), lookx=track(q, (0.1, -0.7), (0.66, -0.7), (0.95, 0.8), (2.75, 0.8), (2.88, 0), (3.50, 0), (3.62, -0.75), (4.10, -0.75), (4.22, 0)), looky=track(q, (0, 0.7), (0.66, 0.7), (1.0, 0.4), (1.5, 0.2), (2.6, 0.9), (2.75, 0.9), (2.88, 0)), lid=0.12 + blink(q, 0.72, 2.80, 3.55) + 0.10 * smooth(q, 3.9, 4.2), browh=0.4 + 0.3 * smooth(q, 2.8, 2.95), browr=0.5 * smooth(q, 2.8, 2.95), smile=lerp(0.1, 0.55, smooth(q, 1.1, 1.4)), mw=0.14, hl=(-0.80, -0.62, -0.25), hr=(lerp(0.80, 0.95, smooth(q, 0.62, 0.8)), lerp(-0.62, -0.45, smooth(q, 0.62, 0.8)), lerp(-0.25, 0.30, smooth(q, 0.62, 0.8) * (1 - smooth(q, 1.2, 1.5))))), t)
     return (X, -8.0 + 0.3 * smooth(t, 0, 2.6), 1.85), (X, 0, 1.38), 40, 3.0, None
 
 
@@ -256,10 +256,10 @@ SHOTS = [
     ('home', 21.70, 26.50, shot_home),
     ('wrong', 26.50, 30.00, shot_wrong),
     ('prove', 30.00, 33.60, shot_prove),
-    ('right', 33.60, 36.75, shot_right),
+    ('right', 33.60, 38.60, shot_right),
 ]
-END = 36.9
-cut = Cut(say, start=0.70, beats={3.60: 0.05, 5.20: 0.05, 7.20: 0.08, 7.65: 0.25, 10.05: 0.30, 12.40: 0.02, 16.40: 0.55, 21.70: 0.70, 26.50: 0.10, 26.92: 0.26, 29.05: 0.10, 30.00: 0.45, 31.05: 0.75, 33.60: 0.30, 34.72: 0.70, 36.75: 0.45}, gaps=[
+END = 38.75  # room after the last line: the boiled egg leaves, the raw one breathes out, Pip looks at us
+cut = Cut(say, start=0.70, beats={3.60: 0.05, 5.20: 0.05, 7.20: 0.08, 7.65: 0.25, 10.05: 0.30, 12.40: 0.02, 16.40: 0.55, 21.70: 0.9500, 26.50: 0.10, 26.92: 0.26, 29.05: 0.10, 30.00: 0.45, 31.05: 0.75, 33.60: 0.30, 34.72: 0.70, 36.60: 0.35}, gaps=[
     0.0, 0.02, 0.05, 1.25, 0.15, 0.05, 0.40, 0.40, 0.55, 0.05, 0.02, 0.0, 0.50, 0.15])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
@@ -288,6 +288,7 @@ def score(m, a):
     # It knows which one it wants. The band knew all along
     g.noir(at(33.70), at(34.68), walk=False)
     g.noir(at(35.02), at(36.55))
+    g.note('vibes', at(37.45), 74, 2.2, 0.14)
     night(36.50, [(62, 0.35), (57 + 12, 0.35), (74, 1.4)], 0.20, bend=-0.5)
     m = cut.mix(m)
     fx = lambda t, x, g=1.0, p=0.0: m.put('fx', t, x, g, p)
