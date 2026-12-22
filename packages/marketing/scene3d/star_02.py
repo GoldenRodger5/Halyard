@@ -457,6 +457,8 @@ cut = Cut(say, start=0.45, beats={1.65: 0.05, 3.65: 0.20, 4.95: 0.20, 9.40: 0.10
     0.0, 0.10, 0.10, 0.10, 0.10, 0.05, 0.10, 0.05, 0.05, 0.05, 0.10, 0.10, 0.02, 0.0, 0.03, 0.15, 0.05, 0.05, 0.15, 0.10, 0.10, 0.65])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
+BAND = dict(low='saxello short', lead='xylophone', top='glockenspiel', bed='bowed vibes')  # he brought his own horns
+
 
 def score(m, a):
     m = cut.mix(m)

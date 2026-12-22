@@ -441,6 +441,8 @@ cut = Cut(say, start=0.25, beats={1.80: 0.10, 3.50: 0.10, 6.00: 0.35, 9.70: 0.40
     0.0, 0.05, 0.40, -0.05, 0.40, 0.30, 0.45, 0.85, 0.50, 0.20, 0.35, 0.30, 0.40, -0.05, 0.25, 0.15, 0.20, 1.55, 0.10, 0.25, 0.60, 3.55, 0.75])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
+BAND = dict(low='marimba', lead='tenor recorder', top='glockenspiel', bed='bowed vibes')  # a love song, one-sided
+
 
 def score(m, a):
     m = cut.mix(m)

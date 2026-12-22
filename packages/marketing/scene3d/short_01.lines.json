@@ -31,7 +31,7 @@
   "who": "pip",
   "say": "You can usually tell by the earlobes!",
   "heat": 0.8,
-  "wpm": 225,
+  "wpm": 215,
   "db": 1
  },
  {
@@ -66,21 +66,21 @@
   "who": "bruno",
   "say": "I cost two dollars more, for a paint job?!",
   "heat": 1.05,
-  "wpm": 235,
+  "wpm": 215,
   "db": 4
  },
  {
   "who": "pip",
   "say": "And lunch! Your hen eats more.",
   "heat": 0.8,
-  "wpm": 220,
+  "wpm": 215,
   "db": 0
  },
  {
   "who": "blue",
   "say": "What about me? What about me?",
   "heat": 1.0,
-  "wpm": 260,
+  "wpm": 215,
   "db": 3
  },
  {

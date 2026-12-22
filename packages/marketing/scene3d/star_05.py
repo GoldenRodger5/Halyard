@@ -442,6 +442,8 @@ cut = Cut(say, start=0.45, beats={4.10: 0.05, 6.40: 0.02, 8.10: 0.15, 11.80: 0.1
     0.0, 0.35, 0.02, -0.15, 0.25, 0.10, 0.10, -0.10, 0.45, 0.25, 0.35, 0.20, 0.25, 0.20, 0.30, 0.20, 0.70, 0.75, 1.75, 1.35])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
+BAND = dict(low='saxello short', lead='vibes', top='vibes', bed='bowed vibes')  # a detective who wants to go home
+
 
 def score(m, a):
     m = cut.mix(m)

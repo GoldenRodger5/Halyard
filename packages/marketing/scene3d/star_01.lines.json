@@ -24,7 +24,7 @@
   "who": "pip",
   "say": "Why do you always do this?!",
   "heat": 1.1,
-  "wpm": 230,
+  "wpm": 215,
   "db": 4
  },
  {
@@ -66,7 +66,7 @@
   "who": "pip",
   "say": "It stings your eyes, so they cry to wash it out!",
   "heat": 0.8,
-  "wpm": 245,
+  "wpm": 215,
   "db": 1
  },
  {
@@ -80,7 +80,7 @@
   "who": "pip",
   "say": "Okay! The internet says chill him first!",
   "heat": 0.9,
-  "wpm": 245,
+  "wpm": 215,
   "db": 2
  },
  {
@@ -94,21 +94,21 @@
   "who": "bruno",
   "say": "He's changed! He's changed!",
   "heat": 1.1,
-  "wpm": 240,
+  "wpm": 215,
   "db": 4
  },
  {
   "who": "pip",
   "say": "He's worse! He's so much worse!",
   "heat": 1.1,
-  "wpm": 250,
+  "wpm": 215,
   "db": 5
  },
  {
   "who": "pip",
   "say": "A dull knife crushes him. More gas!",
   "heat": 0.8,
-  "wpm": 220,
+  "wpm": 215,
   "db": 1
  },
  {

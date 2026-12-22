@@ -45,7 +45,7 @@
   "who": "pip",
   "say": "I'll get a spoon!",
   "heat": 1.05,
-  "wpm": 240,
+  "wpm": 215,
   "db": 4
  },
  {
@@ -59,7 +59,7 @@
   "who": "pip",
   "say": "I was gone for one second!",
   "heat": 1.1,
-  "wpm": 225,
+  "wpm": 215,
   "db": 6
  },
  {
@@ -129,7 +129,7 @@
   "who": "pip",
   "say": "Then in the fridge. Goodbye!",
   "heat": 0.95,
-  "wpm": 220,
+  "wpm": 215,
   "db": 3
  },
  {

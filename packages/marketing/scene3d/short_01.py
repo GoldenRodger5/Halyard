@@ -388,6 +388,8 @@ END = 34.5
 cut = Cut(say, start=0.25, beats={5.3: 0.3, 11.45: 0.55, 15.55: 0.45, 21.25: 0.05, 25.25: 0.15, 27.75: 0.02, 29.25: 0.05, 31.35: 0.35, 34.35: 1.0}, gaps=[0, -0.05, 0.05, 0.05, 0.05, 0.4, 0.05, 0.02, 0.1, 0.05, 0.05, 0.05, 0.05, 0.25])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
+BAND = dict(low='marimba', lead='saxello short', top='vibes', bed='bowed vibes')  # a tango nobody will win
+
 
 def score(m, a):
     m = cut.mix(m)

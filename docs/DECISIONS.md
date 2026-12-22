@@ -14537,3 +14537,11 @@ The felt and cartoon films took a dozen hand steps in three folders, and everyth
 ## §624 · Finished music comes from a shelf of read licences
 
 The owner asked for much better background music, free and allowed for commercial use. Twelve CC0 tracks are listed in `scene3d/music/shelf.json` with the page the licence was read on, the date and the file's hash. `check_film.py` fails any other track, and a track two shows share. The files come from a public mirror because the original sites cannot be opened from the cloud; the mirror's own label was not taken as proof. A sound classifier was used to leave out plucked strings and singing, and no person has listened yet. Rejected: the most popular free sites as a first choice, because their tracks are often registered for automatic claims or need a credit; and FreePD, which has closed, so its licence can no longer be read.
+
+## §625 · Every Pip gets its own recorded band, and the old scores keep their timing
+
+**Chosen:** `grooves.Orchestra` stands in for the synthesized instruments when a film declares a `BAND`. The ten films written for plucked strings keep every musical cue where it was and play it on real recordings, a different set per film (a drunk saxello for the onion, fifes for the fridge). Speaking targets are capped at 215 words a minute in every lines file.
+
+**Why:** the owner disliked the plucked sound twice, and the voices sounded sped up. The cues were already timed to the pictures, so replacing the instrument fixes the complaint without reopening the edit.
+
+**Rejected:** writing ten new scores before the owner has judged the first two.

@@ -493,6 +493,8 @@ cut = Cut(say, start=0.35, beats={2.30: 0.15, 6.40: 0.05, 10.40: 0.05, 11.70: 0.
     0.0, 0.20, 0.10, 0.70, 0.25, 0.35, 0.05, 0.05, 0.02, 0.05, 0.15, -0.35, 0.10, 0.10, 0.10, 0.05, 0.05, 0.40, 0.05, 0.25, 0.25])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
+BAND = dict(low='vibes', lead='glockenspiel', top='glockenspiel', bed='bowed vibes')  # spa music
+
 
 def score(m, a):
     m = cut.mix(m)

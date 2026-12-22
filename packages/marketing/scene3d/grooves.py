@@ -81,3 +81,47 @@ class Groove:
                 self.drum(t + k * self.beat / 4, ('Tumba', 'Conga', 'Quinto', 'Conga')[k] + '_HitN_v3_rr1_Sum', 0.24 if k == 0 else 0.15, (-1) ** k * 0.3)
             self.note('marimba', t, n - 12 + i % 6, 0.16, 0.34)
             self.note('marimba', t + self.beat / 2, n + i % 6, 0.16, 0.26)
+
+
+class Orchestra:
+    """Hands a film's own instruments to a score written for sound.py's four synthesized ones.
+
+        BAND = dict(low='marimba', lead='saxello short', top='vibes', bed='bowed vibes')
+
+    `pizz` plays low, `marimba` lead, `celesta` top and `pad` bed. Effects pass
+    straight through. Give every film a band no other film has.
+    """
+
+    LEVEL = dict(low=0.62, lead=0.80, top=0.70, bed=0.55)
+    LONG = dict(low=0.38, lead=0.30, top=1.10)
+
+    def __init__(self, a, band):
+        self.a, self.bands, self.cache = a, {k: Band(v) for k, v in band.items()}, {}
+        self.span = {k: (min(b.notes) + b.shift, max(b.notes) + b.shift) for k, b in self.bands.items()}
+
+    def __getattr__(self, name):
+        return getattr(self.a, name)
+
+    def _play(self, part, note, vel):
+        lo, hi = self.span[part]
+        while note < lo - 8:  # an octave up beats a recording dragged down until it growls
+            note += 12
+        while note > hi + 8:
+            note -= 12
+        if (part, note) not in self.cache:
+            self.cache[part, note] = self.bands[part].play(note, self.LONG[part], self.LEVEL[part])
+        return vel * self.cache[part, note]
+
+    def pizz(self, note, vel=1.0):
+        return self._play('low', note, vel)
+
+    def marimba(self, note, vel=1.0):
+        return self._play('lead', note, vel)
+
+    def celesta(self, note, vel=1.0):
+        return self._play('top', note, vel)
+
+    def pad(self, notes, length, vel=1.0):
+        lo = self.span['bed'][0]
+        up = sorted({n + 12 * max(0, -(-(lo - 5 - n) // 12)) for n in notes})
+        return self.bands['bed'].chord(up, length, vel * self.LEVEL['bed'], roll=0.02, release=0.45)

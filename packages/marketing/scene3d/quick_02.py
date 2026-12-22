@@ -10,7 +10,6 @@ from kit import TAU, Cut, Mouths, box, clamp, empty, lathe, lerp, mat, settle, s
 from cast import LEG, S, Egg, reach
 from lamp import LampStage, sway
 from episode_01 import blink, shiver
-from grooves import Groove
 
 FPS = 24
 TITLE = 'The Spin Test'
@@ -28,7 +27,7 @@ LINES = [  # on the story clock; `cut` below sets when they are heard
     (21.95, 'Okay! Spin it. Stop it. Let go!'),
     (24.30, 'If it moves again, do not peel it.'),
     (27.05, "Wrong egg! Wrong egg! I'm raw! I'm raw!"),
-    (32.05, 'See? Raw.'),
+    (32.05, "See? I'm raw."),
     (35.05, "I've been through worse."),
 ]
 SPEAKERS = {1: 'raw', 4: 'raw', 7: 'boiled', 8: 'boiled', 13: 'boiled'}
@@ -155,7 +154,8 @@ def shot_verdict(s, t):
 # ── 4. What he saw ────────────────────────────────────────────────────────
 def shot_boiled(s, t):
     s.only(s.boiled, s.tags[1])
-    s.tag(boiled=0)
+    # The sign slides off before the camera is close enough to put it under the caption; his eyes follow it
+    s.tag(boiled=3.2 * smooth(t, 1.75, 2.35) if t < 2.35 else None)
     s.room(lerp(1, 0.75, smooth(t, 1.5, 3.5)), sway(16.4 + t))
     s.boiled.pose(x=X, y=-0.2, seated=True, lid=track(t, (0, 0.52), (1.9, 0.52), (2.6, 0.34)) + 0.5 * blink(t, 1.75, 4.95), lookx=track(t, (0, 0), (1.6, 0.0), (2.0, 0.45)), looky=track(t, (1.6, 0), (2.0, 0.25)), pupil=lerp(1, 0.75, smooth(t, 2.0, 3.0)), browh=lerp(-0.1, 0.25, smooth(t, 1.8, 2.6)), browa=lerp(0.15, -0.35, smooth(t, 1.8, 2.6)), smile=-0.15, mw=0.14, open=0.32 * say(16.4 + t, 'boiled'), teeth=1, yaw=0.12 * smooth(t, 1.6, 2.4))
     d = smooth(t, 0.2, 4.8)
@@ -265,6 +265,7 @@ LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
 
 def score(m, a):
+    from grooves import Groove  # needs the recordings, which drawing does not
     g = Groove(m, 60 / 112, 0.64)
     at = cut.play  # the band keeps its own time and only has to know when to stop
     night = lambda t, notes, gain=0.17, **k: g.line('saxello', at(t), notes, gain, 0.1, **k)

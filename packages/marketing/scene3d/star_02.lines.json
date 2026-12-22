@@ -38,7 +38,7 @@
   "who": "pip",
   "say": "Yeah, yeah, everyone says that.",
   "heat": 0.7,
-  "wpm": 250,
+  "wpm": 215,
   "db": 0
  },
  {
@@ -52,7 +52,7 @@
   "who": "pip",
   "say": "Water! Water! Water! Water!",
   "heat": 1.15,
-  "wpm": 230,
+  "wpm": 215,
   "db": 6
  },
  {
@@ -66,7 +66,7 @@
   "who": "pip",
   "say": "Why is it spreading?!",
   "heat": 1.1,
-  "wpm": 250,
+  "wpm": 215,
   "db": 5
  },
  {
@@ -80,7 +80,7 @@
   "who": "milk",
   "say": "Step away from the water!",
   "heat": 0.8,
-  "wpm": 235,
+  "wpm": 215,
   "db": 2
  },
  {
@@ -94,7 +94,7 @@
   "who": "pip",
   "say": "Does it matter?!",
   "heat": 1.15,
-  "wpm": 230,
+  "wpm": 215,
   "db": 6
  },
  {
@@ -115,7 +115,7 @@
   "who": "milk",
   "say": "Nothing! Your mouth has an alarm for heat.",
   "heat": 0.7,
-  "wpm": 230,
+  "wpm": 215,
   "db": 1
  },
  {
