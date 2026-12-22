@@ -7,30 +7,30 @@ import random
 
 import bpy
 
-from kit import TAU, Mouths, Tube, _dress, aim, ball, box, clamp, empty, lathe, lerp, link, mat, settle, show, smooth, text, track, tube
+from kit import TAU, Cut, Mouths, Tube, _dress, aim, ball, box, clamp, empty, lathe, lerp, link, mat, settle, show, smooth, text, track, tube
 from cast import LEG, S, Egg, Sack, reach
 from episode_01 import Stage as First, blink, shiver
 
 FPS = 24
 TITLE = 'The Onion'
 
-LINES = [
+LINES = [  # on the story clock; `cut` below sets when they are heard
     (0.30, "Don't cry."),
-    (2.05, "I'm not crying."),
+    (2.05, "I'm not crying!"),
     (3.40, 'You always say that.'),
-    (7.70, 'Why do you always do this?'),
+    (7.70, 'Why do you always do this?!'),
     (9.20, "I'm not making you cry. You're making you cry."),
-    (13.05, "I'm fine. It's allergies."),
+    (13.05, "I'm fine! It's allergies!"),
     (16.25, 'Hold on. Every cut breaks his cells.'),
-    (18.60, 'And broken cells... make a gas.'),
-    (21.15, "It's called cologne."),
-    (23.45, 'It stings your eyes. So they cry to wash it out.'),
+    (18.60, 'And broken cells make a gas!'),
+    (21.15, "It's called... cologne."),
+    (23.45, 'It stings your eyes, so they cry to wash it out!'),
     (26.35, "So... I'm not sad?"),
-    (28.65, 'The internet said to chill him first.'),
+    (28.65, 'Okay! The internet says chill him first!'),
     (31.00, "I've... changed."),
-    (33.20, "He's changed!"),
-    (35.35, "He's worse!"),
-    (37.50, 'A dull knife crushes him. More gas.'),
+    (33.20, "He's changed! He's changed!"),
+    (35.35, "He's worse! He's so much worse!"),
+    (37.50, 'A dull knife crushes him. More gas!'),
     (40.10, 'So. Sharp knife. Slow cuts.'),
     (48.10, "So that's it? You feel... nothing?"),
     (51.75, 'Thanks for the soup.'),
@@ -616,9 +616,13 @@ SHOTS = [
     ('text', 57.30, 62.30, shot_text),
 ]
 END = 62.3
+cut = Cut(say, start=0.25, beats={1.90: 0.25, 5.40: 0.25, 7.20: 1.0, 12.75: 0.05, 16.10: 0.35, 17.35: 0.0, 21.00: 0.25, 23.30: 0.35, 26.20: 0.15, 28.50: 0.35, 30.60: 0.45, 34.60: 0.10, 37.30: 0.20, 42.60: 0.30, 46.30: 2.3, 47.90: 1.0, 51.30: 0.55, 57.30: 0.70, 60.20: 1.7, 62.30: 0.65}, gaps=[
+    0.0, 0.05, 0.02, 0.10, -0.10, 0.0, 0.10, 0.03, 0.10, 0.02, 0.10, 0.05, 0.05, 0.0, 0.05, 0.05, 0.25, 0.12, 0.30, 0.02, 0.15, 0.30])
+LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
 
 def score(m, a):
+    m = cut.mix(m)
     mu = lambda t, x, g=1.0, p=0.0: m.put('music', t, x, g, p)
     fx = lambda t, x, g=1.0, p=0.0: m.put('fx', t, x, g, p)
     walk = lambda t, notes, gap, g=0.24: [mu(t + i * gap, a.pizz(n), g, -0.2) for i, n in enumerate(notes) if n]

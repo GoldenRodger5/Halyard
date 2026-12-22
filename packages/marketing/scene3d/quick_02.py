@@ -6,31 +6,32 @@ import math
 
 import bpy
 
-from kit import TAU, Mouths, box, clamp, empty, lathe, lerp, mat, settle, show, smooth, track, tube
+from kit import TAU, Cut, Mouths, box, clamp, empty, lathe, lerp, mat, settle, show, smooth, track, tube
 from cast import LEG, S, Egg, reach
 from episode_01 import Stage as First, blink, shiver
 
 FPS = 24
 TITLE = 'The Spin Test'
 
-LINES = [
+LINES = [  # on the story clock; `cut` below sets when they are heard
     (0.75, 'One of you... has been in hot water.'),
-    (3.90, 'It was him!'),
+    (3.90, 'It was him! It was him!'),
     (5.40, 'Only one way to find out.'),
     (9.00, 'Freeze!'),
-    (10.55, "I'm not moving!"),
-    (12.65, "Your shell stopped. Your insides didn't."),
+    (10.55, "I am frozen! I'm not moving!"),
+    (12.65, "Your shell stopped. Your insides didn't!"),
     (15.15, "You're raw."),
-    (16.75, "Twelve minutes. You don't come back... the same."),
-    (21.95, 'Spin it. Stop it. Let go.'),
-    (24.30, "If it moves again, don't peel it."),
-    (27.05, "Wrong egg! I'm raw! I'm raw!"),
+    (16.75, 'Twelve minutes.'),
+    (18.90, "You don't come back... the same."),
+    (21.95, 'Okay! Spin it. Stop it. Let go!'),
+    (24.30, 'If it moves again, do not peel it.'),
+    (27.05, "Wrong egg! Wrong egg! I'm raw! I'm raw!"),
     (32.05, 'See? Raw.'),
     (35.05, 'Guys?'),
 ]
-SPEAKERS = {1: 'raw', 4: 'raw', 7: 'boiled', 12: 'raw'}
+SPEAKERS = {1: 'raw', 4: 'raw', 7: 'boiled', 8: 'boiled', 13: 'raw'}
 say = Mouths('quick_02', LINES, SPEAKERS)
-PUNCH = {'hot', 'him', 'out', 'freeze', 'moving', 'shell', 'insides', 'raw', 'twelve', 'minutes', 'same', 'spin', 'stop', 'go', 'again', 'peel', 'guys'}
+PUNCH = {'hot', 'him', 'out', 'freeze', 'moving', 'shell', 'insides', 'raw', 'twelve', 'minutes', 'same', 'spin', 'stop', 'go', 'again', 'peel', 'guys', 'wrong'}
 NOTES = [(21.95, 26.45, [(21.95, 'On its side:'), (24.30, 'moves again = raw'), (25.10, 'stays still = boiled')])]
 
 X = -1.6
@@ -266,9 +267,13 @@ SHOTS = [
     ('guys', 33.60, 36.25, shot_guys),
 ]
 END = 36.6
+cut = Cut(say, start=0.70, beats={3.60: 0.05, 5.20: 0.05, 7.20: 0.08, 7.65: 0.25, 10.05: 0.30, 12.40: 0.02, 16.40: 0.55, 21.70: 0.70, 26.50: 0.10, 26.92: 0.26, 29.05: 0.10, 30.00: 0.45, 31.05: 0.75, 33.60: 0.30, 34.72: 0.70, 36.25: 0.50}, gaps=[
+    0.0, 0.02, 0.05, 1.25, 0.15, 0.05, 0.40, 0.40, 0.55, 0.05, 0.02, 0.0, 0.50, 0.15])
+LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
 
 def score(m, a):
+    m = cut.mix(m)
     mu = lambda t, x, g=1.0, p=0.0: m.put('music', t, x, g, p)
     fx = lambda t, x, g=1.0, p=0.0: m.put('fx', t, x, g, p)
     walk = lambda t, notes, gap, g=0.24: [mu(t + i * gap, a.pizz(n), g, -0.2) for i, n in enumerate(notes) if n]

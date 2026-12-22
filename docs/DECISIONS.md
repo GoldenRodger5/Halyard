@@ -14417,3 +14417,15 @@ The owner loved Pip episode 1 and asked that the method not be forgotten and wor
 ## §594 · Pip is the host, and the running order waits for the films
 
 The owner withdrew the agreed lineup: make the ideas, choose the order afterwards. He also set the priority (entertaining, then funny, then educational) and asked for stars other than eggs, cliffhangers, and length decided by interest instead of a 25 second limit. Each idea is therefore cut as a small rough first (`--width 270 --samples 3 --step 2`), which takes minutes instead of hours, and only a rough he has watched earns a full render. Rejected: finishing one episode at full quality before showing the next.
+
+## §595 · Characters are acted by Chatterbox, narrators are read by Kokoro
+
+The owner liked the pictures and not the voices: one slow pace, no drama. `perform.py` runs Chatterbox (MIT, local, CPU) from ten-second samples made with Kokoro, so no real voice is copied, and directs each line by heat, words a minute and loudness. Lines were also being levelled to the same loudness in `sound.py`, so a shout could not be louder than a whisper; `db` now sets that. ElevenLabs is available but the owner wants it saved for lines that need it. Not proven: how it sounds to him.
+
+## §596 · Pace is edited on a clock, not in the shots
+
+`kit.Cut` maps story time to film time from the recorded line lengths, a chosen silence before each line and a few pinned beats. The same choreography plays faster under fast talk. Rejected: retiming every key by hand in seven films, and speeding up finished video, which also speeds up the pauses that make the jokes.
+
+## §597 · Better pictures came from light and lens, not from more samples
+
+Side by side at the same resolution, window sun on a darker wall, shallower focus and a grade changed the picture more than samples or size did. Lean, stretch and trailing hands are computed from speed in `Egg.act`, so every film gets them.

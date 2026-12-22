@@ -4,23 +4,23 @@ The champagne corks are real; see facts/pip-s4-disguise.md. The rest is Pip.
 """
 import math
 
-from kit import TAU, Mouths, ball, box, clamp, empty, hop, lathe, lerp, mat, settle, show, smooth, text, track, tube
+from kit import TAU, Cut, Mouths, ball, box, clamp, empty, hop, lathe, lerp, mat, settle, show, smooth, text, track, tube
 from cast import Egg
 from episode_01 import Stage as First, blink, shiver
 
 FPS = 24
 TITLE = 'The Disguise'
 
-LINES = [
+LINES = [  # on the story clock; `cut` below sets when they are heard
     (0.40, 'Nobody eats a ping-pong ball.'),
-    (2.65, 'Big fella.'),
+    (2.65, 'Big fella!'),
     (7.10, "I'm a genius."),
     (8.85, 'Before us, they used champagne corks!'),
-    (13.05, 'What happened to the corks?'),
-    (16.00, "It's game day!"),
+    (13.05, 'Ha! What happened to the corks?'),
+    (16.00, "It's game day! Game day!"),
     (18.05, 'What happens on game day?'),
-    (19.95, 'They hit us!'),
-    (21.75, "I'm an egg! I'm an egg!"),
+    (19.95, 'They hit us! They hit us!'),
+    (21.75, "I'm an egg! I'm an egg! I'm an egg!"),
     (27.55, 'Oh.'),
 ]
 SPEAKERS = {1: 'ball', 3: 'ball', 5: 'ball', 7: 'ball'}
@@ -332,9 +332,12 @@ SHOTS = [
     ('hug', 24.80, 28.35, shot_hug),
 ]
 END = 28.5
+cut = Cut(say, start=0.3, beats={3.6: 0.35, 6.9: 2.2, 10.0: -1.1, 12.8: 0.45, 17.1: 0.1, 20.8: 0.1, 24.8: 0.45, 28.35: 0.9}, gaps=[0, 0.25, 0.05, 0.05, 0.05, 0.35, 0.45, 0.05, 0.05, 1.5])
+LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
 
 def score(m, a):
+    m = cut.mix(m)
     # Each sound is placed against its own shot: (where it was drawn, where the shot is now)
     drawn = ((0.0, 0.0), (11.5, 17.1), (15.2, 20.8), (17.2, 24.4), (17.6, 24.8))
 

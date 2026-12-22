@@ -19,7 +19,7 @@ A mascot that explains features is not a show. Name the app in about one episode
 
 ## 2. Write it
 
-- 35 to 45 seconds for a story, 20 to 25 for a short. Eight to sixteen shots.
+- As long as it stays interesting: so far 23 to 55 seconds, one new shot every two to three seconds.
 - **The first sentence carries the whole problem to a stranger.** "Meringue. Four egg whites. There are five of us." Nobody has seen the last episode.
 - Lines are short, dry and said by someone who wants something. The joke is that everybody takes it seriously. No puns, no winking, no greeting.
 - One physical idea per shot, that could only happen to this character at this size.
@@ -50,16 +50,44 @@ A shot is a function of its own clock and keeps no state, so any frame can be dr
 - Nothing is ever perfectly still, and nothing loops.
 - Lips follow the recording: `say = Mouths('episode_02', LINES, SPEAKERS)`, then `open=0.1 + 0.32 * say(shot_start + t, 'pip')`.
 
-## 5. The order of work
+## 5. Pace it
+
+The owner's first note on five finished cuts was that everything moved and talked at one slow speed. They measured 83 to 133 words a minute with one interruption between them. These rules fixed it:
+
+- **Whole film 150 to 180 words a minute**, counting silences. Arguments 230 to 270, explaining 205 to 245, deadpan 105 to 165.
+- **Contrast is the point.** A fast film at one speed is as flat as a slow one. Every shouted line needs a quiet one near it, and at most three beats are held.
+- **The next line starts within 0.1 s**, or on top of the last one. Save 0.4 s and up for a look, and 0.6 s and up for the joke that needs it.
+- **No talking shot over about 5 seconds**, unless it is the one slow scene. Break an explanation into: idea, close-up, somebody doubts it, big movement, answer, reaction.
+- **Someone argues.** A fact lands better as the reply to a wrong objection than as a lecture.
+- **Entrances have speed.** Slide in and hit something, throw it, jump over it. Nobody walks to a mark.
+- **Name why before what.** A stranger must know why a thing is tried ("It worked for a whole egg") and what is needed ("something that turns into a cloud") before it appears. If a joke needs information, show it: the vote joke works because there is a ballot sheet.
+
+`kit.Cut` does this without redrawing anything. Shots stay on a story clock; you give the silence before each line, pin the grabs and landings, and movement speeds up or slows down to fit the voices.
+
+```python
+cut = Cut(say, start=0.7, beats={7.65: 0.25}, gaps=[0.0, 0.02, -0.15, ...])   # below zero talks over the last line
+LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
+def score(m, a): m = cut.mix(m)    # music keeps a steady beat, effects follow the picture
+```
+
+## 6. What the tools already do, so you do not key it
+
+- `Egg.act` leans into a run, stretches in a fall and lets the hands trail. A hand placed with `reach` stays on its prop.
+- Talking lifts the brows and the body on loud syllables. Give loud lines `open=0.44 * say(...)`, quiet ones 0.32.
+- `Kitchen.light` puts window sun on the wall. The wall is dark on purpose, so faces are the brightest thing.
+- Focus is shallow. If two characters matter, keep them at the same depth.
+- `finish.py` grades: a little glow, cool shadows, darker corners.
+- `render.py --blur 3` averages three moments a frame, for finals. Rough cuts use every frame (`--width 360 --samples 3`); half the frames makes good movement look jerky.
+
+## 7. The order of work
 
 ```
-python voice.py episode_NN.lines.json VOICE --model kokoro.onnx --voices voices.bin --voice af_heart --pitch 1.13
-cp VOICE/mouth.json episode_NN.mouth.json
+python perform.py episode_NN VOICE                                            acted voices, and the lips
 python render.py episode_NN OUT --width 360 --samples 8 --at 0.5,3.2,7      stills of every shot
-python render.py episode_NN ROUGH --width 450 --samples 8 --step 3          the whole film, rough
+python render.py episode_NN ROUGH --width 360 --samples 3                   the whole film, rough
 python sound.py  episode_NN VOICE sound.wav
-python finish.py episode_NN ROUGH VOICE sound.wav rough.mp4 --step 3
-python render.py episode_NN FINAL --width 720 --samples 8                   hours; it stops and resumes
+python finish.py episode_NN ROUGH VOICE sound.wav rough.mp4
+python render.py episode_NN FINAL --width 720 --samples 4 --blur 3          hours; it stops and resumes
 python finish.py episode_NN FINAL VOICE sound.wav episode.mp4
 ```
 
@@ -68,11 +96,11 @@ python finish.py episode_NN FINAL VOICE sound.wav episode.mp4
 3. **Voices, then timing, then sound.** Move shot lengths to fit the voices, not the other way round. Different voices per character go in the lines file.
 4. **Final render last**, because it is the only slow step. Eight samples looked the same as sixteen and flickered no more.
 
-Voices for the current cast: Pip `af_heart` pitch 1.13; tin `bm_fable` 1.08; sack `am_onyx` 0.88. A narrator the owner likes: `am_michael` at speed 0.95.
+Voices: `docs/PIP_VOICES.md` has the install, the licences and how to direct a line. The cast is in `scene3d/voices/cast.json`.
 
-Setup is in `docs/PIP_3D_SPEC.md`.
+Setup for the pictures is in `docs/PIP_3D_SPEC.md`.
 
-## 6. Criticise it as other people
+## 8. Criticise it as other people
 
 Look at a contact sheet of the whole film, two frames a second, as each of these, and write down one complaint from each:
 

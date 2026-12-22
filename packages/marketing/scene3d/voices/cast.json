@@ -1,0 +1,74 @@
+{
+ "pip": [
+  "af_heart",
+  1.13
+ ],
+ "gus": [
+  "bm_george",
+  0.96
+ ],
+ "bruno": [
+  "bm_lewis",
+  1.02
+ ],
+ "pearl": [
+  "bf_emma",
+  1.1
+ ],
+ "raw": [
+  "am_puck",
+  1.12
+ ],
+ "boiled": [
+  "bm_george",
+  0.86
+ ],
+ "tin": [
+  "bm_fable",
+  1.08
+ ],
+ "hand": [
+  "af_nicole",
+  1.0
+ ],
+ "blue": [
+  "am_puck",
+  1.18
+ ],
+ "onion": [
+  "bm_daniel",
+  0.92
+ ],
+ "sack": [
+  "am_onyx",
+  0.88
+ ],
+ "chili": [
+  "am_fenrir",
+  0.94
+ ],
+ "milk": [
+  "af_sarah",
+  1.0
+ ],
+ "water": [
+  "am_adam",
+  1.04
+ ],
+ "shishito": [
+  "am_liam",
+  1.04
+ ],
+ "bread": [
+  "am_eric",
+  0.94
+ ],
+ "oldloaf": [
+  "am_santa",
+  1.0
+ ],
+ "ball": [
+  "am_puck",
+  1.34
+ ]
+}

@@ -5,6 +5,7 @@
 VOICE_DIR holds one 48 kHz mono file per line, named 00.wav, 01.wav ...
 """
 import importlib
+import json
 import math
 import os
 import sys
@@ -203,9 +204,11 @@ def main():
         sys.modules.setdefault(m, types.SimpleNamespace(Vector=None, Euler=None, Matrix=None))
     ep = importlib.import_module(name)
     mix = Mix(ep.END)
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name + '.lines.json')) as f:
+        louder = [n.get('db', 0) if isinstance(n, dict) else 0 for n in json.load(f)]
     for i, (at, _) in enumerate(ep.LINES):
         x = read(os.path.join(voices, f'{i:02d}.wav'))
-        mix.put('voice', at, x * 0.115 / (np.sqrt((x[np.abs(x) > 0.02] ** 2).mean()) + 1e-9))
+        mix.put('voice', at, x * 0.115 * 10 ** (louder[i] / 20) / (np.sqrt((x[np.abs(x) > 0.02] ** 2).mean()) + 1e-9))
     ep.score(mix, sys.modules[__name__])
     x = mix.finish()
     with wave.open(out, 'wb') as w:

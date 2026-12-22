@@ -15,7 +15,7 @@ import types
 import wave
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -105,6 +105,26 @@ def old_film(im, f, title):
     return out
 
 
+_edge = None
+
+
+def grade(im):
+    """The last coat: bright things bleed a little, shadows cool, corners fall away."""
+    global _edge
+    if _edge is None:
+        y, x = np.ogrid[-1:1:H * 1j, -1:1:W * 1j]
+        k = 1 - 0.30 * np.clip(x * x * 0.55 + (y + 0.12) ** 2 * 0.75 - 0.22, 0, 1)
+        _edge = Image.fromarray((k * 255).astype(np.uint8)).convert('L')
+        _edge = Image.merge('RGB', (_edge,) * 3)
+    small = im.resize((W // 4, H // 4), Image.BILINEAR)
+    glow = small.point([max(0, int((v - 176) * 1.5)) for v in range(256)] * 3).filter(ImageFilter.GaussianBlur(14)).resize((W, H), Image.BILINEAR)
+    im = ImageChops.screen(im, glow.point([int(v * 0.42) for v in range(256)] * 3))
+    s = [v / 255 for v in range(256)]
+    curve = lambda lift, top: [int(255 * min(1, max(0, lift * (1 - v) ** 3 + top * (v + 0.10 * (v - 0.45) * 4 * v * (1 - v))))) for v in s]
+    im = im.point(curve(0.0, 1.02) + curve(0.006, 1.0) + curve(0.022, 0.965))
+    return ImageChops.multiply(im, _edge)
+
+
 def main():
     a = argparse.ArgumentParser()
     for n in ('episode', 'frames', 'voices', 'sound', 'out'):
@@ -125,6 +145,7 @@ def main():
             return Image.new('RGB', (W, H), (0, 0, 0))
         src = f - f % o.step
         im = Image.open(os.path.join(o.frames, f'{src:05d}.jpg')).convert('RGB').resize((W, H), Image.LANCZOS)
+        im = grade(im.filter(ImageFilter.UnsharpMask(2, 40, 2)))
         for name, start, end, _ in ep.SHOTS:
             if start <= t < end and name in getattr(ep, 'OLD_FILM', {}):
                 im = old_film(im, f, ep.OLD_FILM[name])

@@ -79,14 +79,86 @@ class Mouths:
     def __init__(self, episode, lines, speakers, lead='pip'):
         with open(os.path.join(HERE, episode + '.mouth.json')) as f:
             self.lines = [(at, speakers.get(i, lead), m) for i, ((at, _), m) in enumerate(zip(lines, json.load(f)))]
+        self.clock = lambda t: t  # a Cut puts its own here
 
     def __call__(self, t, who='pip'):
+        t = self.clock(t)
         for at, name, m in self.lines:
             k = (t - at) * 24
             if name == who and 0 <= k < len(m) - 1:
                 i = int(k)
                 return m[i] + (m[i + 1] - m[i]) * (k - i)
         return 0.0
+
+
+class Cut:
+    """The editor. Shots are drawn on a story clock; this plays them at the speed of the voices.
+
+        cut = Cut(say, start=0.9, gaps=[0, 0.05, -0.15, ...], beats={7.2: 0.3})
+        LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
+
+    `gaps[i]` is the silence before line i, in seconds after the line or beat
+    before it ends. Below zero, line i talks over it. `beats` pins anything else
+    (a grab, a cut, a look) by its story time, the same way. Whatever lies between
+    two pins speeds up or slows down to fit, so fast talk makes fast movement.
+    Under 0.15 is an argument, 0.3 a normal turn, over 0.6 a held beat: spend few.
+    """
+
+    def __init__(self, say, start, gaps, beats=None):
+        pins = [(at, g, len(m) / 24, i) for i, ((at, _, m), g) in enumerate(zip(say.lines, gaps))]
+        assert len(pins) == len(say.lines), 'one gap for every line'
+        pins += [(at, g, 0, None) for at, g in (beats or {}).items()]
+        self.old, self.new, self.at, now = [0.0], [0.0], {}, start
+        for at, gap, length, i in sorted(pins, key=lambda p: p[0]):
+            on = max(now + gap, self.new[-1] + 0.02) if at > 0 else 0.0
+            if at > 0:
+                self.old.append(at)
+                self.new.append(on)
+            if i is not None:
+                self.at[i] = on
+            now = max(now, on + length) if gap < 0 else on + length
+        say.lines = [(self.at[i], who, m) for i, (_, who, m) in enumerate(say.lines)]
+        say.clock = self.play
+
+    def _map(self, t, a, b):
+        i = next((i for i in range(1, len(a)) if t < a[i]), None)
+        if i is None:
+            return b[-1] + t - a[-1]
+        return b[i - 1] + (t - a[i - 1]) * (b[i] - b[i - 1]) / (a[i] - a[i - 1])
+
+    def play(self, t):
+        """Story time to film time."""
+        return self._map(t, self.old, self.new)
+
+    def story(self, t):
+        """Film time to story time."""
+        return self._map(t, self.new, self.old)
+
+    def apply(self, lines, shots, notes, end):
+        f = self.play
+
+        def quick(shot, start):
+            return lambda stage, t: shot(stage, max(0.0, self.story(f(start) + t) - start))
+
+        return ([(self.at[i], s) for i, (_, s) in enumerate(lines)], [(n, f(a), f(b), quick(shot, a)) for n, a, b, shot in shots],
+                [(f(a), f(b), [(f(t), s) for t, s in rows]) for a, b, rows in notes], f(end))
+
+    def mix(self, m, grid=0.12):
+        """The same mixer on the story clock. Music lands on a steady beat, effects where they happen."""
+        cut, seen = self, set()
+
+        class Desk:
+            def put(self, bus, t, x, gain=1.0, pan=0.0):
+                t = cut.play(t)
+                if bus == 'music':
+                    t = round(t / grid) * grid
+                    key = (round(t / grid), len(x))
+                    if key in seen:  # two notes squeezed onto one beat: the first has it
+                        return
+                    seen.add(key)
+                m.put(bus, t, x, gain, pan)
+
+        return Desk()
 
 
 # ── Materials ─────────────────────────────────────────────────────────────

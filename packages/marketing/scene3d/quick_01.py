@@ -6,43 +6,44 @@ import math
 
 import bpy
 
-from kit import TAU, Mouths, ball, box, clamp, empty, hop, lathe, lerp, mat, settle, show, smooth, text, track, tube
+from kit import TAU, Cut, Mouths, ball, box, clamp, empty, hop, lathe, lerp, mat, settle, show, smooth, text, track, tube
 from cast import LEG, S, Egg, reach
 from episode_01 import Stage as First, blink, shiver
 
 FPS = 24
 TITLE = 'Sink or Float'
 
-LINES = [
-    (1.75, 'He floats.'),
-    (3.15, "He's bad. Throw him out!"),
-    (4.85, 'Out!'),
-    (5.75, 'Yeah, out! Who?'),
-    (8.00, "That's a myth."),
-    (9.45, 'Shells have tiny holes.'),
-    (10.95, 'Water gets out. Air gets in.'),
+LINES = [  # on the story clock; `cut` below sets when they are heard
+    (1.75, 'He floats!'),
+    (3.15, "He's bad! Throw him out!"),
+    (4.60, 'Out! Out, out, out!'),
+    (5.75, 'Yeah! Throw him out!'),
+    (6.75, 'Who?'),
+    (8.00, "Nope! That's a myth."),
+    (9.45, 'Shells have tiny holes. Water gets out, air gets in.'),
     (13.00, "So he's old. Not rotten."),
     (15.15, 'Can we not say... old?'),
-    (17.60, "So how do we know if he's still good?"),
-    (19.72, 'Crack him open, and smell him.'),
-    (21.90, 'Do what to me?'),
-    (23.90, 'Or... we read the carton.'),
-    (25.75, 'Three digits. The day he was packed.'),
-    (28.10, "One is New Year's Day."),
-    (29.55, "Three sixty-five is New Year's Eve."),
-    (31.75, 'Three thirty-five... is December first.'),
-    (34.35, 'Good for four to five weeks, in the fridge.'),
-    (36.75, "So you've got... a week."),
-    (38.80, 'A week?'),
-    (43.15, 'Fresh.'),
+    (17.60, "Then how do we know he's still good?"),
+    (19.72, 'Easy! Crack him open, and smell him.'),
+    (21.90, 'Do WHAT to me?!'),
+    (23.95, 'Or! Or, we read the carton.'),
+    (25.60, "Three digits. That's the day he was packed."),
+    (27.90, "Three thirty-five? That's not a date!"),
+    (29.60, "Day one is New Year's Day. Three sixty-five is New Year's Eve."),
+    (33.10, "So he's December first. Good for four to five weeks in the fridge!"),
+    (36.60, "So I'm good?"),
+    (37.70, "You're great! For about a week."),
+    (40.20, 'A WEEK?!'),
+    (44.55, 'Fresh.'),
 ]
-SPEAKERS = {0: 'bruno', 1: 'bruno', 2: 'pearl', 3: 'gus', 8: 'gus', 9: 'pearl', 11: 'gus', 19: 'gus', 20: 'bruno'}
+SPEAKERS = {0: 'bruno', 1: 'bruno', 2: 'pearl', 3: 'gus', 4: 'gus', 8: 'gus', 9: 'pearl', 11: 'gus', 14: 'bruno', 17: 'gus', 19: 'gus', 20: 'bruno'}
 say = Mouths('quick_01', LINES, SPEAKERS)
-PUNCH = {'floats', 'bad', 'out', 'who', 'myth', 'holes', 'air', 'old', 'crack', 'smell', 'what', 'carton', 'packed', 'digits', 'day', 'eve', 'december', 'five', 'weeks', 'week', 'fresh'}
+PUNCH = {'floats', 'bad', 'out', 'who', 'myth', 'holes', 'air', 'old', 'crack', 'smell', 'what', 'carton', 'packed', 'digits', 'day', 'eve', 'december', 'five', 'weeks', 'week', 'fresh', 'great', 'date'}
 # 335 is the 335th day of the year; Nebraska Extension gives four to five weeks from it
 NOTES = [
-    (25.85, 31.55, [(25.85, 'On many US cartons:'), (28.10, '001 = January 1'), (29.55, '365 = December 31')]),
-    (31.75, 38.50, [(31.75, '335 = December 1'), (34.35, '+ 5 weeks = January 5')]),
+    (25.60, 27.80, [(25.60, 'On many US cartons')]),
+    (29.60, 33.00, [(29.60, '001 = January 1'), (31.40, '365 = December 31')]),
+    (33.10, 36.45, [(33.10, '335 = December 1'), (34.70, '+ 5 weeks = January 5')]),
 ]
 
 X, RIM, WATER, FLOOR = -1.6, 4.45, 3.55, 0.16
@@ -331,32 +332,110 @@ def shot_what(s, t):
 
 
 # ── 5. The number on the end of the box ───────────────────────────────────
-def shot_carton(s, t):
-    """One shot in three looks: the idea, the number, the bill."""
+def beside(q, **p):
+    """Pip at the left of the carton, both hands free."""
+    return {**dict(x=X - 0.90, y=-0.35, lid=0.12, browh=0.4, smile=0.6, mw=0.15, teeth=1), **p}
+
+
+def shot_idea(s, t):
+    """He slides in on his heels, backwards into the box."""
     s.only(s.pack, s.pip)
-    code = 1.95 <= t < 12.70
-    tap = max(0.0, math.sin((t - 2.05) * 12)) * (2.05 < t < 2.85) + max(0.0, math.sin((t - 8.05) * 12)) * (8.05 < t < 8.85)
-    spot = (X + 0.30 + 0.10 * tap, -0.26, 0.46)
+    stop = 0.34
+    s.pack.location.x = X + 0.72 + 0.10 * settle(t, stop, 1, 22, 7) * (t > stop)
 
     def f(q):
-        at = smooth(q, 1.75, 2.0)
-        p = dict(x=X - 0.98 + (0.10 if code else 0), y=-0.35, yaw=track(q, (0.0, 0.0), (0.55, 0.0), (0.80, 0.42), (1.45, 0.42), (1.62, 0.12), (2.0, 0.45), (12.60, 0.45), (12.75, 0.0)), lookx=track(q, (0.45, 0), (0.6, 0.85), (1.4, 0.85), (1.55, 0.0), (1.9, 0.0), (2.05, 0.8), (3.1, 0.8), (3.2, 0), (3.7, 0), (3.85, 0.8), (12.60, 0.8), (12.70, 0)), looky=track(q, (0, 0), (13.4, 0), (13.55, 0.9), (14.05, 0.9), (14.17, 0.0)), lid=0.13 + blink(q, 0.5, 1.5, 3.15, 13.5),
-                 browh=track(q, (0, 0.2), (0.45, 0.6, 'back'), (12.7, 0.4), (13.6, 0.3), (13.9, 0.8)), browa=-0.1 - 0.5 * smooth(q, 13.5, 13.8), smile=track(q, (0, 0.2), (0.7, 0.8), (12.7, 0.6), (13.3, 0.0), (14.1, -0.25)), mw=0.15, open=0.34 * say(23.75 + q), teeth=1, roll=0.035 * math.sin(q * 3.7), hl=(-0.88, -0.45, -0.30 + 0.10 * math.sin(q * 2.6)))
-        near = reach(p, spot)
-        rest = (0.80, -0.62, -0.30)
-        k = at * (1 - smooth(q, 12.65, 12.85))
-        p['hr'] = tuple(lerp(a, b, k) for a, b in zip(rest, near))
-        return p
+        go = track(q, (0.0, -3.2), (stop, 0.0, 'out'), (stop + 0.12, 0.10), (stop + 0.30, 0.0))
+        up = smooth(q, 0.42, 0.56)
+        return beside(q, x=X - 0.90 + go, roll=track(q, (0, 0.42), (stop, 0.30), (stop + 0.12, -0.22), (stop + 0.34, 0.0, 'back')), yaw=track(q, (0.9, 0.0), (1.05, 0.55)), lookx=track(q, (0.85, 0), (0.95, 0.9), (1.35, 0.9), (1.45, 0)), browh=0.9, eye=1.10, open=0.42 * say(23.75 + q), sq=settle(q, stop, -0.14) if q > stop else 0.08, hl=(-0.92, -0.50, -0.2 + 0.9 * up + 0.10 * math.sin(q * 24) * up * (1 - smooth(q, 0.9, 1.1))), hr=(0.92, -0.45, lerp(-0.4, 0.35, smooth(q, 0.95, 1.1))), fl=(0.10 * (q < stop), -0.12 * (q < stop), 0), fr=(0.10 * (q < stop), 0.08 * (q < stop), 0))
 
     s.pip.act(f, t)
     s.k.light('day', centre=(X, 0))
-    if code:
-        d = track(t, (1.95, 0), (4.2, 0.25), (4.6, 1.0), (7.9, 1.15), (8.3, 0.15), (12.7, 0.45))  # in for the lesson, back out for Gus
-        return (X + 0.42 + 0.25 * d, -4.3 + 0.9 * d, 1.15 - 0.15 * d), (X + 0.42 + 0.25 * d, 0, 0.92 - 0.06 * d), 43, 2.8, None
-    if t < 1.95:
-        return (X - 0.05, -6.3 + 0.15 * t, 1.35), (X - 0.05, 0, 1.02), 41, 2.6, None
-    d = smooth(t, 12.7, 14.8)
-    return (X - 0.75, -4.4 + 0.35 * d, 1.20), (X - 0.72, 0, 0.98), 41, 2.4, None
+    d = smooth(t, 0.85, 1.10)
+    return (X - 0.05 + 0.10 * d, -5.9 + 0.7 * d, 1.30), (X - 0.05 + 0.18 * d, 0, 1.02), 41, 2.6, None
+
+
+def shot_code(s, t):
+    """In on the number, and a white glove that will not stop knocking on it."""
+    s.only(s.pack, s.pip)
+    knock = abs(math.sin((t - 0.2) * 13)) * (0.2 < t < 0.95) + abs(math.sin((t - 1.35) * 13)) * (1.35 < t < 1.75)
+
+    def f(q):
+        p = beside(q, yaw=0.45, lookx=track(q, (1.25, 0.8), (1.35, 0.0), (1.9, 0.0)), looky=-0.2, open=0.36 * say(25.5 + q), roll=0.05 * math.sin(q * 6), hl=(-0.80, -0.5, 0.1))
+        p['hr'] = reach(p, (X + 0.26, -0.30 - 0.16 * (1 - knock), 0.52))
+        return p
+
+    s.pip.act(f, t)
+    s.pack.location.x = X + 0.72 + 0.012 * knock
+    s.k.light('day', centre=(X, 0))
+    d = track(t, (0, 0), (0.22, 1, 'back'), (2.3, 1.15))
+    return (X + 0.30 + 0.32 * d, -5.0 + 2.05 * d, 1.10 - 0.18 * d), (X + 0.30 + 0.32 * d, 0, 0.94 - 0.20 * d), 43, 2.8, None
+
+
+def shot_doubt(s, t):
+    low(s, 27.8, t, 0, 0)
+    jab = settle(t, 0.15, 1, 15, 4) if t > 0.15 else 0
+    s.bruno.pose(**at_bottom(-0.40, -0.75 - 0.15 * smooth(t, 0.05, 0.2)), yaw=0.12, lid=0.20, eye=1.06, browa=0.75, browh=-0.25, smile=-0.55, mw=0.17, open=0.50 * say(27.8 + t, 'bruno'), teeth=1, pitch=0.10, roll=0.07 * jab, sq=0.08 * jab, lookx=track(t, (1.2, 0.0), (1.35, 0.9)))
+    s.pearl.pose(**at_bottom(0.78, -0.2), yaw=track(t, (0.2, 0.0), (0.4, -0.45)), lookx=track(t, (0.1, 0), (0.25, -0.9), (1.05, -0.9), (1.2, 0)), lid=0.08 + blink(t, 0.6), eye=1.05, browh=0.8, browa=-0.4, smile=-0.2, mw=0.12, open=0.06, roll=0.05 * math.sin(t * 9))
+    return (X, -5.0 + 0.25 * t, 1.18), (X - 0.05, 0, 1.05), 42, 2.4, 4.4
+
+
+def shot_calendar(s, t):
+    """The whole year in one breath, from one side of the box to the other."""
+    s.only(s.pack, s.pip)
+    s.pack.location.x = X
+    jump, land = 1.45, 1.85  # off New Year's Day, over the box, onto New Year's Eve
+
+    def f(q):
+        u = clamp((q - jump) / (land - jump))
+        crouch = smooth(q, jump - 0.22, jump - 0.05) * (1 - smooth(q, jump, jump + 0.05))
+        after = settle(q, land, -0.18) if q > land else 0
+        side = 1 if q < (jump + land) / 2 else -1
+        wave = math.sin(q * 15) * (0.25 < q < 1.0)
+        party = smooth(q, 2.25, 2.4)
+        return beside(q, x=X + lerp(-1.38, 1.38, u), y=-0.45, z=hop(q, jump, land, 1.9), yaw=side * 0.22, roll=TAU * u * (0 < u < 1), sq=-0.20 * crouch + after + 0.10 * (0 < u < 1), eye=1.08, lookx=side * 0.3, open=0.44 * say(29.5 + q), browh=0.7, hl=(-0.95, -0.45, lerp(0.15 + 0.35 * wave, 0.85, party) + 0.2 * math.sin(q * 21) * party), hr=(0.95, -0.45, lerp(-0.2 - 0.35 * wave, 0.85, party) - 0.2 * math.sin(q * 21) * party))
+
+    s.pip.act(f, t)
+    s.k.light('day', centre=(X, 0))
+    c = track(t, (jump, -0.45), (land + 0.1, 0.45, 'out'))
+    return (X + 0.75 * c, -7.4, 1.75), (X + 0.75 * c, 0, 1.55), 41, 3.0, None
+
+
+def shot_december(s, t):
+    """He climbs on top to announce it, and the box takes the weight."""
+    s.only(s.pack, s.pip)
+    s.pack.location.x = X
+    drop = 0.22
+    s.pack.scale.z = 1 + 0.08 * (settle(t, drop, -1, 18, 6) if t > drop else 0)
+
+    def f(q):
+        beat = abs(math.sin((q - 0.3) * 9))
+        proud = smooth(q, 2.0, 2.2)
+        return beside(q, x=X + 0.12 * math.sin(q * 3.1), y=0.30, z=1.46 + 1.6 * (1 - smooth(q, 0, drop)), yaw=0.22 * math.sin(q * 4.3), roll=0.09 * math.sin(q * 6.1), sq=(settle(q, drop, -0.16) if q > drop else 0.1) + 0.03 * beat, open=0.44 * say(33.0 + q), browh=0.7, eye=1.06, smile=0.8, looky=-0.35, hl=(-0.98, -0.40, lerp(0.10 + 0.30 * beat, -0.42, proud)), hr=(0.90, -0.62, lerp(0.35 - 0.35 * beat, -0.42, proud)))
+
+    s.pip.act(f, t)
+    s.k.light('day', centre=(X, 0))
+    d = track(t, (0, 0), (0.3, 0.6, 'back'), (3.4, 1.0))
+    return (X, -8.0 + 0.7 * d, 2.05), (X, 0, 1.95), 41, 3.0, None
+
+
+def shot_hope(s, t):
+    s.only(s.glass, s.gus, s.spoon)
+    lay_spoon(s)
+    s.umbrella.scale = (1, 1, 1)
+    up = track(t, (0.05, 0), (0.25, 1, 'back'))
+    lounge(s, 36.5 + t, 0.0, slip=lerp(1.0, 0.0, up), lid=0.10, eye=1.08, browh=0.9, browa=-0.5, smile=lerp(-0.2, 0.9, up), mw=0.16, open=0.42 * say(36.5 + t, 'gus'), teeth=1, hr=(0.60, -0.45, 0.10 + 0.55 * up))
+    s.fizz(drift(36.5 + t, 6))
+    s.k.light('day', centre=(X, 0))
+    return (X + 0.02, -4.1 + 0.3 * t, 3.98), (X + 0.02, 0, 3.75), 45, 2.4, None
+
+
+def shot_great(s, t):
+    """Great, said to his face. Then the sum, said to the floor."""
+    s.only(s.pack, s.pip)
+    sag = track(t, (0.62, 0), (0.95, 1))
+    s.pip.act(lambda q: beside(q, x=X - 0.75, y=-0.5, open=0.38 * say(37.6 + q), eye=1.05, lid=0.12 + blink(q, 0.72, 1.55), lookx=track(q, (0.62, 0), (0.75, 0.9), (1.1, 0.9), (1.2, -0.8), (1.7, -0.8), (1.8, 0)), looky=-0.3 * sag * (q < 1.7), browh=lerp(0.9, 0.5, sag), browa=-0.6 * sag, smile=lerp(1.0, -0.15, sag), sq=0.05 - 0.09 * sag, roll=-0.06 * sag, hl=(lerp(-0.95, -0.40, sag), lerp(-0.4, -0.95, sag), lerp(0.75, -0.30, sag)), hr=(lerp(0.95, 0.40, sag), lerp(-0.4, -0.95, sag), lerp(0.75, -0.30, sag) + 0.03 * math.sin(q * 16) * sag)), t)
+    s.k.light('day', centre=(X, 0))
+    return (X - 0.62, -4.7 + 0.5 * smooth(t, 0.6, 2.0), 1.20), (X - 0.62, 0, 1.0), 41, 2.4, None
 
 
 def shot_week(s, t):
@@ -364,8 +443,8 @@ def shot_week(s, t):
     lay_spoon(s)
     s.umbrella.scale = (1, 1, 1)
     hit = smooth(t, 0.12, 0.26)
-    lounge(s, 38.6 + t, 0.0, slip=1.0, lid=0.10 - 0.05 * hit, eye=1 + 0.16 * hit, pupil=1 - 0.35 * hit, looky=0.7 * smooth(t, 1.25, 1.4), browh=0.9, browa=-0.6 * hit, smile=-0.4, mw=0.14, open=0.44 * say(38.6 + t, 'gus') + 0.08 * hit, teeth=1, hr=(0.62, -0.62, 0.05 + 0.3 * hit), sq=settle(t, 0.14, 0.05, 14, 5) if t > 0.14 else 0)
-    s.fizz(drift(38.6 + t, 6))
+    lounge(s, 40.0 + t, 0.0, slip=1.0, lid=0.10 - 0.05 * hit, eye=1 + 0.16 * hit, pupil=1 - 0.35 * hit, looky=0.7 * smooth(t, 1.25, 1.4), browh=0.9, browa=-0.6 * hit, smile=-0.4, mw=0.14, open=0.44 * say(40.0 + t, 'gus') + 0.08 * hit, teeth=1, hr=(0.62, -0.62, 0.05 + 0.3 * hit), sq=settle(t, 0.14, 0.05, 14, 5) if t > 0.14 else 0)
+    s.fizz(drift(40.0 + t, 6))
     s.k.light('day', centre=(X, 0))
     return (X + 0.02, lerp(-3.9, -3.35, smooth(t, 0, 1.2)), 3.95), (X + 0.02, 0, 3.72), 45, 2.4, None
 
@@ -420,7 +499,7 @@ def shot_fresh(s, t):
     s.spoon.location, s.spoon.rotation_euler = (X + 1.12, -0.52, FLOOR + 1.35), (0, -1.45, 0)
     settle_ = settle(t, land, -0.14, 13, 5) if t > land else 0.05
     s.pip.act(lambda q: dict(x=X + 0.10, y=-0.55, z=FLOOR + 0.5 * (1 - smooth(q, 0, land)), sq=settle_, lid=0.06 + blink(q, 0.75, 1.75, 1.95), eye=1.05, looky=0.0, lookx=track(q, (1.95, 0), (2.08, -0.9)), browh=0.45, browa=-0.35, smile=-0.12, mw=0.10, open=0, hl=(-0.98, -0.2, lerp(0.8, -0.45, smooth(q, 0.1, 0.8))), hr=(0.98, -0.2, lerp(0.8, -0.45, smooth(q, 0.1, 0.8)))), t)
-    s.bruno.pose(**at_bottom(-1.08, -0.45), yaw=track(t, (0.45, 0.1), (0.70, 0.55)), lookx=track(t, (0.4, 0), (0.55, 0.9)), looky=track(t, (0.62, 0.0), (0.72, -0.5), (0.86, 0.4), (0.96, 0.0)), lid=0.40 + 0.5 * blink(t, 0.4, 2.0), browh=-0.1, browa=0.2, smile=track(t, (1.7, -0.25), (2.0, 0.35)), mw=0.15, open=0.34 * say(42.2 + t, 'bruno'), teeth=1)
+    s.bruno.pose(**at_bottom(-1.08, -0.45), yaw=track(t, (0.45, 0.1), (0.70, 0.55)), lookx=track(t, (0.4, 0), (0.55, 0.9)), looky=track(t, (0.62, 0.0), (0.72, -0.5), (0.86, 0.4), (0.96, 0.0)), lid=0.40 + 0.5 * blink(t, 0.4, 2.0), browh=-0.1, browa=0.2, smile=track(t, (1.7, -0.25), (2.0, 0.35)), mw=0.15, open=0.34 * say(43.6 + t, 'bruno'), teeth=1)
     s.pearl.pose(**at_bottom(-0.48, 0.95), lookx=0.5, lid=0.12, browh=0.6, smile=0.2, mw=0.11, open=0.08)
     n = drift(t, 8, 0.6)
     if t > 1.35:
@@ -439,17 +518,27 @@ SHOTS = [
     ('ask', 17.5, 19.6, shot_ask),
     ('smell', 19.6, 21.55, shot_smell),
     ('what', 21.55, 23.75, shot_what),
-    ('carton', 23.75, 38.6, shot_carton),
-    ('week', 38.6, 40.2, shot_week),
-    ('grab', 40.2, 42.2, shot_grab),
-    ('fresh', 42.2, 44.55, shot_fresh),
+    ('idea', 23.75, 25.5, shot_idea),
+    ('code', 25.5, 27.8, shot_code),
+    ('doubt', 27.8, 29.5, shot_doubt),
+    ('calendar', 29.5, 33.0, shot_calendar),
+    ('december', 33.0, 36.5, shot_december),
+    ('hope', 36.5, 37.6, shot_hope),
+    ('great', 37.6, 40.0, shot_great),
+    ('week', 40.0, 41.6, shot_week),
+    ('grab', 41.6, 43.6, shot_grab),
+    ('fresh', 43.6, 45.95, shot_fresh),
 ]
-END = 44.7
+END = 46.1
+cut = Cut(say, start=1.05, beats={3.0: 0.12, 5.7: 0.0, 9.2: 0.06, 17.5: 0.25, 19.6: 0.05, 21.55: 0.0, 23.75: 0.0, 25.5: 0.03, 27.8: 0.0, 29.5: 0.0, 33.0: 0.03, 36.5: 0.0, 37.6: 0.0, 40.0: 0.45, 41.6: 0.10, 43.6: 1.75, 45.95: 0.75}, gaps=[
+    0.0, 0.0, -0.10, 0.02, 0.45, 0.30, 0.0, 0.12, 0.35, 0.0, 0.0, 0.05, 0.12, 0.0, 0.0, 0.0, 0.05, 0.0, 0.05, 0.05, 0.45])
+LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
 
 def score(m, a):
+    m = cut.mix(m)
     # Each sound is placed against its own shot: (where it was drawn, where the shot is now)
-    drawn = ((0.0, 0.0), (3.0, 3.0), (8.1, 9.2), (15.3, 17.5), (17.3, 19.6), (19.3, 21.55), (21.6, 40.2), (23.6, 42.2))
+    drawn = ((0.0, 0.0), (3.0, 3.0), (8.1, 9.2), (15.3, 17.5), (17.3, 19.6), (19.3, 21.55), (21.6, 41.6), (23.6, 43.6))
 
     def on(t):
         old, new = max(d for d in drawn if t >= d[0] - 0.02)
@@ -495,12 +584,14 @@ def score(m, a):
     # The number on the box. Placed straight, because nothing here was ever moved
     mu = lambda t, x, g=1.0, p=0.0: m.put('music', t, x, g, p)
     fx = lambda t, x, g=1.0, p=0.0: m.put('fx', t, x, g, p)
-    fx(23.75, a.scrub(0.16), 0.24), fx(23.92, a.thump(), 0.26)
-    for i in range(35):
-        mu(23.80 + i * 0.36, a.pizz((50, 57, 54, 57, 50, 57, 55, 57, 48, 55, 52, 55, 45, 52, 57, 52)[i % 16]), 0.19, -0.2)
+    fx(23.75, a.scrub(0.30), 0.30, -0.5), fx(24.09, a.thump(), 0.40, 0.2)
+    for i in range(50):
+        mu(23.80 + i * 0.25, a.pizz((50, 57, 54, 57, 50, 57, 55, 57, 48, 55, 52, 55, 45, 52, 57, 52)[i % 16]), 0.19, -0.2)
         if i % 2:
-            fx(23.80 + i * 0.36, a.brush(), 0.06, 0.2)
-    for t, n in ((25.80, 81), (28.10, 78), (29.55, 85), (31.75, 81), (34.35, 88)):  # each fact arrives with its own small bell
-        fx(t, a.tick(), 0.22), mu(t, a.celesta(n), 0.11), mu(t + 0.09, a.celesta(n + 4), 0.07)
-    mu(36.70, a.pad([45, 48, 52], 2.2), 0.28), fx(38.05, a.bell(0.5), 0.10)
-    mu(38.72, a.pizz(44), 0.34), fx(38.74, a.squeak(700, 1040, 0.25), 0.07), mu(39.70, a.pizz(43), 0.32)
+            fx(23.80 + i * 0.25, a.brush(), 0.06, 0.2)
+    fx(25.50, a.whoosh(0.22, 300, 3000), 0.26), [fx(25.72 + i * 0.24, a.clack(1, 900), 0.20) for i in range(3)], [fx(26.87 + i * 0.24, a.clack(1, 900), 0.18) for i in range(2)]
+    fx(27.90, a.thump(), 0.34), mu(27.90, a.pizz(38), 0.32)
+    mu(29.60, a.celesta(81), 0.11), fx(30.95, a.whoosh(0.34, 300, 3600), 0.34), fx(31.35, a.thump(), 0.34), fx(31.75, a.cheer(0.5), 0.16), mu(31.80, a.celesta(88), 0.12)
+    fx(33.22, a.thump(), 0.46), mu(33.24, a.celesta(85), 0.12), mu(34.70, a.celesta(88), 0.12)
+    fx(36.55, a.squeak(520, 980, 0.20), 0.07), mu(37.70, a.marimba(78), 0.14), mu(38.60, a.pizz(45), 0.30), mu(39.40, a.pizz(44), 0.32)
+    fx(40.20, a.thump(), 0.40), fx(40.22, a.squeak(700, 1040, 0.25), 0.07), mu(41.10, a.pizz(43), 0.32)

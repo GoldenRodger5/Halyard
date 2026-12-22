@@ -13,6 +13,8 @@ import sys
 import time
 
 import bpy
+import numpy as np
+from PIL import Image
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -54,6 +56,7 @@ def main():
     a.add_argument('--shots', help='shot names, comma separated')
     a.add_argument('--step', type=int, default=1)
     a.add_argument('--look', default='glossy', help='glossy, clay or pebbled: the finish on everything')
+    a.add_argument('--blur', type=int, default=1, help='moments averaged into a frame, half a frame apart end to end; 3 for a final')
     a.add_argument('--part', default='0/1', help='n/m: draw every m-th frame, starting at n')
     o = a.parse_args()
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -74,14 +77,23 @@ def main():
         if (o.shots and name not in o.shots.split(',')) or os.path.exists(path):
             continue
         t0 = time.time()
-        loc, target, lens, fstop, focus = shot(stage, t - start)
-        cam.location = loc
-        cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
-        cam.data.lens = lens
-        cam.data.dof.aperture_fstop = fstop
-        cam.data.dof.focus_distance = focus or (Vector(target) - Vector(loc)).length - 0.4
-        sc.render.filepath = path
-        bpy.ops.render.render(write_still=True)
+        moments = []
+        for k in range(o.blur):
+            loc, target, lens, fstop, focus = shot(stage, t - start + 0.5 * k / o.blur / ep.FPS)
+            cam.location = loc
+            cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
+            cam.data.lens = lens
+            cam.data.dof.aperture_fstop = fstop * 0.35  # a small world, close to the lens
+            cam.data.dof.focus_distance = focus or (Vector(target) - Vector(loc)).length - 0.4
+            c = sc.cycles
+            c.seed = k
+            sc.render.filepath = path if o.blur == 1 else f'{path}.{k}.jpg'
+            bpy.ops.render.render(write_still=True)
+            moments.append(sc.render.filepath)
+        if o.blur > 1:  # in light, not in pixels, so a bright streak stays bright
+            light = sum((np.asarray(Image.open(m), np.float32) / 255) ** 2.2 for m in moments) / o.blur
+            Image.fromarray((light ** (1 / 2.2) * 255 + 0.5).astype(np.uint8)).save(path, quality=95)
+            [os.remove(m) for m in moments]
         print(f'FRAME {f} {name} {time.time() - t0:.1f}s', flush=True)
 
 

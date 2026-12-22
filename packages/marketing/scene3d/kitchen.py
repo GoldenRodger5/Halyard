@@ -32,8 +32,8 @@ class Kitchen:
         box((2, -3.4, -0.3), (26, 11.6, 0.6), wood, 0.10)
         for y in (-6.9, -5.6, -4.3, -3.0, -1.7, -0.4, 0.9):  # butcher-block seams
             box((2, y, 0.001), (26, 0.018, 0.006), mat('seam', (0.12, 0.045, 0.02), 0.8), 0)
-        tile = mat('tile', (0.018, 0.19, 0.20), 0.13, coat=0.6, vary=(0.6, (0.035, 0.29, 0.28), 0.25, (1, 1, 1)), bump=(3, 0.05))
-        grout = mat('grout', (0.42, 0.44, 0.38), 0.9)
+        tile = mat('tile', (0.009, 0.092, 0.108), 0.13, coat=0.6, vary=(0.6, (0.020, 0.165, 0.170), 0.25, (1, 1, 1)), bump=(3, 0.05))
+        grout = mat('grout', (0.20, 0.23, 0.21), 0.9)
         box((2, 2.62, 4), (28, 0.2, 10), grout, 0)
         for row in range(2):
             o = box((-11.5 + row * 0.62, 2.5, 0.42 + row * 0.66), (1.18, 0.10, 0.60), tile, 0.045)
@@ -271,6 +271,15 @@ class Kitchen:
         self.key = area(1.6, (-5, -5.5, 8), (0, 0, 0.8))
         self.fill = area(6, (6, -6, 4), (0, 0, 1))
         self.rim = area(2.2, (3.5, 1.9, 6.0), (0, -0.3, 0.8))
+        # Sun through a window we never see: a warm patch of panes across the wall
+        self.sun = empty('sun')
+        d = bpy.data.lights.new('sun', 'SPOT')
+        d.spot_size, d.spot_blend, d.shadow_soft_size, d.color = 0.62, 0.25, 0.02, (1.0, 0.66, 0.34)
+        self.beam_in = link(bpy.data.objects.new('sun', d), self.sun)
+        dark = mat('sash', (0.02, 0.02, 0.02), 1)
+        for x, z, w_, h_ in ((0, 0, 0.022, 1.2), (0.40, 0, 0.5, 1.2), (-0.40, 0, 0.5, 1.2), (0, 0.03, 1.2, 0.022), (0, 0.46, 1.2, 0.5), (0, -0.44, 1.2, 0.5)):
+            b = box((x, z, -1.5), (w_, h_, 0.01), dark, 0, self.sun)
+            b.visible_camera = b.visible_diffuse = b.visible_glossy = False
         w = bpy.data.worlds.new('w')
         sc.world = w
         w.use_nodes = True
@@ -292,6 +301,14 @@ class Kitchen:
             o.data.energy, o.data.color = e, c
             o.location = (cx + loc[0], cy + loc[1], loc[2])
             aim(o, (cx, cy, 0.9))
+        # Light with a side to it: strong from the window, thin from the front, bright round the edge
+        self.key.data.energy *= 1.12
+        self.fill.data.energy *= 0.62
+        self.rim.data.energy *= 1.7
+        self.beam_in.data.energy = {'day': 34000, 'dawn': 18000}.get(mood, 0) * (1 - u if to == 'night' else 1)
+        self.sun.location = (cx - 7.5, -7.0, 7.2)
+        aim(self.sun, (cx + 0.75, 2.5, 2.9))
+        self.sun.rotation_euler.rotate_axis('Z', 0.35)
         self.bg.inputs[0].default_value = (*mix[7], 1)
         self.bg.inputs[1].default_value = mix[6]
         self.moon.hide_render = mood != 'night'

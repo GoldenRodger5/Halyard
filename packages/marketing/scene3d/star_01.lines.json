@@ -1,22 +1,156 @@
-[["{pitch -1} *Don't* cry.", 0.80, "bm_daniel", 0.92],
- ["I'm not *crying*.", 0.90],
- ["You *always* say that.", 0.84, "bm_daniel", 0.92],
- ["{range 1.4, pitch 1} Why do you *always* do this?", 0.94],
- ["*I'm* not making you cry. [0.25] {pitch -1} *You're* making you cry.", 0.86, "bm_daniel", 0.92],
- ["I'm *fine*. [0.3] {pitch -1} It's allergies.", 0.84, "am_onyx", 0.88],
- ["Hold on. [0.2] Every cut breaks his *cells*.", 0.92],
- ["And broken cells... [0.2] make a *gas*.", 0.88],
- ["{pitch -1} It's called *cologne*.", 0.82, "bm_daniel", 0.92],
- ["It *stings* your eyes. [0.15] So they cry to wash it *out*.", 0.92],
- ["{end up} So... I'm *not* sad?", 0.86, "am_onyx", 0.88],
- ["The *internet* said to chill him first.", 0.94],
- ["{pitch -1} I've... *changed*.", 0.78, "bm_daniel", 0.92],
- ["{range 1.5, pitch 1} He's *changed*!", 0.88, "bm_lewis", 1.02],
- ["{range 1.4, pitch 1} He's *worse*!", 1.0],
- ["{pitch -1} A dull knife *crushes* him. [0.25] More gas.", 0.90],
- ["{pitch -1} So. *Sharp* knife. [0.3] *Slow* cuts.", 0.86],
- ["So that's it? [0.3] You feel... *nothing*?", 0.86, "bm_daniel", 0.92],
- ["_Thanks for the soup._", 0.90],
- ["{range 1.5, pitch 1} I have *layers*!", 0.92, "bm_daniel", 0.92],
- ["{pitch -1} That was the *problem*.", 0.86],
- ["{pitch -1} ...No.", 0.80]]
+[
+ {
+  "who": "onion",
+  "say": "Don't cry.",
+  "heat": 0.4,
+  "wpm": 85,
+  "db": -2
+ },
+ {
+  "who": "pip",
+  "say": "I'm not crying!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 2
+ },
+ {
+  "who": "onion",
+  "say": "You always say that.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Why do you always do this?!",
+  "heat": 1.1,
+  "wpm": 230,
+  "db": 4
+ },
+ {
+  "who": "onion",
+  "say": "I'm not making you cry. You're making you cry.",
+  "heat": 0.7,
+  "wpm": 195,
+  "db": 0
+ },
+ {
+  "who": "sack",
+  "say": "I'm fine! It's allergies!",
+  "heat": 1.1,
+  "wpm": 200,
+  "db": 3
+ },
+ {
+  "who": "pip",
+  "say": "Hold on. Every cut breaks his cells.",
+  "heat": 0.6,
+  "wpm": 215,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "And broken cells make a gas!",
+  "heat": 0.8,
+  "wpm": 205,
+  "db": 1
+ },
+ {
+  "who": "onion",
+  "say": "It's called cologne.",
+  "heat": 0.4,
+  "wpm": 130,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "It stings your eyes, so they cry to wash it out!",
+  "heat": 0.8,
+  "wpm": 245,
+  "db": 1
+ },
+ {
+  "who": "sack",
+  "say": "So, I'm not sad?",
+  "heat": 0.6,
+  "wpm": 125,
+  "db": -2
+ },
+ {
+  "who": "pip",
+  "say": "Okay! The internet says chill him first!",
+  "heat": 0.9,
+  "wpm": 245,
+  "db": 2
+ },
+ {
+  "who": "onion",
+  "say": "I've changed.",
+  "heat": 0.35,
+  "wpm": 85,
+  "db": -2
+ },
+ {
+  "who": "bruno",
+  "say": "He's changed! He's changed!",
+  "heat": 1.1,
+  "wpm": 240,
+  "db": 4
+ },
+ {
+  "who": "pip",
+  "say": "He's worse! He's so much worse!",
+  "heat": 1.1,
+  "wpm": 250,
+  "db": 5
+ },
+ {
+  "who": "pip",
+  "say": "A dull knife crushes him. More gas!",
+  "heat": 0.8,
+  "wpm": 220,
+  "db": 1
+ },
+ {
+  "who": "pip",
+  "say": "So. Sharp knife. Slow cuts.",
+  "heat": 0.35,
+  "wpm": 115,
+  "db": -3
+ },
+ {
+  "who": "onion",
+  "say": "So that's it? You feel nothing?",
+  "heat": 0.7,
+  "wpm": 155,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "Thanks for the soup.",
+  "heat": 0.4,
+  "wpm": 135,
+  "db": -1
+ },
+ {
+  "who": "onion",
+  "say": "I have layers!",
+  "heat": 1.1,
+  "wpm": 130,
+  "db": 5
+ },
+ {
+  "who": "pip",
+  "say": "That was the problem.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "No.",
+  "heat": 0.35,
+  "wpm": 70,
+  "db": -2
+ }
+]

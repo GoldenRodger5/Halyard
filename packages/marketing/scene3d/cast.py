@@ -121,6 +121,10 @@ class Egg:
 
     def pose(self, **given):
         p = {**REST, **given}
+        # Talking moves the whole face: a loud syllable lifts the brows and the body
+        p['sq'] += 0.07 * p['open']
+        p['browh'] += 0.35 * p['open']
+        p['pitch'] -= 0.05 * p['open']
         self.root.location = (p['x'], p['y'], p['z'])
         self.root.rotation_euler = (0, 0, p['yaw'])
         self.lift.location.z = -self.leg if p['seated'] else 0
@@ -192,14 +196,28 @@ class Egg:
             o.hide_render = not on or self.hidden
 
     def act(self, f, t):
-        """Pose from a function of time, with the headband trailing the move."""
+        """Pose from a function of time. The headband, the lean, the stretch and the
+        hands all follow from how fast he is going, so nobody has to key them."""
         p, q = f(t), f(t - 0.09)
+        soon, late = f(t + 0.04), f(t - 0.04)
+        v = lambda k: (soon.get(k, 0) - late.get(k, 0)) / 0.08
+        cap = lambda x, top: top * math.tanh(x / top)
+        held = any(isinstance(p.get(k), Held) for k in ('hl', 'hr'))  # a hand on a prop stays on it
+        p['roll'] = p.get('roll', 0) + (not held) * cap(0.035 * v('x'), 0.16) * (abs(v('roll')) < 3)
+        p['sq'] = p.get('sq', 0) + cap(0.018 * abs(v('z')), 0.12)
         g = lambda k: p.get(k, 0) - q.get(k, 0)
         lim = lambda v: max(-0.38, min(0.38, v))
         cy, sy = math.cos(p.get('yaw', 0)), math.sin(p.get('yaw', 0))
         side = g('x') * cy + g('y') * sy
+        for k in ('hl', 'hr'):
+            if p.get(k) and not held:
+                p[k] = (p[k][0] - cap(0.03 * v('x'), 0.12), p[k][1], p[k][2] - cap(0.035 * v('z'), 0.20))
         p.setdefault('sway', (lim(-0.8 * side - 0.7 * g('yaw') + 0.03 * math.sin(t * 5)), lim(-1.1 * g('z') - 0.6 * g('sq') + 0.02 * math.sin(t * 7))))
         self.pose(**p)
+
+
+class Held(tuple):
+    """Where a hand is when it is touching something."""
 
 
 def reach(p, point):
@@ -208,7 +226,7 @@ def reach(p, point):
     body = Matrix.LocRotScale((0, 0, LEG), Euler((p.get('pitch', 0), p.get('roll', 0), 0)), (1 - q * 0.5, 1 - q * 0.5, 1 + q))
     root = Matrix.LocRotScale((p.get('x', 0), p.get('y', 0), p.get('z', 0)), Euler((0, 0, p.get('yaw', 0))), (S, S, S))
     v = (root @ body @ Matrix.Translation((0, 0, 1))).inverted() @ Vector(point)
-    return (v.x, v.y, v.z)
+    return Held((v.x, v.y, v.z))
 
 
 class Tin(Egg):
