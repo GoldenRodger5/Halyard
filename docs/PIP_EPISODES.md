@@ -12,15 +12,16 @@ That is the engine: **the stakes are silly, the fix is true.** Pip needs the sub
 - A physical idea nobody has seen in an earlier episode. Keep the ledger below. No gesture, camera move or gag is used twice.
 - It ends on the next problem, and the last line runs into the first when the video loops.
 - RecipeFix is named in one episode out of seven.
-- The caption asks one question people can answer without watching again.
+- One fact worth repeating to a friend, and the joke is how you learn it. Dry, not cute: the eggs are adults with problems. The owner's words: not kiddy, enough substance, made for people on TikTok.
+- The caption asks a question only when people really disagree about it. Otherwise it asks nothing.
 
 ## The mix
 
 The owner asked for education, history, trivia and entertainment together, and agreed to four Pips a week: one story, two shorts, one quick one.
 
 - **The story** (35 to 45 seconds): episodes 1 to 7 below. Each ends on the next problem. Mostly fixes.
-- **The shorts** (20 to 25 seconds): history, arguments, pure comedy. S1 to S4 below.
-- **The quick ones** (about 15 seconds): one trick to try at home. Q1 and Q2 below.
+- **The shorts** (20 to 25 seconds): history, arguments, pure comedy. S1 to S5 below.
+- **The quick ones** (15 to 25 seconds): one trick to try at home. Q1 and Q2 below.
 
 First eight, in posting order: 1, Q1, S1, S4, then 2, Q2, S2, S3. RecipeFix is not mentioned in any of them.
 
@@ -148,21 +149,18 @@ Question: Send Pip a recipe. What should it fix?
 
 ## S1. The Earlobe (settle it)
 
-Trivia: brown or white is the breed of hen, and in commercial hens the earlobes match.
+Script under discussion with the owner. `short_01.py` still speaks the first draft.
 
 | Seen | Said |
 |---|---|
-| Bruno and Pearl nose to nose in the carton. Everyone else has moved to the far end | BRUNO: I'm the healthy one. PEARL: You're *beige*. |
-| Dot holds up a scorecard made from a stamp. Both have zero | DOT: Can anyone prove anything? |
-| Pip pulls down a family portrait: two hens, very serious | PIP: It's the hen. White feathers, white egg. Red feathers, brown egg. |
-| Pip points at the portrait with a matchstick, at the side of a hen's head | PIP: You can tell by the earlobes. |
-| Silence. Every egg feels the side of its own head | BRUNO: We don't have earlobes. |
-| Blue has been waiting for this all his life | BLUE: Nobody asked about me. |
-| All of them look at Blue. Then back at the portrait. There is no blue hen | PIP: ...South America. |
+| Bruno and Pearl nose to nose | BRUNO: I'm the healthy one. PEARL: You're beige. |
+| Pip slides in a family portrait of two hens | PIP: You're the same egg. It's just the hen. You can usually tell by the earlobes. |
+| Every egg tries to see the side of its own head | BRUNO: We don't have earlobes. |
+| Pip points at Bruno | PIP: And brown is only on the outside. Scratch him and he's white. BRUNO: Scratch who? |
+| Blue stands up | BLUE: What about me? PIP: Blue goes all the way through. BLUE: I've always felt deep. |
 
-Source: Poultry Extension: "The difference is the breed of chicken that lays the eggs", "Commercial chickens that have white feathers and white earlobes lay white-shelled eggs", and the Araucana, a South American breed, lays blue. Brown and white "basically taste the same". https://poultry.extension.org/articles/poultry-related-youth-programs/what-is-the-difference-between-brown-and-white-eggs/
-Not to say: that one is healthier, or that no nutrition ever differs. The source does not cover it.
-Question: Brown or white, and who told you?
+Sources: Michigan State: brown pigment "tints only the surface of the egg", blue "permeates the egg shell", white ear lobes "typically" mean white eggs, "a brown chicken egg is not healthier than a white chicken egg". https://www.canr.msu.edu/news/why_are_chicken_eggs_different_colors
+Question: Do you pay extra for brown eggs?
 
 ## S2. Who Invited the Egg? (history)
 
@@ -198,45 +196,52 @@ Legend: a chef's hat has a hundred folds, one for each way to cook an egg. Nobod
 Source: Snopes found no verified origin. Food historian Maryann Tebben calls it "simply a story that has been passed down by chefs". https://www.snopes.com/articles/435023/folds-chefs-hat-eggs/
 Question: How do you like yours?
 
-## S4. The Disguise (pure comedy)
+## S4. The Disguise
+
+As built in `short_04.py`, plus one exchange still to add before the bat: BALL, proudly: Before us, they used champagne corks. PIP: What happened to the corks? Nobody answers. Everyone keeps smiling.
+
+Then: It's game day! / What happens on game day? / They hit us! / I'm an egg! I'm an egg! / Oh.
+
+Source: The Strong National Museum of Play: in 1880s Britain "the players used books or cigar-box lids for rackets, a cork from dinner's champagne bottle for a ball". https://www.museumofplay.org/?p=8224
+No question.
+
+## Q1. Sink or Float (25 seconds, a myth on trial)
 
 | Seen | Said |
 |---|---|
-| One minute to eight. Pip takes off the headband and squeezes into a box of ping-pong balls | BALL: Big fella. |
-| The mitt comes in, pauses over the box, moves on | PIP: I'm a genius. |
-| The balls bounce with excitement | PIP: Why is everyone so happy? BALL: It's game day. |
-| The shadow of a paddle slides over the box | PIP: What happens on game day? |
-| BALL, cheerfully: They hit us! The headband goes back on | PIP: I'm an egg! I'm an egg! |
-| The mitt returns. Pip jumps in and hugs it, then looks at the clock | (no words) |
+| Bruno drops to the bottom of a glass. Gus floats over him on his back | BRUNO: He floats. He's out. PIP: Who made that rule? BRUNO: The internet. |
+| Pip on a spoon laid across the glass, like a diving board | PIP: A shell has about seventeen thousand tiny holes. As we age, water goes out and air comes in. He's not rotten. He's old. GUS: I'm roomy. |
+| Close on Gus | PIP: The real test is the smell. GUS: So smell me. PIP: We'd have to crack you. |
+| Gus grabs the nearest heavy thing, which is Pip's spoon. Both sink | BRUNO: Fresh. |
 
-No fact is claimed. Question: What's the worst hiding place you ever picked?
+Sources: USDA: "approximately 17,000 tiny pores", "air and moisture can pass through its pores", "The air cell grows larger as an egg ages." https://www.fsis.usda.gov/sites/default/files/media_file/2021-06/03_Biology_Eggs_Final_04282021.pdf . Nebraska Extension: a floating egg "is old, but it may be perfectly safe to use. Crack the egg into a bowl and examine it for an off-odor or unusual appearance". https://extension.unl.edu/statewide/lincolnmcpherson/egg-floats-still-fresh/
+Not to say: that floating means bad, or that sinking proves an egg is safe. No question.
 
-## Q1. Sink or Float (quick)
-
-| Seen | Said |
-|---|---|
-| A glass of water is a pool. Bruno sinks and lies on the bottom | BRUNO: Fresh. |
-| Gus, an old egg, drifts by on his back under a paper umbrella | GUS: Been here since October. |
-| Pip works it out | PIP: Older eggs have more air inside. So he's old. GUS: I'm roomy. |
-| Bruno whispers | BRUNO: Has he gone bad? PIP: Only one way to know. Crack him into a bowl and have a sniff. |
-| Gus picks up a heavy spoon, hugs it, sinks | GUS: Fresh. |
-
-Source: Nebraska Extension: "An egg can float in water when its air cell has enlarged sufficiently to keep it buoyant. This means the egg is old, but it may be perfectly safe to use. Crack the egg into a bowl and examine it for an off-odor or unusual appearance". https://extension.unl.edu/statewide/lincolnmcpherson/egg-floats-still-fresh/
-Not to say: that floating means bad, or that sinking proves an egg is safe.
-Question: How old is the oldest egg in your fridge?
-
-## Q2. The Spin Test (quick)
+## Q2. The Spin Test (20 seconds, an interrogation)
 
 | Seen | Said |
 |---|---|
-| A line-up under a desk lamp. Two eggs, both silent | PIP: One of you has been in hot water. |
-| Pip spins both, stops each with a finger, lets go. One starts turning again | RAW: I can't help it. I'm all liquid. |
-| Pip turns to the still one. It stares into the distance | BOILED: Twelve minutes. You don't come back the same. |
+| Two eggs under a desk lamp | PIP: One of you has been in hot water. |
+| Pip spins both, stops both, lets go. One starts again | PIP: Your shell stopped. Your insides didn't. RAW: I'm all liquid. I can't help it. |
+| The still one stares into the distance | BOILED: Twelve minutes. You don't come back the same. |
+| Spun harder, it rises and stands on its end | PIP: How are you doing that? BOILED: It took physicists until 2002. |
 | Pip spins itself, stops, starts again | PIP: Oh, good. ...Oh, no. |
 
-Source: Exploratorium: "The hard-cooked egg will remain stationary, but the raw egg will start spinning again", because "the liquid inside didn't stop moving when you stopped the shell." https://annex.exploratorium.edu/cooking/eggs/activity-spin.html
-Question: Try it. What did yours do?
+Sources: Exploratorium: "the liquid inside didn't stop moving when you stopped the shell." https://annex.exploratorium.edu/cooking/eggs/activity-spin.html . Cambridge, 28 March 2002, Moffatt and Shimomura in Nature; raw eggs do not rise. https://www.cam.ac.uk/node/21448
+No question.
+
+## S5. Fridge or Counter (proposed in place of S3)
+
+| Seen | Said |
+|---|---|
+| A British egg on a sunny counter. An American egg with frost on its eyebrows | BRITISH: You live in the fridge? AMERICAN: You don't? |
+| Pip between them | PIP: In America, eggs get washed before they're sold. It takes off a coating that keeps germs out. AMERICAN: They took my coat? |
+| The British egg, smug. Everyone takes one step away | BRITISH: Nobody has ever washed me. PIP: What's that on you? BRITISH: Character. |
+
+Sources: Food Safety News: "USDA requires raw shell eggs to be washed before they are sold"; UK producers "generally do not wash", and "Refrigerating raw eggs is discouraged in the U.K." https://foodsafetynews.com/2014/07/why-americans-refrigerate-raw-shell-eggs-and-europeans-dont . ANSI on the coating: https://blog.ansi.org/ansi/eggs-refrigeration-us-vs-europe/
+Not to say: that an American should keep eggs on the counter.
+Question: Fridge or counter, and where are you from?
 
 ## What to build next
 
-Episode 2 is in its final render. S1 is built with voices and score (`short_01.py`) and waits for a motion check. Then S4, Q1, Q2, S2, S3, and episode 3.
+Episode 2 is in its final render. S1 and S4 are drafted (`short_01.py`, `short_04.py`). The owner is settling the scripts one at a time; no short gets its final voices or render before that.
