@@ -14409,3 +14409,7 @@ An episode file holds its own shots; the JSON scene plan in the first spec was d
 ## §592 · Every Pip episode opens on a problem a stranger can follow
 
 Episode 2 was written to open on empty shells, which only worked after episode 1. It now opens from the bottom of a bowl with "Four egg whites. There are five of us." Most people will meet the series in the middle, so no opening may depend on an earlier episode. The other characters share the eggs' face code (`Egg.radius`, `Egg.skin`), so a new character is a new outline, not a new rig. Silent cuts are timed by word length and are not a judgment of the final pace.
+
+## §593 · The animation lane is a skill, and characters are outlines
+
+The owner loved Pip episode 1 and asked that the method not be forgotten and work for other characters, looks and apps. `animated-series` holds the method: story engine, writing rules, acting rules, order of work, critique. A character is a subclass of `Egg` with its own outline, a series has its own set file, and `--look` changes the finish. Proved with `sample_ledge.py`, which shares nothing with the kitchen. Rejected: a generic scene format, for the reason in §591. Known limit: a full episode still takes hours to draw on four cores.

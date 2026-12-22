@@ -14,6 +14,15 @@ That is the engine: **the stakes are silly, the fix is true.** Pip needs the sub
 - RecipeFix is named in one episode out of seven.
 - The caption asks one question people can answer without watching again.
 
+## The mix
+
+The owner asked for education, history, trivia and entertainment together. So there are two lines, posted alternately:
+
+- **The story** (35 to 45 seconds): episodes 1 to 7 below. Each ends on the next problem. Mostly fixes.
+- **The shorts** (20 to 25 seconds): history and arguments. Each stands alone, reuses the carton and the cast, and can go anywhere between story episodes. S1 to S3 below.
+
+Order: 1, 2, S1, 3, S2, 4, 5, S3, 6, 7.
+
 ## Used already
 
 Ep 1: mitt lifts an egg out; scooting along the carton; night sneak past the clock; pushing a card over; crossing out a line with a pencil as tall as Pip; stirring by running round a bowl; gloop string; mitt stopping mid-air; cut to black on the last word.
@@ -24,7 +33,7 @@ Ep 2: looking up out of a bowl; a bowl stuck to a whisk; pouring from a height; 
 
 At eight every morning someone goes. Pip is next, finds the pancake card, and learns that a recipe is a list and a list can be changed. Flax and water. Nobody at breakfast notices. The page turns: meringue, four egg whites. "Just the whites?"
 
-## 2. Just the Whites (rough cut built, waiting for voices)
+## 2. Just the Whites (built)
 
 Fix: chickpea water whips like egg white. Egg-free, vegan.
 
@@ -136,6 +145,58 @@ Question: What did you change in a recipe without telling anyone?
 Claims allowed here: `core.intake`, `core.rewrites_steps`, `core.reasons`, in the register's own words, over a real recording made with `mk app-record`.
 Question: Send Pip a recipe. What should it fix?
 
+## S1. The Earlobe (settle it)
+
+Trivia: brown or white is the breed of hen, and in commercial hens the earlobes match.
+
+| Seen | Said |
+|---|---|
+| Bruno and Pearl nose to nose in the carton. Everyone else has moved to the far end | BRUNO: I'm the healthy one. PEARL: You're *beige*. |
+| Dot holds up a scorecard made from a stamp. Both have zero | DOT: Can anyone prove anything? |
+| Pip pulls down a family portrait: two hens, very serious | PIP: It's the hen. White feathers, white egg. Red feathers, brown egg. |
+| Pip points at the portrait with a matchstick, at the side of a hen's head | PIP: You can tell by the earlobes. |
+| Silence. Every egg feels the side of its own head | BRUNO: We don't have earlobes. |
+| Blue has been waiting for this all his life | BLUE: Nobody asked about me. |
+| All of them look at Blue. Then back at the portrait. There is no blue hen | PIP: ...South America. |
+
+Source: Poultry Extension: "The difference is the breed of chicken that lays the eggs", "Commercial chickens that have white feathers and white earlobes lay white-shelled eggs", and the Araucana, a South American breed, lays blue. Brown and white "basically taste the same". https://poultry.extension.org/articles/poultry-related-youth-programs/what-is-the-difference-between-brown-and-white-eggs/
+Not to say: that one is healthier, or that no nutrition ever differs. The source does not cover it.
+Question: Brown or white, and who told you?
+
+## S2. Who Invited the Egg? (history)
+
+History: early complete cake mixes had dried egg in them. The better mixes asked for a fresh one.
+
+| Seen | Said |
+|---|---|
+| Pip finds an old cake box, blows the dust off, reads the back, stops | PIP: "Just add water." There was a time they didn't need us. |
+| Everyone in the carton cheers. A tiny parade | ALL: They don't need us! |
+| Black and white, scratched film. A 1940s kitchen. A cake will not leave its pan. Two people pull | NARRATOR: The dried egg was in the box. The cake was in the pan. It stayed there. |
+| Back in colour. The parade slows down | BRUNO: What happened next? |
+| Pip turns the box round. In big cheerful letters: ADD FRESH EGGS | PIP: They invited us. |
+| The parade lowers its flag | PEARL: Can we say no? |
+
+Source: Snopes, quoting "complete mixes which included dried eggs resulted in cakes that stuck to the pan" and "fresh eggs made for better cakes". https://www.snopes.com/business/genius/cakemix.asp
+Not to say: that a psychologist made companies add the egg so bakers would feel useful. The same page calls that role "unclear".
+Question: Box mix or from scratch? Be honest.
+
+## S3. A Hundred Folds (history, told as a legend)
+
+Legend: a chef's hat has a hundred folds, one for each way to cook an egg. Nobody can prove it.
+
+| Seen | Said |
+|---|---|
+| Pip wears a chef's hat four times too big. Very proud | PIP: I look like a professional. |
+| The tin reads from an old book | TIN: They say it has a hundred folds. One for every way to cook an egg. |
+| Pip counts the folds. The face falls a little at each one: boiled, fried, poached | PIP: One. Two. Three... there's a *back*. |
+| The hat comes off and is carried out of the room at arm's length, by two eggs, like a bomb | (no words) |
+| The tin turns the page | TIN: "Nobody has ever proved it." |
+| The hat comes back in, fast | PIP: So it's just a hat. |
+| It is on Bruno. It fits | BRUNO: It's mine now. |
+
+Source: Snopes found no verified origin. Food historian Maryann Tebben calls it "simply a story that has been passed down by chefs". https://www.snopes.com/articles/435023/folds-chefs-hat-eggs/
+Question: How do you like yours?
+
 ## What to build next
 
-Episode 2 is staged from start to finish in `scene3d/episode_02.py`, with captions timed by word length. What is left, in order: the owner's answer on Pip's voice, voices for Pip, the tin and the sack, shot lengths moved to fit them, sound, and the full render (about two hours).
+The owner loved episode 1 and its voice stays. Episode 2 has voices, sound and a final render. Next: S1, because it is the first one that is not a fix, then episode 3.

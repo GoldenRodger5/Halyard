@@ -91,12 +91,34 @@ class Mouths:
 
 # ── Materials ─────────────────────────────────────────────────────────────
 _mats = {}
+LOOK = 'glossy'
+
+
+def use_look(name):
+    """Dress everything made after this in one finish: 'glossy' toy, hand-pressed
+    'clay', or 'pebbled' like leather. Call it before the Stage is built."""
+    global LOOK
+    assert name in ('glossy', 'clay', 'pebbled'), name
+    LOOK = name
+    _mats.clear()
+
+
+def _finish(name, rough, coat, bump, sheen, metal, emit):
+    # Eyes stay wet in every finish. It is what keeps a face alive.
+    if LOOK == 'glossy' or emit or metal or name in ('ink', 'eye white'):
+        return rough, coat, bump, sheen
+    if LOOK == 'clay':  # matt, with the dents fingers leave
+        return max(rough, 0.62), 0.0, bump if bump and bump[0] > 20 else (3.2, 0.55), 0.0
+    return 0.97, 0.0, (55, 1.0), 0.12
+
+
 
 
 def mat(name, color, rough=0.5, sss=0.0, metal=0.0, emit=0.0, coat=0.0, alpha=1.0, bump=None, vary=None, sheen=0.0):
     """`bump` = (scale, strength); `vary` = (scale, other colour, sharpness, stretch)."""
     if name in _mats:
         return _mats[name]
+    rough, coat, bump, sheen = _finish(name, rough, coat, bump, sheen, metal, emit)
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
