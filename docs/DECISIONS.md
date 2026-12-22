@@ -14385,3 +14385,7 @@ The scaling card said "Doubling is not multiplication" for eight servings cut to
 ## §586 · Each format has a motion language
 
 `LANGUAGE_FOR_FORMAT` replaces one default for all formats. It is keyed by format rather than merged into the treatment map, because a comparison treatment and a comparison format are different pieces. A test fails when a format is missing or two narrative formats move alike.
+
+## §587 · Proposed: the next quality step is characters and real worlds, not more motion polish
+
+The owner judged the §581 to §586 redesign nicer but not a big enough step, and named the Wordcrag and PlantRant trailers as the standard. Those show painted worlds, real gameplay and the real app, while our automatic videos mostly animate text. The plan is a scripted Blender lane for recurring characters, starting with Pip, and a trailer builder based on those two films. Rejected: Roblox Studio (manual, borrowed look), AI video generators (characters drift between shots), and further polish of text scenes. Proposed only. The owner has not accepted the look yet. [MARKETING_TEAM_PLAN_20261222.md](MARKETING_TEAM_PLAN_20261222.md), [PIP_3D_SPEC.md](PIP_3D_SPEC.md).

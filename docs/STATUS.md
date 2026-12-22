@@ -1,3 +1,7 @@
+## December 22: marketing team plan (proposed)
+
+The owner asked for an inventory and a full plan before building. [MARKETING_TEAM_PLAN_20261222.md](MARKETING_TEAM_PLAN_20261222.md) and [PIP_3D_SPEC.md](PIP_3D_SPEC.md), decision §587. Test apps: Wordcrag, Supperkeep, RecipeFix. Only a throwaway 3D test shot exists. Next: the owner's verdict on 3D Pip, then phase 1.
+
 ## December 22: video look upgrade (branch, not merged)
 
 The story, quiz, recipe-change and card videos in `packages/render` were redesigned after rendering and critiquing the current output. Full findings, what changed and what is unproven: [VIDEO_LOOK_UPGRADE_20261222.md](VIDEO_LOOK_UPGRADE_20261222.md), decisions §581 to §586. No publication, spend, migration, account or guard change. Creative acceptance remains HOLD for the owner. Next: time the words to the real voice recording.
