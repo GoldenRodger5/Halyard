@@ -37,7 +37,7 @@ SPEAKERS = {i: 'u' for i in (1, 3, 5, 7, 10, 13)}
 LOUD = {0: 0, 1: 2, 2: -2, 3: 4, 4: -3, 5: 7, 6: 5, 7: -2, 8: 1, 9: -1, 10: -4, 11: -4, 12: -2, 13: -2}
 say = Mouths('broken_letters_01', LINES, SPEAKERS, lead='q')
 PUNCH = {'over', 'hundred', 'someone', 'who', 'qwerty', 'keyboard', 'word', 'dictionary', 'name', 'without', 'easy', 'kuh', 'time', 'home', 'q', 'wait'}
-NOTES = [(1.75, 3.15, [(1.75, 'Q and U, in English:'), (1.75, 'together since about 1300')])]
+NOTES = [(1.75, 3.15, [(1.75, 'Q and U, in English:'), (1.75, 'together since about 1300')]), (22.15, 24.3, [(22.15, 'How you say Q:'), (22.76, 'kuh + U')])]
 
 GONE = (0, 0, -9)
 
