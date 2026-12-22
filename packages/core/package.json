@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./qc": "./src/qc/index.ts",
     "./adapters": "./src/adapters/index.ts",
+    "./platform": "./src/platform/index.ts",
     "./connectors": "./src/connectors/index.ts",
     "./generation": "./src/generation/index.ts",
     "./scheduling": "./src/scheduling/index.ts",

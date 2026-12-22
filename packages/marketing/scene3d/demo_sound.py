@@ -34,6 +34,9 @@ def main():
         t = e['frame'] / fps
         if e['kind'] == 'key':
             put(fx, t, clack(0.5, 1250 + 90 * (k * 5 % 7)), 0.5)
+        elif e['kind'] == 'fall':
+            put(fx, t, clack(0.9, 420 + 60 * (k * 3 % 5)), 0.8)
+            put(fx, t + 0.5, thump(0.5), 0.35)
         elif e['kind'] == 'tap':
             put(fx, t, pop(520, 0.7), 0.6)
 
@@ -47,7 +50,7 @@ def main():
         # The pulse divides each step into beats that get shorter as the steps do.
         gap = marks[i + 1] - m
         beats = max(2, round(gap / (0.62 if i < 3 else 0.5 if i < 6 else 0.4)))
-        final = i == len(marks) - 2
+        final = i == len(marks) - 2 and plan.get('clock', True)
         for b in range(beats):
             at = m + gap * b / beats
             if final:

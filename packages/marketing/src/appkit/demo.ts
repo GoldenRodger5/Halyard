@@ -35,6 +35,9 @@ export interface DemoScript {
   layout?: 'over' | 'above';
   /** Show the fingertip. Leave it off when the app is typed into. */
   showTaps?: boolean;
+  /** Pixels from the top, when the app keeps a clock or score up there. */
+  captionTop?: number;
+  captionStyle?: 'dare' | 'spoken';
   end: { on?: 'light' | 'dark'; image: string; line: string; voice?: string; seconds: number };
 }
 
@@ -113,6 +116,8 @@ export async function makeDemo(scriptFile: string, outDir: string): Promise<{ fi
     camera,
     captions,
     layout: script.layout ?? 'over',
+    captionTop: script.captionTop,
+    captionStyle: script.captionStyle,
     taps: script.showTaps
       ? rec.events.flatMap((e) => (e.kind === 'tap' && e.rect ? [{ frame: e.frame, x: (e.rect.x + e.rect.width / 2) / rec.viewport.width, y: (e.rect.y + e.rect.height / 2) / rec.viewport.height }] : []))
       : [],

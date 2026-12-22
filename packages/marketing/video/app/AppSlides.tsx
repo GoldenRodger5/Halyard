@@ -102,7 +102,7 @@ const Climb: React.FC<{ look: SlideLook; s: Extract<AppSlide, { layout: 'climb' 
         <Title look={look} text={s.title} hot={s.hot} colour={look.paper} accent={look.hot} width={railX - M - 44} big={120} />
       </div>
       <div style={{ position: 'absolute', left: M, bottom: 104, width: railX - M - 10 }}>
-        <div style={{ fontFamily: 'KitDisplay', fontWeight: look.display.weight, fontSize: Math.min(236, (railX - M - 30) / (s.count.length * 0.56)), lineHeight: 0.92, letterSpacing: '-0.035em', color: look.hot }}>{s.count}</div>
+        <div style={{ fontFamily: 'KitDisplay', fontWeight: look.display.weight, fontSize: Math.min(236, (railX - M - 30) / (s.count.length * 0.56)), lineHeight: 0.92, letterSpacing: '-0.035em', paddingBottom: /[gjpqy]/.test(s.count) ? '0.2em' : 0, color: look.hot }}>{s.count}</div>
         <Note look={look} colour={look.paper} size={46}>{s.unit}</Note>
         {s.note && <div style={{ marginTop: 22 }}><Note look={look} colour={`${look.paper}cc`} size={32}>{s.note}</Note></div>}
       </div>
