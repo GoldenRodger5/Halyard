@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Everything the 3D and voice lanes need, on a Mac or Linux. Safe to run again.
-#   packages/marketing/scene3d/setup.sh
+#   packages/marketing/scene3d/setup.sh            everything but the acted voices
+#   packages/marketing/scene3d/setup.sh --acting   those too: another 3 GB, needs Python 3.11
 # Tools go in packages/marketing/scene3d/.venv, voices in ~/.halyard-models
 # (HALYARD_MODELS to change it). About 2 GB. Free, and nothing runs in the cloud.
 set -euo pipefail
@@ -33,6 +34,14 @@ if [ ! -d "$models/sherpa-onnx-whisper-base.en" ]; then # ears, to catch swallow
   curl -fL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.en.tar.bz2 | tar xj -C "$models"
 fi
 
+# Real recorded instruments for band.py. Public domain (CC0), only the ones we play.
+if [ ! -d "$models/vcsl/.git" ]; then
+  git clone -q --filter=blob:none --no-checkout --depth 1 https://github.com/sgossner/VCSL.git "$models/vcsl"
+  git -C "$models/vcsl" sparse-checkout set --no-cone "/LICENSE" "*Special20_Vib_[A-G]*" "*BrettTenor_NV_Main_*_vl2_*" "*BrettTenor_Staccato*vl2*" \
+    "Strumstick_Finger*_vl2_rr1*" "*Player_vl2_rr1*" "Rode_Man3Open*" "Rode_Pedal*" "HiHat_*" "slapstick_rr*" "flexatone*" "BDrumNew*" "Tamb1_*" "SoloClap*" "Snare2_HitSN*" "Snare2_rollSN*" "Snare2_taps*"
+  git -C "$models/vcsl" checkout -q
+fi
+
 # The owner's private kits and sample films travel as zips, because this repository is public.
 for z in "$models"/studio-*.zip; do
   [ -f "$z" ] || continue
@@ -46,4 +55,17 @@ try="$(mktemp -d)"
 echo '[["It *works*. [0.3] {end up}Shall we begin?", 1.0]]' > "$try/lines.json"
 .venv/bin/python voice.py "$try/lines.json" "$try/voice" 2>/dev/null | head -1
 .venv/bin/python render.py sample_ledge "$try/frame" --width 180 --samples 4 --at 0.5 2>/dev/null | grep FRAME
+
+# Characters that act (perform.py) need an older Python and their own packages.
+if [ "${1:-}" = "--acting" ]; then
+  if [ ! -x .venv-acting/bin/python ]; then
+    if command -v uv >/dev/null; then uv venv --python 3.11 --seed .venv-acting
+    elif command -v python3.11 >/dev/null; then python3.11 -m venv .venv-acting
+    else echo "Python 3.11 is missing (Mac: brew install python@3.11, or install uv)"; exit 1; fi
+  fi
+  ffmpeg -hide_banner -filters 2>/dev/null | grep rubberband >/dev/null || { echo "this ffmpeg has no rubberband filter, which sets the pace of acted lines"; exit 1; }
+  .venv-acting/bin/python -m pip install -q torch==2.6.0 torchaudio==2.6.0 chatterbox-tts==0.1.7 faster-whisper "setuptools<80"
+  echo '[{"who": "pip", "say": "Wait. Is that thing on?", "heat": 0.7, "wpm": 200}]' > "$try/try.lines.json"
+  .venv-acting/bin/python perform.py "$try/try" "$try/acted" --takes 1 2>"$try/acting.log" | grep '^00' || { tail -5 "$try/acting.log"; exit 1; }
+fi
 echo "ready. Use $(pwd)/.venv/bin/python for the scripts here"

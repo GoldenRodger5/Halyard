@@ -1,0 +1,124 @@
+"""Music and effects for a flat or clay film, from recorded instruments.
+
+    python score.py broken_letters_ink VOICE_DIR out.wav
+
+Every film gets its own band, not the same band in a different key:
+
+    paper   strumstick and harmonica on a doorstep, a slapstick, a tambourine
+    ink     stride piano, a tenor sax and brushes on a hi-hat, 120 to the minute
+    clay    a pipe organ that thinks this is a soap opera, and a flexatone
+"""
+import json
+import os
+import sys
+
+import numpy as np
+import soundfile as sf
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', 'scene3d'))
+import sound as a  # noqa: E402
+from band import Band, hit  # noqa: E402
+
+film, voices, out = sys.argv[1:4]
+T = json.loads(open(os.path.join(HERE, film + '.timing.js')).read().split('=', 1)[1].strip().rstrip(';'))
+OVER, MET, WHO, QW, BOARD = T['lines']
+NAMED = QW['at'] + QW['dur'] - 0.06  # the band waits until the word has been heard
+WORD, SHOUT, END = QW['words'][-1]['at'], BOARD['words'][-1]['at'], T['end']
+stop = lambda n: n['at'] + n['dur']  # noqa: E731
+HURT, BUTTON = OVER['at'] + OVER['dur'] * 0.72, stop(BOARD) + 0.08
+mix = a.Mix(END)
+mu = lambda t, x, g=1.0, p=0.0: mix.put('music', t, x, 0.62 * g, p)  # noqa: E731
+fx = lambda t, x, g=1.0, p=0.0: mix.put('fx', t, x, g, p)  # noqa: E731
+
+
+def paper():
+    pick, harp = Band('strumstick'), Band('harmonica')
+    beat, t, i = 0.215, 0.0, 0
+    walk = (50, 62, 57, 66, 50, 62, 57, 66, 47, 62, 54, 66, 47, 62, 54, 66, 43, 59, 50, 62, 43, 59, 50, 62)
+    while t < WHO['at'] - 0.20:  # a tune that sounds like leaving
+        mu(t, pick.play(walk[i % len(walk)] + (12 if walk[i % len(walk)] < 50 else 0), 0.9), 0.30 if i % 2 else 0.44, -0.25)
+        t, i = t + beat, i + 1
+    mu(HURT, harp.play(69, max(0.5, MET['at'] - HURT), bend=-1.2), 0.17, 0.3)
+    mu(MET['at'] + 0.35, harp.play(66, MET['dur'] - 0.1, bend=1.0), 0.15, 0.3)
+    fx(MET['at'] + MET['dur'] * 0.55, a.noise(a.secs(0.14), 2500, 9000) * a.env(a.secs(0.14), 0.01, 20), 0.30)  # the heart, cut
+    fx(WHO['at'] - 0.12, hit('slapstick_rr1'), 0.55)
+    mu(WHO['at'], harp.chord((81, 84), WHO['dur'], bend=-3), 0.12)
+    for k, n in enumerate((57, 58)):
+        mu(QW['at'] + 0.1 + k * 0.42, pick.play(n, 0.8), 0.40)
+    for k in range(6):  # six cards on six strings
+        fx(WORD + k * 0.05 + 0.12, hit('SoloClap_vl2', length=0.12), 0.10, -0.7 + 0.28 * k)
+        mu(NAMED + k * 0.05, pick.play((62, 66, 69, 74, 78, 81)[k], 1.0), 0.40, -0.5 + 0.2 * k)
+    mu(NAMED + 0.12, harp.chord((74, 78, 81), BOARD['at'] - NAMED - 0.16), 0.20, 0.2)
+    fx(BOARD['at'] - 0.08, hit('Tamb1_Hit_v2_rr1_Mid'), 0.40)
+    fx(SHOUT, hit('slapstick_rr2'), 0.55)
+    fx(SHOUT, hit('Tamb1_Roll_v3_rr1_Mid', length=max(0.3, BUTTON - SHOUT)), 0.35)
+    t = SHOUT
+    while t < BUTTON - 0.05:
+        mu(t, pick.chord((50, 57, 63, 69), 0.12, roll=0.008), 0.50)
+        t += beat / 2
+    mu(BUTTON + 0.02, harp.play(66, 0.22), 0.20), mu(BUTTON + 0.27, harp.play(62, END - BUTTON - 0.36, bend=1.5), 0.20)
+    fx(BUTTON + 0.32, a.clack(1, 420), 0.40, 0.5)
+
+
+def ink():
+    piano, sax, short = Band('upright piano'), Band('sax'), Band('sax short')
+    beat, t, i = 0.25, 0.0, 0
+    left = ((36, (52, 55, 60)), (43, (52, 55, 60)), (33, (52, 55, 60)), (40, (54, 57, 60)), (38, (53, 57, 60)), (43, (53, 59, 62)))
+    while t < WHO['at'] - 0.22:
+        low, chord = left[(i // 2) % len(left)]
+        mu(t, piano.chord((low, low + 12), 0.30) if i % 2 == 0 else piano.chord(chord, 0.13), 0.50 if i % 2 == 0 else 0.42, -0.3)
+        fx(t, hit('HiHat_HitC_v2_rr1_Mid' if i % 2 else 'HiHat_HitC_v1_rr1_Mid', length=0.12), 0.10, 0.4)
+        t, i = t + beat, i + 1
+    for d, n in ((0.0, 67), (0.125, 69), (0.25, 72), (0.5, 69)):
+        mu(d + 0.02, short.play(n, 0.16), 0.20, 0.35)
+    for d, n, ln in ((0.0, 63, 0.22), (0.24, 62, 0.22), (0.48, 60, 0.5)):  # she has heard him
+        mu(HURT + d, sax.play(n, ln, bend=-0.6), 0.19, 0.35)
+    fx(WHO['at'] - 0.12, hit('Snare2_HitSN_v7_rr1_Mid', length=0.3), 0.35)
+    mu(WHO['at'] - 0.10, short.chord((70, 76), 0.25), 0.36)
+    mu(WHO['at'] - 0.10, piano.chord((46, 52, 58, 64), 0.35), 0.45)
+    mu(QW['at'] + 0.05, piano.play(43, 0.5), 0.45), mu(QW['at'] + 0.45, piano.play(44, 0.5), 0.45)
+    # The other word walks in
+    for d, n, ln in ((0.0, 56, 0.24), (0.25, 60, 0.12), (0.375, 63, 0.12), (0.5, 65, 0.5)):
+        if NAMED + d < BOARD['at']:
+            mu(NAMED + d, sax.play(n, min(ln, BOARD['at'] - NAMED - d), bend=-2.0), 0.30, 0.3)
+    for k in range(3):
+        mu(NAMED + k * beat, piano.chord((44, 56) if k % 2 == 0 else (60, 63, 67), 0.2), 0.45, -0.3)
+        fx(NAMED + k * beat, hit('Snare2_taps_v4_rr1_Mid', length=0.15), 0.22)
+    fx(SHOUT - max(0.2, SHOUT - BOARD['at']), hit('Snare2_rollSN_v4_rr1_Mid', length=max(0.2, SHOUT - BOARD['at'])), 0.22)
+    fx(SHOUT, hit('BDrumNew_hit_v7_rr1_Sum', length=0.6), 0.50), fx(SHOUT, hit('HiHat_HitO_rr1_Mid', length=0.8), 0.30)
+    for k, n in enumerate((84, 80, 77, 74, 71, 68, 65, 62, 59, 56, 53, 50, 47)):  # down the stairs
+        if SHOUT + 0.06 * k < BUTTON:
+            mu(SHOUT + 0.06 * k, piano.chord((n, n - 6), 0.09), 0.50)
+    mu(BUTTON, sax.play(58, 0.24, bend=1.0), 0.30, 0.2), mu(BUTTON + 0.27, sax.play(53, 0.45, bend=1.5), 0.30, 0.2)
+    fx(BUTTON + 0.62, hit('BDrumNew_hit_v3_rr1_Sum', length=0.3), 0.5), mu(BUTTON + 0.62, piano.chord((36, 48), 0.2), 0.5)
+
+
+def clay():
+    organ, pedal = Band('organ'), Band('organ pedals')
+    held = lambda t, notes, ln, g: mu(t, organ.chord(notes, ln, release=0.16) * (1 + 0.16 * np.sin(np.arange(int((ln + 0.3) * a.SR)) / a.SR * 2 * np.pi * 6.2)), g)  # noqa: E731
+    held(0.0, (60, 63, 67), HURT - 0.02, 0.17)
+    held(HURT, (56, 60, 63, 66), WHO['at'] - HURT - 0.20, 0.24), mu(HURT, pedal.play(44, 0.9), 0.26)
+    fx(HURT, a.goo(0.30, 210, 330), 0.16, 0.4)
+    held(WHO['at'] - 0.10, (59, 62, 65, 68, 71), stop(WHO) - WHO['at'] + 0.12, 0.40), mu(WHO['at'] - 0.10, pedal.play(35, 0.7), 0.40)
+    fx(WHO['at'] - 0.12, a.goo(0.24, 160, 520), 0.26)
+    held(QW['at'] + 0.02, (60, 65), max(0.2, WORD - QW['at'] - 0.10), 0.13)
+    for k in range(6):
+        fx(WORD + 0.045 * k, a.plop(1, 260 + 40 * k), 0.17, -0.6 + 0.24 * k)
+    for k, n in enumerate((65, 69, 72, 77, 81, 84)):  # as if somebody had won a car
+        held(NAMED + 0.05 * k, (n,), max(0.15, BOARD['at'] - NAMED - 0.05 * k - 0.12), 0.18)
+    mu(NAMED, pedal.play(41, 0.8), 0.26)
+    held(SHOUT, (56, 59, 62, 65, 68, 71, 74), BUTTON - SHOUT, 0.52), mu(SHOUT, pedal.chord((32, 38), BUTTON - SHOUT), 0.50)
+    fx(SHOUT, a.thump(), 0.55)
+    fx(BUTTON, a.goo(0.26, 420, 90), 0.42), fx(BUTTON + 0.05, hit('flexatone_slap1', length=0.8), 0.22)
+    held(BUTTON + 0.34, (48,), END - BUTTON - 0.50, 0.26)
+
+
+STYLE = film.rsplit('_', 1)[-1]
+{'paper': paper, 'ink': ink, 'clay': clay}[STYLE]()
+sf.write(os.path.join(voices, 'music.wav'), mix.bus['music'] + mix.bus['fx'], a.SR, subtype='FLOAT')  # for check_sound.py
+voice, _ = sf.read(os.path.join(voices, 'voice.wav'))
+mix.put('voice', 0, voice)
+x = mix.finish()
+sf.write(out, x / max(1, np.abs(x).max() / 0.97), a.SR)
+print(film, 'music', round(float(20 * np.log10(np.sqrt((mix.bus['music'] ** 2).mean()) + 1e-9)), 1), 'dB, voice', round(float(20 * np.log10(np.sqrt((voice ** 2).mean()) + 1e-9)), 1), 'dB')

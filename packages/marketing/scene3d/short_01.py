@@ -6,26 +6,26 @@ import math
 
 import bpy
 
-from kit import TAU, Mouths, ball, box, clamp, empty, hop, lathe, lerp, mat, settle, show, smooth, text, track, tube
+from kit import TAU, Cut, Mouths, ball, box, clamp, empty, hop, lathe, lerp, mat, settle, show, smooth, text, track, tube
 from cast import Egg, reach
 from episode_01 import Stage as First, blink, seat, shiver
 
 FPS = 24
 TITLE = 'The Earlobe'
 
-LINES = [
+LINES = [  # on the story clock; `cut` below sets when they are heard
     (0.30, "I'm the healthy one."),
-    (2.10, "You're me... with better marketing."),
-    (5.95, "That's a myth."),
-    (7.35, 'Same egg. Different hen.'),
-    (9.15, 'You can usually tell by the earlobes.'),
-    (13.25, "We don't have earlobes."),
+    (2.10, "You're me, with better marketing!"),
+    (5.95, "Nope! That's a myth."),
+    (7.35, 'Same egg. Different hen!'),
+    (9.15, 'You can usually tell by the earlobes!'),
+    (13.25, "We don't have... earlobes."),
     (15.85, 'Every shell starts out white.'),
     (17.55, 'Brown goes on at the end.'),
-    (19.65, "It's just a paint job."),
-    (21.45, 'I cost two dollars more, for a paint job?'),
-    (25.50, 'And lunch. Your hen eats more.'),
-    (28.15, 'What about me?'),
+    (19.65, "It's just a paint job!"),
+    (21.45, 'I cost two dollars more, for a PAINT JOB?!'),
+    (25.50, 'And lunch! Your hen eats more.'),
+    (28.15, 'What about me? What about me?'),
     (29.45, 'Blue goes all the way through.'),
     (32.05, "I've always felt... deep."),
 ]
@@ -385,9 +385,12 @@ SHOTS = [
     ('deep', 31.35, 34.35, shot_deep),
 ]
 END = 34.5
+cut = Cut(say, start=0.25, beats={5.3: 0.3, 11.45: 0.55, 15.55: 0.45, 21.25: 0.05, 25.25: 0.15, 27.75: 0.02, 29.25: 0.05, 31.35: 0.35, 34.35: 1.0}, gaps=[0, -0.05, 0.05, 0.05, 0.05, 0.4, 0.05, 0.02, 0.1, 0.05, 0.05, 0.05, 0.05, 0.25])
+LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
 
 def score(m, a):
+    m = cut.mix(m)
     mu = lambda t, x, g=1.0, p=0.0: m.put('music', t, x, g, p)
     fx = lambda t, x, g=1.0, p=0.0: m.put('fx', t, x, g, p)
     # A tango for two eggs who will not back down

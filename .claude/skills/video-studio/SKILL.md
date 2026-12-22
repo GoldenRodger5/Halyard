@@ -7,19 +7,32 @@ description: Start here to make any video - an animation, a Pip episode, an app 
 
 One way in for every kind of video. It decides which method to use, says what "done" means, and holds the checks. The method itself is in the skill it sends you to.
 
-First time on a machine: `packages/marketing/scene3d/setup.sh`. It installs Blender's Python, the voices and the listener, then proves them with one line and one frame. For the TypeScript commands: `pnpm install`. Run the Python scripts from `packages/marketing/scene3d` with `.venv/bin/python`.
+First time on a machine: `packages/marketing/scene3d/setup.sh`. It installs Blender's Python, the voices and the listener, then proves them with one line and one frame. Add `--acting` for characters that act (another 3 GB). For the TypeScript commands: `pnpm install`. Run the Python scripts from `packages/marketing/scene3d` with `.venv/bin/python`.
 
 ## 1. Pick the method
 
 | The video | Method | Read |
 |---|---|---|
-| Characters with a problem: an episode, a mascot, a joke, a history | 3D scenes from code | `animated-series` |
+| Characters with a problem: an episode, a mascot, a joke, a history | An animation. Pick the look first: next section | `animated-series` for the story and acting |
 | Shows a web app working | Record the real app, cut it with captions, voice and sound: `mk app-record`, `mk app-demo` | `app-brand` |
 | The hero demo, where the app stands for a real object (a page, a map, a shelf) | 3D shots of the object cut with the recorded app: `mk app-film`. Set `band` in the film script so it does not share another app's music | `app-brand` |
 | The viewer plays along: a riddle, a wall of words, a ladder | `mk app-play` | `app-brand` |
 | Mostly a camera through one picture, a phone screen, paper, fire, type | A page that draws itself for any second: `mk app-page` | below |
 | Carousel or single picture | `mk app-slides` | `app-brand` |
 | What to post, where and when | `mk app-strategy` | `app-strategist` |
+
+### Pick the look
+
+Four looks, truly different, not four finishes on the same models. Do not reach for glossy 3D because it was last.
+
+| Look | Feels like | Good for | Cost | Start from |
+|---|---|---|---|---|
+| **Glossy 3D** | a studio film | a series lead people get attached to, food, close acting | hours a minute of film | `scene3d/`, `new_show.py` |
+| **Cut paper** | a picture book, stop motion | warm or sad jokes, history, how a thing works, night scenes | about half a minute to draw 8 s | `flat/broken_letters_paper.js` |
+| **1930s ink** | an old cartoon, black, cream and one red | quick jokes, villains, songs, anything with a beat | about half a minute to draw 8 s | `flat/broken_letters_ink.js` |
+| **Handmade clay** | thumbprints on a kitchen table | squashing, food, silly fights, softness | about 25 minutes to draw 8 s | `scene3d/broken_letters_clay.py` |
+
+`packages/marketing/flat/README.md` has the files and the commands. When the owner has not chosen, draw the same four seconds in two looks and let him pick. A new look needs its own way of moving: paper swaps mouths and never bends, ink bounces on the beat and its line is redrawn, clay squashes and is dented again for every pose. All three are posed twelve times a second. If the characters would work unchanged in another look, it is a finish, not a look.
 
 `halyard-film`, `creative-director` and `motion-editor` belong to the older RecipeFix product films (`mk film`). Their truth rules still hold; their voice and look have been replaced by the methods above.
 
@@ -50,9 +63,15 @@ Every show and every app has a card in `packages/marketing/scene3d/shows/`: its 
 
 That writes the card, a world, a cast and a first episode that already draws. Replace the look at once: the outline of the character first, then the set. `broken_letters_world.py` and `broken_letters_01.py` were made this way.
 
-Choose the voice for the app's feeling, not because it worked last time. Write the delivery into the lines as the `voice-editor` skill says, and set `LOUD` so a shout is louder than an aside.
+**Characters are acted, narrators are read.** Characters use `perform.py` (`.venv-acting/bin/python perform.py EPISODE VOICE`): each line has `who`, `say`, `heat`, `wpm` and `db`, and `docs/PIP_VOICES.md` has the table of settings. A new character also needs a line in `voices/cast.json` and a sample from `voices/make_refs.py`. Narrators and app films use `voice.py`.
 
-**What the owner hears as flat:** every line at one speed, one loudness, the same pause after each, nobody interrupting. Fast is the normal speed. Slow is a special effect.
+**Music is played, not synthesised.** `scene3d/band.py` plays recordings of real instruments (harmonica, tenor sax, upright piano, strumstick, pipe organ, drums, slapstick, flexatone), all public domain. The first films all used a few plucked and chimed sounds made in code, and the owner heard one soundtrack everywhere. Give each show a band nobody else has, and let it stay quiet until an important word has been heard. More instruments are in the same library: add the pattern to `setup.sh` and a line to `INSTRUMENTS`.
+
+`check_sound.py SHOW music.wav` listens to the music itself and fails it when it is the same band as another show, whatever the card says. Add `--keep` once the owner likes a film, so the next show is compared with it.
+
+Choose the voice for the app's feeling, not because it worked last time. For a narrator, write the delivery into the lines as the `voice-editor` skill says. Give a shout more decibels than an aside: `db` in an acted line, `LOUD` in the episode otherwise.
+
+**What the owner hears as flat:** every line at one speed, one loudness, the same pause after each, nobody interrupting. Fast is the normal speed. Slow is a special effect, three held lines a film at most. Aim for 150 to 180 words a minute over the whole film, silences counted, with the next line starting within 0.1 s unless the pause is the joke. `kit.Cut` paces a 3D film without redrawing it.
 
 ## 4. The order
 
@@ -70,7 +89,7 @@ All of them, on the rough, every time.
 
 - **FAIL** gets fixed. **WARN** gets fixed, or a reason in one line. **look** needs eyes on that second.
 - A limit is never loosened to make a film pass.
-- They measure flatness, pace, gaps, shared voices, missing sources, loudness and frozen pictures. They cannot tell whether anything is funny.
+- They measure flatness, pace, gaps, shared voices, shared music, missing sources, loudness and frozen pictures. They cannot tell whether anything is funny.
 
 ### The fresh reviewer
 

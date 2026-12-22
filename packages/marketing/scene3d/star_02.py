@@ -7,35 +7,35 @@ import random
 
 import bpy
 
-from kit import TAU, Mouths, aim, ball, box, clamp, empty, lathe, lerp, link, mat, settle, show, smooth, text, track, tube
+from kit import TAU, Cut, Mouths, aim, ball, box, clamp, empty, lathe, lerp, link, mat, settle, show, smooth, text, track, tube
 from cast import S, Egg
 from episode_01 import Stage as First, blink, shiver
 
 FPS = 24
 TITLE = 'The Chili'
 
-LINES = [
-    (0.55, 'Who is that?'),
+LINES = [  # on the story clock; `cut` below sets when they are heard
+    (0.55, 'Who is that?!'),
     (1.85, "He's so... hot."),
     (3.85, 'I know.'),
-    (5.15, "He's a pepper."),
+    (5.15, "He's a pepper!"),
     (6.35, "Careful. I'm hot."),
-    (8.30, 'Everyone says that.'),
+    (8.30, 'Yeah, yeah, everyone says that.'),
     (10.90, "Huh. That's not even..."),
-    (14.65, 'Water! Water water water!'),
+    (14.65, 'Water! Water! Water! Water!'),
     (17.55, 'I told you I was hot.'),
-    (19.95, 'Why is it spreading?'),
+    (19.95, 'Why is it spreading?!'),
     (21.30, "I'll be honest. I barely help."),
-    (24.25, 'Step away from the water.'),
+    (24.25, 'Step away from the water!'),
     (26.10, 'Skim, or whole?'),
-    (27.40, 'Does it matter?'),
-    (28.55, 'No. They tested it.'),
+    (27.40, 'Does it matter?!'),
+    (28.55, 'No! They tested it.'),
     (32.80, 'So... what was burning?'),
-    (34.45, 'Nothing. Your mouth has an alarm for heat.'),
+    (34.45, 'Nothing! Your mouth has an alarm for heat.'),
     (37.20, 'And he just... leans on it.'),
     (39.35, 'I lean on everything.'),
-    (41.40, "Relax. I'm way more chill than him."),
-    (44.40, 'Oh, thank goodness.'),
+    (41.40, "Relax! I'm way more chill than him."),
+    (44.40, 'Oh, thank goodness!'),
     (46.45, 'Usually.'),
 ]
 SPEAKERS = {0: 'pearl', 1: 'bruno', 2: 'chili', 4: 'chili', 8: 'chili', 10: 'water', 11: 'milk', 12: 'milk', 14: 'milk', 16: 'milk', 17: 'milk', 18: 'chili', 19: 'shy', 21: 'shy'}
@@ -453,9 +453,13 @@ SHOTS = [
     ('usually', 44.20, 48.05, shot_usually),
 ]
 END = 48.05
+cut = Cut(say, start=0.45, beats={1.65: 0.05, 3.65: 0.20, 4.95: 0.20, 9.40: 0.10, 10.50: 0.55, 12.40: 0.10, 14.40: 1.0, 17.30: 0.15, 19.50: 0.20, 23.70: 0.20, 26.00: 0.05, 30.40: 0.45, 32.60: 1.35, 34.20: 0.10, 41.00: 0.20, 44.20: 0.15, 48.05: 0.85}, gaps=[
+    0.0, 0.10, 0.10, 0.10, 0.10, 0.05, 0.10, 0.05, 0.05, 0.05, 0.10, 0.10, 0.02, 0.0, 0.03, 0.15, 0.05, 0.05, 0.15, 0.10, 0.10, 0.65])
+LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
 
 def score(m, a):
+    m = cut.mix(m)
     mu = lambda t, x, g=1.0, p=0.0: m.put('music', t, x, g, p)
     fx = lambda t, x, g=1.0, p=0.0: m.put('fx', t, x, g, p)
     walk = lambda t, notes, gap, g=0.24: [mu(t + i * gap, a.pizz(n), g, -0.2) for i, n in enumerate(notes) if n]

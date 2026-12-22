@@ -42,6 +42,13 @@ def pitch(x, sr):
     return np.array(out)
 
 
+def script(line):
+    """What is said, by whom, and how loud: for a `voice.py` line (a list) or a `perform.py` line (a dict)."""
+    if isinstance(line, dict):
+        return line['say'], line['who'], line.get('db', 0)
+    return line[0], line[2] if len(line) > 2 else 'lead', 0
+
+
 def measure(folder, lines):
     rows = []
     for i, line in enumerate(lines):
@@ -60,8 +67,9 @@ def measure(folder, lines):
             else:
                 gap += 1
         notes = pitch(x, sr)
-        n = len(words(line[0]))
-        rows.append(dict(line=i, words=n, seconds=len(x) / sr, pause=silent, wpm=60 * n / max(0.1, len(x) / sr - silent), who=line[2] if len(line) > 2 else 'lead',
+        say, who, _ = script(line)
+        n = len(words(say))
+        rows.append(dict(line=i, words=n, seconds=len(x) / sr, pause=silent, wpm=60 * n / max(0.1, len(x) / sr - silent), who=who,
                          swing=float(np.percentile(notes, 90) - np.percentile(notes, 10)) if len(notes) > 8 else None, note=float(np.median(notes)) if len(notes) > 8 else None,
                          db=float(20 * np.log10(np.sqrt((x[np.repeat(loud, hop)[:len(x)].nonzero()[0]] ** 2).mean()) + 1e-9))))
     return rows

@@ -1,0 +1,15 @@
+{
+ "id": "broken_letters_ink",
+ "voices": {
+  "q": [
+   "am_onyx",
+   1.08
+  ],
+  "u": [
+   "af_aoede",
+   0.94
+  ]
+ },
+ "music": "stride piano, tenor sax, brushes on a hi-hat, 120 to the minute",
+ "style": "ink"
+}

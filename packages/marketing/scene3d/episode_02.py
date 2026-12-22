@@ -3,40 +3,43 @@
 Out of eggs, one minute to eight, and a tin that thinks it is garbage. Sources are in facts/pip-02-aquafaba.md.
 """
 import math
+import random
 
-from kit import TAU, Mouths, Tube, ball, box, clamp, empty, hop, lathe, lerp, mat, settle, show, smooth, track, tube
+from kit import TAU, Cut, Mouths, Tube, ball, box, clamp, empty, hop, lathe, lerp, mat, settle, show, smooth, text, track, tube
 from cast import Egg, Mitt, Sack, Tin, reach
 from episode_01 import Stage as First, blink, shiver
 
 FPS = 24
 TITLE = 'Just the Whites'
 
-LINES = [
-    (0.20, 'Dessert needs four egg whites.'),
-    (2.05, 'We took a vote.'),
-    (3.35, 'When?'),
-    (4.25, 'Just now.'),
-    (5.75, 'It needs... four.'),
-    (9.00, 'Flax is glue.'),
-    (11.10, 'I need a cloud.'),
-    (12.95, "What's that?"),
-    (14.15, "Chickpea water. I'm garbage."),
-    (17.95, 'You... foam.'),
-    (21.20, 'Out of eggs? Two spoons is one egg white.'),
-    (24.00, 'Eight spoons, and everybody lives.'),
-    (26.50, 'Now whisk!'),
-    (28.30, "Faster! It's almost eight!"),
-    (31.00, 'If this falls... so do we.'),
-    (34.10, "That's a cloud."),
-    (35.90, 'Four whites. Zero eggs.'),
-    (38.00, "So I'm... not garbage?"),
-    (40.30, "You're dessert."),
-    (43.60, "Mmm! What's in this?"),
-    (46.45, 'Me!'),
-    (48.00, 'Run.'),
+LINES = [  # on the story clock; `cut` below sets when they are heard
+    (0.20, 'They need four egg whites. There are five of us.'),
+    (2.05, 'So we took a vote.'),
+    (3.35, 'What vote? When?!'),
+    (4.30, 'Just now! You won!'),
+    (5.75, 'You know it needs four of us, right?'),
+    (7.00, 'New vote! New vote!'),
+    (8.85, 'Flax! It worked for a whole egg.'),
+    (10.35, "Nope. That's glue."),
+    (12.60, 'Egg whites whip up fluffy. I need something that turns into a cloud!'),
+    (15.95, "Hey! What's that, going down the sink?"),
+    (17.25, "Chickpea water. Nobody wants it. I'm garbage."),
+    (20.95, 'You... foam.'),
+    (22.50, 'Stop! Stop pouring! I need you!'),
+    (24.20, 'Two spoons is one egg white.'),
+    (27.00, 'Eight spoons, and everybody lives!'),
+    (29.50, 'Now whisk! Faster! Faster!'),
+    (34.00, 'If this falls... so do we.'),
+    (37.10, "That's a cloud!"),
+    (38.90, 'Four whites. Zero eggs!'),
+    (41.00, "So I'm... not garbage?"),
+    (43.30, "You're dessert."),
+    (46.60, "Mmm! What's in this?"),
+    (49.45, "Me! Me! It's me!"),
+    (51.00, 'Run.'),
 ]
 # Lines that are not Pip's. The hand has a voice and no face
-SPEAKERS = {1: 'bruno', 3: 'pearl', 8: 'tin', 17: 'tin', 19: 'hand', 20: 'tin'}
+SPEAKERS = {1: 'bruno', 3: 'pearl', 5: 'bruno', 10: 'tin', 19: 'tin', 21: 'hand', 22: 'tin'}
 say = Mouths('episode_02', LINES, SPEAKERS)
 
 DRAIN = (-0.6, -1.9)
@@ -49,14 +52,35 @@ class Stage(First):
         self.tin = Tin('Tin', mat('label', (0.10, 0.36, 0.30), 0.55), blush=(0.20, 0.50, 0.40))
         self.sack = Sack('Sack', mat('sack', (0.80, 0.70, 0.52), 0.95, bump=(60, 0.35), sheen=0.3), blush=(0.80, 0.45, 0.30))
         self.sack.root.scale = (1.5, 1.35, 1.5)
-        # Drain, set into the counter
-        d = self.drain = empty('drain', None, (*DRAIN, 0.01))
-        lathe([(0.52, 0.015), (0.60, 0.05), (0.78, 0.045), (0.84, 0.0)], steel, d)
-        lathe([(0, 0.012), (0.55, 0.016)], mat('drain dish', (0.30, 0.30, 0.30), 0.3, metal=1), d)
-        for ring, n in ((0.0, 1), (0.22, 6), (0.41, 11)):
-            for i in range(n):
-                a = TAU * i / n
-                ball((ring * math.cos(a), ring * math.sin(a), 0.018), (0.055, 0.055, 0.006), mat('hole', (0.004, 0.004, 0.005), 1), d, 14)
+        # A sink, seen from the height of an egg
+        d = self.drain = empty('drain', None, (*DRAIN, 0.0))
+        china = mat('china', (0.90, 0.88, 0.82), 0.16, coat=0.8)
+        bowl = lathe([(0, 0.05), (0.86, 0.06), (1.02, 0.14), (1.08, 0.30), (1.12, 0.62), (1.16, 0.68), (1.24, 0.68), (1.28, 0.62), (1.28, 0.10), (1.24, 0.0)], china, d, seg=96)
+        for v in bowl.data.vertices:  # square with soft corners, which is what says sink and not bowl
+            a = math.atan2(v.co.y, v.co.x)
+            k = (abs(math.cos(a)) ** 5 + abs(math.sin(a)) ** 5) ** -0.2
+            v.co.x, v.co.y = v.co.x * k, v.co.y * k
+        lathe([(0, 0.075), (0.20, 0.080), (0.25, 0.062)], steel, d)
+        for i in range(6):
+            a = TAU * i / 6
+            ball((0.12 * math.cos(a), 0.12 * math.sin(a), 0.080), (0.030, 0.030, 0.006), mat('hole', (0.004, 0.004, 0.005), 1), d, 14)
+        tube([(0.30, 1.42, 0), (0.30, 1.42, 1.5), (0.30, 1.36, 2.25), (0.30, 1.00, 2.50), (0.30, 0.50, 2.25), (0.30, 0.42, 1.92)], 0.13, steel, d)
+        for x in (-0.22, 0.82):
+            tube([(x, 1.42, 0), (x, 1.42, 0.45)], 0.07, steel, d)
+            ball((x, 1.42, 0.55), (0.26, 0.11, 0.11), steel, d, 20)
+        # Froth, where the water lands: more of it every second, whatever anyone thinks of it
+        froth = mat('froth', (0.95, 0.92, 0.84), 0.30, sss=0.3, coat=0.4)
+        rnd = random.Random(8)
+        self.froth = [(rnd.random() ** 0.6, rnd.random() * TAU, rnd.uniform(0.035, 0.085), ball((0, 0, -5), 1, froth, d, 16)) for _ in range(170)]
+        # What a vote looks like
+        v = self.ballot = empty('ballot', None, (0, -1.5, 0))
+        box((0, 0, 1.45), (2.9, 0.05, 2.7), mat('ballot paper', (0.95, 0.91, 0.80), 0.9), 0.02, v)
+        pen, red = mat('ballot ink', (0.06, 0.07, 0.16), 0.7), mat('ballot red', (0.75, 0.04, 0.03), 0.7)
+        text('WHO GOES IN', 0.36, pen, v, (0, -0.04, 2.32), 'lilita-one', 'CENTER')
+        text('THE BOWL?', 0.36, pen, v, (0, -0.04, 1.96), 'lilita-one', 'CENTER')
+        for i, (n, z) in enumerate((('PIP', 1.36), ('BRUNO', 0.92), ('PEARL', 0.48))):
+            text(n, 0.34, red if i == 0 else pen, v, (-1.20, -0.04, z), 'caveat-brush', 'LEFT')
+        self.tally = [tube([(0.12 + 0.25 * i, -0.05, 1.30), (0.15 + 0.25 * i, -0.05, 1.48), (0.13 + 0.25 * i, -0.05, 1.66)], 0.030, red, v) for i in range(4)]
         brine = mat('brine', (0, 0, 0))
         self.stream = Tube(5, 0.10, brine)
         self.wet = lathe([(0, 0.03), (0.45, 0.02), (0.55, 0)], brine, d, (0, 0, 0.02))
@@ -107,7 +131,7 @@ class Stage(First):
 
     def only(self, *things):
         super().only(*things)
-        for g in (self.drain, self.whisk, self.lamp, self.step, self.well, *self.hats, self.stream.o):
+        for g in (self.drain, self.ballot, self.whisk, self.lamp, self.step, self.well, *self.hats, self.stream.o):
             show(g, g in things)
         for e in (self.tin, self.sack):
             e.show(e in things)
@@ -118,7 +142,7 @@ class Stage(First):
 
 
 def bowl_eye(s, x=0, y=0, z=0):
-    s.k.bowl.location, s.k.bowl.rotation_euler = (x, y, z), (0, 0, 0)
+    s.k.bowl.location, s.k.bowl.rotation_euler, s.k.bowl.scale = (x, y, z), (0, 0, 0), (1, 1, 1)
 
 
 # ── 1. Looking up from the bottom of the bowl ─────────────────────────────
@@ -152,6 +176,20 @@ def shot_ring(s, t):
         o.visible_camera = False
     d = smooth(t, 0, 8.2)
     return (0.0, -3.04, 0.10 + 0.12 * d), (0.0, -2.95, 6), 20.5, 5.6, 2.2
+
+
+def shot_ballot(s, t):
+    """The result, in case anybody missed it."""
+    s.only(s.ballot, s.bruno, s.pearl)
+    normal_fill(s)
+    for i, o in enumerate(s.tally):
+        o.hide_render = t < 0.10 + 0.13 * i
+    s.ballot.rotation_euler = (0, 0.05 + settle(t, 0, 0.12, 16, 6), 0)
+    s.ballot.location.z = track(t, (0, -1.6), (0.16, 0.42, 'back'))
+    s.bruno.pose(x=-1.10, y=-2.5, yaw=0.30, lid=0.42, lookx=track(t, (0.5, 0.7), (0.62, 0.0)), looky=track(t, (0.5, 0.5), (0.62, 0)), browa=0.2, smile=-0.1, mw=0.13)
+    s.pearl.pose(x=1.12, y=-2.5, yaw=-0.25, lid=0.06, eye=1.08, browh=0.8, smile=0.9, mw=0.16, teeth=1, open=0.46 * say(4.25 + t, 'pearl'), sq=0.05 * math.sin(t * 16), roll=0.06 * math.sin(t * 9))
+    s.k.light('day', centre=(0, -1.8))
+    return (0, -8.8 + 0.5 * t, 1.75), (0, -1.8, 1.62), 41, 3.4, None
 
 
 def normal_fill(s):
@@ -193,6 +231,31 @@ def shot_glue(s, t):
     return (0.52, -8.0 + 0.4 * d, 1.45), (0.50, -1.4, 1.30 + 0.12 * d), 39, 2.8, None
 
 
+def shot_dream(s, t):
+    """What he needs, drawn in the air above him."""
+    s.only(s.pip, s.k.bowl)
+    normal_fill(s)
+    show(s.k.bowl, False)
+    show(s.foam, True)
+    puff = track(t, (1.55, 0.0), (1.85, 1.0, 'back'))  # on the word
+    s.k.bowl.location, s.k.bowl.rotation_euler, s.k.bowl.scale = (0.1, -1.0, 1.55), (0, 0, 0.3 * t), (1, 1, 1)
+    s.foam.location.z = 0.62 + 0.05 * math.sin(t * 5)
+    s.foam.scale = (max(0.01, 0.95 * puff),) * 2 + (max(0.01, 1.05 * puff),)
+
+    def f(q):
+        whip = 1 - smooth(q, 1.05, 1.20)
+        up = smooth(q, 1.50, 1.68)
+        a = q * 21
+        still, point = (0.55, -0.80, 0.10), (0.50, -0.45, 0.98)
+        hr = tuple(lerp(u + v * whip, w, up) for u, v, w in zip(still, (0.16 * math.cos(a), 0.10 * math.sin(a), 0.16 * math.sin(a)), point))
+        return dict(x=0.05, y=-1.6, yaw=0.10 * math.sin(q * 3), lid=0.10 + blink(q, 1.40), eye=1 + 0.10 * up, lookx=track(q, (0, 0), (1.1, 0), (1.25, 0.6), (1.5, 0.2)), looky=0.85 * up, pitch=-0.12 * up, browh=0.4 + 0.5 * up, smile=0.3 + 0.7 * up, mw=0.16, open=0.05 + 0.42 * say(12.50 + q), teeth=1, hl=(lerp(-0.55, -0.92, up), -0.70, lerp(-0.10, 0.60, up)), hr=hr, sq=settle(q, 1.68, 0.07) if q > 1.68 else 0.02 * math.sin(q * 21) * whip)
+
+    s.pip.act(f, t)
+    s.k.light('day', centre=(0, -1.4))
+    d = smooth(t, 1.4, 1.8)
+    return (0, lerp(-5.8, -7.4, d), lerp(1.30, 1.70, d)), (0, -1.5, lerp(1.10, 1.62, d)), 41, 2.6, None
+
+
 # ── 3. What chickpeas float in ────────────────────────────────────────────
 def pour(s, t, tx, ty, tz, tilt, flow, land):
     """A stream from the tin's lip to `land`; its bottom runs ahead of its top."""
@@ -206,33 +269,64 @@ def pour(s, t, tx, ty, tz, tilt, flow, land):
     s.stream.set(pts, [1.5, 1.1, 0.85 + 0.12 * math.sin(t * 21), 0.8, 1.1])
 
 
-TIN = (-1.86, 1.52)
+TIN = (-2.32, 1.60)
 
 
 def tin_pose(s, t, tilt, **face):
-    s.step.location, s.step.scale = (-4.05, DRAIN[1] + 0.05, 0), (1, 1, 1.76)
+    s.step.location, s.step.scale = (-4.62, DRAIN[1] + 0.05, 0), (1, 1, 1.86)
     s.tin.pose(**{**dict(x=TIN[0], y=DRAIN[1], z=TIN[1], roll=tilt, yaw=0.0), **face})
 
 
+def frothing(s, t, since, x=0.0):
+    """The heap grows from the middle, and every bubble jostles."""
+    n = 170 * clamp((t - since) / 3.2) ** 0.7
+    for i, (far, a, r, o) in enumerate(s.froth):
+        k = smooth(n - i, 0, 5)
+        o.hide_render = k <= 0
+        spread = 0.75 * far
+        o.location = (x + spread * math.cos(a), spread * math.sin(a) * 0.9, 0.12 + (1 - far) * 0.30 * clamp((t - since) / 3) + 0.03 * math.sin(t * 11 + i))
+        o.scale = (r * k * (1 + 0.12 * math.sin(t * 9 + i * 2)),) * 3
+
+
+def splash(s, t, x, z):
+    for i, o in enumerate(s.beads):
+        u = (t * 2.6 + i * 0.2) % 1
+        a = i * 2.4 + int(t * 2.6 + i * 0.2) * 1.7
+        o.location = (x + 0.55 * u * math.cos(a), DRAIN[1] + 0.45 * u * math.sin(a), z + 1.5 * u - 1.9 * u * u)
+        o.scale = (0.045 * (1 - 0.5 * u),) * 3
+
+
 def shot_pour(s, t):
+    """The tin tips itself over, glugs, and pours itself away."""
     s.only(s.tin, s.step, s.drain, s.stream.o, s.pip)
     normal_fill(s)
-    tilt = track(t, (0, 0.80), (0.5, 0.92), (3.8, 1.0)) + 0.012 * math.sin(t * 6)
-    tin_pose(s, t, tilt, lookx=track(t, (0.9, 0.5), (1.05, 0.9), (2.4, 0.9), (2.55, 0.2)), looky=track(t, (0.9, -0.3), (1.05, 0.5), (2.4, 0.5), (2.6, -0.4)), lid=0.40 + 0.5 * blink(t, 1.3, 2.9), smile=0.35, mw=0.16, open=0.36 * say(12.50 + t, 'tin'), teeth=1, browh=track(t, (1.4, -0.2), (1.6, 0.6, 'back'), (2.6, 0.1)))
-    pour(s, t, TIN[0], DRAIN[1], TIN[1], tilt, 1.0, (DRAIN[0], DRAIN[1], 0.05))
-    s.wet.scale = (1 + 0.05 * math.sin(t * 13), 1 + 0.05 * math.cos(t * 11), 1)
-    show(s.wet, True)
+    glug = 0.05 * math.sin(t * 19) * math.exp(-1.6 * max(0, t - 0.4)) * (t > 0.4)
+    tilt = track(t, (0, 0.25), (0.40, 0.95, 'back'), (4.2, 1.10)) + glug
+    tin_pose(s, t, tilt, lookx=track(t, (0.9, 0.5), (1.05, 0.9), (2.4, 0.9), (2.55, 0.2)), looky=track(t, (0.9, -0.3), (1.05, 0.5), (2.4, 0.5), (2.6, -0.4)), lid=0.42 + 0.5 * blink(t, 1.3, 2.9), smile=track(t, (1.6, 0.1), (3.6, -0.45)), mw=0.16, open=0.36 * say(15.50 + t, 'tin'), teeth=1, browh=track(t, (1.4, -0.2), (1.6, 0.6, 'back'), (2.6, 0.1)), browa=-0.6 * smooth(t, 2.4, 3.2))
+    x = DRAIN[0] - 0.12
+    pour(s, t, TIN[0], DRAIN[1], TIN[1], tilt, clamp((t - 0.24) / 0.16), (x, DRAIN[1], 0.10))
+    if t > 0.42:
+        splash(s, t, x, 0.28)
+    frothing(s, t, 0.45, -0.12)
+    s.wet.scale = (1.5, 1.5, 1)
+    s.wet.location.z = 0.055
+    show(s.wet, t > 0.42)
 
     def f(q):
-        # Slides in on both feet and stops on the rim of the drain
-        x = track(q, (0, 3.2), (0.42, 0.62, 'out'))
-        return dict(x=x, y=-2.0, z=0, yaw=-0.50, roll=track(q, (0, 0.26), (0.30, 0.22), (0.50, -0.10, 'back'), (0.75, 0.0)), lookx=track(q, (0, -0.6), (1.6, -0.75), (2.9, -0.75), (3.05, -0.9)), looky=track(q, (0.4, 0.2), (1.2, 0.85), (2.7, 0.85), (3.0, -0.7)), lid=0.10 + blink(q, 1.2, 2.75), browh=track(q, (0.3, 0.1), (0.5, 0.7, 'back')), browa=-0.2, browr=0.4,
-                    smile=-0.1, mw=0.12, open=0.06 + 0.32 * say(12.50 + q), fl=(-0.10, -0.10, 0), fr=(0.10, 0.05, 0.10 * (1 - smooth(q, 0.3, 0.5))), hl=lerp((-1.05, -0.3, 0.35), (-0.72, -0.62, -0.35), smooth(q, 0.4, 0.7)), hr=lerp((1.05, -0.2, 0.5), (0.80, -0.55, -0.45), smooth(q, 0.4, 0.7)), sq=settle(q, 0.42, -0.07))
+        # Runs in, and has to grab the rim to stop
+        x = track(q, (0, 4.2), (0.42, 1.02, 'out'))
+        rim = smooth(q, 0.36, 0.5)
+        p = dict(x=x, y=-2.35, z=0, yaw=-0.55, roll=track(q, (0, 0.32), (0.30, 0.24), (0.50, -0.20, 'back'), (0.78, -0.04)), lookx=track(q, (0, -0.6), (1.6, -0.75), (2.9, -0.75), (3.05, -0.9)), looky=track(q, (0.4, 0.2), (1.2, 0.85), (2.7, 0.85), (3.0, -0.7)), lid=0.10 + blink(q, 1.2, 2.75), browh=track(q, (0.3, 0.1), (0.5, 0.7, 'back')), browa=-0.2, browr=0.4,
+                 smile=-0.1, mw=0.13, open=0.05 + 0.40 * say(15.50 + q), teeth=1, fl=(-0.10, -0.10, 0), fr=(0.10, 0.05, 0.10 * (1 - smooth(q, 0.3, 0.5))), sq=settle(q, 0.42, -0.10) if q > 0.42 else 0.06)
+        p['hl'] = lerp((-1.05, -0.3, 0.45), tuple(reach(p, (DRAIN[0] + 1.12, -2.45, 0.70))), rim)
+        point = smooth(q, 0.55, 0.68) * (1 - smooth(q, 1.5, 1.7))
+        p['hr'] = lerp((0.80, -0.55, -0.35), (-0.20, -1.15, 0.05 + 0.12 * math.sin(q * 16)), point)
+        return p
 
     s.pip.act(f, t)
     s.k.light('day', centre=(-0.8, -1.5))
     d = smooth(t, 0.2, 4.2)
-    return (-0.55 + 0.08 * d, -8.0 + 0.4 * d, 2.0), (-0.50 + 0.08 * d, -1.8, 1.42), 37, 3.2, None
+    return (-0.72 + 0.12 * d, -9.4 + 0.9 * d, 3.7 - 0.2 * d), (-0.72 + 0.12 * d, -1.8, 1.40), 40, 3.2, None
 
 
 # ── 4. Float ──────────────────────────────────────────────────────────────
@@ -244,7 +338,7 @@ def shot_float(s, t):
     def f(q):
         g = smooth(q, got, got + 0.18)
         return dict(x=0.1, y=-1.4, yaw=-0.34 + 0.30 * g, lookx=lerp(-0.7, 0.0, g), looky=track(q, (0, -0.5), (got, -0.4), (got + 0.15, 0.05), (1.65, 0.05), (1.8, -0.9)), eye=1 + 0.22 * g, pupil=1 + 0.18 * g, lid=0.30 * (1 - g) + 0.04 + blink(q, 0.45), browh=track(q, (got, 0), (got + 0.16, 1, 'back')), browa=0.0, roll=track(q, (0, 0.10), (got, 0.12), (got + 0.2, 0.0, 'back')),
-                    smile=track(q, (got, -0.1), (got + 0.4, 0.2), (1.3, 1.1)), mw=track(q, (got, 0.08), (1.35, 0.22)), open=track(q, (got - 0.05, 0), (got + 0.08, 0.32), (0.95, 0.04)) + 0.34 * say(17.20 + q), teeth=1, hl=(-0.72, -0.62, -0.35), hr=(0.80, -0.55, -0.45))
+                    smile=track(q, (got, -0.1), (got + 0.4, 0.2), (1.3, 1.1)), mw=track(q, (got, 0.08), (1.35, 0.22)), open=track(q, (got - 0.05, 0), (got + 0.08, 0.32), (0.95, 0.04)) + 0.34 * say(20.20 + q), teeth=1, hl=(-0.72, -0.62, -0.35), hr=(0.80, -0.55, -0.45))
 
     s.pip.act(f, t)
     s.k.light('day', centre=(0, -1.0), key=(-3.5, -5, 6))
@@ -253,28 +347,33 @@ def shot_float(s, t):
 
 
 def shot_catch(s, t):
-    """Low, at foot height. The bowl arrives with a shove, under the stream."""
+    """He throws the bowl like a frisbee, and it is under the water before the word is out."""
     s.only(s.tin, s.step, s.drain, s.stream.o, s.pip, s.k.bowl)
     normal_fill(s)
-    hit = 0.55
-    bx = track(t, (0.20, 2.0), (hit, DRAIN[0], 'out')) + settle(t, hit, 0.03, 30, 8)
-    bowl_eye(s, bx, DRAIN[1], 0)
-    s.k.bowl.rotation_euler = (0, settle(t, hit, 0.05, 24, 6), 0)
-    tilt = 1.0
-    tin_pose(s, t, tilt, lookx=track(t, (0.4, 0.3), (0.6, 0.9)), looky=-0.3, lid=track(t, (0.4, 0.4), (0.6, 0.05)), eye=1 + 0.15 * smooth(t, 0.5, 0.65), browh=track(t, (0.4, 0), (0.62, 1, 'back')), smile=-0.2, mw=0.09, open=0.18 * smooth(t, 0.5, 0.7))
-    caught = t > hit - 0.10
-    pour(s, t, TIN[0], DRAIN[1], TIN[1], tilt, 1, (DRAIN[0], DRAIN[1], 0.60 if caught else 0.05))
-    level = smooth(t, hit, 1.7)
+    let, hit = 0.26, 0.62
+    u = clamp((t - let) / (hit - let))
+    x = DRAIN[0] - 0.12
+    bowl_eye(s, lerp(1.35, x, u), lerp(-2.9, DRAIN[1], u), lerp(1.55, 0.14, u) + 1.7 * u * (1 - u) + (0.10 * abs(settle(t, hit, 1, 20, 7)) if t > hit else 0))
+    s.k.bowl.scale = (0.86,) * 3
+    s.k.bowl.rotation_euler = ((1 - u) * 0.5, lerp(-0.5, 0, u) + (settle(t, hit, 0.12, 22, 6) if t > hit else 0), -9 * u)
+    tilt = 1.06
+    tin_pose(s, t, tilt, lookx=track(t, (0.2, 0.3), (0.35, 0.9)), looky=-0.3, lid=track(t, (0.1, 0.4), (0.25, 0.05)), eye=1 + 0.15 * smooth(t, 0.1, 0.25), browh=track(t, (0.1, 0), (0.28, 1, 'back')), smile=-0.2, mw=0.09, open=0.18 * smooth(t, 0.1, 0.3))
+    caught = t > hit
+    pour(s, t, TIN[0], DRAIN[1], TIN[1], tilt, 1, (x, DRAIN[1], 0.62 if caught else 0.10))
+    splash(s, t, x, 0.80 if caught else 0.28)
+    frothing(s, t + 4.5, 0.45, -0.12)
+    level = smooth(t, hit, 1.5)
     show(s.brinepool, caught)
     s.brinepool.location.z, s.brinepool.scale = lerp(0.20, 0.56, level), (lerp(0.55, 1, level),) * 2 + (1,)
 
     def f(q):
-        kick = track(q, (0.0, 0), (0.18, -0.35), (0.38, 1, 'out'), (0.8, 0))
-        return dict(x=track(q, (0, 2.3), (0.5, 1.30)), y=-2.1, z=0.0, yaw=-0.55, roll=0.30 * kick, lookx=-0.8, looky=0.1, lid=0.12, browa=0.8, browh=0.1, smile=track(q, (0.5, 0.2), (0.8, 1.1)), mw=0.2, open=0.10, teeth=1, fl=(-0.55 * max(0, kick), -0.12, 0.26 * max(0, kick)), hl=(-1.0, -0.2, 0.5 * kick), hr=(1.0, -0.2, -0.4 + 0.5 * kick))
+        wind, throw = smooth(q, 0.0, 0.16), smooth(q, let - 0.06, let + 0.08)
+        after = smooth(q, 0.85, 1.05)
+        return dict(x=1.10, y=-2.4, z=0.35 * math.sin(math.pi * clamp((q - 0.18) / 0.40)), yaw=-0.55 + 0.7 * wind * (1 - throw), roll=0.30 * wind - 0.62 * throw + 0.32 * after, lookx=-0.8, looky=0.1, lid=0.06, eye=1.10, browa=lerp(0.8, 0.0, after), browh=0.7, smile=track(q, (0.5, -0.3), (1.0, 1.0)), mw=0.18, open=0.06 + 0.50 * say(22.45 + q), teeth=1, sq=-0.12 * wind * (1 - throw) + 0.10 * throw * (1 - after), hl=lerp((-0.4, -1.0, 0.2), (-1.05, -0.35, 0.60), throw), hr=lerp((0.7, -0.9, 0.55), (-0.15, -1.15, 0.45), throw), fr=(0.1, 0.35 * throw * (1 - after), 0.2 * throw * (1 - after)))
 
     s.pip.act(f, t)
     s.k.light('day', centre=(-0.6, -1.5))
-    return (-0.25, -8.6, 1.25), (-0.38, -1.8, 1.42), 38, 2.8, None
+    return (-0.38, -9.4 + 0.5 * smooth(t, 0.2, 0.7), 3.4), (-0.38, -1.8, 1.40), 38, 2.8, None
 
 
 # ── 5. Two spoons, four times ─────────────────────────────────────────────
@@ -312,7 +411,7 @@ def shot_count(s, t):
     def f(q):
         c = clamp((q - 0.15) / 1.0, 0, 4)
         nod = math.sin(TAU * c)
-        p = dict(x=1.80, y=-2.0, yaw=-0.42, roll=0.07 * nod, sq=0.04 * nod, lookx=track(q, (3.9, -0.85), (4.1, 0)), looky=0.1, lid=0.14 + blink(q, 2.2), browa=0.4, browh=0.2, smile=0.5, mw=0.16, open=0.05 + 0.32 * say(21.05 + q), teeth=1)
+        p = dict(x=1.80, y=-2.0, yaw=-0.42, roll=0.07 * nod, sq=0.04 * nod, lookx=track(q, (3.9, -0.85), (4.1, 0)), looky=0.1, lid=0.14 + blink(q, 2.2), browa=0.4, browh=0.2, smile=0.5, mw=0.16, open=0.05 + 0.32 * say(24.05 + q), teeth=1)
         p['hl'] = reach(p, handle)
         p['hr'] = (0.85, -0.55, -0.45)
         return p
@@ -384,7 +483,7 @@ def shot_flip(s, t):
         flat = smooth(q, 3.15, 3.35)
         o = track(q, (1.45, 0), (2.25, 1))
         p = dict(x=px, y=py, sq=-0.10 * o * (1 - flat) + shiver(q, 0.010) * o * (1 - flat), roll=0.05 * math.sin(math.pi * o), lid=track(q, (1.5, 0.10), (2.1, 1.0), (2.75, 1.0), (2.9, 0.75)), lidr=track(q, (1.5, 0.10), (2.1, 1.0), (2.75, 1.0), (2.95, 0.05)), looky=track(q, (0.3, 0.5), (1.1, 0.0), (2.6, 0.95), (3.15, 0.95), (3.35, 0.0)), browa=track(q, (1.0, 0.1), (1.6, -1), (3.15, -1), (3.4, 0.2)), browh=track(q, (1.0, 0.1), (1.6, 0.5), (3.15, 0.5), (3.4, 0.6)),
-                 smile=track(q, (1.3, 0.4), (1.8, -0.9), (3.1, -0.9), (3.4, 1.1, 'back')), mw=track(q, (1.8, 0.18), (3.1, 0.18), (3.4, 0.24)), open=0.10 + 0.32 * say(30.70 + q), teeth=1)
+                 smile=track(q, (1.3, 0.4), (1.8, -0.9), (3.1, -0.9), (3.4, 1.1, 'back')), mw=track(q, (1.8, 0.18), (3.1, 0.18), (3.4, 0.24)), open=0.10 + 0.32 * say(33.70 + q), teeth=1)
         if q >= 3.2:
             p['lid'] = p['lidr'] = 0.10 + blink(q, 3.7)
         p['hl'] = reach(p, (px - 1.13, py - 0.10, held(q)))
@@ -424,11 +523,11 @@ def shot_hats(s, t):
         h.rotation_euler = (0, roll, 0.7 * i)
 
     def f(q):
-        return dict(x=-0.55, y=-2.0, z=hop(q, 1.02, 1.36, 0.42), yaw=0.10 + 0.40 * smooth(q, 2.3, 2.6), sq=settle(q, 1.36, -0.12) if q > 1.36 else -0.08 * smooth(q, 0.85, 1.0), smile=lerp(1.1, 0.7, smooth(q, 2.4, 2.8)), mw=0.20, open=0.12 * (1 - smooth(q, 2.2, 2.4)) + 0.36 * say(35.40 + q), teeth=1, browh=0.7, lid=0.10 + blink(q, 1.7), lookx=track(q, (2.2, 0), (2.4, 0.9)), hl=lerp((-1.0, -0.35, 0.75), (-0.85, -0.5, -0.4), smooth(q, 2.1, 2.4)), hr=lerp((1.0, -0.35, 0.75), (0.85, -0.5, -0.4), smooth(q, 2.1, 2.4)))
+        return dict(x=-0.55, y=-2.0, z=hop(q, 1.02, 1.36, 0.42), yaw=0.10 + 0.40 * smooth(q, 2.3, 2.6), sq=settle(q, 1.36, -0.12) if q > 1.36 else -0.08 * smooth(q, 0.85, 1.0), smile=lerp(1.1, 0.7, smooth(q, 2.4, 2.8)), mw=0.20, open=0.12 * (1 - smooth(q, 2.2, 2.4)) + 0.36 * say(38.40 + q), teeth=1, browh=0.7, lid=0.10 + blink(q, 1.7), lookx=track(q, (2.2, 0), (2.4, 0.9)), hl=lerp((-1.0, -0.35, 0.75), (-0.85, -0.5, -0.4), smooth(q, 2.1, 2.4)), hr=lerp((1.0, -0.35, 0.75), (0.85, -0.5, -0.4), smooth(q, 2.1, 2.4)))
 
     s.pip.act(f, t)
     step = smooth(t, 1.95, 2.35)
-    s.tin.pose(x=lerp(4.0, 0.95, step), y=-2.05, z=0.10 * abs(math.sin(t * 16)) * (0 < step < 1), yaw=-0.28, roll=settle(t, 2.35, 0.12, 12, 4) if t > 2.35 else 0.1 * step, lid=track(t, (4.9, 0.40), (5.5, 0.10)) + 0.5 * blink(t, 3.4, 5.1), lookx=-0.6, smile=track(t, (2.4, 0.2), (5.1, 0.0), (5.7, 1.1)), mw=0.16, open=0.36 * say(35.40 + t, 'tin'), teeth=1, browh=0.3 + 0.5 * smooth(t, 5.0, 5.4), browa=-0.6 * smooth(t, 4.0, 5.2))
+    s.tin.pose(x=lerp(4.0, 0.95, step), y=-2.05, z=0.10 * abs(math.sin(t * 16)) * (0 < step < 1), yaw=-0.28, roll=settle(t, 2.35, 0.12, 12, 4) if t > 2.35 else 0.1 * step, lid=track(t, (4.9, 0.40), (5.5, 0.10)) + 0.5 * blink(t, 3.4, 5.1), lookx=-0.6, smile=track(t, (2.4, 0.2), (5.1, 0.0), (5.7, 1.1)), mw=0.16, open=0.36 * say(38.40 + t, 'tin'), teeth=1, browh=0.3 + 0.5 * smooth(t, 5.0, 5.4), browa=-0.6 * smooth(t, 4.0, 5.2))
     s.k.light('day', centre=(0, -1.0))
     d, near = smooth(t, 0, 2.2), smooth(t, 2.5, 5.2)
     return (0.20 * near, -8.9 + 0.5 * d + 1.5 * near, 1.75 - 0.25 * near), (0.20 * near, -1.0, 1.45 - 0.22 * near), 38, 3.4, None
@@ -462,40 +561,45 @@ def shot_taste(s, t):
 
     def f(q):
         go = smooth(q, 6.40, 6.55)
-        return dict(x=-0.55, y=-2.0, yaw=track(q, (me + 0.1, 0.05), (me + 0.35, 0.45), (6.40, 0.45), (6.52, 0.0)), lookx=track(q, (me + 0.05, 0), (me + 0.15, 0.95), (6.35, 0.95), (6.46, 0)), looky=track(q, (0.2, 0.2), (0.4, 0.9), (3.95, 0.9), (4.05, 0.0)), lid=0.10 + blink(q, 1.9, 4.55, 6.38), eye=1 + 0.14 * turn, pupil=1 - 0.2 * turn, browh=0.4 + 0.4 * turn, browa=lerp(0.0, -0.8, turn), smile=lerp(track(q, (2.3, 0.0), (2.8, 0.9), (3.95, 0.9), (4.15, 0.0)), -0.4, turn), mw=0.14, open=0.10 * turn * (1 - go) + 0.30 * say(41.40 + q), teeth=1, hl=(-0.85, -0.5, -0.4), hr=(0.85, -0.5, -0.4), roll=0.03 * math.sin(q * 2.5))
+        return dict(x=-0.55, y=-2.0, yaw=track(q, (me + 0.1, 0.05), (me + 0.35, 0.45), (6.40, 0.45), (6.52, 0.0)), lookx=track(q, (me + 0.05, 0), (me + 0.15, 0.95), (6.35, 0.95), (6.46, 0)), looky=track(q, (0.2, 0.2), (0.4, 0.9), (3.95, 0.9), (4.05, 0.0)), lid=0.10 + blink(q, 1.9, 4.55, 6.38), eye=1 + 0.14 * turn, pupil=1 - 0.2 * turn, browh=0.4 + 0.4 * turn, browa=lerp(0.0, -0.8, turn), smile=lerp(track(q, (2.3, 0.0), (2.8, 0.9), (3.95, 0.9), (4.15, 0.0)), -0.4, turn), mw=0.14, open=0.10 * turn * (1 - go) + 0.30 * say(44.40 + q), teeth=1, hl=(-0.85, -0.5, -0.4), hr=(0.85, -0.5, -0.4), roll=0.03 * math.sin(q * 2.5))
 
     s.pip.act(f, t)
     proud = smooth(t, 4.55, me + 0.05)
-    s.tin.pose(x=0.95, y=-2.05, z=0.16 * abs(math.sin((t - me) * 8.5)) * (me < t < me + 0.75), yaw=-0.28 * (1 - proud), lid=track(t, (0.3, 0.30), (2.6, 0.10)) + blink(t, 2.9, 4.45), looky=0.9 * smooth(t, 0.3, 0.5), lookx=0, smile=track(t, (2.4, 0.1), (3.2, 0.8), (4.5, 0.8), (me, 1.25), (6.1, 1.25), (6.5, 0.2)), mw=0.19, open=0.48 * say(41.40 + t, 'tin'), teeth=1, browh=0.3 + 0.6 * proud, sq=track(t, (4.7, 0), (me - 0.06, -0.10), (me + 0.08, 0.10, 'back'), (me + 0.8, 0)))
+    s.tin.pose(x=0.95, y=-2.05, z=0.16 * abs(math.sin((t - me) * 8.5)) * (me < t < me + 0.75), yaw=-0.28 * (1 - proud), lid=track(t, (0.3, 0.30), (2.6, 0.10)) + blink(t, 2.9, 4.45), looky=0.9 * smooth(t, 0.3, 0.5), lookx=0, smile=track(t, (2.4, 0.1), (3.2, 0.8), (4.5, 0.8), (me, 1.25), (6.1, 1.25), (6.5, 0.2)), mw=0.19, open=0.48 * say(44.40 + t, 'tin'), teeth=1, browh=0.3 + 0.6 * proud, sq=track(t, (4.7, 0), (me - 0.06, -0.10), (me + 0.08, 0.10, 'back'), (me + 0.8, 0)))
     s.k.light('day', centre=(0, -1.0))
     d, near = smooth(t, 1.4, 4.4), smooth(t, 6.30, 6.42)
     return (lerp(0, -0.40, near), lerp(-9.2 + 1.3 * d, -5.6, near), lerp(1.8, 1.25, near)), (lerp(0, -0.52, near), -1.0, lerp(1.62 - 0.12 * d, 1.02, near)), 38, 3.4, None
 
 
 SHOTS = [
-    ('ring', 0.00, 8.75, shot_ring),
+    ('ring', 0.00, 4.25, shot_ring),
+    ('ballot', 4.25, 5.45, shot_ballot),
+    ('count me', 5.45, 8.75, lambda s, t: shot_ring(s, 5.45 + t)),
     ('glue', 8.75, 12.50, shot_glue),
-    ('pour', 12.50, 17.20, shot_pour),
-    ('float', 17.20, 19.45, shot_float),
-    ('catch', 19.45, 21.05, shot_catch),
-    ('count', 21.05, 26.30, shot_count),
-    ('whisk', 26.30, 30.70, shot_whisk),
-    ('flip', 30.70, 35.40, shot_flip),
-    ('hats', 35.40, 41.40, shot_hats),
-    ('taste', 41.40, 48.95, shot_taste),
+    ('dream', 12.50, 15.50, shot_dream),
+    ('pour', 15.50, 20.20, shot_pour),
+    ('float', 20.20, 22.45, shot_float),
+    ('catch', 22.45, 24.05, shot_catch),
+    ('count', 24.05, 29.30, shot_count),
+    ('whisk', 29.30, 33.70, shot_whisk),
+    ('flip', 33.70, 38.40, shot_flip),
+    ('hats', 38.40, 44.40, shot_hats),
+    ('taste', 44.40, 51.95, shot_taste),
 ]
-END = 49.2
-
-PUNCH = {'four', 'vote', 'when', 'glue', 'cloud', 'garbage', 'foam', 'two', 'eight', 'lives', 'faster', 'falls', 'zero', 'dessert', 'me', 'run'}
+END = 52.2
+PUNCH = {'four', 'five', 'vote', 'when', 'won', 'flax', 'glue', 'fluffy', 'cloud', 'sink', 'garbage', 'foam', 'stop', 'two', 'eight', 'lives', 'faster', 'falls', 'zero', 'dessert', 'me', 'run'}
 NOTES = [
-    (22.00, 26.25, [(22.00, 'For 1 egg white:'), (22.00, '2 tbsp chickpea water'), (24.00, '1/8 tsp cream of tartar')]),
+    (24.20, 29.20, [(24.20, 'For 1 egg white:'), (24.20, '2 tbsp chickpea water'), (27.00, '1/8 tsp cream of tartar')]),
 ]
+cut = Cut(say, start=0.10, beats={4.25: 0.0, 5.45: 0.10, 6.70: 0.10, 8.02: 0.20, 8.75: 0.45, 9.80: 0.10, 10.30: 0.35, 11.80: 0.25, 12.50: 0.10, 15.50: 0.15, 15.92: 0.35, 20.20: 0.25, 22.45: 0.35, 23.07: 0.0, 24.05: 0.35, 29.30: 0.25, 33.70: 0.40, 35.15: 0.30, 35.95: 0.60, 36.85: 0.45, 38.40: 0.35, 40.75: 0.0, 44.40: 0.55, 45.12: 0.55, 48.35: 0.30, 51.95: 0.55}, gaps=[
+    0.0, 0.10, 0.02, 0.0, 0.05, 0.0, 0.05, 0.05, 0.05, 0.05, 0.15, 0.40, 0.0, 0.05, 0.25, 0.10, 0.30, 0.10, 0.45, 0.20, 0.45, 0.60, 0.35, 0.75])
+LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
 
-# ── Sound ─────────────────────────────────────────────────────────────────
 def score(m, a):
+    m = cut.mix(m)
     # Each sound is placed against its own shot: (where it was drawn, where the shot is now)
-    drawn = ((0.0, 0.0), (4.55, 8.75), (8.30, 12.50), (12.70, 17.20), (14.70, 19.45), (16.30, 21.05), (21.30, 26.30), (25.70, 30.70), (30.40, 35.40))
+    drawn = ((0.0, 0.0), (4.55, 8.75), (8.30, 15.50), (12.70, 20.20), (14.70, 22.45), (16.30, 24.05), (21.30, 29.30), (25.70, 33.70), (30.40, 38.40))
 
     def on(t):
         old, new = max(d for d in drawn if t >= d[0] - 0.02)
@@ -583,15 +687,23 @@ def score(m, a):
     fx(31.42, a.boing(230), 0.20), fx(31.76, a.clack(), 0.26)
     for i in range(4):
         fx(32.36 + 0.1 * i, a.clack(1, 1900), 0.16, 0.5)
-    now(40.05, a.pad([57, 61, 64, 69], 1.6), 0.30)
+    # The dream: a small whisk in the air, then a soft arrival
+    for i in range(5):
+        hit(12.6 + i * 0.22, a.scrub(0.12), 0.10)
+    hit(14.05, a.whoosh(0.3, 400, 3000), 0.20)
+    for i, n in enumerate((76, 81, 85, 88)):
+        now(14.10 + i * 0.07, a.celesta(n), 0.13)
+    for i in range(4):
+        hit(4.35 + i * 0.13, a.tick(), 0.30)
+    now(43.05, a.pad([57, 61, 64, 69], 1.6), 0.30)
     for i, n in enumerate((81, 85, 88, 93)):
-        now(40.95 + i * 0.07, a.celesta(n), 0.08)
+        now(43.95 + i * 0.07, a.celesta(n), 0.08)
     # The hand, a crunch, a compliment, and then no sound at all
-    hit(41.40, a.whoosh(0.45, 90, 900), 0.50), now(41.45, a.pad([33, 39, 45], 1.8), 0.40), hit(42.12, a.thump(), 0.32), hit(42.35, a.whoosh(0.7, 200, 1800), 0.34)
+    hit(44.40, a.whoosh(0.45, 90, 900), 0.50), now(44.45, a.pad([33, 39, 45], 1.8), 0.40), hit(45.12, a.thump(), 0.32), hit(45.35, a.whoosh(0.7, 200, 1800), 0.34)
     for i in range(6):
-        hit(43.02 + i * 0.075, a.clack(1, 1100 + 500 * (i % 3)), 0.17 - 0.015 * i)
-    now(43.65, a.pad([57, 61, 64], 1.7), 0.18)
-    hit(45.40, a.tick(), 0.14), hit(45.90, a.tick(), 0.14)
-    now(46.42, a.celesta(88), 0.14), now(46.50, a.celesta(93), 0.14), hit(46.45, a.boing(300), 0.12, 0.3)
-    now(46.62, a.pizz(39), 0.40), hit(47.10, a.tick(), 0.12), hit(47.50, a.tick(), 0.12)
-    now(48.62, a.pizz(33), 0.40), hit(48.92, a.thump(), 0.80)
+        hit(46.02 + i * 0.075, a.clack(1, 1100 + 500 * (i % 3)), 0.17 - 0.015 * i)
+    now(46.65, a.pad([57, 61, 64], 1.7), 0.18)
+    hit(48.40, a.tick(), 0.14), hit(48.90, a.tick(), 0.14)
+    now(49.42, a.celesta(88), 0.14), now(49.50, a.celesta(93), 0.14), hit(49.45, a.boing(300), 0.12, 0.3)
+    now(49.62, a.pizz(39), 0.40), hit(50.10, a.tick(), 0.12), hit(50.50, a.tick(), 0.12)
+    now(51.62, a.pizz(33), 0.40), hit(51.92, a.thump(), 0.80)

@@ -24,14 +24,16 @@ import types
 
 import numpy as np
 
-from check_voice import measure, spread, words
+from check_voice import measure, script, spread, words
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SWING = 10.0       # semitones between the high and low notes of a line
 SPEEDS = 1.45      # the quickest tenth of lines against the slowest
 LOUDNESS = 4.0     # decibels between the loud lines and the quiet ones
-FILM_WPM = 110     # words over the whole length; the roughs called slow ran at 85 to 135
-LONG_SHOT = 7.0    # seconds without a cut
+FILM_WPM = (125, 180)  # words over the whole length. Aim for 150 and up; the roughs called slow ran at 83 to 133
+LONG_SHOT = 5.0    # seconds without a cut
+HELD = 100         # words a minute under which a line is a held beat
+HELD_BEATS = 3     # more than this many and slow stops being special
 DEAD_AIR = 2.5     # seconds with nobody speaking
 
 
@@ -52,8 +54,9 @@ def from_episode(name, voices):
         sys.modules.setdefault(m, types.SimpleNamespace(Vector=None, Euler=None, Matrix=None))
     ep = importlib.import_module(name)
     lines = json.load(open(os.path.join(HERE, name + '.lines.json')))
-    who = [getattr(ep, 'SPEAKERS', {}).get(i, 'lead') for i in range(len(ep.LINES))]
-    return dict(lines=lines, starts=[a for a, _ in ep.LINES], who=who, loud=getattr(ep, 'LOUD', {}), seconds=ep.END, folder=voices, said=[t for _, t in ep.LINES],
+    who = [n['who'] if isinstance(n, dict) else getattr(ep, 'SPEAKERS', {}).get(i, 'lead') for i, n in enumerate(lines)]
+    loud = {i: script(n)[2] + getattr(ep, 'LOUD', {}).get(i, 0) for i, n in enumerate(lines)}
+    return dict(lines=lines, starts=[a for a, _ in ep.LINES], who=who, loud=loud, seconds=ep.END, folder=voices, said=[t for _, t in ep.LINES],
                 shots=[(n, a, b) for n, a, b, _ in ep.SHOTS], facts=getattr(ep, 'FACTS', None), must=getattr(ep, 'UNDERSTAND', []), show=getattr(ep, 'SHOW', None))
 
 
@@ -62,8 +65,17 @@ def from_script(file, lines):
     voice = s['voice']
     folder = os.path.join(os.path.dirname(os.path.abspath(file)), os.path.dirname(voice[0]['file']))
     lines = json.load(open(lines))
-    return dict(lines=lines, starts=[v['at'] for v in voice], who=[l[2] if len(l) > 2 else 'lead' for l in lines], loud={}, seconds=s['seconds'], folder=folder,
-                said=[' '.join(words(l[0])) for l in lines], shots=[(str(i), x['from'], x['to']) for i, x in enumerate(s.get('shots', []))], facts=s.get('facts'), must=s.get('understand', []), show=None)
+    return dict(lines=lines, starts=[v['at'] for v in voice], who=[script(l)[1] for l in lines], loud={}, seconds=s['seconds'], folder=folder,
+                said=[' '.join(words(script(l)[0])) for l in lines], shots=[(str(i), x['from'], x['to']) for i, x in enumerate(s.get('shots', []))], facts=s.get('facts'), must=s.get('understand', []), show=None)
+
+
+def from_flat(name, voices):
+    """A film in flat/, or a clay one that shares its timing: <name>.lines.json and <name>.timing.js."""
+    base = os.path.join(HERE, '..', 'flat', name)
+    lines, card = json.load(open(base + '.lines.json')), json.load(open(base + '.film.json'))
+    timing = json.loads(open(base + '.timing.js').read().split('=', 1)[1].strip().rstrip(';'))
+    return dict(lines=lines, starts=[n['at'] for n in timing['lines']], who=[n['who'] for n in lines], loud={i: n.get('db', 0) for i, n in enumerate(lines)}, seconds=timing['end'], folder=voices,
+                said=[n.get('show', n['say']) for n in lines], shots=[], facts=card.get('facts'), must=card.get('understand', []), show=card.get('show'))
 
 
 def voice_checks(r, f, rows):
@@ -74,9 +86,11 @@ def voice_checks(r, f, rows):
         w = [x['wpm'] for x in speech]
         ratio = np.percentile(w, 90) / np.percentile(w, 10)
         r.hold(ratio >= SPEEDS, 'voice.speeds', f'{min(w):.0f} to {max(w):.0f} words a minute, spread {ratio:.2f} (want {SPEEDS})')
-    # The mix levels every line, so only LOUD makes one louder than another.
+    # The mix levels every line, so only `db` or LOUD makes one louder than another.
     heard = spread([f['loud'].get(i, 0) for i in range(len(rows))]) if f['shots'] or f['loud'] else spread([x['db'] for x in rows])
-    r.hold(heard >= LOUDNESS, 'voice.loudness', f'{heard:.1f} dB between loud and quiet lines (want {LOUDNESS:.0f}). Set LOUD in the episode')
+    r.hold(heard >= LOUDNESS, 'voice.loudness', f'{heard:.1f} dB between loud and quiet lines (want {LOUDNESS:.0f}). Set `db` in the lines file, or LOUD in the episode')
+    held = [x['line'] for x in speech if x['wpm'] < HELD]
+    r.hold(len(held) <= HELD_BEATS, 'voice.held beats', f'{len(held)} lines under {HELD} words a minute {held if held else ""} (at most {HELD_BEATS})')
 
 
 def timing_checks(r, f, rows):
@@ -87,7 +101,7 @@ def timing_checks(r, f, rows):
     r.hold(not itself, 'time.self overlap', f'one voice talks over itself on lines {itself}' if itself else 'nobody talks over themselves', 'FAIL')
     n = sum(x['words'] for x in rows)
     pace = 60 * n / f['seconds']
-    r.hold(pace >= FILM_WPM, 'time.pace', f'{pace:.0f} words a minute over the whole film (want {FILM_WPM}, unless it is a silent idea)')
+    r.hold(FILM_WPM[0] <= pace <= FILM_WPM[1], 'time.pace', f'{pace:.0f} words a minute over the whole film (want {FILM_WPM[0]} to {FILM_WPM[1]}, best 150 and up, unless it is a silent idea)')
     order = sorted(range(len(rows)), key=lambda i: f['starts'][i])
     gaps = [f['starts'][b] - ends[a] for a, b in zip(order, order[1:])]
     if gaps:
@@ -112,7 +126,9 @@ def identity_checks(r, f, name, folders):
     if not mine:
         r.add('WARN', 'identity.card', f'no card for "{name}" in shows/. Without one nothing stops two apps sounding the same')
         return
-    used = {(l[2], round(l[3], 2) if len(l) > 3 else 1.0) for l in f['lines'] if len(l) > 2}
+    cast = json.load(open(os.path.join(HERE, 'voices', 'cast.json')))
+    used = {tuple(cast[l['who']]) for l in f['lines'] if isinstance(l, dict)}
+    used |= {(l[2], round(l[3], 2) if len(l) > 3 else 1.0) for l in f['lines'] if isinstance(l, list) and len(l) > 2}
     own = {(v[0], round(v[1], 2)) for v in mine['voices'].values()}
     r.hold(used <= own, 'identity.voices', f'voices not on the card: {sorted(used - own)}' if used - own else 'every voice is on the card')
     clash = [f"{v[0]} also speaks for {c['id']} ({k})" for v in mine['voices'].values() for c in cards.values() if c['id'] != name for k, v2 in c['voices'].items() if v[0] == v2[0] and abs(v[1] - v2[1]) < 0.05]
@@ -217,16 +233,25 @@ def main():
     a.add_argument('--show', help='the card in shows/ this belongs to')
     a.add_argument('--shows', action='append', default=[], help='more folders of cards, for apps kept out of this repository')
     a.add_argument('--film')
+    a.add_argument('--music', help='the music and effects without the voice')
     a.add_argument('--packet')
     a.add_argument('--ears')
     o = a.parse_args()
     sys.path.insert(0, HERE)
-    f = from_script(o.what, o.lines) if o.what.endswith('.json') else from_episode(o.what, o.voices)
+    f = from_script(o.what, o.lines) if o.what.endswith('.json') else from_flat(o.what, o.voices) if os.path.exists(os.path.join(HERE, '..', 'flat', o.what + '.timing.js')) else from_episode(o.what, o.voices)
     r = Report()
     rows = measure(f['folder'], f['lines'])
     voice_checks(r, f, rows)
     timing_checks(r, f, rows)
     identity_checks(r, f, o.show or f['show'] or o.what, [os.path.join(HERE, 'shows'), *o.shows])
+    music = o.music or (f['folder'] and os.path.join(f['folder'], 'music.wav'))
+    if music and os.path.exists(music):
+        import soundfile
+        from check_sound import ALIKE, against, fingerprint
+        near = against(o.show or f['show'] or o.what, fingerprint(*soundfile.read(music)))[:1]
+        r.hold(not near or near[0][0] <= ALIKE, 'identity.sound', f'closest is {near[0][1]}, {near[0][0]:.2f} alike (over {ALIKE} is the same band)' if near else 'nothing to compare with yet', 'FAIL')
+    else:
+        r.add('look', 'identity.sound', 'no music.wav to listen to. Make one with score.py or `sound.py ... --music` and pass --music')
     fact_checks(r, f)
     if o.film:
         film_checks(r, o.film)

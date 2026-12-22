@@ -1,0 +1,15 @@
+{
+ "id": "broken_letters_paper",
+ "voices": {
+  "q": [
+   "am_echo",
+   1.06
+  ],
+  "u": [
+   "af_jessica",
+   1.04
+  ]
+ },
+ "music": "strumstick and harmonica on a doorstep, slapstick and tambourine",
+ "style": "paper"
+}

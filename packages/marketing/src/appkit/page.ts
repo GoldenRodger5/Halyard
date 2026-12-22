@@ -9,7 +9,7 @@
  * nothing from the one before, `window.END`, its length in seconds, and if it
  * loads anything, `window.ready`, a promise.
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -32,7 +32,8 @@ export async function filmSeekPage(html: string, outDir: string, opts: { sound?:
   const open = async (): Promise<Page> => {
     const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
     page.on('pageerror', (e) => broken.push(e));
-    await page.goto(pathToFileURL(path.resolve(html)).href);
+    const [file, query] = html.split('?'); // film.html?style&film&timing
+    await page.goto(pathToFileURL(path.resolve(file!)).href + (query ? `?${query}` : ''));
     await page.evaluate(() => window.ready);
     return page;
   };
@@ -67,7 +68,10 @@ export async function filmSeekPage(html: string, outDir: string, opts: { sound?:
       for (let f = todo.shift(); f !== undefined; f = todo.shift()) await draw(page, f / FPS, path.join(frames, `${String(f).padStart(5, '0')}.jpg`));
     }));
     const file = path.join(outDir, 'film.mp4');
-    const sound = opts.sound ? ['-i', opts.sound, '-af', 'loudnorm=I=-14:TP=-2:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k'] : [];
+    // One gain for the whole film. A levelling pass would lift the quiet lines and flatten the shouts.
+    const said = opts.sound ? spawnSync('ffmpeg', ['-nostdin', '-hide_banner', '-i', opts.sound, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8' }).stderr.match(/I:\s+(-?[\d.]+) LUFS/g)?.at(-1) : undefined;
+    const gain = said ? -14 - Number(/-?[\d.]+/.exec(said)![0]) : 0;
+    const sound = opts.sound ? ['-i', opts.sound, '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=0.84:attack=3:release=60:level=0`, '-ar', '48000', '-c:a', 'aac', '-b:a', '192k'] : [];
     execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(frames, '%05d.jpg'), ...sound, '-t', String(n / FPS), '-c:v', 'libx264', '-preset', 'fast', '-crf', '18', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', file]);
     return { file, frames: n };
   } finally {

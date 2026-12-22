@@ -14469,3 +14469,27 @@ The owner noticed all the films shared one voice and one background sound. `scen
 ## §607 · A page that draws itself is a method of its own
 
 `mk app-page` films any page with `seek(t)`. The PlantRant films were made this way in minutes with private scripts tied to one machine; this is the reusable form.
+
+## §608 · Characters are acted by Chatterbox, narrators are read by Kokoro
+
+The owner liked the pictures and not the voices: one slow pace, no drama. `perform.py` runs Chatterbox (MIT, local, CPU) from ten-second samples made with Kokoro, so no real voice is copied, and directs each line by heat, words a minute and loudness. Lines were also being levelled to the same loudness in `sound.py`, so a shout could not be louder than a whisper; `db` now sets that. ElevenLabs is available but the owner wants it saved for lines that need it. Not proven: how it sounds to him.
+
+## §609 · Pace is edited on a clock, not in the shots
+
+`kit.Cut` maps story time to film time from the recorded line lengths, a chosen silence before each line and a few pinned beats. The same choreography plays faster under fast talk. Rejected: retiming every key by hand in seven films, and speeding up finished video, which also speeds up the pauses that make the jokes.
+
+## §610 · Better pictures came from light and lens, not from more samples
+
+Side by side at the same resolution, window sun on a darker wall, shallower focus and a grade changed the picture more than samples or size did. Lean, stretch and trailing hands are computed from speed in `Egg.act`, so every film gets them.
+
+## §611 · A look is a way of moving, not a finish
+
+The owner loved the Q and U film and asked whether the lane can do another animation style. `--look clay` only changed the surface of the same 3D models, so three looks were built from nothing: cut paper and 1930s ink on canvas (`packages/marketing/flat`), and clay letters in Blender (`scene3d/broken_letters_clay.py`). Each has its own characters, set, joke and rules of movement. Rejected: an AI video model, which costs money, cannot hold a character still between shots and cannot be corrected one line at a time; and a style filter over finished 3D frames, which keeps the 3D movement and gives itself away.
+
+## §612 · Music comes from recorded instruments, and likeness is measured from the sound
+
+The owner heard the same background everywhere. He was right: scored on the audio, the first Q and U film was 0.72 like a Pip short, and Pip films score 0.6 to 0.9 against each other. All of it was made from the same few functions in `sound.py`. `band.py` now plays the Versilian Community Sample Library (CC0, commercial use allowed, no credit needed). `check_sound.py` compares bands of hearing, movement, attacks and decay, and fails above 0.55. That number was set from our own films; no listener has tested it. Rejected: comparing the words on the show cards, which passed films that sounded alike, and buying a music library, which nobody approved.
+
+## §613 · A film gets one gain, never a levelling pass
+
+`mk app-page` finished its sound with single-pass `loudnorm`, which raises quiet lines and lowers shouts, undoing the acting. It now measures the film once and applies one gain and a limiter, as `film_sound.py` already did.
