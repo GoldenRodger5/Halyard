@@ -3,7 +3,7 @@
   "who": "onion",
   "say": "Don't cry.",
   "heat": 0.4,
-  "wpm": 85,
+  "wpm": 130,
   "db": -2
  },
  {
@@ -87,7 +87,7 @@
   "who": "onion",
   "say": "I've changed.",
   "heat": 0.35,
-  "wpm": 85,
+  "wpm": 130,
   "db": -2
  },
  {
@@ -148,9 +148,9 @@
  },
  {
   "who": "pip",
-  "say": "No.",
-  "heat": 0.35,
-  "wpm": 70,
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
   "db": -2
  }
 ]

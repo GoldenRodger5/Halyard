@@ -38,11 +38,12 @@
  ],
  "onion": [
   "bm_daniel",
-  0.92
+  1.0,
+  "smooth"
  ],
  "sack": [
   "am_onyx",
-  0.88
+  1.0
  ],
  "chili": [
   "am_fenrir",

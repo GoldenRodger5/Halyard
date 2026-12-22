@@ -36,11 +36,11 @@ LINES = [  # on the story clock; `cut` below sets when they are heard
     (51.75, 'Thanks for the soup.'),
     (53.05, 'I have layers!'),
     (55.00, 'That was the problem.'),
-    (61.10, '...No.'),
+    (61.10, 'Absolutely not.'),
 ]
 SPEAKERS = {**{i: 'onion' for i in (0, 2, 4, 8, 12, 17, 19)}, 5: 'sack', 10: 'sack', 13: 'bruno'}
 say = Mouths('star_01', LINES, SPEAKERS)
-PUNCH = {'cry', 'crying', 'always', "you're", 'fine', 'allergies', 'cells', 'gas', 'cologne', 'stings', 'out', 'sad', 'internet', 'changed', 'worse', 'crushes', 'sharp', 'slow', 'nothing', 'layers', 'problem'}
+PUNCH = {'cry', 'crying', 'always', "you're", 'fine', 'allergies', 'cells', 'gas', 'cologne', 'stings', 'out', 'sad', 'internet', 'changed', 'worse', 'crushes', 'sharp', 'slow', 'nothing', 'layers', 'problem', 'not'}
 NOTES = [(32.0, 34.5, [(32.0, 'In one lab test:'), (32.3, 'cold onions sprayed more')]), (40.7, 45.9, [(40.7, 'Sharp knife'), (41.6, '+ slow cuts = less crying')])]
 
 X = -1.6
@@ -586,13 +586,14 @@ def shot_text(s, t):
     s.k.fill.data.energy *= 0.4
     s.neon.location, s.neon.data.color = (X, -2.6, 0.7), (0.55, 0.66, 1.0)
     aim(s.neon, (X, 0.0, 1.0))
-    s.neon.data.energy = 60
+    q = t - 1.95
+    s.neon.data.energy = track(q, (2.75, 60), (2.85, 6), (4.0, 6), (4.05, 60))  # face down, until it buzzes again
     from kitchen import cup
     seat = lambda c, r: dict(zip('xyz', cup(c, r)), seated=True)
     for e, c in ((s.bruno, 0), (s.pearl, 2)):
         e.pose(**seat(c, 0), lid=1, roll=0.10 * (c - 1), browh=-0.2, smile=0.1, mw=0.10, open=0.06 + 0.05 * math.sin(t * 2.2 + c), sq=0.02 * math.sin(t * 2.2 + c))
     q = t - 1.95
-    s.pip.pose(**seat(1, 0), lid=track(q, (0.25, 1.0), (0.40, 0.12), (2.6, 0.12), (2.75, 0.5)), lidr=track(q, (0.25, 1.0), (0.80, 1.0), (0.95, 0.12), (2.6, 0.12), (2.75, 0.5)), eye=1.06, looky=track(q, (0, -0.8), (1.3, -0.8), (1.5, 0), (2.3, 0), (2.45, -0.8)), lookx=0, browa=-0.4, browh=0.4, browr=0.3, smile=-0.25, mw=0.12, open=0.30 * say(57.3 + t))
+    s.pip.pose(**seat(1, 0), lid=track(q, (0.25, 1.0), (0.40, 0.12), (2.6, 0.12), (2.75, 0.5), (3.0, 0.5), (3.25, 1.0)), lidr=track(q, (0.25, 1.0), (0.80, 1.0), (0.95, 0.12), (2.6, 0.12), (2.75, 0.5), (3.0, 0.5), (3.25, 1.0), (4.45, 1.0), (4.60, 0.10)), eye=1.06, looky=track(q, (0, -0.8), (1.3, -0.8), (1.5, 0), (2.3, 0), (2.45, -0.8), (5.0, -0.8), (5.12, 0)), lookx=0, browa=-0.4, browh=0.4, browr=0.3, smile=-0.25, mw=0.12, open=0.30 * say(57.3 + t))
     return (X, -4.5 + 0.12 * q, 1.35), (X, 0, 1.10), 41, 2.4, None
 
 
@@ -613,10 +614,10 @@ SHOTS = [
     ('dry', 46.30, 47.90, shot_dry),
     ('nothing', 47.90, 51.30, shot_nothing),
     ('leave', 51.30, 57.30, shot_leave),
-    ('text', 57.30, 62.30, shot_text),
+    ('text', 57.30, 65.30, shot_text),
 ]
-END = 62.3
-cut = Cut(say, start=0.25, beats={1.90: 0.25, 5.40: 0.25, 7.20: 1.0, 12.75: 0.05, 16.10: 0.35, 17.35: 0.0, 21.00: 0.25, 23.30: 0.35, 26.20: 0.15, 28.50: 0.35, 30.60: 0.45, 34.60: 0.10, 37.30: 0.20, 42.60: 0.30, 46.30: 2.3, 47.90: 1.0, 51.30: 0.55, 57.30: 0.70, 60.20: 1.7, 62.30: 0.65}, gaps=[
+END = 65.45  # absolutely not. Then it buzzes again, and one eye opens
+cut = Cut(say, start=0.25, beats={1.90: 0.25, 5.40: 0.25, 7.20: 1.0, 12.75: 0.05, 16.10: 0.35, 17.35: 0.0, 21.00: 0.25, 23.30: 0.35, 26.20: 0.15, 28.50: 0.35, 30.60: 0.45, 34.60: 0.10, 37.30: 0.20, 42.60: 0.30, 46.30: 2.3, 47.90: 1.0, 51.30: 0.55, 57.30: 0.70, 60.20: 2.7, 62.10: 0.40}, gaps=[
     0.0, 0.05, 0.02, 0.10, -0.10, 0.0, 0.10, 0.03, 0.10, 0.02, 0.10, 0.05, 0.05, 0.0, 0.05, 0.05, 0.25, 0.12, 0.30, 0.02, 0.15, 0.30])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
@@ -680,3 +681,6 @@ def score(m, a):
         for i in range(9):
             fx(t + z + i * 0.04, a.scrub(0.05), 0.28)
     mu(t + 0.75, a.pad([33, 45, 52, 56, 59], 4.2), 0.40), mu(t + 2.25, a.pizz(45), 0.24), mu(t + 2.95, a.pizz(44), 0.24), fx(t + 4.60, a.thump(), 0.62)
+    for i in range(9):  # again
+        fx(t + 5.95 + i * 0.04, a.scrub(0.05), 0.28)
+    mu(t + 6.45, a.celesta(76), 0.10), mu(t + 6.75, a.celesta(75), 0.10), mu(t + 6.45, a.pad([45, 52, 56], 1.6), 0.26)

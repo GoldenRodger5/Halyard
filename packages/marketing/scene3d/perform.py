@@ -137,7 +137,7 @@ def main():
             model.prepare_conditionals(os.path.join(HERE, 'voices', n['who'] + '.wav'))
             known[n['who']] = model.conds
         model.conds = known[n['who']]
-        for k in range(o.takes * 4):  # more tries, only for a line it keeps mumbling
+        for k in range(o.takes * 3):  # more tries, only for a line it keeps mumbling
             torch.manual_seed(100 * i + k + 1)
             x = model.generate(n['say'], exaggeration=heat, cfg_weight=max(0.25, 0.6 - 0.3 * heat))[0].numpy()
             x = trimmed(x, model.sr)
@@ -148,11 +148,11 @@ def main():
             x = x if n.get('then') else paced(x, model.sr, len(want) / n.get('wpm', 200) * 60)
             wpm = len(want) / (len(x) / model.sr) * 60
             hurry = n.get('wpm', 200) / wpm
-            # Right words first, then a pace close to the one asked for, then ups and downs
-            score = 12 * right - 6 * abs(np.log2(hurry)) + 0.15 * min(spread(x, model.sr), 14)
+            # Right words first, then a pace close to the one asked for, then ups and downs. Past 18 semitones it is a cracked voice
+            score = 12 * right - 6 * abs(np.log2(hurry)) + 0.15 * min(lift := spread(x, model.sr), 14) - 0.3 * max(0, lift - 18)
             if best is None or score > best[0]:
                 best = (score, right, wpm, hurry, x, ' '.join(heard))
-            if k + 1 >= o.takes and best[1] > 0.88 and 0.75 < best[3] < 1.4:
+            if k + 1 >= o.takes and best[1] > 0.88 and (0.7 < best[3] < 1.4 or len(want) < 4):
                 break
         _, right, wpm, hurry, x, heard = best
         tempo, up = 1.0 if n.get('then') else float(np.clip(hurry, 0.95, 1.06)), 2 ** (n.get('semis', 0) / 12)
