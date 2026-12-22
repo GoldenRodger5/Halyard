@@ -36,7 +36,7 @@ LINES = [  # on the story clock; `cut` below sets when they are heard
     (43.30, "You're dessert."),
     (46.60, "Mmm! What's in this?"),
     (49.45, "Me! Me! It's me!"),
-    (51.00, 'Run.'),
+    (51.00, 'Okay. Run.'),
 ]
 # Lines that are not Pip's. The hand has a voice and no face
 SPEAKERS = {1: 'bruno', 3: 'pearl', 5: 'bruno', 10: 'tin', 19: 'tin', 21: 'hand', 22: 'tin'}

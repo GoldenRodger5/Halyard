@@ -9,6 +9,7 @@ import bpy
 from kit import TAU, Cut, Mouths, ball, box, clamp, empty, hop, lathe, lerp, mat, settle, show, smooth, text, track, tube
 from cast import LEG, S, Egg, reach
 from episode_01 import Stage as First, blink, shiver
+from grooves import Groove
 
 FPS = 24
 TITLE = 'Sink or Float'
@@ -19,9 +20,9 @@ LINES = [  # on the story clock; `cut` below sets when they are heard
     (4.60, 'Out! Out, out, out!'),
     (5.75, 'Yeah! Throw him out!'),
     (6.75, 'Who?'),
-    (8.00, "Nope! That's a myth."),
-    (9.45, 'Shells have tiny holes. Water gets out, air gets in.'),
-    (13.00, "So he's old. Not rotten."),
+    (8.00, "Nope! Floating doesn't always mean an egg's bad."),
+    (9.45, 'Shells have tiny holes. The older the egg, the more air gets in.'),
+    (13.00, "So he floats! He's old. Not rotten."),
     (15.15, 'Can we not say... old?'),
     (17.60, "Then how do we know he's still good?"),
     (19.72, 'Easy! Crack him open, and smell him.'),
@@ -38,7 +39,7 @@ LINES = [  # on the story clock; `cut` below sets when they are heard
 ]
 SPEAKERS = {0: 'bruno', 1: 'bruno', 2: 'pearl', 3: 'gus', 4: 'gus', 8: 'gus', 9: 'pearl', 11: 'gus', 14: 'bruno', 17: 'gus', 19: 'gus', 20: 'bruno'}
 say = Mouths('quick_01', LINES, SPEAKERS)
-PUNCH = {'floats', 'bad', 'out', 'who', 'myth', 'holes', 'air', 'old', 'crack', 'smell', 'what', 'carton', 'packed', 'digits', 'day', 'eve', 'december', 'five', 'weeks', 'week', 'fresh', 'great', 'date'}
+PUNCH = {'floats', 'bad', 'out', 'who', 'floating', 'always', 'older', 'rotten', 'holes', 'air', 'old', 'crack', 'smell', 'what', 'carton', 'packed', 'digits', 'day', 'eve', 'december', 'five', 'weeks', 'week', 'fresh', 'great', 'date'}
 # 335 is the 335th day of the year; Nebraska Extension gives four to five weeks from it
 NOTES = [
     (25.60, 27.80, [(25.60, 'On many US cartons')]),
@@ -536,6 +537,27 @@ LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
 
 def score(m, a):
+    g, at = Groove(m, 60 / 118), cut.play
+    tune = lambda t, notes, gain=0.20: g.line('vibes', at(t), notes, gain, 0.2)
+    # A hotel pool at noon. It stops when the shouting does
+    g.pool(0.0, at(3.0))
+    tune(0.55, [(78, 0.5), (81, 0.5), (83, 0.75), (81, 0.75), (78, 1)])
+    g.chase(at(3.05), at(6.60))
+    g.note('marimba', at(7.35), 50, 0.5, 0.30)
+    # A light behind an egg: only the vibraphone, taking its time
+    for t, notes in ((9.40, (62, 66, 69, 73)), (11.20, (59, 62, 66, 69)), (12.95, (55, 62, 66, 71)), (14.20, (57, 61, 67, 71))):
+        g.m.put('music', at(t), g.band('vibes').chord(notes, 2.6, roll=0.09), 0.26)
+    g.pool(at(17.55), at(21.50), full=False)
+    g.note('marimba', at(23.40), 45, 0.6, 0.30)
+    # The number on the box
+    g.pool(at(23.85), at(27.75))
+    g.pool(at(29.55), at(36.45))
+    tune(33.20, [(81, 0.5), (83, 0.5), (86, 1.0), (83, 0.5), (81, 1.5)])
+    g.pool(at(37.60), at(38.35))
+    g.note('vibes', at(38.75), 61, 1.4, 0.20)
+    g.chase(at(40.20), at(42.55), 60)
+    # At the bottom of the pool
+    g.m.put('music', at(44.55) - 0.05, g.band('vibes').chord((62, 66, 69, 74), 1.8, roll=0.05), 0.26)
     m = cut.mix(m)
     # Each sound is placed against its own shot: (where it was drawn, where the shot is now)
     drawn = ((0.0, 0.0), (3.0, 3.0), (8.1, 9.2), (15.3, 17.5), (17.3, 19.6), (19.3, 21.55), (21.6, 41.6), (23.6, 43.6))
@@ -544,33 +566,27 @@ def score(m, a):
         old, new = max(d for d in drawn if t >= d[0] - 0.02)
         return t - old + new
 
-    mu = lambda t, x, g=1.0, p=0.0: m.put('music', on(t), x, g, p)
     fx = lambda t, x, g=1.0, p=0.0: m.put('fx', on(t), x, g, p)
-    bass = lambda t, notes, gap, g=0.24: [mu(t + i * gap, a.pizz(n), g, -0.2) for i, n in enumerate(notes) if n]
     # A hotel pool at noon, and then a body rises
-    fx(0.0, a.plop(1, 200), 0.40), mu(0.0, a.pad([50, 57, 62, 66], 1.6), 0.24)
+    fx(0.0, a.plop(1, 200), 0.40)
     for i in range(8):
         fx(0.15 + i * 0.13, a.plop(1, 380 + 60 * i), 0.12, 0.3 * (-1) ** i)
     fx(0.55, a.whoosh(0.9, 120, 900), 0.26)
-    fx(1.36, a.plop(1, 260), 0.42), mu(1.38, a.pizz(44), 0.32)
+    fx(1.36, a.plop(1, 260), 0.42)
     fx(1.56, a.pop(620), 0.20)
     # The law
-    mu(3.02, a.pizz(38), 0.36), mu(3.02, a.pad([38, 45, 50], 1.9), 0.22), fx(3.05, a.thump(), 0.25)
-    fx(3.98, a.thump(), 0.30), mu(3.98, a.pizz(38), 0.30), fx(4.85, a.thump(), 0.42), mu(4.85, a.pizz(33), 0.40)
-    fx(6.72, a.squeak(520, 610, 0.14), 0.07), mu(6.95, a.marimba(66), 0.10), mu(7.32, a.marimba(69), 0.12)
+    fx(3.05, a.thump(), 0.25)
+    fx(3.98, a.thump(), 0.30), fx(4.85, a.thump(), 0.42)
+    fx(6.72, a.squeak(520, 610, 0.14), 0.07)
     # Lights out, light on
-    fx(8.72, a.clack(1, 2400), 0.36, 0.3), mu(8.72, a.pad([45, 52, 57, 61, 64], 4.9), 0.34)
-    for i, n in enumerate((69, 73, 76, 81, 78, 76, 73, 76, 81, 85, 83, 81)):
-        mu(8.85 + i * 0.37, a.celesta(n), 0.09, 0.4 * (-1) ** i)
+    fx(8.72, a.clack(1, 2400), 0.36, 0.3)
     for i in range(14):
         fx(9.7 + i * 0.14, a.plop(1, 700 + 50 * (i % 5)), 0.05, 0.5 * (-1) ** i)
     fx(13.45, a.clack(1, 2000), 0.30, 0.3)
-    bass(13.55, (50, 57, 54, 57), 0.40), fx(13.75, a.brush(), 0.08), fx(14.15, a.brush(), 0.08), fx(14.55, a.brush(), 0.08)
+    fx(13.75, a.brush(), 0.08), fx(14.15, a.brush(), 0.08), fx(14.55, a.brush(), 0.08)
     # The question, and the answer nobody wanted
-    bass(15.35, (50, 0, 57, 0, 54, 0), 0.32, 0.20)
-    mu(17.34, a.marimba(74), 0.12), mu(17.50, a.marimba(78), 0.12), mu(17.66, a.marimba(81), 0.12)
     fx(17.76, a.pop(520), 0.18)
-    fx(19.40, a.squeak(880, 420, 0.95), 0.06), mu(19.42, a.pizz(44), 0.30), mu(20.55, a.pizz(43), 0.30)
+    fx(19.40, a.squeak(880, 420, 0.95), 0.06)
     # Spoon
     fx(21.86, a.clack(1, 1700), 0.44), fx(22.06, a.whoosh(0.30, 300, 3000), 0.30), fx(22.10, a.plop(1, 190), 0.50, 0.2)
     for i in range(6):
@@ -578,20 +594,17 @@ def score(m, a):
     fx(22.58, a.whoosh(0.28, 300, 4200), 0.34), fx(22.82, a.plop(1, 150), 0.60), fx(22.84, a.whoosh(0.5, 200, 1500), 0.40)
     for i in range(9):
         fx(22.95 + i * 0.08, a.plop(1, 420 - 25 * i), 0.14, 0.3 * (-1) ** i)
-    fx(23.90, a.thump(), 0.46), mu(23.92, a.pizz(38), 0.36)
+    fx(23.90, a.thump(), 0.46)
     fx(24.98, a.plop(1, 560), 0.16)
-    mu(25.42, a.marimba(74), 0.18), mu(25.58, a.marimba(62), 0.20), mu(25.58, a.pizz(38), 0.30)
     # The number on the box. Placed straight, because nothing here was ever moved
-    mu = lambda t, x, g=1.0, p=0.0: m.put('music', t, x, g, p)
     fx = lambda t, x, g=1.0, p=0.0: m.put('fx', t, x, g, p)
     fx(23.75, a.scrub(0.30), 0.30, -0.5), fx(24.09, a.thump(), 0.40, 0.2)
     for i in range(50):
-        mu(23.80 + i * 0.25, a.pizz((50, 57, 54, 57, 50, 57, 55, 57, 48, 55, 52, 55, 45, 52, 57, 52)[i % 16]), 0.19, -0.2)
         if i % 2:
             fx(23.80 + i * 0.25, a.brush(), 0.06, 0.2)
     fx(25.50, a.whoosh(0.22, 300, 3000), 0.26), [fx(25.72 + i * 0.24, a.clack(1, 900), 0.20) for i in range(3)], [fx(26.87 + i * 0.24, a.clack(1, 900), 0.18) for i in range(2)]
-    fx(27.90, a.thump(), 0.34), mu(27.90, a.pizz(38), 0.32)
-    mu(29.60, a.celesta(81), 0.11), fx(30.95, a.whoosh(0.34, 300, 3600), 0.34), fx(31.35, a.thump(), 0.34), fx(31.75, a.cheer(0.5), 0.16), mu(31.80, a.celesta(88), 0.12)
-    fx(33.22, a.thump(), 0.46), mu(33.24, a.celesta(85), 0.12), mu(34.70, a.celesta(88), 0.12)
-    fx(36.55, a.squeak(520, 980, 0.20), 0.07), mu(37.70, a.marimba(78), 0.14), mu(38.60, a.pizz(45), 0.30), mu(39.40, a.pizz(44), 0.32)
-    fx(40.20, a.thump(), 0.40), fx(40.22, a.squeak(700, 1040, 0.25), 0.07), mu(41.10, a.pizz(43), 0.32)
+    fx(27.90, a.thump(), 0.34)
+    fx(30.95, a.whoosh(0.34, 300, 3600), 0.34), fx(31.35, a.thump(), 0.34), fx(31.75, a.cheer(0.5), 0.16)
+    fx(33.22, a.thump(), 0.46)
+    fx(36.55, a.squeak(520, 980, 0.20), 0.07)
+    fx(40.20, a.thump(), 0.40), fx(40.22, a.squeak(700, 1040, 0.25), 0.07)

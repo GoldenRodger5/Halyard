@@ -54,6 +54,35 @@ def trimmed(x, sr):
     return x[a:b]
 
 
+def paced(x, sr, seconds, least=0.11, most=0.45):
+    """Take time out of the pauses inside a line, or give them more. Never touch the words: stretched speech sounds like a tape."""
+    hop = sr // 100
+    e = np.array([np.sqrt((x[i:i + hop] ** 2).mean()) for i in range(0, len(x) - hop, hop)])
+    quiet, spare, i = e < e.max() * 0.03, [], 0
+    while i < len(quiet):
+        j = i
+        while j < len(quiet) and quiet[j]:
+            j += 1
+        if (j - i) * 0.01 > least:
+            spare.append((i * hop, j * hop, (j - i) * 0.01 - least))
+        i = j + 1
+    if len(x) / sr < seconds and spare:  # a slow line is one that waits, not one that drags
+        add = min(most, (seconds - len(x) / sr) / len(spare))
+        for a, b, _ in reversed(spare):
+            x = np.r_[x[:(a + b) // 2], np.zeros(int(add * sr)), x[(a + b) // 2:]]
+        return x
+    much = min(1, max(0, len(x) / sr - seconds) / (sum(s for *_, s in spare) + 1e-9))
+    fade = int(0.004 * sr)
+    for a, b, s in reversed(spare):
+        cut, mid = int(s * much * sr), (a + b) // 2
+        if cut > fade * 2:
+            left, right = x[:mid - cut // 2].copy(), x[mid - cut // 2 + cut:].copy()
+            left[-fade:] *= np.linspace(1, 0, fade)
+            right[:fade] *= np.linspace(0, 1, fade)
+            x = np.r_[left, right]
+    return x
+
+
 def spread(x, sr):
     f = librosa.yin(x, fmin=70, fmax=800, sr=sr)
     e = librosa.feature.rms(y=x)[0][: len(f)]
@@ -80,18 +109,25 @@ def main():
     os.makedirs(o.out, exist_ok=True)
     only = [int(v) for v in o.only.split(',')] if o.only else range(len(lines))
     model, ears = ChatterboxTTS.from_pretrained('cpu'), WhisperModel('small.en', device='cpu', compute_type='int8')
+    model.DEC_COND_LEN = 5 * model.sr  # the decoder redraws the whole reference with every take: 5 s is enough voice, at half the wait
+    known = {}  # who -> what the model has learned of that voice, so it listens to each one once
     for i in only:
         n = lines[i]
         want, best = plain(n['say']), None
         heat = n.get('heat', 0.6)
-        for k in range(o.takes * 2):
+        if n['who'] not in known:
+            model.prepare_conditionals(os.path.join(HERE, 'voices', n['who'] + '.wav'))
+            known[n['who']] = model.conds
+        model.conds = known[n['who']]
+        for k in range(o.takes * 4):  # more tries, only for a line it keeps mumbling
             torch.manual_seed(100 * i + k + 1)
-            x = model.generate(n['say'], audio_prompt_path=os.path.join(HERE, 'voices', n['who'] + '.wav'), exaggeration=heat, cfg_weight=max(0.25, 0.6 - 0.3 * heat))[0].numpy()
+            x = model.generate(n['say'], exaggeration=heat, cfg_weight=max(0.25, 0.6 - 0.3 * heat))[0].numpy()
             x = trimmed(x, model.sr)
             tmp = os.path.join(o.out, 'take.wav')
             sf.write(tmp, np.r_[np.zeros(model.sr // 4), x, np.zeros(model.sr // 4)], model.sr)
             heard = plain(' '.join(s.text for s in ears.transcribe(tmp, beam_size=3)[0]))
             right = difflib.SequenceMatcher(None, ''.join(want), ''.join(heard)).ratio()
+            x = paced(x, model.sr, len(want) / n.get('wpm', 200) * 60)
             wpm = len(want) / (len(x) / model.sr) * 60
             hurry = n.get('wpm', 200) / wpm
             # Right words first, then a pace close to the one asked for, then ups and downs
@@ -103,7 +139,7 @@ def main():
         _, right, wpm, hurry, x, heard = best
         path = os.path.join(o.out, f'{i:02d}.wav')
         sf.write(tmp, x, model.sr)
-        tempo, up = float(np.clip(hurry, 0.78, 1.35)), 2 ** (n.get('semis', 0) / 12)
+        tempo, up = float(np.clip(hurry, 0.88, 1.06)), 2 ** (n.get('semis', 0) / 12)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-af', f'rubberband=tempo={tempo}:pitch={up}:transients=crisp:formant=preserved,highpass=f=70', '-ar', str(RATE), '-ac', '1', path], check=True)
         x, _ = sf.read(path)
         x = trimmed(x, RATE)

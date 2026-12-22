@@ -22,5 +22,5 @@
  {"who": "pip", "say": "You're dessert.", "heat": 0.5, "wpm": 110},
  {"who": "hand", "say": "Mmm! What's in this?", "heat": 0.7, "wpm": 165},
  {"who": "tin", "say": "Me! Me! It's me!", "heat": 1.1, "wpm": 240, "db": 4},
- {"who": "pip", "say": "Run.", "heat": 0.4, "wpm": 80, "db": -2}
+ {"who": "pip", "say": "Okay. Run.", "heat": 0.45, "wpm": 95, "db": -2}
 ]

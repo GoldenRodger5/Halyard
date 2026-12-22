@@ -35,8 +35,8 @@ def setup(width, samples):
     r.resolution_x, r.resolution_y = width, width * 16 // 9
     r.image_settings.file_format, r.image_settings.quality = 'JPEG', 95
     sc.view_settings.view_transform = 'AgX'
-    sc.view_settings.look = 'AgX - Medium High Contrast'
-    sc.view_settings.exposure = 0.05
+    sc.view_settings.look = 'AgX - Very High Contrast'  # deep blacks and full color: at less, the kitchen looked faded
+    sc.view_settings.exposure = 0.3
     cam = bpy.data.objects.new('camera', bpy.data.cameras.new('camera'))
     sc.collection.objects.link(cam)
     sc.camera = cam

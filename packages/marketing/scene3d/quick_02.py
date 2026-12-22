@@ -6,10 +6,11 @@ import math
 
 import bpy
 
-from kit import TAU, Cut, Mouths, box, clamp, empty, lathe, lerp, mat, settle, show, smooth, track, tube
+from kit import TAU, Cut, Mouths, box, clamp, empty, lathe, lerp, mat, settle, show, smooth, text, track, tube
 from cast import LEG, S, Egg, reach
 from lamp import LampStage, sway
 from episode_01 import blink, shiver
+from grooves import Groove
 
 FPS = 24
 TITLE = 'The Spin Test'
@@ -28,11 +29,11 @@ LINES = [  # on the story clock; `cut` below sets when they are heard
     (24.30, 'If it moves again, do not peel it.'),
     (27.05, "Wrong egg! Wrong egg! I'm raw! I'm raw!"),
     (32.05, 'See? Raw.'),
-    (35.05, 'Guys?'),
+    (35.05, "I've been through worse."),
 ]
-SPEAKERS = {1: 'raw', 4: 'raw', 7: 'boiled', 8: 'boiled', 13: 'raw'}
+SPEAKERS = {1: 'raw', 4: 'raw', 7: 'boiled', 8: 'boiled', 13: 'boiled'}
 say = Mouths('quick_02', LINES, SPEAKERS)
-PUNCH = {'hot', 'him', 'out', 'freeze', 'move', 'moving', 'shell', 'insides', 'raw', 'twelve', 'minutes', 'same', 'spin', 'stop', 'go', 'again', 'peel', 'guys', 'wrong'}
+PUNCH = {'hot', 'him', 'out', 'freeze', 'move', 'moving', 'shell', 'insides', 'raw', 'twelve', 'minutes', 'same', 'spin', 'stop', 'go', 'again', 'peel', 'worse', 'wrong'}
 NOTES = [(21.95, 26.45, [(21.95, 'On its side:'), (24.30, 'moves again = raw'), (25.10, 'stays still = boiled')])]
 
 X = -1.6
@@ -45,11 +46,25 @@ class Stage(LampStage):
         shell = lambda n: mat(n, (0.90, 0.80, 0.64), 0.42, sss=0.15, bump=(9, 0.07))
         self.raw, self.boiled = Egg('Raw', shell('raw')), Egg('Boiled', shell('boiled'))
         self.eggs += [self.raw, self.boiled]
+        card, ink = mat('tag card', (0.98, 0.66, 0.03), 0.7), mat('tag ink', (0.04, 0.03, 0.04), 0.7)
+        self.tags = []
+        for word in ('RAW', 'BOILED'):  # evidence markers, so nobody has to remember which is which
+            g = empty(word.lower())
+            box((0, 0, 0.16), (0.86, 0.03, 0.32), card, 0.02, g)
+            text(word, 0.23 if word == 'BOILED' else 0.26, ink, g, (0, -0.022, 0.08 if word == 'BOILED' else 0.07), 'lilita-one', 'CENTER')
+            g.rotation_euler = (-0.22, 0, 0)
+            self.tags.append(g)
+
+    def tag(self, raw=None, boiled=None, y=-1.55):
+        for g, side in zip(self.tags, (raw, boiled)):
+            g.location = (X + (side if side is not None else 40), y, 0.0)
 
     def only(self, *things):
         super().only(*things)
         self.raw.show(self.raw in things)
         self.boiled.show(self.boiled in things)
+        for g in self.tags:
+            show(g, g in things)
 
 
 def spot(side, **p):
@@ -126,22 +141,25 @@ def shot_spin(s, t):
 
 
 def shot_verdict(s, t):
-    s.only(s.pip, s.raw)
+    s.only(s.pip, s.raw, s.tags[0])
+    s.tag(raw=-0.42 if t > 2.80 else None)
+    s.tags[0].location.z = 0.5 * (1 - smooth(t, 2.80, 2.90))
     s.room(1, sway(12.4 + t))
     a = turned(5.2 + t)[0]
     told = 2.75
     s.raw.pose(**spot(-0.62), yaw=a * (1 - 0) if t < told else a, lid=0.06, eye=1.10, browa=-0.8, browh=0.7, smile=0.15, mw=0.12, looky=0.2)
     s.pip.act(lambda q: dict(x=X + 0.62, y=-0.25, yaw=-0.35, lookx=track(q, (0, -0.8), (2.4, -0.8), (2.55, 0), (3.6, 0)), lid=0.16 + blink(q, 1.2, 2.5) + 0.2 * smooth(q, 2.7, 2.9), browh=0.3, browr=0.5, browa=0.1, smile=0.35, mw=0.15, open=0.34 * say(12.4 + q), teeth=1, hl=(-0.75, -0.65, -0.05 + 0.10 * math.sin(q * 6)), hr=(0.62, 0.40, -0.35), roll=-0.05), t)
-    return (X, -5.5 + 0.1 * t, 1.30), (X, 0, 1.05), 41, 2.4, None
+    return (X, -5.5 + 0.1 * t, 1.30), (X, 0, 0.74), 41, 2.4, None
 
 
 # ── 4. What he saw ────────────────────────────────────────────────────────
 def shot_boiled(s, t):
-    s.only(s.boiled)
+    s.only(s.boiled, s.tags[1])
+    s.tag(boiled=0)
     s.room(lerp(1, 0.75, smooth(t, 1.5, 3.5)), sway(16.4 + t))
     s.boiled.pose(x=X, y=-0.2, seated=True, lid=track(t, (0, 0.52), (1.9, 0.52), (2.6, 0.34)) + 0.5 * blink(t, 1.75, 4.95), lookx=track(t, (0, 0), (1.6, 0.0), (2.0, 0.45)), looky=track(t, (1.6, 0), (2.0, 0.25)), pupil=lerp(1, 0.75, smooth(t, 2.0, 3.0)), browh=lerp(-0.1, 0.25, smooth(t, 1.8, 2.6)), browa=lerp(0.15, -0.35, smooth(t, 1.8, 2.6)), smile=-0.15, mw=0.14, open=0.32 * say(16.4 + t, 'boiled'), teeth=1, yaw=0.12 * smooth(t, 1.6, 2.4))
     d = smooth(t, 0.2, 4.8)
-    return (X, lerp(-4.6, -3.0, d), 0.95), (X + 0.02, 0, lerp(0.84, 0.72, d)), 41, 2.4, None
+    return (X, lerp(-4.6, -3.0, d), 0.95), (X + 0.02, 0, lerp(0.40, 0.42, d)), 41, 2.4, None
 
 
 # ── 5. How to do it at home ───────────────────────────────────────────────
@@ -171,8 +189,9 @@ def shot_home(s, t):
 
 # ── 6. The wrong egg ──────────────────────────────────────────────────────
 def shot_wrong(s, t):
-    s.only(s.pip, s.raw, s.boiled, s.mitt.root)
+    s.only(s.pip, s.raw, s.boiled, s.mitt.root, *s.tags)
     s.room(0.3, sway(26.5 + t), dark=0.0)
+    s.tag(raw=-1.18, boiled=1.18)
     grab, lift, drop = 0.42, 0.62, 2.55
     up = track(t, (lift, 0), (1.15, 1.35, 'back'), (drop, 1.45), (drop + 0.45, 0, 'in'))
     s.mitt.pose(x=X + 0.55 + 0.05 * math.sin(t * 23) * (up > 0.4), y=-0.35, z=track(t, (0, 6.5), (grab, 2.75, 'out'), (lift, 2.72)) + up, tilt=0.10 + 0.06 * math.sin(t * 9) * (up > 0.4), yaw=0.15, grip=track(t, (0, -0.4), (grab, -0.4), (grab + 0.08, 0.9, 'back')))
@@ -182,7 +201,7 @@ def shot_wrong(s, t):
     look = clamp(0.3 + up * 0.5)
     s.raw.pose(**spot(-1.18), lid=0.06, eye=1.1, lookx=0.6, looky=look, browa=-0.8, browh=0.7, smile=-0.3, mw=0.12, open=0.10)
     s.boiled.pose(**spot(1.18), lid=0.50, lookx=-0.6, looky=look, browh=-0.1, smile=-0.12, mw=0.13)
-    return (X, -8.0, 1.85), (X, 0, 1.95), 40, 3.0, None
+    return (X, -8.0, 1.85), (X, 0, 1.60), 40, 3.0, None
 
 
 SPUN, HELD = 0.25, 1.05
@@ -210,19 +229,21 @@ def shot_prove(s, t):
     return (X, -5.9 + 0.12 * t, 1.65), (X, 0, 1.45), 41, 2.6, None
 
 
-# ── 7. To be continued ────────────────────────────────────────────────────
-def shot_guys(s, t):
-    s.only(s.pip, s.raw, s.boiled, s.mitt.root)
+# ── 7. The right egg ──────────────────────────────────────────────────────
+def shot_right(s, t):
+    """The hand has been paying attention. Not that one. That one."""
+    s.only(s.pip, s.raw, s.boiled, s.mitt.root, *s.tags)
     s.room(0.3, sway(33.6 + t), dark=0.0)
-    think, grab, lift = 0.55, 1.12, 1.30
-    rx = X - 1.18
-    up = 3.4 * smooth(t, lift, 2.55) ** 1.6
-    s.mitt.pose(x=track(t, (0, X + 2.2), (0.35, X + 1.72, 'out'), (0.70, X + 1.72), (grab - 0.12, rx + 0.55, 'back')), y=-0.35, z=track(t, (0, 5.5), (0.35, 3.55, 'out'), (0.70, 3.55), (grab - 0.12, 3.3), (grab, 2.72, 'in')) + up, tilt=0.10, yaw=0.15, grip=track(t, (0, -0.3), (grab, -0.4), (grab + 0.08, 0.9, 'back')))
-    s.raw.pose(**{**spot(-1.18), 'z': up, 'seated': t < lift}, lid=0.05, eye=1.16, lookx=track(t, (0.3, 0.6), (grab, 0.4), (grab + 0.15, 0.8)), looky=track(t, (0.3, 0.7), (grab, 0.9), (grab + 0.2, -0.6)), browa=-0.9, browh=0.9, smile=-0.2, mw=0.13, open=0.42 * say(33.6 + t, 'raw'), teeth=1, sq=track(t, (grab, 0), (grab + 0.08, -0.12), (lift + 0.1, 0.10), (1.8, 0)))
-    s.boiled.pose(**spot(1.18), lid=track(t, (0.25, 0.5), (0.35, 0.9), (0.8, 0.9), (0.95, 0.5), (2.2, 0.5)), lookx=track(t, (0.9, 0), (1.1, -0.8)), looky=clamp(up * 0.5), browh=-0.1, smile=-0.12, mw=0.13)
-    known = smooth(t, 2.05, 2.2)
-    s.pip.act(lambda q: dict(x=X, y=0.05, yaw=track(q, (0.9, 0.15), (1.15, -0.25), (2.05, -0.25), (2.2, 0)), lookx=track(q, (0.2, 0.7), (0.75, 0.7), (1.0, -0.8), (2.02, -0.8), (2.15, 0)), looky=track(q, (0, 0.5), (1.3, 0.3), (1.9, 0.9), (2.02, 0.9), (2.15, 0)), lid=0.12 + blink(q, 2.08), eye=1 + 0.08 * known, browh=0.4 + 0.4 * known, browa=-0.5 * known, smile=lerp(0.5, -0.25, smooth(q, 1.2, 1.5)), mw=0.13, hl=(-0.80, -0.62, -0.25), hr=(0.80, -0.62, -0.25)), t)
-    return (X, -8.0 + 0.3 * smooth(t, 0, 2.6), 1.85), (X, 0, 1.75), 40, 3.0, None
+    s.tag(raw=-1.18, boiled=1.18)
+    grab, lift = 1.12, 1.30
+    rx = X + 1.18
+    up = 3.6 * smooth(t, lift + 0.25, 3.0) ** 1.6 + 0.35 * smooth(t, lift, lift + 0.2)
+    s.mitt.pose(x=track(t, (0, X - 1.6), (0.32, X - 0.72, 'out'), (0.66, X - 0.72), (grab - 0.12, rx + 0.55, 'back')), y=-0.35, z=track(t, (0, 5.5), (0.32, 3.45, 'out'), (0.66, 3.45), (0.86, 3.9), (grab - 0.12, 3.3), (grab, 2.72, 'in')) + up, tilt=0.10, yaw=0.15, grip=track(t, (0, -0.3), (grab, -0.4), (grab + 0.08, 0.9, 'back')))
+    safe = smooth(t, 0.95, 1.35)
+    s.raw.pose(**spot(-1.18), lid=lerp(0.04, 0.45, smooth(t, 1.5, 1.9)) + 0.4 * blink(t, 1.45), eye=1.16 - 0.12 * safe, lookx=track(t, (0.66, 0.2), (0.9, 0.9), (2.6, 0.9)), looky=track(t, (0.1, 0.5), (0.3, 0.95), (0.66, 0.95), (1.0, 0.3), (1.4, 0.1), (2.2, 0.8)), browa=-0.9 + 0.4 * safe, browh=0.9 - 0.4 * safe, smile=lerp(-0.5, 0.55, smooth(t, 1.4, 1.8)), mw=0.13, open=0.18 * (1 - safe), sq=track(t, (0.2, 0), (0.36, -0.12), (0.66, -0.12), (0.9, 0), (1.4, 0.05), (1.9, -0.05)), roll=shiver(t, 0.012 * (1 - safe)))
+    s.boiled.pose(**{**spot(1.18), 'z': up, 'seated': t < lift}, lid=0.50 + 0.4 * blink(t, 0.9), lookx=track(t, (0.3, -0.8), (0.8, -0.8), (1.0, 0)), looky=track(t, (0.9, 0), (1.05, 0.7), (1.25, 0.7), (1.4, 0)), browh=-0.1, browa=0.15, smile=-0.10, mw=0.14, open=0.34 * say(33.6 + t, 'boiled'), teeth=1, sq=track(t, (grab, 0), (grab + 0.08, -0.12), (lift + 0.1, 0.08), (1.8, 0)))
+    s.pip.act(lambda q: dict(x=X, y=0.05, yaw=track(q, (0.3, -0.25), (0.7, -0.25), (1.05, 0.25), (3.0, 0.25)), lookx=track(q, (0.1, -0.7), (0.66, -0.7), (0.95, 0.8), (2.75, 0.8), (2.88, 0)), looky=track(q, (0, 0.7), (0.66, 0.7), (1.0, 0.4), (1.5, 0.2), (2.6, 0.9), (2.75, 0.9), (2.88, 0)), lid=0.12 + blink(q, 0.72, 2.80), browh=0.4 + 0.3 * smooth(q, 2.8, 2.95), browr=0.5 * smooth(q, 2.8, 2.95), smile=lerp(0.1, 0.55, smooth(q, 1.1, 1.4)), mw=0.14, hl=(-0.80, -0.62, -0.25), hr=(lerp(0.80, 0.95, smooth(q, 0.62, 0.8)), lerp(-0.62, -0.45, smooth(q, 0.62, 0.8)), lerp(-0.25, 0.30, smooth(q, 0.62, 0.8) * (1 - smooth(q, 1.2, 1.5))))), t)
+    return (X, -8.0 + 0.3 * smooth(t, 0, 2.6), 1.85), (X, 0, 1.38), 40, 3.0, None
 
 
 SHOTS = [
@@ -235,64 +256,73 @@ SHOTS = [
     ('home', 21.70, 26.50, shot_home),
     ('wrong', 26.50, 30.00, shot_wrong),
     ('prove', 30.00, 33.60, shot_prove),
-    ('guys', 33.60, 36.25, shot_guys),
+    ('right', 33.60, 36.75, shot_right),
 ]
-END = 36.6
-cut = Cut(say, start=0.70, beats={3.60: 0.05, 5.20: 0.05, 7.20: 0.08, 7.65: 0.25, 10.05: 0.30, 12.40: 0.02, 16.40: 0.55, 21.70: 0.70, 26.50: 0.10, 26.92: 0.26, 29.05: 0.10, 30.00: 0.45, 31.05: 0.75, 33.60: 0.30, 34.72: 0.70, 36.25: 0.50}, gaps=[
+END = 36.9
+cut = Cut(say, start=0.70, beats={3.60: 0.05, 5.20: 0.05, 7.20: 0.08, 7.65: 0.25, 10.05: 0.30, 12.40: 0.02, 16.40: 0.55, 21.70: 0.70, 26.50: 0.10, 26.92: 0.26, 29.05: 0.10, 30.00: 0.45, 31.05: 0.75, 33.60: 0.30, 34.72: 0.70, 36.75: 0.45}, gaps=[
     0.0, 0.02, 0.05, 1.25, 0.15, 0.05, 0.40, 0.40, 0.55, 0.05, 0.02, 0.0, 0.50, 0.15])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
 
 def score(m, a):
+    g = Groove(m, 60 / 112, 0.64)
+    at = cut.play  # the band keeps its own time and only has to know when to stop
+    night = lambda t, notes, gain=0.17, **k: g.line('saxello', at(t), notes, gain, 0.1, **k)
+    # An office at midnight, until somebody has to answer a question
+    g.noir(at(0.30), at(7.55))
+    night(3.0, [(74, 0.4), (73, 0.3), (74, 0.8)], 0.13)
+    g.chase(at(7.65), at(9.10))
+    g.note('vibes', at(9.95), 50, 2.0, 0.20)
+    g.noir(at(12.40), at(15.05), drums=False)
+    # What he saw. No drums, and a saxophone that saw it too
+    g.m.put('music', at(16.45), g.band('vibes').chord((53, 57, 60, 64), 3.0, roll=0.10), 0.30)
+    night(17.95, [(69, 1.0), (68, 0.6), (65, 2.2)], 0.15, bend=-0.7)
+    g.m.put('music', at(18.80), g.band('vibes').chord((53, 56, 60, 63), 3.2, roll=0.10), 0.28)
+    # Lights on
+    day = Groove(m, 60 / 126, 0.5)
+    day.pool(at(21.75), at(26.45), full=False)
+    g.chase(at(26.95), at(29.45), 65)
+    g.note('vibes', at(30.10), 74, 1.6, 0.16)
+    g.note('vibes', at(32.05), 81, 1.6, 0.18)
+    # It knows which one it wants. The band knew all along
+    g.noir(at(33.70), at(34.68), walk=False)
+    g.noir(at(35.02), at(36.55))
+    night(36.50, [(62, 0.35), (57 + 12, 0.35), (74, 1.4)], 0.20, bend=-0.5)
     m = cut.mix(m)
-    mu = lambda t, x, g=1.0, p=0.0: m.put('music', t, x, g, p)
     fx = lambda t, x, g=1.0, p=0.0: m.put('fx', t, x, g, p)
-    walk = lambda t, notes, gap, g=0.24: [mu(t + i * gap, a.pizz(n), g, -0.2) for i, n in enumerate(notes) if n]
-    # A lamp, a table, a bass that has seen things
-    fx(0.22, a.clack(1, 2200), 0.40), fx(0.24, a.squeak(240, 220, 0.5), 0.03), mu(0.25, a.pad([38, 45, 50, 53], 3.2), 0.36)
-    walk(0.40, (38, 0, 45, 44, 43, 0, 38, 36), 0.40)
-    for i in range(8):
-        mu(0.60 + i * 0.40, a.brush(), 0.07, 0.25)
-    fx(3.90, a.squeak(700, 980, 0.12), 0.07, -0.3), mu(4.80, a.pizz(41), 0.32), fx(4.86, a.tick(), 0.18)
-    walk(5.22, (38, 45, 50, 53), 0.42), [fx(5.55 + i * 0.28, a.clack(1, 2600 - 200 * i), 0.10) for i in range(4)]
+    # A lamp, a table
+    fx(0.22, a.clack(1, 2200), 0.40), fx(0.24, a.squeak(240, 220, 0.5), 0.03)
+    fx(3.90, a.squeak(700, 980, 0.12), 0.07, -0.3), fx(4.86, a.tick(), 0.18)
+    [fx(5.55 + i * 0.28, a.clack(1, 2600 - 200 * i), 0.10) for i in range(4)]
     # Two tops
     s = 7.2
     fx(s + GO, a.whoosh(0.5, 300, 2600), 0.34, -0.3), fx(s + GO, a.whoosh(0.5, 260, 2400), 0.34, 0.3)
     for i in range(12):
-        fx(s + GO + i * 0.125, a.scrub(0.09), 0.14, 0.5 * (-1) ** i), mu(s + GO + i * 0.125, a.celesta((62, 65, 69, 74)[i % 4]), 0.08, 0.3 * (-1) ** i)
-    fx(s + HALT, a.thump(), 0.42), mu(s + HALT, a.pizz(38), 0.36)
+        fx(s + GO + i * 0.125, a.scrub(0.09), 0.14, 0.5 * (-1) ** i)
+    fx(s + HALT, a.thump(), 0.42)
     for i in range(3):
         fx(s + HALT + 0.28 + i * 0.28, a.tick(), 0.14)
     for i in range(20):  # the one that will not lie still
         fx(s + FREE + 0.30 + i * 0.29, a.scrub(0.16), 0.055, -0.4)
-    mu(s + FREE + 0.35, a.marimba(66), 0.12, -0.3), mu(s + FREE + 0.62, a.marimba(65), 0.12, -0.3)
-    walk(12.45, (38, 0, 45, 0, 43, 0), 0.40), mu(15.10, a.pizz(38), 0.34), mu(15.10, a.marimba(62), 0.14), fx(16.05, a.boing(200), 0.10)
+    fx(16.05, a.boing(200), 0.10)
     # Twelve minutes
-    mu(16.45, a.pad([33, 40, 45, 48], 5.0), 0.44), mu(18.2, a.celesta(69), 0.07), mu(18.9, a.celesta(68), 0.07), mu(19.9, a.celesta(64), 0.07)
     for i in range(9):
         fx(17.95 + i * 0.36, a.plop(1, 240 + 40 * (i % 3)), 0.05, 0.4 * (-1) ** i)
     # Lights on: the useful part
-    fx(21.70, a.clack(1, 2000), 0.34), mu(21.72, a.pad([50, 57, 62, 66], 4.4), 0.28)
-    walk(21.80, (50, 57, 54, 57, 50, 57, 55, 57, 48, 55, 52, 55, 50), 0.35, 0.20)
+    fx(21.70, a.clack(1, 2000), 0.34)
     fx(22.05, a.whoosh(0.5, 300, 2400), 0.26, 0.2), fx(22.82, a.thump(), 0.26)
     for i in range(8):
         fx(23.80 + i * 0.30, a.scrub(0.16), 0.06, 0.2)
-    mu(24.30, a.celesta(81), 0.10), mu(25.10, a.celesta(85), 0.10)
     # The hand
-    fx(26.50, a.whoosh(0.42, 90, 900), 0.55), fx(26.92, a.thump(), 0.50), mu(26.92, a.pad([33, 39, 45], 2.8), 0.44)
-    for i in range(17):
-        mu(27.10 + i * 0.125, a.pizz((57, 64, 60, 64)[i % 4]), 0.24, 0.3 * (-1) ** i)
+    fx(26.50, a.whoosh(0.42, 90, 900), 0.55), fx(26.92, a.thump(), 0.50)
     fx(29.50, a.thump(), 0.36)
     p = 30.0
     fx(p + SPUN, a.whoosh(0.7, 300, 4200), 0.40)
-    for i in range(8):
-        mu(p + SPUN + i * 0.10, a.celesta(69 + 2 * i), 0.09, 0.4 * (-1) ** i)
     fx(p + HELD, a.thump(), 0.38), fx(p + HELD + 0.4, a.scrub(0.9), 0.07)
-    mu(p + 2.05, a.pizz(50), 0.28), mu(p + 2.95, a.marimba(74), 0.14), mu(p + 3.07, a.marimba(81), 0.14), fx(p + 2.95, a.whoosh(0.5, 200, 2600), 0.24, 0.4)
+    fx(p + 2.95, a.whoosh(0.5, 200, 2600), 0.24, 0.4)
     # And it comes back
-    g = 33.6
-    fx(g, a.whoosh(0.35, 90, 900), 0.45, 0.4)
+    h = 33.6
+    fx(h, a.whoosh(0.35, 90, 900), 0.45, -0.4)
     for i in range(3):
-        fx(g + 0.38 + i * 0.13, a.tick(), 0.18)
-    fx(g + 0.72, a.whoosh(0.28, 200, 1800), 0.34, -0.3), fx(g + 1.12, a.thump(), 0.55), mu(g + 1.12, a.pad([32, 38, 44], 1.6), 0.46)
-    mu(g + 2.10, a.pizz(44), 0.32), mu(g + 2.36, a.pizz(39), 0.36), fx(g + 2.65, a.thump(), 0.70)
+        fx(h + 0.38 + i * 0.13, a.tick(), 0.18)
+    fx(h + 0.72, a.whoosh(0.28, 200, 1800), 0.34, 0.3), fx(h + 1.12, a.thump(), 0.55)

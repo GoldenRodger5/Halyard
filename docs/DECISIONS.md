@@ -14509,3 +14509,19 @@ The owner named the sound he was tired of: the plucked strings behind every Pip 
 ## §617 · Felt and a quick cartoon, not the talking fruit
 
 The owner asked which other animation does well on TikTok. TikTok's own pages could not be opened from here, so this rests on articles and an index of 76,889 videos. Felt (Andrea Love, about 2.3 million followers) and simple 2D (several accounts from 4 to 10 million in an older list) have large, lasting audiences and can be made by the tools we have. Rejected: glossy AI fruit dramas, whose one hit reached 300 million views and whose typical video gets about 2,500. Rejected for now: faces drawn on real food, which needs the owner to film something.
+
+## §618 · The film-style finish is gone
+
+The owner said the new roughs looked "a little washed and old". Glow, tinted shadows, dark corners and a soft tone curve each looked cinematic alone; together they made a new film look like an old one. `finish.py` now only adds color and a crisp edge, `render.py` uses the high-contrast tone curve, and window sun and rim light are lower so faces do not burn out. A rough that he judges for quality is drawn at 540 wide, not 360: a third of the picture was simply missing.
+
+## §619 · Voices are never stretched
+
+`perform.py` was speeding lines up by as much as 35 percent to hit a pace, and he heard it. It now picks the take closest to the pace, then takes time out of the pauses inside the line, or gives them more. The words themselves move by 6 percent at most when faster and 12 percent when slower. Targets are capped at 215 words a minute.
+
+## §620 · Real instruments, one band per film, nothing plucked
+
+He heard the same plucked strings in every film, because every score was the same few synthesized notes. `grooves.py` plays recordings from the VCSL library (CC0) through `band.py`, each film gets its own band, and a groove stops dead for a joke. `check_sound.py` compares films by ear-like measurements. Rejected: more synthesized instruments, which kept sounding like cousins.
+
+## §621 · Every film is checked against a trend report that goes stale
+
+The owner wants Halyard to keep up with what works on TikTok and tell him, for Pip and for every app. A written guide would be out of date in weeks and nobody would notice, so the report is dated data: each finding has a link and says rising, steady, fading or avoid, and each idea names the findings it rests on. `trends.py` fails a report older than ten days, a finding with no link, and an idea resting on something to avoid. `check_film.py` runs it on every film, and the `trend-scout` skill says how to write the next one. Rejected: scraping TikTok, which its robots file forbids; and showing the report in the web app for now, which would mean a production deploy the owner has not approved.

@@ -31,6 +31,11 @@ INSTRUMENTS = {
     'chimes': '**/Tubular Bells 1/*_ff_*.wav',
     'organ': '**/Pipe Organ/Loud/*.wav',
     'organ pedals': '**/Pipe Organ/Loud Pedal/*.wav',
+    # Pip's shelf. Nothing plucked: Isaac is tired of it.
+    'vibes': '**/Vibraphone/Soft Mallets/*_v2_*.wav',
+    'marimba': '**/Marimba/*_med_*.wav',
+    'saxello': '**/Saxello/Non-Vibrato/*_vl2_*.wav',
+    'saxello short': '**/Saxello/Staccato/*.wav',
 }
 STEP = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 

@@ -304,8 +304,8 @@ class Kitchen:
         # Light with a side to it: strong from the window, thin from the front, bright round the edge
         self.key.data.energy *= 1.12
         self.fill.data.energy *= 0.62
-        self.rim.data.energy *= 1.7
-        self.beam_in.data.energy = {'day': 34000, 'dawn': 18000}.get(mood, 0) * (1 - u if to == 'night' else 1)
+        self.rim.data.energy *= 1.35
+        self.beam_in.data.energy = {'day': 22000, 'dawn': 18000}.get(mood, 0) * (1 - u if to == 'night' else 1)
         self.sun.location = (cx - 7.5, -7.0, 7.2)
         aim(self.sun, (cx + 0.75, 2.5, 2.9))
         self.sun.rotation_euler.rotate_axis('Z', 0.35)
