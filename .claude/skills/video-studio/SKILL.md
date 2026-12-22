@@ -93,6 +93,10 @@ In a `NAME.score.py` it is `s.song('sunglasses')`. Put `"track": "sunglasses"` o
 
 Adding a track: open its own page, read the licence there, put the page, date and file hash in `music/shelf.json`.
 
+Taken: `gameshow-brazz` and `sunglasses`, both by RecipeFix films. Add a line here when a film takes one, because `check_film.py` sees only the shows on your own branch.
+
+**Real objects in 3D.** When something ordinary looks fake (a banana did), use a scan of a real one. Objaverse on Hugging Face (`allenai/objaverse`) has many. Read the licence of each: leave non-commercial ones, and credit CC BY ones in the post's caption.
+
 | Source | Adverts and app films | Catch |
 |---|---|---|
 | Free Music Archive, tracks marked CC0 | yes, no credit | every track differs. NC and ND are out. A few CC0 tracks still draw automatic claims on YouTube |
