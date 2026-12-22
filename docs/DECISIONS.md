@@ -14450,7 +14450,7 @@ The owner said the new roughs looked "a little washed and old". Glow, tinted sha
 
 He heard the same plucked strings in every film, because every score was the same few synthesized notes. `grooves.py` plays recordings from the VCSL library (CC0) through `band.py`, each film gets its own band, and a groove stops dead for a joke. `check_sound.py` compares films by ear-like measurements. Rejected: more synthesized instruments, which kept sounding like cousins.
 
-## 603. Every Pip gets its own recorded band, and the old scores keep their timing
+## §603 · Every Pip gets its own recorded band, and the old scores keep their timing
 
 **Chosen:** `grooves.Orchestra` stands in for the synthesized instruments when a film declares a `BAND`. The ten films written for plucked strings keep every musical cue where it was and play it on real recordings, a different set per film (a drunk saxello for the onion, fifes for the fridge). Speaking targets are capped at 215 words a minute in every lines file.
 

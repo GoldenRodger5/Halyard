@@ -154,7 +154,8 @@ def shot_verdict(s, t):
 # ── 4. What he saw ────────────────────────────────────────────────────────
 def shot_boiled(s, t):
     s.only(s.boiled, s.tags[1])
-    s.tag(boiled=0)
+    # The sign slides off before the camera is close enough to put it under the caption; his eyes follow it
+    s.tag(boiled=3.2 * smooth(t, 1.75, 2.35) if t < 2.35 else None)
     s.room(lerp(1, 0.75, smooth(t, 1.5, 3.5)), sway(16.4 + t))
     s.boiled.pose(x=X, y=-0.2, seated=True, lid=track(t, (0, 0.52), (1.9, 0.52), (2.6, 0.34)) + 0.5 * blink(t, 1.75, 4.95), lookx=track(t, (0, 0), (1.6, 0.0), (2.0, 0.45)), looky=track(t, (1.6, 0), (2.0, 0.25)), pupil=lerp(1, 0.75, smooth(t, 2.0, 3.0)), browh=lerp(-0.1, 0.25, smooth(t, 1.8, 2.6)), browa=lerp(0.15, -0.35, smooth(t, 1.8, 2.6)), smile=-0.15, mw=0.14, open=0.32 * say(16.4 + t, 'boiled'), teeth=1, yaw=0.12 * smooth(t, 1.6, 2.4))
     d = smooth(t, 0.2, 4.8)
