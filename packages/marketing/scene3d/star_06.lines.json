@@ -1,0 +1,163 @@
+[
+ {
+  "who": "pip",
+  "say": "Ready?",
+  "heat": 0.7,
+  "wpm": 170,
+  "db": 0
+ },
+ {
+  "who": "avo",
+  "say": "Not yet.",
+  "heat": 0.35,
+  "wpm": 130,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Ready?",
+  "heat": 0.85,
+  "wpm": 190,
+  "db": 2
+ },
+ {
+  "who": "avo",
+  "say": "Not yet.",
+  "heat": 0.35,
+  "wpm": 130,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Now?",
+  "heat": 1.05,
+  "wpm": 170,
+  "db": 4
+ },
+ {
+  "who": "avo",
+  "say": "Now.",
+  "heat": 0.4,
+  "wpm": 60,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "I'll get a spoon!",
+  "heat": 1.05,
+  "wpm": 240,
+  "db": 4
+ },
+ {
+  "who": "avo",
+  "say": "Too late.",
+  "heat": 0.4,
+  "wpm": 95,
+  "db": -2
+ },
+ {
+  "who": "pip",
+  "say": "I was gone for one second!",
+  "heat": 1.1,
+  "wpm": 225,
+  "db": 6
+ },
+ {
+  "who": "avo",
+  "say": "It's fine! I kept the pit.",
+  "heat": 0.75,
+  "wpm": 195,
+  "db": 1
+ },
+ {
+  "who": "avo",
+  "say": "She keeps me green.",
+  "heat": 0.5,
+  "wpm": 125,
+  "db": -1
+ },
+ {
+  "who": "pit",
+  "say": "He tells everybody that.",
+  "heat": 0.35,
+  "wpm": 150,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "You're brown.",
+  "heat": 0.4,
+  "wpm": 120,
+  "db": -1
+ },
+ {
+  "who": "avo",
+  "say": "Not where she's touching!",
+  "heat": 1.05,
+  "wpm": 195,
+  "db": 4
+ },
+ {
+  "who": "pip",
+  "say": "It's the air! Air turns you brown.",
+  "heat": 0.95,
+  "wpm": 210,
+  "db": 3
+ },
+ {
+  "who": "pip",
+  "say": "She only covers one spot.",
+  "heat": 0.6,
+  "wpm": 190,
+  "db": 0
+ },
+ {
+  "who": "avo",
+  "say": "So I'll just, hold my breath.",
+  "heat": 0.6,
+  "wpm": 150,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "Wrap him tight. Right against the green!",
+  "heat": 0.9,
+  "wpm": 215,
+  "db": 2
+ },
+ {
+  "who": "pip",
+  "say": "Then in the fridge. Goodbye!",
+  "heat": 0.95,
+  "wpm": 220,
+  "db": 3
+ },
+ {
+  "who": "avo",
+  "say": "This is the closest anyone has ever held me.",
+  "heat": 0.45,
+  "wpm": 165,
+  "db": -2
+ },
+ {
+  "who": "pit",
+  "say": "I need some space.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": 0
+ },
+ {
+  "who": "avo",
+  "say": "Is that a leaf?",
+  "heat": 1.05,
+  "wpm": 150,
+  "db": 4
+ },
+ {
+  "who": "pit",
+  "say": "I look amazing.",
+  "heat": 0.5,
+  "wpm": 115,
+  "db": 1
+ }
+]
