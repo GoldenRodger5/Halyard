@@ -3,6 +3,7 @@
 Everything here is made from scratch at run time, so the repository holds no
 model files and nothing needs a licence beyond the two OFL fonts in `fonts/`.
 """
+import json
 import math
 import os
 
@@ -70,6 +71,22 @@ def hop(t, a, b, height):
     """Height of a jump that leaves at a and lands at b."""
     u = (t - a) / (b - a)
     return 0.0 if u <= 0 or u >= 1 else height * 4 * u * (1 - u)
+
+
+class Mouths:
+    """Lips that follow the recording. `say(t, who)` is 0 shut to 1 wide."""
+
+    def __init__(self, episode, lines, speakers, lead='pip'):
+        with open(os.path.join(HERE, episode + '.mouth.json')) as f:
+            self.lines = [(at, speakers.get(i, lead), m) for i, ((at, _), m) in enumerate(zip(lines, json.load(f)))]
+
+    def __call__(self, t, who='pip'):
+        for at, name, m in self.lines:
+            k = (t - at) * 24
+            if name == who and 0 <= k < len(m) - 1:
+                i = int(k)
+                return m[i] + (m[i + 1] - m[i]) * (k - i)
+        return 0.0
 
 
 # ── Materials ─────────────────────────────────────────────────────────────
