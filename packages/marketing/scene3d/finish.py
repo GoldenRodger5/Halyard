@@ -51,8 +51,9 @@ def chunks(ep, voices):
                 out.append([t, t + spoken, ws[lo:hi]])
                 t += spoken
             i = j
-    for a, b in zip(out, out[1:]):  # hold through small gaps, never overlap
-        a[1] = min(a[1] + 0.35, b[0])
+    cuts = [shot[1] for shot in ep.SHOTS]
+    for a, b in zip(out, out[1:]):  # hold through small gaps, never overlap or outlive the picture
+        a[1] = min([a[1] + 0.35, b[0]] + [c for c in cuts if c >= a[1] - 0.05])
     return out
 
 
@@ -86,6 +87,24 @@ def draw_note(lines):
     return im, f
 
 
+def old_film(im, f, title):
+    """Brown it, scratch it, shake it and write on it, as if it had been in a drawer since."""
+    rng = np.random.default_rng(f // 2)  # a new print every other frame
+    grey = np.asarray(im.convert('L').resize((W // 2, H // 2), Image.BILINEAR), np.float32) / 255
+    grey = np.roll(np.clip((grey - 0.04) * 1.18, 0, 1) ** 0.88, tuple(rng.integers(-1, 2, 2)), (0, 1))
+    grey = grey * rng.uniform(0.94, 1.03) + rng.normal(0, 0.045, grey.shape)
+    y, x = np.ogrid[-1:1:grey.shape[0] * 1j, -1:1:grey.shape[1] * 1j]
+    grey *= 1 - 0.55 * np.clip(x * x * 0.7 + y * y * 0.75 - 0.35, 0, 1)
+    for c in rng.integers(0, grey.shape[1] - 2, 2):
+        grey[:, c:c + 1] += 0.22
+    rgb = np.clip(grey, 0, 1)[..., None] * (np.array([255, 226, 178]) - np.array([28, 12, 6])) + np.array([28, 12, 6])
+    out = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).resize((W, H), Image.BILINEAR)
+    d = ImageDraw.Draw(out)
+    fnt = font('caveat-brush', 112)
+    d.text(((W - fnt.getlength(title)) // 2, 165), title, font=fnt, fill=(255, 238, 204), stroke_width=4, stroke_fill=(48, 26, 14))
+    return out
+
+
 def main():
     a = argparse.ArgumentParser()
     for n in ('episode', 'frames', 'voices', 'sound', 'out'):
@@ -106,6 +125,9 @@ def main():
             return Image.new('RGB', (W, H), (0, 0, 0))
         src = f - f % o.step
         im = Image.open(os.path.join(o.frames, f'{src:05d}.jpg')).convert('RGB').resize((W, H), Image.LANCZOS)
+        for name, start, end, _ in ep.SHOTS:
+            if start <= t < end and name in getattr(ep, 'OLD_FILM', {}):
+                im = old_film(im, f, ep.OLD_FILM[name])
         for start, end, lines in ep.NOTES:
             if start <= t < end:
                 note, fnt = draw_note([s for _, s in lines])

@@ -1,0 +1,13 @@
+[["One of you... [0.3] {pitch -1} has been in *hot* water.", 0.88],
+ ["{range 1.3} It was *him*!", 0.96, "am_puck", 1.12],
+ ["Only one way to find *out*.", 0.88],
+ ["*Freeze!*", 0.94],
+ ["{pitch 1} I'm not *moving*!", 0.94, "am_puck", 1.12],
+ ["Your *shell* stopped. [0.2] Your insides *didn't*.", 0.90],
+ ["{pitch -1} You're *raw*.", 0.82],
+ ["Twelve minutes. [0.5] {pitch -1} You don't come back... the same.", 0.80, "bm_george", 0.86],
+ ["Spin it. [0.25] *Stop* it. [0.25] Let go.", 0.92],
+ ["If it moves *again*, [0.2] {pitch -1} don't peel it.", 0.90],
+ ["{range 1.4, pitch 1} Wrong egg! I'm *raw*! I'm raw!", 1.02],
+ ["{pitch -1} See? [0.25] *Raw*.", 0.84],
+ ["{end up} Guys?", 0.90, "am_puck", 1.12]]
