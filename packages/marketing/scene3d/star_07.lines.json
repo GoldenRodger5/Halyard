@@ -1,0 +1,149 @@
+[
+ {
+  "who": "brit",
+  "say": "You live in the fridge?",
+  "heat": 0.7,
+  "wpm": 175,
+  "db": 1
+ },
+ {
+  "who": "yank",
+  "say": "You don't?!",
+  "heat": 1.1,
+  "wpm": 170,
+  "db": 5
+ },
+ {
+  "who": "yank",
+  "say": "He's just, outside! Like an animal!",
+  "heat": 1.05,
+  "wpm": 210,
+  "db": 5
+ },
+ {
+  "who": "pip",
+  "say": "Easy! You're both right.",
+  "heat": 0.8,
+  "wpm": 205,
+  "db": 2
+ },
+ {
+  "who": "both",
+  "say": "What?!",
+  "heat": 1.1,
+  "wpm": 150,
+  "db": 5
+ },
+ {
+  "who": "pip",
+  "say": "In America, eggs get washed before they get sold.",
+  "heat": 0.75,
+  "wpm": 215,
+  "db": 1
+ },
+ {
+  "who": "yank",
+  "say": "I was a baby!",
+  "heat": 1.15,
+  "wpm": 180,
+  "db": 6
+ },
+ {
+  "who": "pip",
+  "say": "It gets you clean. But it takes off your coat.",
+  "heat": 0.6,
+  "wpm": 200,
+  "db": 0
+ },
+ {
+  "who": "yank",
+  "say": "My what?",
+  "heat": 0.95,
+  "wpm": 150,
+  "db": 3
+ },
+ {
+  "who": "pip",
+  "say": "A thin coat, all over the shell. It keeps the germs out.",
+  "heat": 0.65,
+  "wpm": 200,
+  "db": 0
+ },
+ {
+  "who": "germ",
+  "say": "Ow!",
+  "heat": 0.8,
+  "wpm": 100,
+  "db": 1
+ },
+ {
+  "who": "germ",
+  "say": "Ooh. This one's open!",
+  "heat": 0.9,
+  "wpm": 180,
+  "db": 2
+ },
+ {
+  "who": "yank",
+  "say": "They took my coat!",
+  "heat": 1.15,
+  "wpm": 180,
+  "db": 6
+ },
+ {
+  "who": "pip",
+  "say": "So you need the cold. It stops them growing.",
+  "heat": 0.65,
+  "wpm": 195,
+  "db": 0
+ },
+ {
+  "who": "yank",
+  "say": "Mmm. Oh, yeah.",
+  "heat": 0.45,
+  "wpm": 100,
+  "db": -2
+ },
+ {
+  "who": "pip",
+  "say": "And once an egg has been in the fridge, it stays in the fridge.",
+  "heat": 0.8,
+  "wpm": 220,
+  "db": 2
+ },
+ {
+  "who": "yank",
+  "say": "And him?",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "They let him keep his coat.",
+  "heat": 0.5,
+  "wpm": 175,
+  "db": -1
+ },
+ {
+  "who": "brit",
+  "say": "Nobody has ever washed me.",
+  "heat": 0.65,
+  "wpm": 150,
+  "db": 0
+ },
+ {
+  "who": "yank",
+  "say": "What's that on you?",
+  "heat": 0.45,
+  "wpm": 160,
+  "db": -1
+ },
+ {
+  "who": "brit",
+  "say": "Character.",
+  "heat": 0.45,
+  "wpm": 75,
+  "db": 0
+ }
+]

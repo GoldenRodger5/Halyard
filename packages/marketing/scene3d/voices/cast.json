@@ -110,5 +110,21 @@
  "pit": [
   "af_kore",
   0.94
+ ],
+ "brit": [
+  "bm_daniel",
+  1.05
+ ],
+ "yank": [
+  "am_onyx",
+  1.04
+ ],
+ "germ": [
+  "am_puck",
+  1.26
+ ],
+ "both": [
+  "am_onyx",
+  1.0
  ]
 }

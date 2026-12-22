@@ -18,7 +18,7 @@ LINES = [  # on the story clock; `cut` below sets when they are heard
     (0.75, 'One of you... has been in hot water.'),
     (3.90, 'It was him! It was him!'),
     (5.40, 'Only one way to find out.'),
-    (9.00, 'Freeze!'),
+    (9.00, 'Freeze! Nobody MOVE!'),
     (10.55, "I am frozen! I'm not moving!"),
     (12.65, "Your shell stopped. Your insides didn't!"),
     (15.15, "You're raw."),
@@ -32,7 +32,7 @@ LINES = [  # on the story clock; `cut` below sets when they are heard
 ]
 SPEAKERS = {1: 'raw', 4: 'raw', 7: 'boiled', 8: 'boiled', 13: 'raw'}
 say = Mouths('quick_02', LINES, SPEAKERS)
-PUNCH = {'hot', 'him', 'out', 'freeze', 'moving', 'shell', 'insides', 'raw', 'twelve', 'minutes', 'same', 'spin', 'stop', 'go', 'again', 'peel', 'guys', 'wrong'}
+PUNCH = {'hot', 'him', 'out', 'freeze', 'move', 'moving', 'shell', 'insides', 'raw', 'twelve', 'minutes', 'same', 'spin', 'stop', 'go', 'again', 'peel', 'guys', 'wrong'}
 NOTES = [(21.95, 26.45, [(21.95, 'On its side:'), (24.30, 'moves again = raw'), (25.10, 'stays still = boiled')])]
 
 X = -1.6
