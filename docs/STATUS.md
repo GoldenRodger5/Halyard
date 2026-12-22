@@ -1,3 +1,7 @@
+## December 22: RecipeFix demo film (branch `claude/project-thread-tfbx8y`, on top of `pip-learns-to-cook`, not merged)
+
+`mk app-film` cuts 3D shots with the recorded app, decisions §600 and §601. First use: a 32 second RecipeFix demo where a red pen edits a printed recipe as the app is tapped. Not posted. Next: the owner watches it.
+
 ## December 22: any app, and Pip episode 1 (branch `pip-learns-to-cook`, not merged)
 
 Halyard can now learn an app from its repository and make posts and films for it: `mk app-learn`, `app-check`, `app-record`, `app-demo`, `app-slides`, code in `packages/marketing/src/appkit/`, method in the `app-brand` skill, decisions §588 to §591. It has been run on Wordcrag, Supperkeep and RecipeFix: three carousels, three single posts, two demo films. Pip episode 1 is fully rendered from `scene3d/`; episode 2 is staged as a silent rough cut (`scene3d/episode_02.py`) and waits for the owner's answer on the voice; episodes 3 to 7 are written in [PIP_EPISODES.md](PIP_EPISODES.md). Nothing was posted, bought or merged. Not proven: how the voices sound to a person, and whether any of it performs. Next: the owner watches it. Brand kits for apps that are not public live outside this repository.

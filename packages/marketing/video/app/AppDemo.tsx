@@ -22,6 +22,8 @@ export interface DemoCaption {
   to: number;
   text: string;
   hot?: string[];
+  /** Set the type size by hand, for the one line that has to stop a thumb. */
+  size?: number;
 }
 
 export interface AppDemoProps {
@@ -41,7 +43,7 @@ export interface AppDemoProps {
 
 const ease = Easing.bezier(0.3, 0, 0.1, 1);
 
-const Fonts: React.FC<{ look: AppLook }> = ({ look }) => (
+export const Fonts: React.FC<{ look: AppLook }> = ({ look }) => (
   <style>{`
     @font-face{font-family:AppDisplay;src:url(${staticFile(look.display.file)});font-weight:100 900}
     @font-face{font-family:AppAccent;src:url(${staticFile(look.accent.file)});font-weight:100 900}
@@ -54,7 +56,7 @@ export const Caption: React.FC<{ c: DemoCaption; look: AppLook; band: number | n
   const words = c.text.split(' ');
   const hot = new Set((c.hot ?? []).map((w) => w.toLowerCase()));
   const longest = Math.max(...words.map((w) => w.length));
-  const size = (band && c.text.length > 26 ? 0.82 : 1) * (c.text.length <= 12 ? 168 : c.text.length <= 26 ? 128 : longest > 9 ? 96 : 108);
+  const size = c.size ?? (band && c.text.length > 26 ? 0.82 : 1) * (c.text.length <= 12 ? 168 : c.text.length <= 26 ? 128 : longest > 9 ? 96 : 108);
   const out = interpolate(f, [c.to - c.from - 5, c.to - c.from], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
     <div style={{ position: 'absolute', left: 90, right: 90, ...(band ? { top: 120, height: band - 150, display: 'flex', alignItems: 'center', justifyContent: 'center' } : { top: 200 }), opacity: out, textAlign: 'center', textWrap: 'balance', fontFamily: 'AppDisplay', fontWeight: look.display.weight, fontSize: size, lineHeight: 1.02, letterSpacing: '-0.025em', color: look.paper, textShadow: '0 3px 30px rgba(4,8,28,.75), 0 2px 4px rgba(4,8,28,.6)' }}>
@@ -72,7 +74,7 @@ export const Caption: React.FC<{ c: DemoCaption; look: AppLook; band: number | n
 };
 
 /** A fingertip: it presses, and the ring it leaves opens out. */
-const Tap: React.FC<{ x: number; y: number; colour: string }> = ({ x, y, colour }) => {
+export const Tap: React.FC<{ x: number; y: number; colour: string }> = ({ x, y, colour }) => {
   const f = useCurrentFrame();
   const press = interpolate(f, [0, 5, 9, 16], [0.4, 1, 0.82, 1.05], { extrapolateRight: 'clamp' });
   const gone = interpolate(f, [9, 18], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });

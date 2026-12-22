@@ -230,10 +230,13 @@ export interface RenderOptions {
   outDir?: string;
 }
 
+/** A headless Chrome already on the machine, for places that cannot download Remotion's. */
+const BROWSER = process.env.CHROME || undefined;
+
 /** Render, then normalise loudness to −14 LUFS / −2 dBTP (video re-encoded once at CRF 17). */
 export async function renderVideo(s: Studio, compositionId: string, props: Record<string, unknown>, frames: number, out: string, opts: RenderOptions = {}): Promise<string> {
   const url = await serveUrl(s.pub);
-  const composition = await selectComposition({ serveUrl: url, id: compositionId, inputProps: props });
+  const composition = await selectComposition({ serveUrl: url, id: compositionId, inputProps: props, browserExecutable: BROWSER });
   const raw = path.join(s.dir, `${out}.raw.mp4`);
   await renderMedia({
     serveUrl: url,
@@ -243,6 +246,7 @@ export async function renderVideo(s: Studio, compositionId: string, props: Recor
     outputLocation: raw,
     inputProps: props,
     chromiumOptions: { gl: 'swangle' },
+    browserExecutable: BROWSER,
     // Half the cores by default: faster than a fixed 4 on this machine, and leaves room for OCR QA.
     concurrency: Number(process.env.MK_RENDER_CONCURRENCY || Math.max(2, Math.floor(os.cpus().length / 2))),
     timeoutInMilliseconds: 120_000,
@@ -270,12 +274,12 @@ export async function renderVideo(s: Studio, compositionId: string, props: Recor
 export async function renderStills(s: Studio, compositionId: string, props: Record<string, unknown>, frames: number[], prefix: string, opts: { scale?: number; outDir?: string } = {}): Promise<string[]> {
   if (opts.scale !== undefined && (!Number.isFinite(opts.scale) || opts.scale <= 0 || opts.scale > 1)) throw new Error('Still scale must be greater than 0 and at most 1.');
   const url = await serveUrl(s.pub);
-  const composition = await selectComposition({ serveUrl: url, id: compositionId, inputProps: props });
+  const composition = await selectComposition({ serveUrl: url, id: compositionId, inputProps: props, browserExecutable: BROWSER });
   const files: string[] = [];
   for (const [i, frame] of frames.entries()) {
     const png = path.join(opts.outDir ?? s.dir, `${prefix}-${i + 1}.png`);
     mkdirSync(path.dirname(png), { recursive: true });
-    await renderStill({ serveUrl: url, composition: { ...composition, durationInFrames: Math.max(frame + 1, composition.durationInFrames) }, frame, output: png, inputProps: props, scale: opts.scale, chromiumOptions: { gl: 'swangle' } });
+    await renderStill({ serveUrl: url, composition: { ...composition, durationInFrames: Math.max(frame + 1, composition.durationInFrames) }, frame, output: png, inputProps: props, scale: opts.scale, chromiumOptions: { gl: 'swangle' }, browserExecutable: BROWSER });
     // Instagram publishing takes JPEG only.
     const jpg = png.replace(/\.png$/, '.jpg');
     await sharp(png).jpeg({ quality: 93, chromaSubsampling: '4:4:4' }).toFile(jpg);

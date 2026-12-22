@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { humanTextProblems } from '../studio.js';
 import { makeDemo } from './demo.js';
+import { makeFilm } from './film.js';
 import { checkKit, loadKit } from './kit.js';
 import { learnApp } from './learn.js';
 import { record, type Walkthrough } from './record.js';
@@ -13,6 +14,7 @@ export const APP_COMMANDS = `
  *   pnpm mk app-check <kit.json>              hold a brand kit to what the app really says and holds
  *   pnpm mk app-record <walk.json> --out <dir>  film a real web app frame by frame
  *   pnpm mk app-demo <demo.json> --out <dir>  cut a recording into a vertical demo film
+ *   pnpm mk app-film <film.json> --out <dir>  cut 3D shots and the recorded app into one film (--stills 1,5.2 to look first)
  *   pnpm mk app-slides <deck.json> --out <dir>  render a carousel or a single post`;
 
 /** Runs the command if it is one of ours. Returns false when it is not. */
@@ -43,8 +45,10 @@ export async function appCommand(cmd: string | undefined, rest: string[]): Promi
       console.log(`${r.frames} frames, ${(r.frames / r.fps).toFixed(1)} s`);
       return true;
     }
+    case 'app-film':
     case 'app-demo': {
-      const r = await makeDemo(target, needOut());
+      const stills = rest.includes('--stills') ? rest[rest.indexOf('--stills') + 1]!.split(',').map(Number) : [];
+      const r = cmd === 'app-film' ? await makeFilm(target, needOut(), stills) : await makeDemo(target, needOut());
       for (const c of r.checks) console.log(`${c.passed ? 'pass' : 'FAIL'}  ${c.id}  ${c.detail}`);
       if (r.checks.some((c) => !c.passed)) process.exitCode = 1;
       console.log(r.file);

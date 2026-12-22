@@ -14409,3 +14409,11 @@ An episode file holds its own shots; the JSON scene plan in the first spec was d
 ## §592 · Every Pip episode opens on a problem a stranger can follow
 
 Episode 2 was written to open on empty shells, which only worked after episode 1. It now opens from the bottom of a bowl with "Four egg whites. There are five of us." Most people will meet the series in the middle, so no opening may depend on an earlier episode. The other characters share the eggs' face code (`Egg.radius`, `Egg.skin`), so a new character is a new outline, not a new rig. Silent cuts are timed by word length and are not a judgment of the final pace.
+
+## §600 · A demo can cut between the app and the object the app stands for
+
+RecipeFix edits a recipe, so its film has a printed recipe on a table and a red pen that makes the same edits the app just made. `scene3d/paper_page.py` lays out the page and turns edits into timed strokes, `page_film.py` films it in Blender with a real pen and shadow, and `mk app-film` cuts those shots with the recorded app. The app plays on a phone drawn once as a still from straight above, so the screen stays exactly as sharp as it was recorded. Rejected: rendering the phone in 3D every frame, which blurs the interface and costs ten seconds a frame. The pen writes only words from a recorded result, and a wait that was cut is said on screen.
+
+## §601 · An app that needs an account or a paid answer is filmed through its own test harness
+
+`filmPage` films a page somebody else opened. RecipeFix's harness serves a stored real result, so the film shows the real interface with no model call, no account and no production write. The film says the result is recorded.

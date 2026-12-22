@@ -21,6 +21,7 @@ import { EggComedy, type EggComedyProps } from './EggComedy.js';
 import { CheeseMystery, type CheeseMysteryProps } from './CheeseMystery.js';
 import { ProductIntro, type ProductIntroProps } from './ProductIntro.js';
 import { AppSlides } from './app/AppSlides.js';
+import { AppFilm, type AppFilmProps } from './app/AppFilm.js';
 import { AppDemo, type AppDemoProps } from './app/AppDemo.js';
 
 const Root: React.FC = () => (
@@ -102,6 +103,16 @@ const Root: React.FC = () => (
     durationInFrames={30}
     defaultProps={{}}
     calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as AppDemoProps).frames) || 1) })}
+  />
+  <Composition
+    id="AppFilm"
+    component={AppFilm as unknown as React.FC<Record<string, unknown>>}
+    width={1080}
+    height={1920}
+    fps={30}
+    durationInFrames={30}
+    defaultProps={{}}
+    calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, Number((props as unknown as AppFilmProps).frames) || 1) })}
   />
   <Composition id="AppSlides" component={AppSlides as unknown as React.FC<Record<string, unknown>>} width={1080} height={1350} fps={30} durationInFrames={30} defaultProps={{ slides: [] }} />
   </>

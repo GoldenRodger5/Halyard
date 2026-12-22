@@ -66,9 +66,10 @@ def main():
     os.makedirs(o.out, exist_ok=True)
     for f in frames[n::m]:
         t = f / ep.FPS
-        name, start, _, shot = next(s for s in reversed(ep.SHOTS) if s[1] <= t + 1e-6)
+        name, start, end, shot = next(s for s in reversed(ep.SHOTS) if s[1] <= t + 1e-6)
         path = os.path.join(o.out, f'{f:05d}.jpg')
-        if (o.shots and name not in o.shots.split(',')) or os.path.exists(path):
+        # A film may leave gaps between its 3D shots, for footage.
+        if t >= end - 1e-6 or (o.shots and name not in o.shots.split(',')) or os.path.exists(path):
             continue
         t0 = time.time()
         loc, target, lens, fstop, focus = shot(stage, t - start)
