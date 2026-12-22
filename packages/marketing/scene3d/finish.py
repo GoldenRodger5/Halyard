@@ -5,6 +5,7 @@
 """
 import argparse
 import importlib
+import math
 import os
 import subprocess
 import sys
@@ -33,25 +34,30 @@ def chunks(ep, voices):
         ws = words.split()
         cost = [len(w) + 1.5 + (4 if w[-1] in ',.!?' else 0) for w in ws]
         cost[-1] -= 4
-        scale, t, group, start = length / sum(cost), at, [], at
-        for w, c in zip(ws, cost):
-            group.append(w)
-            t += c * scale
-            if len(group) == 3 or w[-1] in ',.!?' or w == ws[-1]:
-                out.append([start, t, group])
-                group, start = [], t
+        scale, t = length / sum(cost), at
+        i = 0
+        while i < len(ws):
+            # One phrase at a time, shared out evenly, so no word is left on its own.
+            j = next(k for k in range(i, len(ws)) if ws[k][-1] in ',.!?' or k == len(ws) - 1) + 1
+            parts = math.ceil((j - i) / 4)
+            for p in range(parts):
+                lo, hi = i + (j - i) * p // parts, i + (j - i) * (p + 1) // parts
+                spoken = sum(cost[lo:hi]) * scale
+                out.append([t, t + spoken, ws[lo:hi]])
+                t += spoken
+            i = j
     for a, b in zip(out, out[1:]):  # hold through small gaps, never overlap
         a[1] = min(a[1] + 0.35, b[0])
     return out
 
 
 def draw_caption(ep, group):
-    f = font('lilita-one', 92)
+    f = font('lilita-one', 104)
     pad = 40
     space = f.getlength(' ')
     widths = [f.getlength(w) for w in group]
     total = sum(widths) + space * (len(group) - 1)
-    k = min(1, 860 / total)
+    k = min(1, 900 / total)
     im = Image.new('RGBA', (int(total) + pad * 2, 190), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     x = pad
@@ -117,7 +123,7 @@ def main():
         compose(round(o.at * ep.FPS)).save(o.out)
         return
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(ep.FPS), '-i', '-', '-i', o.sound,
-                          '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', o.out], stdin=subprocess.PIPE)
+                          '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-af', 'volume=2.4dB,alimiter=limit=0.84:level=false', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', o.out], stdin=subprocess.PIPE)
     for f in range(round(ep.END * ep.FPS)):
         p.stdin.write(np.asarray(compose(f)).tobytes())
     p.stdin.close()
