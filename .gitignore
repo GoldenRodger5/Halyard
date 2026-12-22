@@ -65,3 +65,6 @@ packages/marketing/experiments/video-tooling/*/.venv/
 packages/marketing/experiments/video-tooling/manim/media/
 packages/marketing/experiments/video-tooling/revideo/public/
 packages/marketing/experiments/video-tooling/*/__pycache__/
+
+# Python bytecode
+__pycache__/

@@ -1,0 +1,136 @@
+# Pip Learns to Cook: episodes
+
+Pip is an egg who lives in the kitchen and has read the menu. The show is about staying off it, and the only way to do that is to learn to cook. Every way out turns out to be a real cooking fix that people with a diet, an allergy or an empty fridge need.
+
+That is the engine: **the stakes are silly, the fix is true.** Pip needs the substitute more than anyone watching does.
+
+## Rules for every episode
+
+- 35 to 45 seconds. Trouble is on screen in the first frame. No title card, no greeting.
+- One fix, with real amounts, each opened at its source before it is written.
+- One new character or object with a point of view. They are never lectured.
+- A physical idea nobody has seen in an earlier episode. Keep the ledger below. No gesture, camera move or gag is used twice.
+- It ends on the next problem, and the last line runs into the first when the video loops.
+- RecipeFix is named in one episode out of seven.
+- The caption asks one question people can answer without watching again.
+
+## Used already
+
+Ep 1: mitt lifts an egg out; scooting along the carton; night sneak past the clock; pushing a card over; crossing out a line with a pencil as tall as Pip; stirring by running round a bowl; gloop string; mitt stopping mid-air; cut to black on the last word.
+
+## 1. The List (built)
+
+At eight every morning someone goes. Pip is next, finds the pancake card, and learns that a recipe is a list and a list can be changed. Flax and water. Nobody at breakfast notices. The page turns: meringue, four egg whites. "Just the whites?"
+
+## 2. Just the Whites
+
+Fix: chickpea water whips like egg white. Egg-free, vegan.
+
+| Seen | Said |
+|---|---|
+| Four clean, empty shells in a row, tops off like hats. Pip counts them, then counts again and is in the count | PIP: Just the whites. As if that's better. |
+| Pip beats flax gloop at full speed. It climbs the whisk and hugs it | PIP: Flax holds on. It does not let go. |
+| A tin of chickpeas is being drained. The water runs for the sink | PIP: What's that? TIN: That's just what they float in. |
+| Pip slides a bowl under the stream with a foot, not looking away from the tin | PIP: ...Float. |
+| Two tablespoons for each white, eight in the bowl, a pinch of cream of tartar like snow | PIP: Two spoons is one white. I need four whites. I need eight spoons. |
+| Whisk seen from inside the bowl. Water, then froth, then cloud | (no words, the music climbs) |
+| The bowl is turned over above Pip's head. Everyone in the carton looks away. Nothing falls | PIP: That's how you know. |
+| Meringues come out. The four shells are now wearing one each | PIP: Nobody was harmed. TIN: I was. |
+| Behind Pip, a flour sack turns round, slowly | SACK: Cute. Now try it without me. |
+
+Sources: King Arthur, a guide to aquafaba: "2 tablespoons of aquafaba is equivalent to about 1 egg white", and "Just 1/8 teaspoon [cream of tartar] per 2 tablespoons aquafaba does the trick." https://www.kingarthurbaking.com/blog/2020/08/26/a-guide-to-aquafaba
+Question: What do you pour down the sink that you shouldn't?
+
+## 3. The Sack
+
+Fix: a gluten-free blend needs a little xanthan gum and a rest.
+
+| Seen | Said |
+|---|---|
+| Extreme low angle. The sack fills the frame, dust falling off its shoulders | SACK: I have held this kitchen together for years. |
+| The card says GLUTEN FREE. The sack reads it upside down and pretends not to | PIP: What do you actually do? SACK: I hold. |
+| The sack demonstrates: stretches a rope of dough across the room and plucks it like a bass string | SACK: Elastic. Strong. Handsome. |
+| Pip bakes without it. The cake is lifted by one corner and leaves without the corner | PIP: It's sand. |
+| A tiny jar steps forward, a quarter teaspoon tall | JAR: Quarter teaspoon a cup. PIP: Who said that? |
+| Batter mixed. Pip reaches for the oven. The jar blocks it | JAR: Now rest. |
+| Time passes. Pip, jar and spoon asleep in a row. The sack is awake, reading the paper, checking the clock | SACK: Unprofessional. |
+| The cake is lifted by the same corner. The corner holds. The sack folds its paper | SACK: ...Who's asking the milk? |
+| The fridge door opens. One wet ring where the carton stood | PIP: Where's the milk? |
+
+Sources: King Arthur: gluten is an "elastic strengthening network"; start at 1/4 teaspoon xanthan gum a cup; rest cakes and muffins 10 to 15 minutes, because starch that has not taken up water is gritty. https://www.kingarthurbaking.com/blog/2013/07/26/gluten-free-baking-conversion-conundrum
+Question: Who in your house can't eat what everyone else is eating?
+
+## 4. The Milk Left
+
+Fix: any plain milk turns into buttermilk with lemon. Dairy-free.
+
+| Seen | Said |
+|---|---|
+| A note on the shelf. Pip reads it, one word lit at a time by the fridge bulb | NOTE: Gone to be a latte. Don't wait up. |
+| Biscuits on the card: 1 cup buttermilk. Pip looks round the shelf. A small oat carton hides behind the pickles | PIP: You're milk. OAT: I'm milk-ish. |
+| Audition. Pip behind a desk made from a butter dish | PIP: Be sour. OAT: Sorry? PIP: Too nice. Next. |
+| Nobody is next. A lemon rolls in from the left and stops exactly in the light | LEMON: I'll talk to them. |
+| Shadow on the wall only: one tablespoon goes in. The oat carton shudders | (a squeeze, a gasp) |
+| Five minutes, shown by the lemon telling a long story to a pickle | LEMON: ...and that is why I left the tree. |
+| The oat carton turns round. New voice, an octave down | OAT: Where do you want me. |
+| Biscuits rise in the oven window like a crowd standing up | PIP: One spoon. Five minutes. |
+| The card flips. SERVES 2. 1 egg becomes half an egg. Pip looks down | PIP: Half. |
+
+Source: King Arthur, how to bake dairy-free: 1 tablespoon of lemon juice or vinegar to 1 cup of non-dairy milk, left about 5 minutes. https://www.kingarthurbaking.com/blog/2018/05/10/how-to-bake-dairy-free
+Question: Which recipe did you give up on when you gave up dairy?
+
+## 5. Half an Egg
+
+Fix: how to halve a recipe with an odd egg, and the pan nobody shrinks.
+
+| Seen | Said |
+|---|---|
+| Pip strapped to a ruler, brave face. A long shadow comes across the wall | PIP: Which half? |
+| The shadow belongs to a fork. The fork is embarrassed | FORK: I just mix. |
+| A glass measuring jug, a beaten flax egg poured to the line | FORK: You beat it. Then you use two spoons. PIP: That's all? FORK: That's all. |
+| Everyone cheers. The batter goes into the big pan and spreads to nothing. A pancake you could read through | PIP: Why is it flat? |
+| The big pan and the small pan stand back to back, like a height chart | PAN: You halved everything but me. |
+| Same batter, small pan, same depth as before. A pencil line on the wall proves it | PAN: Same depth. Same cake. |
+| The sugar bowl walks past with a suitcase | SUGAR: I'm taking a day off. PIP: You can't. SUGAR: Watch. |
+
+Sources: University of Nebraska: "To halve an egg, break it, mix it together with a fork and use 2 tablespoons", keep the depth the same, and "Use an 8x8 or 9” round pan if the recipe calls for 9x13". https://food.unl.edu/reducing-size-recipes-0
+Question: What do you cook for one that was written for six?
+
+## 6. Sugar's Day Off
+
+Fix: a tenth less sugar works in almost any cake.
+
+| Seen | Said |
+|---|---|
+| Empty sugar bowl. Sirens (a kettle). Everyone runs | ALL: No sugar! |
+| It is not all gone. The sugar left most of itself behind, with a note: "Took a tenth. Needed it." | PIP: A tenth? |
+| The kitchen prepares for disaster: helmets, sandbags of rice, a spoon says goodbye to a fork | SACK: It has been an honour. |
+| Oven glow on their faces. Silence. A timer, far too quiet | (ding) |
+| It is a cake. It is just a cake. They wait for it to do something | PIP: Is it... fine? |
+| A hand takes a slice. Another hand takes a second one | (nobody says anything about the sugar) |
+| Sugar comes home, sunburnt, suitcase in hand, and sees the empty plate | SUGAR: Did they ask where I was? PIP: ...They asked for more. |
+| Sugar unpacks one single grain and puts it back in the bowl | SUGAR: Rude. |
+| Cards start coming through the letterbox. One. Then nine. Then all of them | PIP: What are those? |
+
+Source: King Arthur, reduce sugar in cake: a cut of 10 percent should work in almost any cake. https://www.kingarthurbaking.com/blog/2017/04/26/reduce-sugar-in-cake
+Question: What did you change in a recipe without telling anyone?
+
+## 7. Too Many Recipes (the RecipeFix one)
+
+| Seen | Said |
+|---|---|
+| Pip up to the eyes in recipe cards, still rising | PIP: Vegan. Gluten free. For six. By Friday. |
+| The whole kitchen works a line: strike, pass, strike, pass. The pencil is now thumb sized | SACK: I can't feel my corners. |
+| A phone lies face up on the counter. Everyone walks round it like a pond | PIP: What does it want? JAR: A link, I think. |
+| Pip pastes one by jumping. The red pen moves by itself across the real app | PIP: It's doing the list. |
+| Close on the real screen: a step changes, with its reason beside it | PIP: It's doing the *steps*. |
+| Pip looks at the small pencil. Puts it behind an ear Pip does not have | PIP: So what do I do now? |
+| Eight o'clock. The mitt comes down. It stops, and offers an apron | (no words) |
+| Pip looks at us | PIP: ...I'm going to need a bigger hat. |
+
+Claims allowed here: `core.intake`, `core.rewrites_steps`, `core.reasons`, in the register's own words, over a real recording made with `mk app-record`.
+Question: Send Pip a recipe. What should it fix?
+
+## What to build next
+
+Episode 2 reuses the kitchen, Pip, the bowl and the whisk rig. New: the tin, the foam, the sack's reveal. Build it only after the owner has watched episode 1, because the voice and the pace will carry through every episode.

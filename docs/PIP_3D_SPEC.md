@@ -1,6 +1,22 @@
 # Pip Learns to Cook: 3D episode lane
 
-Status: proposed December 22, 2026. Nothing here is built. Building starts when the owner accepts the look of the test shot. The wider plan is in [MARKETING_TEAM_PLAN_20261222.md](MARKETING_TEAM_PLAN_20261222.md).
+Status: December 22, 2026. The owner accepted the look, and episode 1 is built in `packages/marketing/scene3d/`. See **As built** below; where it differs from the plan, as built wins. Scripts: [PIP_EPISODES.md](PIP_EPISODES.md). The wider plan is in [MARKETING_TEAM_PLAN_20261222.md](MARKETING_TEAM_PLAN_20261222.md).
+
+## As built
+
+```
+episode_01.py   the lines, sixteen shots, the caption and paper-note timings
+render.py       Blender (bpy, Cycles on CPU) to numbered frames; stops and resumes
+sound.py        score, effects and voice from the same timeline
+finish.py       grade, captions, notes and sound to a 1080x1920 file
+kit.py cast.py kitchen.py   shapes and timing, Pip and the mitt, the set
+```
+
+- An episode is a Python file, not the JSON plan below. Shots need real staging, and a schema for it would have been a worse programming language.
+- Captions are drawn by `finish.py`, not Remotion: one pass over the frames instead of two encodes.
+- 720x1280 at 8 samples with denoising, enlarged to 1080x1920. About 7.5 s a frame on four cores, so about two hours an episode.
+- Voice is Kokoro (`af_heart`), local and free, raised about two semitones.
+- Setup: `python3 -m venv v && v/bin/pip install -r packages/marketing/scene3d/requirements.txt`. `bpy` and `kokoro-onnx` may need separate environments, because they pin different Python versions.
 
 ## Goal
 

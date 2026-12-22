@@ -1,0 +1,241 @@
+"""Materials, shapes and timing helpers for the 3D lane.
+
+Everything here is made from scratch at run time, so the repository holds no
+model files and nothing needs a licence beyond the two OFL fonts in `fonts/`.
+"""
+import math
+import os
+
+import bpy
+from mathutils import Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TAU = math.tau
+
+
+# ── Timing ────────────────────────────────────────────────────────────────
+def clamp(v, a=0.0, b=1.0):
+    return max(a, min(b, v))
+
+
+def smooth(t, a, b):
+    """0 before a, 1 after b, eased at both ends."""
+    if b <= a:
+        return 1.0 if t >= a else 0.0
+    u = clamp((t - a) / (b - a))
+    return u * u * (3 - 2 * u)
+
+
+def lerp(a, b, u):
+    if isinstance(a, (tuple, list)):
+        return tuple(lerp(x, y, u) for x, y in zip(a, b))
+    return a + (b - a) * u
+
+
+def track(t, *keys):
+    """Keyed value. A key is (time, value) or (time, value, how).
+
+    `how` shapes the move INTO that key: 'ease' (default), 'back' (overshoots,
+    for anything with weight arriving), 'in' (accelerates, for a fall or a
+    grab), 'out' (decelerates), 'cut' (jumps on the key).
+    """
+    if t <= keys[0][0]:
+        return keys[0][1]
+    for k0, k1 in zip(keys, keys[1:]):
+        if t < k1[0]:
+            u = (t - k0[0]) / (k1[0] - k0[0])
+            how = k1[2] if len(k1) > 2 else 'ease'
+            if how == 'cut':
+                u = 0.0
+            elif how == 'in':
+                u = u * u * u
+            elif how == 'out':
+                u = 1 - (1 - u) ** 3
+            elif how == 'back':
+                c = 1.9
+                u = 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2
+            else:
+                u = u * u * (3 - 2 * u)
+            return lerp(k0[1], k1[1], u)
+    return keys[-1][1]
+
+
+def settle(t, at, amount=1.0, speed=17.0, damp=7.0):
+    """A damped wobble that starts at `at`: landing, stopping, being let go."""
+    k = t - at
+    return 0.0 if k < 0 else amount * math.exp(-damp * k) * math.cos(speed * k)
+
+
+def hop(t, a, b, height):
+    """Height of a jump that leaves at a and lands at b."""
+    u = (t - a) / (b - a)
+    return 0.0 if u <= 0 or u >= 1 else height * 4 * u * (1 - u)
+
+
+# ── Materials ─────────────────────────────────────────────────────────────
+_mats = {}
+
+
+def mat(name, color, rough=0.5, sss=0.0, metal=0.0, emit=0.0, coat=0.0, alpha=1.0, bump=None, vary=None, sheen=0.0):
+    """`bump` = (scale, strength); `vary` = (scale, other colour, sharpness, stretch)."""
+    if name in _mats:
+        return _mats[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    i = b.inputs
+    i['Base Color'].default_value = (*color, 1)
+    i['Roughness'].default_value = rough
+    i['Metallic'].default_value = metal
+    if sss:
+        i['Subsurface Weight'].default_value = sss
+        i['Subsurface Radius'].default_value = (0.18, 0.09, 0.05)
+    if coat:
+        i['Coat Weight'].default_value = coat
+    if sheen:
+        i['Sheen Weight'].default_value = sheen
+    if emit:
+        i['Emission Color'].default_value = (*color, 1)
+        i['Emission Strength'].default_value = emit
+    if alpha < 1:
+        i['Alpha'].default_value = alpha
+    if bump or vary:
+        co = nt.nodes.new('ShaderNodeTexCoord')
+        if vary:
+            sc, other, sharp, stretch = vary
+            mp = nt.nodes.new('ShaderNodeMapping')
+            mp.inputs['Scale'].default_value = stretch
+            nz = nt.nodes.new('ShaderNodeTexNoise')
+            nz.inputs['Scale'].default_value = sc
+            nz.inputs['Detail'].default_value = 5
+            rp = nt.nodes.new('ShaderNodeValToRGB')
+            rp.color_ramp.elements[0].position = 0.5 - sharp
+            rp.color_ramp.elements[1].position = 0.5 + sharp
+            rp.color_ramp.elements[0].color = (*color, 1)
+            rp.color_ramp.elements[1].color = (*other, 1)
+            nt.links.new(co.outputs['Object'], mp.inputs['Vector'])
+            nt.links.new(mp.outputs['Vector'], nz.inputs['Vector'])
+            nt.links.new(nz.outputs[0], rp.inputs[0])
+            nt.links.new(rp.outputs[0], i['Base Color'])
+        if bump:
+            nz = nt.nodes.new('ShaderNodeTexNoise')
+            nz.inputs['Scale'].default_value = bump[0]
+            bp = nt.nodes.new('ShaderNodeBump')
+            bp.inputs['Strength'].default_value = bump[1]
+            bp.inputs['Distance'].default_value = 0.03
+            nt.links.new(co.outputs['Object'], nz.inputs['Vector'])
+            nt.links.new(nz.outputs[0], bp.inputs['Height'])
+            nt.links.new(bp.outputs[0], i['Normal'])
+    _mats[name] = m
+    return m
+
+
+# ── Shapes ────────────────────────────────────────────────────────────────
+def link(o, parent=None):
+    if not o.users_collection:
+        bpy.context.scene.collection.objects.link(o)
+    if parent:
+        o.parent = parent
+    return o
+
+
+def empty(name='group', parent=None, loc=(0, 0, 0)):
+    o = link(bpy.data.objects.new(name, None), parent)
+    o.location = loc
+    return o
+
+
+def _dress(o, m, smooth_shading, parent):
+    o.data.materials.clear()
+    o.data.materials.append(m)
+    for p in o.data.polygons:
+        p.use_smooth = smooth_shading
+    if parent:
+        o.parent = parent
+    return o
+
+
+def ball(loc, size, m, parent=None, seg=32):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=seg // 2, location=loc)
+    o = bpy.context.object
+    o.scale = size if isinstance(size, (tuple, list)) else (size,) * 3
+    return _dress(o, m, True, parent)
+
+
+def box(loc, size, m, bevel=0.03, parent=None, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
+    o = bpy.context.object
+    o.scale = size
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    o.rotation_euler = rot
+    if bevel:
+        b = o.modifiers.new('bevel', 'BEVEL')
+        b.width, b.segments = bevel, 3
+    return _dress(o, m, False, parent)
+
+
+def lathe(profile, m, parent=None, loc=(0, 0, 0), seg=64):
+    """Spin a list of (radius, height) round the vertical axis."""
+    v, f, n = [], [], len(profile)
+    for k in range(seg):
+        a = TAU * k / seg
+        v += [(r * math.cos(a), r * math.sin(a), z) for r, z in profile]
+    for k in range(seg):
+        for j in range(n - 1):
+            a, b = k * n + j, ((k + 1) % seg) * n + j
+            f.append((a, b, b + 1, a + 1))
+    me = bpy.data.meshes.new('lathe')
+    me.from_pydata(v, [], f)
+    me.update()
+    o = link(bpy.data.objects.new('lathe', me), parent)
+    o.location = loc
+    return _dress(o, m, True, None)
+
+
+class Tube:
+    """A limb, string or line whose points can change every frame."""
+
+    def __init__(self, n, radius, m, parent=None, taper=None):
+        c = bpy.data.curves.new('tube', 'CURVE')
+        c.dimensions, c.bevel_depth, c.bevel_resolution, c.use_fill_caps, c.resolution_u = '3D', radius, 5, True, 10
+        c.materials.append(m)
+        self.s = c.splines.new('BEZIER')
+        self.s.bezier_points.add(n - 1)
+        for i, p in enumerate(self.s.bezier_points):
+            p.handle_left_type = p.handle_right_type = 'AUTO'
+            p.radius = taper[i] if taper else 1
+        self.o = link(bpy.data.objects.new('tube', c), parent)
+
+    def set(self, pts, radii=None):
+        for i, (p, q) in enumerate(zip(self.s.bezier_points, pts)):
+            p.co = q
+            if radii:
+                p.radius = radii[i]
+        self.o.data.update_tag()
+        return self
+
+
+def tube(pts, radius, m, parent=None, taper=None):
+    return Tube(len(pts), radius, m, parent, taper).set(pts).o
+
+
+def text(body, size, m, parent=None, loc=(0, 0, 0), font='caveat-brush', align='LEFT', rot=(math.pi / 2, 0, 0)):
+    c = bpy.data.curves.new('text', 'FONT')
+    c.body, c.size, c.align_x, c.extrude = body, size, align, 0.004
+    c.font = bpy.data.fonts.load(os.path.join(HERE, 'fonts', font + '.ttf'), check_existing=True)
+    c.materials.append(m)
+    o = link(bpy.data.objects.new('text', c), parent)
+    o.location, o.rotation_euler = loc, rot
+    return o
+
+
+def aim(o, target):
+    o.rotation_euler = (Vector(target) - o.location).to_track_quat('-Z', 'Y').to_euler()
+
+
+def show(objs, on):
+    for o in objs if isinstance(objs, (list, tuple)) else [objs]:
+        o.hide_render = not on
+        for c in o.children_recursive:
+            c.hide_render = not on

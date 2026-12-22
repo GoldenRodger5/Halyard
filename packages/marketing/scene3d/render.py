@@ -1,0 +1,85 @@
+"""Draw frames of an episode.
+
+    python render.py episode_01 OUT --width 360 --samples 8 --at 1.6,4.2
+    python render.py episode_01 OUT --width 720 --samples 16 --step 1
+
+Frames are named by number, and one that already exists is skipped, so a run
+can stop and pick up again. Needs `pip install bpy==5.3.1`.
+"""
+import argparse
+import importlib
+import os
+import sys
+import time
+
+import bpy
+from mathutils import Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+
+def setup(width, samples):
+    sc = bpy.context.scene
+    r, c = sc.render, sc.cycles
+    r.engine = 'CYCLES'
+    c.device, c.samples, c.use_denoising = 'CPU', samples, True
+    c.use_adaptive_sampling, c.adaptive_threshold = True, 0.1
+    c.denoising_prefilter = 'FAST'
+    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces = 3, 2, 2, 1
+    c.caustics_reflective = c.caustics_refractive = False
+    c.sample_clamp_indirect = 4
+    r.use_persistent_data = True
+    r.resolution_x, r.resolution_y = width, width * 16 // 9
+    r.image_settings.file_format, r.image_settings.quality = 'JPEG', 95
+    sc.view_settings.view_transform = 'AgX'
+    sc.view_settings.look = 'AgX - Medium High Contrast'
+    sc.view_settings.exposure = 0.05
+    cam = bpy.data.objects.new('camera', bpy.data.cameras.new('camera'))
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    cam.data.sensor_fit, cam.data.sensor_height = 'VERTICAL', 36
+    cam.data.dof.use_dof = True
+    cam.data.shift_y = -0.065  # leaves the lower quarter clear for captions
+    return sc, cam
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument('episode')
+    a.add_argument('out')
+    a.add_argument('--width', type=int, default=360)
+    a.add_argument('--samples', type=int, default=8)
+    a.add_argument('--at', help='seconds, comma separated')
+    a.add_argument('--shots', help='shot names, comma separated')
+    a.add_argument('--step', type=int, default=1)
+    a.add_argument('--part', default='0/1', help='n/m: draw every m-th frame, starting at n')
+    o = a.parse_args()
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    ep = importlib.import_module(o.episode)
+    sc, cam = setup(o.width, o.samples)
+    stage = ep.Stage()
+    if o.at:
+        frames = [round(float(v) * ep.FPS) for v in o.at.split(',')]
+    else:
+        frames = list(range(0, round(ep.SHOTS[-1][2] * ep.FPS), o.step))
+    n, m = (int(v) for v in o.part.split('/'))
+    os.makedirs(o.out, exist_ok=True)
+    for f in frames[n::m]:
+        t = f / ep.FPS
+        name, start, _, shot = next(s for s in reversed(ep.SHOTS) if s[1] <= t + 1e-6)
+        path = os.path.join(o.out, f'{f:05d}.jpg')
+        if (o.shots and name not in o.shots.split(',')) or os.path.exists(path):
+            continue
+        t0 = time.time()
+        loc, target, lens, fstop, focus = shot(stage, t - start)
+        cam.location = loc
+        cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
+        cam.data.lens = lens
+        cam.data.dof.aperture_fstop = fstop
+        cam.data.dof.focus_distance = focus or (Vector(target) - Vector(loc)).length - 0.4
+        sc.render.filepath = path
+        bpy.ops.render.render(write_still=True)
+        print(f'FRAME {f} {name} {time.time() - t0:.1f}s', flush=True)
+
+
+main()

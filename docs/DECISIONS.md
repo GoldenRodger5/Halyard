@@ -14389,3 +14389,19 @@ The scaling card said "Doubling is not multiplication" for eight servings cut to
 ## §587 · Proposed: the next quality step is characters and real worlds, not more motion polish
 
 The owner judged the §581 to §586 redesign nicer but not a big enough step, and named the Wordcrag and PlantRant trailers as the standard. Those show painted worlds, real gameplay and the real app, while our automatic videos mostly animate text. The plan is a scripted Blender lane for recurring characters, starting with Pip, and a trailer builder based on those two films. Rejected: Roblox Studio (manual, borrowed look), AI video generators (characters drift between shots), and further polish of text scenes. Proposed only. The owner has not accepted the look yet. [MARKETING_TEAM_PLAN_20261222.md](MARKETING_TEAM_PLAN_20261222.md), [PIP_3D_SPEC.md](PIP_3D_SPEC.md).
+
+## §588 · An app is learned from its repository, and its kit is held to what is there
+
+`learnApp` lists store copy, reading, screens, colours, type and pictures at a commit, and `checkKit` refuses a feature with no file behind it, a number none of its evidence states, a missing picture, or a word the app never uses. Taste stays with whoever writes the kit. Rejected: having a model fill the kit from a description, which invents features, and extending the RecipeFix claims pack, which other apps do not have. Known limit: the check proves a number appears in the cited file, not that the sentence is true.
+
+## §589 · The swipe is the app's own mechanic
+
+Slides are layouts that change from one to the next (`climb`, `shelf`, `paper`) instead of a bullet template in brand colours. The first three decks were chosen so another app's logo could not fit on them. A new app may need a new layout, and adding one is the intended path.
+
+## §590 · Demo films are recorded by stepping the app's clock
+
+`record.ts` drives a real web app and advances its timers and animations by exactly one frame before each picture, so the film is smooth on a slow machine and repeats exactly. Captions hang on marks set during the recording. Limits: web builds only, native apps still need a capture from a device, and the camera beat stays under 1.07 because larger zooms cropped the interface people need to read.
+
+## §591 · Pip episodes are Python, and the stakes carry the lesson
+
+An episode file holds its own shots; the JSON scene plan in the first spec was dropped as a worse programming language. The premise is that Pip is next on the menu, so each substitution is survival, not a tip. RecipeFix is named in one episode of seven.
