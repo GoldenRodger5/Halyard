@@ -40,7 +40,7 @@ export interface FilmScript {
   /** A stretch where the band drops to one soft chord, so the line after it lands. */
   quiet?: [number, number];
   /** What plays under the voice (scene3d/film_sound.py). Films should not all sound alike. */
-  band?: 'kitchen' | 'guitar';
+  band?: 'kitchen' | 'guitar' | 'keys';
   /** Seconds where a photo is taken: a flash and a shutter. */
   shutters?: number[];
   seconds: number;

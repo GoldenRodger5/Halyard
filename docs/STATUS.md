@@ -1,6 +1,6 @@
 ## December 22: RecipeFix demo film (branch `claude/project-thread-tfbx8y`, on top of `pip-learns-to-cook`, not merged)
 
-`mk app-film` cuts 3D shots with the recorded app, decisions §600 to §602. First use: a 35 second RecipeFix demo where a red pen edits a printed recipe as the app is tapped. The owner asked for a woman's voice, new sound and a better recipe: a second version (a typed banana bread card, one real recorded result) is at rough cut (§603). Not posted.
+`mk app-film` cuts 3D shots with the recorded app, decisions §600 to §602. First use: a 35 second RecipeFix demo where a red pen edits a printed recipe as the app is tapped. The owner asked for a woman's voice, new sound and a better recipe: a second version (a typed banana bread card, one real recorded result) is finished with the ElevenLabs voice the owner picked and new music (§603 to §605). Not posted; it waits for the owner.
 
 ## December 22: any app, and Pip episode 1 (branch `pip-learns-to-cook`, not merged)
 

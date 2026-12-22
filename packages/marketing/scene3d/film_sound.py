@@ -4,7 +4,9 @@
 
 `band` picks what plays under the voice, so films do not all sound alike:
 `kitchen` is quick (bass, marimba, pad) and runs up the scale with the pen;
-`guitar` is one guitar and a clock in a quiet room. Both stop for `quiet`.
+`guitar` is one guitar and a clock in a quiet room. `keys` is recorded electric
+piano, vibraphone and shaker, in time with the clock: nothing plucked. All stop
+for `quiet`.
 """
 import json
 import re
@@ -111,7 +113,62 @@ def guitar(plan, put, music, fx, quick):
         put(music, end + 0.055 * j, nylon(note, 0.8, 3.6), 0.85)
 
 
-BANDS = {'kitchen': kitchen, 'guitar': guitar}
+def keys(plan, put, music, fx, quick):
+    """Short electric piano chords, a vibraphone tune, shaker and woodblock at 120, so every other beat is the clock's.
+
+    The recordings are CC0, from the VCSL (see band.py); besides setup.sh's it needs
+    "FMPiano_*", "Vibes_soft_*" and "Mid_ShakerLowFaster*".
+    """
+    import band
+    band.INSTRUMENTS.update({'electric piano': '**/FM Piano/*_vl1.wav', 'vibraphone': '**/Vibraphone/Soft Mallets/*_v1_rr1_*.wav'})
+    piano, vibes = band.Band('electric piano'), band.Band('vibraphone')
+    shake = [band.hit(f'Mid_ShakerLowFaster_{way}_rr1', length=0.22) for way in ('Down', 'Up')]
+    wood = band.hit('wood_click_f_rr2', length=0.2)
+    total, end, cuts = plan['seconds'], plan['end'], plan['cuts']
+    hush = plan.get('quiet') or (0, 0)
+    beat, start = 0.5, 0.4
+    # Fmaj9, Dm9, Bbmaj9, C9sus: open, sunny, never quite landing until the end card.
+    bars = [(41, (57, 60, 64, 67)), (38, (57, 60, 64, 65)), (46, (57, 60, 62, 65)), (48, (58, 62, 65, 67))]
+    tune = [(0, 76), (1.5, 72), (3, 74), (4, 72), (5.5, 69), (8, 74), (9.5, 77), (11, 74), (12, 79), (14, 77)]
+
+    def rests(t):
+        return hush[0] - 0.05 <= t < hush[1] or t >= end - 0.1
+
+    put(fx, 0, noise(secs(total + 1), 90, 420), 0.04)
+    for b in range(int((end - start) / (4 * beat)) + 1):
+        root, chord = bars[b % 4]
+        at = start + b * 4 * beat
+        for when, long, vel in ((0.5, 0.16, 0.7), (1.5, 0.2, 0.9), (2.5, 0.16, 0.7), (3, 0.3, 0.6)):
+            t = at + when * beat
+            if not rests(t):
+                long = min(long, hush[0] - t) if t < hush[0] else long
+                put(music, t, piano.chord([n + 12 for n in chord], long, vel, roll=0.006, release=0.12), 0.42)
+        for when, note in ((0, root), (2.5, root + 7 if root < 44 else root - 5), (3.5, root)):
+            if not rests(at + when * beat):
+                put(music, at + when * beat, piano.play(note + 12, 0.24, 0.9 if when == 0 else 0.6, release=0.1), 0.4)
+        if at > cuts[1] - 0.3:
+            for k in range(8):
+                t = at + k * beat / 2
+                if k in (3, 6) and not rests(t):
+                    put(music, t, wood, 0.16)
+                if not rests(t):
+                    put(music, t, shake[k % 2] * (1.0 if k % 4 == 2 else 0.4), 0.2)
+    for turn in range(int(total / 8) + 1):
+        for when, note in tune:
+            t = start + turn * 8 + when * beat
+            if t > 2.3 and not rests(t):
+                put(music, t, vibes.play(note, 0.5, 0.8, release=0.5), 0.42)
+    for s in np.arange(start, total, 1.0):
+        near = hush[0] - 0.2 < s < hush[1]
+        put(fx, s, tick(0.9 if near else 0.2), 1.0)
+        if near:
+            put(fx, s, clack(0.16, 2100), 1.0)
+    put(music, end, piano.chord((41, 57, 60, 64, 67), 2.4, 1.0, roll=0.03, release=0.6), 0.75)
+    for j, note in enumerate((72, 76, 79, 84)):
+        put(music, end + 0.1 + 0.125 * j, vibes.play(note, 1.6, 0.8, release=0.8), 0.4)
+
+
+BANDS = {'kitchen': kitchen, 'guitar': guitar, 'keys': keys}
 
 
 def main():
@@ -136,7 +193,7 @@ def main():
         put(fx, t, pop(480, 0.8), 0.8)
         put(fx, t, clack(0.35, 900), 0.5)
     for c in cuts[1:]:
-        soft = plan.get('band') == 'guitar'
+        soft = plan.get('band') in ('guitar', 'keys')
         put(fx, c - 0.16, whoosh(0.36, 300, 2600, 0.7), 0.25 if soft else 0.7)
         if not soft:
             put(music, c, thump(0.7), 0.5)
@@ -152,6 +209,11 @@ def main():
     level = np.convolve(np.abs(talk), np.ones(secs(0.12)) / secs(0.12), 'same')
     duck = 1 - 0.55 * np.clip(level / 0.04, 0, 1)
     duck = np.convolve(duck, np.ones(secs(0.18)) / secs(0.18), 'same')
+    if len(sys.argv) > 3:  # the music and effects on their own, for check_sound.py
+        alone = (music * 0.44 + fx * 0.3)[: secs(total)]
+        with wave.open(sys.argv[3], 'wb') as w:
+            w.setnchannels(1), w.setsampwidth(2), w.setframerate(SR)
+            w.writeframes((alone / np.abs(alone).max() * 0.9 * 32767).astype('<i2').tobytes())
     mix = np.tanh((talk + music * duck * 0.44 + fx * (0.4 + 0.6 * duck) * 0.3)[: secs(total)])
     fade = secs(0.7)
     mix[-fade:] *= np.linspace(1, 0, fade)
