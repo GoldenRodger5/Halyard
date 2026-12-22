@@ -1,6 +1,6 @@
 ## December 22: RecipeFix demo film (branch `claude/project-thread-tfbx8y`, on top of `pip-learns-to-cook`, not merged)
 
-`mk app-film` cuts 3D shots with the recorded app, decisions §600 and §601. First use: a 32 second RecipeFix demo where a red pen edits a printed recipe as the app is tapped. Not posted. Next: the owner watches it.
+`mk app-film` cuts 3D shots with the recorded app, decisions §600 to §602. First use: a 35 second RecipeFix demo where a red pen edits a printed recipe as the app is tapped. Not posted. Next: the owner watches it.
 
 ## December 22: any app, and Pip episode 1 (branch `pip-learns-to-cook`, not merged)
 

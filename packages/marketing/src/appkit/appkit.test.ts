@@ -103,6 +103,16 @@ describe('art and copy', () => {
       const [, phone] = planShots({ shots: [{ from: 0, to: 2 }, { from: 2, to: 4, phone: 'a.jpg', footage: 'sheet', lean: [{ at: 3, on: 'sheet', zoom: 1.2 }] }] }, rec);
       expect(phone).toMatchObject({ kind: 'phone', from: 60, footageFrom: 10, taps: [{ frame: 75, x: 0.5, y: 425 / 800 }], camera: [{ frame: 90, x: 0.5, y: 425 / 800, zoom: 1.2 }] });
     });
+    it('holds the recording still and moves the later taps by the wait', () => {
+      const [phone] = planShots({ shots: [{ from: 0, to: 4.5, phone: 'a.jpg', footage: 0, holds: [{ at: 2, for: 1 }] }] }, rec);
+      expect(phone).toMatchObject({ holds: [{ frame: 60, for: 30 }], taps: [{ frame: 25 }] });
+      const [late] = planShots({ shots: [{ from: 0, to: 5, phone: 'a.jpg', footage: 0, holds: [{ at: 2, for: 1 }] }] }, rec);
+      expect(late).toMatchObject({ taps: [{ frame: 25 }, { frame: 140 }] });
+    });
+    it('lets a 3D shot sit later than it was drawn, and rest on its last frame', () => {
+      const [scene] = planShots({ shots: [{ from: 4, to: 6, drawn: 2 }] }, rec, 100);
+      expect(scene).toEqual({ kind: 'scene', from: 120, to: 180, drawn: 60, last: 100 });
+    });
     it('refuses a shot that runs past the recording', () => {
       expect(() => planShots({ shots: [{ from: 0, to: 5, phone: 'a.jpg', footage: 0 }] }, rec)).toThrow(/needs 150 frames/);
     });

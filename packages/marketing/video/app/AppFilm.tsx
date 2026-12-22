@@ -8,7 +8,8 @@ import { AbsoluteFill, Audio, Easing, Img, interpolate, Sequence, spring, static
 import { Caption, Fonts, Tap, type AppLook, type DemoCaption } from './AppDemo.js';
 
 export type FilmShot =
-  | { kind: 'scene'; from: number; to: number }
+  /** `drawn` is the 3D frame it opens on; past `last` the picture stays where it is. */
+  | { kind: 'scene'; from: number; to: number; drawn: number; last: number }
   | {
       kind: 'phone';
       from: number;
@@ -16,6 +17,8 @@ export type FilmShot =
       still: string;
       /** Frame of the recording this shot starts on. */
       footageFrom: number;
+      /** Film frames where the recording waits, and for how long. */
+      holds: Array<{ frame: number; for: number }>;
       /** Leans, in film frames. x and y are shares of the phone's screen. */
       camera: Array<{ frame: number; x: number; y: number; zoom: number }>;
       taps: Array<{ frame: number; x: number; y: number }>;
@@ -52,12 +55,13 @@ const Phone: React.FC<{ s: Extract<FilmShot, { kind: 'phone' }>; p: AppFilmProps
   const still = staticFile(s.still);
   const body: React.CSSProperties = { position: 'absolute', inset: 0, width: 1080, height: 1920 };
   const rim = 20;
+  const waited = s.holds.reduce((n, h) => n + Math.min(h.for, Math.max(0, f - h.frame)), 0);
   return (
     <AbsoluteFill style={{ transform: `scale(${zoom})`, transformOrigin: `${ox}px ${oy}px` }}>
       <Img src={still} style={{ ...body, filter: 'blur(5px) brightness(.93)', transform: 'scale(1.012)' }} />
       <Img src={still} style={{ ...body, clipPath: `inset(${top - rim}px ${1080 - left - width - rim}px ${Math.max(0, 1920 - top - height - rim)}px ${left - rim}px round ${radius + rim - 2}px)` }} />
       <div style={{ position: 'absolute', left, top, width, height, borderRadius: radius, overflow: 'hidden' }}>
-        <Img src={staticFile(`${p.footageDir}/${pad(s.footageFrom + f - s.from)}.jpg`)} style={{ width, height, display: 'block' }} />
+        <Img src={staticFile(`${p.footageDir}/${pad(s.footageFrom + f - s.from - waited)}.jpg`)} style={{ width, height, display: 'block' }} />
         <Img src={still} style={{ position: 'absolute', left: -left, top: -top, width: 1080, height: 1920, mixBlendMode: 'screen', opacity: 0.4 }} />
         {s.taps.map((t) => (
           <Sequence key={t.frame} from={t.frame - s.from - 7} durationInFrames={21} layout="none">
@@ -76,8 +80,8 @@ const Land: React.FC<{ first: boolean; children: React.ReactNode }> = ({ first, 
   return <AbsoluteFill style={{ transform: `scale(${s})` }}>{children}</AbsoluteFill>;
 };
 
-const Scene: React.FC<{ dir: string; from: number }> = ({ dir, from }) => {
-  const f = useCurrentFrame() + from;
+const Scene: React.FC<{ dir: string; drawn: number; last: number }> = ({ dir, drawn, last }) => {
+  const f = Math.min(last, useCurrentFrame() + drawn);
   return <Img src={staticFile(`${dir}/${pad(f)}.jpg`)} style={{ width: 1080, height: 1920 }} />;
 };
 
@@ -95,7 +99,7 @@ export const AppFilm: React.FC<AppFilmProps> = (p) => {
       <Fonts look={look} />
       {p.shots.map((s, i) => (
         <Sequence key={s.from} from={s.from} durationInFrames={s.to - s.from} layout="none">
-          <Land first={i === 0}>{s.kind === 'scene' ? <Scene dir={p.sceneDir} from={s.from} /> : <Phone s={s} p={p} />}</Land>
+          <Land first={i === 0}>{s.kind === 'scene' ? <Scene dir={p.sceneDir} drawn={s.drawn} last={s.last} /> : <Phone s={s} p={p} />}</Land>
         </Sequence>
       ))}
       <AbsoluteFill style={{ opacity: quiet, background: onPhone ? `linear-gradient(180deg, ${look.ink}f4 0%, ${look.ink}dc 16%, ${look.ink}70 23%, transparent 29%)` : `linear-gradient(180deg, ${look.ink}e6 0%, ${look.ink}b8 14%, ${look.ink}4d 22%, transparent 30%)` }} />

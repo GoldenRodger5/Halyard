@@ -1,11 +1,12 @@
 /**
  * Cuts 3D shots and a recording of the real app into one vertical film.
  *
- * The 3D shots are already drawn on the film's own clock (scene3d/page_film.py),
- * so a frame's number is its place in the film. Phone shots name where in the
- * recording they start, and everything after that follows from real time.
+ * The 3D shots are drawn once, on their own clock (scene3d/page_film.py). A shot
+ * may sit later in the film than it was drawn, so a slower voice needs a new cut
+ * and not a new render. Phone shots name where in the recording they start, and
+ * may hold a still moment of it while a line is said.
  */
-import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { FPS, check, continuityChecks, humanTextProblems, openStudio, probe, renderStills, renderVideo } from '../studio.js';
@@ -27,19 +28,24 @@ export interface FilmScript {
   /** The same file the 3D shots were drawn from. Its strokes are heard. */
   page?: string;
   screen: { share: number; top: number; radius: number };
-  /** Seconds. A phone shot also says where in the recording it starts: a mark, or a frame. */
-  shots: Array<{ from: number; to: number; phone?: string; footage?: string | number; lean?: Array<{ at: number; on?: string; x?: number; y?: number; zoom: number }> }>;
+  /**
+   * Seconds. `drawn` is when a 3D shot starts on the clock it was drawn on, if that is not `from`.
+   * A phone shot says where in the recording it starts (a mark, or a frame) and may hold it still.
+   */
+  shots: Array<{ from: number; to: number; drawn?: number; phone?: string; footage?: string | number; holds?: Array<{ at: number; for: number }>; lean?: Array<{ at: number; on?: string; x?: number; y?: number; zoom: number }> }>;
   captions: Array<{ at: number; to?: number; text: string; hot?: string[]; size?: number }>;
   notes?: Array<{ from: number; to: number; text: string }>;
   voice: Array<{ at: number; file: string }>;
   end: { at: number; line: string };
+  /** A stretch where the band drops to one soft chord, so the line after it lands. */
+  quiet?: [number, number];
   seconds: number;
 }
 
 const fr = (s: number) => Math.round(s * FPS);
 
 /** Puts the recording behind each phone shot: which frame it opens on, where the fingers land, where the camera leans. */
-export function planShots(script: Pick<FilmScript, 'shots'>, rec: Recording): FilmShot[] {
+export function planShots(script: Pick<FilmScript, 'shots'>, rec: Recording, lastDrawn = Infinity): FilmShot[] {
   const mark = (name: string) => {
     const e = rec.events.find((x) => x.kind === 'mark' && x.name === name);
     if (!e) throw new Error(`no mark "${name}" in the recording`);
@@ -48,12 +54,16 @@ export function planShots(script: Pick<FilmScript, 'shots'>, rec: Recording): Fi
   const centre = (r?: Rect) => ({ x: r ? (r.x + r.width / 2) / rec.viewport.width : 0.5, y: r ? (r.y + r.height / 2) / rec.viewport.height : 0.5 });
   return script.shots.map((x) => {
     const [from, to] = [fr(x.from), fr(x.to)];
-    if (!x.phone) return { kind: 'scene', from, to };
+    if (!x.phone) return { kind: 'scene', from, to, drawn: fr(x.drawn ?? x.from), last: Math.min(lastDrawn, fr(x.drawn ?? x.from) + to - from - 1) };
     const start = typeof x.footage === 'number' ? x.footage : mark(x.footage ?? '').frame;
-    if (start + to - from > rec.frames) throw new Error(`the shot at ${x.from} s needs ${start + to - from} frames of recording, there are ${rec.frames}`);
+    const holds = (x.holds ?? []).map((h) => ({ frame: fr(h.at), for: fr(h.for) }));
+    const used = to - from - holds.reduce((n, h) => n + h.for, 0);
+    /** Where a recorded frame falls in the film, once the holds before it have been waited out. */
+    const inFilm = (frame: number) => holds.reduce((at, h) => (at > h.frame ? at + h.for : at), from + frame - start);
+    if (start + used > rec.frames) throw new Error(`the shot at ${x.from} s needs ${start + used} frames of recording, there are ${rec.frames}`);
     return {
-      kind: 'phone', from, to, still: `phones/${x.phone}`, footageFrom: start,
-      taps: rec.events.filter((e) => e.kind === 'tap' && e.rect && e.frame >= start && e.frame < start + to - from).map((e) => ({ frame: from + e.frame - start, ...centre(e.rect) })),
+      kind: 'phone', from, to, still: `phones/${x.phone}`, footageFrom: start, holds,
+      taps: rec.events.filter((e) => e.kind === 'tap' && e.rect && e.frame >= start && e.frame < start + used).map((e) => ({ frame: inFilm(e.frame), ...centre(e.rect) })),
       camera: (x.lean ?? []).map((l) => {
         const c = centre(l.on ? mark(l.on).rect : undefined);
         return { frame: fr(l.at), zoom: l.zoom, x: l.x ?? c.x, y: l.y ?? c.y };
@@ -80,7 +90,8 @@ export async function makeFilm(scriptFile: string, outDir: string, stills: numbe
   mkdirSync(path.join(s.pub, 'app'), { recursive: true });
   await cutLogo(inRepo(kit, kit.logo.onDark), path.join(s.pub, 'app/logo.png'), kit.logo.lockup);
 
-  const shots = planShots(script, rec);
+  const drawn = readdirSync(here(script.scenes)).map((f) => parseInt(f, 10)).filter(Number.isFinite);
+  const shots = planShots(script, rec, Math.max(...drawn));
 
   const voice = script.voice.map((v, i) => {
     const wav = path.join(s.dir, `line-${i}.wav`);
@@ -88,8 +99,13 @@ export async function makeFilm(scriptFile: string, outDir: string, stills: numbe
     return { file: wav, at: v.at };
   });
   const edits = script.page ? (JSON.parse(readFileSync(here(script.page), 'utf8')) as { edits: Array<{ at: number; takes: number; do: string }> }).edits : [];
+  // The strokes are timed on the clock the page was drawn on; the sound needs them where the shot now sits.
+  const heard = script.shots.flatMap((x) => {
+    const start = x.drawn ?? x.from;
+    return x.phone ? [] : edits.filter((e) => e.at >= start && e.at < start + x.to - x.from).map((e) => ({ ...e, at: e.at + x.from - start }));
+  });
   const plan = path.join(s.dir, 'sound.json');
-  writeFileSync(plan, JSON.stringify({ seconds: script.seconds, end: script.end.at, cuts: script.shots.map((x) => x.from), taps: shots.flatMap((x) => (x.kind === 'phone' ? x.taps.map((t) => t.frame / FPS) : [])), edits, voice }));
+  writeFileSync(plan, JSON.stringify({ seconds: script.seconds, end: script.end.at, cuts: script.shots.map((x) => x.from), taps: shots.flatMap((x) => (x.kind === 'phone' ? x.taps.map((t) => t.frame / FPS) : [])), edits: heard, quiet: script.quiet, voice }));
   execFileSync(process.env.HALYARD_PYTHON || 'python3', [path.join(REPO_ROOT, 'packages/marketing/scene3d/film_sound.py'), plan, path.join(s.pub, 'mix.wav')], { stdio: 'inherit' });
 
   const { look } = kit;

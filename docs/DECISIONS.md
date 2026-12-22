@@ -14417,3 +14417,7 @@ RecipeFix edits a recipe, so its film has a printed recipe on a table and a red 
 ## §601 · An app that needs an account or a paid answer is filmed through its own test harness
 
 `filmPage` films a page somebody else opened. RecipeFix's harness serves a stored real result, so the film shows the real interface with no model call, no account and no production write. The film says the result is recorded.
+
+## §602 · The voice sets the length of a shot, and 3D shots are recut without drawing them again
+
+The owner found the narration monotone. Directed lines with real pauses run about a third longer than flat ones, so the RecipeFix film was given three more seconds. A 3D shot now carries `drawn` (when it starts on its own render clock) and can sit later in the film; a phone shot can hold a still moment of the recording (`holds`); the pen's sounds move with their shot. `quiet` drops the band to one soft chord before the line that matters. Rejected: speeding the voice up to fit the picture, and `loudnorm` on the finished mix, which can lift the music in a pause and undo it. The mix gets one gain and a limiter.

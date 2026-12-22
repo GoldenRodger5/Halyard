@@ -7,6 +7,7 @@ leaves room, thins out for the quiet line, and runs up the scale with the pen
 when it races down the page.
 """
 import json
+import re
 import subprocess
 import sys
 import wave
@@ -54,12 +55,16 @@ def main():
         put(music, c, thump(0.7), 0.5)
 
     racing = (quick[0]['at'], quick[-1]['at'] + 0.2) if quick else (0, 0)
+    hush = plan.get('quiet') or (0, 0)
     b, t = 0, 0.0
     while t < end - 0.05:
         bass, chord = CHORDS[(b // 8) % 4]
         step = b % 8
         if step == 0:
             put(music, t, pad([bass + 12, *chord[:3]], min(BEAT * 4.2, end - t + 0.3), 0.5), 0.42)
+        if hush[0] <= t < hush[1]:
+            b, t = b + 1, (b + 1) * BEAT / 2
+            continue
         if step in (0, 3, 6):
             put(music, t, pizz(bass, 0.9), 0.75)
         if t > 3.0 and step in (2, 5, 7) and not racing[0] - 0.1 < t < racing[1]:
@@ -87,7 +92,10 @@ def main():
     with wave.open(raw, 'wb') as w:
         w.setnchannels(1), w.setsampwidth(2), w.setframerate(SR)
         w.writeframes((mix / np.abs(mix).max() * 0.9 * 32767).astype('<i2').tobytes())
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-af', 'loudnorm=I=-15:TP=-1.2:LRA=9', '-ar', '48000', '-ac', '2', sys.argv[2]], check=True)
+    # One gain for the whole film. A levelling pass would pump the band up in every pause and flatten the voice.
+    said = subprocess.run(['ffmpeg', '-hide_banner', '-i', raw, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, check=True).stderr
+    gain = -15 - float(re.findall(r'I:\s+(-?[\d.]+) LUFS', said)[-1])
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.87:attack=3:release=60:level=0', '-ar', '48000', '-ac', '2', sys.argv[2]], check=True)
 
 
 main()

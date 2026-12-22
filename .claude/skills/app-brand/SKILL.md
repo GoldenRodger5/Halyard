@@ -45,7 +45,8 @@ Layouts in `video/app/AppSlides.tsx`: `climb`, `shelf`, `paper`, `poster`, `clos
 - **Demo film:** write a walkthrough (`Walkthrough` in `record.ts`) and run `pnpm mk app-record`. Look at the frames. Then write the script (`DemoScript` in `demo.ts`), with every line hung on a mark, and run `pnpm mk app-demo`. The viewer should be able to play along. Leave the last step for them.
 - **Hero demo film:** when the app stands for an object people know (a page, a map, a shelf), film that object in 3D and let it change as the app is tapped. For anything that edits text, write the page and its `edits`, draw a small preview (`PAGE_FILM=film.json python render.py page_film OUT --width 270 --samples 3 --step 3`), look at it, then render at 1080 with 4 samples (about 11 seconds a frame on 4 cores). Phone stills come from the same file with `PHONES=1`. Then `pnpm mk app-film <film.json> --out <dir> --stills 0,5,10` before the full cut. Set `CHROME` if Remotion cannot download its browser.
 - **An app behind a sign-in or a paid model:** open it with the app's own test harness and stored real results, then call `filmPage`. Say on screen that the result is recorded.
-- **Narrator:** `am_michael` at speed 0.95 is the voice the owner likes.
+- **Narrator:** the British `bm_george` is the voice the owner likes, for apps it suits. Never read a line flat: lean on one word a phrase, put a silence before a reveal, let a real question rise, and say one line quietly after a bright one. Cut the picture to the voice, not the voice to the picture.
+- **Music:** choose it per film. Give it to films with action to play against, leave it out where the voice is the point, and drop it before the line that matters.
 - **Story:** see `docs/PIP_3D_SPEC.md` and `packages/marketing/scene3d/`.
 
 Numbers are counted or cited, never estimated. Say in `sources` how each was obtained.
