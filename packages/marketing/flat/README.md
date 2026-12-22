@@ -21,6 +21,6 @@ pnpm mk app-page "film.html?ink&NAME&NAME.timing.js" --out OUT --sound sound.wav
 $P ../scene3d/check_film.py NAME VOICE --film OUT/film.mp4 --packet OUT/packet
 ```
 
-Clay is drawn by Blender instead: `render.py NAME FRAMES --width 540 --samples 10`, then `join.py FRAMES sound.wav out.mp4`.
+Clay and felt are drawn by Blender instead: `render.py NAME FRAMES --width 540 --samples 10`, then `join.py FRAMES sound.wav out.mp4`. Felt adds `--patches NAME.timing.js --rich 1.15`, which sews the words on.
 
-`paper.js` cuts, lays and lights paper. `ink.js` is a brush, rubber limbs, washes and old film. `stage.js` is the clock, easing, lips and words both share. Neither knows anything about Q or U.
+`paper.js` cuts, lays and lights paper. `ink.js` is a brush, rubber limbs, washes and old film. `doodle.js` is a wobbly line, eyes that stare, and fat words. `stage.js` is the clock, easing, lips and words they all share. None of them knows anything about a story.

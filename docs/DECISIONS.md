@@ -14505,3 +14505,7 @@ The approved idea was a guy who vapes. Apps limit tobacco and vaping content and
 ## §616 · No plucked strings
 
 The owner named the sound he was tired of: the plucked strings behind every Pip film. `check_film.py` now fails a show whose card or script has them, recorded or synthesised, unless the card quotes him asking for them. The cut paper clip lost its strumstick for a chugging harmonica, bass recorder and ocarina. Rejected: turning the strings down, which leaves the same soundtrack, only quieter.
+
+## §617 · Felt and a quick cartoon, not the talking fruit
+
+The owner asked which other animation does well on TikTok. TikTok's own pages could not be opened from here, so this rests on articles and an index of 76,889 videos. Felt (Andrea Love, about 2.3 million followers) and simple 2D (several accounts from 4 to 10 million in an older list) have large, lasting audiences and can be made by the tools we have. Rejected: glossy AI fruit dramas, whose one hit reached 300 million views and whose typical video gets about 2,500. Rejected for now: faces drawn on real food, which needs the owner to film something.

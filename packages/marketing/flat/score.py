@@ -7,6 +7,8 @@ Every film gets its own band, not the same band in a different key:
     paper   a harmonica that chugs like a train leaving, a bass recorder, an ocarina, a cajon
     ink     stride piano, a tenor sax and brushes on a hi-hat, 120 to the minute
     clay    a pipe organ that thinks this is a soap opera, and a flexatone
+    felt    an electric piano in the lounge of a spa, a shaker, wind chimes
+    doodle  log drum and claps, church bells for the mustard, one gong
 """
 import json
 import os
@@ -119,8 +121,67 @@ def clay():
     held(BUTTON + 0.34, (48,), END - BUTTON - 0.50, 0.26)
 
 
+def felt():
+    keys = Band('electric piano')
+    hot, stove, calm, melt, worth = T['lines']
+    bed = ((45, (60, 64, 67, 71)), (50, (60, 64, 66, 69)), (43, (59, 62, 66, 69)), (48, (59, 62, 64, 67)))  # two, five, one: nobody in a hurry
+    beat, t, i = 0.36, 0.0, 0
+    while t < melt['at'] - 0.16:
+        low, chord = bed[(i // 4) % 4]
+        if i % 4 == 0:
+            mu(t, keys.play(low, beat * 3.4), 0.42, -0.1), mu(t + 0.02, keys.chord(chord, beat * 3.2, roll=0.018), 0.34, 0.15)
+        elif i % 4 == 2:
+            mu(t, keys.play(low + 7, beat * 0.9), 0.30, -0.1)
+        fx(t, hit('Mid_ShakerDouble_Down_rr1' if i % 2 == 0 else 'Mid_ShakerDouble_Up_rr1', length=0.2), 0.10 if i % 2 else 0.06, 0.45)
+        t, i = t + beat, i + 1
+    fx(stove['at'] - 0.12, a.pop(), 0.14, 0.4)
+    fx(calm['at'] - 0.05, hit('windchimes_slowDesc1', length=1.8), 0.11, -0.4)
+    for k in range(9):  # the pan, busy under everything
+        fx(k * (melt['at'] / 9), a.noise(a.secs(0.7), 3800, 9500) * a.env(a.secs(0.7), 0.25, 3), 0.022 + 0.004 * k, -0.2)
+    shout = melt['words'][-1]['at']
+    mu(melt['at'] - 0.10, keys.chord((49, 55, 61, 66, 72), 0.5), 0.55)
+    for k, n in enumerate((84, 81, 78, 75, 72, 69, 66, 63, 60, 57)):  # all the way down
+        if shout + 0.05 * k < worth['at'] - 0.2:
+            mu(shout + 0.05 * k, keys.play(n, 0.10), 0.32)
+    fx(shout, a.noise(a.secs(0.9), 3000, 9500) * a.env(a.secs(0.9), 0.04, 4), 0.16)
+    fx(stop(melt) - 0.05, a.goo(0.34, 380, 80), 0.34)
+    mu(stop(worth) - 0.05, keys.chord((43, 59, 62, 66, 69, 74), END - stop(worth), roll=0.045), 0.46)
+    fx(stop(worth) + 0.05, hit('windchimes_fastAsc1', length=0.9), 0.08, 0.3)
+
+
+def doodle():
+    bells = Band('chimes')
+    here, change, mustard, cheese, older = T['lines']
+    beat, t, i = 0.21, 0.24, 0
+    fx(0.06, a.clack(1, 300), 0.42, 0.4), fx(0.10, a.noise(a.secs(0.18), 200, 1400) * a.env(a.secs(0.18), 0.01, 16), 0.20, 0.4)  # the door
+    word, burn = mustard['words'][-1]['at'], older['words'][-1]['at']
+    tune = (0, None, 5, 0, None, 3, -2, None)
+    while t < burn - 0.12:
+        quiet = mustard['at'] + mustard['dur'] * 0.45 < t < cheese['at'] - 0.10 or stop(cheese) - 0.05 < t < older['at'] + 0.1  # a drum that stops is a stare
+        if not quiet:
+            n = tune[i % 8]
+            if n is not None:
+                mu(t, hit('LogDrumLo_MedM_v2_rr1_Sum', length=0.5, tune=n), 0.55, -0.2)
+            if i % 8 == 4:
+                mu(t, hit('SoloClap_vl2', length=0.2), 0.20, 0.3)
+            elif i % 2:
+                mu(t, hit('LogDrumHi_MedM_v2_rr1_Sum', length=0.25, tune=(2, 7)[i % 4 // 2]), 0.17, 0.35)
+        t, i = t + beat, i + 1
+    fx(change['at'] + change['dur'] * 0.6, a.squeak(500, 700, 0.10), 0.05)  # his eyes
+    for k, n in enumerate((60, 64, 67, 72)):  # behold
+        mu(word - 0.04 + 0.03 * k, bells.play(n, max(0.5, cheese['at'] - word)), 0.26, -0.4 + 0.25 * k)
+    fx(cheese['at'] - 0.10, a.plop(1, 200), 0.22, 0.4)
+    fx(burn, hit('gong_mf', length=2.0), 0.36), fx(burn, a.thump(), 0.50)
+    bite = stop(older) + 0.62
+    fx(bite, a.noise(a.secs(0.10), 900, 6000) * a.env(a.secs(0.10), 0.004, 30), 0.42, 0.2)
+    k = bite + 0.30
+    while k < END - 0.12:
+        fx(k, a.goo(0.10, 240, 170), 0.16, 0.1)
+        k += 0.24
+
+
 STYLE = film.rsplit('_', 1)[-1]
-{'paper': paper, 'ink': ink, 'clay': clay}[STYLE]()
+{'paper': paper, 'ink': ink, 'clay': clay, 'felt': felt, 'doodle': doodle}[STYLE]()
 sf.write(os.path.join(voices, 'music.wav'), mix.bus['music'] + mix.bus['fx'], a.SR, subtype='FLOAT')  # for check_sound.py
 voice, _ = sf.read(os.path.join(voices, 'voice.wav'))
 mix.put('voice', 0, voice)

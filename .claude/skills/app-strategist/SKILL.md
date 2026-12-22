@@ -11,6 +11,8 @@ A plan that would work for another app is not a plan. Start from the app's kit a
 
 Search for three small apps of the same kind and how each found its first real audience. Open the pages. Keep the link for every number. Then look at what this kind of app posts now, and note what they all do the same.
 
+For what is working this week, read the trend report (`trend-scout`), and make a new one when it is over ten days old.
+
 Write down, one sentence each:
 
 - Who already does something like this every day, and what do they use instead?

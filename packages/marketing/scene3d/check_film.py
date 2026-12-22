@@ -247,6 +247,11 @@ def main():
     sys.path.insert(0, HERE)
     f = from_script(o.what, o.lines) if o.what.endswith('.json') else from_flat(o.what, o.voices) if os.path.exists(os.path.join(HERE, '..', 'flat', o.what + '.timing.js')) else from_episode(o.what, o.voices)
     r = Report()
+    sys.path.insert(0, os.path.join(HERE, '..'))
+    import trends
+    report = trends.latest()
+    old = trends.problems(json.load(open(report))) if report else ['no trend report. Use the trend-scout skill']
+    r.hold(not old, 'idea.trends', old[0] if old else 'the trend report is fresh')
     rows = measure(f['folder'], f['lines'])
     voice_checks(r, f, rows)
     timing_checks(r, f, rows)

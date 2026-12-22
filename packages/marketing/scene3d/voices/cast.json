@@ -150,5 +150,21 @@
  "both": [
   "am_onyx",
   1.0
+ ],
+ "butter_felt": [
+  "am_liam",
+  0.94
+ ],
+ "toast_felt": [
+  "af_sky",
+  1.06
+ ],
+ "fridge_doodle": [
+  "bf_alice",
+  0.9
+ ],
+ "guy_doodle": [
+  "am_eric",
+  1.06
  ]
 }

@@ -23,7 +23,7 @@ First time on a machine: `packages/marketing/scene3d/setup.sh`. It installs Blen
 
 ### Pick the look
 
-Four looks, truly different, not four finishes on the same models. Do not reach for glossy 3D because it was last.
+Six looks, truly different, not four finishes on the same models. Do not reach for glossy 3D because it was last.
 
 | Look | Feels like | Good for | Cost | Start from |
 |---|---|---|---|---|
@@ -31,8 +31,12 @@ Four looks, truly different, not four finishes on the same models. Do not reach 
 | **Cut paper** | a picture book, stop motion | warm or sad jokes, history, how a thing works, night scenes | about half a minute to draw 8 s | `flat/broken_letters_paper.js` |
 | **1930s ink** | an old cartoon, black, cream and one red | quick jokes, villains, songs, anything with a beat | about half a minute to draw 8 s | `flat/broken_letters_ink.js` |
 | **Handmade clay** | thumbprints on a kitchen table | squashing, food, silly fights, softness | about 25 minutes to draw 8 s | `scene3d/broken_letters_clay.py` |
+| **Fuzzy felt** | wool, thread and bead eyes in a tiny kitchen | food, cosy or sweet characters doing something slightly wrong | about 25 minutes to draw 8 s | `scene3d/butter_felt.py` |
+| **Quick cartoon** | fat wobbly line, flat colour, a long stare | relatable jokes, two people arguing, anything needed today | under a minute to draw 11 s | `flat/fridge_doodle.js` |
 
-`packages/marketing/flat/README.md` has the files and the commands. When the owner has not chosen, draw the same four seconds in two looks and let him pick. A new look needs its own way of moving: paper swaps mouths and never bends, ink bounces on the beat and its line is redrawn, clay squashes and is dented again for every pose. All three are posed twelve times a second. If the characters would work unchanged in another look, it is a finish, not a look.
+What the numbers say (December 2026, articles and indexes, TikTok itself could not be opened): simple 2D and felt have some of the biggest animation followings; the most viewed videos of the year are mostly comedy and story, about 36 seconds at the median; glossy AI talking fruit is flooded and its typical video gets almost nothing. So the joke comes first, and nothing may look like that fruit.
+
+`packages/marketing/flat/README.md` has the files and the commands. When the owner has not chosen, draw the same four seconds in two looks and let him pick. A new look needs its own way of moving: paper swaps mouths and never bends, ink bounces on the beat and its line is redrawn, clay squashes and is dented again for every pose, felt sags and its fibres go with it, the quick cartoon barely moves and stares. They are posed twelve times a second, the cartoon fifteen. If the characters would work unchanged in another look, it is a finish, not a look.
 
 `halyard-film`, `creative-director` and `motion-editor` belong to the older RecipeFix product films (`mk film`). Their truth rules still hold; their voice and look have been replaced by the methods above.
 
@@ -51,7 +55,8 @@ Write these down. If one is weak, the film will be too.
 3. **What a stranger must be able to say back** afterwards, two to four things. In an episode this is `UNDERSTAND`.
 4. **What it assumes.** Every word, object or joke that needs an earlier video, an app or a kitchen. Set each one up on screen, or cut it. "I need a cloud" means nothing until we have seen what the cloud is for.
 5. **The facts**, each with its source opened, in a facts file. Nothing goes in from memory.
-6. **What similar videos do**, from looking at three. That is the floor, and what they all share is what to avoid.
+6. **What is working now.** `python packages/marketing/trends.py --for SHOW` prints it. No report, or one older than ten days: use `trend-scout` first. Take the shape of a trend, never its joke or its song.
+7. **What similar videos do**, from looking at three. That is the floor, and what they all share is what to avoid.
 
 ## 3. Its own voice and its own sound
 

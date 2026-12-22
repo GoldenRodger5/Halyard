@@ -6,6 +6,7 @@ Codex may show you only the names of the skills, so here is what they are for. O
 
 | Job | Skill |
 |---|---|
+| What is trending, or "how do we go viral" | `trend-scout` |
 | Any video, or "make this one look or sound better" | `video-studio`, then the one it names |
 | Characters, Pip, an episode, a new world | `animated-series` |
 | Demo, trailer, carousel or post for an app; learning an app | `app-brand` |
