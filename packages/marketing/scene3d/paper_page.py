@@ -13,10 +13,11 @@ import math
 import random
 import re
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H = 2400, 3400
 PHOTO, LEFT, RIGHT = 760, 300, 1490
+PITCH = 146  # between the ruled lines of a card
 PAPER, INK, QUIET, RED = (250, 243, 230), (39, 34, 30), (112, 98, 86), (178, 44, 22)
 FRAC = {'¼': '1/4', '½': '1/2', '¾': '3/4', '⅜': '3/8'}
 
@@ -128,6 +129,68 @@ class Page:
             if k.startswith(step + '.') and phrase in text:
                 return self.box(k, phrase)
         raise KeyError(f'{phrase!r} is not on one line of {step}')
+
+
+class Card(Page):
+    """An old typed recipe card: ruled stock, uneven keys, and the marks of a kitchen."""
+
+    def __init__(self, data, fonts):
+        self.where, self.fonts = {}, fonts
+        r = random.Random(data.get('seed', 5))
+        im = Image.new('RGB', (W, H), (243, 229, 199))
+        # Age: the edges yellow, and the stock is mottled.
+        age = Image.effect_noise((W // 9, H // 9), 46).resize((W, H), Image.BICUBIC)
+        im = Image.composite(im, Image.new('RGB', (W, H), (232, 212, 172)), age)
+        edge = Image.new('L', (W // 8, H // 8), 90)
+        ImageDraw.Draw(edge).rounded_rectangle([14, 14, W // 8 - 14, H // 8 - 14], 20, fill=0)
+        edge = edge.filter(ImageFilter.GaussianBlur(12)).resize((W, H), Image.BICUBIC)
+        im.paste((186, 146, 92), (0, 0), edge)
+        d = ImageDraw.Draw(im)
+        for i in range(20):
+            y = 520 + i * PITCH
+            d.line([(110, y + 30), (W - 110, y + 30)], fill=(176, 194, 196), width=4)
+        d.line([(110, 382), (W - 110, 382)], fill=(196, 92, 74), width=7)
+        title, body, small = Type(fonts['type'], 210), Type(fonts['type'], 98), Type(fonts['type'], 98)
+        self.body, self.small, self.r = body, small, r
+        self.mark('title', title, d, 180, 322, data['title'], INK)
+        y = 520
+        for line in data['ingredients']:
+            self.mark(line['id'], body, d, 180, y, line['text'], INK)
+            y += PITCH
+        y += PITCH
+        for step in data['steps']:
+            for i, line in enumerate(wrap(small, step['text'], W - 400)):
+                self.mark(f"{step['id']}.{i}", small, d, 180, y, line, INK)
+                y += PITCH
+            y += step.get('gap', 0) * PITCH
+        self.image = self.stain(im, data.get('stains', []))
+
+    def mark(self, key, t, d, x, y, text, fill):
+        """Typed one key at a time: some strike harder, and none sit quite level."""
+        self.where[key] = (t, x, y, text)
+        for i, c in enumerate(text):
+            k = self.r.uniform(0, 34)
+            d.text((x + t.f.getlength(text[:i]), y + self.r.choice([-2, -1, 0, 0, 0, 1, 2])), c, font=t.f, fill=tuple(round(v + k) for v in fill), anchor='ls')
+
+    @staticmethod
+    def stain(im, stains):
+        for n, (x, y, size, kind) in enumerate(stains):
+            r = random.Random(n + 3)
+            m = Image.new('L', (size * 2, size * 2), 0)
+            d = ImageDraw.Draw(m)
+            ph, k = [r.uniform(0, 6) for _ in range(3)], 0.008 if kind == 'ring' else 0.06
+            rim = [(size + size * 0.8 * (1 + k * math.sin(3 * a + ph[0]) + k * 0.6 * math.sin(7 * a + ph[1])) * math.cos(a), size + size * 0.8 * (1 + k * math.sin(2 * a + ph[2]) + k * 0.6 * math.sin(5 * a)) * math.sin(a)) for a in (i * math.tau / 90 for i in range(90))]
+            if kind == 'ring':
+                d.line(rim + rim[:2], fill=105, width=max(6, size // 16))
+                m = Image.blend(m, m.filter(ImageFilter.GaussianBlur(size // 18)), 0.6)
+                colour = (122, 78, 38)
+            else:
+                d.polygon(rim, fill=70)
+                d.line(rim + rim[:2], fill=112, width=8)
+                m = m.filter(ImageFilter.GaussianBlur(5))
+                colour = (170, 118, 52)
+            im.paste(colour, (x - size, y - size), m)
+        return im
 
 
 def wobble(pts, seed, amount=3.0):

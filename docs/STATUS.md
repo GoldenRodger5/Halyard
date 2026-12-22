@@ -8,7 +8,7 @@ Joins the app plan, play-along and 3D demo branches into one. `AGENTS.md` and `.
 
 ## December 22: RecipeFix demo film (branch `claude/project-thread-tfbx8y`, on top of `pip-learns-to-cook`, not merged)
 
-`mk app-film` cuts 3D shots with the recorded app, decisions §600 to §602. First use: a 35 second RecipeFix demo where a red pen edits a printed recipe as the app is tapped. Not posted. Next: the owner watches it.
+`mk app-film` cuts 3D shots with the recorded app, decisions §600 to §602. First use: a 35 second RecipeFix demo where a red pen edits a printed recipe as the app is tapped. The owner asked for a woman's voice, new sound and a better recipe: a second version (a typed banana bread card, one real recorded result) is at rough cut (§603). Not posted.
 
 ## December 22: any app, and Pip episode 1 (branch `pip-learns-to-cook`, not merged)
 

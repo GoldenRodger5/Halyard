@@ -15,7 +15,7 @@ First time on a machine: `packages/marketing/scene3d/setup.sh`. It installs Blen
 |---|---|---|
 | Characters with a problem: an episode, a mascot, a joke, a history | 3D scenes from code | `animated-series` |
 | Shows a web app working | Record the real app, cut it with captions, voice and sound: `mk app-record`, `mk app-demo` | `app-brand` |
-| The hero demo, where the app stands for a real object (a page, a map, a shelf) | 3D shots of the object cut with the recorded app: `mk app-film` | `app-brand` |
+| The hero demo, where the app stands for a real object (a page, a map, a shelf) | 3D shots of the object cut with the recorded app: `mk app-film`. Set `band` in the film script so it does not share another app's music | `app-brand` |
 | The viewer plays along: a riddle, a wall of words, a ladder | `mk app-play` | `app-brand` |
 | Mostly a camera through one picture, a phone screen, paper, fire, type | A page that draws itself for any second: `mk app-page` | below |
 | Carousel or single picture | `mk app-slides` | `app-brand` |

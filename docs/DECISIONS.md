@@ -14422,6 +14422,10 @@ RecipeFix edits a recipe, so its film has a printed recipe on a table and a red 
 
 The owner found the narration monotone. Directed lines with real pauses run about a third longer than flat ones, so the RecipeFix film was given three more seconds. A 3D shot now carries `drawn` (when it starts on its own render clock) and can sit later in the film; a phone shot can hold a still moment of the recording (`holds`); the pen's sounds move with their shot. `quiet` drops the band to one soft chord before the line that matters. Rejected: speeding the voice up to fit the picture, and `loudnorm` on the finished mix, which can lift the music in a pause and undo it. The mix gets one gain and a limiter.
 
+## §603 · Each film picks its own band, and a typed card can stand in for a cookbook page
+
+The owner noticed every demo sharing one voice and one background. `band` in a film script now picks what plays (`kitchen` or `guitar`), and the narrator is chosen per app. `paper_page.Card` draws an old typed recipe card. It is typed, not handwritten, because RecipeFix does not promise to read handwriting. Rough cuts draw every second 3D frame at half size, so the owner can react before the full render.
+
 ## §593 · The animation lane is a skill, and characters are outlines
 
 The owner loved Pip episode 1 and asked that the method not be forgotten and work for other characters, looks and apps. `animated-series` holds the method: story engine, writing rules, acting rules, order of work, critique. A character is a subclass of `Egg` with its own outline, a series has its own set file, and `--look` changes the finish. Proved with `sample_ledge.py`, which shares nothing with the kitchen. Rejected: a generic scene format, for the reason in §591. Known limit: a full episode still takes hours to draw on four cores.
@@ -14450,18 +14454,18 @@ The owner found the narration flat in every film. `voice.py` now reads direction
 
 The first cut of the word histories film left the answer for the comments. The owner wanted a wait and then an explanation, so `think` counts down on screen and a rung can break off the ladder. This replaces the plan to test held-back answers first.
 
-## §603 · One copy of the skills, found by both Claude and Codex
+## §604 · One copy of the skills, found by both Claude and Codex
 
 Codex reads `.agents/skills` and `AGENTS.md`; Claude reads `.claude/skills` and `CLAUDE.md`. `.agents/skills` is a link to the Claude folder, so there is nothing to keep in step. Codex 0.179.0 listed the skills by name without their descriptions when run signed out, so `AGENTS.md` carries a short table of which skill does what. Rejected: a second copy of the skills, and a personal Codex setting that would have to be repeated on every machine.
 
-## §604 · Every show has a card, and a voice belongs to one show
+## §605 · Every show has a card, and a voice belongs to one show
 
 The owner noticed all the films shared one voice and one background sound. `scene3d/shows/` holds each show's voices and music. `new_show.py` will not start a show with a voice already taken at that pitch, and `check_film.py` fails a film that shares one.
 
-## §605 · Flatness is measured, clarity is asked
+## §606 · Flatness is measured, clarity is asked
 
 `check_film.py` measures melody, speed, loudness, pauses, interruptions, long shots, sources and delivery. Its limits come from takes the owner judged. All earlier films failed on loudness, because the mixer levels every line, so `LOUD` was added. Whether a stranger follows the story cannot be measured, so the check writes a packet (pictures, words, questions) for a reviewer who has not seen the script, and keeps the expected answers outside it. Rejected: letting the maker score their own film, which is how "I need a cloud" got through.
 
-## §606 · A page that draws itself is a method of its own
+## §607 · A page that draws itself is a method of its own
 
 `mk app-page` films any page with `seek(t)`. The PlantRant films were made this way in minutes with private scripts tied to one machine; this is the reusable form.
