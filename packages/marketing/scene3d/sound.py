@@ -205,7 +205,9 @@ def main():
     mix = Mix(ep.END)
     for i, (at, _) in enumerate(ep.LINES):
         x = read(os.path.join(voices, f'{i:02d}.wav'))
-        mix.put('voice', at, x * 0.115 / (np.sqrt((x[np.abs(x) > 0.02] ** 2).mean()) + 1e-9))
+        # Lines start equal, then LOUD (line number to decibels) makes a shout a shout and an aside an aside.
+        level = 0.115 * 10 ** (getattr(ep, 'LOUD', {}).get(i, 0) / 20)
+        mix.put('voice', at, x * level / (np.sqrt((x[np.abs(x) > 0.02] ** 2).mean()) + 1e-9))
     ep.score(mix, sys.modules[__name__])
     x = mix.finish()
     with wave.open(out, 'wb') as w:

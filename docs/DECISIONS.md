@@ -14449,3 +14449,19 @@ The owner found the narration flat in every film. `voice.py` now reads direction
 ## §599 · A riddle film gives the answer
 
 The first cut of the word histories film left the answer for the comments. The owner wanted a wait and then an explanation, so `think` counts down on screen and a rung can break off the ladder. This replaces the plan to test held-back answers first.
+
+## §603 · One copy of the skills, found by both Claude and Codex
+
+Codex reads `.agents/skills` and `AGENTS.md`; Claude reads `.claude/skills` and `CLAUDE.md`. `.agents/skills` is a link to the Claude folder, so there is nothing to keep in step. Codex 0.179.0 listed the skills by name without their descriptions when run signed out, so `AGENTS.md` carries a short table of which skill does what. Rejected: a second copy of the skills, and a personal Codex setting that would have to be repeated on every machine.
+
+## §604 · Every show has a card, and a voice belongs to one show
+
+The owner noticed all the films shared one voice and one background sound. `scene3d/shows/` holds each show's voices and music. `new_show.py` will not start a show with a voice already taken at that pitch, and `check_film.py` fails a film that shares one.
+
+## §605 · Flatness is measured, clarity is asked
+
+`check_film.py` measures melody, speed, loudness, pauses, interruptions, long shots, sources and delivery. Its limits come from takes the owner judged. All earlier films failed on loudness, because the mixer levels every line, so `LOUD` was added. Whether a stranger follows the story cannot be measured, so the check writes a packet (pictures, words, questions) for a reviewer who has not seen the script, and keeps the expected answers outside it. Rejected: letting the maker score their own film, which is how "I need a cloud" got through.
+
+## §606 · A page that draws itself is a method of its own
+
+`mk app-page` films any page with `seek(t)`. The PlantRant films were made this way in minutes with private scripts tied to one machine; this is the reusable form.

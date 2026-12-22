@@ -12,6 +12,7 @@ import type { AppPlayProps, ClimbFilm, Scene, WallFilm } from '../../video/app/A
 import type { GateCheck } from '../copyGate.js';
 import { REPO_ROOT } from '../runContext.js';
 import { FPS, check, continuityChecks, duration, humanTextProblems, openStudio, probe, renderStills, renderVideo } from '../studio.js';
+import { PYTHON } from './python.js';
 import { cutLogo, mist } from './art.js';
 import { inRepo, loadKit } from './kit.js';
 
@@ -169,7 +170,7 @@ export async function makePlay(scriptFile: string, outDir: string, stills?: numb
 
   const plan = path.join(s.dir, 'sound.json');
   writeFileSync(plan, JSON.stringify({ fps: FPS, frames, end, marks: starts, events, voice, clock: false, music: script.music ?? 'full', hush }));
-  if (!stills) execFileSync(process.env.HALYARD_PYTHON || 'python3', [path.join(REPO_ROOT, 'packages/marketing/scene3d/demo_sound.py'), plan, path.join(s.pub, 'mix.wav')], { stdio: 'inherit' });
+  if (!stills) execFileSync(PYTHON, [path.join(REPO_ROOT, 'packages/marketing/scene3d/demo_sound.py'), plan, path.join(s.pub, 'mix.wav')], { stdio: 'inherit' });
 
   const { look } = kit;
   await cutLogo(inRepo(kit, script.end.on === 'light' ? kit.logo.onLight : kit.logo.onDark), path.join(s.pub, 'app/logo.png'), kit.logo.lockup);

@@ -1,0 +1,50 @@
+{
+ "id": "pip",
+ "voices": {
+  "pip": [
+   "af_heart",
+   1.13
+  ],
+  "tin": [
+   "bm_fable",
+   1.08
+  ],
+  "sack": [
+   "am_onyx",
+   0.88
+  ],
+  "bruno": [
+   "bm_lewis",
+   1.02
+  ],
+  "pearl": [
+   "bf_emma",
+   1.1
+  ],
+  "gus": [
+   "bm_george",
+   0.96
+  ],
+  "chili": [
+   "am_fenrir",
+   0.94
+  ],
+  "medic": [
+   "af_sarah",
+   1.0
+  ],
+  "water": [
+   "am_adam",
+   1.04
+  ],
+  "shy": [
+   "am_liam",
+   1.04
+  ],
+  "nervous": [
+   "am_puck",
+   1.12
+  ]
+ },
+ "music": "plucked strings, marimba and celesta, comic, moves with the action"
+}

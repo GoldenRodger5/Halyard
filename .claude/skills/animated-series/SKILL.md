@@ -76,6 +76,8 @@ Setup is in `docs/PIP_3D_SPEC.md`.
 
 ## 6. Criticise it as other people
 
+First the measured checks and the reviewer who has not seen the script: section 5 of the `video-studio` skill. Start a new show with `new_show.py`, which gives it its own voices and music.
+
 Look at a contact sheet of the whole film, two frames a second, as each of these, and write down one complaint from each:
 
 1. A stranger with the sound off, thumb already moving. Do they know the problem by second three?

@@ -13,6 +13,7 @@ import { FPS, check, continuityChecks, humanTextProblems, openStudio, probe, ren
 import type { GateCheck } from '../copyGate.js';
 import { REPO_ROOT } from '../runContext.js';
 import type { AppFilmProps, FilmShot } from '../../video/app/AppFilm.js';
+import { PYTHON } from './python.js';
 import { cutLogo } from './art.js';
 import { inRepo, loadKit } from './kit.js';
 import type { Recording, Rect } from './record.js';
@@ -106,7 +107,7 @@ export async function makeFilm(scriptFile: string, outDir: string, stills: numbe
   });
   const plan = path.join(s.dir, 'sound.json');
   writeFileSync(plan, JSON.stringify({ seconds: script.seconds, end: script.end.at, cuts: script.shots.map((x) => x.from), taps: shots.flatMap((x) => (x.kind === 'phone' ? x.taps.map((t) => t.frame / FPS) : [])), edits: heard, quiet: script.quiet, voice }));
-  execFileSync(process.env.HALYARD_PYTHON || 'python3', [path.join(REPO_ROOT, 'packages/marketing/scene3d/film_sound.py'), plan, path.join(s.pub, 'mix.wav')], { stdio: 'inherit' });
+  execFileSync(PYTHON, [path.join(REPO_ROOT, 'packages/marketing/scene3d/film_sound.py'), plan, path.join(s.pub, 'mix.wav')], { stdio: 'inherit' });
 
   const { look } = kit;
   const font = (f: typeof look.display, name: string) => {

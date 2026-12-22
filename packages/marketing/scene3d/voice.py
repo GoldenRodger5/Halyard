@@ -1,6 +1,6 @@
 """Speak a script with a local voice, free and offline, and direct how it is said.
 
-    python voice.py lines.json OUT --model kokoro.onnx --voices voices.bin [--voice bm_george] [--pitch 1.0] [--listen WHISPER_DIR]
+    python voice.py lines.json OUT [--voice bm_george] [--pitch 1.0] [--listen WHISPER_DIR]
 
 lines.json is [["text", speed], ...], or ["text", speed, "voice", pitch] for a
 line somebody else says. Files come out as OUT/00.wav, 01.wav ...,
@@ -42,6 +42,7 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 from onnx import TensorProto, helper
 
+MODELS = os.environ.get('HALYARD_MODELS') or os.path.expanduser('~/.halyard-models')  # setup.sh fills it
 RATE = 24000
 FRAME = 600  # samples in one unit of phoneme length
 
@@ -84,6 +85,8 @@ def phrases(text):
                     raise ValueError(f'"{key}" is not a direction, in: {text}')
                 how[key] = value if key == 'end' else float(value)
         if said or i == 0:
+            if '{' in said:
+                raise ValueError(f'a direction goes at the start of a phrase, after a [silence], in: {text}')
             yield how, said, float(parts[i + 1]) if i + 1 < len(parts) else 0.0
 
 
@@ -187,8 +190,8 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument('lines')
     a.add_argument('out')
-    a.add_argument('--model', required=True)
-    a.add_argument('--voices', required=True)
+    a.add_argument('--model', default=os.path.join(MODELS, 'kokoro-v1.0.onnx'))
+    a.add_argument('--voices', default=os.path.join(MODELS, 'voices-v1.0.bin'))
     a.add_argument('--voice', default='af_heart')
     a.add_argument('--pitch', type=float, default=1.0)
     a.add_argument('--listen')

@@ -7,10 +7,10 @@ description: Write, record and verify Halyard narration with local, free tools. 
 
 ## Pipeline (all local, $0)
 1. Script lines, one idea per line, written to be heard: contractions, short sentences, numbers as spoken. No em dashes. No claim the picture does not show.
-2. Synthesis: macOS `say` (voice Samantha, rate 170) to aiff, then ffmpeg to 48 kHz stereo wav. No paid TTS. The delivery notes state that the voice is synthetic.
+2. Synthesis: `packages/marketing/scene3d/voice.py` (Kokoro, Apache 2.0, commercial use allowed). `scene3d/setup.sh` installs it and its voices. No paid TTS without the owner's yes. The macOS `say` voice in older films is retired. The delivery notes state that the voice is synthetic.
 3. Timing: each line's measured duration plus a fixed gap sets its scene length; the caption window equals the line window. Never stretch audio to fit a picture.
 4. Mix: lines placed on a single track at their scene starts; ffmpeg `loudnorm=I=-14:TP=-2:LRA=11`.
-5. Verification: `whisper-cli` (ggml-base.en) transcript of the FINAL mp4 audio, compared to the script (brand name written "RecipeFix" in the script is heard "recipe fix"; normalise before comparing). Word error rate must be at most 8 percent.
+5. Verification: `check_film.py --ears` (or `whisper-cli`, ggml-base.en) transcript of the FINAL mp4 audio, compared to the script (brand name written "RecipeFix" in the script is heard "recipe fix"; normalise before comparing). Word error rate must be at most 8 percent.
 
 ## Direct it
 
@@ -23,6 +23,14 @@ Read flat, a script sounds like a list. The owner heard that at once and called 
 - Two lines in a row should not have the same shape. If they do, cut words from one.
 - A word alone on a line comes out mumbled. Give it neighbours: "The lie is, [0.9] *posh*."
 - Run with `--listen` and fix every word the recogniser gets wrong. It finds mumbling, not dullness. A person has to hear the take, so say so when nobody has.
+
+## Which voice
+
+Each show and app has its own, on its card in `scene3d/shows/`. `new_show.py` and `check_film.py` refuse one that is taken. Kokoro's names say what they are: `a` American, `b` British, then `f` or `m`. Pitch 0.88 makes a speaker bigger, 1.13 smaller. Try three on the hardest line in the script, not on the first.
+
+## Measure it
+
+`check_voice.py VOICE lines.json` prints each line's speed, melody and loudness. Takes the owner called monotone swung 8 to 9 semitones in a line, directed ones 10.6 to 13. The mixer levels every line, so loud and quiet come from `LOUD` in the episode: +4 dB or more for a shout, -4 or less for an aside.
 
 ## Music under a voice
 

@@ -7,6 +7,7 @@ import { makeDemo } from './demo.js';
 import { makeFilm } from './film.js';
 import { checkKit, loadKit } from './kit.js';
 import { learnApp } from './learn.js';
+import { filmSeekPage } from './page.js';
 import { makePlay } from './play.js';
 import { record, type Walkthrough } from './record.js';
 import { makeDeck } from './slides.js';
@@ -19,6 +20,7 @@ export const APP_COMMANDS = `
  *   pnpm mk app-demo <demo.json> --out <dir>  cut a recording into a vertical demo film
  *   pnpm mk app-play <play.json> --out <dir> [--stills [frame,frame]]  a film the viewer plays along with; stills to check it first
  *   pnpm mk app-film <film.json> --out <dir>  cut 3D shots and the recorded app into one film (--stills 1,5.2 to look first)
+ *   pnpm mk app-page <page.html> --out <dir> [--sound mix.wav] [--stills 0,2.5]  film a page that draws itself for any second
  *   pnpm mk app-slides <deck.json> --out <dir>  render a carousel or a single post
  *   pnpm mk app-strategy <strategy.json> --out <dir> [--weeks 4] [--results results.json]  check a marketing plan, lay out its calendar, and move it by what the numbers say`;
 
@@ -64,6 +66,12 @@ export async function appCommand(cmd: string | undefined, rest: string[]): Promi
       const r = await makePlay(target, needOut(), i < 0 ? undefined : (rest[i + 1] ?? '').split(',').filter(Boolean).map(Number));
       for (const c of r.checks) console.log(`${c.passed ? 'pass' : 'FAIL'}  ${c.id}  ${c.detail}`);
       if (r.checks.some((c) => !c.passed)) process.exitCode = 1;
+      console.log(r.file);
+      return true;
+    }
+    case 'app-page': {
+      const flag = (name: string) => (rest.includes(name) ? rest[rest.indexOf(name) + 1] : undefined);
+      const r = await filmSeekPage(target, needOut(), { sound: flag('--sound'), stills: flag('--stills')?.split(',').map(Number) });
       console.log(r.file);
       return true;
     }

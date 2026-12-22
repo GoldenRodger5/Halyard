@@ -10,6 +10,7 @@ import path from 'node:path';
 import { FPS, check, continuityChecks, humanTextProblems, openStudio, probe, renderVideo } from '../studio.js';
 import type { GateCheck } from '../copyGate.js';
 import { REPO_ROOT } from '../runContext.js';
+import { PYTHON } from './python.js';
 import { cutLogo } from './art.js';
 import { inRepo, loadKit } from './kit.js';
 import type { Recording } from './record.js';
@@ -108,7 +109,7 @@ export async function makeDemo(scriptFile: string, outDir: string): Promise<{ fi
   const marks = [...new Set(script.lines.map((l) => mark(l.at).frame))];
   const plan = path.join(s.dir, 'sound.json');
   writeFileSync(plan, JSON.stringify({ fps: FPS, frames, end, marks, events: rec.events, voice, clock: script.clock, hush: script.lines.flatMap((l, i) => (l.hush ? [[starts[i]! / FPS, (starts[i + 1] ?? end) / FPS]] : [])) }));
-  execFileSync(process.env.HALYARD_PYTHON || 'python3', [path.join(REPO_ROOT, 'packages/marketing/scene3d/demo_sound.py'), plan, path.join(s.pub, 'mix.wav')], { stdio: 'inherit' });
+  execFileSync(PYTHON, [path.join(REPO_ROOT, 'packages/marketing/scene3d/demo_sound.py'), plan, path.join(s.pub, 'mix.wav')], { stdio: 'inherit' });
 
   const { look } = kit;
   mkdirSync(path.join(s.pub, 'app'), { recursive: true });
