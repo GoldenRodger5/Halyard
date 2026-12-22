@@ -65,7 +65,7 @@
  ],
  "oldloaf": [
   "am_santa",
-  1.0
+  0.92
  ],
  "ball": [
   "am_puck",
@@ -93,6 +93,62 @@
  ],
  "u_clay": [
   "bf_isabella",
+  1.0
+ ],
+ "oldbread": [
+  "am_eric",
+  0.82
+ ],
+ "baby": [
+  "af_bella",
+  1.28
+ ],
+ "grown": [
+  "bm_lewis",
+  0.78
+ ],
+ "peach": [
+  "bf_isabella",
+  0.98
+ ],
+ "banana": [
+  "am_michael",
+  0.9
+ ],
+ "rock": [
+  "am_fenrir",
+  0.86
+ ],
+ "steak": [
+  "bm_fable",
+  0.8
+ ],
+ "burnt": [
+  "am_onyx",
+  0.74
+ ],
+ "avo": [
+  "am_adam",
+  0.9
+ ],
+ "pit": [
+  "af_kore",
+  0.94
+ ],
+ "brit": [
+  "bm_daniel",
+  1.05
+ ],
+ "yank": [
+  "am_onyx",
+  1.04
+ ],
+ "germ": [
+  "am_puck",
+  1.26
+ ],
+ "both": [
+  "am_onyx",
   1.0
  ]
 }

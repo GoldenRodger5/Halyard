@@ -14493,3 +14493,15 @@ The owner heard the same background everywhere. He was right: scored on the audi
 ## §613 · A film gets one gain, never a levelling pass
 
 `mk app-page` finished its sound with single-pass `loudnorm`, which raises quiet lines and lowers shouts, undoing the acting. It now measures the film once and applies one gain and a limiter, as `film_sound.py` already did.
+
+## §614 · Sets are shared by file, and a film never imports another film
+
+Importing a film to borrow its fridge also loads that film's words and clock, so a half-recorded film broke an unrelated one. Anything two films use now has its own module: `lamp.py`, `cold.py`, `fruit.py`. Rejected: one growing `kitchen.py`, which every film would have to build and hide.
+
+## §615 · The banana does not hold a vape
+
+The approved idea was a guy who vapes. Apps limit tobacco and vaping content and the exact line for a cartoon is not something we can confirm, so he has no device: Pip accuses him and he says it is just his breath, which for a ripe banana is true. The joke survives and the risk does not.
+
+## §616 · No plucked strings
+
+The owner named the sound he was tired of: the plucked strings behind every Pip film. `check_film.py` now fails a show whose card or script has them, recorded or synthesised, unless the card quotes him asking for them. The cut paper clip lost its strumstick for a chugging harmonica, bass recorder and ocarina. Rejected: turning the strings down, which leaves the same soundtrack, only quieter.

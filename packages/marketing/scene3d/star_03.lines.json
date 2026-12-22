@@ -1,20 +1,149 @@
-[["Finally. [0.3] {pitch -1} Me time.", 0.88, "am_eric", 1.0],
- ["That's the *fridge*.", 0.92],
- ["It's a *spa*. [0.25] I'm here to stay *young*.", 0.90, "am_eric", 1.0],
- ["I feel... [0.3] *amazing*.", 0.70, "am_eric", 0.84],
- ["How do I look?", 0.74, "am_eric", 0.84],
- ["{pitch -1} ...*Experienced*.", 0.84],
- ["It's been *one day*!", 0.80, "am_eric", 0.84],
- ["The cold makes you go stale *faster*.", 0.92],
- ["Fresh bread is all *loose* and bendy inside.", 0.94],
- ["The cold makes it line *up*... [0.2] {pitch -1} and go *hard*.", 0.88],
- ["I *thought* my posture was better.", 0.76, "am_eric", 0.84],
- ["{range 1.3} *Heat* loosens it.", 0.92],
- ["{range 1.4, pitch 1} I'm *twenty*!", 0.94, "am_eric", 1.0],
- ["{pitch -1} For about ten *minutes*.", 0.88],
- ["So... counter, for a few days. [0.25] *Freezer*, for longer.", 0.92],
- ["The *freezer*. [0.5] {pitch -1} So... Botox.", 0.86, "am_eric", 1.0],
- ["How do I look?", 0.88, "am_eric", 1.0],
- ["*Surprised*.", 0.86],
- ["{range 0.7} I can't move my eyebrows.", 0.86, "am_eric", 1.0],
- ["Is it still... [0.4] {pitch -1} *2019*?", 0.72, "am_santa", 0.92]]
+[
+ {
+  "who": "bread",
+  "say": "Finally. Me time.",
+  "heat": 0.35,
+  "wpm": 110,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Dude. That's the fridge!",
+  "heat": 0.8,
+  "wpm": 195,
+  "db": 1
+ },
+ {
+  "who": "bread",
+  "say": "It's a spa! I'm here to stay young.",
+  "heat": 0.7,
+  "wpm": 195,
+  "db": 0
+ },
+ {
+  "who": "oldbread",
+  "say": "I feel amazing.",
+  "heat": 0.4,
+  "wpm": 85,
+  "db": -2
+ },
+ {
+  "who": "oldbread",
+  "say": "How do I look?",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Experienced.",
+  "heat": 0.4,
+  "wpm": 65,
+  "db": -1
+ },
+ {
+  "who": "oldbread",
+  "say": "It's been one day!",
+  "heat": 1.1,
+  "wpm": 190,
+  "db": 5
+ },
+ {
+  "who": "pip",
+  "say": "The cold makes you go stale faster!",
+  "heat": 0.9,
+  "wpm": 225,
+  "db": 2
+ },
+ {
+  "who": "pip",
+  "say": "Fresh bread is all loose and bendy inside.",
+  "heat": 0.7,
+  "wpm": 215,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "The cold lines it up, and it goes hard!",
+  "heat": 0.8,
+  "wpm": 215,
+  "db": 1
+ },
+ {
+  "who": "oldbread",
+  "say": "I thought my posture was better.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Quick! Heat loosens it!",
+  "heat": 1.05,
+  "wpm": 220,
+  "db": 4
+ },
+ {
+  "who": "bread",
+  "say": "I'm twenty! I'm twenty again!",
+  "heat": 1.1,
+  "wpm": 235,
+  "db": 5
+ },
+ {
+  "who": "pip",
+  "say": "For about ten minutes.",
+  "heat": 0.4,
+  "wpm": 135,
+  "db": -1
+ },
+ {
+  "who": "bread",
+  "say": "Put me back in!",
+  "heat": 1.15,
+  "wpm": 210,
+  "db": 6
+ },
+ {
+  "who": "pip",
+  "say": "Counter, for a few days. Freezer, for longer.",
+  "heat": 0.6,
+  "wpm": 195,
+  "db": 0
+ },
+ {
+  "who": "bread",
+  "say": "The freezer. So, Botox.",
+  "heat": 0.5,
+  "wpm": 115,
+  "db": -1
+ },
+ {
+  "who": "bread",
+  "say": "How do I look?",
+  "heat": 0.4,
+  "wpm": 170,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Surprised.",
+  "heat": 0.4,
+  "wpm": 70,
+  "db": -1
+ },
+ {
+  "who": "bread",
+  "say": "I can't move my eyebrows!",
+  "heat": 0.95,
+  "wpm": 200,
+  "db": 2
+ },
+ {
+  "who": "oldloaf",
+  "say": "Is it still twenty nineteen?",
+  "heat": 0.35,
+  "wpm": 95,
+  "db": -2
+ }
+]

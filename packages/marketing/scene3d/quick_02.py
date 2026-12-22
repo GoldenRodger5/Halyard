@@ -8,7 +8,8 @@ import bpy
 
 from kit import TAU, Cut, Mouths, box, clamp, empty, lathe, lerp, mat, settle, show, smooth, track, tube
 from cast import LEG, S, Egg, reach
-from episode_01 import Stage as First, blink, shiver
+from lamp import LampStage, sway
+from episode_01 import blink, shiver
 
 FPS = 24
 TITLE = 'The Spin Test'
@@ -17,7 +18,7 @@ LINES = [  # on the story clock; `cut` below sets when they are heard
     (0.75, 'One of you... has been in hot water.'),
     (3.90, 'It was him! It was him!'),
     (5.40, 'Only one way to find out.'),
-    (9.00, 'Freeze!'),
+    (9.00, 'Freeze! Nobody MOVE!'),
     (10.55, "I am frozen! I'm not moving!"),
     (12.65, "Your shell stopped. Your insides didn't!"),
     (15.15, "You're raw."),
@@ -31,54 +32,24 @@ LINES = [  # on the story clock; `cut` below sets when they are heard
 ]
 SPEAKERS = {1: 'raw', 4: 'raw', 7: 'boiled', 8: 'boiled', 13: 'raw'}
 say = Mouths('quick_02', LINES, SPEAKERS)
-PUNCH = {'hot', 'him', 'out', 'freeze', 'moving', 'shell', 'insides', 'raw', 'twelve', 'minutes', 'same', 'spin', 'stop', 'go', 'again', 'peel', 'guys', 'wrong'}
+PUNCH = {'hot', 'him', 'out', 'freeze', 'move', 'moving', 'shell', 'insides', 'raw', 'twelve', 'minutes', 'same', 'spin', 'stop', 'go', 'again', 'peel', 'guys', 'wrong'}
 NOTES = [(21.95, 26.45, [(21.95, 'On its side:'), (24.30, 'moves again = raw'), (25.10, 'stays still = boiled')])]
 
 X = -1.6
 SIDE = 1.12
 
 
-class Stage(First):
+class Stage(LampStage):
     def __init__(self):
         super().__init__()
         shell = lambda n: mat(n, (0.90, 0.80, 0.64), 0.42, sss=0.15, bump=(9, 0.07))
         self.raw, self.boiled = Egg('Raw', shell('raw')), Egg('Boiled', shell('boiled'))
         self.eggs += [self.raw, self.boiled]
-        g = self.lamp = empty('lamp', None, (X, -0.1, 4.75))
-        tin = mat('lamp tin', (0.10, 0.16, 0.13), 0.35, coat=0.6)
-        shade = lathe([(0.16, 0.0), (0.22, -0.10), (0.30, -0.28), (1.0, -0.92), (1.04, -0.92), (0.34, -0.24), (0.2, 0.04), (0, 0.06)], tin, g)
-        shade.data.materials.append(tin)
-        lathe([(0, -0.60), (0.20, -0.52), (0.23, -0.36), (0, -0.22)], mat('bulb', (1.0, 0.82, 0.50), 0.4, emit=14), g)
-        tube([(0, 0, 0), (0, 0, 5)], 0.03, mat('flex', (0.02, 0.02, 0.02), 0.6), g)
-        data = bpy.data.lights.new('beam', 'SPOT')
-        data.spot_size, data.spot_blend, data.shadow_soft_size, data.color = 1.75, 0.35, 0.16, (1.0, 0.80, 0.52)
-        self.beam = bpy.data.objects.new('beam', data)
-        bpy.context.scene.collection.objects.link(self.beam)
-        self.beam.parent, self.beam.location = g, (0, 0, -0.65)
 
     def only(self, *things):
         super().only(*things)
-        show(self.lamp, True)
         self.raw.show(self.raw in things)
         self.boiled.show(self.boiled in things)
-        self.room()
-
-    def room(self, lamp=1.0, swing=0.0, dark=1.0):
-        show(self.lamp, dark > 0.5)
-        """Everything off but the one bulb. `dark` 0 puts the kitchen lights back."""
-        self.k.light('day', to='night', u=dark, centre=(X, 0))
-        self.k.moon.hide_render = True
-        if dark > 0.5:
-            self.k.key.data.energy *= 0.16
-            self.k.fill.data.energy *= 0.5
-            self.k.bg.inputs[1].default_value *= 0.5
-        self.beam.data.energy = 1150 * lamp
-        self.lamp.rotation_euler = (0, swing, 0)
-        mat('bulb', None).node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 14 * lamp + 0.05
-
-
-def sway(t):
-    return 0.05 * math.sin(t * 1.9)
 
 
 def spot(side, **p):

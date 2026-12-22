@@ -189,11 +189,16 @@ Sources: Food Safety News: "USDA requires raw shell eggs to be washed before the
 Not to say: that an American should keep eggs on the counter.
 Question: Fridge or counter, and where are you from?
 
-## The other ingredients (scripts pitched, not approved)
+## The other ingredients (approved ideas, built as roughs)
 
-Full scripts and sources are in the ideas doc. In one line each:
+The words are in each film's `LINES`, the sources in its facts file.
 
-- **The Onion**, a toxic ex. A sharp knife and slow cuts mean fewer droplets. Chilling the onion first made more, so the common tip is the joke.
-- **The Chili**, who said "I'm mild". Milk beats water, and skim worked as well as whole.
-- **The Bread**, who retires to the fridge. The fridge stales bread faster; the freezer nearly stops it; toasting only helps while it is warm.
-- **The Banana** (ethylene), **The Steak** (myoglobin, not blood), **The Avocado** (the stone protects only what it touches).
+| Film | Star | Point | Last beat |
+|---|---|---|---|
+| `star_01` The Onion | a toxic ex | broken cells make the gas; sharp knife, slow cuts | "u up?" from Garlic |
+| `star_02` The Chili | a heartthrob | milk beats water; the burn is an alarm, not heat | the chill green pepper |
+| `star_03` The Bread | a spa guest | the fridge stales bread faster, the freezer nearly stops it | a loaf from 2019 |
+| `star_04` The Banana | a laid-back guy | ethylene ripens his neighbours; use it, in a paper bag | a second bunch |
+| `star_05` The Steak | a suspect | it is water and myoglobin, not blood | the well-done one: "They said medium" |
+| `star_06` The Avocado | clingy | air browns him, the pit covers one spot, wrap him tight | the pit moves out and grows |
+| `star_07` Fridge or Counter | two eggs, one ocean | washing takes off the coat, so American eggs stay cold | "Character." |

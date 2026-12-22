@@ -1,0 +1,156 @@
+[
+ {
+  "who": "baby",
+  "say": "When I grow up, I wanna be a,",
+  "heat": 0.7,
+  "wpm": 200,
+  "db": 1
+ },
+ {
+  "who": "grown",
+  "say": "I have a mortgage.",
+  "heat": 0.35,
+  "wpm": 100,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "He was a baby! Ten seconds ago!",
+  "heat": 1.1,
+  "wpm": 235,
+  "db": 5
+ },
+ {
+  "who": "peach",
+  "say": "My knees!",
+  "heat": 1.0,
+  "wpm": 130,
+  "db": 4
+ },
+ {
+  "who": "pip",
+  "say": "Where is that coming from?",
+  "heat": 0.5,
+  "wpm": 170,
+  "db": -1
+ },
+ {
+  "who": "banana",
+  "say": "Heyyy.",
+  "heat": 0.4,
+  "wpm": 70,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Are you vaping?",
+  "heat": 1.1,
+  "wpm": 210,
+  "db": 5
+ },
+ {
+  "who": "banana",
+  "say": "That's just my breath, bro.",
+  "heat": 0.4,
+  "wpm": 140,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "It's a gas! It's called ethylene.",
+  "heat": 0.75,
+  "wpm": 215,
+  "db": 1
+ },
+ {
+  "who": "pip",
+  "say": "And it tells every fruit around him to ripen. Now!",
+  "heat": 0.95,
+  "wpm": 225,
+  "db": 2
+ },
+ {
+  "who": "banana",
+  "say": "I just tell people to grow up.",
+  "heat": 0.4,
+  "wpm": 140,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Out of the bowl! Goodbye!",
+  "heat": 1.05,
+  "wpm": 220,
+  "db": 5
+ },
+ {
+  "who": "banana",
+  "say": "Cold, man.",
+  "heat": 0.35,
+  "wpm": 95,
+  "db": -2
+ },
+ {
+  "who": "rock",
+  "say": "I'm never going to be ready.",
+  "heat": 0.6,
+  "wpm": 140,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "Tacos are in two days!",
+  "heat": 1.1,
+  "wpm": 225,
+  "db": 5
+ },
+ {
+  "who": "pip",
+  "say": "Hey. Breath guy.",
+  "heat": 0.4,
+  "wpm": 110,
+  "db": -2
+ },
+ {
+  "who": "pip",
+  "say": "One ripe banana. One paper bag. Fold it shut!",
+  "heat": 0.75,
+  "wpm": 190,
+  "db": 2
+ },
+ {
+  "who": "banana",
+  "say": "So, what do you do?",
+  "heat": 0.4,
+  "wpm": 150,
+  "db": -1
+ },
+ {
+  "who": "rock",
+  "say": "I'm hard to get to know.",
+  "heat": 0.4,
+  "wpm": 120,
+  "db": -1
+ },
+ {
+  "who": "rock",
+  "say": "I'm ready.",
+  "heat": 0.45,
+  "wpm": 85,
+  "db": 1
+ },
+ {
+  "who": "banana",
+  "say": "Heyyy.",
+  "heat": 0.55,
+  "wpm": 65,
+  "db": 1
+ },
+ {
+  "who": "pip",
+  "say": "Oh, no.",
+  "heat": 0.4,
+  "wpm": 80,
+  "db": -1
+ }
+]
