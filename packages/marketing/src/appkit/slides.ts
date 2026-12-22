@@ -3,7 +3,7 @@ import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { AppSlide } from '../../video/app/AppSlides.js';
 import { humanTextProblems, openStudio, renderStills } from '../studio.js';
-import { cutOut } from './art.js';
+import { cutLogo, cutOut } from './art.js';
 import { inRepo, loadKit } from './kit.js';
 
 export interface DeckScript {
@@ -41,13 +41,16 @@ export async function makeDeck(scriptFile: string, outDir: string): Promise<stri
     return name;
   };
   // Logos and scenes come on a flat ground; both have to sit on a new one.
-  const cut = async (file: string, id: string, everywhere: boolean) => {
+  const cut = async (id: string, file: string, how: (from: string, to: string) => Promise<string>) => {
     mkdirSync(path.join(s.pub, 'app'), { recursive: true });
-    return `app/${await cutOut(inRepo(kit, file), path.join(s.pub, 'app', `${id}-cut.png`), everywhere)}`;
+    return `app/${await how(inRepo(kit, file), path.join(s.pub, 'app', `${id}-cut.png`))}`;
   };
-  const logos = { 'logo.onDark': await cut(kit.logo.onDark, 'logo.onDark', kit.logo.lockup), 'logo.onLight': await cut(kit.logo.onLight, 'logo.onLight', kit.logo.lockup) };
+  const logo = (from: string, to: string) => cutLogo(from, to, kit.logo.lockup);
+  const logos = { 'logo.onDark': await cut('logo.onDark', kit.logo.onDark, logo), 'logo.onLight': await cut('logo.onLight', kit.logo.onLight, logo) };
   const scenes = new Map<string, string>();
-  for (const x of deck.slides) if (x.layout === 'shelf' && !scenes.has(x.image) && kit.images[x.image]) scenes.set(x.image, await cut(kit.images[x.image]!.file, x.image, false));
+  for (const x of deck.slides) {
+    if (x.layout === 'shelf' && !scenes.has(x.image) && kit.images[x.image]) scenes.set(x.image, await cut(x.image, kit.images[x.image]!.file, (from, to) => cutOut(from, to, false)));
+  }
   const image = (id: string) => {
     if (id === 'logo.onDark' || id === 'logo.onLight') return logos[id];
     const found = kit.images[id];

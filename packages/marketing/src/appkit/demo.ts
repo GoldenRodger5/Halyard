@@ -10,7 +10,7 @@ import path from 'node:path';
 import { FPS, check, continuityChecks, humanTextProblems, openStudio, probe, renderVideo } from '../studio.js';
 import type { GateCheck } from '../copyGate.js';
 import { REPO_ROOT } from '../runContext.js';
-import { cutOut } from './art.js';
+import { cutLogo } from './art.js';
 import { inRepo, loadKit } from './kit.js';
 import type { Recording } from './record.js';
 
@@ -28,8 +28,14 @@ export interface DemoScript {
     voice?: string;
     /** Size of the camera beat, 1.07 at most. */
     zoom?: number;
+    /** Go right up to what the mark points at and stay until the next line. For showing a thing, not for reading a screen. */
+    lean?: number;
   }>;
-  end: { image: string; line: string; voice?: string; seconds: number };
+  /** Put captions in a band above a light or busy app instead of over it. */
+  layout?: 'over' | 'above';
+  /** Show the fingertip. Leave it off when the app is typed into. */
+  showTaps?: boolean;
+  end: { on?: 'light' | 'dark'; image: string; line: string; voice?: string; seconds: number };
 }
 
 export async function makeDemo(scriptFile: string, outDir: string): Promise<{ file: string; checks: GateCheck[] }> {
@@ -57,7 +63,7 @@ export async function makeDemo(scriptFile: string, outDir: string): Promise<{ fi
   const starts = script.lines.map((l) => mark(l.at).frame + (l.after ?? 0));
   const captions = script.lines.map((l, i) => ({
     // The first line is already on screen when the film starts: that frame is the cover.
-    from: i === 0 ? -14 : starts[i]!,
+    from: i === 0 ? -(l.caption.split(' ').length * 2 + 14) : starts[i]!,
     to: starts[i + 1] ?? end,
     text: l.caption,
     hot: l.hot,
@@ -68,7 +74,13 @@ export async function makeDemo(scriptFile: string, outDir: string): Promise<{ fi
   const camera: Array<{ frame: number; x: number; y: number; zoom: number }> = [{ frame: 0, x: 0.5, y: 0.5, zoom: 1 }];
   script.lines.forEach((l, i) => {
     const r = mark(l.at).rect;
+    const x = r ? (r.x + r.width / 2) / rec.viewport.width : 0.5;
     const y = r ? (r.y + r.height / 2) / rec.viewport.height : 0.5;
+    if (l.lean) {
+      const until = (starts[i + 1] ?? end) - 1;
+      camera.push({ frame: Math.max(starts[i]!, camera[camera.length - 1]!.frame + 1), x, y, zoom: 1 }, { frame: starts[i]! + 14, x, y, zoom: l.lean }, { frame: until - 9, x, y, zoom: l.lean + 0.05 }, { frame: until, x, y, zoom: 1 });
+      return;
+    }
     const zoom = Math.min(l.zoom ?? 1.03, 1.07);
     for (const [after, z] of [[0, 1], [5, zoom], [22, 1]] as const) {
       const frame = starts[i]! + after;
@@ -93,14 +105,20 @@ export async function makeDemo(scriptFile: string, outDir: string): Promise<{ fi
 
   const { look } = kit;
   mkdirSync(path.join(s.pub, 'app'), { recursive: true });
-  await cutOut(inRepo(kit, kit.logo.onDark), path.join(s.pub, 'app/logo.png'), true);
+  await cutLogo(inRepo(kit, script.end.on === 'light' ? kit.logo.onLight : kit.logo.onDark), path.join(s.pub, 'app/logo.png'), kit.logo.lockup);
   const font = (f: typeof look.display, name: string) => ({ ...f, file: put(inRepo(kit, f.file), `app/${name}${path.extname(f.file)}`) });
   const props = {
     look: { display: font(look.display, 'display'), accent: font(look.accent, 'accent'), ink: look.ink, paper: look.paper, hot: look.hot },
     footage: { dir: 'footage', frames: rec.frames, ...rec.viewport },
     camera,
     captions,
+    layout: script.layout ?? 'over',
+    taps: script.showTaps
+      ? rec.events.flatMap((e) => (e.kind === 'tap' && e.rect ? [{ frame: e.frame, x: (e.rect.x + e.rect.width / 2) / rec.viewport.width, y: (e.rect.y + e.rect.height / 2) / rec.viewport.height }] : []))
+      : [],
     end: {
+      on: script.end.on ?? 'dark',
+      ...(kit.logo.lockup ? {} : { name: kit.name }),
       from: end,
       image: put(inRepo(kit, kit.images[script.end.image]!.file), 'app/end.jpg'),
       logo: 'app/logo.png',

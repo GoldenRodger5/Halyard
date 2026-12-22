@@ -26,6 +26,13 @@ function ground(d: Buffer, w: number, h: number): number[] | null {
   return solid.filter((a) => apart(d, a, c) < 16).length > edge.length * 0.55 ? c : null;
 }
 
+export async function cutLogo(file: string, out: string, lockup: boolean): Promise<string> {
+  // A bare mark is an app icon. Its plate is part of it.
+  if (lockup) return cutOut(file, out, true);
+  await sharp(file, { density: 300 }).png().toFile(out);
+  return path.basename(out);
+}
+
 /**
  * Removes a flat background. `everywhere` also clears it inside letters, which
  * is right for a logo and wrong for a white fridge on a white wall.

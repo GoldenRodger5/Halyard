@@ -70,7 +70,8 @@ const Note: React.FC<{ look: SlideLook; children: React.ReactNode; colour: strin
 );
 
 const Backdrop: React.FC<{ image: string; focus?: string }> = ({ image, focus = '50% 50%' }) => (
-  <Img src={staticFile(image)} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', objectPosition: focus }} />
+  // A little oversize: painted scenes often end in a pale edge.
+  <Img src={staticFile(image)} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', objectPosition: focus, transform: 'scale(1.06)' }} />
 );
 
 const Climb: React.FC<{ look: SlideLook; s: Extract<AppSlide, { layout: 'climb' }>; w: number; h: number }> = ({ look, s, w, h }) => {

@@ -50,6 +50,14 @@ export interface Recording {
   events: RecordedEvent[];
 }
 
+/** Scrolls whatever scrolls: the page, or the tallest scrolling box on it, which is where React Native Web puts the screen. */
+const SCROLL = `(d) => {
+  const root = document.scrollingElement;
+  const boxes = [...document.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.clientHeight > 200);
+  const box = root && root.scrollHeight > root.clientHeight + 4 ? root : boxes.sort((a, b) => b.clientHeight - a.clientHeight)[0];
+  box?.scrollBy({ top: d, behavior: 'instant' });
+}`;
+
 const STEP_ANIMATIONS = `(ms) => {
   for (const a of document.getAnimations({ subtree: true })) {
     if (a.playState === 'finished' || a.playState === 'idle') continue;
@@ -120,7 +128,7 @@ export async function record(walk: Walkthrough, outDir: string): Promise<Recordi
       for (let i = 1; i <= n; i++) {
         const u = i / n;
         const to = step.by * u * u * (3 - 2 * u);
-        await page.evaluate((d) => window.scrollBy({ top: d, behavior: 'instant' }), to - done);
+        await page.evaluate(`(${SCROLL})(${to - done})`);
         done = to;
         await film(ms / 1000);
       }
