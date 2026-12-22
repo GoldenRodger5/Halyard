@@ -232,7 +232,7 @@ def packet(r, f, film, out, ears):
             if t - cuts[-1] >= .8:
                 cuts.append(max(0.0, t - .1))
         for t, u in zip(cuts, cuts[1:] + [length]):  # what comes out of the speaker, music and all
-            heard.append(f'{t:.0f} to {u:.0f} s: {hear(a[int(t * 24000):int(u * 24000)])}')
+            heard.append(f'{t:.0f} to {u:.0f} s: {hear(a[int(t * 24000):int((u + .3) * 24000)])}')
     else:
         heard = [f'{a:.1f} s: {t}' for a, t in sorted(zip(f['starts'], f['said']))]
     open(os.path.join(out, 'heard.txt'), 'w').write('\n'.join(heard) + '\n')
