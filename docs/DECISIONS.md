@@ -14410,6 +14410,18 @@ An episode file holds its own shots; the JSON scene plan in the first spec was d
 
 Episode 2 was written to open on empty shells, which only worked after episode 1. It now opens from the bottom of a bowl with "Four egg whites. There are five of us." Most people will meet the series in the middle, so no opening may depend on an earlier episode. The other characters share the eggs' face code (`Egg.radius`, `Egg.skin`), so a new character is a new outline, not a new rig. Silent cuts are timed by word length and are not a judgment of the final pace.
 
+## §600 · A demo can cut between the app and the object the app stands for
+
+RecipeFix edits a recipe, so its film has a printed recipe on a table and a red pen that makes the same edits the app just made. `scene3d/paper_page.py` lays out the page and turns edits into timed strokes, `page_film.py` films it in Blender with a real pen and shadow, and `mk app-film` cuts those shots with the recorded app. The app plays on a phone drawn once as a still from straight above, so the screen stays exactly as sharp as it was recorded. Rejected: rendering the phone in 3D every frame, which blurs the interface and costs ten seconds a frame. The pen writes only words from a recorded result, and a wait that was cut is said on screen.
+
+## §601 · An app that needs an account or a paid answer is filmed through its own test harness
+
+`filmPage` films a page somebody else opened. RecipeFix's harness serves a stored real result, so the film shows the real interface with no model call, no account and no production write. The film says the result is recorded.
+
+## §602 · The voice sets the length of a shot, and 3D shots are recut without drawing them again
+
+The owner found the narration monotone. Directed lines with real pauses run about a third longer than flat ones, so the RecipeFix film was given three more seconds. A 3D shot now carries `drawn` (when it starts on its own render clock) and can sit later in the film; a phone shot can hold a still moment of the recording (`holds`); the pen's sounds move with their shot. `quiet` drops the band to one soft chord before the line that matters. Rejected: speeding the voice up to fit the picture, and `loudnorm` on the finished mix, which can lift the music in a pause and undo it. The mix gets one gain and a limiter.
+
 ## §593 · The animation lane is a skill, and characters are outlines
 
 The owner loved Pip episode 1 and asked that the method not be forgotten and work for other characters, looks and apps. `animated-series` holds the method: story engine, writing rules, acting rules, order of work, critique. A character is a subclass of `Egg` with its own outline, a series has its own set file, and `--look` changes the finish. Proved with `sample_ledge.py`, which shares nothing with the kitchen. Rejected: a generic scene format, for the reason in §591. Known limit: a full episode still takes hours to draw on four cores.

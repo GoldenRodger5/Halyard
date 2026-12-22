@@ -16,6 +16,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chromium, type Page } from 'playwright';
 
+/** A browser already on this machine. */
+const CHROME = process.env.HALYARD_CHROME || process.env.CHROME;
+
 export type Step =
   | { do: 'goto'; url: string }
   /** Let time pass without filming, for example while a page loads. */
@@ -26,6 +29,10 @@ export type Step =
   /** Backspace over what is there, for a word the app turned down. */
   | { do: 'erase'; target: string; letters: number; perKey?: number }
   | { do: 'scroll'; by: number; seconds: number }
+  /** Bring an element to a height on screen (0 top, 1 bottom). No seconds means it is not filmed. */
+  | { do: 'show'; target: string; at?: number; seconds?: number }
+  /** Let unfilmed time pass until something is on screen. */
+  | { do: 'wait'; target: string; seconds?: number }
   /** Name this moment, and note where an element is, for the edit. */
   | { do: 'mark'; name: string; focus?: string };
 
@@ -71,10 +78,7 @@ const STEP_ANIMATIONS = `(ms) => {
 }`;
 
 export async function record(walk: Walkthrough, outDir: string): Promise<Recording> {
-  const fps = walk.fps ?? 30;
-  const ms = 1000 / fps;
-  mkdirSync(outDir, { recursive: true });
-  const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+  const browser = await chromium.launch(CHROME ? { executablePath: CHROME } : {});
   const context = await browser.newContext({
     viewport: { width: walk.viewport.width, height: walk.viewport.height },
     deviceScaleFactor: walk.viewport.scale,
@@ -82,7 +86,20 @@ export async function record(walk: Walkthrough, outDir: string): Promise<Recordi
     hasTouch: true,
     colorScheme: walk.dark ? 'dark' : 'light',
   });
-  const page = await context.newPage();
+  const recording = await filmPage(await context.newPage(), walk, outDir);
+  await browser.close();
+  return recording;
+}
+
+/**
+ * The same, on a page somebody else opened. An app that needs an account or a
+ * paid answer usually has a test harness that supplies recorded ones: open the
+ * page with that, then film it with this.
+ */
+export async function filmPage(page: Page, walk: Walkthrough, outDir: string): Promise<Recording> {
+  const fps = walk.fps ?? 30;
+  const ms = 1000 / fps;
+  mkdirSync(outDir, { recursive: true });
   const events: RecordedEvent[] = [];
   let frame = 0;
   page.on('pageerror', (e) => events.push({ frame, kind: 'error', name: e.message.slice(0, 200) }));
@@ -101,15 +118,41 @@ export async function record(walk: Walkthrough, outDir: string): Promise<Recordi
       frame++;
     }
   };
+  const settle = async (seconds: number, until?: () => Promise<boolean>) => {
+    for (let i = 0; i < seconds * 10; i++) {
+      if (await until?.()) return true;
+      await page.clock.runFor(100);
+      await page.evaluate(`(${STEP_ANIMATIONS})(100)`);
+      await page.waitForTimeout(40);
+    }
+    return !until;
+  };
+  const glide = async (by: number, seconds: number) => {
+    const n = Math.round(seconds * fps);
+    let done = 0;
+    for (let i = 1; i <= n; i++) {
+      const u = i / n;
+      const to = by * u * u * (3 - 2 * u);
+      await page.evaluate(`(${SCROLL})(${to - done})`);
+      done = to;
+      await film(ms / 1000);
+    }
+  };
   const find = (p: Page, target: string) => p.locator(target).filter({ visible: true }).first();
 
   for (const step of walk.steps) {
     if (step.do === 'goto') await page.goto(step.url, { waitUntil: 'load' });
-    else if (step.do === 'settle') {
-      for (let i = 0; i < step.seconds * 10; i++) {
-        await page.clock.runFor(100);
-        await page.evaluate(`(${STEP_ANIMATIONS})(100)`);
-        await page.waitForTimeout(40);
+    else if (step.do === 'settle') await settle(step.seconds);
+    else if (step.do === 'wait') {
+      if (!(await settle(step.seconds ?? 60, () => find(page, step.target).isVisible()))) throw new Error(`never appeared: ${step.target}`);
+    } else if (step.do === 'show') {
+      const r = await find(page, step.target).boundingBox();
+      if (!r) throw new Error(`nothing to show: ${step.target}`);
+      const by = r.y - (step.at ?? 0.3) * walk.viewport.height;
+      if (step.seconds) await glide(by, step.seconds);
+      else {
+        await page.evaluate(`(${SCROLL})(${by})`);
+        await settle(0.5);
       }
     } else if (step.do === 'hold') await film(step.seconds);
     else if (step.do === 'tap') {
@@ -134,22 +177,12 @@ export async function record(walk: Walkthrough, outDir: string): Promise<Recordi
         await page.keyboard.press('Backspace');
         await film(step.perKey ?? 0.05);
       }
-    } else if (step.do === 'scroll') {
-      const n = Math.round(step.seconds * fps);
-      let done = 0;
-      for (let i = 1; i <= n; i++) {
-        const u = i / n;
-        const to = step.by * u * u * (3 - 2 * u);
-        await page.evaluate(`(${SCROLL})(${to - done})`);
-        done = to;
-        await film(ms / 1000);
-      }
-    } else if (step.do === 'mark') {
+    } else if (step.do === 'scroll') await glide(step.by, step.seconds);
+    else if (step.do === 'mark') {
       const rect = step.focus ? ((await find(page, step.focus).boundingBox()) ?? undefined) : undefined;
       events.push({ frame, kind: 'mark', name: step.name, rect });
     }
   }
-  await browser.close();
   const recording: Recording = { fps, frames: frame, viewport: walk.viewport, events };
   writeFileSync(path.join(outDir, 'recording.json'), JSON.stringify(recording, null, 1));
   console.log(`recorded ${frame} frames (${(frame / fps).toFixed(1)} s), ${events.filter((e) => e.kind === 'error').length} page errors`);

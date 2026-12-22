@@ -230,10 +230,10 @@ export interface RenderOptions {
   outDir?: string;
 }
 
-/** Render, then normalise loudness to −14 LUFS / −2 dBTP (video re-encoded once at CRF 17). */
 /** A browser already on this machine, for places that cannot download Remotion's own. */
-const BROWSER = process.env.HALYARD_CHROME || null;
+const BROWSER = process.env.HALYARD_CHROME || process.env.CHROME || null;
 
+/** Render, then normalise loudness to −14 LUFS / −2 dBTP (video re-encoded once at CRF 17). */
 export async function renderVideo(s: Studio, compositionId: string, props: Record<string, unknown>, frames: number, out: string, opts: RenderOptions = {}): Promise<string> {
   const url = await serveUrl(s.pub);
   const composition = await selectComposition({ browserExecutable: BROWSER, serveUrl: url, id: compositionId, inputProps: props });
@@ -247,6 +247,7 @@ export async function renderVideo(s: Studio, compositionId: string, props: Recor
     outputLocation: raw,
     inputProps: props,
     chromiumOptions: { gl: 'swangle' },
+    browserExecutable: BROWSER,
     // Half the cores by default: faster than a fixed 4 on this machine, and leaves room for OCR QA.
     concurrency: Number(process.env.MK_RENDER_CONCURRENCY || Math.max(2, Math.floor(os.cpus().length / 2))),
     timeoutInMilliseconds: 120_000,
