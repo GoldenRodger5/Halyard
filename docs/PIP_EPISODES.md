@@ -16,12 +16,13 @@ That is the engine: **the stakes are silly, the fix is true.** Pip needs the sub
 
 ## The mix
 
-The owner asked for education, history, trivia and entertainment together. So there are two lines, posted alternately:
+The owner asked for education, history, trivia and entertainment together, and agreed to four Pips a week: one story, two shorts, one quick one.
 
 - **The story** (35 to 45 seconds): episodes 1 to 7 below. Each ends on the next problem. Mostly fixes.
-- **The shorts** (20 to 25 seconds): history and arguments. Each stands alone, reuses the carton and the cast, and can go anywhere between story episodes. S1 to S3 below.
+- **The shorts** (20 to 25 seconds): history, arguments, pure comedy. S1 to S4 below.
+- **The quick ones** (about 15 seconds): one trick to try at home. Q1 and Q2 below.
 
-Order: 1, 2, S1, 3, S2, 4, 5, S3, 6, 7.
+First eight, in posting order: 1, Q1, S1, S4, then 2, Q2, S2, S3. RecipeFix is not mentioned in any of them.
 
 ## Used already
 
@@ -197,6 +198,45 @@ Legend: a chef's hat has a hundred folds, one for each way to cook an egg. Nobod
 Source: Snopes found no verified origin. Food historian Maryann Tebben calls it "simply a story that has been passed down by chefs". https://www.snopes.com/articles/435023/folds-chefs-hat-eggs/
 Question: How do you like yours?
 
+## S4. The Disguise (pure comedy)
+
+| Seen | Said |
+|---|---|
+| One minute to eight. Pip takes off the headband and squeezes into a box of ping-pong balls | BALL: Big fella. |
+| The mitt comes in, pauses over the box, moves on | PIP: I'm a genius. |
+| The balls bounce with excitement | PIP: Why is everyone so happy? BALL: It's game night. |
+| The shadow of a paddle slides over the box | PIP: What happens at game night? |
+| The ball tells Pip, cheerfully. The headband goes back on | PIP: I'm an egg! I'm an egg! |
+| The mitt returns. Pip jumps in and hugs it, then looks at the clock | (no words) |
+
+No fact is claimed. Question: What's the worst hiding place you ever picked?
+
+## Q1. Sink or Float (quick)
+
+| Seen | Said |
+|---|---|
+| A glass of water is a pool. Bruno sinks and lies on the bottom | BRUNO: Fresh. |
+| Gus, an old egg, drifts by on his back under a paper umbrella | GUS: Been here since October. |
+| Pip works it out | PIP: Older eggs have more air inside. So he's old. GUS: I'm roomy. |
+| Bruno whispers | BRUNO: Has he gone bad? PIP: Only one way to know. Crack him into a bowl and have a sniff. |
+| Gus picks up a heavy spoon, hugs it, sinks | GUS: Fresh. |
+
+Source: Nebraska Extension: "An egg can float in water when its air cell has enlarged sufficiently to keep it buoyant. This means the egg is old, but it may be perfectly safe to use. Crack the egg into a bowl and examine it for an off-odor or unusual appearance". https://extension.unl.edu/statewide/lincolnmcpherson/egg-floats-still-fresh/
+Not to say: that floating means bad, or that sinking proves an egg is safe.
+Question: How old is the oldest egg in your fridge?
+
+## Q2. The Spin Test (quick)
+
+| Seen | Said |
+|---|---|
+| A line-up under a desk lamp. Two eggs, both silent | PIP: One of you has been in hot water. |
+| Pip spins both, stops each with a finger, lets go. One starts turning again | RAW: I can't help it. I'm all liquid. |
+| Pip turns to the still one. It stares into the distance | BOILED: Twelve minutes. You don't come back the same. |
+| Pip spins itself, stops, starts again | PIP: Oh, good. ...Oh, no. |
+
+Source: Exploratorium: "The hard-cooked egg will remain stationary, but the raw egg will start spinning again", because "the liquid inside didn't stop moving when you stopped the shell." https://annex.exploratorium.edu/cooking/eggs/activity-spin.html
+Question: Try it. What did yours do?
+
 ## What to build next
 
-The owner loved episode 1 and its voice stays. Episode 2 has voices, sound and a final render. Next: S1, because it is the first one that is not a fix, then episode 3.
+Episode 2 is in its final render. S1 is built with voices and score (`short_01.py`) and waits for a motion check. Then S4, Q1, Q2, S2, S3, and episode 3.
