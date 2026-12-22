@@ -204,9 +204,9 @@ Question: How do you like yours?
 |---|---|
 | One minute to eight. Pip takes off the headband and squeezes into a box of ping-pong balls | BALL: Big fella. |
 | The mitt comes in, pauses over the box, moves on | PIP: I'm a genius. |
-| The balls bounce with excitement | PIP: Why is everyone so happy? BALL: It's game night. |
-| The shadow of a paddle slides over the box | PIP: What happens at game night? |
-| The ball tells Pip, cheerfully. The headband goes back on | PIP: I'm an egg! I'm an egg! |
+| The balls bounce with excitement | PIP: Why is everyone so happy? BALL: It's game day. |
+| The shadow of a paddle slides over the box | PIP: What happens on game day? |
+| BALL, cheerfully: They hit us! The headband goes back on | PIP: I'm an egg! I'm an egg! |
 | The mitt returns. Pip jumps in and hugs it, then looks at the clock | (no words) |
 
 No fact is claimed. Question: What's the worst hiding place you ever picked?

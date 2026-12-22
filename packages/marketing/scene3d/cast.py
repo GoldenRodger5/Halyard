@@ -90,9 +90,9 @@ class Egg:
                 r = radius(0.58) + 0.018
                 sp.points[i].co = (r * math.cos(a), r * math.sin(a), 0.58, 1)
             c.materials.append(red)
-            link(bpy.data.objects.new('band', c), self.mid)
-            ball((0.56, -0.10, 0.60), (0.085, 0.08, 0.085), red, self.mid, 20)
+            self.band = [link(bpy.data.objects.new('band', c), self.mid), ball((0.56, -0.10, 0.60), (0.085, 0.08, 0.085), red, self.mid, 20)]
             self.tails = [Tube(3, 0.052, red, self.mid, [0.9, 1.1, 0.6]) for _ in range(2)]
+            self.band += [t.o for t in self.tails]
         self.arms, self.legs = [], []
         if limbs:
             for side in (-1, 1):
@@ -185,6 +185,11 @@ class Egg:
     def show(self, on):
         self.hidden = not on
         show(self.root, on)
+
+    def wear(self, on):
+        """Headband on or off. Call it after `only`, which shows everything."""
+        for o in self.band:
+            o.hide_render = not on or self.hidden
 
     def act(self, f, t):
         """Pose from a function of time, with the headband trailing the move."""
