@@ -558,6 +558,10 @@ def score(m, a):
     g.chase(at(40.20), at(42.55), 60)
     # At the bottom of the pool
     g.m.put('music', at(44.55) - 0.05, g.band('vibes').chord((62, 66, 69, 74), 1.8, roll=0.05), 0.26)
+    # Nobody says anything. Two bubbles, and the band agrees with Bruno
+    for t, n, v in ((45.95, 74, 0.13), (46.25, 78, 0.12), (46.70, 81, 0.15)):
+        g.note('vibes', at(t), n, 2.4, v)
+    g.m.put('fx', at(46.45), a.plop(1, 520), 0.12, -0.3), g.m.put('fx', at(46.95), a.plop(1, 680), 0.10, 0.2)
     m = cut.mix(m)
     # Each sound is placed against its own shot: (where it was drawn, where the shot is now)
     drawn = ((0.0, 0.0), (3.0, 3.0), (8.1, 9.2), (15.3, 17.5), (17.3, 19.6), (19.3, 21.55), (21.6, 41.6), (23.6, 43.6))
