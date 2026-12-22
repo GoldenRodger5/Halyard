@@ -1,5 +1,5 @@
 /** Midnight. He was here five minutes ago, and the fridge has had enough. */
-/* global W, H, G, L, lerp, ease, track, held, voice, blink, settle, clamp, Pad, words, INK */
+/* global W, H, G, L, lerp, ease, track, held, voice, blink, settle, clamp, Pad, words, person, INK */
 const [here, change, mustard, cheese, older] = L;
 const HOT = mustard.words.at(-1).at, BURN = older.words.at(-1).at, HIT = older.at + older.dur;
 const CUT = { change: change.at - 0.10, mustard: mustard.at - 0.08, cheese: cheese.at - 0.12, older: older.at - 0.10, end: HIT + 0.10 };
@@ -50,25 +50,7 @@ function fridge(g, p, x, y, s, { open = 1, talk = 0, look = [0, 0], lid = 0.5, m
   } else p.box(x + q(34), y + q(400), q(24), q(160), '#e9f7f2', p.w * 0.8, q(10));
 }
 
-function guy(g, p, x, y, s, { talk = 0, look = [0.7, 0], lid = 0.45, mood = -0.2, brow = 0, lean = 0, hand = null, chew = 0 } = {}) {
-  const q = (u) => u * s, tilt = (u, v) => [x + q(u + lean * (520 - v) * 0.25), y + q(v)];
-  for (const k of [-46, 46]) { p.line([[x + q(k), y + q(620)], [x + q(k), y + q(800)]], p.w * 2.6); p.line([[x + q(k), y + q(620)], [x + q(k), y + q(796)]], p.w * 1.1, SKIN); p.oval(x + q(k + 16), y + q(806), q(44), q(20), '#fff', p.w * 0.9); }
-  p.shape([[x - q(100), y + q(520)], [x + q(100), y + q(520)], [x + q(112), y + q(660)], [x + q(14), y + q(664)], [x, y + q(600)], [x - q(14), y + q(664)], [x - q(112), y + q(660)]], '#fff', p.w, true);
-  for (const [a, b] of [[-66, 590], [-34, 630], [58, 580], [78, 632]]) { const X = x + q(a), Y = y + q(b), h = q(17); g.fillStyle = '#ff4d6d'; g.beginPath(); g.moveTo(X, Y + h); g.bezierCurveTo(X - h * 1.7, Y - h * 0.2, X - h * 0.7, Y - h * 1.3, X, Y - h * 0.35); g.bezierCurveTo(X + h * 0.7, Y - h * 1.3, X + h * 1.7, Y - h * 0.2, X, Y + h); g.fill(); }
-  p.shape([tilt(-78, 260), tilt(78, 260), tilt(112, 420), tilt(108, 535), tilt(-108, 535), tilt(-116, 420)], SHIRT);
-  const arm = (from, to) => { const m = [(from[0] + to[0]) / 2, Math.max(from[1], to[1]) + q(30)]; p.line([from, m, to], q(50)); p.line([from, m, to], q(50) - p.w * 1.7, SKIN); p.oval(...to, q(33), q(31), SKIN); };
-  arm(tilt(-88, 325), hand?.l || tilt(-150, 540));
-  const [hx, hy] = tilt(0, 130);
-  p.oval(hx, hy, q(150), q(142), SKIN);
-  p.oval(hx - q(148), hy + q(18), q(24), q(32), SKIN);
-  p.shape([[hx - q(150), hy - q(30)], [hx - q(168), hy - q(120)], [hx - q(100), hy - q(128)], [hx - q(92), hy - q(200)], [hx - q(20), hy - q(150)], [hx + q(24), hy - q(212)], [hx + q(62), hy - q(146)], [hx + q(138), hy - q(158)], [hx + q(136), hy - q(62)], [hx + q(40), hy - q(92)], [hx - q(60), hy - q(80)]], '#3a2436', p.w, true);
-  p.eyes(hx + q(28), hy - q(8), q(46), { look, lid, skin: '#e39a6c' });
-  for (const k of [-1, 1]) p.line([[hx + q(28 + k * 78), hy - q(70 - brow * 5)], [hx + q(28 + k * 20), hy - q(72 - brow * 16)]], p.w * 1.05);
-  p.line([[hx + q(26), hy + q(28)], [hx + q(50), hy + q(48)], [hx + q(24), hy + q(54)]], p.w * 0.85);
-  if (chew) { p.oval(hx + q(64), hy + q(84), q(48), q(34 + 7 * Math.sin(chew * 26)), '#f3b083', p.w * 0.8); p.line([[hx - q(12), hy + q(88)], [hx + q(24), hy + q(92)]]); } else p.mouth(hx + q(28), hy + q(88), q(46), talk, mood);
-  for (const [a, b] of [[-60, 104], [-44, 118], [-76, 88], [-52, 92]]) { g.fillStyle = INK; g.beginPath(); g.arc(hx + q(a), hy + q(b), q(3.5), 0, 7); g.fill(); } // three days
-  arm(tilt(88, 325), hand?.r || tilt(150, 540));
-}
+const guy = (g, p, x, y, s, o) => person(p, x, y, s, { skin: SKIN, shirt: SHIRT, stubble: true, hearts: true, look: [0.7, 0], ...o });
 
 const shots = {
   here(g, p, t) {

@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium, type Page } from 'playwright';
+import { CHROME } from '../chrome.js';
 
 declare global {
   interface Window { seek: (t: number) => unknown; END: number; ready?: Promise<unknown> }
@@ -27,7 +28,7 @@ export interface PageFilm { file: string; frames: number }
 export async function filmSeekPage(html: string, outDir: string, opts: { sound?: string; stills?: number[] } = {}): Promise<PageFilm> {
   const frames = path.join(outDir, 'frames');
   mkdirSync(frames, { recursive: true });
-  const browser = await chromium.launch({ executablePath: process.env.HALYARD_CHROME || process.env.CHROME || undefined, args: ['--allow-file-access-from-files'] });
+  const browser = await chromium.launch({ executablePath: CHROME, args: ['--allow-file-access-from-files'] });
   const broken: Error[] = [];
   const open = async (): Promise<Page> => {
     const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });

@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A post, one slide at a time</title>
+<!-- Opened by `pnpm mk app-post`, which hands it window.POST before any script runs. -->
+<style>
+  @font-face { font-family: Lilita; src: url(../scene3d/fonts/lilita-one.ttf); }
+  @font-face { font-family: Caveat; src: url(../scene3d/fonts/caveat-brush.ttf); }
+  body { margin: 0; background: #000 } canvas { display: block }
+</style>
+<body><canvas></canvas><script>
+  const load = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(`no ${src}`)); document.head.append(s); });
+  window.TIMING = { end: 1, lines: [] }; // a still has no voice, and the looks ask for one
+  window.G = document.querySelector('canvas').getContext('2d', { willReadFrequently: true });
+  window.ready = (async () => {
+    const { fonts, images, look, page } = window.POST;
+    for (const [name, url] of Object.entries(fonts)) document.fonts.add(await new FontFace(name, `url("${url}")`).load());
+    await Promise.all(['Lilita', 'Caveat'].map((f) => document.fonts.load(`40px ${f}`)));
+    window.PICS = {};
+    for (const [name, url] of Object.entries(images)) { const i = new Image(); i.src = url; await i.decode(); window.PICS[name] = i; }
+    for (const s of ['stage.js', ...(look ? [`${look}.js`] : []), 'post.js', page]) await load(s);
+  })();
+</script></body>

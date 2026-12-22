@@ -9,10 +9,18 @@ Every film gets its own band, not the same band in a different key:
     clay    a pipe organ that thinks this is a soap opera, and a flexatone
     felt    an electric piano in the lounge of a spa, a shaker, wind chimes
     doodle  log drum and claps, church bells for the mustard, one gong
+
+A film with a file of its own, NAME.score.py, plays that instead. It holds one
+function, `play(s)`: s.mu(t, sound, gain, pan) and s.fx(...) put something at a
+second, s.lines are the spoken lines with their words and times, s.END is the
+end, s.stop(line) is when a line is over, and s.a, s.Band and s.hit make sounds.
+s.song('sunglasses') lays a finished track from the shelf under the voices.
 """
+import importlib.util
 import json
 import os
 import sys
+from types import SimpleNamespace
 
 import numpy as np
 import soundfile as sf
@@ -20,18 +28,31 @@ import soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'scene3d'))
 import sound as a  # noqa: E402
+import tracks  # noqa: E402
 from band import Band, hit  # noqa: E402
 
 film, voices, out = sys.argv[1:4]
 T = json.loads(open(os.path.join(HERE, film + '.timing.js')).read().split('=', 1)[1].strip().rstrip(';'))
-OVER, MET, WHO, QW, BOARD = T['lines']
-NAMED = QW['at'] + QW['dur'] - 0.06  # the band waits until the word has been heard
-WORD, SHOUT, END = QW['words'][-1]['at'], BOARD['words'][-1]['at'], T['end']
+END = T['end']
 stop = lambda n: n['at'] + n['dur']  # noqa: E731
-HURT, BUTTON = OVER['at'] + OVER['dur'] * 0.72, stop(BOARD) + 0.08
+if film.startswith('broken_letters'):
+    OVER, MET, WHO, QW, BOARD = T['lines']
+    NAMED = QW['at'] + QW['dur'] - 0.06  # the band waits until the word has been heard
+    WORD, SHOUT = QW['words'][-1]['at'], BOARD['words'][-1]['at']
+    HURT, BUTTON = OVER['at'] + OVER['dur'] * 0.72, stop(BOARD) + 0.08
 mix = a.Mix(END)
 mu = lambda t, x, g=1.0, p=0.0: mix.put('music', t, x, 0.62 * g, p)  # noqa: E731
 fx = lambda t, x, g=1.0, p=0.0: mix.put('fx', t, x, g, p)  # noqa: E731
+
+
+def song(name, start=None, at=0.0, until=None, under=15.0):
+    """A finished track from the shelf (tracks.py), quiet while somebody talks. `until` cuts it off, for a joke."""
+    said, _ = sf.read(os.path.join(voices, 'voice.wav'))
+    end = END if until is None else until
+    x = tracks.song(name, end - at, said[int(at * a.SR):], start, under, fade=1.2 if until is None else 0.03, dip=False)  # the mix does the dipping
+    i = int(at * a.SR)
+    x = x[: len(mix.bus['music']) - i]
+    mix.bus['music'][i: i + len(x)] += x
 
 
 def paper():
@@ -180,8 +201,14 @@ def doodle():
         k += 0.24
 
 
-STYLE = film.rsplit('_', 1)[-1]
-{'paper': paper, 'ink': ink, 'clay': clay, 'felt': felt, 'doodle': doodle}[STYLE]()
+own = os.path.join(HERE, film + '.score.py')
+if os.path.exists(own):
+    spec = importlib.util.spec_from_file_location('own', own)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.play(SimpleNamespace(lines=T['lines'], END=END, stop=stop, mu=mu, fx=fx, a=a, Band=Band, hit=hit, np=np, song=song))
+else:
+    {'broken_letters_paper': paper, 'broken_letters_ink': ink, 'broken_letters_clay': clay, 'butter_felt': felt, 'fridge_doodle': doodle}[film]()
 sf.write(os.path.join(voices, 'music.wav'), mix.bus['music'] + mix.bus['fx'], a.SR, subtype='FLOAT')  # for check_sound.py
 voice, _ = sf.read(os.path.join(voices, 'voice.wav'))
 mix.put('voice', 0, voice)

@@ -10,6 +10,7 @@ import { learnApp } from './learn.js';
 import { filmSeekPage } from './page.js';
 import { makePlay } from './play.js';
 import { record, type Walkthrough } from './record.js';
+import { makePost, type Place } from './post.js';
 import { makeDeck } from './slides.js';
 import { adjust, checkStrategy, planCalendar, planPage, readResults, type AppStrategy, type Result } from './strategy.js';
 
@@ -21,7 +22,8 @@ export const APP_COMMANDS = `
  *   pnpm mk app-play <play.json> --out <dir> [--stills [frame,frame]]  a film the viewer plays along with; stills to check it first
  *   pnpm mk app-film <film.json> --out <dir>  cut 3D shots and the recorded app into one film (--stills 1,5.2 to look first)
  *   pnpm mk app-page <page.html> --out <dir> [--sound mix.wav] [--stills 0,2.5]  film a page that draws itself for any second
- *   pnpm mk app-slides <deck.json> --out <dir>  render a carousel or a single post
+ *   pnpm mk app-post <post.json> --out <dir> [--for tiktok,x]  a carousel, a picture or only words, drawn in each place's own shape and checked
+ *   pnpm mk app-slides <deck.json> --out <dir>  the older carousel layouts: climb, shelf, paper, poster
  *   pnpm mk app-strategy <strategy.json> --out <dir> [--weeks 4] [--results results.json]  check a marketing plan, lay out its calendar, and move it by what the numbers say`;
 
 /** Runs the command if it is one of ours. Returns false when it is not. */
@@ -73,6 +75,16 @@ export async function appCommand(cmd: string | undefined, rest: string[]): Promi
       const flag = (name: string) => (rest.includes(name) ? rest[rest.indexOf(name) + 1] : undefined);
       const r = await filmSeekPage(target, needOut(), { sound: flag('--sound'), stills: flag('--stills')?.split(',').map(Number) });
       console.log(r.file);
+      return true;
+    }
+    case 'app-post': {
+      const places = rest.includes('--for') ? (rest[rest.indexOf('--for') + 1]!.split(',') as Place[]) : undefined;
+      const { files, findings } = await makePost(target, needOut(), places);
+      for (const f of files) console.log(f);
+      for (const f of findings.filter((x) => x.level !== 'pass' || rest.includes('--all'))) console.log(f.level.padEnd(5), f.what.padEnd(30), f.says);
+      const bad = findings.filter((f) => f.level === 'FAIL').length;
+      console.log(`${findings.filter((f) => f.level === 'pass').length} checks passed, ${bad} to fix, ${findings.filter((f) => f.level === 'WARN').length} to fix or explain. Nobody has looked at it yet.`);
+      if (bad) process.exitCode = 1;
       return true;
     }
     case 'app-slides': {

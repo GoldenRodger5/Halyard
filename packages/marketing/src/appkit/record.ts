@@ -15,9 +15,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chromium, type Page } from 'playwright';
+import { CHROME } from '../chrome.js';
 
 /** A browser already on this machine. */
-const CHROME = process.env.HALYARD_CHROME || process.env.CHROME;
+
 
 export type Step =
   | { do: 'goto'; url: string }

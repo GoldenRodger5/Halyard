@@ -18,7 +18,7 @@ First time on a machine: `packages/marketing/scene3d/setup.sh`. It installs Blen
 | The hero demo, where the app stands for a real object (a page, a map, a shelf) | 3D shots of the object cut with the recorded app: `mk app-film`. Set `band` in the film script so it does not share another app's music | `app-brand` |
 | The viewer plays along: a riddle, a wall of words, a ladder | `mk app-play` | `app-brand` |
 | Mostly a camera through one picture, a phone screen, paper, fire, type | A page that draws itself for any second: `mk app-page` | below |
-| Carousel or single picture | `mk app-slides` | `app-brand` |
+| Carousel, comic, single picture, or a post that is only words | `mk app-post` | `post-studio` |
 | What to post, where and when | `mk app-strategy` | `app-strategist` |
 
 ### Pick the look
@@ -35,6 +35,16 @@ Six looks, truly different, not four finishes on the same models. Do not reach f
 | **Quick cartoon** | fat wobbly line, flat colour, a long stare | relatable jokes, two people arguing, anything needed today | under a minute to draw 11 s | `flat/fridge_doodle.js` |
 
 What the numbers say (December 2026, articles and indexes, TikTok itself could not be opened): simple 2D and felt have some of the biggest animation followings; the most viewed videos of the year are mostly comedy and story, about 36 seconds at the median; glossy AI talking fruit is flooded and its typical video gets almost nothing. So the joke comes first, and nothing may look like that fruit.
+
+**A cartoon or felt film from an idea, in two commands** (from `packages/marketing/flat`, with `P=../scene3d/.venv/bin/python`):
+
+```
+$P new_film.py NAME --look doodle --voices cook=am_michael:1.10,page=af_bella:0.92 --music "vibraphone waltz, a needle scratch"
+$P make.py NAME OUT --stills 0.5,2,4      voices, timing, a sheet of pictures. Look, fix the drawing, again
+$P make.py NAME OUT                       the film, every check, and the packet
+```
+
+The first writes the lines, card, band and a drawing that already runs; you replace the words, the characters and the joke. The second does only what changed. `--look felt` starts from the wool toolbox in `scene3d/felt.py`, `doodle` from `person()` and `face()` in `flat/doodle.js`. Samples to copy the craft from, never the characters: `butter_felt`, `fridge_doodle`, `life_story`. The same drawing can also be a comic: `post-studio`.
 
 `packages/marketing/flat/README.md` has the files and the commands. When the owner has not chosen, draw the same four seconds in two looks and let him pick. A new look needs its own way of moving: paper swaps mouths and never bends, ink bounces on the beat and its line is redrawn, clay squashes and is dented again for every pose, felt sags and its fibres go with it, the quick cartoon barely moves and stares. They are posed twelve times a second, the cartoon fifteen. If the characters would work unchanged in another look, it is a finish, not a look.
 
@@ -71,6 +81,26 @@ That writes the card, a world, a cast and a first episode that already draws. Re
 **Characters are acted, narrators are read.** Characters use `perform.py` (`.venv-acting/bin/python perform.py EPISODE VOICE`): each line has `who`, `say`, `heat`, `wpm` and `db`, and `docs/PIP_VOICES.md` has the table of settings. A new character also needs a line in `voices/cast.json` and a sample from `voices/make_refs.py`. Narrators and app films use `voice.py`.
 
 **Music is played, not synthesised.** `scene3d/band.py` plays recordings of real instruments (harmonica, tenor sax, upright piano, bass recorder, ocarina, pipe organ, drums, slapstick, flexatone), all public domain. The first films all used a few plucked and chimed sounds made in code, and the owner heard one soundtrack everywhere. Give each show a band nobody else has, and let it stay quiet until an important word has been heard. More instruments are in the same library: add the pattern to `setup.sh` and a line to `INSTRUMENTS`.
+
+**Or finished music.** The owner asked for better background music than ours. `scene3d/tracks.py` has a shelf of finished tracks whose licence was read on the artist's own page: all CC0, so adverts and app films are fine with no credit.
+
+```
+.venv/bin/python tracks.py                                    what is there, with tempo and feel
+.venv/bin/python tracks.py bed sunglasses VOICE.wav bed.wav   cut to the voice, in on a strong beat, 15 dB under it
+```
+
+In a `NAME.score.py` it is `s.song('sunglasses')`. Put `"track": "sunglasses"` on the show card: `check_film.py` fails a track that is not on the shelf, or that another show already uses. A finished track suits a trailer, a demo or a montage. Jokes and characters still do better with a band that can stop dead. The tags on the shelf come from a classifier: listen, or ask the owner to.
+
+Adding a track: open its own page, read the licence there, put the page, date and file hash in `music/shelf.json`.
+
+| Source | Adverts and app films | Catch |
+|---|---|---|
+| Free Music Archive, tracks marked CC0 | yes, no credit | every track differs. NC and ND are out. A few CC0 tracks still draw automatic claims on YouTube |
+| Mixkit, free licence | its site says social marketing and online ads, no credit | not for TV, radio or games |
+| Pixabay Music | yes, no credit | some are registered with YouTube Content ID, so a claim is possible. Skip the ones with a shield icon and keep the download page |
+| Incompetech | yes, with a credit line in the description | CC BY 4.0 |
+| Uppbeat free, Bensound free | no | credit, few tracks, ads need a paid plan |
+| TikTok's sound library | only the Commercial Music Library, added inside TikTok | a business account may not use the general library, and do not reuse its tracks elsewhere |
 
 **No plucked strings.** The owner is tired of them: no pizzicato, guitar, ukulele, harp, strumstick or harpsichord, recorded or made in code. Use wind, brass, keys, bells, drums, or silence. `check_film.py` fails a show whose card or script has them. Only when he asks for strings by name does the card get `"strings_ok": "what he said, and when"`.
 

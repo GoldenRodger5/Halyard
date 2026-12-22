@@ -119,7 +119,7 @@ def timing_checks(r, f, rows):
 PLUCKED = re.compile(r'pluck|pizz|guitar|ukulele|\bharp\b|strum|harpsichord|banjo|mandolin|\blute\b|zither|koto|upright bass|double bass', re.I)
 
 
-def identity_checks(r, f, name, folders, script=None):
+def identity_checks(r, f, name, folders, scripts=()):
     cards = {}
     for d in folders:
         for p in sorted(glob.glob(os.path.join(d, '*.json'))):
@@ -138,9 +138,17 @@ def identity_checks(r, f, name, folders, script=None):
     r.hold(not clash, 'identity.shared voice', '; '.join(clash) or 'no other show or app uses these voices', 'FAIL')
     same = [c['id'] for c in cards.values() if c['id'] != name and c['music'].strip().lower() == mine['music'].strip().lower()]
     r.hold(not same, 'identity.music', f'same music as {same}' if same else mine['music'], 'FAIL')
+    shelf = {t['id']: t for t in json.load(open(os.path.join(HERE, 'music', 'shelf.json')))['tracks']}
+    track = mine.get('track')
+    code = '\n'.join(open(s).read() for s in scripts if os.path.exists(s))
+    for played in set(re.findall(r'''\bsong\(['"]([\w-]+)''', code)) - {track}:
+        r.add('FAIL', 'identity.track', f'plays "{played}", and the card does not say so. Put "track": "{played}" on it')
+    if track:
+        r.hold(track in shelf, 'rights.track', f"{shelf[track]['title']} by {shelf[track]['artist']}, {shelf[track]['licence']}, read {shelf[track]['licenceRead']}: {shelf[track]['page']}" if track in shelf else f'"{track}" is not in music/shelf.json, so nobody has read its licence', 'FAIL')
+        others = [c['id'] for c in cards.values() if c['id'] != name and c.get('track') == track]
+        r.hold(not others, 'identity.track', f'{others} already use this track' if others else 'no other show or app uses this track', 'FAIL')
     strings = PLUCKED.findall(mine['music'])
-    if script and os.path.exists(script):
-        strings += re.findall(r'\b(pizz|guitar)\(', open(script).read())
+    strings += re.findall(r'\b(pizz|guitar)\(', code)
     r.hold(not strings or mine.get('strings_ok'), 'identity.plucked strings', f'{sorted(set(strings))}: the owner is tired of them. Use wind, keys, bells or drums, or put his words in `strings_ok`' if strings else 'none', 'FAIL')
 
 
@@ -255,7 +263,7 @@ def main():
     rows = measure(f['folder'], f['lines'])
     voice_checks(r, f, rows)
     timing_checks(r, f, rows)
-    identity_checks(r, f, o.show or f['show'] or o.what, [os.path.join(HERE, 'shows'), *o.shows], os.path.join(HERE, o.what + '.py'))
+    identity_checks(r, f, o.show or f['show'] or o.what, [os.path.join(HERE, 'shows'), *o.shows], [os.path.join(HERE, o.what + '.py'), os.path.join(HERE, '..', 'flat', o.what + '.score.py')])
     music = o.music or (f['folder'] and os.path.join(f['folder'], 'music.wav'))
     if music and os.path.exists(music):
         import soundfile

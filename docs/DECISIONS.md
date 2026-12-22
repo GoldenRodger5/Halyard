@@ -14525,3 +14525,15 @@ He heard the same plucked strings in every film, because every score was the sam
 ## §621 · Every film is checked against a trend report that goes stale
 
 The owner wants Halyard to keep up with what works on TikTok and tell him, for Pip and for every app. A written guide would be out of date in weeks and nobody would notice, so the report is dated data: each finding has a link and says rising, steady, fading or avoid, and each idea names the findings it rests on. `trends.py` fails a report older than ten days, a finding with no link, and an idea resting on something to avoid. `check_film.py` runs it on every film, and the `trend-scout` skill says how to write the next one. Rejected: scraping TikTok, which its robots file forbids; and showing the report in the web app for now, which would mean a production deploy the owner has not approved.
+
+## §622 · A still post is drawn again for each place, and measured where it lands
+
+The owner asked for carousels and X posts to get the upgrade the films got. The old lane (`app-slides`) had five fixed layouts and one shape. `mk app-post` takes a drawing that lays itself out from the safe area it is given, draws it in each platform's own shape, records every word as it is drawn, and fails words that are small, faint, covered, overlapping or under the app's buttons. Any film look can be used, and one file can hold both a cartoon and its comic. Rejected: resizing one picture for every platform, which crops faces and shrinks words; and generated images, which cost money and cannot be corrected one word at a time. The limits on words come from one vendor's count of 327 viral slideshows.
+
+## §623 · Making a cartoon or felt film is two commands
+
+The felt and cartoon films took a dozen hand steps in three folders, and everything that made them good was inside one film's file. The wool, the faces and the people are now toolboxes (`scene3d/felt.py`, `flat/doodle.js`), `new_film.py` starts a film that already runs, and `make.py` redoes only what changed. The older films still draw the same pictures. `life_story` was made this way to prove it.
+
+## §624 · Finished music comes from a shelf of read licences
+
+The owner asked for much better background music, free and allowed for commercial use. Twelve CC0 tracks are listed in `scene3d/music/shelf.json` with the page the licence was read on, the date and the file's hash. `check_film.py` fails any other track, and a track two shows share. The files come from a public mirror because the original sites cannot be opened from the cloud; the mirror's own label was not taken as proof. A sound classifier was used to leave out plucked strings and singing, and no person has listened yet. Rejected: the most popular free sites as a first choice, because their tracks are often registered for automatic claims or need a credit; and FreePD, which has closed, so its licence can no longer be read.

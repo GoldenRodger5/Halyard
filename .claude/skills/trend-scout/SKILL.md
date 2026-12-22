@@ -13,6 +13,7 @@ Search again every time. Never answer from memory or from the last report.
 
 - **This week:** weekly trend trackers with numbers and a stage (new, peaking, fading). Two of them, because each measures its own way.
 - **This season:** studies of many videos: length, format, hook, share of comedy, share of AI.
+- **Still posts too:** what carousels, picture posts and plain words get on each platform, how many slides, how many words. Ideas for them are marked by what the viewer does: send, save or answer.
 - **From the platform itself:** newsroom posts, the yearly trend report, rules on labels, music and pay.
 - **The neighbours:** three accounts near this show or app, and what their best video of the month does in its first two seconds.
 - **Us:** results of our own posts, when there are any. Twenty of our own posts beat any article.

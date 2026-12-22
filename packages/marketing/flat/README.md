@@ -1,5 +1,7 @@
 # Flat and clay styles
 
+The short way: `new_film.py NAME --look doodle --voices ... --music ...` writes a film that already runs, and `make.py NAME OUT` does everything between the words and the finished film (`--stills 0.5,2` to look first). The rest of this page is what they do for you.
+
 Each film is five small files with one name, here `broken_letters_ink`:
 
 | File | What it holds |
@@ -8,7 +10,7 @@ Each film is five small files with one name, here `broken_letters_ink`:
 | `NAME.film.json` | the show it belongs to, its facts file, and what a stranger must understand |
 | `NAME.timing.js` | made by `timing.py` from the recordings, never typed |
 | `NAME.js` | the pictures (paper and ink). Clay is `scene3d/NAME.py` |
-| a function in `score.py` | its own band |
+| `NAME.score.py` | its own band, `play(s)`. The first films have a function in `score.py` instead |
 
 ```
 cd packages/marketing/scene3d
@@ -23,4 +25,4 @@ $P ../scene3d/check_film.py NAME VOICE --film OUT/film.mp4 --packet OUT/packet
 
 Clay and felt are drawn by Blender instead: `render.py NAME FRAMES --width 540 --samples 10`, then `join.py FRAMES sound.wav out.mp4`. Felt adds `--patches NAME.timing.js --rich 1.15`, which sews the words on.
 
-`paper.js` cuts, lays and lights paper. `ink.js` is a brush, rubber limbs, washes and old film. `doodle.js` is a wobbly line, eyes that stare, and fat words. `stage.js` is the clock, easing, lips and words they all share. None of them knows anything about a story.
+`paper.js` cuts, lays and lights paper. `ink.js` is a brush, rubber limbs, washes and old film. `doodle.js` is a wobbly line, eyes that stare, and fat words. `stage.js` is the clock, easing, lips and words they all share. `post.js` and `post.html` are for still posts (`mk app-post`, the `post-studio` skill). None of them knows anything about a story.

@@ -9,7 +9,8 @@ Codex may show you only the names of the skills, so here is what they are for. O
 | What is trending, or "how do we go viral" | `trend-scout` |
 | Any video, or "make this one look or sound better" | `video-studio`, then the one it names |
 | Characters, Pip, an episode, a new world | `animated-series` |
-| Demo, trailer, carousel or post for an app; learning an app | `app-brand` |
+| Carousel, comic, picture post, or words for X and Threads | `post-studio` |
+| Demo or trailer for an app; learning an app | `app-brand` |
 | What to post, where, when; reading results | `app-strategist` |
 | Narration, delivery, music under a voice | `voice-editor` |
 | Rights for a picture, sound or font | `asset-research` |

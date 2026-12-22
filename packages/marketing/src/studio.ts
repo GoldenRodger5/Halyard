@@ -23,6 +23,7 @@ import { synthWithTimestamps, type TimedWord } from './makeShort.js';
 import { qaStill, qaSocialCaption, tokens } from './qa/image.js';
 import { wer } from './qa/video.js';
 import type { GateCheck } from './copyGate.js';
+import { CHROME } from './chrome.js';
 import { marketingOpenAIKey } from './openaiKey.js';
 
 export const FPS = 30;
@@ -231,7 +232,7 @@ export interface RenderOptions {
 }
 
 /** A browser already on this machine, for places that cannot download Remotion's own. */
-const BROWSER = process.env.HALYARD_CHROME || process.env.CHROME || null;
+const BROWSER = CHROME ?? null;
 
 /** Render, then normalise loudness to −14 LUFS / −2 dBTP (video re-encoded once at CRF 17). */
 export async function renderVideo(s: Studio, compositionId: string, props: Record<string, unknown>, frames: number, out: string, opts: RenderOptions = {}): Promise<string> {

@@ -44,6 +44,9 @@ git -C "$models/vcsl" sparse-checkout set --no-cone "/LICENSE" "*Special20_Vib_[
     "BrettSaxello_SusNV_*_vl2_*" "BrettSaxello_Stcts_*" "Marimba_hit_*_med_*" "Vibes_soft_*_v2_*" "Conga_Hit*" "Tumba_Hit*" "Mid_ShakerLowFaster*" "Mid_ShakerHighFaster*"
 git -C "$models/vcsl" checkout -q
 
+# Finished music with a licence that allows adverts (music/shelf.json), about 60 MB.
+.venv/bin/python tracks.py get >/dev/null
+
 # The owner's private kits and sample films travel as zips, because this repository is public.
 for z in "$models"/studio-*.zip; do
   [ -f "$z" ] || continue
