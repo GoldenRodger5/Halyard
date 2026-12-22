@@ -43,7 +43,7 @@ Layouts in `video/app/AppSlides.tsx`: `climb`, `shelf`, `paper`, `poster`, `clos
 
 - **Carousel or single post:** write a deck (`DeckScript` in `slides.ts`) with its `sources`, then `pnpm mk app-slides <deck.json> --out <dir>`.
 - **Demo film:** write a walkthrough (`Walkthrough` in `record.ts`) and run `pnpm mk app-record`. Look at the frames. Then write the script (`DemoScript` in `demo.ts`), with every line hung on a mark, and run `pnpm mk app-demo`. The viewer should be able to play along. Leave the last step for them.
-- **Play-along film:** write a script (`PlayScript` in `play.ts`), check it with `pnpm mk app-play <play.json> --out <dir> --stills`, then render without `--stills`. `wall` puts words up and lets rules knock them off until one is left. `climb` takes a traveller up a ladder, one fact or number a rung. Give the viewer something to do in the first line.
+- **Play-along film:** write a script (`PlayScript` in `play.ts`), check it with `pnpm mk app-play <play.json> --out <dir> --stills`, then render without `--stills`. `wall` puts words up and lets rules knock them off until one is left. `climb` takes a traveller up a ladder, one fact or number a rung. Give the viewer something to do in the first line, time to do it (`think` counts down on screen), and the answer with its reason before the end. Direct the narration: see the `voice-editor` skill.
 - **Story:** see `docs/PIP_3D_SPEC.md` and `packages/marketing/scene3d/`.
 
 Numbers are counted or cited, never estimated. Say in `sources` how each was obtained.

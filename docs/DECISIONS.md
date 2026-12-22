@@ -14425,3 +14425,11 @@ The owner loved Pip episode 1 and asked that the method not be forgotten and wor
 ## §596 · The rules of a play-along film are run, not animated
 
 `playOut` applies each letter rule to the words on the wall and throws unless every rule removes something and exactly one word is left, so a film cannot knock out a word that should have stayed. Recording now stops the page's clock before the first frame: a Sprint timer had been counting the time each screenshot took.
+
+## §597 · Narration is directed inside the model, not bent afterwards
+
+The owner found the narration flat in every film. `voice.py` now reads directions written into the script and applies them to Kokoro's own phoneme lengths, pitch and loudness before it makes sound, by opening the ONNX graph at those three points. A line is spoken in one pass and opened at its silences; speaking phrases separately was tried first and mumbled short words. Rejected: a vocoder over the finished recording, which smears it; Pocket TTS, which dropped words from our lines and needs credit; Supertonic, whose voices had less range in our test and use limits in the licence. Chatterbox could not be downloaded here and remains the one to try if real acting (sighs, laughs) is needed. Kokoro is Apache 2.0. Measured on the same line, pitch range went from 11.5 to 16.6 semitones. No one has judged it by ear yet.
+
+## §598 · A riddle film gives the answer
+
+The first cut of the word histories film left the answer for the comments. The owner wanted a wait and then an explanation, so `think` counts down on screen and a rung can break off the ladder. This replaces the plan to test held-back answers first.

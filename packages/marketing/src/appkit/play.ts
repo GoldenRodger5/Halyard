@@ -6,7 +6,7 @@
  * that should have stayed.
  */
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import type { AppPlayProps, ClimbFilm, Scene, WallFilm } from '../../video/app/AppPlay.js';
 import type { GateCheck } from '../copyGate.js';
@@ -43,15 +43,21 @@ interface BeatBase {
   /** Move to this picture from the kit. */
   scene?: string;
   focus?: string;
+  /** The music stops for this beat: before a punchline, or while people think. */
+  hush?: boolean;
 }
 export type WallBeat = BeatBase & { rule?: LetterRule; show?: string; hot?: string[]; reveal?: true };
-export type ClimbBeat = BeatBase & { big: string; roll?: boolean; small: string; hot?: string[]; rung?: { strong: string; quiet?: string } };
+/** `think` counts down on screen for that many seconds, with nothing said. */
+/** `late` keeps the last picture up until the voice has made its pause, so the screen never says the answer first. */
+export type ClimbBeat = BeatBase & { big: string; late?: true; think?: number; breaks?: string; roll?: boolean; small: string; hot?: string[]; rung?: { strong: string; quiet?: string } };
 
 export type PlayScript = {
   id: string;
   kit: string;
   /** Where each fact or number in the film was read or counted. */
   sources: string[];
+  /** `full` has a pulse that climbs. `quiet` is a held chord and little else, for riddles. */
+  music?: 'full' | 'quiet';
   /** The kit picture that travels up the ladder, or crowns the last thing standing. */
   traveller: string;
   end: { on?: 'light' | 'dark'; image: string; line: string; voice?: string; seconds: number };
@@ -69,6 +75,15 @@ export function playOut(things: string[], rules: LetterRule[]): { out: number[][
   });
   if (up.length !== 1) throw new Error(`${up.length} left at the end (${up.map((i) => things[i]).join(', ')}), need exactly one`);
   return { out, last: up[0]! };
+}
+
+/** When speech picks up again after the last real pause in a recording, in seconds. */
+function afterPause(wav: string): number {
+  const heard = spawnSync('ffmpeg', ['-i', wav, '-af', 'silencedetect=noise=-45dB:d=0.4', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+  const ends = [...heard.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1])).filter((s) => s < duration(wav) - 0.15);
+  const last = ends.at(-1);
+  if (last === undefined) throw new Error(`${wav} has no pause for the picture to wait for`);
+  return last;
 }
 
 export const beatFrames = (spoken: number, b: BeatBase, first: boolean) => Math.round(Math.max(b.least ?? 1.1, spoken + (b.breath ?? 0.35) + (first ? 0 : 0.1)) * FPS);
@@ -108,10 +123,13 @@ export async function makePlay(scriptFile: string, outDir: string, stills?: numb
     return duration(wav);
   };
   const scenes: Scene[] = [];
+  const hush: Array<[number, number]> = [];
   for (const [i, b] of script.beats.entries()) {
     starts.push(at);
+    if ('think' in b && b.think) b.least = b.think;
     if (b.scene || i === 0) scenes.push({ from: at, image: picture(b.scene ?? script.end.image), focus: b.focus });
     at += beatFrames(b.voice ? speak(b.voice, at + (i ? 3 : 0)) : 0, b, i === 0);
+    if (b.hush || ('think' in b && b.think)) hush.push([starts[i]! / FPS, at / FPS]);
   }
   const end = at;
   if (script.end.voice) speak(script.end.voice, end + 8);
@@ -131,19 +149,26 @@ export async function makePlay(scriptFile: string, outDir: string, stills?: numb
       rounds: ruled.map((r, i) => ({ from: r.from, rule: r.show ?? '', hot: r.hot, out: out[i]! })),
     };
   } else {
+    // The voice starts three frames into its beat.
+    const seenAt = (b: ClimbBeat, i: number) => starts[i]! + (b.late && b.voice ? 3 + Math.round(afterPause(here(b.voice)) * FPS) : 0);
     const value = (t: string) => Number(t.replace(/,/g, ''));
     film = {
       kind: 'climb', traveller: picture(script.traveller),
-      steps: script.beats.map((b, i) => ({
-        from: starts[i]!, big: b.big, small: b.small, hot: b.hot, rung: b.rung,
-        ...(b.roll && i ? { count: { from: value(script.beats[i - 1]!.big), to: value(b.big) } } : {}),
-      })),
+      steps: script.beats.flatMap((b, i) => {
+        const step = { from: seenAt(b, i), big: b.big, small: b.small, hot: b.hot, rung: b.rung, breaks: b.breaks };
+        if (b.think) return Array.from({ length: b.think }, (_, k) => ({ ...step, from: starts[i]! + k * FPS, big: String(b.think! - k), rung: k ? undefined : b.rung }));
+        return [{ ...step, ...(b.roll && i ? { count: { from: value(script.beats[i - 1]!.big), to: value(b.big) } } : {}) }];
+      }),
     };
+    for (const [i, b] of script.beats.entries()) {
+      for (let k = 0; k < (b.think ?? 0); k++) events.push({ frame: starts[i]! + k * FPS, kind: 'tick' });
+      if (b.breaks) events.push({ frame: seenAt(b, i) + 10, kind: 'fall' });
+    }
     for (const [i, b] of script.beats.entries()) if (b.roll) for (let k = 0; k < 9; k++) events.push({ frame: starts[i]! + 4 + k * 3, kind: 'key' });
   }
 
   const plan = path.join(s.dir, 'sound.json');
-  writeFileSync(plan, JSON.stringify({ fps: FPS, frames, end, marks: starts, events, voice, clock: false }));
+  writeFileSync(plan, JSON.stringify({ fps: FPS, frames, end, marks: starts, events, voice, clock: false, music: script.music ?? 'full', hush }));
   if (!stills) execFileSync(process.env.HALYARD_PYTHON || 'python3', [path.join(REPO_ROOT, 'packages/marketing/scene3d/demo_sound.py'), plan, path.join(s.pub, 'mix.wav')], { stdio: 'inherit' });
 
   const { look } = kit;

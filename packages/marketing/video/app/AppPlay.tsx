@@ -37,6 +37,8 @@ export interface ClimbFilm {
     hot?: string[];
     /** A new rung: a strong word and, after it, a quieter one. */
     rung?: { strong: string; quiet?: string };
+    /** The rung with this strong word breaks off and falls. */
+    breaks?: string;
   }>;
 }
 
@@ -125,19 +127,33 @@ const Lantern: React.FC<{ image: string; x: number; y: number; size: number; swi
 const steel = 'linear-gradient(180deg,#e6edf9,#aebfd9 52%,#61749a)';
 const brass = 'linear-gradient(180deg,#ffe9b2,#f2c164 52%,#a8712a)';
 
+/** Rows of plaques with the same gap on every side, larger as fewer are left. */
+const wallPlaces = (n: number, width: number): Array<{ x: number; y: number; scale: number }> => {
+  const cols = n > 20 ? 4 : n > 8 ? 3 : n > 1 ? 2 : 1;
+  const rows = Math.ceil(n / cols);
+  const scale = Math.min((width - 104 + PLAQUE.gap) / (cols * (PLAQUE.w + PLAQUE.gap)), 2);
+  const [stepX, stepY] = [(PLAQUE.w + PLAQUE.gap) * scale, (PLAQUE.h + PLAQUE.gap) * scale];
+  return Array.from({ length: n }, (_, k) => {
+    const row = Math.floor(k / cols);
+    const inRow = row === rows - 1 ? n - row * cols : cols;
+    return { x: width / 2 + ((k % cols) - (inRow - 1) / 2) * stepX, y: 930 + (row - (rows - 1) / 2) * stepY, scale };
+  });
+};
+const PLAQUE = { w: 228, h: 88, gap: 18 };
+
 const Wall: React.FC<{ film: WallFilm; look: AppLook }> = ({ film, look }) => {
   const f = useCurrentFrame();
   const { fps, width } = useVideoConfig();
-  const [cols, w, h, gx, gy, top] = [4, 236, 88, 12, 22, 470];
-  const left = (width - cols * w - (cols - 1) * gx) / 2;
+  const { w, h } = PLAQUE;
   const round = film.rounds.filter((r) => f >= r.from).length - 1;
   const fell = new Map<number, number>();
   film.rounds.forEach((r) => r.out.forEach((i) => fell.set(i, r.from + 14 + Math.floor(random(`d${i}`) * 13))));
   const standing = film.things.length - [...fell.values()].filter((at) => f >= at).length;
-  // The last few leave the wall and come to the middle, large.
-  const finalists = film.things.map((_, i) => i).filter((i) => i === film.last || film.rounds[film.rounds.length - 1]!.out.includes(i));
-  const before = film.rounds[film.rounds.length - 2]!;
-  const gather = spring({ frame: f - before.from - 34, fps, config: { damping: 22, stiffness: 90 } });
+  // After every rule the ones still up close ranks, so there is never a ragged gap to read around.
+  const stages = [film.things.map((_, i) => i)];
+  film.rounds.forEach((r) => stages.push(stages[stages.length - 1]!.filter((i) => !r.out.includes(i))));
+  const places = stages.map((up) => new Map(wallPlaces(up.length, width).map((p, k) => [up[k]!, p])));
+  const closing = film.rounds.map((r) => spring({ frame: f - r.from - 40, fps, config: { damping: 24, stiffness: 95 } }));
   const win = spring({ frame: f - film.reveal, fps, config: { damping: 13, stiffness: 120 } });
   const now = film.rounds[round];
   const heads = [...film.lines, ...film.rounds.map((r) => ({ from: r.from, text: r.rule, hot: r.hot }))].sort((a, b) => a.from - b.from);
@@ -148,21 +164,21 @@ const Wall: React.FC<{ film: WallFilm; look: AppLook }> = ({ film, look }) => {
         const at = fell.get(i) ?? Infinity;
         const u = f - at;
         if (u > 40) return null;
-        const place = finalists.indexOf(i);
-        const g = place >= 0 ? gather : 0;
-        const homeX = left + (i % cols) * (w + gx) + w / 2;
-        const homeY = top + Math.floor(i / cols) * (h + gy) + h / 2;
-        const centreY = i === film.last ? interpolate(win, [0, 1], [900 + place * 260, 1050]) : 900 + place * 260;
-        const x = homeX + (width / 2 - homeX) * g;
-        const y = homeY + (centreY - homeY) * g;
-        const scale = 1 + g * 1.5 + (i === film.last ? win * 0.5 : 0);
+        const spot = { ...places[0]!.get(i)! };
+        closing.forEach((c, r) => {
+          const to = places[r + 1]!.get(i);
+          if (to) for (const k of ['x', 'y', 'scale'] as const) spot[k] += (to[k] - spot[k]) * c;
+        });
+        const { x } = spot;
+        const y = spot.y + (i === film.last ? win * 100 : 0);
+        const scale = spot.scale + (i === film.last ? win * 0.6 : 0);
         const drop = u > 0 ? 1.5 * u * u : 0;
         const doomed = u > -8 && u <= 40;
         const shake = doomed && u <= 0 ? Math.sin(f * 2.4 + i) * 5 : 0;
-        const enter = f < 24 ? spring({ frame: f + 16 - (i % cols) - Math.floor(i / cols) * 1.4, fps, config: { damping: 15, stiffness: 190 } }) : 1;
+        const enter = f < 24 ? spring({ frame: f + 16 - (i % 4) - Math.floor(i / 4) * 1.4, fps, config: { damping: 15, stiffness: 190 } }) : 1;
         const lit = i === film.last && f >= film.reveal;
         return (
-          <div key={t} style={{ position: 'absolute', zIndex: doomed ? 3 : place >= 0 ? 2 : 1, left: x - w / 2, top: y - h / 2, width: w, height: h, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: lit ? brass : doomed ? 'linear-gradient(180deg,#8a94aa,#5a6684 52%,#333d5a)' : steel, boxShadow: lit ? `0 0 90px ${look.hot}aa, 0 14px 30px rgba(6,10,30,.5)` : '0 9px 18px rgba(6,10,30,.45)', color: doomed ? '#0b1030b0' : look.ink, fontFamily: 'AppDisplay', fontWeight: look.display.weight, fontSize: t.length > 7 ? 38 : 43, letterSpacing: '0.01em', transform: `translate(${shake + (random(`v${i}`) - 0.5) * Math.max(0, u) * 9}px, ${drop}px) rotate(${Math.max(0, u) * (random(`r${i}`) - 0.5) * 5}deg) scale(${scale * enter})` }}>
+          <div key={t} style={{ position: 'absolute', zIndex: doomed ? 3 : 1, left: x - w / 2, top: y - h / 2, width: w, height: h, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: lit ? brass : doomed ? 'linear-gradient(180deg,#8a94aa,#5a6684 52%,#333d5a)' : steel, boxShadow: lit ? `0 0 90px ${look.hot}aa, 0 14px 30px rgba(6,10,30,.5)` : '0 9px 18px rgba(6,10,30,.45)', color: doomed ? '#0b1030b0' : look.ink, fontFamily: 'AppDisplay', fontWeight: look.display.weight, fontSize: t.length > 7 ? 34 : t.length > 6 ? 38 : 42, letterSpacing: '0.01em', transform: `translate(${shake + (random(`v${i}`) - 0.5) * Math.max(0, u) * 9}px, ${drop}px) rotate(${Math.max(0, u) * (random(`r${i}`) - 0.5) * 5}deg) scale(${scale * enter})` }}>
             {t}
           </div>
         );
@@ -208,8 +224,12 @@ const Climb: React.FC<{ film: ClimbFilm; look: AppLook }> = ({ film, look }) => 
         const on = r && f >= r.from;
         const land = r ? spring({ frame: f - r.from, fps, config: { damping: 12, stiffness: 200 } }) : 1;
         const live = on && r === last;
+        const broke = r && film.steps.find((s) => s.breaks === r.strong);
+        const b = broke ? f - broke.from - 12 : 0;
+        if (b > 45) return null;
+        const falls = b > 0 ? `translate(${b * 3}px, ${1.7 * b * b}px) rotate(${b * 1.6}deg) ` : broke && b > -12 ? `translateX(${Math.sin(f * 2.5) * 7}px) ` : '';
         return (
-          <div key={i} style={{ position: 'absolute', left: width / 2 - rungW / 2, top: y, width: rungW, height: rungH, borderRadius: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22, background: live ? brass : on ? steel : 'linear-gradient(180deg,#8493b2,#5f7197 55%,#374667)', opacity: interpolate(y, [660, 860], [0, 1], clamp), boxShadow: `inset 0 5px 0 rgba(255,255,255,.38), inset 0 -8px 0 rgba(12,20,50,.22), ${live ? `0 0 70px ${look.hot}70, ` : ''}0 16px 28px rgba(6,10,30,.45)`, color: look.ink, transform: `scale(${on ? 0.94 + 0.06 * land : 1})`, whiteSpace: 'nowrap' }}>
+          <div key={i} style={{ position: 'absolute', left: width / 2 - rungW / 2, top: y, width: rungW, height: rungH, borderRadius: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22, background: live ? brass : on ? steel : 'linear-gradient(180deg,#8493b2,#5f7197 55%,#374667)', opacity: interpolate(y, [660, 860], [0, 1], clamp), boxShadow: `inset 0 5px 0 rgba(255,255,255,.38), inset 0 -8px 0 rgba(12,20,50,.22), ${live ? `0 0 70px ${look.hot}70, ` : ''}0 16px 28px rgba(6,10,30,.45)`, color: look.ink, zIndex: b > 0 ? 4 : undefined, transform: `${falls}scale(${on ? 0.94 + 0.06 * land : 1})`, whiteSpace: 'nowrap' }}>
             {[22, rungW - 42].map((left) => <div key={left} style={{ position: 'absolute', left, top: rungH / 2 - 10, width: 20, height: 20, borderRadius: '50%', background: 'radial-gradient(circle at 40% 35%, #7c8cb0, #1d2848 70%)' }} />)}
             {on && <span style={{ fontFamily: 'AppDisplay', fontWeight: look.display.weight, fontSize: 58, letterSpacing: '-0.01em', opacity: land }}>{r.strong}</span>}
             {on && r.quiet && <span style={{ fontFamily: 'AppAccent', fontWeight: look.accent.weight, fontSize: r.quiet.length > 16 ? 38 : 50, opacity: land }}>{r.quiet}</span>}
