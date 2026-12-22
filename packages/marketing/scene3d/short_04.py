@@ -335,6 +335,8 @@ END = 28.5
 cut = Cut(say, start=0.3, beats={3.6: 0.35, 6.9: 2.2, 10.0: -1.1, 12.8: 0.45, 17.1: 0.1, 20.8: 0.1, 24.8: 0.45, 28.35: 0.9}, gaps=[0, 0.25, 0.05, 0.05, 0.05, 0.35, 0.45, 0.05, 0.05, 1.5])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
+BAND = dict(low='tenor recorder', lead='alto recorder', top='glockenspiel', bed='bowed vibes')  # a spy film made at school
+
 
 def score(m, a):
     m = cut.mix(m)

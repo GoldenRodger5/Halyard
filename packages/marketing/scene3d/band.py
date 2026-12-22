@@ -32,6 +32,12 @@ INSTRUMENTS = {
     # Pip's shelf. Nothing plucked: Isaac is tired of it.
     'vibes': '**/Vibraphone/Soft Mallets/*_v2_*.wav',
     'marimba': '**/Marimba/*_med_*.wav',
+    'bowed vibes': '**/Vibraphone/Bowed/*.wav',
+    'xylophone': '**/Xylophone/Soft Mallets/*.wav',
+    'glockenspiel': '**/Struck Idiophones/Glockenspiel/*.wav',
+    'alto recorder': '**/Baroque Alto Recorder/Staccato/*.wav',
+    'tenor recorder': '**/Baroque Tenor Recorder/Staccato/*.wav',
+    'soprano recorder': '**/Baroque Soprano Recorder/Staccato/*.wav',
     'saxello': '**/Saxello/Non-Vibrato/*_vl2_*.wav',
     'saxello short': '**/Saxello/Staccato/*.wav',
 }

@@ -9,7 +9,6 @@ import bpy
 from kit import TAU, Cut, Mouths, ball, box, clamp, empty, hop, lathe, lerp, mat, settle, show, smooth, text, track, tube
 from cast import LEG, S, Egg, reach
 from episode_01 import Stage as First, blink, shiver
-from grooves import Groove
 
 FPS = 24
 TITLE = 'Sink or Float'
@@ -531,12 +530,13 @@ SHOTS = [
     ('fresh', 43.6, 45.95, shot_fresh),
 ]
 END = 46.1
-cut = Cut(say, start=1.05, beats={3.0: 0.12, 5.7: 0.0, 9.2: 0.06, 17.5: 0.25, 19.6: 0.05, 21.55: 0.0, 23.75: 0.0, 25.5: 0.03, 27.8: 0.0, 29.5: 0.0, 33.0: 0.03, 36.5: 0.0, 37.6: 0.0, 40.0: 0.45, 41.6: 0.10, 43.6: 1.75, 45.95: 0.75}, gaps=[
+cut = Cut(say, start=0.80, beats={3.0: 0.12, 5.7: 0.0, 9.2: 0.06, 17.5: 0.25, 19.6: 0.05, 21.55: 0.0, 23.75: 0.0, 25.5: 0.03, 27.8: 0.0, 29.5: 0.0, 33.0: 0.03, 36.5: 0.0, 37.6: 0.0, 40.0: 0.45, 41.6: 0.10, 43.6: 1.75, 45.95: 0.75}, gaps=[
     0.0, 0.0, -0.10, 0.02, 0.45, 0.30, 0.0, 0.12, 0.35, 0.0, 0.0, 0.05, 0.12, 0.0, 0.0, 0.0, 0.05, 0.0, 0.05, 0.05, 0.45])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
 
 def score(m, a):
+    from grooves import Groove  # needs the recordings, which drawing does not
     g, at = Groove(m, 60 / 118), cut.play
     tune = lambda t, notes, gain=0.20: g.line('vibes', at(t), notes, gain, 0.2)
     # A hotel pool at noon. It stops when the shouting does

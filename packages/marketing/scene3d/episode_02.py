@@ -595,6 +595,8 @@ cut = Cut(say, start=0.10, beats={4.25: 0.0, 5.45: 0.10, 6.70: 0.10, 8.02: 0.20,
     0.0, 0.10, 0.02, 0.0, 0.05, 0.0, 0.05, 0.05, 0.05, 0.05, 0.15, 0.40, 0.0, 0.05, 0.25, 0.10, 0.30, 0.10, 0.45, 0.20, 0.45, 0.60, 0.35, 0.75])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
+BAND = dict(low='xylophone', lead='xylophone', top='glockenspiel', bed='bowed vibes')  # a kitchen in a hurry
+
 
 def score(m, a):
     m = cut.mix(m)

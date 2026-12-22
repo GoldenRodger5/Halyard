@@ -620,6 +620,8 @@ cut = Cut(say, start=0.25, beats={1.90: 0.25, 5.40: 0.25, 7.20: 1.0, 12.75: 0.05
     0.0, 0.05, 0.02, 0.10, -0.10, 0.0, 0.10, 0.03, 0.10, 0.02, 0.10, 0.05, 0.05, 0.0, 0.05, 0.05, 0.25, 0.12, 0.30, 0.02, 0.15, 0.30])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
+BAND = dict(low='vibes', lead='saxello', top='vibes', bed='bowed vibes')  # a bar at closing time
+
 
 def score(m, a):
     m = cut.mix(m)

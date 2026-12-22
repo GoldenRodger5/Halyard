@@ -52,7 +52,7 @@
   "who": "pip",
   "say": "The cold makes you go stale faster!",
   "heat": 0.9,
-  "wpm": 225,
+  "wpm": 215,
   "db": 2
  },
  {
@@ -80,14 +80,14 @@
   "who": "pip",
   "say": "Quick! Heat loosens it!",
   "heat": 1.05,
-  "wpm": 220,
+  "wpm": 215,
   "db": 4
  },
  {
   "who": "bread",
   "say": "I'm twenty! I'm twenty again!",
   "heat": 1.1,
-  "wpm": 235,
+  "wpm": 215,
   "db": 5
  },
  {

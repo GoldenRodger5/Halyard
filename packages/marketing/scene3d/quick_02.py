@@ -10,7 +10,6 @@ from kit import TAU, Cut, Mouths, box, clamp, empty, lathe, lerp, mat, settle, s
 from cast import LEG, S, Egg, reach
 from lamp import LampStage, sway
 from episode_01 import blink, shiver
-from grooves import Groove
 
 FPS = 24
 TITLE = 'The Spin Test'
@@ -28,7 +27,7 @@ LINES = [  # on the story clock; `cut` below sets when they are heard
     (21.95, 'Okay! Spin it. Stop it. Let go!'),
     (24.30, 'If it moves again, do not peel it.'),
     (27.05, "Wrong egg! Wrong egg! I'm raw! I'm raw!"),
-    (32.05, 'See? Raw.'),
+    (32.05, "See? I'm raw."),
     (35.05, "I've been through worse."),
 ]
 SPEAKERS = {1: 'raw', 4: 'raw', 7: 'boiled', 8: 'boiled', 13: 'boiled'}
@@ -265,6 +264,7 @@ LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
 
 def score(m, a):
+    from grooves import Groove  # needs the recordings, which drawing does not
     g = Groove(m, 60 / 112, 0.64)
     at = cut.play  # the band keeps its own time and only has to know when to stop
     night = lambda t, notes, gain=0.17, **k: g.line('saxello', at(t), notes, gain, 0.1, **k)

@@ -29,6 +29,7 @@ def setup(width, samples):
     c.use_adaptive_sampling, c.adaptive_threshold = True, 0.1
     c.denoising_prefilter = 'FAST'
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces = 3, 2, 2, 1
+    c.use_light_tree = False  # four lamps do not need sorting, and it cost a tenth of the time
     c.caustics_reflective = c.caustics_refractive = False
     c.sample_clamp_indirect = 4
     r.use_persistent_data = True

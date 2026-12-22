@@ -24,7 +24,7 @@
   "who": "ball",
   "say": "Before us, they used champagne corks!",
   "heat": 1.0,
-  "wpm": 260,
+  "wpm": 215,
   "db": 3
  },
  {
@@ -38,7 +38,7 @@
   "who": "ball",
   "say": "It's game day! Game day!",
   "heat": 1.1,
-  "wpm": 250,
+  "wpm": 215,
   "db": 5
  },
  {
@@ -52,14 +52,14 @@
   "who": "ball",
   "say": "They hit us! They hit us!",
   "heat": 1.1,
-  "wpm": 240,
+  "wpm": 215,
   "db": 4
  },
  {
   "who": "pip",
   "say": "I'm an egg! I'm an egg! I'm an egg!",
   "heat": 1.15,
-  "wpm": 260,
+  "wpm": 215,
   "db": 6
  },
  {

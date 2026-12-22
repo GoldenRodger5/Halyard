@@ -499,6 +499,8 @@ cut = Cut(say, start=0.15, beats={2.15: 0.0, 4.80: 0.35, 7.40: 0.0, 9.20: 0.25, 
     0.0, 0.65, 0.30, 0.10, 0.35, 0.40, 0.15, 0.40, 0.10, 0.05, 0.20, 0.35, 0.40, 1.15, -0.25, 0.45, 0.25, 0.55, 0.25, 1.20, 1.55, 0.30])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
+BAND = dict(low='marimba', lead='alto recorder', top='vibes', bed='bowed vibes')  # a beach, somewhere, always
+
 
 def score(m, a):
     m = cut.mix(m)
