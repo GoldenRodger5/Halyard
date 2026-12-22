@@ -14410,6 +14410,10 @@ An episode file holds its own shots; the JSON scene plan in the first spec was d
 
 Episode 2 was written to open on empty shells, which only worked after episode 1. It now opens from the bottom of a bowl with "Four egg whites. There are five of us." Most people will meet the series in the middle, so no opening may depend on an earlier episode. The other characters share the eggs' face code (`Egg.radius`, `Egg.skin`), so a new character is a new outline, not a new rig. Silent cuts are timed by word length and are not a judgment of the final pace.
 
+## §593 · The animation lane is a skill, and characters are outlines
+
+The owner loved Pip episode 1 and asked that the method not be forgotten and work for other characters, looks and apps. `animated-series` holds the method: story engine, writing rules, acting rules, order of work, critique. A character is a subclass of `Egg` with its own outline, a series has its own set file, and `--look` changes the finish. Proved with `sample_ledge.py`, which shares nothing with the kitchen. Rejected: a generic scene format, for the reason in §591. Known limit: a full episode still takes hours to draw on four cores.
+
 ## §600 · A demo can cut between the app and the object the app stands for
 
 RecipeFix edits a recipe, so its film has a printed recipe on a table and a red pen that makes the same edits the app just made. `scene3d/paper_page.py` lays out the page and turns edits into timed strokes, `page_film.py` films it in Blender with a real pen and shadow, and `mk app-film` cuts those shots with the recorded app. The app plays on a phone drawn once as a still from straight above, so the screen stays exactly as sharp as it was recorded. Rejected: rendering the phone in 3D every frame, which blurs the interface and costs ten seconds a frame. The pen writes only words from a recorded result, and a wait that was cut is said on screen.
