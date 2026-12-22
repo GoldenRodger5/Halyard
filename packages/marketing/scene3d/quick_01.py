@@ -6,7 +6,7 @@ import math
 
 import bpy
 
-from kit import TAU, Mouths, ball, box, clamp, empty, hop, lathe, lerp, mat, settle, show, smooth, track, tube
+from kit import TAU, Mouths, ball, box, clamp, empty, hop, lathe, lerp, mat, settle, show, smooth, text, track, tube
 from cast import LEG, S, Egg, reach
 from episode_01 import Stage as First, blink, shiver
 
@@ -15,22 +15,35 @@ TITLE = 'Sink or Float'
 
 LINES = [
     (1.75, 'He floats.'),
-    (3.08, "He's out. That's the rule."),
-    (5.42, 'Who made that rule?'),
-    (6.85, 'The internet.'),
-    (8.35, 'Shells have tiny holes.'),
-    (9.85, 'Water gets out. Air gets in.'),
-    (11.85, "He's not rotten. He's old."),
-    (13.80, "I'm roomy."),
-    (15.45, "So how do we know if he's still good?"),
-    (17.45, 'Crack him open, and smell him.'),
-    (19.65, 'Do what to me?'),
-    (24.55, 'Fresh.'),
+    (3.15, "He's bad. Throw him out!"),
+    (4.85, 'Out!'),
+    (5.75, 'Yeah, out! Who?'),
+    (8.00, "That's a myth."),
+    (9.45, 'Shells have tiny holes.'),
+    (10.95, 'Water gets out. Air gets in.'),
+    (13.00, "So he's old. Not rotten."),
+    (15.15, 'Can we not say... old?'),
+    (17.60, "So how do we know if he's still good?"),
+    (19.72, 'Crack him open, and smell him.'),
+    (21.90, 'Do what to me?'),
+    (23.90, 'Or... we read the carton.'),
+    (25.75, 'Three digits. The day he was packed.'),
+    (28.10, "One is New Year's Day."),
+    (29.55, "Three sixty-five is New Year's Eve."),
+    (31.75, 'Three thirty-five... is December first.'),
+    (34.35, 'Good for four to five weeks, in the fridge.'),
+    (36.75, "So you've got... a week."),
+    (38.80, 'A week?'),
+    (43.15, 'Fresh.'),
 ]
-SPEAKERS = {0: 'bruno', 1: 'bruno', 3: 'bruno', 7: 'gus', 8: 'pearl', 10: 'gus', 11: 'bruno'}
+SPEAKERS = {0: 'bruno', 1: 'bruno', 2: 'pearl', 3: 'gus', 8: 'gus', 9: 'pearl', 11: 'gus', 19: 'gus', 20: 'bruno'}
 say = Mouths('quick_01', LINES, SPEAKERS)
-PUNCH = {'floats', 'out', 'internet', 'holes', 'air', 'old', 'roomy', 'crack', 'smell', 'me', 'fresh'}
-NOTES = []
+PUNCH = {'floats', 'bad', 'out', 'who', 'myth', 'holes', 'air', 'old', 'crack', 'smell', 'what', 'carton', 'packed', 'digits', 'day', 'eve', 'december', 'five', 'weeks', 'week', 'fresh'}
+# 335 is the 335th day of the year; Nebraska Extension gives four to five weeks from it
+NOTES = [
+    (25.85, 31.55, [(25.85, 'On many US cartons:'), (28.10, '001 = January 1'), (29.55, '365 = December 31')]),
+    (31.75, 38.50, [(31.75, '335 = December 1'), (34.35, '+ 5 weeks = January 5')]),
+]
 
 X, RIM, WATER, FLOOR = -1.6, 4.45, 3.55, 0.16
 
@@ -55,6 +68,7 @@ class Stage(First):
         self._umbrella()
         self._glass()
         self._torch()
+        self._pack()
 
     def _shades(self):
         g = self.shades = empty('shades', self.gus.mid)
@@ -128,12 +142,25 @@ class Stage(First):
         self.shell = next(o for o in self.gus.mid.children if o.type == 'MESH' and len(o.data.vertices) > 4000)
         self.plain, self.lit = self.shell.data.materials[0], m
 
+    def _pack(self):
+        """The end of an egg carton, with the number nobody reads."""
+        g = self.pack = empty('pack', None, (X + 0.72, 0.35, 0))
+        pulp = mat('pulp', (0.45, 0.47, 0.50), 0.95, bump=(26, 0.35))
+        box((0, 0.35, 0.44), (2.10, 1.5, 0.88), pulp, 0.10, g)
+        box((0, 0.35, 1.18), (2.02, 1.42, 0.56), pulp, 0.16, g)
+        box((0, 0.35, 0.90), (2.24, 1.64, 0.07), pulp, 0.03, g)
+        box((0, -0.49, 0.70), (1.62, 0.03, 0.98), mat('label', (0.96, 0.94, 0.88), 0.8), 0.01, g)
+        ink = mat('label ink', (0.05, 0.05, 0.09), 0.7)
+        text('GRADE A EGGS', 0.19, ink, g, (0, -0.512, 1.00), 'lilita-one', 'CENTER')
+        text('PACKED', 0.15, ink, g, (-0.72, -0.512, 0.80), 'lilita-one', 'LEFT')
+        text('335', 0.62, mat('stamp', (0.70, 0.03, 0.03), 0.7), g, (0.08, -0.512, 0.31), 'lilita-one', 'CENTER')
+
     def only(self, *things):
         super().only(*things)
         show(self.gus.root, self.gus in things)
         self.shell.data.materials[0] = self.plain
         self.top.location.z = WATER
-        for g in (self.glass, self.spoon, self.torch):
+        for g in (self.glass, self.spoon, self.torch, self.pack):
             show(g, g in things)
 
     def fizz(self, items):
@@ -213,30 +240,24 @@ def low(s, t0, t, who, other):
 
 def shot_rule(s, t):
     low(s, 3.0, t, 0, 0)
-    s.bruno.pose(**at_bottom(-0.62, -0.5), yaw=track(t, (0.1, 0.10), (0.35, 0.42)), looky=track(t, (0.05, 0.9), (0.25, 0.0)), lookx=0.5, lid=0.42 + 0.5 * blink(t, 0.2, 1.35), browh=-0.2, browa=0.3, smile=-0.4, mw=0.15, open=0.36 * say(3.0 + t, 'bruno'), teeth=1, roll=0.04 * math.sin(t * 3))
-    s.pearl.pose(**at_bottom(0.66, -0.35), yaw=-0.25, looky=track(t, (0.9, 0.9), (1.05, 0.0)), lookx=track(t, (0.9, -0.1), (1.05, -0.8)), lid=0.2 + blink(t, 0.95), browh=0.4, browa=-0.5, smile=-0.25, mw=0.11, sq=-0.05 * smooth(t, 1.0, 1.2))
+    s.bruno.pose(**at_bottom(-0.62, -0.5), yaw=track(t, (0.1, 0.10), (0.35, 0.42)), looky=track(t, (0.05, 0.9), (0.25, 0.0)), lookx=0.5, lid=0.42 + 0.5 * blink(t, 0.2, 1.35), browh=-0.2, browa=0.3, smile=-0.4, mw=0.15, open=0.36 * say(3.0 + t, 'bruno'), teeth=1, sq=0.05 * smooth(t, 0.95, 1.05) * (1 - smooth(t, 1.3, 1.5)), roll=0.04 * math.sin(t * 3))
+    s.pearl.pose(**at_bottom(0.66, -0.35), yaw=-0.25, looky=track(t, (0.7, 0.9), (0.85, 0.0), (1.70, 0.0), (1.82, 0.9)), lookx=track(t, (0.7, -0.1), (0.85, -0.8), (1.70, -0.8), (1.82, 0)), lid=0.2 * (1 - smooth(t, 1.7, 1.85)) + blink(t, 0.78), browh=0.4 + 0.4 * smooth(t, 1.7, 1.85), browa=-0.4, smile=-0.25, mw=0.13, open=0.44 * say(3.0 + t, 'pearl'), teeth=1, sq=track(t, (1.70, 0), (1.84, -0.08), (1.98, 0.08, 'back'), (2.3, 0)))
     d = t / 2.2
     return (X, -5.9 + 0.3 * d, 1.25), (X, 0, 1.05), 41, 2.4, 5.2
 
 
 def shot_who(s, t):
+    """Everybody is for it. Including, for about a second, Gus."""
     s.only(s.glass, s.spoon, s.pip, s.gus)
     s.umbrella.scale = (1, 1, 1)
-    lay_spoon(s, 0.02 * math.sin(t * 9) * math.exp(-t * 3))
-    lounge(s, 5.3 + t, 0.15, lid=0.5)
-    s.pip.act(lambda q: board(q, pitch=0.20, yaw=0.0, looky=-0.75, lookx=track(q, (0.1, 0.3), (0.4, -0.2)), browh=track(q, (0, 0.1), (0.35, 0.6, 'back')), browr=0.6, browa=-0.1, lid=0.16 + blink(q, 0.12), smile=0.05, mw=0.13, mx=0.04, open=0.34 * say(5.3 + q), teeth=1, hl=(-0.72, -0.62, -0.42), hr=(0.72, -0.62, -0.42)), t)
-    s.fizz(drift(5.3 + t))
+    lay_spoon(s)
+    doubt = smooth(t, 0.95, 1.25)
+    lounge(s, 5.7 + t, 0.05, slip=0.35 * doubt, lid=track(t, (0.9, 0.40), (1.2, 0.12)) + blink(t, 0.98, 2.9), smile=lerp(1.0, -0.05, doubt), mw=0.15, browh=track(t, (0.0, 0.3), (0.95, 0.3), (1.25, 0.9, 'back')), lookx=track(t, (1.0, 0), (1.15, -0.7), (1.45, -0.7), (1.58, 0.7), (2.3, 0.7), (2.45, 0)), looky=0.7 * smooth(t, 2.3, 2.45), open=0.36 * say(5.7 + t, 'gus'), teeth=1, hr=(0.60, -0.45, 0.10 + 0.75 * smooth(t, 0.08, 0.22) * (1 - smooth(t, 0.9, 1.2))))
+    s.pip.act(lambda q: board(q, pitch=0.18, looky=track(q, (0, -0.8), (1.0, -0.8), (1.6, -0.8), (1.72, 0.0), (2.05, 0.0), (2.15, -0.75)), lookx=0.05, lid=0.14 + 0.3 * smooth(q, 1.6, 1.75) * (1 - smooth(q, 2.05, 2.2)) + blink(q, 0.5), browh=0.45, browr=0.6 * smooth(q, 1.6, 1.8), browa=-0.15, smile=0.1, mw=0.14, mx=0.03, open=0.34 * say(5.7 + q), teeth=1, hl=(-0.72, -0.62, -0.42), hr=(0.72, -0.62, -0.42)), t)
+    s.fizz(drift(5.7 + t))
     s.k.light('day', centre=(X, 0))
-    return (X, -7.0, 3.75), (X, 0, 4.42), 41, 2.6, None
-
-
-def shot_internet(s, t):
-    low(s, 6.6, t, 0, 0)
-    glance = smooth(t, 1.12, 1.25)
-    s.bruno.pose(**at_bottom(0.0, -0.8), yaw=0.0, lid=0.40 + 0.5 * blink(t, 0.15, 1.2), looky=lerp(0.75, 0.0, glance), lookx=0.7 * glance, browh=-0.1, browa=0.25, smile=-0.3, mw=0.15, open=0.36 * say(6.6 + t, 'bruno'), teeth=1, pitch=-0.06)
-    s.pearl.pose(**at_bottom(1.28, 0.25), yaw=-0.35, lid=0.25, lookx=-0.6, looky=-0.2, browh=0.7, browa=-0.2, smile=-0.35, mw=0.11)
-    d = t / 1.5
-    return (X, -5.2 + 0.35 * d, 1.05), (X, 0, 0.98), 43, 2.4, 4.4
+    d = smooth(t, 0, 3.4)
+    return (X, -6.6 + 0.2 * d, 4.05), (X, 0, lerp(4.18, 4.30, d)), 42, 2.6, None
 
 
 # ── 3. A light behind Gus ─────────────────────────────────────────────────
@@ -245,12 +266,12 @@ def shot_candle(s, t):
     lay_spoon(s)
     s.umbrella.scale = (1, 1, 1)
     on = 0.62
-    off = 5.35
+    off = 5.70
     glow = smooth(t, on, on + 0.10) * (1 - smooth(t, off, off + 0.10))
     s.shell.data.materials[0] = s.lit if glow > 0.02 else s.plain
     s.candle.default_value = 1.15 * glow * (1 + 0.03 * math.sin(t * 40))
-    clock = 8.1 + t
-    lounge(s, clock, 0.05, lid=0.35 + blink(t, 2.4), smile=track(t, (5.3, 0.6), (5.7, 1.1)), browh=track(t, (0.6, 0.1), (0.75, 0.8, 'back'), (1.4, 0.2), (5.3, 0.2), (5.6, 0.6)), open=0.34 * say(clock, 'gus'), teeth=1)
+    clock = 9.2 + t
+    lounge(s, clock, 0.05, lid=0.35 + blink(t, 2.4), smile=track(t, (3.9, 0.6), (4.3, -0.2)), browh=track(t, (0.6, 0.1), (0.75, 0.8, 'back'), (1.4, 0.2), (3.9, 0.2), (4.3, 0.7)), open=0.34 * say(clock, 'gus'), teeth=1)
     # The torch hangs behind him, in Pip's hand
     tx, ty, tz = X + 0.95, 0.55, WATER + 1.30
     s.torch.location = (tx, ty, tz)
@@ -258,7 +279,7 @@ def shot_candle(s, t):
     s.lens.hide_render = glow < 0.5
 
     def f(q):
-        p = board(q, x=X + 0.25, y=0.05, pitch=0.12, roll=0.06, yaw=track(q, (3.6, 0.0), (3.85, -0.10)), looky=track(q, (0.2, -0.9), (1.2, -0.9), (1.35, 0), (2.0, 0), (2.2, -0.9), (3.5, -0.9), (3.7, 0), (5.4, 0), (5.6, -0.9)), lid=0.14 + blink(q, 1.3, 3.65), browh=0.35 + 0.35 * smooth(q, 3.6, 3.8), browa=-0.1, smile=0.35, mw=0.15, open=0.34 * say(8.1 + q), teeth=1, hl=(-0.80, -0.55, -0.35 + 0.12 * math.sin(q * 3)))
+        p = board(q, x=X + 0.25, y=0.05, pitch=0.12, roll=0.06, yaw=track(q, (3.6, 0.0), (3.85, -0.10)), looky=track(q, (0.2, -0.9), (1.2, -0.9), (1.35, 0), (2.0, 0), (2.2, -0.9), (3.5, -0.9), (3.7, 0), (5.75, 0), (5.95, -0.9)), lid=0.14 + blink(q, 1.3, 3.65), browh=0.35 + 0.35 * smooth(q, 3.6, 3.8), browa=-0.1, smile=0.35, mw=0.15, open=0.34 * say(9.2 + q), teeth=1, hl=(-0.80, -0.55, -0.35 + 0.12 * math.sin(q * 3)))
         p['hr'] = reach(p, (tx + 0.05, ty - 0.1, tz + 0.08))
         return p
 
@@ -273,14 +294,14 @@ def shot_candle(s, t):
     s.k.light('day', to='night', u=0.86 * glow, centre=(X, 0))
     s.k.moon.hide_render = True
     c = smooth(t, 0.7, 1.7) * (1 - smooth(t, 3.35, 3.75))
-    end = smooth(t, 5.2, 5.6)
+    end = smooth(t, 5.6, 6.0)
     return (X + 0.02, lerp(-7.0, -6.0, max(c, end)), lerp(4.2, 4.1, c)), (X + 0.03, 0, lerp(4.45, 4.22, max(c, 0.8 * end))), 42, 2.6, None
 
 
 # ── 4. The only real test ─────────────────────────────────────────────────
 def shot_ask(s, t):
-    low(s, 15.3, t, 0, 0)
-    s.pearl.pose(**at_bottom(0.45, -0.6), yaw=-0.08, looky=0.85, lookx=-0.15, lid=0.12 + blink(t, 0.08, 1.85), browh=0.55, browa=-0.5, smile=0.0, mw=0.13, open=0.36 * say(15.3 + t, 'pearl'), teeth=1, pitch=-0.10, roll=0.05 * math.sin(t * 4))
+    low(s, 17.5, t, 0, 0)
+    s.pearl.pose(**at_bottom(0.45, -0.6), yaw=-0.08, looky=0.85, lookx=-0.15, lid=0.12 + blink(t, 0.08, 1.85), browh=0.55, browa=-0.5, smile=0.0, mw=0.13, open=0.36 * say(17.5 + t, 'pearl'), teeth=1, pitch=-0.10, roll=0.05 * math.sin(t * 4))
     s.bruno.pose(**at_bottom(-0.88, -0.1), yaw=0.35, lid=0.42, looky=track(t, (0.9, 0.0), (1.1, 0.8)), lookx=0.6, browh=0.0, smile=-0.35, mw=0.13)
     d = t / 2
     return (X, -5.7 + 0.3 * d, 1.15), (X, 0, 1.08), 41, 2.4, 5.0
@@ -290,9 +311,9 @@ def shot_smell(s, t):
     s.only(s.glass, s.spoon, s.pip, s.gus)
     lay_spoon(s)
     s.umbrella.scale = (1, 1, 1)
-    lounge(s, 17.3 + t, 0.05, lid=0.6, smile=track(t, (0.9, 0.9), (1.3, 0.0)), browh=0.8 * smooth(t, 0.95, 1.1))
-    s.pip.act(lambda q: board(q, pitch=0.05, looky=track(q, (0, -0.8), (0.15, 0.0)), lid=0.12 + blink(q, 0.1, 1.0), browh=0.6, browa=0.0, smile=0.9, mw=0.17, open=0.36 * say(17.3 + q), teeth=1, hl=(-0.55 - 0.35 * smooth(q, 0.42, 0.55), -0.75, 0.0 + 0.05 * smooth(q, 0.42, 0.55)), hr=(0.55 + 0.35 * smooth(q, 0.42, 0.55), -0.75, 0.0 + 0.05 * smooth(q, 0.42, 0.55)), roll=0.05 * math.sin(q * 5)), t)
-    s.fizz(drift(17.3 + t))
+    lounge(s, 19.6 + t, 0.05, lid=0.6, smile=track(t, (0.9, 0.9), (1.3, 0.0)), browh=0.8 * smooth(t, 0.95, 1.1))
+    s.pip.act(lambda q: board(q, pitch=0.05, looky=track(q, (0, -0.8), (0.15, 0.0)), lid=0.12 + blink(q, 0.1, 1.0), browh=0.6, browa=0.0, smile=0.9, mw=0.17, open=0.36 * say(19.6 + q), teeth=1, hl=(-0.55 - 0.35 * smooth(q, 0.42, 0.55), -0.75, 0.0 + 0.05 * smooth(q, 0.42, 0.55)), hr=(0.55 + 0.35 * smooth(q, 0.42, 0.55), -0.75, 0.0 + 0.05 * smooth(q, 0.42, 0.55)), roll=0.05 * math.sin(q * 5)), t)
+    s.fizz(drift(19.6 + t))
     s.k.light('day', centre=(X, 0))
     return (X, -6.3, 4.15), (X, 0, 4.50), 41, 2.6, None
 
@@ -302,14 +323,54 @@ def shot_what(s, t):
     lay_spoon(s)
     s.umbrella.scale = (1, 1, 1)
     slip = track(t, (0.10, 0), (1.15, 1.0))
-    lounge(s, 19.3 + t, 0.0, slip=slip, lid=track(t, (0.2, 0.40), (1.0, 0.10), (1.35, 0.06)), eye=1 + 0.10 * smooth(t, 1.2, 1.4), pupil=1 - 0.2 * smooth(t, 1.3, 1.5), looky=0.0, lookx=0, browh=track(t, (0.2, 0.0), (1.1, 0.9)), browa=-0.2, smile=-0.25, mw=0.13, open=0.34 * say(19.3 + t, 'gus'), teeth=1, hr=(0.62, -0.62, lerp(0.30, 0.05, slip)))
-    s.fizz(drift(19.3 + t, 6))
+    lounge(s, 21.55 + t, 0.0, slip=slip, lid=track(t, (0.2, 0.40), (1.0, 0.10), (1.35, 0.06)), eye=1 + 0.10 * smooth(t, 1.2, 1.4), pupil=1 - 0.2 * smooth(t, 1.3, 1.5), looky=0.0, lookx=0, browh=track(t, (0.2, 0.0), (1.1, 0.9)), browa=-0.2, smile=-0.25, mw=0.13, open=0.34 * say(21.55 + t, 'gus'), teeth=1, hr=(0.62, -0.62, lerp(0.30, 0.05, slip)))
+    s.fizz(drift(21.55 + t, 6))
     s.k.light('day', centre=(X, 0))
     d = smooth(t, 0, 2.2)
     return (X + 0.02, lerp(-4.4, -3.7, d), 3.95), (X + 0.02, 0, 3.72), 45, 2.4, None
 
 
-# ── 5. The nearest heavy thing ────────────────────────────────────────────
+# ── 5. The number on the end of the box ───────────────────────────────────
+def shot_carton(s, t):
+    """One shot in three looks: the idea, the number, the bill."""
+    s.only(s.pack, s.pip)
+    code = 1.95 <= t < 12.70
+    tap = max(0.0, math.sin((t - 2.05) * 12)) * (2.05 < t < 2.85) + max(0.0, math.sin((t - 8.05) * 12)) * (8.05 < t < 8.85)
+    spot = (X + 0.30 + 0.10 * tap, -0.26, 0.46)
+
+    def f(q):
+        at = smooth(q, 1.75, 2.0)
+        p = dict(x=X - 0.98 + (0.10 if code else 0), y=-0.35, yaw=track(q, (0.0, 0.0), (0.55, 0.0), (0.80, 0.42), (1.45, 0.42), (1.62, 0.12), (2.0, 0.45), (12.60, 0.45), (12.75, 0.0)), lookx=track(q, (0.45, 0), (0.6, 0.85), (1.4, 0.85), (1.55, 0.0), (1.9, 0.0), (2.05, 0.8), (3.1, 0.8), (3.2, 0), (3.7, 0), (3.85, 0.8), (12.60, 0.8), (12.70, 0)), looky=track(q, (0, 0), (13.4, 0), (13.55, 0.9), (14.05, 0.9), (14.17, 0.0)), lid=0.13 + blink(q, 0.5, 1.5, 3.15, 13.5),
+                 browh=track(q, (0, 0.2), (0.45, 0.6, 'back'), (12.7, 0.4), (13.6, 0.3), (13.9, 0.8)), browa=-0.1 - 0.5 * smooth(q, 13.5, 13.8), smile=track(q, (0, 0.2), (0.7, 0.8), (12.7, 0.6), (13.3, 0.0), (14.1, -0.25)), mw=0.15, open=0.34 * say(23.75 + q), teeth=1, roll=0.035 * math.sin(q * 3.7), hl=(-0.88, -0.45, -0.30 + 0.10 * math.sin(q * 2.6)))
+        near = reach(p, spot)
+        rest = (0.80, -0.62, -0.30)
+        k = at * (1 - smooth(q, 12.65, 12.85))
+        p['hr'] = tuple(lerp(a, b, k) for a, b in zip(rest, near))
+        return p
+
+    s.pip.act(f, t)
+    s.k.light('day', centre=(X, 0))
+    if code:
+        d = track(t, (1.95, 0), (4.2, 0.25), (4.6, 1.0), (7.9, 1.15), (8.3, 0.15), (12.7, 0.45))  # in for the lesson, back out for Gus
+        return (X + 0.42 + 0.25 * d, -4.3 + 0.9 * d, 1.15 - 0.15 * d), (X + 0.42 + 0.25 * d, 0, 0.92 - 0.06 * d), 43, 2.8, None
+    if t < 1.95:
+        return (X - 0.05, -6.3 + 0.15 * t, 1.35), (X - 0.05, 0, 1.02), 41, 2.6, None
+    d = smooth(t, 12.7, 14.8)
+    return (X - 0.75, -4.4 + 0.35 * d, 1.20), (X - 0.72, 0, 0.98), 41, 2.4, None
+
+
+def shot_week(s, t):
+    s.only(s.glass, s.gus, s.spoon)
+    lay_spoon(s)
+    s.umbrella.scale = (1, 1, 1)
+    hit = smooth(t, 0.12, 0.26)
+    lounge(s, 38.6 + t, 0.0, slip=1.0, lid=0.10 - 0.05 * hit, eye=1 + 0.16 * hit, pupil=1 - 0.35 * hit, looky=0.7 * smooth(t, 1.25, 1.4), browh=0.9, browa=-0.6 * hit, smile=-0.4, mw=0.14, open=0.44 * say(38.6 + t, 'gus') + 0.08 * hit, teeth=1, hr=(0.62, -0.62, 0.05 + 0.3 * hit), sq=settle(t, 0.14, 0.05, 14, 5) if t > 0.14 else 0)
+    s.fizz(drift(38.6 + t, 6))
+    s.k.light('day', centre=(X, 0))
+    return (X + 0.02, lerp(-3.9, -3.35, smooth(t, 0, 1.2)), 3.95), (X + 0.02, 0, 3.72), 45, 2.4, None
+
+
+# ── 6. The nearest heavy thing ────────────────────────────────────────────
 def shot_grab(s, t):
     s.only(s.glass, s.spoon, s.pip, s.gus, s.bruno, s.pearl)
     grab, yank, fall = 0.28, 0.46, 0.98
@@ -359,7 +420,7 @@ def shot_fresh(s, t):
     s.spoon.location, s.spoon.rotation_euler = (X + 1.12, -0.52, FLOOR + 1.35), (0, -1.45, 0)
     settle_ = settle(t, land, -0.14, 13, 5) if t > land else 0.05
     s.pip.act(lambda q: dict(x=X + 0.10, y=-0.55, z=FLOOR + 0.5 * (1 - smooth(q, 0, land)), sq=settle_, lid=0.06 + blink(q, 0.75, 1.75, 1.95), eye=1.05, looky=0.0, lookx=track(q, (1.95, 0), (2.08, -0.9)), browh=0.45, browa=-0.35, smile=-0.12, mw=0.10, open=0, hl=(-0.98, -0.2, lerp(0.8, -0.45, smooth(q, 0.1, 0.8))), hr=(0.98, -0.2, lerp(0.8, -0.45, smooth(q, 0.1, 0.8)))), t)
-    s.bruno.pose(**at_bottom(-1.08, -0.45), yaw=track(t, (0.45, 0.1), (0.70, 0.55)), lookx=track(t, (0.4, 0), (0.55, 0.9)), looky=track(t, (0.62, 0.0), (0.72, -0.5), (0.86, 0.4), (0.96, 0.0)), lid=0.40 + 0.5 * blink(t, 0.4, 2.0), browh=-0.1, browa=0.2, smile=track(t, (1.7, -0.25), (2.0, 0.35)), mw=0.15, open=0.34 * say(23.6 + t, 'bruno'), teeth=1)
+    s.bruno.pose(**at_bottom(-1.08, -0.45), yaw=track(t, (0.45, 0.1), (0.70, 0.55)), lookx=track(t, (0.4, 0), (0.55, 0.9)), looky=track(t, (0.62, 0.0), (0.72, -0.5), (0.86, 0.4), (0.96, 0.0)), lid=0.40 + 0.5 * blink(t, 0.4, 2.0), browh=-0.1, browa=0.2, smile=track(t, (1.7, -0.25), (2.0, 0.35)), mw=0.15, open=0.34 * say(42.2 + t, 'bruno'), teeth=1)
     s.pearl.pose(**at_bottom(-0.48, 0.95), lookx=0.5, lid=0.12, browh=0.6, smile=0.2, mw=0.11, open=0.08)
     n = drift(t, 8, 0.6)
     if t > 1.35:
@@ -372,22 +433,30 @@ def shot_fresh(s, t):
 
 SHOTS = [
     ('rise', 0.0, 3.0, shot_rise),
-    ('rule', 3.0, 5.3, shot_rule),
-    ('who', 5.3, 6.6, shot_who),
-    ('internet', 6.6, 8.1, shot_internet),
-    ('candle', 8.1, 15.3, shot_candle),
-    ('ask', 15.3, 17.3, shot_ask),
-    ('smell', 17.3, 19.3, shot_smell),
-    ('what', 19.3, 21.6, shot_what),
-    ('grab', 21.6, 23.6, shot_grab),
-    ('fresh', 23.6, 25.95, shot_fresh),
+    ('rule', 3.0, 5.7, shot_rule),
+    ('who', 5.7, 9.2, shot_who),
+    ('candle', 9.2, 17.5, shot_candle),
+    ('ask', 17.5, 19.6, shot_ask),
+    ('smell', 19.6, 21.55, shot_smell),
+    ('what', 21.55, 23.75, shot_what),
+    ('carton', 23.75, 38.6, shot_carton),
+    ('week', 38.6, 40.2, shot_week),
+    ('grab', 40.2, 42.2, shot_grab),
+    ('fresh', 42.2, 44.55, shot_fresh),
 ]
-END = 26.05
+END = 44.7
 
 
 def score(m, a):
-    mu = lambda t, x, g=1.0, p=0.0: m.put('music', t, x, g, p)
-    fx = lambda t, x, g=1.0, p=0.0: m.put('fx', t, x, g, p)
+    # Each sound is placed against its own shot: (where it was drawn, where the shot is now)
+    drawn = ((0.0, 0.0), (3.0, 3.0), (8.1, 9.2), (15.3, 17.5), (17.3, 19.6), (19.3, 21.55), (21.6, 40.2), (23.6, 42.2))
+
+    def on(t):
+        old, new = max(d for d in drawn if t >= d[0] - 0.02)
+        return t - old + new
+
+    mu = lambda t, x, g=1.0, p=0.0: m.put('music', on(t), x, g, p)
+    fx = lambda t, x, g=1.0, p=0.0: m.put('fx', on(t), x, g, p)
     bass = lambda t, notes, gap, g=0.24: [mu(t + i * gap, a.pizz(n), g, -0.2) for i, n in enumerate(notes) if n]
     # A hotel pool at noon, and then a body rises
     fx(0.0, a.plop(1, 200), 0.40), mu(0.0, a.pad([50, 57, 62, 66], 1.6), 0.24)
@@ -398,9 +467,8 @@ def score(m, a):
     fx(1.56, a.pop(620), 0.20)
     # The law
     mu(3.02, a.pizz(38), 0.36), mu(3.02, a.pad([38, 45, 50], 1.9), 0.22), fx(3.05, a.thump(), 0.25)
-    fx(3.92, a.squeak(600, 540, 0.10), 0.05, 0.4)
-    mu(5.24, a.marimba(66), 0.10), mu(5.42, a.marimba(69), 0.10)
-    fx(6.50, a.tick(), 0.14), fx(8.0, a.tick(), 0.12), mu(6.62, a.pizz(38), 0.26)
+    fx(3.98, a.thump(), 0.30), mu(3.98, a.pizz(38), 0.30), fx(4.85, a.thump(), 0.42), mu(4.85, a.pizz(33), 0.40)
+    fx(6.72, a.squeak(520, 610, 0.14), 0.07), mu(6.95, a.marimba(66), 0.10), mu(7.32, a.marimba(69), 0.12)
     # Lights out, light on
     fx(8.72, a.clack(1, 2400), 0.36, 0.3), mu(8.72, a.pad([45, 52, 57, 61, 64], 4.9), 0.34)
     for i, n in enumerate((69, 73, 76, 81, 78, 76, 73, 76, 81, 85, 83, 81)):
@@ -424,3 +492,15 @@ def score(m, a):
     fx(23.90, a.thump(), 0.46), mu(23.92, a.pizz(38), 0.36)
     fx(24.98, a.plop(1, 560), 0.16)
     mu(25.42, a.marimba(74), 0.18), mu(25.58, a.marimba(62), 0.20), mu(25.58, a.pizz(38), 0.30)
+    # The number on the box. Placed straight, because nothing here was ever moved
+    mu = lambda t, x, g=1.0, p=0.0: m.put('music', t, x, g, p)
+    fx = lambda t, x, g=1.0, p=0.0: m.put('fx', t, x, g, p)
+    fx(23.75, a.scrub(0.16), 0.24), fx(23.92, a.thump(), 0.26)
+    for i in range(35):
+        mu(23.80 + i * 0.36, a.pizz((50, 57, 54, 57, 50, 57, 55, 57, 48, 55, 52, 55, 45, 52, 57, 52)[i % 16]), 0.19, -0.2)
+        if i % 2:
+            fx(23.80 + i * 0.36, a.brush(), 0.06, 0.2)
+    for t, n in ((25.80, 81), (28.10, 78), (29.55, 85), (31.75, 81), (34.35, 88)):  # each fact arrives with its own small bell
+        fx(t, a.tick(), 0.22), mu(t, a.celesta(n), 0.11), mu(t + 0.09, a.celesta(n + 4), 0.07)
+    mu(36.70, a.pad([45, 48, 52], 2.2), 0.28), fx(38.05, a.bell(0.5), 0.10)
+    mu(38.72, a.pizz(44), 0.34), fx(38.74, a.squeak(700, 1040, 0.25), 0.07), mu(39.70, a.pizz(43), 0.32)
