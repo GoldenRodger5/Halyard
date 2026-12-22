@@ -5,8 +5,8 @@
 `band` picks what plays under the voice, so films do not all sound alike:
 `kitchen` is quick (bass, marimba, pad) and runs up the scale with the pen;
 `guitar` is one guitar and a clock in a quiet room. `keys` is recorded electric
-piano, vibraphone and shaker, in time with the clock: nothing plucked. All stop
-for `quiet`.
+piano, vibraphone and shaker, in time with the clock: nothing plucked. `track` is a
+real recording. All stop for `quiet`.
 """
 import json
 import re
@@ -168,7 +168,25 @@ def keys(plan, put, music, fx, quick):
         put(music, end + 0.1 + 0.125 * j, vibes.play(note, 1.6, 0.8, release=0.8), 0.4)
 
 
-BANDS = {'kitchen': kitchen, 'guitar': guitar, 'keys': keys}
+def track(plan, put, music, fx, quick):
+    """A finished recording under the voice: `track` is its file, `pieces` say which part plays when.
+
+    A piece is {at, from, to}: from second `from` of the recording, between film seconds `at` and `to`.
+    Take the downbeats from the recording. Only recordings whose licence allows ads; keep the proof with the kit.
+    """
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', plan['track'], '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    song = np.frombuffer(raw, np.float32)
+    song = song / np.sqrt((song ** 2).mean()) * 0.2
+    for p in plan['pieces']:
+        long = p.get('to', plan['seconds']) - p['at']
+        x = song[secs(p['from']):secs(p['from'] + long)].copy()
+        for side, ease in ((1, p.get('in', 0.02)), (-1, p.get('out', 0.12))):
+            n = secs(ease)
+            x[::side][:n] *= np.linspace(0, 1, n)
+        put(music, p['at'], x * p.get('level', 1))
+
+
+BANDS = {'kitchen': kitchen, 'guitar': guitar, 'keys': keys, 'track': track}
 
 
 def main():
@@ -193,7 +211,7 @@ def main():
         put(fx, t, pop(480, 0.8), 0.8)
         put(fx, t, clack(0.35, 900), 0.5)
     for c in cuts[1:]:
-        soft = plan.get('band') in ('guitar', 'keys')
+        soft = plan.get('band') in ('guitar', 'keys', 'track')
         put(fx, c - 0.16, whoosh(0.36, 300, 2600, 0.7), 0.25 if soft else 0.7)
         if not soft:
             put(music, c, thump(0.7), 0.5)

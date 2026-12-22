@@ -14436,6 +14436,14 @@ Drawing every 1080 frame takes about two and a half hours on four cores; filling
 
 The owner disliked plucked strings under the videos and called one film washed out and old. RecipeFix now has the `keys` band: recorded electric piano, vibraphone, shaker and woodblock (CC0, VCSL), locked to the wall clock and silent through the punchline. `check_sound.py` heard the first version as a near copy of another show (0.78), so it was made short and offbeat (0.50, under the 0.55 limit). `grade.py` sets a true black and white and cools the paper on every drawn frame.
 
+## §606 · Food is a real scan, and the music is a real recording
+
+The owner called the modelled bananas fake and the music poor. `page_film.scan()` lays a photographed 3D scan (`.glb`) on the table, and `band: 'track'` plays a finished recording in `pieces` cut on its beats, with silence before the line that matters. Only the part of each frame that held a banana was drawn again. Scans carry their own licences: skip non-commercial ones, and put the CC BY credit in the post text. Rejected: a better modelled banana, which still looked modelled.
+
+## §607 · A trailer explains the value, a demo shows one feature
+
+The owner kept the banana bread film as a demo of one feature and asked for a separate trailer. The trailer is one web page whose every scene starts on a beat of the chosen track, stepped frame by frame in a headless browser. It draws in about four minutes, so notes are cheap to act on. The track comes first, then the script, then the scene times. Its page, recordings and voice stay in the private app kit, because this repository is public.
+
 ## §593 · The animation lane is a skill, and characters are outlines
 
 The owner loved Pip episode 1 and asked that the method not be forgotten and work for other characters, looks and apps. `animated-series` holds the method: story engine, writing rules, acting rules, order of work, critique. A character is a subclass of `Egg` with its own outline, a series has its own set file, and `--look` changes the finish. Proved with `sample_ledge.py`, which shares nothing with the kitchen. Rejected: a generic scene format, for the reason in §591. Known limit: a full episode still takes hours to draw on four cores.
