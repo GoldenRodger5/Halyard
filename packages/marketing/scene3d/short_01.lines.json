@@ -1,3 +1,5 @@
-[["I'm the healthy one.", 0.88, "bm_lewis", 1.02], ["You're... beige.", 0.80, "bf_emma", 1.10], ["Can anybody prove that?", 0.95, "af_sky", 1.28],
- ["It's just the hen.", 0.82], ["White hen, white egg.", 0.84], ["Red hen, brown egg.", 0.84], ["You can usually tell by the earlobes.", 0.84],
- ["We don't have earlobes.", 0.82, "bm_lewis", 1.02], ["What about me?", 0.88, "am_puck", 1.18], ["South America.", 0.80], ["I knew it.", 0.72, "am_puck", 1.18]]
+[["I'm the *healthy* one.", 0.86, "bm_lewis", 1.02], ["You're me... [0.2] {pitch -2, pace 0.92} with better *marketing*.", 0.84, "bf_emma", 1.10],
+ ["That's a *myth*.", 0.84], ["Same egg. [0.15] *Different* hen.", 0.86], ["You can usually tell by the *earlobes*.", 0.86], ["We don't {end up} have earlobes.", 0.82, "bm_lewis", 1.02],
+ ["*Every* shell starts out white.", 0.86], ["Brown goes on at the *end*.", 0.86], ["It's just a *paint* job.", 0.84],
+ ["I cost two dollars more, [0.2] {end up, range 1.4} for a *paint job*?", 0.90, "bm_lewis", 1.02], ["And lunch. [0.2] {pitch -1} Your hen eats more.", 0.86],
+ ["{end up} What about *me*?", 0.88, "am_puck", 1.18], ["*Blue* goes all the way *through*.", 0.82], ["{pitch -2} I've always felt... [0.2] deep.", 0.80, "am_puck", 1.18]]

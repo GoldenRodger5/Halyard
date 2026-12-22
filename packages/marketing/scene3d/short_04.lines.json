@@ -1,2 +1,2 @@
-[["Nobody eats a ping-pong ball.", 0.86], ["Big fella.", 0.92, "am_puck", 1.34], ["I'm a genius.", 0.80], ["Why is everyone so happy?", 0.84], ["It's game day!", 0.98, "am_puck", 1.34],
- ["What happens on game day?", 0.80], ["They hit us!", 0.98, "am_puck", 1.34], ["I'm an egg! I'm an egg!", 1.02], ["Oh.", 0.72]]
+[["Nobody eats a *ping-pong* ball.", 0.86], ["{pitch -2} Big fella.", 0.92, "am_puck", 1.34], ["{pitch -1} I'm a *genius*.", 0.80], ["Before us, they used champagne *corks*!", 0.90, "am_puck", 1.34], ["{end up, pace 0.9} What *happened* to the corks?", 0.84],
+ ["{range 1.3} It's *game* day!", 0.98, "am_puck", 1.34], ["{end up} What *happens* on game day?", 0.84], ["{range 1.3} They *hit* us!", 0.94, "am_puck", 1.34], ["I'm an egg! {pitch 2, range 1.4} I'm an *egg*!", 1.02], ["{pitch -2} Oh.", 0.72]]

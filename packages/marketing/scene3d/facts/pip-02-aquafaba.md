@@ -8,3 +8,6 @@
 https://www.kingarthurbaking.com/blog/2020/08/26/a-guide-to-aquafaba
 
 Not claimed: that it tastes the same, sets the same, or bakes on the same schedule. The caption says "tablespoons", because Pip only says "spoons".
+
+
+For the caption: whipping it to stiff peaks can take 10 to 15 minutes, longer than the film suggests (same guide).
