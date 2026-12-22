@@ -14429,3 +14429,11 @@ The owner liked the pictures and not the voices: one slow pace, no drama. `perfo
 ## §597 · Better pictures came from light and lens, not from more samples
 
 Side by side at the same resolution, window sun on a darker wall, shallower focus and a grade changed the picture more than samples or size did. Lean, stretch and trailing hands are computed from speed in `Egg.act`, so every film gets them.
+
+## §598 · Sets are shared by file, and a film never imports another film
+
+Importing a film to borrow its fridge also loads that film's words and clock, so a half-recorded film broke an unrelated one. Anything two films use now has its own module: `lamp.py`, `cold.py`, `fruit.py`. Rejected: one growing `kitchen.py`, which every film would have to build and hide.
+
+## §599 · The banana does not hold a vape
+
+The approved idea was a guy who vapes. Apps limit tobacco and vaping content and the exact line for a cartoon is not something we can confirm, so he has no device: Pip accuses him and he says it is just his breath, which for a ripe banana is true. The joke survives and the risk does not.
