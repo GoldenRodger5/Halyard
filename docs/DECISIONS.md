@@ -14476,3 +14476,23 @@ The cut was a rubber dent in a mesh: nothing opened, so nothing had been cut.
 
 **Rejected.** More contrast or sharpening on the old set (§601 had already spent that). A new renderer. Motion blur on
 every draft frame: three times the drawing for something only the final needs.
+
+## §606 — Pip acts with his whole body, in a room that was photographed, to sounds that were recorded
+
+**Chosen.** `acting.py` sits under every pose of every character and reads the recorded voices: a dip before a line, a
+pop as it starts, a new attitude every 0.8 seconds, a hit on each strong syllable, hands that move with it, listeners who
+start and lean. `operator()` holds the camera nearer, a little by hand, and in films that list talk scenes in `COVER` it
+cuts to whoever has the line. Eyes have an iris, a pupil and a wet light. The onion has arms. The wall stands three
+units further back so a lens can blur it, wood is a photograph (`kit.photo`, Poly Haven, CC0) and shiny things reflect a
+photographed room. A film that sets `TRACK` gets one finished song and recordings placed by `cues(real)` through
+`foley.py`; nothing in it is synthesized. Every source and licence is in `scene3d/real/sources.json`.
+
+**Why.** After §605 the owner still saw "that old feeling" and called the sounds horrible, asking for no custom-made ones.
+Frame by frame he was right on both: in one two-second stretch nobody moved, the wall stood right behind the cast as sharp
+as they were, and a music-and-speech model rated the old mix 0.00 for sounding professionally recorded.
+
+**Rejected.** Another palette or more contrast (spent in §601 and §605). Hand-keying each line in thirteen films. Playing
+better notes in code. Drawing on the owner's Mac for now: its graphics chip works, but the internal disk is under the
+30 GB floor its storage monitor protects.
+
+**Unproven.** The owner has not judged it, and only The Onion has a `TRACK`. The other films still use the old sounds.

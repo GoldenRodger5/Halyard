@@ -168,7 +168,7 @@ class Mix:
         self.bus[bus][i:i + len(x), 0] += x * gain * math.cos((pan + 1) * math.pi / 4) * 1.414
         self.bus[bus][i:i + len(x), 1] += x * gain * math.sin((pan + 1) * math.pi / 4) * 1.414
 
-    def finish(self):
+    def finish(self, hall=0.30):
         def room(x, amount):
             n = secs(0.5)
             wet = np.zeros_like(x)
@@ -184,7 +184,7 @@ class Mix:
         level = np.convolve(np.abs(v).max(1)[::48], np.ones(120) / 120, 'same')
         duck = 1 - 0.50 * np.clip(level * 9, 0, 1)
         duck = np.interp(np.arange(self.n), np.arange(len(duck)) * 48, duck)[:, None]
-        x = room(self.bus['music'], 0.30) * duck + room(self.bus['fx'], 0.16) * (0.35 + 0.65 * duck) + room(v, 0.05)
+        x = room(self.bus['music'], hall) * duck + room(self.bus['fx'], 0.16) * (0.35 + 0.65 * duck) + room(v, 0.05)
         x = np.tanh(x * 1.05)
         fade = secs(0.05)
         x[-fade:] *= np.linspace(1, 0, fade)[:, None]
@@ -213,11 +213,17 @@ def main():
     if hasattr(ep, 'BAND'):  # recorded instruments, chosen by the film
         from grooves import Orchestra
         kit = Orchestra(kit, ep.BAND)
-    ep.score(mix, kit)
+    if hasattr(ep, 'TRACK'):  # a finished recording and real sounds; nothing made here
+        from foley import Real
+        real = Real(mix, ep.TRACK, ep.END, ep.cut.play)
+        ep.cues(real)
+        real.finish(getattr(ep, 'TRACK_FROM', 0.0))
+    else:
+        ep.score(mix, kit)
     if '--music' in sys.argv:  # what plays under the voice, for check_sound.py
         import soundfile
         soundfile.write(out + '.music.wav', mix.bus['music'] + mix.bus['fx'], SR, subtype='FLOAT')
-    x = mix.finish()
+    x = mix.finish(0.0 if hasattr(ep, 'TRACK') else 0.30)
     with wave.open(out, 'wb') as w:
         w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
         w.writeframes((np.clip(x, -1, 1) * 32000).astype(np.int16).tobytes())

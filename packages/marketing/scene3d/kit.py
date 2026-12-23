@@ -80,6 +80,7 @@ class Mouths:
         with open(os.path.join(HERE, episode + '.mouth.json')) as f:
             self.lines = [(at, speakers.get(i, lead), m) for i, ((at, _), m) in enumerate(zip(lines, json.load(f)))]
         self.clock = lambda t: t  # a Cut puts its own here
+        acting.SCRIPT[:] = self.lines
 
     def __call__(self, t, who='pip'):
         t = self.clock(t)
@@ -119,6 +120,7 @@ class Cut:
             now = max(now, on + length) if gap < 0 else on + length
         say.lines = [(self.at[i], who, m) for i, (_, who, m) in enumerate(say.lines)]
         say.clock = self.play
+        acting.SCRIPT[:] = say.lines
 
     def _map(self, t, a, b):
         i = next((i for i in range(1, len(a)) if t < a[i]), None)
@@ -242,6 +244,49 @@ def mat(name, color, rough=0.5, sss=0.0, metal=0.0, emit=0.0, coat=0.0, alpha=1.
     return m
 
 
+def photo(name, texture, scale=0.3, tint=(1, 1, 1), rough=1.0, coat=0.0, bump=0.5, turn=0.0, sss=0.0):
+    """A surface photographed from the real thing (Poly Haven, CC0, in real/tex), laid on from every side.
+
+    `tint` multiplies the photo's color, `rough` its roughness; `turn` rotates the grain."""
+    if name in _mats:
+        return _mats[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    new, join, b = nt.nodes.new, nt.links.new, nt.nodes['Principled BSDF']
+    co, mp = new('ShaderNodeTexCoord'), new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (scale,) * 3
+    mp.inputs['Rotation'].default_value = (0, 0, turn)
+    join(co.outputs['Object'], mp.inputs['Vector'])
+
+    def image(kind, data):
+        n = new('ShaderNodeTexImage')
+        n.image = bpy.data.images.load(os.path.join(HERE, 'real', 'tex', f'{texture}_{kind}.jpg'), check_existing=True)
+        n.image.colorspace_settings.name = 'Non-Color' if data else 'sRGB'
+        n.projection, n.projection_blend = 'BOX', 0.15
+        join(mp.outputs['Vector'], n.inputs['Vector'])
+        return n.outputs['Color']
+
+    mul = new('ShaderNodeVectorMath')
+    mul.operation = 'MULTIPLY'
+    mul.inputs[1].default_value = tint
+    join(image('diff', False), mul.inputs[0])
+    join(mul.outputs[0], b.inputs['Base Color'])
+    r = new('ShaderNodeMath')
+    r.operation, r.inputs[1].default_value = 'MULTIPLY', rough
+    join(image('rough', True), r.inputs[0])
+    join(r.outputs[0], b.inputs['Roughness'])
+    # A box projection has no single tangent, so the relief comes from the photo's light and dark
+    bp = new('ShaderNodeBump')
+    bp.inputs['Strength'].default_value, bp.inputs['Distance'].default_value = bump, 0.02
+    join(image('diff', False), bp.inputs['Height'])
+    join(bp.outputs[0], b.inputs['Normal'])
+    b.inputs['Coat Weight'].default_value, b.inputs['Coat Roughness'].default_value = coat, 0.18
+    b.inputs['Subsurface Weight'].default_value = sss
+    _mats[name] = m
+    return m
+
+
 # ── Shapes ────────────────────────────────────────────────────────────────
 def link(o, parent=None):
     if not o.users_collection:
@@ -350,3 +395,6 @@ def show(objs, on):
         o.hide_render = not on
         for c in o.children_recursive:
             c.hide_render = not on
+
+
+import acting  # noqa: E402  (it uses the easing above)

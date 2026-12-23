@@ -18,6 +18,7 @@ from PIL import Image
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import acting  # noqa: E402
 import cast  # noqa: E402
 import kit  # noqa: E402
 
@@ -83,6 +84,7 @@ def main():
         for k in range(o.blur):
             cast.CLOCK[0] = t + 0.5 * k / o.blur / ep.FPS
             loc, target, lens, fstop, focus = shot(stage, t - start + 0.5 * k / o.blur / ep.FPS)
+            loc, target = acting.operator(loc, target, cast.CLOCK[0], cover=name in getattr(ep, 'COVER', ()))
             cam.location = loc
             cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
             cam.data.lens = lens

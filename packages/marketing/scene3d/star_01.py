@@ -7,7 +7,7 @@ import random
 
 import bpy
 
-from kit import TAU, Cut, Mouths, Tube, _dress, aim, ball, box, clamp, empty, lathe, lerp, link, mat, settle, show, smooth, text, track, tube
+from kit import TAU, Cut, Mouths, Tube, _dress, aim, ball, box, clamp, empty, hop, lathe, lerp, link, mat, photo, settle, show, smooth, text, track, tube
 from cast import LEG, S, Egg, Sack, reach
 from episode_01 import Stage as First, blink, shiver
 
@@ -131,10 +131,17 @@ class Onion(Egg):
 class Stage(First):
     def __init__(self):
         super().__init__()
-        self.onion = Onion('Onion', mat('onion skin lid', (0.42, 0.05, 0.15), 0.3, coat=0.6), blush=(0.62, 0.06, 0.16))
+        self.onion = Onion('Onion', mat('onion skin lid', (0.42, 0.05, 0.15), 0.3, coat=0.6), blush=(0.55, 0.05, 0.13), iris=(0.10, 0.22, 0.05), arms=True, wide=1.30)
         self.sack = Sack('Sack', mat('sack', (0.80, 0.70, 0.52), 0.95, bump=(60, 0.35), sheen=0.3), blush=(0.80, 0.45, 0.30))
+        # The growing cookbook, and the rest of the shelf it wants to join: somewhere for a short sack to stand
+        self.books = empty('books')
+        for k, (w, h, turn, color) in enumerate(((1.30, 0.24, 0.05, (0.05, 0.16, 0.17)), (1.20, 0.20, -0.09, (0.62, 0.30, 0.05)), (1.12, 0.22, 0.04, (0.50, 0.08, 0.05)))):
+            z = (0.12, 0.34, 0.55)[k]
+            box((0, 0, z), (w - 0.05, 0.86, h - 0.05), mat('pages', (0.80, 0.72, 0.58), 0.9), 0.01, self.books, (0, 0, turn))
+            for side in (-1, 1):
+                box((0, 0, z + side * (h / 2 - 0.012)), (w, 0.90, 0.026), mat('cover %d' % k, color, 0.55), 0.012, self.books, (0, 0, turn))
         self.eggs += [self.onion, self.sack]
-        maple = mat('board', (0.62, 0.34, 0.14), 0.42, coat=0.2, vary=(1.6, (0.74, 0.46, 0.21), 0.25, (0.4, 6, 6)))
+        maple = photo('board', 'oak_veneer_01', 0.34, (0.58, 0.36, 0.22), rough=0.8, coat=0.2)
         self.board = box((X - 0.15, -0.35, TOP / 2), (4.6, 2.3, TOP), maple, 0.07)
         # Two knives, the same but for the edge
         self.dull, self.sharp = self._knife('dull', (0.30, 0.29, 0.28), 0.50), self._knife('sharp', (0.60, 0.66, 0.74), 0.22)
@@ -151,7 +158,7 @@ class Stage(First):
             g.rotation_euler = (0, 1.35, 0.2 * i)
             g.location = (0.16 * i, 0.10 * (-1) ** i, 0.02 + 0.10 * i - FLAT * S * 0.2)
         self.stone = box((X, -0.5, TOP + 0.11), (2.6, 0.95, 0.22), mat('stone', (0.20, 0.24, 0.27), 0.85, bump=(40, 0.3)), 0.03)
-        wet = mat('tear', (0.42, 0.78, 1.0), 0.04, coat=1, alpha=0.62)
+        wet = mat('tear', (0.70, 0.92, 1.0), 0.02, coat=1, alpha=0.42)
         self.wet = [ball((0, 0, -5), 0.05, wet, seg=10) for _ in range(150)]
         rnd = random.Random(3)
         self.seeds = [(rnd.random(), rnd.random(), rnd.random(), rnd.random()) for _ in self.wet]
@@ -252,7 +259,7 @@ class Stage(First):
 
     def only(self, *things):
         super().only(*things)
-        for o in (self.board, self.dull, self.sharp, self.slices, self.stone, self.puddle, self.lens, self.cells, self.wedge, self.fridge, self.phone):
+        for o in (self.board, self.dull, self.sharp, self.slices, self.stone, self.puddle, self.lens, self.cells, self.wedge, self.fridge, self.phone, self.books):
             show(o, o in things)
         for g in self.gas:
             g.o.hide_render = True
@@ -298,7 +305,7 @@ class Stage(First):
         self.k.key.data.energy *= lerp(0.68, 0.92, dawn)
         self.neon.location = (X - 3.0, 2.4, 2.9)
         aim(self.neon, (X, 0, 0.9))
-        self.neon.data.energy = 260 * red
+        self.neon.data.energy = 45 * red
         self.neon.data.color = tuple(lerp(a, b, cold) for a, b in zip((1.0, 0.16, 0.24), (0.45, 0.80, 1.0)))
 
 
@@ -392,18 +399,19 @@ def sob(e, t, k, **p):
 
 
 def shot_group(s, t):
-    s.only(s.onion, s.pip, s.board, s.dull, s.bruno, s.sack)
+    s.only(s.onion, s.pip, s.board, s.dull, s.bruno, s.sack, s.books)
+    s.books.location = (X + 0.74, 1.35, 0)
     s.dress(cut=1)
     s.mood(1)
     g = 7.2
     s.dull.location = (X + 0.22, -0.55, TOP + SPEAR - 0.16)  # it slipped, and it missed
     s.dull.rotation_euler = (0, -math.pi / 2 + 0.10 + settle(t, 0.0, 0.20, 26, 2.6), 0)
     s.onion.pose(**ex(x=X - 0.62, y=-0.55, yaw=track(t, (1.8, 0.25), (2.2, 0.0), (5.5, 0.0), (5.8, -0.35)), lookx=track(t, (1.8, 0.7), (2.2, 0), (3.8, 0), (4.0, 0.8), (5.4, 0.8), (5.8, -0.6)), looky=track(t, (5.5, 0), (5.8, 0.6)), lid=sultry(t, 0, 1.5, 3.9, 7.0), browr=0.35 + 0.45 * smooth(t, 4.0, 4.3), roll=track(t, (2.0, -0.07), (2.6, 0.06)), open=0.32 * say(g + t, 'onion')))
-    s.spray(t, -0.30, (X - 0.20, -0.9, 1.10), (1.4, -0.7, 1.5), 90, 1.0, 0.7, 0.6)
-    s.pip.act(lambda q: sob(s.pip, q, 0.0, x=X + 0.98, y=-0.60, z=TOP, yaw=-0.20, lookx=-0.7, looky=track(q, (0, 0), (2.0, 0)), lid=0.34 + 0.5 * blink(q, 0.3, 1.8, 3.0, 4.6, 6.6), browa=lerp(-1, -0.7, smooth(q, 4, 5)), open=max(0.44 * say(g + q), 0.10), teeth=1, hl=(-0.60, -0.70, -0.38), hr=(0.62, -0.68, -0.38)), t)
+    s.spray(t, -0.30, (X - 0.20, -0.9, 1.10), (1.4, -0.7, 1.5), 90, 1.0, 0.32, 0.6)
+    s.pip.act(lambda q: sob(s.pip, q, 0.0, x=X + 0.98 + 0.52 * smooth(q, 3.8, 4.1), y=-0.60, z=TOP, yaw=-0.20, lookx=-0.7, looky=track(q, (0, 0), (2.0, 0)), lid=0.34 + 0.5 * blink(q, 0.3, 1.8, 3.0, 4.6, 6.6), browa=lerp(-1, -0.7, smooth(q, 4, 5)), open=max(0.44 * say(g + q), 0.10), teeth=1, hl=(-0.60, -0.70, -0.38), hr=(0.62, -0.68, -0.38)), t)
     s.bruno.pose(**sob(s.bruno, t, 0.3, x=X - 1.35, y=0.75, z=0.55, seated=True, lookx=0.4))
     brave = smooth(t, 5.4, 5.8)
-    s.sack.pose(**sob(s.sack, t, 0.6, x=X + 0.35, y=0.95, z=0.62, seated=True, lookx=track(t, (5.4, -0.3), (5.7, 0), (7.0, 0), (7.2, 0.8)), lid=0.36 + 0.5 * blink(t, 0.9, 3.4, 6.4), browa=lerp(-1, 0.1, brave), browh=lerp(0.4, 0.2, brave), smile=lerp(-0.8, -0.1, brave), mw=0.16, open=max(0.40 * say(g + t, 'sack'), 0.10 * (1 - brave)), teeth=1, sq=0.02 * math.sin(t * 14)))
+    s.sack.pose(**sob(s.sack, t, 0.6, x=X + 0.74, y=1.25, z=0.68 + 0.12 * hop(t, 4.05, 4.35, 1), seated=True, lookx=track(t, (5.4, -0.3), (5.7, 0), (7.0, 0), (7.2, 0.8)), lid=0.36 + 0.5 * blink(t, 0.9, 3.4, 6.4), browa=lerp(-1, 0.1, brave), browh=lerp(0.4, 0.2, brave), smile=lerp(-0.8, -0.1, brave), mw=0.16, open=max(0.40 * say(g + t, 'sack'), 0.10 * (1 - brave)), teeth=1, sq=0.02 * math.sin(t * 14)))
     s.tears(1.0, t), s.tears(1.0, t + 0.4, s.bruno), s.tears(1.0, t + 0.8, s.sack)
     d = smooth(t, 5.0, 6.2)
     return (lerp(X - 0.12, X + 0.25, d), lerp(-7.4, -5.6, d), lerp(1.75, 2.0, d)), (lerp(X - 0.12, X + 0.25, d), 0, lerp(1.35, 1.60, d)), 41, 2.8, None
@@ -699,9 +707,23 @@ SHOTS = [
     ('text', 57.30, 65.30, shot_text),
 ]
 END = 65.45  # absolutely not. Then it buzzes again, and one eye opens
+COVER = ('pair', 'group', 'detect', 'cologne', 'why', 'cold', 'worse')  # talk scenes: the camera cuts to whoever has the line
 cut = Cut(say, start=0.25, beats={1.90: 0.20, 5.40: 0.15, 7.20: 1.35, 12.75: 0.05, 16.10: 0.10, 17.35: 0.0, 21.00: 0.20, 23.30: 0.30, 24.60: 0.05, 25.10: 0.40, 26.20: 0.12, 28.20: 0.25, 28.35: -0.9, 28.40: 0.15, 28.50: 0.20, 30.60: 0.40, 34.60: 0.10, 37.30: 0.15, 42.60: 0.25, 46.30: 2.75, 47.90: 0.65, 51.30: 0.30, 57.30: 0.40, 60.20: 2.1, 62.10: 0.40}, gaps=[
     0.0, 0.05, 0.02, 0.10, 0.02, 0.0, 0.05, 0.0, 0.08, 0.02, 0.06, 0.02, 0.08, 0.10, 0.02, 0.06, 0.05, 0.03, 0.05, 0.0, 0.05, 0.05, 0.22, 0.12, 0.25, 0.02, 0.15, 0.30])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
+
+TRACK, TRACK_FROM = 'sexy-time', 5.6  # the onion brought his own music, and it stops when the knife goes wrong
+
+
+def cues(real):
+    """Only what is seen, recorded from the real thing. Times are the story's."""
+    b, g = 5.4, 7.2
+    real.at(0, 'fridge-hum', -30)
+    real.music(0, b + 0.95)
+    real.at(b + 0.02, 'blade-whoosh', -12), real.at(b + 0.40, 'press-through', -10), real.at(b + 1.04, 'chop', 0), real.at(b + 1.07, 'spray', -9, 0.3)
+    real.at(g, 'steel', -14), real.at(g + 0.10, 'splash', -17, 0.4)
+    real.music(g + 1.9, 58.0)
+
 
 BAND = dict(low='vibes', lead='saxello', top='vibes', bed='bowed vibes')  # a bar at closing time
 

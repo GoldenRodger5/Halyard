@@ -1,11 +1,12 @@
 """The kitchen, built at egg scale: one unit is roughly one egg wide."""
 import math
+import os
 import random
 
 import bpy
 from mathutils import Vector
 
-from kit import TAU, Tube, ball, box, empty, lathe, link, mat, text, tube, aim
+from kit import TAU, Tube, ball, box, empty, lathe, link, mat, photo, text, tube, aim
 
 CARTON = (-1.6, 0.35)
 CARD = (5.2, 1.05)
@@ -19,6 +20,7 @@ def cup(c, r):
 class Kitchen:
     def __init__(self):
         self._room()
+        self._deepen()
         self._carton()
         self._card()
         self._bowl()
@@ -28,12 +30,10 @@ class Kitchen:
 
     # ── Permanent room ────────────────────────────────────────────────────
     def _room(self):
-        wood = mat('counter', (0.47, 0.255, 0.125), 0.38, coat=0.20, vary=(1.6, (0.58, 0.345, 0.185), 0.22, (0.35, 5, 5)), bump=(14, 0.04))
-        box((2, -3.4, -0.3), (26, 11.6, 0.6), wood, 0.10)
-        for y in (-6.9, -5.6, -4.3, -3.0, -1.7, -0.4, 0.9):  # butcher-block seams
-            box((2, y, 0.001), (26, 0.018, 0.006), mat('seam', (0.26, 0.125, 0.06), 0.8), 0)
-        tile = mat('tile', (0.055, 0.27, 0.36), 0.16, coat=0.5, vary=(0.6, (0.10, 0.36, 0.44), 0.25, (1, 1, 1)), bump=(3, 0.04))
-        grout = mat('grout', (0.50, 0.58, 0.60), 0.9)
+        wood = photo('counter', 'oak_veneer_01', 0.20, (0.92, 0.80, 0.68), rough=0.75, coat=0.25, turn=math.pi / 2)
+        box((2, -2.1, -0.3), (26, 14.2, 0.6), wood, 0.10)
+        tile = mat('tile', (0.27, 0.40, 0.33), 0.13, coat=0.6, vary=(0.6, (0.38, 0.50, 0.41), 0.25, (1, 1, 1)), bump=(2.2, 0.10))
+        grout = mat('grout', (0.72, 0.72, 0.66), 0.9)
         box((2, 2.62, 4), (28, 0.2, 10), grout, 0)
         for row in range(2):
             o = box((-11.5 + row * 0.62, 2.5, 0.42 + row * 0.66), (1.18, 0.10, 0.60), tile, 0.045)
@@ -67,7 +67,7 @@ class Kitchen:
             o = ball((wx + 0.75 + r * math.cos(a), 1.95 + r * math.sin(a) * 0.8, wz - wh / 2 + 0.72 + rnd.random() * 0.48), (0.13, 0.085, 0.03), leaf, seg=10)
             o.rotation_euler = (rnd.uniform(-0.7, 0.7), rnd.uniform(-0.7, 0.7), a)
         # Shelf of jars on the left
-        shelf = mat('shelf', (0.62, 0.40, 0.23), 0.5, vary=(2, (0.72, 0.50, 0.31), 0.2, (0.5, 5, 5)))
+        shelf = photo('shelf', 'oak_veneer_01', 0.25, (0.95, 0.82, 0.68), coat=0.1)
         box((-4.4, 2.05, 3.55), (5.2, 0.9, 0.16), shelf, 0.04)
         fills = [(0.80, 0.62, 0.36), (0.55, 0.12, 0.05), (0.86, 0.80, 0.68), (0.34, 0.42, 0.10), (0.75, 0.42, 0.08)]
         for i, c in enumerate(fills):
@@ -100,6 +100,17 @@ class Kitchen:
         tube([(2.78, 1.5, 0.4), (2.78, 1.5, 2.02)], 0.075, steel)
         lathe([(0, 0), (0.50, 0), (0.55, 0.08), (0.55, 1.05), (0.50, 1.05), (0.48, 0.12), (0, 0.10)], mat('mug', (0.96, 0.58, 0.10), 0.2, coat=1), loc=(-4.4, 1.5, 0))
         tube([(-3.88, 1.5, 0.85), (-3.5, 1.5, 0.75), (-3.5, 1.5, 0.35), (-3.88, 1.5, 0.25)], 0.075, mat('mug', (0, 0, 0)))
+
+    DEEP = 3.0  # how far the wall stands behind the cast
+
+    def _deepen(self):
+        """Push the wall and all that hangs on it back, so that a lens can throw it out of focus.
+        A wall right behind the cast, as sharp as the cast, is what made this look like a cardboard set."""
+        for o in bpy.context.scene.objects:
+            if o.parent is None and o.type != 'LIGHT':
+                ys = [(o.matrix_world @ Vector(c)).y for c in o.bound_box] if o.type in ('MESH', 'CURVE') else [o.location.y]
+                if min(ys) > 1.55 or (o.type == 'EMPTY' and o.location.y > 1.9):
+                    o.location.y += self.DEEP
 
     # ── Carton ────────────────────────────────────────────────────────────
     def _carton(self):
@@ -283,7 +294,16 @@ class Kitchen:
         w = bpy.data.worlds.new('w')
         sc.world = w
         w.use_nodes = True
-        self.bg = w.node_tree.nodes['Background']
+        w.cycles.sampling_method = 'NONE'  # it only colors the shadows; aiming rays at it cost a quarter of the time
+        nt = w.node_tree
+        self.bg = nt.nodes['Background']
+        # Shiny things reflect a real room (a photographed interior that ships with Blender), not an empty color
+        env = nt.nodes.new('ShaderNodeTexEnvironment')
+        env.image = bpy.data.images.load(os.path.join(bpy.utils.resource_path('LOCAL'), 'datafiles', 'studiolights', 'world', 'interior.exr'))
+        self.tint = nt.nodes.new('ShaderNodeVectorMath')
+        self.tint.operation = 'MULTIPLY'
+        nt.links.new(env.outputs[0], self.tint.inputs[0])
+        nt.links.new(self.tint.outputs[0], self.bg.inputs[0])
 
     MOODS = {
         #        key energy, colour        fill, colour          rim, colour             world, colour          sky colour, strength
@@ -307,10 +327,10 @@ class Kitchen:
         self.rim.data.energy *= 1.35
         self.beam_in.data.energy = {'day': 8500, 'dawn': 14000}.get(mood, 0) * (1 - u if to == 'night' else 1)
         self.sun.location = (cx - 7.5, -7.0, 7.2)
-        aim(self.sun, (cx + 0.75, 2.5, 2.9))
+        aim(self.sun, (cx + 0.75, 2.5 + self.DEEP, 2.9))
         self.sun.rotation_euler.rotate_axis('Z', 0.35)
-        self.bg.inputs[0].default_value = (*mix[7], 1)
-        self.bg.inputs[1].default_value = mix[6]
+        self.tint.inputs[1].default_value = tuple(v / max(mix[7]) for v in mix[7])
+        self.bg.inputs[1].default_value = 0.75 * mix[6]
         self.moon.hide_render = mood != 'night'
         self.moon.location.z = 5.55 - 2.2 * u
         b = self.sky.node_tree.nodes['Principled BSDF'].inputs
