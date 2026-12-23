@@ -1,0 +1,218 @@
+[
+ {
+  "who": "pizza",
+  "say": "What time is it?",
+  "heat": 0.4,
+  "wpm": 120,
+  "db": -2,
+  "gap": 0
+ },
+ {
+  "who": "pip",
+  "say": "You slept out here?!",
+  "heat": 1.0,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.1
+ },
+ {
+  "who": "pizza",
+  "say": "I was going to go home.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": -1,
+  "gap": 0.25
+ },
+ {
+  "who": "bruno",
+  "say": "It's fine! Everybody does it!",
+  "heat": 0.95,
+  "wpm": 205,
+  "db": 2,
+  "gap": 0.08
+ },
+ {
+  "who": "pizza",
+  "say": "In college, I was breakfast.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.15
+ },
+ {
+  "who": "pip",
+  "say": "Were you alone?",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "pizza",
+  "say": "Yes.",
+  "heat": 0.4,
+  "wpm": 110,
+  "db": -1,
+  "gap": 0.4
+ },
+ {
+  "who": "sal",
+  "say": "Morning!",
+  "heat": 0.9,
+  "wpm": 130,
+  "db": 3,
+  "gap": 0.45
+ },
+ {
+  "who": "pip",
+  "say": "You again?!",
+  "heat": 1.05,
+  "wpm": 180,
+  "db": 4,
+  "gap": 0.05
+ },
+ {
+  "who": "pizza",
+  "say": "It was one guy!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 2,
+  "gap": 0.06
+ },
+ {
+  "who": "sal",
+  "say": "At midnight, it was one guy.",
+  "heat": 0.65,
+  "wpm": 165,
+  "db": 0,
+  "gap": 0.2
+ },
+ {
+  "who": "sal",
+  "say": "Every twenty minutes, we double!",
+  "heat": 0.9,
+  "wpm": 190,
+  "db": 2,
+  "gap": 0.45
+ },
+ {
+  "who": "pip",
+  "say": "That's eight of you by one o'clock!",
+  "heat": 1.0,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.1
+ },
+ {
+  "who": "sal",
+  "say": "By breakfast, we had a mayor.",
+  "heat": 0.65,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0.15
+ },
+ {
+  "who": "bruno",
+  "say": "So microwave him! That kills them!",
+  "heat": 1.05,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.08
+ },
+ {
+  "who": "sal",
+  "say": "Sure. Me. Not what my friend left.",
+  "heat": 0.55,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.25
+ },
+ {
+  "who": "staph",
+  "say": "Hi. I'm Staph.",
+  "heat": 0.45,
+  "wpm": 120,
+  "db": 0,
+  "gap": 0.75
+ },
+ {
+  "who": "pip",
+  "say": "No. I'm staff!",
+  "heat": 0.95,
+  "wpm": 160,
+  "db": 3,
+  "gap": 0.15
+ },
+ {
+  "who": "staph",
+  "say": "I leave toxins. Heat doesn't bother them.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "pizza",
+  "say": "You said you were a D J!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 2,
+  "gap": 0.12
+ },
+ {
+  "who": "pip",
+  "say": "Two hours! That's all you get! Then the fridge!",
+  "heat": 1.0,
+  "wpm": 200,
+  "db": 3,
+  "gap": 0.12
+ },
+ {
+  "who": "pizza",
+  "say": "Nobody told me the party was over.",
+  "heat": 0.4,
+  "wpm": 130,
+  "db": -2,
+  "gap": 0.8
+ },
+ {
+  "who": "pip",
+  "say": "Nobody ever does.",
+  "heat": 0.4,
+  "wpm": 125,
+  "db": -2,
+  "gap": 0.45
+ },
+ {
+  "who": "slice",
+  "say": "I went home at eleven.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 1.0
+ },
+ {
+  "who": "pizza",
+  "say": "Nerd.",
+  "heat": 0.5,
+  "wpm": 120,
+  "db": 0,
+  "gap": 0.4
+ },
+ {
+  "who": "sal",
+  "say": "So, which room is ours?",
+  "heat": 0.75,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0.6
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2,
+  "gap": 0.45
+ }
+]

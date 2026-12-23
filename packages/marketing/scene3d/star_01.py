@@ -36,15 +36,16 @@ LINES = [  # on the story clock; `cut` below sets when they are heard
     (31.00, "I've... changed."),
     (33.20, "He's changed! He's changed!"),
     (35.35, "He's worse! He's so much worse!"),
-    (37.50, 'A dull knife crushes him. More gas!'),
-    (40.10, 'So. Sharp knife. Slow cuts.'),
+    (37.50, "Wait. It's the knife! A dull one crushes him!"),
+    (40.10, 'Sharp knife. Slow cuts. Less crying.'),
     (48.10, "So that's it? You feel... nothing?"),
     (51.75, 'Thanks for the soup.'),
     (53.05, 'I have layers!'),
     (55.00, 'That was the problem.'),
     (61.10, 'Absolutely not.'),
+    (64.20, "Don't answer it."),  # and that is where Garlic begins
 ]
-SPEAKERS = {**{i: 'onion' for i in (0, 2, 4, 8, 10, 13, 15, 18, 23, 25)}, 5: 'sack', 12: 'sack', 19: 'bruno'}
+SPEAKERS = {**{i: 'onion' for i in (0, 2, 4, 8, 10, 13, 15, 18, 23, 25)}, 5: 'sack', 12: 'sack', 19: 'bruno', 28: 'bruno'}
 say = Mouths('star_01', LINES, SPEAKERS)
 PUNCH = {'cry', 'crying', 'always', 'fine', 'allergies', 'cells', 'gas', 'cologne', 'acid', 'chemistry', 'out', 'sad', 'self-defense', 'eat', 'internet', 'changed', 'worse', 'crushes', 'sharp', 'slow', 'nothing', 'layers', 'problem', 'not'}
 NOTES = [(23.75, 24.60, [(23.75, 'just a tiny bit')]), (32.0, 34.5, [(32.0, 'In one lab test:'), (32.3, 'cold onions sprayed more')]), (40.7, 45.9, [(40.7, 'Sharp knife'), (41.6, '+ slow cuts = less crying')])]
@@ -706,10 +707,10 @@ SHOTS = [
     ('leave', 51.30, 57.30, shot_leave),
     ('text', 57.30, 65.30, shot_text),
 ]
-END = 66.20  # absolutely not. Then it buzzes again, and one eye opens
+END = 67.50  # absolutely not. Then it buzzes again, and somebody else is awake
 COVER = ('pair', 'group', 'detect', 'cologne', 'why', 'cold', 'worse')  # talk scenes: the camera cuts to whoever has the line
-cut = Cut(say, start=0.25, beats={1.90: 0.20, 5.40: 0.15, 7.20: 1.35, 12.75: 0.05, 16.10: 0.10, 17.35: 0.0, 21.00: 0.20, 23.30: 0.30, 24.60: 0.05, 25.10: 0.40, 26.20: 0.12, 28.20: 0.25, 28.35: -0.9, 28.40: 0.15, 28.50: 0.20, 30.60: 1.55, 34.60: 0.10, 37.30: 0.15, 42.60: 0.25, 46.30: 2.75, 47.90: 1.75, 51.30: 0.30, 57.30: 0.40, 60.20: 2.1, 62.10: 0.40}, gaps=[
-    0.0, 0.05, 0.02, 0.10, 0.02, 0.0, 0.05, 0.0, 0.08, 0.02, 0.06, 0.02, 0.08, 0.10, 0.02, 0.06, 0.05, 0.03, 0.05, 0.0, 0.05, 0.05, 0.22, 0.12, 0.25, 0.02, 0.15, 0.30])
+cut = Cut(say, start=0.25, beats={1.90: 0.20, 5.40: 0.15, 7.20: 1.35, 12.75: 0.05, 16.10: 0.10, 17.35: 0.0, 21.00: 0.20, 23.30: 0.30, 24.60: 0.30, 25.10: 0.40, 26.20: 0.45, 28.20: 0.25, 28.35: -0.9, 28.40: 0.15, 28.50: 0.20, 30.60: 1.40, 34.60: 0.10, 37.30: 0.45, 42.60: 0.50, 46.30: 2.75, 47.90: 1.55, 51.30: 0.30, 57.30: 0.40, 60.20: 1.75, 62.10: 0.40}, gaps=[
+    0.0, 0.05, 0.02, 0.10, 0.02, 0.0, 0.05, 0.0, 0.08, 0.02, 0.06, 0.02, 0.08, 0.10, 0.02, 0.06, 0.05, 0.03, 0.05, 0.0, 0.05, 0.05, 0.35, 0.12, 0.25, 0.02, 0.15, 0.30, 0.10])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
 TRACK, TRACK_FROM = 'sexy-time', 5.6  # the onion brought his own music, and it stops when the knife goes wrong
@@ -743,7 +744,8 @@ def cues(real):
     song(hum + 0.10, off[19] + 0.03)
     at(off[19] + 0.06, 'spray', -5), at(off[19] + 0.12, 'splash', -5, 0.3), at(off[19] + 0.85, 'splash', -9, 0.3)
     dull = on[21]
-    at(dull + 0.15, 'steel', -18), at(dull + 0.55, 'press-through', -8), at(dull + 0.62 * (off[21] - dull), 'spray', -13)
+    turn = lambda k: dull + (off[21] - dull) * k  # "Wait. It's the knife!" then what a dull one does
+    at(dull + 0.02, 'steel', -18), at(turn(0.60), 'press-through', -8), at(turn(0.84), 'spray', -11)
     at(on[22] + 0.30 * (off[22] - on[22]), 'sharpen', -15)
     c = shot['clean']
     for i in range(3):
@@ -753,7 +755,7 @@ def cues(real):
     song(on[24], off[26] + 0.7, -5)
     for t in (cut.play(57.85), cut.play(57.85) + 0.6, cut.play(63.25)):
         at(t, 'phone-buzz', -8)
-    song(cut.play(58.02) + 0.30, on[27] - 0.06), song(cut.play(63.25) + 0.60, END)
+    song(cut.play(58.02) + 0.30, on[27] - 0.06), song(off[28] + 0.45, END)
     # The gags, each with one real sound (the owner, December 23: "some fitting sound effects")
     at(off[10] + 0.02, 'bell', -13)            # "That's called chemistry."
     at(off[19] + 0.02, 'scratch', -5)          # he has not changed
@@ -762,7 +764,6 @@ def cues(real):
         at(t, 'cricket', -6)                   # nothing
     at(off[26] + 0.04, 'rimshot', -10)         # "That was the problem."
     at(shot['text'] + 0.05, 'ding', -7)        # "u up?"
-    at(off[27] + 0.95, 'knock', -1)            # somebody is at the door
 
 
 BAND = dict(low='vibes', lead='saxello', top='vibes', bed='bowed vibes')  # a bar at closing time

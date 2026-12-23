@@ -147,5 +147,48 @@
  "nog": [
   "af_bella",
   1.0
+ ],
+ "garlic": [
+  "bm_fable",
+  1.05,
+  "smooth"
+ ],
+ "pizza": [
+  "am_liam",
+  0.95,
+  "tired"
+ ],
+ "staph": [
+  "af_river",
+  0.95,
+  "smooth"
+ ],
+ "slice": [
+  "af_nova",
+  1.0,
+  "smooth"
+ ],
+ "cheddar": [
+  "am_echo",
+  1.0
+ ],
+ "brie": [
+  "bf_alice",
+  0.96,
+  "smooth"
+ ],
+ "bluecheese": [
+  "am_adam",
+  0.97
+ ],
+ "salt": [
+  "af_sky",
+  1.03,
+  "smooth"
+ ],
+ "potato": [
+  "bm_george",
+  0.92,
+  "smooth"
  ]
 }

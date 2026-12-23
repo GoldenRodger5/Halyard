@@ -148,17 +148,17 @@
  },
  {
   "who": "pip",
-  "say": "A dull knife crushes him. More gas!",
-  "heat": 0.8,
-  "wpm": 215,
-  "db": 1
+  "say": "Wait. It's the knife! A dull one crushes him!",
+  "heat": 0.9,
+  "wpm": 195,
+  "db": 2
  },
  {
   "who": "pip",
-  "say": "So. Sharp knife. Slow cuts.",
-  "heat": 0.35,
-  "wpm": 115,
-  "db": -3
+  "say": "Sharp knife. Slow cuts. Less crying.",
+  "heat": 0.45,
+  "wpm": 125,
+  "db": -1
  },
  {
   "who": "onion",
@@ -194,5 +194,12 @@
   "heat": 0.45,
   "wpm": 130,
   "db": -2
+ },
+ {
+  "who": "bruno",
+  "say": "Don't answer it.",
+  "heat": 0.55,
+  "wpm": 150,
+  "db": -1
  }
 ]

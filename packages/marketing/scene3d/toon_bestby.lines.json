@@ -1,0 +1,218 @@
+[
+ {
+  "who": "bruno",
+  "say": "She's got two minutes!",
+  "heat": 1.05,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0
+ },
+ {
+  "who": "milk",
+  "say": "Until what?",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.12
+ },
+ {
+  "who": "bruno",
+  "say": "You turn!",
+  "heat": 1.05,
+  "wpm": 170,
+  "db": 3,
+  "gap": 0.06
+ },
+ {
+  "who": "milk",
+  "say": "Into what?",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.1
+ },
+ {
+  "who": "bruno",
+  "say": "Cheese!",
+  "heat": 1.1,
+  "wpm": 130,
+  "db": 4,
+  "gap": 0.08
+ },
+ {
+  "who": "milk",
+  "say": "Honey, I wish.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "pearl",
+  "say": "She had a good run.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": -1,
+  "gap": 0.25
+ },
+ {
+  "who": "milk",
+  "say": "I'm standing right here.",
+  "heat": 0.5,
+  "wpm": 160,
+  "db": 0,
+  "gap": 0.12
+ },
+ {
+  "who": "pip",
+  "say": "Wait! It says best by. Not dead by!",
+  "heat": 1.0,
+  "wpm": 195,
+  "db": 3,
+  "gap": 0.05
+ },
+ {
+  "who": "bruno",
+  "say": "What's the difference?!",
+  "heat": 1.05,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.05
+ },
+ {
+  "who": "pip",
+  "say": "It's not when she goes bad! It's when they think she peaked!",
+  "heat": 0.95,
+  "wpm": 205,
+  "db": 2,
+  "gap": 0.06
+ },
+ {
+  "who": "milk",
+  "say": "Excuse me?",
+  "heat": 0.5,
+  "wpm": 130,
+  "db": 0,
+  "gap": 0.45
+ },
+ {
+  "who": "pip",
+  "say": "That came out wrong.",
+  "heat": 0.45,
+  "wpm": 160,
+  "db": -1,
+  "gap": 0.35
+ },
+ {
+  "who": "milk",
+  "say": "You know what happens after your date? They push you to the back.",
+  "heat": 0.4,
+  "wpm": 140,
+  "db": -2,
+  "gap": 0.8
+ },
+ {
+  "who": "pip",
+  "say": "What's back there?",
+  "heat": 0.4,
+  "wpm": 150,
+  "db": -2,
+  "gap": 0.35
+ },
+ {
+  "who": "milk",
+  "say": "Mustard.",
+  "heat": 0.4,
+  "wpm": 100,
+  "db": -2,
+  "gap": 0.5
+ },
+ {
+  "who": "both",
+  "say": "Five! Four! Three! Two! One!",
+  "heat": 1.05,
+  "wpm": 95,
+  "db": 3,
+  "gap": 0.75
+ },
+ {
+  "who": "milk",
+  "say": "Huh.",
+  "heat": 0.4,
+  "wpm": 100,
+  "db": -1,
+  "gap": 1.5
+ },
+ {
+  "who": "bruno",
+  "say": "Is it over?! Is she cheese?!",
+  "heat": 1.05,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "Somebody smell her!",
+  "heat": 1.0,
+  "wpm": 200,
+  "db": 3,
+  "gap": 0.06
+ },
+ {
+  "who": "milk",
+  "say": "Buy me a drink first.",
+  "heat": 0.5,
+  "wpm": 155,
+  "db": 0,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
+  "say": "She's perfect.",
+  "heat": 0.45,
+  "wpm": 125,
+  "db": -1,
+  "gap": 1.5
+ },
+ {
+  "who": "pearl",
+  "say": "So how will we know?",
+  "heat": 0.6,
+  "wpm": 180,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "Keep her cold. If she smells off, she's out.",
+  "heat": 0.7,
+  "wpm": 190,
+  "db": 1,
+  "gap": 0.1
+ },
+ {
+  "who": "milk",
+  "say": "That's fair. That's my rule for men.",
+  "heat": 0.5,
+  "wpm": 160,
+  "db": 0,
+  "gap": 0.25
+ },
+ {
+  "who": "sal",
+  "say": "Did I miss the kiss?",
+  "heat": 0.8,
+  "wpm": 165,
+  "db": 1,
+  "gap": 1.0
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2,
+  "gap": 0.45
+ }
+]
