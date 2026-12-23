@@ -210,7 +210,7 @@ def main():
         x = read(os.path.join(voices, f'{i:02d}.wav'))
         mix.put('voice', at, x * 0.115 * 10 ** (louder[i] / 20) / (np.sqrt((x[np.abs(x) > 0.02] ** 2).mean()) + 1e-9))
     kit = sys.modules[__name__]
-    if hasattr(ep, 'BAND'):  # recorded instruments, chosen by the film
+    if hasattr(ep, 'BAND') and not hasattr(ep, 'TRACK'):  # recorded instruments, chosen by the film
         from grooves import Orchestra
         kit = Orchestra(kit, ep.BAND)
     if hasattr(ep, 'TRACK'):  # a finished recording and real sounds; nothing made here

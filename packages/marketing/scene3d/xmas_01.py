@@ -34,3 +34,12 @@ def cues(real):
     song(on[27] - 0.30, on[28] - 0.05)
     at(on[28] - 0.04, 'swish', -10), at(off[28] + 0.12, 'wood-knock', -7)
     song(off[29] + 0.30, END)
+    # The gags, each with one real sound (the owner, December 23: "some fitting sound effects")
+    at(off[1] + 0.02, 'scratch', -5)           # "That's the ingredient list."
+    at(on[5] - 0.05, 'gasp', -10)
+    at(on[8] - 0.05, 'crowd-gasp', -13)        # "Did somebody say raw?!"
+    at(off[14] + 0.05, 'rimshot', -10)         # "That has never happened before."
+    at(off[21] - 0.02, 'gasp', -9)             # "You, honey."
+    at(off[26] + 0.05, 'cricket', -7)          # "Nobody needs you."
+    at(off[27] + 0.02, 'bell', -15)            # the nicest thing anyone ever said
+    at(on[28] + 0.05, 'ding', -9)              # another list

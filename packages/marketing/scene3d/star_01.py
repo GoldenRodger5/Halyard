@@ -754,6 +754,15 @@ def cues(real):
     for t in (cut.play(57.85), cut.play(57.85) + 0.6, cut.play(63.25)):
         at(t, 'phone-buzz', -8)
     song(cut.play(58.02) + 0.30, on[27] - 0.06), song(cut.play(63.25) + 0.60, END)
+    # The gags, each with one real sound (the owner, December 23: "some fitting sound effects")
+    at(off[10] + 0.02, 'bell', -13)            # "That's called chemistry."
+    at(off[19] + 0.02, 'scratch', -5)          # he has not changed
+    at(on[20] - 0.02, 'crowd-gasp', -13)
+    for t in (shot['dry'] + 0.15, shot['dry'] + 1.05):
+        at(t, 'cricket', -6)                   # nothing
+    at(off[26] + 0.04, 'rimshot', -10)         # "That was the problem."
+    at(shot['text'] + 0.05, 'ding', -7)        # "u up?"
+    at(off[27] + 0.95, 'knock', -1)            # somebody is at the door
 
 
 BAND = dict(low='vibes', lead='saxello', top='vibes', bed='bowed vibes')  # a bar at closing time
