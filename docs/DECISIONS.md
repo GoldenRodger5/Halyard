@@ -14513,7 +14513,7 @@ film of this length draws in minutes on four cores; the 3D ones take 10 to 50.
 **Picked.** The owner chose the bold cartoon for Pip on December 23. The other styles stay in the `animated-series` skill for other shows. The onion photograph is a scan by DonCoasn (Objaverse, CC BY 4.0), which needs a
 credit in any post that uses it; its page was not opened, only the data set's licence field.
 
-## §608 — The whole Onion as a bold cartoon, and the cast checked by ear and by number
+## §608 — The whole Onion as a bold cartoon, and the cast compared by a listening model
 
 **Chosen.** `flat/pip/onion.js`: 26 scenes, 68 seconds, every pose hung off a spoken line, so new voices move the drawings.
 Words, gaps and beats stay in `scene3d/star_01.py`; `timing.py` hands them to the cartoon and `sound.py` mixes as before.
