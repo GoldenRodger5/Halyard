@@ -14496,3 +14496,19 @@ better notes in code. Drawing on the owner's Mac for now: its graphics chip work
 30 GB floor its storage monitor protects.
 
 **Unproven.** The owner has not judged it, and only The Onion has a `TRACK`. The other films still use the old sounds.
+
+## §607 — One Pip scene in five looks, before any more films
+
+**Chosen.** The first 11 seconds of The Onion, same voices and sound, drawn five ways: bold 2D cartoon, clay, comic book,
+real food with a drawn-on face, and anime. The three flat ones share one performance (`flat/pip/rig.js`) and differ only in
+a look file (`cartoon.js`, `photo.js`, `anime.js`). Clay and comic reuse the 3D scene with `render.py --look clay|comic`
+(`comic.py` inks the second). `shoot.mjs` and `join.py` make the films.
+
+**Why.** After §606 the owner said the style itself had not changed, asked to see several and to think about TikTok. Glossy
+3D talking food is also the look of the AI fruit dramas, whose median video got 2,529 views in Revid's 2026 index. A flat
+film of this length draws in minutes on four cores; the 3D ones take 10 to 50.
+
+**Rejected.** A 1930s ink look: the complaint is that Pip looks old.
+
+**Unproven.** The owner has not picked. The onion photograph is a scan by DonCoasn (Objaverse, CC BY 4.0), which needs a
+credit in any post that uses it; its page was not opened, only the data set's licence field.

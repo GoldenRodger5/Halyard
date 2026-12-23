@@ -35,6 +35,7 @@ A mascot that explains features is not a show. Name the app in about one episode
 | A new character | `cast.py`, `sample_ledge.py` | Subclass `Egg`: give `radius(z)` (its outline) and `_shell` (what it is made of). The face, lids, brows, mouth, arms and legs come with it. A tin took 20 lines, a flour sack 30, a lantern 15 |
 | A new set | `sample_ledge.py` is the one to copy | Its own class with its own lights. Do not import the kitchen |
 | A different finish | `render.py --look glossy`, `clay` or `pebbled` | Same story, different skin. Eyes stay wet in all of them |
+| A different drawing style | `flat/pip/`: one performance in `rig.js`, one look file each (`cartoon.js`, `photo.js`, `anime.js`), filmed by `shoot.mjs`; `render.py --look comic --lines` then `comic.py` for a printed page | Show the owner the same scene in several styles before rebuilding a series. §607 |
 | Props | `kit.py` | `lathe`, `ball`, `box`, `tube`, `text` cover nearly everything |
 
 Scale the set to the character: a pencil as tall as the hero is a story by itself. One bold wall colour, one warm light, one cool light, and a rim light behind the head.

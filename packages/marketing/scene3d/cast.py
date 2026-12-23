@@ -6,9 +6,10 @@ previous frame, so frames can render in any order or on several machines.
 import math
 
 import bpy
-from mathutils import Euler, Matrix, Vector
+from mathutils import Euler, Matrix, Vector, noise
 
 import acting
+import kit
 from kit import TAU, Tube, ball, clamp, empty, lathe, lerp, link, mat, show, smooth, text, tube, _dress
 
 S = 0.62  # every egg in the show is this size
@@ -65,6 +66,8 @@ class Egg:
             k = 0.80 * (1 - 0.17 * v.co.z)
             v.co.x *= k
             v.co.y *= k
+            if kit.LOOK == 'clay':  # rolled by hand, so never quite round
+                v.co *= 1 + 0.045 * noise.noise(v.co * 1.9 + Vector((self.seed, 0, 0)))
 
     def __init__(self, name, shell, band=False, limbs=False, blush=(0.95, 0.42, 0.30), iris=(0.30, 0.13, 0.04), arms=False, wide=1.0):
         ink = mat('ink', (0.03, 0.018, 0.03), 0.16, coat=1)
@@ -78,6 +81,7 @@ class Egg:
         self.wide = wide
         self.seed = sum(map(ord, name)) % 97 * 0.7
         self.hidden = False
+        bead = kit.LOOK in ('clay', 'comic')  # plain black eyes: pressed-in beads, or solid ink
         self.root = empty(name)
         self.root.scale = (S, S, S)
         self.lift = empty(name + ' lift', self.root)
@@ -97,9 +101,9 @@ class Egg:
             pup = empty('pupil', e)
             # An iris with a dark rim and a light lower half, a round pupil, and a wet highlight
             dark = tuple(v * 0.22 for v in iris)
-            ball((0, -0.040, 0), (0.128, 0.040, 0.150), mat('iris rim %.2f' % iris[0], dark, 0.12, coat=1), pup, 32)
-            ball((0, -0.050, -0.006), (0.108, 0.040, 0.128), mat('iris %.2f' % iris[0], iris, 0.12, coat=1), pup, 32)
-            ball((0, -0.060, -0.040), (0.078, 0.036, 0.074), mat('iris glow %.2f' % iris[0], tuple(min(1, v * 2.1 + 0.03) for v in iris), 0.12, coat=1), pup, 32)
+            ball((0, -0.040, 0), (0.128, 0.040, 0.150), ink if bead else mat('iris rim %.2f' % iris[0], dark, 0.12, coat=1), pup, 32)
+            ball((0, -0.050, -0.006), (0.108, 0.040, 0.128), ink if bead else mat('iris %.2f' % iris[0], iris, 0.12, coat=1), pup, 32)
+            ball((0, -0.060, -0.040), (0.078, 0.036, 0.074), ink if bead else mat('iris glow %.2f' % iris[0], tuple(min(1, v * 2.1 + 0.03) for v in iris), 0.12, coat=1), pup, 32)
             ball((0, -0.070, 0.004), (0.066, 0.034, 0.080), ink, pup, 32)
             ball((0.046, -0.102, 0.062), (0.036, 0.012, 0.042), glint, pup, 16)
             ball((-0.040, -0.098, -0.060), (0.016, 0.008, 0.018), glint, pup, 12)

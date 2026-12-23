@@ -1,3 +1,7 @@
+## December 23: five looks for Pip, waiting for the owner's pick (branch `pip-learns-to-cook`)
+
+The Onion's first 11 seconds exist as cartoon, clay, comic, real food with a drawn face, and anime (decision §607, code in `packages/marketing/flat/pip/`). No other Pip is redrawn until one is picked.
+
 ## December 23: Pip's animation and sound rebuilt, one scene drawn as proof (branch `pip-learns-to-cook`, not merged)
 
 The owner still saw an old look and called the sounds horrible. Bodies now act with the voices (`acting.py`), eyes, room and camera are new, and The Onion plays one finished CC0 song with real recordings (`foley.py`), decision §606. Only the first 11 seconds of The Onion are drawn this way. Next: the owner's verdict, then the whole Onion, then each other Pip needs a `TRACK`, `cues` and `COVER`.

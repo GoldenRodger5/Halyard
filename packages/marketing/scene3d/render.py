@@ -8,6 +8,7 @@ can stop and pick up again. Needs `pip install bpy==5.3.1`.
 """
 import argparse
 import importlib
+import math
 import os
 import sys
 import time
@@ -49,6 +50,47 @@ def setup(width, samples):
     return sc, cam
 
 
+def shapes(sc, cam, path):
+    """One clean picture of the same frame where color means direction and depth: outlines fall where it jumps."""
+    m = bpy.data.materials.get('shapes')
+    if not m:
+        m = bpy.data.materials.new('shapes')
+        m.use_nodes = True
+        nt = m.node_tree
+        new, join = nt.nodes.new, nt.links.new
+        nt.nodes.remove(nt.nodes['Principled BSDF'])
+        geo, em, sep, mix_, info = new('ShaderNodeNewGeometry'), new('ShaderNodeEmission'), new('ShaderNodeSeparateXYZ'), new('ShaderNodeCombineXYZ'), new('ShaderNodeCameraData')
+        vt = new('ShaderNodeVectorTransform')
+        vt.vector_type, vt.convert_from, vt.convert_to = 'NORMAL', 'WORLD', 'CAMERA'
+        join(geo.outputs['Normal'], vt.inputs[0])
+        join(vt.outputs[0], sep.inputs[0])
+        for i in (0, 1):
+            h = new('ShaderNodeMath')
+            h.operation, h.inputs[1].default_value, h.inputs[2].default_value = 'MULTIPLY_ADD', 0.5, 0.5
+            join(sep.outputs[i], h.inputs[0])
+            join(h.outputs[0], mix_.inputs[i])
+        d = new('ShaderNodeMath')
+        d.operation, d.inputs[1].default_value = 'DIVIDE', 12.0
+        join(info.outputs['View Z Depth'], d.inputs[0])
+        join(d.outputs[0], mix_.inputs[2])
+        join(mix_.outputs[0], em.inputs[0])
+        join(em.outputs[0], nt.nodes['Material Output'].inputs[0])
+    c, vl, keep = sc.cycles, sc.view_layers[0], (sc.cycles.samples, sc.view_settings.view_transform, sc.view_settings.look, sc.view_settings.exposure)
+    wet = [o for o in sc.objects if o.type in ('MESH', 'CURVE') and not o.hide_render and o.data.materials and o.data.materials[0] and o.data.materials[0].name in ('tear', 'water')]
+    for o in wet:  # drops are printed over the ink, so they get no outline here
+        o.hide_render = True
+    vl.material_override, c.samples, c.use_denoising, cam.data.dof.use_dof = m, 4, False, False
+    sc.view_settings.look, sc.view_settings.view_transform, sc.view_settings.exposure = 'None', 'Raw', 0
+    sc.render.image_settings.file_format, sc.render.filepath = 'PNG', path
+    bpy.ops.render.render(write_still=True)
+    for o in wet:
+        o.hide_render = False
+    vl.material_override, c.use_denoising, cam.data.dof.use_dof = None, True, True
+    sc.render.image_settings.file_format = 'JPEG'
+    c.samples, sc.view_settings.view_transform = keep[0], keep[1]
+    sc.view_settings.look, sc.view_settings.exposure = keep[2], keep[3]
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument('episode')
@@ -61,6 +103,7 @@ def main():
     a.add_argument('--look', default='glossy', help='glossy, clay or pebbled: the finish on everything')
     a.add_argument('--blur', type=int, default=1, help='moments averaged into a frame, half a frame apart end to end; 3 for a final')
     a.add_argument('--part', default='0/1', help='n/m: draw every m-th frame, starting at n')
+    a.add_argument('--lines', action='store_true', help='also save which way every surface faces, for inked outlines (see comic.py)')
     o = a.parse_args()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     kit.use_look(o.look)
@@ -82,12 +125,16 @@ def main():
         t0 = time.time()
         moments = []
         for k in range(o.blur):
+            if o.look == 'clay':  # moved by hand: twelve poses a second, everything touched each time
+                t = math.floor(t * 12 + 1e-6) / 12
+                kit.touch(round(t * 12))
             cast.CLOCK[0] = t + 0.5 * k / o.blur / ep.FPS
             loc, target, lens, fstop, focus = shot(stage, t - start + 0.5 * k / o.blur / ep.FPS)
             loc, target = acting.operator(loc, target, cast.CLOCK[0], cover=name in getattr(ep, 'COVER', ()))
             cam.location = loc
             cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
             cam.data.lens = lens
+            cam.data.dof.use_dof = o.look != 'comic'
             cam.data.dof.aperture_fstop = fstop * 0.35  # a small world, close to the lens
             cam.data.dof.focus_distance = focus or (Vector(target) - Vector(loc)).length - 0.4
             c = sc.cycles
@@ -95,6 +142,8 @@ def main():
             sc.render.filepath = path if o.blur == 1 else f'{path}.{k}.jpg'
             bpy.ops.render.render(write_still=True)
             moments.append(sc.render.filepath)
+        if o.lines:
+            shapes(sc, cam, path[:-4] + '.lines.png')
         if o.blur > 1:  # in light, not in pixels, so a bright streak stays bright
             light = sum((np.asarray(Image.open(m), np.float32) / 255) ** 2.2 for m in moments) / o.blur
             Image.fromarray((light ** (1 / 2.2) * 255 + 0.5).astype(np.uint8)).save(path, quality=95)

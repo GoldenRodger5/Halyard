@@ -6,6 +6,7 @@ model files and nothing needs a licence beyond the two OFL fonts in `fonts/`.
 import json
 import math
 import os
+import random
 
 import bpy
 from mathutils import Vector
@@ -172,14 +173,77 @@ def use_look(name):
     """Dress everything made after this in one finish: 'glossy' toy, hand-pressed
     'clay', or 'pebbled' like leather. Call it before the Stage is built."""
     global LOOK
-    assert name in ('glossy', 'clay', 'pebbled'), name
+    assert name in ('glossy', 'clay', 'pebbled', 'comic'), name
     LOOK = name
     _mats.clear()
 
 
+# The same set repainted: a look is also a choice of colors, and brown wood belongs to only one of them
+PAINT = {
+    'clay': {'tile': (0.055, 0.36, 0.37), 'grout': (0.035, 0.25, 0.27), 'counter': (0.86, 0.47, 0.05), 'board': (0.05, 0.13, 0.36), 'shelf': (0.74, 0.17, 0.07), 'tear': (0.25, 0.68, 0.95),
+             'water': (0.25, 0.68, 0.95), 'onion skin': (0.50, 0.035, 0.24), 'onion skin lid': (0.38, 0.02, 0.17), 'sack': (0.86, 0.74, 0.52), 'pip': (0.84, 0.42, 0.17), 'limb': (0.16, 0.06, 0.10), 'blade dull': (0.42, 0.46, 0.52)},
+    'comic': {'counter': (0.13, 0.045, 0.30), 'board': (0.33, 0.13, 0.62), 'shelf': (0.30, 0.10, 0.50), 'tear': (0.02, 0.62, 1.0), 'water': (0.02, 0.62, 1.0), 'pip': (0.90, 0.48, 0.16), 'onion skin': (0.62, 0.03, 0.26),
+              'onion skin lid': (0.42, 0.02, 0.24), 'blade dull': (0.55, 0.62, 0.80), 'sack': (0.93, 0.80, 0.52)},
+}
+WET = ('ink', 'eye white', 'glint')
+
+
+def _pressed(name, color, vary):
+    """Modelling clay: matt, thumbprints where a finger pushed, and other lumps worked into it."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    new, join, b = m.node_tree.nodes.new, m.node_tree.links.new, m.node_tree.nodes['Principled BSDF']
+    b.inputs['Roughness'].default_value, b.inputs['Subsurface Weight'].default_value = 0.60, 0.10
+    b.inputs['Subsurface Radius'].default_value = (0.10, 0.05, 0.03)
+    co, shift = new('ShaderNodeTexCoord'), new('ShaderNodeMapping')
+    shift.name = 'shift'
+    join(co.outputs['Object'], shift.inputs['Vector'])
+
+    def tex(kind, **v):
+        n = new(kind)
+        for k, x in v.items():
+            n.inputs[k].default_value = x
+        join(shift.outputs['Vector'], n.inputs['Vector'])
+        return n
+
+    def calc(op, x, y):
+        n = new('ShaderNodeMath')
+        n.operation = op
+        for i, v in enumerate((x, y)):
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                join(v, n.inputs[i])
+        return n.outputs[0]
+
+    ridges = tex('ShaderNodeTexWave', Scale=13, Distortion=5.5, Detail=1.5)
+    ridges.wave_type = 'RINGS'
+    thumb = calc('MULTIPLY', ridges.outputs[1], calc('GREATER_THAN', tex('ShaderNodeTexNoise', Scale=2.4, Detail=1).outputs[0], 0.50))
+    bump = new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value, bump.inputs['Distance'].default_value = 0.90, 0.07
+    join(calc('ADD', calc('MULTIPLY', thumb, 0.17), tex('ShaderNodeTexNoise', Scale=4.2, Detail=3).outputs[0]), bump.inputs['Height'])
+    join(bump.outputs[0], b.inputs['Normal'])
+    ramp = new('ShaderNodeValToRGB')
+    e = ramp.color_ramp.elements
+    e[0].position, e[1].position = 0.32, 0.70
+    e[0].color, e[1].color = (*[c * 0.72 for c in color], 1), (*[min(1, c * 1.12 + 0.015) for c in color], 1)
+    join(tex('ShaderNodeTexNoise', Scale=1.6, Detail=4).outputs[0], ramp.inputs[0])
+    join(ramp.outputs[0], b.inputs['Base Color'])
+    return m
+
+
+def touch(pose):
+    """Between two pictures of clay somebody has handled everything, so the dents move."""
+    r = random.Random(pose)
+    for m in _mats.values():
+        n = m.node_tree.nodes.get('shift')
+        if n:
+            n.inputs['Location'].default_value = [r.uniform(-0.035, 0.035) for _ in range(3)]
+
+
 def _finish(name, rough, coat, bump, sheen, metal, emit):
     # Eyes stay wet in every finish. It is what keeps a face alive.
-    if LOOK == 'glossy' or emit or metal or name in ('ink', 'eye white'):
+    if LOOK in ('glossy', 'comic') or emit or metal or name in ('ink', 'eye white'):
         return rough, coat, bump, sheen
     if LOOK == 'clay':  # matt, with the dents fingers leave
         return max(rough, 0.62), 0.0, bump if bump and bump[0] > 20 else (3.2, 0.55), 0.0
@@ -192,6 +256,14 @@ def mat(name, color, rough=0.5, sss=0.0, metal=0.0, emit=0.0, coat=0.0, alpha=1.
     """`bump` = (scale, strength); `vary` = (scale, other colour, sharpness, stretch)."""
     if name in _mats:
         return _mats[name]
+    color = PAINT.get(LOOK, {}).get(name, color)
+    if LOOK == 'clay' and not emit and name not in WET:
+        _mats[name] = _pressed(name, color, vary)
+        return _mats[name]
+    if LOOK == 'comic':
+        bump, coat, sss, sheen, metal = None, 0.0, 0.0, 0.0, 0.0
+        if name in ('tear', 'water'):
+            alpha, emit = 1.0, 1.0
     rough, coat, bump, sheen = _finish(name, rough, coat, bump, sheen, metal, emit)
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -248,6 +320,8 @@ def photo(name, texture, scale=0.3, tint=(1, 1, 1), rough=1.0, coat=0.0, bump=0.
     """A surface photographed from the real thing (Poly Haven, CC0, in real/tex), laid on from every side.
 
     `tint` multiplies the photo's color, `rough` its roughness; `turn` rotates the grain."""
+    if LOOK in PAINT:
+        return mat(name, PAINT[LOOK].get(name, tuple(0.5 * v for v in tint)), 0.8)
     if name in _mats:
         return _mats[name]
     m = bpy.data.materials.new(name)
