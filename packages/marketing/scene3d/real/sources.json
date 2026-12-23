@@ -235,6 +235,46 @@
    "page": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_4/",
    "licenceRead": "2026-12-23, from the archive's own record in huggingface.co/datasets/benjamin-paine/free-music-archive-full",
    "film": "toon_garlic, Garlic"
+  },
+  "big-person": {
+   "title": "Big person, tiny cities (world map's theme)",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_3/",
+   "licenceRead": "2026-12-23, from the archive's own record in huggingface.co/datasets/benjamin-paine/free-music-archive-full",
+   "film": "toon_bestby, Best By"
+  },
+  "childhood-scene": {
+   "title": "Childhood scene",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_3/",
+   "licenceRead": "2026-12-23, from the archive's own record in huggingface.co/datasets/benjamin-paine/free-music-archive-full",
+   "film": "toon_morning, The Morning After"
+  },
+  "sad-walk": {
+   "title": "Sad walk with sad melodica",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_2/",
+   "licenceRead": "2026-12-23, from the archive's own record in huggingface.co/datasets/benjamin-paine/free-music-archive-full",
+   "film": "toon_fortyfive, Forty-Five Minutes"
+  },
+  "tough": {
+   "title": "This one is tough",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_2/",
+   "licenceRead": "2026-12-23, from the archive's own record in huggingface.co/datasets/benjamin-paine/free-music-archive-full",
+   "film": "toon_spot, The Spot"
+  },
+  "fight-run": {
+   "title": "Fight, run, breath deeply",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_2/",
+   "licenceRead": "2026-12-23, from the archive's own record in huggingface.co/datasets/benjamin-paine/free-music-archive-full",
+   "film": "toon_salty, Too Salty"
   }
  },
  "textures": "Poly Haven, CC0 1.0: polyhaven.com/a/NAME"

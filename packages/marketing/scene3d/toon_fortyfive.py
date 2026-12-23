@@ -9,7 +9,7 @@ TITLE = 'Forty-Five Minutes'
 LINES, SHOTS, NOTES, END, cut, say = film('toon_fortyfive', start=0.30, hold=2.6)
 PUNCH = set()
 
-TRACK, TRACK_FROM = 'my-hobby', 5.0
+TRACK, TRACK_FROM = 'sad-walk', 8.0
 
 
 def cues(real):

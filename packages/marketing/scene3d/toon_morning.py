@@ -9,7 +9,7 @@ TITLE = 'The Morning After'
 LINES, SHOTS, NOTES, END, cut, say = film('toon_morning', start=0.30, hold=2.6)
 PUNCH = set()
 
-TRACK, TRACK_FROM = 'my-hobby', 5.0
+TRACK, TRACK_FROM = 'childhood-scene', 0.0
 
 
 def cues(real):
