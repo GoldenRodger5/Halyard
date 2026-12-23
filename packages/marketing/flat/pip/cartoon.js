@@ -122,7 +122,7 @@ window.LOOK = {
   },
   flash(q) { G.fillStyle = q < 0.04 ? '#fff' : INK; G.globalCompositeOperation = q < 0.04 ? 'source-over' : 'difference'; if (q < 0.04) { G.globalAlpha = 0.85; G.fillRect(0, 0, W, H); } G.globalAlpha = 1; G.globalCompositeOperation = 'source-over'; },
   words(list, q) {
-    const pop = 1 + 0.25 * Math.exp(-16 * q) * Math.cos(20 * q); G.save(); G.translate(W / 2, 1470); G.rotate(-0.025); G.font = '118px Lilita'; G.textAlign = 'center'; G.lineJoin = 'round';
+    const pop = 1 + 0.14 * Math.exp(-16 * q) * Math.cos(20 * q); G.save(); G.translate(W / 2, 1470); G.rotate(-0.025); G.font = '118px Lilita'; G.textAlign = 'center'; G.lineJoin = 'round';
     const txt = list.join(' ').toUpperCase(), wide = G.measureText(txt).width, k = Math.min(pop * Math.min(1, 940 / wide), 985 / wide); G.scale(k, k);
     G.fillStyle = INK; G.strokeStyle = INK; G.lineWidth = 44; G.strokeText(txt, 8, 14); G.strokeText(txt, 0, 0); G.fillStyle = '#ffd84d'; G.fillText(txt, 0, 0); G.restore();
   },

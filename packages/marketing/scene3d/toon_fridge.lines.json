@@ -176,36 +176,28 @@
   "gap": 0.1
  },
  {
-  "who": "brit",
-  "say": "Nobody has ever washed me.",
-  "heat": 0.5,
-  "wpm": 150,
-  "db": 0,
-  "gap": 0.25
- },
- {
   "who": "yank",
-  "say": "What's that on you?",
+  "say": "Can I borrow it?",
   "heat": 0.7,
-  "wpm": 190,
-  "db": 1,
+  "wpm": 180,
+  "db": 0,
   "gap": 0.35
  },
  {
   "who": "brit",
-  "say": "Character.",
+  "say": "It's attached.",
   "heat": 0.45,
-  "wpm": 115,
+  "wpm": 140,
   "db": 0,
-  "gap": 0.3
+  "gap": 0.2
  },
  {
   "who": "yank",
-  "say": "Can I touch it?",
-  "heat": 0.6,
-  "wpm": 170,
-  "db": 0,
-  "gap": 0.4
+  "say": "Then I'm moving to London!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 3,
+  "gap": 0.3
  },
  {
   "who": "pip",
@@ -213,6 +205,6 @@
   "heat": 0.45,
   "wpm": 130,
   "db": -2,
-  "gap": 0.25
+  "gap": 0.4
  }
 ]

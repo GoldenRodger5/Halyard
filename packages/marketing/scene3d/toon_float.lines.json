@@ -88,20 +88,12 @@
   "gap": 0.3
  },
  {
-  "who": "pearl",
-  "say": "We knew that.",
-  "heat": 0.45,
-  "wpm": 170,
-  "db": -1,
-  "gap": 0.15
- },
- {
   "who": "bruno",
   "say": "But is he rotten, or not?!",
   "heat": 1.0,
   "wpm": 215,
   "db": 3,
-  "gap": 0.25
+  "gap": 0.3
  },
  {
   "who": "pip",
@@ -152,20 +144,12 @@
   "gap": 0.05
  },
  {
-  "who": "pearl",
-  "say": "So how long has he got?",
-  "heat": 0.6,
-  "wpm": 190,
-  "db": 0,
-  "gap": 0.15
- },
- {
   "who": "pip",
   "say": "Four or five weeks from then. In the fridge.",
   "heat": 0.7,
   "wpm": 195,
   "db": 1,
-  "gap": 0.12
+  "gap": 0.15
  },
  {
   "who": "gus",

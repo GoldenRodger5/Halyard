@@ -14566,3 +14566,19 @@ for plucked strings, which the owner has ruled out. Sounds stay recorded, and on
 poses, because repeated movement is the note the owner gives most.
 
 **Unproven.** Models checked the words and the loudness. Nobody but the owner has listened. No Pip has been posted.
+
+## §634 — Calmer Pips, and a British egg that cannot be misread
+
+**Shaking.** The owner liked the films and said the shaking was "too long and too much", with some allowed for emphasis. The cause was
+shared: every scene could ask `camera()` for a shake that lasted the whole shot, and every syllable knocked the body. Now a shake under
+8 is ignored, a bigger one is halved and dies within about a third of a second, and syllable hits are softer. Frame-to-frame jitter fell by
+40 to 60 percent in the six finished films. Rejected: removing shake altogether, because the owner wants it on the big moments.
+
+**Fridge or Counter.** The British egg was brown with dirty patches, had never been washed, and the white egg asked to touch him. That
+can read as a race joke, which the owner has ruled out. He is cream now with no patches, and the ending is about his coat: "Can I borrow
+it?" "It's attached." "Then I'm moving to London!" The fact is unchanged.
+
+**Sink or Float** lost two lines and about five seconds. **The Bread** and **Fridge or Counter** end on different last shots, because
+"Absolutely not." with the same pose had started to repeat.
+
+**Unproven.** Checked by frames, a speech recogniser and a loudness meter. The owner has not judged the new cuts. Nothing is posted.

@@ -25,4 +25,4 @@ def cues(real):
     at(on[15] + 0.40 * (off[15] - on[15]), 'fridge-door', -8)
     at(off[15] + 0.12, 'fridge-hum', -12)
     song(on[17], on[19] - 0.05, -3), song(on[20], off[24] + 0.05, -2)
-    song(off[26] + 0.30, END)
+    song(off[25] + 0.30, END)

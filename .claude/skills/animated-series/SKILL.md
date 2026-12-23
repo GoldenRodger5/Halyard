@@ -30,6 +30,10 @@ node flat/pip/shoot.mjs onion-opening cartoon flat/pip/onion-opening.json OUT [-
 
 **A whole drawn film** is two files now. Copy `flat/pip/steak.js` (scenes) with `scene3d/toon_steak.lines.json` and `toon_steak.py` (words and song). `flat/pip/props.js` has the regulars, shapes, notes and the fridge, and loads by itself when a scene file names it. The Onion is still the one to match, written out longer in `onion.js`. The words, gaps, beats and `cues` stay in a `scene3d` episode file, poses hang off lines (`L(4)`), and four commands make it:
 
+**Shake only on a big hit.** One short, small knock, gone in about a third of a second, a few times a film. `camera()` ignores a shake under 8 for this reason. The owner enjoyed the series and still found it "too long and too much", so do not raise it to add energy: use a pose, a cut or a face.
+
+**Balance the script.** A film has to do four jobs: people get to know Pip and the cast, something is at stake, it is funny, and one fact comes out of the characters' problem. The audience is adults and late teens. No look, costume or line may read as a joke about race, including skin-like colors on characters from different countries.
+
 ```
 python scene3d/perform.py star_01 VOICES                     # act the lines
 python flat/pip/timing.py star_01 VOICES flat/pip/onion.json # when each is said

@@ -27,4 +27,5 @@ def cues(real):
     song(on[14] - 0.08, off[15] + 0.05, -2)
     song(on[17], off[18] + 0.1, -4)
     at(off[21] + 0.20, 'fridge-door', -4), at(off[21] + 0.30, 'fridge-hum', -14)
-    song(off[25] + 0.30, END, -2)
+    at(off[25] + 0.55, 'wood-knock', -7), at(off[25] + 0.80, 'wood-knock', -8)
+    song(off[25] + 1.0, END, -2)

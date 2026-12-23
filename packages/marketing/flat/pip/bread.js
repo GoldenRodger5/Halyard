@@ -2,7 +2,7 @@
  * The Bread, in the bold cartoon. He is vain, he has slept in the fridge, and it shows.
  * Needs props.js. Words and silences are in scene3d/toon_bread.lines.json, facts in facts/pip-st3-bread.md.
  */
-/* global LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, mouthOf, rnd, snap, spring, L, over, part, box, say, place, pin, wrap, rays, note, confetti, PIP, HIP, fridge, snow, roll */
+/* global END, spring, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, mouthOf, rnd, snap, spring, L, over, part, box, say, place, pin, wrap, rays, note, confetti, PIP, HIP, fridge, snow, roll */
 const slice = (v) => (v < 0.03 ? mix(0.90, 0.97, v / 0.03) : v < 0.56 ? 0.97 : v < 0.64 ? mix(0.97, 1.16, ease(v, 0.56, 0.64)) : 1.16 * Math.sqrt(Math.max(0, 1 - ((v - 0.64) / 0.36) ** 2.6)));
 Object.assign(KIND, { bread: { w: 232, h: 640, prof: slice, eye: 0.60, er: 74, gap: 78, mouth: 0.335 }, oldloaf: { w: 226, h: 600, prof: slice, eye: 0.60, er: 72, gap: 76, mouth: 0.335 } });
 const LOAF = { fresh: ['#ffe6b0', '#f0c67c', '#fffbe8'], old: ['#dccfb4', '#b9a88a', '#efe7d2'], toast: ['#f5b75a', '#d98a2c', '#ffe09c'], ice: ['#cdeaff', '#93c3ea', '#ffffff'] };
@@ -171,9 +171,13 @@ const LIST = [
     const l = L(24), e = over(24), k = ease(t, s + 0.10, s + 0.55);
     camera(mix(1.0, 1.12, q), 540, 880, () => { fridge(t, 1); snow(t); now('ice'); place(200, 1190, 0.80, () => actor('bread', t, [[0, { ...BREAD, lid: 0.02, smile: 0.9, bh: 0.7, lx: 0.9, lh: [-1.2, 0.2], rh: [1.2, 0.2] }]], { sq: 0, rot: 0 })); now('old'); place(mix(1500, 730, k), 1190, 0.94, () => actor('oldloaf', t, [[s - 0.2, { x: 540, y: 1190, lid: 0.45, ba: 0.3, smile: -0.2, lx: -0.6, rot: -0.08, lh: [-1.2, 0.3], rh: [1.3, 0.2] }], [l, { lid: 0.25, bh: 0.5, lx: 0, lh: [-1.35, 0.55], rot: 0.04 }], [e, { lid: 0.1, smile: 0.4 }]])); });
   }],
-  ['no', () => L(25) - 0.32, function no(t, q, s) {
-    const l = L(25), e = over(25);
-    camera(1.18 + 0.12 * ease(t, s, e), 540, 850, () => { LOOK.set('mint', t); actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.05, bh: 0.5, smile: 0, lh: [-0.95, 0.1], rh: [0.95, 0.1] }], [l - 0.05, { lid: 0.46, bh: 0, ba: -0.12, smile: -0.35 }], [e + 0.45, { lx: 0.9 }], [e + 0.70, { lx: -0.9 }], [e + 1.0, { lx: 0, sq: -0.05, lid: 0.6 }]]); });
+  ['no', () => L(25) - 0.32, function no(t, q, s) { // the door stays shut. Somebody in there would like to discuss it
+    const l = L(25), e = over(25), knock = [e + 0.55, e + 0.80].reduce((k, a) => k + spring(t - a, 1, 40, 14), 0);
+    camera(1.10 + 0.06 * ease(t, s, END), 540, 850, () => {
+      LOOK.set('mint', t); G.save(); G.translate(9 * knock, 0); box(180, 40, 720, 1380, 60, '#f6f9ff', LINE + 5); box(806, 560, 44, 420, 22, '#c5d3ee', LINE); say('FREEZER', 520, 300, 140, '#3f8cff'); G.restore();
+      for (let i = 0; i < 6; i++) { const u = (t * 0.6 + i / 6) % 1, side = i % 2 ? 1 : -1; G.save(); G.globalAlpha = 0.75 * (1 - u); oval(540 + side * (370 + 120 * u), 1180 - 160 * (i % 3) - 60 * u, 34 + 46 * u, 26 + 34 * u); G.fillStyle = '#fff'; G.fill(); G.restore(); }
+      actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.02, bh: 0.7, smile: -0.3, lh: [-1.55, 0.62], rh: [1.55, 0.62] }], [l - 0.05, { lid: 0.46, bh: 0, ba: -0.12, smile: -0.35 }], [e + 0.58, { ly: -0.9, lx: 0.5, lid: 0.15, sq: 0.05 }], [e + 1.15, { ly: 0, lx: 0, lid: 0.6, sq: 0 }]]);
+    });
   }],
 ];
 roll(LIST);

@@ -2,16 +2,15 @@
  * Fridge or Counter, in the bold cartoon. An American egg finds a British egg living outside, and they are both right.
  * Needs props.js. Words and silences are in scene3d/toon_fridge.lines.json, facts in facts/pip-st7-fridge.md.
  */
-/* global LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, egg, box, say, place, pin, rays, note, drops, tails, fridge, snow, PIP, HIP, roll */
+/* global END, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, egg, box, say, place, pin, rays, note, drops, tails, fridge, snow, PIP, HIP, roll */
 /* exported mouthOf */
 Object.assign(KIND, { yank: egg({ w: 240, h: 620 }), brit: egg({ w: 236, h: 600 }) });
-Object.assign(SKIN, { yank: ['#ffffff', '#cfd8ea', '#ffffff'], brit: ['#c98a5a', '#a2683d', '#e8b48a'] });
+Object.assign(SKIN, { yank: ['#ffffff', '#cfd8ea', '#ffffff'], brit: ['#f3dfb0', '#d3b679', '#fffaea'] });
 Object.assign(WALL, { tea: ['#5aa36f', '#49905e', '#2d6340'], tile: ['#7fd0e8', '#66bfdb', '#3a8fb0'] });
 PLAIN.push('tile');
 const alone = window.mouthOf; window.mouthOf = (t, who) => Math.max(alone(t, who), who === 'yank' || who === 'brit' ? alone(t, 'both') : 0); // one line they say together
 
 // ── The two of them ───────────────────────────────────────────────────────
-LOOK.inside.brit = (b) => { for (let i = 0; i < 18; i++) { const [x, y] = b.at(-0.85 + 1.7 * rnd(i + 4), 0.05 + 0.88 * rnd(i + 44)); oval(x, y, 8 + 8 * rnd(i), 8 + 5 * rnd(i + 6)); G.fillStyle = '#8f5730'; G.fill(); } if (b.p.muck) for (const [u, v, w] of [[-0.55, 0.16, 58], [0.45, 0.10, 44], [0.62, 0.40, 30]]) { const [x, y] = b.at(u, v); oval(x, y, w, w * 0.62, 0.3); G.fillStyle = '#6b4a22'; G.fill(); line(7); } };
 LOOK.over.brit = (b, t) => {
   pin(b, 0, 0.90, () => { G.rotate(0.04); G.beginPath(); G.moveTo(-124, 4); G.quadraticCurveTo(-134, -170, 0, -172); G.quadraticCurveTo(134, -170, 124, 4); G.closePath(); G.fillStyle = '#2b1c33'; G.fill(); line(LINE); box(-126, -44, 252, 46, 6, '#5a3b6e', LINE - 3); G.beginPath(); G.moveTo(-196, -14); G.quadraticCurveTo(-150, 44, 0, 38); G.quadraticCurveTo(150, 44, 196, -14); G.quadraticCurveTo(176, 72, 0, 72); G.quadraticCurveTo(-176, 72, -196, -14); G.closePath(); G.fillStyle = '#2b1c33'; G.fill(); line(LINE); });
   const e = 0.13 * b.p.lx + 74 / b.w; pin(b, e, KIND.brit.eye, () => { oval(0, 0, 92, 98); line(15, '#ffd84d'); G.beginPath(); G.moveTo(70, 66); G.quadraticCurveTo(120, 170, 86, 250 + 8 * Math.sin(t * 3)); line(8, '#ffd84d'); });
@@ -23,6 +22,7 @@ LOOK.over.yank = (b, t) => {
 };
 LOOK.over.sal = (b) => pin(b, 0, 0.955, () => { G.scale(0.86, 0.86); G.rotate(0.12); if (b.p.night) { G.beginPath(); G.moveTo(-90, 18); G.quadraticCurveTo(-60, -130, 60, -120); G.quadraticCurveTo(170, -110, 190, 20); G.quadraticCurveTo(110, -50, 86, 14); G.quadraticCurveTo(0, 40, -90, 18); G.closePath(); G.fillStyle = '#3f8cff'; G.fill(); line(LINE); oval(190, 30, 24, 24); G.fillStyle = '#fff'; G.fill(); line(LINE - 3); return; } G.beginPath(); G.moveTo(-78, 12); G.lineTo(4, -176); G.lineTo(80, 8); G.quadraticCurveTo(0, 40, -78, 12); G.closePath(); G.fillStyle = '#ff4d9d'; G.fill(); line(LINE); oval(4, -180, 24, 24); G.fillStyle = '#fff'; G.fill(); line(LINE - 3); });
 const cup = (x, y, t) => { G.save(); G.translate(x, y); oval(0, 62, 118, 24); G.fillStyle = '#fff'; G.fill(); line(LINE - 1); G.beginPath(); G.arc(84, 0, 34, -1.5, 1.7); line(30); line(12, '#fff'); G.beginPath(); G.moveTo(-86, -50); G.lineTo(86, -50); G.quadraticCurveTo(80, 60, 0, 60); G.quadraticCurveTo(-80, 60, -86, -50); G.closePath(); G.fillStyle = '#fff'; G.fill(); line(LINE); box(-84, -26, 164, 18, 6, '#e8403a', 0); for (const s of [-1, 1]) { G.beginPath(); for (let j = 0; j <= 8; j++) G.lineTo(s * 26 + 14 * Math.sin(j * 0.9 - t * 5 + s), -70 - j * 16); G.save(); G.globalAlpha = 0.7; line(14, '#fff'); G.restore(); } G.restore(); };
+const suitcase = (x, y, k = 1) => { G.save(); G.translate(x, y); G.scale(k, k); G.beginPath(); G.arc(0, -4, 44, 3.14, 0); line(34); line(12, '#7a4a24'); box(-130, 0, 260, 190, 26, '#e8403a', LINE + 1); for (const s of [-1, 1]) box(s * 74 - 14, 0, 28, 190, 0, '#ffd84d', 7); box(-44, 64, 88, 62, 8, '#fff', 7); say('UK', 0, 112, 50, '#2c4bb5'); G.restore(); };
 const YANK = { x: 540, y: 1120, floor: 1240, ba: 0 }, BRIT = { x: 540, y: 1120, floor: 1240, lid: 0.42, smile: 0.1, lh: [-1.05, 0.14], rh: [1.22, 0.42], rg: 'fist' };
 /** The coat: a second skin you can almost see. */
 const coat = (b, a, off = 0) => { G.save(); G.globalAlpha = a; G.translate(0, off); trace(b.edge.map(([x, y]) => [x + (x - b.at(0, 0.45)[0]) * 0.13, y + (y - b.at(0, 0.45)[1]) * 0.10])); G.fillStyle = 'rgba(255,240,150,.35)'; G.fill(); line(24, '#ffe46b'); G.restore(); };
@@ -147,24 +147,29 @@ const LIST = [
     camera(1.04 + 0.05 * q, 540, 870, () => { LOOK.set('tea', t); place(770, 1200, 0.90, () => { const b = actor('brit', t, [[l - 0.2, { ...BRIT, rg: 'open', lx: -0.6 }], [m(0.6), { smile: 0.8, lid: 0.5, sq: 0.06 }]]); if (t > m(0.55)) coat(b, 0.9); }); place(270, 1220, 0.90, () => actor('pip', t, [[l - 0.2, { ...PIP, lx: 0.7 }], [l, { rh: [1.45, 0.55], rg: 'point', smile: 0.7, bh: 0.4 }]])); });
     note(['unwashed, in the UK'], t, l + 0.10, 540, 310);
   }],
-  ['nobody', () => L(22) - 0.12, function nobodyWashed(t, q) {
-    const l = L(22), m = part(22);
-    camera(1.16 + 0.07 * q, 540, 850, () => { LOOK.set('tea', t); actor('brit', t, [[l - 0.3, { ...BRIT, rg: 'open', lid: 0.45 }], [l, { rot: -0.05, lid: 0.5, smile: 0.6, lh: [-0.2, 0.24], rh: [1.1, 0.14] }], [m(0.7), { lid: 0.95, smile: 0.9 }]], { muck: t > m(0.35) ? 1 : 0 }); });
+  ['borrow', () => L(22) - 0.22, function borrow(t, q, s) { // he has already got hold of the edge
+    const l = L(22), m = part(22), pull = ease(t, l, over(22));
+    camera(1.06 + 0.08 * q, 540, 870, () => {
+      LOOK.set('tea', t); place(800, 1200, 0.92, () => { const b = actor('brit', t, [[s - 0.2, { ...BRIT, rg: 'open', lx: -0.7, smile: 0.4 }], [l, { rot: -0.05 * 1, lid: 0.25, bh: 0.3, smile: 0 }]]); coat(b, 0.9, 0); if (pull > 0) { const [x, y] = b.at(-1.12, 0.46); G.beginPath(); G.moveTo(x, y - 70); G.lineTo(x - 130 * pull, y); G.lineTo(x, y + 70); G.closePath(); G.fillStyle = 'rgba(255,240,150,.6)'; G.fill(); line(20, '#ffe46b'); } });
+      place(250, 1200, 0.94, () => actor('yank', t, [[s - 0.2, { ...YANK, lx: 0.8 }], [l, { bh: 0.7, smile: 1.0, rot: -0.08, rh: [1.42, 0.42], rg: 'fist' }], [m(0.6), { rot: -0.14 }]]));
+    });
   }],
-  ['onyou', () => L(23) - 0.12, function onYou(t, q) {
-    const l = L(23);
-    camera(1.12 + 0.08 * q, 540, 870, () => { LOOK.set('tea', t); place(800, 1200, 0.94, () => actor('brit', t, [[l - 0.3, { ...BRIT, muck: 1, rg: 'open', lid: 0.42, lx: -0.6 }]])); place(270, 1200, 0.94, () => actor('yank', t, [[l - 0.3, { ...YANK, lid: 0.1, lx: 0.8 }], [l, { rot: 0.12, bend: 0.12, ly: -0.8, lid: 0.2, ba: 0.3, smile: -0.5, rh: [1.42, 0.30], rg: 'point' }]])); });
+  ['attached', () => L(23) - 0.10, function attached(t, q) {
+    const l = L(23); camera(1.22 + 0.06 * q, 540, 850, () => { LOOK.set('tea', t); const b = actor('brit', t, [[l - 0.3, { ...BRIT, lx: -0.6, lid: 0.3, rg: 'open' }], [l, { lx: 0, lid: 0.55, br: 1.0, smile: 0.2, lh: [-0.5, 0.24], rh: [1.1, 0.14] }]]); coat(b, 0.75 + 0.2 * Math.sin(t * 6)); });
   }],
-  ['character', () => L(24) - 0.18, function character(t, q) {
-    const l = L(24); camera(1.24 + 0.08 * q, 540, 860, () => { LOOK.set('tea', t); actor('brit', t, [[l - 0.4, { ...BRIT, muck: 1, rg: 'open', lx: -0.5 }], [l, { lx: 0, lid: 0.55, br: 1.0, smile: 0.5 }]]); });
+  ['london', () => L(24) - 0.16, function london(t, q, s) { // packed already
+    const l = L(24), m = part(24);
+    camera(1.12 + 0.06 * q, 540, 870, () => { LOOK.set('gold', t); rays(540, 860, t * 0.6, '#ffc53d', '#ffb01f'); const b = actor('yank', t, [[s - 0.2, { ...YANK, lid: 0.3, smile: 0 }], [l, { sq: 0.10, mw: 1.3, loud: 1.3, lid: 0, bh: 0.9, smile: 1, lh: [-1.5, 0.95], lg: 'point', rh: [1.35, 0.20], rg: 'fist' }], [m(0.6), { rot: -0.08, lh: [-1.6, 1.05] }]]); const [x, y] = b.at(...b.p.rh); suitcase(x + 40, y + 20); });
   }],
-  ['touch', () => L(25) - 0.26, function touch(t, q, s) {
-    const l = L(25), m = part(25), e = over(25);
-    camera(1.12 + 0.10 * q, 560, 870, () => { LOOK.set('love', t); place(810, 1200, 0.94, () => actor('brit', t, [[s - 0.2, { ...BRIT, muck: 1, rg: 'open', lx: -0.8, lid: 0.45 }], [m(0.6), { rot: 0.10, bend: 0.08, lid: 0.1 }]])); place(270, 1200, 0.94, () => actor('yank', t, [[s - 0.2, { ...YANK, lx: 0.8, ly: -0.5 }], [l, { bh: 0.7, smile: 0.7, rh: [1.20, 0.30], rg: 'point', rot: 0.10 }], [m(0.55), { rh: [1.75, 0.26] }], [e, { rh: [1.85, 0.26] }]])); });
-  }],
-  ['no', () => L(26) - 0.10, function no(t, q, s) {
-    const l = L(26), e = over(26);
-    camera(1.20 + 0.12 * ease(t, s, e), 540, 850, () => { LOOK.set('pip', t); actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.25, smile: -0.1, lh: [-0.95, 0.1], rh: [0.95, 0.1] }], [l - 0.03, { lid: 0.48, ba: -0.14, smile: -0.4 }], [e + 0.5, { lx: 0.9 }], [e + 0.85, { lx: 0, lid: 0.99, sq: -0.05 }], [e + 1.05, { lid: 0.50, sq: 0 }]]); });
+  ['no', () => L(25) - 0.12, function no(t, q, s) { // so Pip is the border now
+    const l = L(25), e = over(25);
+    camera(1.06 + 0.07 * ease(t, s, END), 540, 880, () => {
+      LOOK.set('tea', t);
+      place(905, 1190, 0.90, () => { const b = actor('brit', t, [[s - 0.2, { ...BRIT, lx: -0.8, lid: 0.35, rh: [0.9, 0.3], rg: 'open' }], [e + 0.4, { lid: 0.55, smile: 0.5 }]]); void b; });
+      const go = ease(t, e + 0.45, e + 1.0); place(mix(170, 250, go), 1190, 0.92, () => { const b = actor('yank', t, [[s - 0.2, { ...YANK, lx: 0.8, bh: 0.7, smile: 0.9, lh: [-1.2, 0.22], lg: 'fist' }], [l, { smile: -0.3, bh: 0.2 }], [e + 0.45, { lx: 0.9, ly: -0.2, smile: 0.5, rot: 0.14 }]]); void b; });
+      const k = snap(t - s); place(540, mix(1800, 1300, k), 0.92, () => actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.2, lh: [-1.45, 0.5], rh: [1.45, 0.5] }], [l - 0.03, { lid: 0.48, ba: -0.14, smile: -0.4 }], [e + 0.75, { lx: -0.9, lid: 0.35 }], [e + 1.25, { lx: 0, lid: 0.62 }]]));
+      suitcase(mix(130, 215, go), 1330, 0.95);
+    });
   }],
 ];
 roll(LIST);

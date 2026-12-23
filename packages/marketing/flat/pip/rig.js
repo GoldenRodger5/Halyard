@@ -20,7 +20,7 @@ function mouthOf(t, who) {
 }
 /** Every strong syllable gives the body a hit. */
 const HITS = T.lines.flatMap((l) => l.m.flatMap((v, i) => (i && v > 0.4 && v >= l.m[i - 1] && v > (l.m[i + 1] ?? 0) ? [{ who: l.who, at: l.at + i / 24 - 0.05, v }] : [])));
-const hit = (t, who, amp) => HITS.reduce((s, h) => (h.who === who && t > h.at && t < h.at + 0.5 ? s + spring(t - h.at, h.v * amp, 22, 9) : s), 0);
+const hit = (t, who, amp) => HITS.reduce((s, h) => (h.who === who && t > h.at && t < h.at + 0.5 ? s + spring(t - h.at, h.v * amp, 18, 10) : s), 0);
 
 // ── Poses ─────────────────────────────────────────────────────────────────
 const REST = { x: 0, y: 0, rot: 0, bend: 0, sq: 0, lx: 0, ly: 0, lid: 0, lidB: 0, ba: 0, bh: 0, br: 0, smile: 0.3, mw: 1, wide: 1, tear: 0, sx: 0, lh: [-1.25, 0.3], rh: [1.25, 0.3], lg: 'open', rg: 'open', la: 0, ra: 0 };
@@ -112,10 +112,10 @@ function fountains(b, t, amount) {
 }
 function actor(who, t, keys, opt = {}) {
   const p = { ...pose(t, keys), ...opt }, talking = mouthOf(t, who) > 0.05;
-  p.sq += hit(t, who, 0.13); p.ly += hit(t, who, 0.6); p.bh += 1.2 * Math.max(0, hit(t, who, 0.8));
+  p.sq += hit(t, who, 0.10); p.ly += hit(t, who, 0.6); p.bh += 1.2 * Math.max(0, hit(t, who, 0.8));
   p.rot += 0.012 * Math.sin(t * 5 + who.length) + (talking ? 0 : 0);
-  p.lh = [p.lh[0], p.lh[1] + hit(t, who, 0.16)]; p.rh = [p.rh[0], p.rh[1] + hit(t, who, 0.16)];
-  if (p.shake) { p.x += p.shake * Math.sin(t * 71); }
+  p.lh = [p.lh[0], p.lh[1] + hit(t, who, 0.11)]; p.rh = [p.rh[0], p.rh[1] + hit(t, who, 0.11)];
+  if (p.shake) { p.x += 0.3 * p.shake * Math.sin(t * 71); }
   const b = body(who, p);
   if (KIND[who].feet && !p.seated) legs(b, t);
   if (p.armsBack) { arm(b, -1, t); arm(b, 1, t); }
@@ -129,9 +129,10 @@ function actor(who, t, keys, opt = {}) {
 }
 
 // ── The scene ─────────────────────────────────────────────────────────────
-/** A camera: zoom about a point, with a push and a shake. */
+/** A camera: zoom about a point, with a push. `shake` is for the one or two big hits in a film: it is over in a quarter of a second, so nobody reads a caption through it. */
 function camera(z, x, y, draw, shake = 0, t = 0) {
-  G.save(); G.translate(W / 2 + shake * Math.sin(t * 90), H * 0.46 + shake * Math.cos(t * 77)); G.scale(z, z); G.translate(-x, -y); draw(); G.restore();
+  const age = t - (CUT.findLast((c) => t >= c - 1e-6) ?? 0), a = shake < 8 ? 0 : Math.min(shake, 14) * 0.5 * Math.exp(-10 * age);
+  G.save(); G.translate(W / 2 + a * Math.sin(t * 90), H * 0.46 + a * Math.cos(t * 77)); G.scale(z, z); G.translate(-x, -y); draw(); G.restore();
 }
 /** Words, in the look's lettering, clear of the buttons TikTok lays over the bottom. */
 function words(t) {

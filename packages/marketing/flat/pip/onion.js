@@ -60,7 +60,7 @@ function bowl(x, y, t, k = 1) {
 }
 /** He was only in there for twelve hours. `open` 0 to 1. */
 function fridge(x, y, open, t, shake = 0) {
-  G.save(); G.translate(x + shake * Math.sin(t * 80), y); G.rotate(0.004 * shake * Math.sin(t * 60));
+  G.save(); G.translate(x + 0.4 * shake * Math.sin(t * 40), y); G.rotate(0.0016 * shake * Math.sin(t * 30));
   box(-260, -960, 520, 960, 46, '#eaf6ff', LINE + 4);
   if (open > 0.01) {
     box(-222, -920, 444, 880, 26, '#5cc4ff', LINE); for (const h of [-640, -360]) { box(-222, h, 444, 16, 0, '#d6f6ff', 6); }
