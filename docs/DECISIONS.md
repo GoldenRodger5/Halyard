@@ -14512,3 +14512,21 @@ film of this length draws in minutes on four cores; the 3D ones take 10 to 50.
 
 **Picked.** The owner chose the bold cartoon for Pip on December 23. The other styles stay in the `animated-series` skill for other shows. The onion photograph is a scan by DonCoasn (Objaverse, CC BY 4.0), which needs a
 credit in any post that uses it; its page was not opened, only the data set's licence field.
+
+## §608 — The whole Onion as a bold cartoon, and the cast checked by ear and by number
+
+**Chosen.** `flat/pip/onion.js`: 26 scenes, 68 seconds, every pose hung off a spoken line, so new voices move the drawings.
+Words, gaps and beats stay in `scene3d/star_01.py`; `timing.py` hands them to the cartoon and `sound.py` mixes as before.
+The onion's song leaves when he loses the room and returns with him: silence is part of the joke.
+
+**Voices.** 23 candidates and all 28 recorded lines were compared for pitch and for how well a listening model matched them to
+a description of the character. Pip, the Onion and Bruno fit. The flour sack averaged the same pitch as the Onion in an
+argument (about 150 against 140 Hz), so he moved to a bigger, brighter voice (`am_santa`, about 250 Hz when shouting). Four flat lines
+were acted again with more heat.
+
+**Why a cartoon can say more.** The cells have faces, the gas is a small green onion with the same eyelids, and a close-up
+of one eye shows the acid. "12 hours later" is the chilling time in the Cornell test the film already quotes.
+
+**Rejected.** A deeper Onion (`am_onyx`): lower, but flatter. Isaac's oldest note is that the voices were monotone.
+
+**Unproven.** A model compared the voices. Nobody but the owner has listened to them.

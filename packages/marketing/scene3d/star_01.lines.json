@@ -30,7 +30,7 @@
  {
   "who": "onion",
   "say": "Do what? I'm just lying here.",
-  "heat": 0.6,
+  "heat": 0.78,
   "wpm": 165,
   "db": 0
  },
@@ -79,7 +79,7 @@
  {
   "who": "pip",
   "say": "So they cry to wash you out!",
-  "heat": 0.9,
+  "heat": 1.0,
   "wpm": 205,
   "db": 2
  },
@@ -107,7 +107,7 @@
  {
   "who": "onion",
   "say": "It's self-defense. Everyone I meet tries to eat me.",
-  "heat": 0.6,
+  "heat": 0.8,
   "wpm": 165,
   "db": 0
  },
@@ -142,7 +142,7 @@
  {
   "who": "pip",
   "say": "He's worse! He's so much worse!",
-  "heat": 1.1,
+  "heat": 1.15,
   "wpm": 215,
   "db": 5
  },
@@ -163,7 +163,7 @@
  {
   "who": "onion",
   "say": "So that's it? You feel nothing?",
-  "heat": 0.7,
+  "heat": 0.85,
   "wpm": 155,
   "db": 0
  },

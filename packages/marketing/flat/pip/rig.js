@@ -44,6 +44,7 @@ function pose(t, keys) {
 // ── Bodies: a shape that bends, with places on it to pin a face ───────────
 const KIND = {
   pip: { w: 235, h: 610, prof: (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)) * (1.10 - 0.36 * v) * 1.06, eye: 0.565, er: 78, gap: 76, mouth: 0.30 },
+  bruno: { w: 268, h: 650, prof: (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)) * (1.10 - 0.36 * v) * 1.06, eye: 0.60, er: 74, gap: 74, mouth: 0.36 },
   onion: { w: 330, h: 640, prof: (v) => (v < 0.70 ? Math.pow(Math.max(0, 1 - Math.abs(v / 0.35 - 1) ** 2.3), 0.52) * (1 - 0.10 * v) + 0.0 : 0) || neck(v), eye: 0.445, er: 82, gap: 88, mouth: 0.20 },
   sack: { w: 255, h: 620, prof: (v) => (v < 0.80 ? 1 - 0.10 * Math.sin(v * 3.6) - 0.35 * Math.max(0, 0.05 - v) / 0.05 : v < 0.86 ? mix(0.98, 0.62, (v - 0.80) / 0.06) : mix(0.62, 0.92, (v - 0.86) / 0.14)), eye: 0.55, er: 72, gap: 72, mouth: 0.33 },
 };
@@ -56,8 +57,8 @@ function body(who, p) {
     const a = p.bend * v, r = u * w * (k.solid ? 1 : 1), bx = Math.sin(p.bend * v * 0.5) * h * v + r * Math.cos(a), by = -h * v * Math.cos(p.bend * v * 0.35) + r * Math.sin(a);
     return [p.x + bx * c - by * s, p.y + bx * s + by * c];
   };
-  const edge = [], N = 34;
-  for (let i = 0; i <= N; i++) edge.push(at(k.prof(0.5 - 0.5 * Math.cos(Math.PI * i / N)), 0.5 - 0.5 * Math.cos(Math.PI * i / N)));
+  const edge = [], N = 34, flat = p.cut || 9; // where a knife left this side flat
+  for (let i = 0; i <= N; i++) edge.push(at(Math.min(flat, k.prof(0.5 - 0.5 * Math.cos(Math.PI * i / N))), 0.5 - 0.5 * Math.cos(Math.PI * i / N)));
   for (let i = N; i >= 0; i--) edge.push(at(-k.prof(0.5 - 0.5 * Math.cos(Math.PI * i / N)), 0.5 - 0.5 * Math.cos(Math.PI * i / N)));
   return { at, edge, k, p, who, w, h, turn: (v) => p.rot + p.bend * v };
 }
@@ -88,7 +89,7 @@ function face(b, t) {
 }
 function arm(b, side, t) {
   const p = b.p, [u, v] = side < 0 ? p.lh : p.rh, g = side < 0 ? p.lg : p.rg, sv = b.who === 'onion' ? 0.32 : 0.40;
-  const from = b.at(side * b.k.prof(sv) * 0.93, sv), to = b.at(u, v), dx = to[0] - from[0], dy = to[1] - from[1], len = Math.hypot(dx, dy) || 1;
+  const from = b.at(side * Math.min(side > 0 && p.cut || 9, b.k.prof(sv)) * 0.93, sv), to = b.at(u, v), dx = to[0] - from[0], dy = to[1] - from[1], len = Math.hypot(dx, dy) || 1;
   const sag = Math.max(20, 250 - len) * 0.55, el = [(from[0] + to[0]) / 2 + side * sag * 0.8 - dy / len * 10 * side, (from[1] + to[1]) / 2 + sag * 0.7];
   LOOK.limb([from, el, to], t, side);
   G.save(); G.translate(...to); G.rotate(Math.atan2(to[1] - el[1], to[0] - el[0]) + (side < 0 ? p.la : p.ra)); if (side < 0) G.scale(1, -1);
@@ -116,7 +117,7 @@ function actor(who, t, keys, opt = {}) {
   p.lh = [p.lh[0], p.lh[1] + hit(t, who, 0.16)]; p.rh = [p.rh[0], p.rh[1] + hit(t, who, 0.16)];
   if (p.shake) { p.x += p.shake * Math.sin(t * 71); }
   const b = body(who, p);
-  if (who === 'pip') legs(b, t);
+  if ((who === 'pip' || who === 'bruno') && !p.seated) legs(b, t);
   if (p.armsBack) { arm(b, -1, t); arm(b, 1, t); }
   LOOK.body(b, t);
   if (who === 'pip') LOOK.band(b, t);
@@ -133,8 +134,8 @@ function camera(z, x, y, draw, shake = 0, t = 0) {
 }
 /** Words, in the look's lettering, clear of the buttons TikTok lays over the bottom. */
 function words(t) {
-  const c = T.caps.find(([a, b]) => t >= a && t < b);
-  if (c) LOOK.words(c[2], t - c[0], t);
+  const c = T.caps.find(([a, b]) => t >= a && t < b), left = c && CUT.some((k) => k <= t && k > c[0] + 0.25 && k > c[1] - 0.42); // said, and the picture has moved on
+  if (c && !left) LOOK.words(c[2], t - c[0], t);
 }
 function frame(t) {
   const u = Math.floor(t * LOOK.rate + 1e-6) / LOOK.rate, i = CUT.findLastIndex((c) => t >= c - 1e-6), end = CUT[i + 1] ?? END;

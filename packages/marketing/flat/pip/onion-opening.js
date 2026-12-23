@@ -10,8 +10,8 @@ window.SHOTS = [
       LOOK.set('onion', t, q);
       actor('onion', t, [
         [0, { x: 540, y: 1190, lid: 0.95, smile: 0.5, rot: 0.10, sq: -0.05, lh: [-0.98, 0.05], rh: [0.95, 0.08] }],
-        [0.17, { lid: 0.42, lidB: -0.05, br: 1.0, rot: -0.10, bend: -0.10, lx: 0.2, smile: 0.9, rh: [0.72, 0.52], rg: 'point', ra: -0.6, lh: [-1.0, 0.12], lg: 'hip' }],
-        [0.66, { rot: 0.09, bend: 0.12, lid: 0.50, lidB: 0.5, lx: -0.2, rh: [1.16, 0.58], ra: -0.4, br: 0.4, smile: 1.2 }],
+        [0.17, { lid: 0.42, lidB: -0.05, br: 1.0, rot: -0.10, bend: -0.10, lx: 0.2, smile: 0.9, rh: [1.12, 0.55], rg: 'open', ra: -0.2, lh: [-1.0, 0.12], lg: 'hip' }],
+        [0.66, { rot: 0.09, bend: 0.12, lid: 0.50, lidB: 0.5, lx: -0.2, rh: [0.95, 0.66], ra: 0.3, br: 0.4, smile: 1.2 }],
       ]);
     });
   },
@@ -47,7 +47,7 @@ window.SHOTS = [
         [4.35, { sq: -0.07, rot: -0.03, smile: -0.1 }],
         [POP, { sq: 0.0, rot: -0.07, ly: 0, lx: 0.8, lid: 0.45, smile: 0.6 }],
         [5.12, { lx: 0, lid: 0.45, br: 1, smile: 1.1 }],
-      ], { cut: cut ? 1 : 0 });
+      ], { cut: cut ? 0.8 : 0 });
       const y = cut ? 1200 : mix(-150, 560, ease(t, 4.02, 4.25)) + 14 * Math.sin(t * 46) * (t > 4.25);
       if (cut) LOOK.slice(b, t, after);
       LOOK.knife(790, y, t, cut ? spring(after, 0.10, 40, 7) : 0, after > -0.09 && after < 0.02);
@@ -76,12 +76,12 @@ window.SHOTS = [
       LOOK.set('onion', t, q);
       LOOK.knife(955, 1200, t, 0.02, false);
       actor('onion', t, [
-        [7.2, { x: 440, y: 1190, lid: 0.45, smile: 0.4, lx: 0.4, cut: 1, lh: [-1.0, 0.1], rh: [0.9, 0.1] }],
+        [7.2, { x: 440, y: 1190, lid: 0.45, smile: 0.4, lx: 0.4, cut: 0.8, lh: [-1.0, 0.1], rh: [0.9, 0.1] }],
         [7.33, { lid: 0, bh: 0.8, smile: 0.1, sq: 0.06, lx: 0.1, lh: [-1.25, 0.42], rh: [0.98, 0.42] }],
         [7.72, { lid: 0.98 }], [7.82, { lid: 0 }],
         [8.18, { x: 760, sx: -190, y: 1120, rot: -0.98, sq: 0, lid: 0.48, lidB: 0.05, br: 1, bh: 0, smile: 1.1, lx: -0.1, lh: [-0.62, 0.62], lg: 'open', la: -0.4, rh: [0.85, -0.02], rg: 'hip' }],
         [8.85, { rot: -1.10, br: 1.4, lidB: 0.5, smile: 1.3, rh: [1.12, 0.30], rg: 'open' }],
-      ], { cut: 1, y: mix(1190, 1030, lie) });
+      ], { cut: 0.8, y: mix(1190, 1030, lie) });
     });
   },
   function allergies(t, q) {

@@ -1,6 +1,6 @@
-## December 23: five looks for Pip, waiting for the owner's pick (branch `pip-learns-to-cook`)
+## December 23: Pip is a bold cartoon; the full Onion waits for the owner (branch `pip-learns-to-cook`)
 
-The Onion's first 11 seconds exist as cartoon, clay, comic, real food with a drawn face, and anime (decision §607, code in `packages/marketing/flat/pip/`). No other Pip is redrawn until one is picked.
+The owner picked the bold cartoon (§607). The whole Onion is redrawn in it, 68 seconds, with the flour sack recast (§608, `packages/marketing/flat/pip/onion.js`). The other Pips are redrawn after the owner has watched it. The other styles are options in the `animated-series` skill.
 
 ## December 23: Pip's animation and sound rebuilt, one scene drawn as proof (branch `pip-learns-to-cook`, not merged)
 

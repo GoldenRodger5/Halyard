@@ -706,9 +706,9 @@ SHOTS = [
     ('leave', 51.30, 57.30, shot_leave),
     ('text', 57.30, 65.30, shot_text),
 ]
-END = 65.45  # absolutely not. Then it buzzes again, and one eye opens
+END = 66.20  # absolutely not. Then it buzzes again, and one eye opens
 COVER = ('pair', 'group', 'detect', 'cologne', 'why', 'cold', 'worse')  # talk scenes: the camera cuts to whoever has the line
-cut = Cut(say, start=0.25, beats={1.90: 0.20, 5.40: 0.15, 7.20: 1.35, 12.75: 0.05, 16.10: 0.10, 17.35: 0.0, 21.00: 0.20, 23.30: 0.30, 24.60: 0.05, 25.10: 0.40, 26.20: 0.12, 28.20: 0.25, 28.35: -0.9, 28.40: 0.15, 28.50: 0.20, 30.60: 0.40, 34.60: 0.10, 37.30: 0.15, 42.60: 0.25, 46.30: 2.75, 47.90: 0.65, 51.30: 0.30, 57.30: 0.40, 60.20: 2.1, 62.10: 0.40}, gaps=[
+cut = Cut(say, start=0.25, beats={1.90: 0.20, 5.40: 0.15, 7.20: 1.35, 12.75: 0.05, 16.10: 0.10, 17.35: 0.0, 21.00: 0.20, 23.30: 0.30, 24.60: 0.05, 25.10: 0.40, 26.20: 0.12, 28.20: 0.25, 28.35: -0.9, 28.40: 0.15, 28.50: 0.20, 30.60: 1.55, 34.60: 0.10, 37.30: 0.15, 42.60: 0.25, 46.30: 2.75, 47.90: 1.75, 51.30: 0.30, 57.30: 0.40, 60.20: 2.1, 62.10: 0.40}, gaps=[
     0.0, 0.05, 0.02, 0.10, 0.02, 0.0, 0.05, 0.0, 0.08, 0.02, 0.06, 0.02, 0.08, 0.10, 0.02, 0.06, 0.05, 0.03, 0.05, 0.0, 0.05, 0.05, 0.22, 0.12, 0.25, 0.02, 0.15, 0.30])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
@@ -716,13 +716,44 @@ TRACK, TRACK_FROM = 'sexy-time', 5.6  # the onion brought his own music, and it 
 
 
 def cues(real):
-    """Only what is seen, recorded from the real thing. Times are the story's."""
-    b, g = 5.4, 7.2
-    real.at(0, 'fridge-hum', -30)
-    real.music(0, b + 0.95)
-    real.at(b + 0.02, 'blade-whoosh', -12), real.at(b + 0.40, 'press-through', -10), real.at(b + 1.04, 'chop', 0), real.at(b + 1.07, 'spray', -9, 0.3)
-    real.at(g, 'steel', -14), real.at(g + 0.10, 'splash', -17, 0.4)
-    real.music(g + 1.9, 58.0)
+    """Only what is seen in the cartoon (flat/pip/onion.js), recorded from the real thing. Film time.
+
+    The song is the onion's own: it leaves whenever he loses the room, and comes back when he does.
+    """
+    at = lambda t, name, db=0.0, pan=0.0: real.at(cut.story(t), name, db, pan)
+    song = lambda a, b, db=0.0: real.music(cut.story(a), cut.story(b), db - 3)
+    on, off = [t for t, _ in LINES], [t + len(m) / 24 for t, _, m in say.lines]
+    shot = {s[0]: s[1] for s in SHOTS}
+    pop, door, hum = cut.play(6.45), off[17] + 0.28, cut.play(30.6)
+    # The first cut
+    song(0, pop - 0.40)
+    at(shot['burst'] + 0.02, 'blade-whoosh', -12), at(pop - 0.55, 'press-through', -10), at(pop - 0.01, 'chop', 0), at(pop + 0.02, 'spray', -9, 0.3), at(pop + 0.30, 'soft-chop', -16, 0.4)
+    song(on[4] + 0.55, on[6])  # "I'm just lying here"
+    cells = on[7] - 0.10
+    at(cells - 0.55, 'press-through', -9), at(cells + 0.15, 'spray', -13)
+    song(on[8] - 0.15, on[9] - 0.05), at(on[9] + 0.62, 'splash', -12)
+    song(on[10] - 0.05, off[10] + 0.10), at(on[11] + 0.05, 'splash', -13, -0.3), at(on[11] + 0.75, 'splash', -15, 0.3)
+    song(on[13] - 0.2, off[13] + 0.05, -3)
+    song(on[15], off[15] - 0.02, -4)
+    for i in range(4):
+        at(on[15] + (0.44 + 0.10 * i) * (off[15] - on[15]), 'steel', -21, 0.5 * (-1) ** i)
+    at(on[16] + 0.55 * (off[16] - on[16]), 'steel', -20)
+    # Twelve hours in the cold, and he comes out with his own music
+    at(door - 0.03, 'fridge-door', -4), at(door + 0.25, 'fridge-hum', -20), at(hum + 0.02, 'fridge-door', -13)
+    song(hum + 0.10, off[19] + 0.03)
+    at(off[19] + 0.06, 'spray', -5), at(off[19] + 0.12, 'splash', -5, 0.3), at(off[19] + 0.85, 'splash', -9, 0.3)
+    dull = on[21]
+    at(dull + 0.15, 'steel', -18), at(dull + 0.55, 'press-through', -8), at(dull + 0.62 * (off[21] - dull), 'spray', -13)
+    at(on[22] + 0.30 * (off[22] - on[22]), 'sharpen', -15)
+    c = shot['clean']
+    for i in range(3):
+        at(c + 0.80 * i + 0.10, 'swish', -20, 0.2), at(c + 0.80 * i + 0.50, ('soft-chop', 'chop-2', 'soft-chop')[i], -8, 0.2)
+    song(c, on[23] - 0.25, -4)
+    # Leaving, and two in the morning
+    song(on[24], off[26] + 0.7, -5)
+    for t in (cut.play(57.85), cut.play(57.85) + 0.6, cut.play(63.25)):
+        at(t, 'phone-buzz', -8)
+    song(cut.play(58.02) + 0.30, on[27] - 0.06), song(cut.play(63.25) + 0.60, END)
 
 
 BAND = dict(low='vibes', lead='saxello', top='vibes', bed='bowed vibes')  # a bar at closing time

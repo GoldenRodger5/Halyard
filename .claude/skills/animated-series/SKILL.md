@@ -28,6 +28,17 @@ export CHROMIUM=/opt/pw-browsers/chromium NODE_PATH=$(npm root -g)     # and PLA
 node flat/pip/shoot.mjs onion-opening cartoon flat/pip/onion-opening.json OUT [--at 1.2,4.9]
 ```
 
+**A whole drawn film** is `onion.js`; copy it for the next one. The words, gaps, beats and `cues` stay in a `scene3d` episode file, poses hang off lines (`L(4)`), and four commands make it:
+
+```
+python scene3d/perform.py star_01 VOICES                     # act the lines
+python flat/pip/timing.py star_01 VOICES flat/pip/onion.json # when each is said
+node flat/pip/shoot.mjs onion cartoon flat/pip/onion.json OUT
+python scene3d/sound.py star_01 VOICES sound.wav             # then join with ffmpeg at 24 a second
+```
+
+Lessons from it: brows use `ba` above zero for sad and below zero for angry. Keep hands off the eyes. A caption never outlives its picture. Give abstract things a face (the gas, the cells). Two characters who argue need voices far apart in pitch.
+
 A drawn film takes minutes and a 3D one takes hours, so draft in a drawn style. `join.py` puts captions on 3D pictures; drawn styles letter their own.
 
 ## 1. Find the engine of the show
