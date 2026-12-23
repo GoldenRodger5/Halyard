@@ -126,7 +126,7 @@ const LIST = [
     camera(1.10, 540, 880, () => { fridge(t); G.save(); G.globalAlpha = 0.62; G.fillStyle = '#16204d'; G.fillRect(-300, -300, 1700, 2600); G.restore(); mustard(540, 1080, 1.5, t); });
   }],
   ['count', () => L(16) - 0.04, function countdown(t) {
-    const m = part(16), i = Math.min(4, Math.floor(clamp((t - L(16)) / (over(16) - L(16))) * 5)), on = m(i / 5), k = snap(t - on);
+    const m = part(16), SPOKEN = [0, 0.265, 0.49, 0.69, 0.85], i = SPOKEN.filter((k) => t >= m(k) - 0.02).length - 1 < 0 ? 0 : SPOKEN.filter((k) => t >= m(k) - 0.02).length - 1, on = m(SPOKEN[i]), k = snap(t - on);
     camera(1.0 + 0.05 * i, 540, 880, () => { burst(700, t, ['#e8325a', '#7b3fc0', '#1fa873', '#ff8a3d', '#e8325a'][i], ['#d12850', '#6a31ab', '#17965f', '#f57526', '#d12850'][i]);
       G.save(); G.translate(540, 640); G.scale(0.5 + 0.5 * k, 0.5 + 0.5 * k); say(String(5 - i), 0, 0, 460, '#ffd84d', 'Lilita', 56); G.restore();
       place(200, 1350, 0.66, () => actor('bruno', t, [[on - 0.1, { ...PIP, lid: 0, bh: 0.9, ba: 0.5, lh: [-1.0, 0.85], rh: [1.0, 0.85], lx: 0.6 }]]));
