@@ -14586,3 +14586,7 @@ it?" "It's attached." "Then I'm moving to London!" The fact is unchanged.
 ## §650 — A Pip with depth, as a test beside the daily films
 
 The owner sent a guide to making motion design with code and asked for a bigger, more impressive Pip for TikTok. Chosen: keep the bold cartoon he approved and give it a third dimension (`packages/marketing/toon3d`), in one unbroken shot that loops. The look he likes stays; what is new is the camera, the time-stop and the loop. Rejected: the guide's glossy 3D (he turned that look down for Pip), its music made in code (he wants recordings), its seven agents (cost), and its Glint tool (needs a graphics card and is built for product shots). The daily series is unchanged until he has seen this. Numbered 650 to stay clear of the branch that makes the daily films.
+
+## §651 — The Onion in depth, by reusing its acting rather than writing it again
+
+The owner called "The Pan" incredible and asked to see that day's film, The Onion, in the same style. Chosen: run the drawn film's own acting code with nothing drawn, and stand its poses up in 3D (`toon3d/acting.js`, `doll.js`), with the camera running along one counter instead of cutting. The approved story, voices, timing and sound stay untouched, so he is comparing one thing only. Rejected: writing the film again by hand (slower, and it would drift from the approved one) and new sound (the approved mix fits). He has not yet chosen between the two. He wants 3D used where it lifts a film, not everywhere.

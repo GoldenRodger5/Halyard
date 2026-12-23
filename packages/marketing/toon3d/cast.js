@@ -17,13 +17,14 @@ function faceMaker(k, skin, extra) {
     for (const s of [-1, 1]) {
       const lid = clamp(s < 0 ? p.lid : p.lid + (p.lidB ?? 0)); G.save(); G.translate(s * k.gap, 0); const sc = 1 + 0.06 * s * p.lx; G.scale(sc, sc);
       oval(0, 0, R, R * 1.12); G.fillStyle = '#fff'; G.fill(); G.save(); oval(0, 0, R, R * 1.12); G.clip();
+      if (p.tear > 0) { oval(0, R * 1.25, R * 1.1, R * 0.55); G.fillStyle = '#7fdcff'; G.fill(); }
       const r = R * 0.35 * (p.pup ?? 1), x = p.lx * R * 0.46 - s * R * 0.14, y = -p.ly * R * 0.5 + lid * R * 0.18;
       oval(x, y, r, r * 1.12); G.fillStyle = INK; G.fill(); oval(x + r * 0.35, y - r * 0.42, r * 0.3, r * 0.3); G.fillStyle = '#fff'; G.fill();
       if (lid > 0.02) { G.save(); G.rotate(s * p.ba * 0.5); G.beginPath(); G.rect(-R * 2, -R * 3, R * 4, mix(-R * 1.2, R * 1.15, lid) + R * 3); G.fillStyle = skin[1]; G.fill(); line(); G.restore(); }
       G.restore(); oval(0, 0, R, R * 1.12); line();
       if (k.lash) for (const a of [0.15, 0.5]) { const e = [s * R * Math.cos(a), -R * 1.12 * Math.sin(a) * (lid > 0.6 ? 0.1 : 1)]; G.beginPath(); G.moveTo(...e); G.lineTo(e[0] + s * 26, e[1] - 20); line(11); }
       G.restore();
-      const w = R * 0.92; G.save(); G.translate(s * k.gap, -R * (1.32 + 0.45 * p.bh + (s > 0 ? 0.45 * (p.br ?? 0) : 0))); G.rotate(s * p.ba); G.beginPath(); G.moveTo(-w * 0.62, 5); G.quadraticCurveTo(0, -20, w * 0.62, 5); line(25); G.restore();
+      const w = R * 0.92; G.save(); G.translate(s * k.gap, -R * (1.32 + 0.45 * p.bh + (s > 0 ? 0.45 * (p.br ?? 0) : 0))); G.rotate(s * p.ba); G.beginPath(); G.moveTo(-w * 0.62, 5); G.quadraticCurveTo(0, -20, w * 0.62, 5); line(k.brow ?? 25); G.restore();
     }
     G.translate(0, (k.eye - k.mouth) * FH);
     const w = R * (0.80 + 0.2 * open) * (p.mw ?? 1), o = open * R * 1.2, sm = p.smile * R * 0.5;
@@ -41,8 +42,8 @@ export function creature(k, skin, o = {}) {
   const h = k.h * U, w = k.w * U, pts = [];
   for (let i = 0; i <= 40; i++) { const v = 0.5 - 0.5 * Math.cos(Math.PI * i / 40); pts.push([Math.max(0.0001, k.prof(v)) * w, v * h]); }
   const face = faceMaker(k, skin, o.under), turn = { value: 0 }, wide = (k.face ?? 205) * 2 * Math.PI / FW;
-  const mat = paint(skin[0], skin[1], skin[2], { map: face.tex, thr: 0.0, spec: 0.72, rim: 0.0, line: o.line ?? 11, layer: o.layer ?? 0, uniforms: { uTurn: turn }, head: `uniform float uTurn; vec2 faceUv(){ float a = atan(vO.x, vO.z) - uTurn; a = mod(a + 3.14159, 6.28319) - 3.14159; return vec2(clamp(a / 6.28319 * ${wide.toFixed(4)} + .5, .001, .999), vO.y / ${h.toFixed(4)}); }`, uv: 'faceUv()', code: o.code });
-  const g = new THREE.Group(), body = mesh(lathe(pts, 56), mat, g);
+  const mat = paint(skin[0], skin[1], skin[2], { map: face.tex, thr: 0.0, spec: 0.72, rim: 0.0, line: o.line ?? 11, layer: o.layer ?? 0, uniforms: { uTurn: turn }, head: `uniform float uTurn; vec2 faceUv(){ float a = atan(vO.x, vO.z) - uTurn; a = mod(a + 3.14159, 6.28319) - 3.14159; return vec2(clamp(a / 6.28319 * ${wide.toFixed(4)} + .5, .001, .999), vO.y / ${h.toFixed(4)}); }`, uv: 'faceUv()', code: o.code, bend: o.bend, cutface: o.cutface });
+  const g = new THREE.Group(), body = mesh(o.shape ? o.shape(lathe(pts, 96)) : lathe(pts, o.bend ? 96 : 56), mat, g);
   return { g, body, mat, h, w, k, face: (p, open = 0) => face.draw({ ...FACE, ...p }, open), turn: (a) => { turn.value = a; }, r: (v) => k.prof(v) * w };
 }
 const eggProf = (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)) * (1.10 - 0.36 * v) * 1.06, smooth = (v, a, b) => { const q = clamp((v - a) / (b - a)); return q * q * (3 - 2 * q); };
@@ -51,7 +52,7 @@ export const ONION = { w: 330, h: 640, eye: 0.445, er: 82, gap: 88, mouth: 0.20,
 export const SKIN = { pip: ['#f0a765', '#d97f45', '#ffd3a0'], onion: ['#b0246b', '#7d1257', '#f05c9a'], pearl: ['#fff3e2', '#dcc3b0', '#ffffff'], blue: ['#9adbe6', '#63aebd', '#dffaff'], speck: ['#e6bf92', '#c4956a', '#fbe3c4'] };
 
 // ── A hand, drawn like the drawn ones ─────────────────────────────────────
-function hand(parent, side, layer) {
+export function hand(parent, side, layer) {
   const g = new THREE.Group(); parent.add(g); const m = paint('#ffffff', '#cfc3ea', null, { line: 8, layer, thr: -0.1 });
   mesh(ball(0.135, 18), m, g).scale.set(1, 1, 0.75); const F = [];
   for (let i = 0; i < 4; i++) F.push(mesh(new THREE.CapsuleGeometry(0.052, 0.13, 4, 10).translate(0, 0.10, 0), m, g));

@@ -49,11 +49,18 @@ const shared = { uSun: { value: SUN }, uShadowM: { value: new THREE.Matrix4() },
 const VERT = `
 out vec3 vN; out vec3 vP; out vec3 vO; out vec2 vUv; out vec3 vON;
 uniform vec2 uJit; uniform float uFront;
+#ifdef BEND
+uniform float uBend, uTall, uCut;
+#endif
 #ifdef LIMB
 uniform vec3 uA, uB, uC; uniform vec2 uR;
 #endif
 void main(){
   vec3 p = position, n = normal; vUv = uv; vO = position; vON = normal;
+  #ifdef BEND
+    if (p.x > uCut) { p.x = uCut; n = vec3(1., 0., 0.); } vO = p;
+    float ba = uBend * p.y / uTall, bx = p.x, by = p.y; p.x = sin(ba * .5) * by + bx * cos(ba); p.y = by * cos(ba * .35) - bx * sin(ba); n.xy = vec2(cos(ba) * n.x + sin(ba) * n.y, cos(ba) * n.y - sin(ba) * n.x);
+  #endif
   #ifdef LIMB
     float s = p.z; vec3 c = mix(mix(uA, uB, s), mix(uB, uC, s), s), d = normalize(mix(uB - uA, uC - uB, s) + 1e-5);
     vec3 a = normalize(cross(d, abs(d.y) > .9 ? vec3(1., 0., 0.) : vec3(0., 1., 0.))), b = cross(d, a);
@@ -79,6 +86,9 @@ uniform mat4 uShadowM; uniform highp sampler2D uShadow;
 #ifdef MAP
 uniform sampler2D uMap;
 #endif
+#ifdef BEND
+uniform float uBend, uTall, uCut;
+#endif
 #ifdef EYE
 uniform vec3 uLook; uniform vec3 uLid; uniform vec3 uSkin;
 #endif
@@ -94,7 +104,14 @@ void main(){
   #endif
   PAINT
   #ifdef MAP
-    vec4 m = texture(uMap, MAPUV); base = mix(base, m.rgb / max(m.a, .001), m.a); dark = mix(dark, m.rgb / max(m.a, .001) * vec3(.80, .74, .88), m.a); light = mix(light, base, step(.3, m.a));
+    vec4 m = texture(uMap, MAPUV);
+    #ifdef DISC
+      if (m.a < .5) discard;
+    #endif
+    base = mix(base, m.rgb / max(m.a, .001), m.a); dark = mix(dark, m.rgb / max(m.a, .001) * vec3(.80, .74, .88), m.a); light = mix(light, base, step(.3, m.a));
+  #endif
+  #ifdef BEND
+    CUTFACE
   #endif
   float s = lit(vP + n * .02), l = smoothstep(-.03, .03, dot(n, uSun) - uThr) * s;
   vec3 c = mix(dark, base, mix(l, 1., uFlat));
@@ -116,10 +133,12 @@ export function paint(base, dark, light, o = {}) {
   const u = { ...shared, uBase: { value: rgb(base) }, uDark: { value: rgb(dark ?? base) }, uLight: { value: rgb(light ?? base) }, uId: { value: o.id ?? nextId++ }, uLine: { value: o.line ?? 9 }, uLayer: { value: o.layer ?? 0 }, uThr: { value: o.thr ?? 0.12 }, uSpec: { value: light && !o.matte ? o.spec ?? 0.55 : 9 }, uFlat: { value: o.flat ?? 0 }, uRim: { value: o.rim ?? 0 }, uFront: { value: o.front ?? 0 }, ...o.uniforms };
   const d = {};
   if (o.map) { d.MAP = 1; u.uMap = { value: o.map }; }
+  if (o.disc) d.DISC = 1;
+  if (o.bend) { d.BEND = 1; Object.assign(u, o.bend); }
   if (o.crease) d.CREASE = 1;
   if (o.limb) { d.LIMB = 1; Object.assign(u, { uA: { value: V() }, uB: { value: V() }, uC: { value: V() }, uR: { value: new THREE.Vector2(0.05, 0.05) } }); }
   if (o.eye) { d.EYE = 1; Object.assign(u, { uLook: { value: V(0, 0, 1) }, uLid: { value: V(2, 1, 0) }, uSkin: { value: rgb(o.eye) } }); }
-  const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, defines: d, vertexShader: VERT, fragmentShader: FRAG.replace('PAINT', o.code ?? '').replace('MAPUV', o.uv ?? 'vUv').replace('void main', (o.head ?? '') + '\nvoid main'), side: o.side ?? THREE.FrontSide });
+  const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, defines: d, vertexShader: VERT, fragmentShader: FRAG.replace('PAINT', o.code ?? '').replace('MAPUV', o.uv ?? 'vUv').replace('CUTFACE', o.cutface ?? '').replace('void main', (o.head ?? '') + '\nvoid main'), side: o.side ?? THREE.FrontSide });
   m.userData.depth = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, defines: d, vertexShader: VERT, fragmentShader: DEPTH, side: THREE.DoubleSide });
   return m;
 }
