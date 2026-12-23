@@ -9,6 +9,7 @@ const G = document.querySelector('canvas').getContext('2d');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a, b, k) => a + (b - a) * k;
 const ease = (t, a, b) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };
+let ZOOM = 1; // under 1 a film stands further back in every shot
 let PACE = 1; // a film can ask for softer moves: 0.6 takes five frames to arrive where 1 takes three
 const snap = (q) => (q <= 0 ? 0 : 1 - Math.exp(-24 * PACE * q) * Math.cos(26 * PACE * q)); // there in three frames, a little too far, back
 const spring = (q, amp, rate = 24, damp = 8) => (q <= 0 ? 0 : amp * Math.exp(-damp * q) * Math.sin(rate * q));
@@ -133,7 +134,7 @@ function actor(who, t, keys, opt = {}) {
 /** A camera: zoom about a point, with a push. `shake` is for the one or two big hits in a film: it is over in a quarter of a second, so nobody reads a caption through it. */
 function camera(z, x, y, draw, shake = 0, t = 0) {
   const age = t - (CUT.findLast((c) => t >= c - 1e-6) ?? 0), a = shake < 8 ? 0 : Math.min(shake, 14) * 0.5 * Math.exp(-10 * age);
-  G.save(); G.translate(W / 2 + a * Math.sin(t * 90), H * 0.46 + a * Math.cos(t * 77)); G.scale(z, z); G.translate(-x, -y); draw(); G.restore();
+  G.save(); G.translate(W / 2 + a * Math.sin(t * 90), H * 0.46 + a * Math.cos(t * 77)); G.scale(z * ZOOM, z * ZOOM); G.translate(-x, -y); draw(); G.restore();
 }
 /** Words, in the look's lettering, clear of the buttons TikTok lays over the bottom. */
 function words(t) {
