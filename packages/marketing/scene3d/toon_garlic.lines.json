@@ -137,7 +137,7 @@
  },
  {
   "who": "milk",
-  "say": "Up to a day. He's in your blood, so you breathe him out.",
+  "say": "Up to a day. Until he's out of your blood.",
   "heat": 0.6,
   "wpm": 175,
   "db": 0,
@@ -177,7 +177,7 @@
  },
  {
   "who": "pip",
-  "say": "No!",
+  "say": "No! No, no, no!",
   "heat": 1.1,
   "wpm": 150,
   "db": 4,
