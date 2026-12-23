@@ -1,6 +1,6 @@
 /**
  * The Onion, in depth: the acting, props and timing of `flat/pip/onion.js`, staged on one long counter.
- * The camera runs from one scene to the next instead of cutting. Distances are in units of U (one drawn pixel).
+ * Scenes change on a plain cut and the camera only drifts, except for three moves: into the onion, back out of it, and off the phone into bed. Distances are in units of U (one drawn pixel).
  */
 import { THREE, INK, V, H, SUN, Studio, clamp, mix, smooth, rnd, spring, ring, paint, mesh, many, put, limb, lathe, ball, slab, solid } from './engine.js';
 import { FontLoader } from 'three/examples/jsm/loaders/FontLoader.js';
@@ -12,7 +12,7 @@ const X = (px) => (px - 540) * U, Y = (py) => (1190 - py) * U, SPAN = 15, FOV = 
 const WALL = { onion: ['#ffc53d', '#ffb01f', '#e88a12'], pip: ['#23b5a6', '#189a90', '#0d6f70'], sack: ['#ff7a59', '#f5633f', '#c9432a'], chop: ['#ff4d6d', '#e8325a', '#b01c48'], love: ['#ff8fb8', '#ff79a8', '#d94f86'], cold: ['#8fd8ff', '#74c8f7', '#3c93cf'], dark: ['#2b1650', '#241145', '#180a30'], night: ['#27306f', '#202860', '#141a45'], dawn: ['#ffd98a', '#ffcb66', '#f0a050'], cells: ['#8d1a63', '#8d1a63', '#5d0b45'], red: ['#e8403a', '#c92f37', '#7a1530'], stage: ['#1f6f78', '#175a64', '#0c2c3c'] };
 /** How the camera moves in each scene, from its first moment to its last: az round, el up, d closer or further than the drawing, x y a shift. */
 const CAM = {
-  door: { az: [26, -8], el: [4, 9], d: [0.72, 1.0] }, pair: { az: [-22, 6], el: [16, 5], d: [1.08, 0.94] }, again: { az: [-20, 14], el: [6, 10], d: [1.05, 0.9] },
+  door: { az: [8, -4], el: [4, 8], d: [1.07, 1.07] },
   burst: { az: [8, 34], el: [26, 8], d: [1.12, 1.02] }, whyThis: { az: [24, -12], el: [3, 10], d: [1.08, 0.98] }, lying: { az: [30, 12], el: [8, 14], d: [1.1, 0.95] }, allergies: { az: [-26, 12], el: [2, 8], d: [1.08, 0.96] },
   detect: { az: [-16, 4], el: [8, 4], d: [1.12, 0.98] }, cells: { az: [-14, 12], el: [16, -4], d: [1.02, 0.95] }, cologne: { az: [34, 8], el: [2, 12], d: [1.12, 1.0] }, sting: { az: [-20, 5], el: [-4, 5], d: [1.16, 1.0] },
   chem: { az: [30, 14], el: [12, 4], d: [1.16, 1.02] }, wash: { az: [-22, 22], el: [2, 12], d: [1.18, 1.08] }, sad: { az: [-14, 16], el: [6, 9], d: [1.06, 1.06] }, why: { az: [26, -20], el: [12, 4], d: [1.05, 0.94] },
@@ -23,7 +23,7 @@ const CAM = {
 };
 /** Where somebody stands when the drawing only made them smaller: [x, z, size]. */
 const SPOT = { whyThis: { sack: [-1.25, -1.5, 0.82], pip: [0.28, 0.2, 1] }, sad: { onion: [null, 0.55, 0.95], sack: [null, -0.35, 1] }, dull: { pip: [1.22, 1.0, 0.56] }, problem: { onion: [-1.35, -1.6, 0.72] }, shut: { pip: [-1.12, 0.9, 0.74] }, bed: { pip: [0.62, 0, 0.92], bruno: [-1.16, 0, 0.92] }, dontAnswer: { pip: [0.62, 0, 0.92], bruno: [-1.16, 0, 0.92] }, worse: { onion: [-1.22, 0, 0.84] } };
-const HOLD = 0.14; // how long before and after a cut the camera is on its way
+const DRIFT = { az: 5, el: 2.5, d: 0.035 }; // the most the camera moves in one second: more than this reads as rushing
 
 export async function build(canvas, scale) {
   const text = async (u) => (await fetch(u)).text(), T = JSON.parse(await text('/timing'));
@@ -34,7 +34,7 @@ export async function build(canvas, scale) {
   const mouth = (t, who) => { for (const l of T.lines) if (l.who === who && t >= l.at && t < l.at + l.m.length / 24) { const f = (t - l.at) * 24, i = Math.floor(f); return mix(l.m[i] ?? 0, l.m[i + 1] ?? 0, f - i); } return 0; };
   // Scenes that share a place, so the camera has no reason to leave
   const place = []; { let n = -1; NAMES.forEach((s, i) => { if (!['changed', 'bed', 'dontAnswer'].includes(s)) n++; place[i] = n; }); }
-  const X0 = NAMES.map((_, i) => place[i] * SPAN), JUMP = ['cells', 'cologne', 'changed', 'bed', 'dontAnswer'].map(id); // the camera arrives in these some other way
+  const X0 = NAMES.map((_, i) => place[i] * SPAN); 
 
   // ── Paper things: a picture on a flat card ────────────────────────────────
   const card = (w, h, px, draw, o = {}) => { const cv = document.createElement('canvas'); cv.width = px; cv.height = Math.round(px * h / w); const G = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4; tex.premultiplyAlpha = false; const m = mesh(new THREE.PlaneGeometry(w, h), paint('#ffffff', '#ffffff', null, { map: tex, disc: 1, flat: 1, line: 0, ...o }), null, { shadow: false }); let last; m.draw = (...a) => { const k = JSON.stringify(a); if (k === last) return; last = k; G.setTransform(1, 0, 0, 1, 0, 0); G.clearRect(0, 0, cv.width, cv.height); draw(G, cv, ...a); tex.needsUpdate = true; }; m.draw(); return m; };
@@ -67,8 +67,8 @@ export async function build(canvas, scale) {
     if (look === 'sack') { mesh(slab(3.5, 0.24, 2.4, 0.12, 0.04).translate(0, 0, 0), paint('#ffd84d', '#e88a12', null, { line: 11, matte: 1 }), g); g.board = 0.24; }
   });
 
-  // ── The cast: two of everybody, because the camera sees two scenes at once on its way ──
-  const people = {}; for (const w of ['pip', 'onion', 'sack', 'bruno']) people[w] = [doll(w, scene), doll(w, scene)];
+  // ── The cast: ──
+  const people = {}; for (const w of ['pip', 'onion', 'sack', 'bruno']) people[w] = [doll(w, scene)];
 
   // ── Props ─────────────────────────────────────────────────────────────────
   const pools = [], pool = (n, make) => { const all = [...Array(n).keys()].map((i) => { const m = make(i); scene.add(m); return m; }); let used = 0; const p = { reset() { used = 0; all.forEach((m) => { m.visible = false; }); }, take() { const m = all[used++ % n]; m.visible = true; return m; } }; pools.push(p); return p; };
@@ -114,41 +114,34 @@ export async function build(canvas, scale) {
   // ── Letters ───────────────────────────────────────────────────────────────
   const hud = new THREE.Group(); scene.add(hud); const HZ = 2.4, PX = 2 * HZ * Math.tan(FOV / 2 * DEG) / H, glyph = {}, letterM = paint('#ffd84d', '#ffc02e', null, { layer: 1, line: 13, front: 1, flat: 1, matte: 1, code: 'if (abs(vON.z) < .6) { base = vec3(.93, .45, .13); dark = vec3(.72, .27, .12); }' }), acidM = paint('#d4f04a', '#a9d424', null, { layer: 1, line: 17, front: 1, flat: 1, matte: 1, code: 'if (abs(vON.z) < .6) { base = vec3(.36, .60, .12); dark = base * .7; }' }), blueM = paint('#ffffff', '#dff4ff', null, { layer: 1, line: 17, front: 1, flat: 1, matte: 1, code: 'if (abs(vON.z) < .6) { base = vec3(.24, .58, .81); dark = base * .7; }' });
   const words = (lines, size, mat = letterM) => { const g = new THREE.Group(), s = 1; hud.add(g); g.list = []; let W0 = 0; const rows = lines.map((text) => { let x = 0; const row = []; for (const ch of text) { const adv = font.data.glyphs[ch] ? font.data.glyphs[ch].ha / font.data.resolution : 0.3; if (ch !== ' ') { const geo = glyph[ch] ??= new THREE.ExtrudeGeometry(font.generateShapes(ch, s), { depth: 0.30, bevelThickness: 0.03, bevelSize: 0.02, bevelSegments: 2, curveSegments: 8 }).translate(-adv / 2, -0.35, -0.15); const m = mesh(geo, mat, g); m.x = x + adv / 2; row.push(m); g.list.push(m); } x += adv + 0.045; } W0 = Math.max(W0, x); return [row, x]; }); rows.forEach(([row, w], j) => row.forEach((m) => { m.x -= w / 2; m.y = (rows.length - 1) * 0.60 - j * 1.20; })); g.fit = Math.min(size, 930 / W0) * PX; g.visible = false; return g; };
-  const showWords = (g, q, x, y, tilt = 0, step = 0.022) => { g.visible = true; g.position.set((x - 540) * PX, (960 - y) * PX, -HZ); g.rotation.set(-0.10, 0, 0.025 + tilt); g.scale.setScalar(g.fit); g.list.forEach((m, i) => { const k = spring(q - i * step + 0.03, 4.4, 0.5); m.position.set(m.x, m.y + (1 - k) * -0.9, 0); m.rotation.set(0, (1 - k) * 1.6, 0.015 * Math.sin(q * 5 + i)); m.scale.setScalar(Math.max(0.001, k)); }); };
+  const showWords = (g, q, x, y, tilt = 0, step = 0.014) => { g.visible = true; g.position.set((x - 540) * PX, (960 - y) * PX, -HZ); g.rotation.set(-0.10, 0, 0.025 + tilt); g.scale.setScalar(g.fit); g.list.forEach((m, i) => { const k = spring(q - i * step + 0.03, 4.4, 0.5); m.position.set(m.x, m.y + (1 - k) * -0.5, 0); m.rotation.set(0, (1 - k) * 0.6, 0.015 * Math.sin(q * 5 + i)); m.scale.setScalar(Math.max(0.001, k)); }); };
   const split = (s) => { if (s.length < 14) return [s]; const w = s.split(' '); let best = [s], b = 1e9; for (let i = 1; i < w.length; i++) { const a = [w.slice(0, i).join(' '), w.slice(i).join(' ')], m = Math.max(a[0].length, a[1].length); if (m < b) { b = m; best = a; } } return best; };
   const caps = T.caps.map(([a, b, w]) => { const g = words(split(w.join(' ').toUpperCase()), 128); const c = cut.find((k) => k > a + 0.25 && k > b - 0.42); return { a, b: Math.min(b, c ?? 1e9), g }; }), acid = words(['ACID!'], 230, acidM), later = words(['12 HOURS', 'LATER'], 215), zed = [words(['z'], 110, blueM), words(['z'], 80, blueM)];
   const notes = {}, noteCard = (lines) => notes[lines.join()] ??= (() => { const w = Math.max(...lines.map((l) => l.length)) * 38 + 110, h = 100 * lines.length + 70, m = card(w * PX, h * PX, 900, (G, cv) => { G.scale(900 / w, 900 / w); G.beginPath(); G.roundRect(20, 22, w - 30, h - 32, 24); G.fillStyle = INK; G.fill(); G.beginPath(); G.roundRect(10, 10, w - 34, h - 34, 24); G.fillStyle = '#fffaf0'; G.fill(); stroke(G, 11); lines.forEach((l, i) => say(G, l, w / 2 - 8, 92 + 100 * i, 88, INK, 'Caveat')); }, { layer: 1, front: 1 }); hud.add(m); return m; })();
   const mem = {};
 
   // ── The camera ────────────────────────────────────────────────────────────
-  const eio = (k) => 1 - (1 - clamp(k)) ** 2.4;
   function view(i, t) {
-    const n = NAMES[i], a = cut[i], b = cut[i + 1] ?? end, q = clamp((t - a) / (b - a)), e = eio(q) * 0.75 + q * 0.25; let c = mem.cam[i] ?? { z: 1, x: 540, y: 960 };
-    const m = CAM[n] ?? { az: [0, 0], el: [6, 6], d: [1, 1] }, p = (k) => mix(m[k][0], m[k][1], e), z = c.z; let v = { x: X0[i] + X(c.x), y: Y(c.y) - 0.26 / z, z: 0.1, d: 7.25 / z * p('d'), az: p('az'), el: p('el'), roll: 0 };
+    const n = NAMES[i], a = cut[i], b = cut[i + 1] ?? end, q = clamp((t - a) / (b - a)), len = b - a; let c = mem.cam[i] ?? { z: 1, x: 540, y: 960 };
+    const m = CAM[n] ?? { az: [0, 0], el: [6, 6], d: [1, 1] }, p = (k) => m[k][1] + clamp(m[k][0] - m[k][1], -DRIFT[k] * len, DRIFT[k] * len) * (1 - q), z = c.z; let v = { x: X0[i] + X(c.x), y: Y(c.y) - 0.26 / z, z: 0.1, d: 7.25 / z * p('d'), az: p('az'), el: p('el'), roll: 0 };
     if (n === 'burst') { const k = ease(t, P.POP ?? 0, b); v.el = mix(v.el, 6, k); }
-    if (n === 'detect') { const k = ease(t, b - 0.42, b) ** 2; v = { x: mix(v.x, X0[i] + X(800), k), y: mix(v.y, Y(830), k), z: mix(v.z, 0.95, k), d: mix(v.d, 0.95, k), az: mix(v.az, 0, k), el: mix(v.el, 0, k), roll: -0.5 * k }; }
-    if (n === 'cells') { const k = 1 - ease(t, a, a + 0.40); v.d = mix(v.d, 2.2, k); v.roll = 0.5 * k; v.z = 0; }
-    if (n === 'cologne') { const k = 1 - ease(t, a - 0.02, a + 0.45); v = { x: mix(v.x, X0[i] + 0.8, k), y: mix(v.y, 0.72, k), z: mix(v.z, 0, k), d: mix(v.d, 0.62, k), az: mix(v.az, 88, k), el: mix(v.el, 0, k), roll: -0.4 * k }; }
+    if (n === 'detect') { const k = ease(t, b - 0.62, b) ** 2; v = { x: mix(v.x, X0[i] + X(800), k), y: mix(v.y, Y(830), k), z: mix(v.z, 0.95, k), d: mix(v.d, 0.95, k), az: mix(v.az, 0, k), el: mix(v.el, 0, k), roll: -0.5 * k }; }
+    if (n === 'cells') { const k = 1 - ease(t, a, a + 0.60); v.d = mix(v.d, 2.2, k); v.roll = 0.5 * k; v.z = 0; }
+    if (n === 'cologne') { const k = 1 - ease(t, a - 0.02, a + 0.75); v = { x: mix(v.x, X0[i] + 0.8, k), y: mix(v.y, 0.72, k), z: mix(v.z, 0, k), d: mix(v.d, 0.62, k), az: mix(v.az, 88, k), el: mix(v.el, 0, k), roll: -0.4 * k }; }
     if (['text', 'bed', 'dontAnswer'].includes(n)) { // one move: out of the phone, up to Pip, back to both, down to a finger
       const g = (keys) => { let j = keys.findIndex(([k]) => k > t); if (j < 0) return keys.at(-1)[1]; if (!j) return keys[0][1]; const [t0, x0] = keys[j - 1], [t1, x1] = keys[j]; return x0.map((s, h) => mix(s, x1[h], smooth(t, t0, t1))); }, B0 = cut[id('bed')], D0 = cut[id('dontAnswer')], A0 = cut[id('text')], E = over(28);
-      const [x, y, z1, d, az, el] = g([[A0 - 0.2, [PH.x, PH.y + 0.05, PH.z, 1.46, 16, 4]], [B0 - 0.25, [PH.x, PH.y + 0.06, PH.z, 1.28, -6, 6]], [B0 + 0.45, [0.38, 0.98, 0.1, 5.8, -8, 5]], [D0 - 0.25, [0.40, 0.98, 0.1, 5.4, -2, 7]], [D0 + 0.22, [-0.06, 0.90, 0.1, 7.1, 6, 8]], [E + 0.3, [0.02, 0.88, 0.1, 6.8, 2, 9]], [end - 0.4, [0.50, 0.72, 0.4, 5.2, 4, 11]]]); v = { x: X0[i] + x, y, z: z1, d, az, el, roll: 0 }; }
+      const [x, y, z1, d, az, el] = g([[A0 - 0.2, [PH.x, PH.y + 0.05, PH.z, 1.46, 16, 4]], [B0 - 0.25, [PH.x, PH.y + 0.06, PH.z, 1.28, -6, 6]], [B0 + 0.75, [0.56, 0.98, 0.1, 5.8, -8, 5]], [D0 - 0.25, [0.56, 0.98, 0.1, 5.6, -2, 7]], [D0 + 0.45, [0.10, 0.90, 0.1, 7.1, 6, 8]], [E + 0.3, [0.14, 0.88, 0.1, 6.8, 2, 9]], [end - 0.4, [0.50, 0.72, 0.4, 5.2, 4, 11]]]); v = { x: X0[i] + x, y, z: z1, d, az, el, roll: 0 }; }
     return v;
   }
   const PH = { x: 1.20, y: 0.66, z: 1.55 };
-  function camera(i, t) {
-    let v = view(i, t); const go = (j, k) => { const o = view(j, t); for (const n in v) v[n] = mix(o[n], v[n], k); v.roll += 0.10 * Math.sin(Math.PI * k) * (j < i ? 1 : -1); v.d += 0.9 * Math.sin(Math.PI * k); };
-    if (i && !JUMP.includes(i) && t < cut[i] + HOLD) { const k = 0.5 + 0.5 * eio((t - cut[i]) / HOLD); go(i - 1, k); } else if (cut[i + 1] && !JUMP.includes(i + 1) && t > cut[i + 1] - HOLD) { const k = 1 - 0.5 * clamp((t - cut[i + 1] + HOLD) / HOLD) ** 2.4; go(i + 1, k); }
-    return v;
-  }
-
   // ── One moment ────────────────────────────────────────────────────────────
   const eyeAt = V();
-  function stage(i, t, slot) {
+  function stage(i, t) {
     const n = NAMES[i], a = cut[i], b = cut[i + 1] ?? end, { log, cam: c } = P.act(i, t); mem.cam[i] = c ?? (n === 'cells' ? { z: 1, x: 540, y: 900 } : { z: 1, x: 540, y: 880 }); const v = view(i, t), ox = X0[i], az = v.az * DEG, cast = {}, floor = stations[i].board ?? 0, all = (k) => log.filter((e) => e.k === k), px = (e, x, y) => [e.x0 + e.k0 * e.flip * x, e.y0 + e.k0 * y];
     if (n === 'cells') cellsPose(t);
     const bowlAt = all('bowl')[0]; let bw; if (bowlAt) { const [x, y, , k] = bowlAt.a, g = bowls.take(); bw = V(ox + X(x), Y(y) + 0.16 - 0.1 - 0.42 + 0.0, 0.98); g.position.copy(bw); g.scale.setScalar(k); g.steam.forEach((s, j) => { s.visible = true; const w = 0.09 * Math.sin(t * 5 + j * 2); s.bend(bw.clone().add(V(s.x, 0.54, 0)), bw.clone().add(V(s.x + 0.10 + w, 0.62, 0)), bw.clone().add(V(s.x + w, 0.74, 0))); }); }
     for (const e of all('actor')) {
-      const p = { ...e.p }, d = people[e.who][slot], spot = SPOT[n]?.[e.who], [x] = px(e, p.x, p.y), s = spot?.[2] ?? e.k0, q = { eye: eyeAt, turn: clamp(az * 0.45, -0.4, 0.4), yaw: clamp(az * 0.35, -0.3, 0.3) };
+      const p = { ...e.p }, d = people[e.who][0], spot = SPOT[n]?.[e.who], [x] = px(e, p.x, p.y), s = spot?.[2] ?? e.k0, q = { eye: eyeAt, turn: clamp(az * 0.45, -0.4, 0.4), yaw: clamp(az * 0.35, -0.3, 0.3) };
       const wx = spot?.[0] != null ? ox + spot[0] : ox + X(x); let z = spot?.[1] ?? 0; const base = { pip: 1120, bruno: 1120, onion: 1190, sack: 1200 }[e.who]; q.y = floor + Math.max(-0.1, (base - p.y) * U * s);
       if (e.who === 'onion' && p.cut) { q.yaw = clamp(az * 0.35, -0.3, 0.3) - 0.25 * (p.cut > 0.7 ? 1 : 0); q.turn = p.cut < 0.7 ? -0.42 : -0.10 + clamp(az * 0.3, -0.2, 0.2); }
       if (n === 'lying') { q.y = floor + 0.62 * clamp(-p.rot / 0.98) * 0.62; }
@@ -158,9 +151,9 @@ export async function build(canvas, scale) {
       if (n === 'changed') { const out = ease(t, a + 0.10, L(18) + 0.15); z = mix(-1.35, 0.55, out); }
       if (bw && e.who === 'pip') { q.reach = { l: bw.clone().add(V(-0.53, 0.30, 0.05)), r: bw.clone().add(V(0.53, 0.30, 0.05)) }; const w = Math.sin((t - a) * 9); if (p.y < 1118) q.step = [Math.max(0, w) * 0.22, Math.max(0, -w) * 0.22]; }
       if (n === 'sharp') q.reach = { r: V(ox + X(905), Y(960) - 0.02, 1.12), l: V(ox + X(392), Y(960) - 0.10, 1.20) };
-      if (n === 'cologne' && t < a + 0.55) p.rh = [1.0, 0.02];
+      if (n === 'cologne' && t < a + 0.85) p.rh = [1.0, 0.02];
       if (n === 'detect' && t > mix(L(6), over(6), 0.30)) { const [mx, my] = all('magnifier')[0].a; q.reach = { r: V(ox + Math.min(X(mx) - 0.08, 1.5), Y(my) - 1.12, 1.02) }; }
-      d.set(wx, z, s, p, t, mouth(t, e.who), q); cast[e.who] = d; d.pose = p; if (n === 'cologne' && t < a + 0.32) d.arms[1].l.visible = d.arms[1].h.visible = false;
+      d.set(wx, z, s, p, t, mouth(t, e.who), q); cast[e.who] = d; d.pose = p; if (n === 'cologne' && t < a + 0.52) d.arms[1].l.visible = d.arms[1].h.visible = false;
     }
     for (const e of all('gas')) { const [x, y, r, , m = 0, mood] = e.a, [gx, gy] = px(e, x, y), g = gasPool.take(), k = r * U * e.k0, depth = n === 'sting' ? mix(2.0, 0.75, ease(t, a, L(9) + 0.62)) : n === 'cells' ? 0.75 : n === 'wash' ? 0.75 : m % 2 ? 0.95 : -0.55 + 0.5 * (m % 3); g.position.set(ox + X(gx), Math.max(k * 0.7, Y(gy)), depth); g.scale.setScalar(Math.max(0.001, k)); g.rotation.set(0, az, -0.12 * Math.sin(t * 5 + m)); g.lumps.forEach((u, j) => u.scale.setScalar(1 + 0.10 * Math.sin(t * 7 + j * 2 + m))); g.face.visible = r > 26; g.face.draw(mood ?? 'smug'); }
     for (const e of all('knife')) { const [x, y, , w, smear] = e.a, g = sharpP.take(); const over2 = (n === 'lying'); g.position.set(ox + X(x) + (over2 ? 0.15 : 0.03), Math.max(0.10, Y(y)) + 1.84, over2 ? -0.7 : 0.10); g.rotation.set(0, n === 'lying' ? 0 : -0.95, Math.PI / 2 - w, 'YXZ'); g.scale.set(1, smear ? 1.2 : 1.15, 1); if (smear) g.scale.x = 1.5; }
@@ -175,7 +168,7 @@ export async function build(canvas, scale) {
     for (const e of all('magnifier')) { const [x, y, an] = e.a, g = magP.take(); g.position.set(ox + X(x), Y(y), 0.95); g.rotation.set(0, az * 0.5, -an); }
     if (n === 'idea') { const l = L(17), at = mix(l, over(17), 0.26); if (t > at && cast.pip) { const g = phones.take(), h = cast.pip.arms[1].h.position; g.position.set(h.x + 0.02, h.y + 0.50, h.z + 0.10); g.rotation.set(-0.08, az * 0.5, -0.10 - cast.pip.pose.rot); g.scale.setScalar(Math.max(0.001, snap(t - at)) * 0.98); g.screen.draw(true, 0, true); } }
     for (const e of all('fridge')) { const [x, , open, , shake] = e.a, g = fridgeP.take(); g.position.set(ox + (n === 'shut' ? mix(X(610), 0, ease(t, DOOR + 0.3, b)) : 0) + 0.02 * shake / 16 * Math.sin(t * 40), 0, -0.55); g.rotation.z = -0.0016 * shake * Math.sin(t * 30); g.door.rotation.y = -1.95 * open; void x; }
-    if (n === 'shut') { const open = all('fridge')[0].a[2]; if (open > 0.02) { const d = people.onion[slot]; d.set(ox + X(610), -1.35, 0.60, { ...people.onion[0].c.k, x: 0, y: 1190, rot: 0, bend: 0, sq: 0, lx: -0.4, ly: 0, lid: 0.45, lidB: 0, ba: 0, bh: 0, br: 1, smile: 0.8, mw: 1, wide: 1, tear: 0, cut: 0.8, lh: [-0.7, 0.2], rh: [0.62, 0.2], lg: 'open', rg: 'open' }, t, 0, { y: 0.12, turn: -0.1 }); } const after = t - DOOR; if (after > 0.30) showWords(later, after - 0.30, 540, 700, 0.03, 0.03); }
+    if (n === 'shut') { const open = all('fridge')[0].a[2]; if (open > 0.02) { const d = people.onion[0]; d.set(ox + X(610), -1.35, 0.60, { ...people.onion[0].c.k, x: 0, y: 1190, rot: 0, bend: 0, sq: 0, lx: -0.4, ly: 0, lid: 0.45, lidB: 0, ba: 0, bh: 0, br: 1, smile: 0.8, mw: 1, wide: 1, tear: 0, cut: 0.8, lh: [-0.7, 0.2], rh: [0.62, 0.2], lg: 'open', rg: 'open' }, t, 0, { y: 0.12, turn: -0.1 }); } const after = t - DOOR; if (after > 0.30) showWords(later, after - 0.30, 540, 700, 0.03, 0.03); }
     for (const e of all('mist')) { const k = clamp(e.a[2]); for (let j = 0; j < 22; j++) put(fog, fogN++, ox - 3.4 + j * 0.32 + 0.15 * Math.sin(t * 1.4 + j), 0.08 + 0.08 * Math.sin(j * 2.2 + t), 0.9 + 1.0 * Math.sin(j * 1.9), (0.30 + 0.2 * rnd(j)) * k, 0.2 * k, 0.3 * k); }
     if (all('frost').length && cast.onion) { const g = ice.take(), d = cast.onion, s = d.root.scale.x; [[-0.44, 0.60], [-0.20, 0.64], [0.10, 0.65], [0.40, 0.61], [0.62, 0.52], [-0.68, 0.50]].forEach(([u, w], j) => { g.cones[j].position.copy(d.at(u, w - 0.01, 0.0)); g.cones[j].scale.setScalar(s); }); g.snow.forEach((m, j) => { const u = -0.54 + j * 0.18; m.position.copy(d.at(u * 0.92, 0.665 - 0.18 * u * u, -0.02)); m.scale.setScalar(s); }); }
     if (n === 'worse' && cast.onion && cast.pip) { const k = snap(t - a - 0.06); if (k > 0) { const p0 = cast.onion.at(0.62, 0.50, 0), p2 = cast.pip.at(-0.25, 0.50, 0.05), mid = p0.clone().add(p2).multiplyScalar(0.5).add(V(0, 0.42 + 0.05 * Math.sin(t * 40), 0.35)), tip = p0.clone().lerp(p2, clamp(k)); hose.forEach((h, j) => { h.visible = true; const w = 0.02 * Math.sin(t * 47 + j); h.material.uniforms.uR.value.set((j ? 0.05 : 0.15) + w, (j ? 0.09 : 0.24) + w); h.bend(p0.clone().add(V(0, j ? 0.08 : 0, j ? 0.13 : 0)), mid.clone().add(V(0, j ? 0.09 : 0, j ? 0.15 : 0)), tip.clone().add(V(0, j ? 0.09 : 0, j ? 0.17 : 0))); }); for (let j = 0; j < 40; j++) { const u = (t * 2.6 + rnd(j)) % 1, an = rnd(j + 30) * 6.283, w = 1.0 + 1.8 * rnd(j + 60); drop(p2.x + Math.cos(an) * w * u, p2.y + (0.6 + 1.6 * rnd(j + 8)) * u - 2.9 * u * u, p2.z + 0.1 + Math.abs(Math.sin(an)) * w * u, (0.04 + 0.065 * rnd(j + 5)) * k); } } }
@@ -183,23 +176,25 @@ export async function build(canvas, scale) {
     if (n === 'nothing') for (let j = 0; j < 3; j++) { const g = slicesP.take(); g.position.set(ox + X(830 + j * 45), 0.09 + 0.10 * j, 0.55 - 0.12 * j); g.rotation.set(0, 0, -1.45); }
     if (n === 'sting') { const land = L(9) + 0.62, ow = L(9) + 1.35, burn = ease(t, land, land + 0.35), shut = t > ow ? snap(t - ow) : 0; white.draw(+burn.toFixed(2), Math.round(mix(-150, -30, ease(t, land - 0.3, land + 0.4))), Math.round(mix(-40, 70, ease(t, land - 0.2, land + 0.1))), Math.round(mix(150, 92, burn)), +(t * 1.9 % 1).toFixed(3), +((t * (9 + 20 * burn)) % 6.2832).toFixed(2)); lids[0].rotation.x = -mix(66, 11, clamp(shut, 0, 1.1)) * DEG; lids[1].rotation.x = mix(58, 14, clamp(shut, 0, 1.1)) * DEG; bigBrow.visible = true; const by = EY + 1.72 - 0.42 * shut + 0.12 * burn; bigBrow.bend(V(ox - 1.05, by - 0.10, 0.45), V(ox, by + 0.35 * (1 - shut), 0.75), V(ox + 1.05, by + 0.02, 0.45)); if (t > land) showWords(acid, t - land, 540, 430, 0.02, 0.03); }
     if (['text', 'bed', 'dontAnswer'].includes(n)) { const on = P.play(57.85), pop = P.play(58.02), buzz = (t > on && t < on + 0.4) || (t > on + 0.6 && t < on + 0.95), g = phones.take(), again = P.play(63.25), shake = buzz || (t > again && t < again + 0.45); g.position.set(ox + PH.x + (shake ? 0.006 * Math.sin(t * 120) : 0), PH.y, PH.z); g.rotation.set(-0.16, 0, 0.09 + (shake ? 0.008 * Math.sin(t * 105) : 0)); g.scale.setScalar(0.66); const lit = t > on && (n === 'text' || t < over(27) + 0.45 || t > again); g.screen.draw(lit, lit && t > pop ? +snap(t - pop).toFixed(2) : 0, false);
-      if (n === 'text') { for (const [w, x, p] of [['bruno', -1.16, { lid: 0.99, rot: -0.12 }], ['pip', 0.62, { lid: 0.99, rot: 0 }]]) people[w][slot].set(ox + x, 0, 0.92, { x: 0, y: 0, bend: 0, sq: 0.03 * Math.sin(t * 2.4), lx: 0, ly: 0, lidB: 0, ba: 0, bh: 0, br: 0, smile: 0.2, mw: 1, wide: 1, tear: 0, seated: 1, lh: [-0.6, 0.2], rh: [0.6, 0.2], lg: 'open', rg: 'open', ...p }, t, 0, { y: 0.10 }); }
+      if (n === 'text') { for (const [w, x, p] of [['bruno', -1.16, { lid: 0.99, rot: -0.12 }], ['pip', 0.62, { lid: 0.99, rot: 0 }]]) people[w][0].set(ox + x, 0, 0.92, { x: 0, y: 0, bend: 0, sq: 0.03 * Math.sin(t * 2.4), lx: 0, ly: 0, lidB: 0, ba: 0, bh: 0, br: 0, smile: 0.2, mw: 1, wide: 1, tear: 0, seated: 1, lh: [-0.6, 0.2], rh: [0.6, 0.2], lg: 'open', rg: 'open', ...p }, t, 0, { y: 0.10 }); }
       if (n === 'bed') zed.forEach((z, j) => { showWords(z, 9, 230 + 90 * j + 20 * Math.sin(t * 2 + j), 470 - 100 * j - 60 * ((t * 0.6 + 0.5 * j) % 1)); }); }
     for (const e of all('note')) { const [lines, nt, na, nb, x = 540, y = 300] = e.a; if (nt < na || nt > nb || t < cut[i] || t >= b) continue; const k = snap(t - na), m = noteCard(lines); m.visible = true; m.position.set((x - 540) * PX, (960 - y - (n === 'sting' ? 90 : 0)) * PX, -HZ + 0.2); m.rotation.z = 0.045; m.scale.setScalar(Math.max(0.001, k) * (HZ - 0.2) / HZ); }
   }
-  const DOOR = over(17) + 0.28, near = (i, t) => i >= 0 && i < NAMES.length && (i === mem.i || (!JUMP.includes(Math.max(i, mem.i)) && (i < mem.i ? t < cut[mem.i] + HOLD : t > cut[i] - HOLD)));
+  const DOOR = over(17) + 0.28;
   /** Everything at t. Nothing is kept from the picture before. */
   function pose(t0) {
     const t = clamp(t0, 0, end - 1e-4), i = mem.i = Math.max(0, cut.findLastIndex((c) => t >= c - 1e-6)); mem.cam = {}; wetN = fogN = 0; uRay.value = t * 0.35;
     pools.forEach((p) => p.reset()); Object.values(people).flat().forEach((d) => d.show(false)); hose.forEach((h) => { h.visible = false; }); bigBrow.visible = false; [acid, later, ...zed, ...caps.map((c) => c.g), ...Object.values(notes)].forEach((g) => { g.visible = false; }); scene.traverse((o) => { if (o.steam) o.steam.forEach((s) => { s.visible = false; }); });
-    const now = [i - 1, i, i + 1].filter((j) => near(j, t)); for (const j of now) { P.act(j, t); mem.cam[j] = P.act(j, t).cam; }
-    const c = camera(i, t), A = c.az * DEG, E = c.el * DEG; cam.position.set(c.x + c.d * Math.sin(A) * Math.cos(E), Math.max(0.25, c.y + c.d * Math.sin(E)), c.z + c.d * Math.cos(A) * Math.cos(E)); cam.lookAt(c.x, c.y, c.z); cam.rotateZ(c.roll); cam.updateMatrixWorld(); eyeAt.copy(cam.position); hud.position.copy(cam.position); hud.quaternion.copy(cam.quaternion);
+    mem.cam[i] = P.act(i, t).cam;
+    const c = view(i, t), A = c.az * DEG, E = c.el * DEG; cam.position.set(c.x + c.d * Math.sin(A) * Math.cos(E), Math.max(0.25, c.y + c.d * Math.sin(E)), c.z + c.d * Math.cos(A) * Math.cos(E)); cam.lookAt(c.x, c.y, c.z); cam.rotateZ(c.roll); cam.updateMatrixWorld(); eyeAt.copy(cam.position); hud.position.copy(cam.position); hud.quaternion.copy(cam.quaternion); hud.scale.setScalar(clamp(c.d / 4, 0.16, 1)); // lettering stays in front of whatever the camera is about to enter
     S.focus = V(c.x, 1.0, 0); counter.position.x = Math.round(c.x / 4) * 4; new Set(stations).forEach((g) => { g.visible = Math.abs(g.position.x - c.x) < SPAN * 1.3; }); counter.visible = NAMES[i] !== 'cells' && NAMES[i] !== 'sting';
-    now.forEach((j) => stage(j, t, j % 2));
+    stage(i, t);
     while (wetN < 90) put(wet, wetN++, 0, -90, 0, 0.001); while (fogN < 22) put(fog, fogN++, 0, -90, 0, 0.001);
     const w = caps.find((q) => t >= q.a && t < q.b); if (w) showWords(w.g, t - w.a, 540, 1425);
   }
-  /** The camera is on its way: more moments inside the shutter. */
-  const fast = (t) => cut.some((c, i) => i && !JUMP.includes(i) && Math.abs(t - c) < HOLD * 0.9);
-  void SUN; void ring; return { S, T: end, pose, fast };
+  /** The camera is going in or out: more moments inside the shutter. */
+  const fast = (t) => ['cells', 'cologne'].some((n) => Math.abs(t - cut[id(n)]) < 0.3);
+  void SUN; void ring; /** The moments in one picture all belong to one scene: a shutter open across a cut would show both at once. */
+  const sceneAt = (t) => { const i = Math.max(0, cut.findLastIndex((c) => t >= c - 1e-6)), z = (cut[i + 1] ?? end) - 1e-3; return (u) => pose(clamp(u, cut[i], z)); };
+  return { S, T: end, cut, sceneAt, fast };
 }

@@ -40,4 +40,4 @@ python ../flat/pip/timing.py star_01 VOICES T.json
 node shoot.mjs OUT --film onion --timing T.json --fps 60 --sub 4 --part 0/4    # four at once, about an hour for 70 seconds
 ```
 
-The sound is the drawn film's own, copied across. Scenes stand side by side on one long counter, and the camera runs between them where the drawing cuts. Lettering hangs close to the camera (`HZ`): further away, the ink of the counter eats into it.
+The sound is the drawn film's own, copied across. Scenes stand side by side on one long counter and change on a plain cut. The first version whipped the camera between them and circled everybody; the owner found it too fast. Now the camera drifts at most a few degrees a second (`DRIFT`) and really travels only three times: into the onion, back out of it, and off the phone into bed. Keep it that way: a big move is only big when the rest is calm. Lettering hangs close to the camera (`HZ`): further away, the ink of the counter eats into it.

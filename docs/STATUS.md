@@ -1,6 +1,6 @@
 ## December 23, afternoon: a test Pip in three dimensions (branch `claude/project-thread-27kqxl`)
 
-"The Pan", 16.9 s, one unbroken looping shot in the bold cartoon look (`packages/marketing/toon3d/README.md`, §650). The owner called it "incredible" on December 23. The Onion was then redrawn whole in the same style (69.6 s, `--film onion`, §651), finished and with the owner, not judged. Use depth where it lifts a film, not by default. The daily films do not depend on it.
+"The Pan", 16.9 s, one unbroken looping shot in the bold cartoon look (`packages/marketing/toon3d/README.md`, §650). The owner called it "incredible" on December 23. The Onion was then redrawn whole in the same style (69.6 s, `--film onion`, §651), and the owner liked it but found the opening and scene changes too fast, so it was calmed the same day (§652): plain cuts, a camera that only drifts, the drawn film's calmer timing. Use depth where it lifts a film, not by default. The daily films do not depend on it.
 
 ## December 23, midday: one Pip a day (branch `pip-learns-to-cook`)
 

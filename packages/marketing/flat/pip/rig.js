@@ -9,7 +9,8 @@ const G = document.querySelector('canvas').getContext('2d');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a, b, k) => a + (b - a) * k;
 const ease = (t, a, b) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };
-const snap = (q) => (q <= 0 ? 0 : 1 - Math.exp(-24 * q) * Math.cos(26 * q)); // there in three frames, a little too far, back
+let PACE = 1; // a film can ask for softer moves: 0.6 takes five frames to arrive where 1 takes three
+const snap = (q) => (q <= 0 ? 0 : 1 - Math.exp(-24 * PACE * q) * Math.cos(26 * PACE * q)); // there in three frames, a little too far, back
 const spring = (q, amp, rate = 24, damp = 8) => (q <= 0 ? 0 : amp * Math.exp(-damp * q) * Math.sin(rate * q));
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
