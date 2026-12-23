@@ -23,6 +23,8 @@ Look at `artwork.jpg`. Read every file listed under `reading` and the store copy
 
 `kit.json` follows `AppKit` in `packages/marketing/src/appkit/kit.ts`. Every feature cites the file that shows it. Colours, type, logos and pictures come from the app. Then `pnpm mk app-check <kit.json>` must pass. If a check fails, the kit is wrong, not the check.
 
+Give the kit a `post` section too, so its still posts look like this app and no other: `post-studio`, section 3.
+
 Kits for apps that are not public stay out of this repository, because it is public.
 
 ## 3. Choose ideas from the mechanic

@@ -33,7 +33,32 @@ Read the kit (`app-brand` makes one). Take a fact, a feeling or a habit from the
 
 Write down, as for a film: the sentence they would tell a friend, what makes the thumb stop on slide one, why they swipe at each step, what they must be able to say back.
 
-## 3. Draw it
+## 3. Make it look like this app
+
+A post must be recognisable as one app with its name covered. That lives in the kit's `post` section (`PostStyle` in `kit.ts`). If it is missing, write it before drawing:
+
+| Field | Answer it from the app's real screens |
+|---|---|
+| `made` | The one thing its posts are made of: a sign, a page, a map, a body. An object from the app's world, never "clean cards" |
+| `light` | Where the light comes from, and what time it is |
+| `words` | What the words are printed, lit or written on, and in whose hand |
+| `layout` | How a slide sits, and what a swipe does |
+| `humour` | What it finds funny, and what it never jokes about |
+| `never` | What would make it look like its rivals |
+| `screens` | Four to six pictures of the app as it is today. Find the newest branch first |
+| `world`, `fonts` | Its own drawing tools and extra typefaces, with their licences |
+
+Put the kits side by side. If two answers for `made` could be swapped, change one.
+
+What strangers preferred, when they were shown posts for seven apps at once:
+
+- **The words are part of the object**: letters on the sign, ink on the card, type on the receipt. Words floating in a corner above a picture ranked last.
+- One object, large. One thing changes on each swipe.
+- Two apps that both used cream paper, a serif and a green thing read as one company, though every colour came from its own kit. Judge covers together, never one by one.
+
+**Variety for one app:** keep the material, the light and the hand. Change the joke, the shape of the story and the cover. Do not post the same idea with new words.
+
+## 4. Draw it
 
 One script, `post.json`, and one drawing file. `PostScript` in `packages/marketing/src/appkit/post.ts` lists every field. The drawing says how many slides there are and draws one:
 
@@ -43,6 +68,7 @@ window.slide = (i, g, s) => { /* s.W, s.H, s.place, s.tall, s.box: where words a
 ```
 
 - `type(g, words, { x, y, w, size, ... })` sets words as large as fit, in even lines, `*stars*` in the second colour. `bubble()` is somebody speaking. `fill()` places a picture. `prop()` wraps words that belong to a thing in the scene (a label, a clock) so they are not counted.
+- `spell(word, () => ...)` wraps letters placed one at a time, so they are measured as one word. A no-break space holds two words on one line.
 - Fonts from the kit are `KitDisplay`, `KitText`, `KitAccent`.
 - `"look": "doodle"` (or `paper`, `ink`) loads that film look's own tools: people, faces, boxes. A 3D look: render stills with `render.py NAME OUT --width 1080 --samples 14 --at 0.5,3` and name them under `images`.
 - **Lay out from `s.box`, never from fixed numbers.** Every place gets its own drawing: TikTok 1080x1920, Instagram, Threads and Facebook 1080x1350, X 1200x900, Pinterest 1000x1500. X shows one to four, so choose its `slides`; often only the punchline.
@@ -51,20 +77,20 @@ window.slide = (i, g, s) => { /* s.W, s.H, s.place, s.tall, s.box: where words a
 
 Kits, facts and scripts for real apps stay out of this public repository: `~/.halyard-models/studio/`, or `/mnt/project-files/app-kits/APP/posts/`.
 
-## 4. Make it and check it
+## 5. Make it and check it
 
 ```
 pnpm mk app-post post.json --out DIR             every place it names
 pnpm mk app-post post.json --out DIR --for x     one place
 ```
 
-It writes a folder a place, a sheet a place, `words.md` with the captions to paste, and a packet. It fails small, faint, hidden, overlapping words and words under the app's buttons, a missing description for blind readers, a number with no source, words the app never says, and captions over the limit. It warns about too many words, a slide that looks like the last one, and an app named on slide one.
+It writes a folder a place, a sheet a place, `words.md` with the captions to paste, and a packet. It fails small, faint, hidden, overlapping words and words under the app's buttons, a missing description for blind readers, a number with no source, words the app never says, and captions over the limit. It also compares the cover with the app's own screens and with every post in the folder beside it, so keep all posts in one parent folder. It fails a cover that has the colours and the layout of another app's, and warns when an app repeats its own cover, uses none of its fonts, or sits closer to another app's screens. It warns about too many words, a slide that looks like the last one, and an app named on slide one.
 
-Then look at every sheet at full size, on every place. The checks cannot see a sign over somebody's face, a thermometer that looks like a cigarette, or a hat that changed colour. All three happened on the first posts made here.
+Then look at every sheet at full size, on every place. The checks cannot see a sign over somebody's face, a thermometer that looks like a cigarette, or a hat that changed colour. All three happened on the first posts made here. Then put the covers of the last ten posts in one picture and look at them as a page: does each app stay itself, and is any post there twice?
 
 Last, the fresh reviewer: give `packet` and nothing else to somebody who has not seen the script, as `video-studio` section 5 describes, and hold the answers against `must-understand.txt`. Look up every fact again. "Real fault" gets fixed.
 
-## 5. Words around it
+## 6. Words around it
 
 - The caption adds something. It never repeats slide one.
 - Each place gets its own words. No hashtag walls.

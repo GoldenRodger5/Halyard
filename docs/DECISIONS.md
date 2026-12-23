@@ -14549,3 +14549,11 @@ The owner asked for much better background music, free and allowed for commercia
 ## §604 · Tired characters get a tired sample, one breath for a two-part line, and room at the end
 
 The owner heard the boiled egg as weird, "Twelve minutes. You don't come back the same." as badly timed, and the end as cut off. The egg's voice sample was a worked-up man pitched down 14 percent, asked to act weary. He now has an unshifted voice and a weary sample (`"tired"` in `voices/cast.json`). The two sentences were recorded apart, with silence inserted inside the second; `"then": true` in a lines file records them in one breath and cuts at the pause. Slow lines are stretched 5 percent at most, not 12. Films hold at least two seconds after the last word, with the characters still moving. Rejected: a logo card at the end, which nobody has agreed to.
+
+## §626 · A still post is held against its own app and against every other app's posts
+
+**Chosen:** a kit carries a `post` section: what the posts are made of, the light, the words, the layout, the humour, what to avoid, and real screens. `mk app-post` measures the cover's colours (an Oklab histogram) and layout (a 12 by 12 grid of light). It fails a cover close to another app's on both, and warns when one is closer to another app's screens than to its own.
+
+**Why:** posts drawn from each app's own colours still came out alike, because the sameness was in the layout. A reviewer who saw seven of them took two apps for one company, and ranked highest the posts whose words were part of the object. The limits sit where only two of seventeen covers crossed both.
+
+**Rejected:** colours alone, which failed honest posts for apps with similar palettes; a shared set of templates, which is the sameness itself; failing on the distance to the app's screens, because a good post may leave the app's palette on purpose.

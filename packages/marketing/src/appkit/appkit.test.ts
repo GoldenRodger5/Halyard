@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { cutOut } from './art.js';
 import { planShots } from './film.js';
-import { checkKit, contrast, loadKit, type AppKit } from './kit.js';
+import { checkKit, contrast, loadKit, type AppKit, says } from './kit.js';
 import { coloursIn, learnApp } from './learn.js';
 import { slideText } from './slides.js';
 
@@ -116,5 +116,14 @@ describe('art and copy', () => {
     it('refuses a shot that runs past the recording', () => {
       expect(() => planShots({ shots: [{ from: 0, to: 5, phone: 'a.jpg', footage: 0 }] }, rec)).toThrow(/needs 150 frames/);
     });
+  });
+});
+
+describe('says', () => {
+  it('finds a word and its endings, not the letters inside another word', () => {
+    expect(says('Ask the AI.', 'AI')).toBe(true);
+    expect(says('Training on air', 'AI')).toBe(false);
+    expect(says('a diagnosis', 'diagnos')).toBe(true);
+    expect(says('Guilt-free cake', 'guilt-free')).toBe(true);
   });
 });

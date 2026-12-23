@@ -12,11 +12,11 @@
   window.TIMING = { end: 1, lines: [] }; // a still has no voice, and the looks ask for one
   window.G = document.querySelector('canvas').getContext('2d', { willReadFrequently: true });
   window.ready = (async () => {
-    const { fonts, images, look, page } = window.POST;
-    for (const [name, url] of Object.entries(fonts)) document.fonts.add(await new FontFace(name, `url("${url}")`).load());
+    const { fonts, images, look, world, page } = window.POST;
+    for (const [name, url] of Object.entries(fonts)) document.fonts.add(await new FontFace(name, `url("${url}")`, { weight: "1 1000" }).load());
     await Promise.all(['Lilita', 'Caveat'].map((f) => document.fonts.load(`40px ${f}`)));
     window.PICS = {};
     for (const [name, url] of Object.entries(images)) { const i = new Image(); i.src = url; await i.decode(); window.PICS[name] = i; }
-    for (const s of ['stage.js', ...(look ? [`${look}.js`] : []), 'post.js', page]) await load(s);
+    for (const s of ['stage.js', ...(look ? [`${look}.js`] : []), 'post.js', ...(world ? [world] : []), page]) await load(s);
   })();
 </script></body>

@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { AppSlide } from '../../video/app/AppSlides.js';
 import { humanTextProblems, openStudio, renderStills } from '../studio.js';
 import { cutLogo, cutOut } from './art.js';
-import { inRepo, loadKit } from './kit.js';
+import { inRepo, loadKit, says } from './kit.js';
 
 export interface DeckScript {
   id: string;
@@ -29,7 +29,7 @@ export async function makeDeck(scriptFile: string, outDir: string): Promise<stri
   const kit = loadKit(path.resolve(path.dirname(scriptFile), deck.kit));
   const text = [...deck.slides.flatMap(slideText), deck.caption];
   const said = text.join('\n').toLowerCase();
-  const problems = [...humanTextProblems(text), ...kit.voice.neverSays.filter((w) => said.includes(w.toLowerCase())).map((w) => `says "${w}", which ${kit.name} never says`)];
+  const problems = [...humanTextProblems(text), ...kit.voice.neverSays.filter((w) => says(said, w)).map((w) => `says "${w}", which ${kit.name} never says`)];
   if (/\d/.test(said) && !deck.sources.length) problems.push('states a number and names no source');
   if (problems.length) throw new Error(problems.join('\n'));
 

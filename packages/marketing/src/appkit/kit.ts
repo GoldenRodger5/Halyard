@@ -42,6 +42,28 @@ export interface AppKit {
   features: KitFeature[];
   /** Repeatable ideas that only this app could post. */
   series: Array<{ id: string; name: string; idea: string; form: 'carousel' | 'static' | 'demo' | 'story' }>;
+  post?: PostStyle;
+}
+
+/** How this app's still posts look, so that two apps never come out as one template in two colours. */
+export interface PostStyle {
+  /** The thing every post is made of, found in the app itself: a cinema sign, a receipt, a ladder. */
+  made: string;
+  /** Where the light comes from and what time it is. */
+  light: string;
+  /** How words appear: on what, how big, in whose hand. */
+  words: string;
+  /** How a slide is laid out, and what changes on a swipe. */
+  layout: string;
+  /** What makes it funny, useful or moving, and what it never jokes about. */
+  humour: string;
+  never: string[];
+  /** Real screens of the app as it is today. A post is held against these. */
+  screens: string[];
+  /** The app's own drawing tools: a script loaded before every post, such as ./world.js. */
+  world?: string;
+  /** Fonts beyond display, text and accent, by the name the drawing uses. */
+  fonts?: Record<string, string>;
 }
 
 /** Paths that start with ./ sit beside the kit; everything else is in the app's repository. */
@@ -70,6 +92,12 @@ function luminance(hex: string): number {
 export function contrast(a: string, b: string): number {
   const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
   return (x! + 0.05) / (y! + 0.05);
+}
+
+/** Is the word in there? "diagnos" finds "diagnosis"; "AI" does not find "training" or "air". */
+export function says(text: string, word: string): boolean {
+  const w = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\p{L}\\p{N}])${w}${word.length < 4 ? '(?![\\p{L}\\p{N}])' : ''}`, 'iu').test(text);
 }
 
 /** Problems that make a kit unsafe to post from. Empty means usable. */
@@ -102,7 +130,12 @@ export function checkKit(kit: AppKit, humanProblems: (texts: string[]) => string
       if (!cited.some((c) => c.includes(n))) bad.push(`feature ${f.id} says ${n}, which none of its evidence says`);
     }
   }
-  const banned = kit.voice.neverSays.map((w) => w.toLowerCase());
-  for (const text of kitCopy(kit)) for (const w of banned) if (text.toLowerCase().includes(w)) bad.push(`"${text}" uses "${w}", which this app never says`);
+  if (kit.post) {
+    for (const f of kit.post.screens) need(f, 'screen');
+    if (kit.post.screens.length < 2) bad.push('post.screens: at least two real screens, so posts can be held against the app');
+    if (kit.post.world) need(kit.post.world, 'post.world');
+    for (const [k, f] of Object.entries(kit.post.fonts ?? {})) need(f, `font ${k}`);
+  }
+  for (const text of kitCopy(kit)) for (const w of kit.voice.neverSays) if (says(text, w)) bad.push(`"${text}" uses "${w}", which this app never says`);
   return [...bad, ...humanProblems(kitCopy(kit))];
 }

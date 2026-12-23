@@ -9,7 +9,7 @@
  */
 import { getAdapter, type PlatformId } from '@halyard/core/adapters';
 import { PLATFORM_STRATEGIES, type PrimarySignal } from '@halyard/core/platform';
-import type { AppKit } from './kit.js';
+import { says, type AppKit } from './kit.js';
 
 export type Gives = 'education' | 'history' | 'trivia' | 'entertainment' | 'play' | 'proof';
 export type Form = 'video' | 'carousel' | 'image' | 'text';
@@ -127,7 +127,7 @@ export function checkStrategy(s: AppStrategy, kit: AppKit, humanProblems: (texts
   }
 
   const read = [s.position, ...s.pieces.flatMap((p) => [p.hook, ...Object.values(p.posts).flatMap((x) => [x.title ?? '', x.text, x.reply ?? ''])])].filter(Boolean);
-  for (const w of kit.voice.neverSays) for (const text of read) if (text.toLowerCase().includes(w.toLowerCase())) bad.push(`"${text.slice(0, 60)}" uses "${w}", which ${kit.name} never says`);
+  for (const w of kit.voice.neverSays) for (const text of read) if (says(text, w)) bad.push(`"${text.slice(0, 60)}" uses "${w}", which ${kit.name} never says`);
   return [...bad, ...humanProblems(read)];
 }
 

@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { checkPost, makePost, xLength, type Drawn, type PostScript, type Slide } from './post.js';
+import { measure, type Look } from './look.js';
+import { checkLook, checkPost, makePost, xLength, type Drawn, type PostScript, type Slide } from './post.js';
 
 const word = (text: string, more: Partial<Drawn> = {}): Drawn => ({ text, size: 90, box: [100, 300, 400, 390], contrast: 9, seen: 0.3, prop: false, ...more });
 const slide = (index: number, words: Drawn[], grey = index * 40): Slide => ({ place: 'tiktok', index, words, thumb: Array(576).fill(grey) });
@@ -19,6 +20,7 @@ describe('checkPost', () => {
     ['covered by the app', { box: [100, 1500, 400, 1590] as Drawn['box'] }],
     ['faint words', { contrast: 1.4 }],
     ['painted over', { seen: 0 }],
+    ['painted over', { left: 0.6 }],
   ])('catches %s', (what, more) => expect(wrong(post(), deck([word('one', more)]))).toContain(`tiktok.${what}`));
 
   it('leaves a label inside the picture alone', () => expect(wrong(post(), deck([word('OFF', { size: 12, prop: true })]))).toEqual([]));
@@ -38,6 +40,35 @@ describe('checkPost', () => {
   it('holds X to its length', () => {
     expect(xLength('see https://example.com/a/very/long/address/that/goes/on')).toBe(27);
     expect(wrong({ ...post({ places: { x: { text: 'a '.repeat(150) } } }), page: undefined }, [])).toContain('x.length of text');
+  });
+});
+
+describe('checkLook', () => {
+  /** A cover: a ground, a dark block of words in one corner, a shelf across the bottom. */
+  const cover = async (id: string, app: string, ground: string, words: 'top' | 'bottom', shelf: string): Promise<Look> => {
+    const file = path.join(mkdtempSync(path.join(tmpdir(), 'look-')), 'a.png');
+    const box = (w: number, h: number, background: string) => sharp({ create: { width: w, height: h, channels: 3, background } }).png().toBuffer();
+    await sharp({ create: { width: 480, height: 600, channels: 3, background: ground } }).composite([{ input: await box(300, 120, '#222222'), left: 20, top: words === 'top' ? 30 : 330 }, { input: await box(480, 110, shelf), left: 0, top: 490 }]).png().toFile(file);
+    return { id, app, ...(await measure([file])) };
+  };
+  const level = (all: ReturnType<typeof checkLook>, what: string) => all.find((f) => f.what === what)?.level;
+
+  it('fails two apps with one cover, and only warns about one app repeating itself', async () => {
+    const mine = await cover('new', 'plants', '#f5ecd8', 'top', '#8a5a34'), twin = { ...(await cover('old', 'kitchen', '#fbf4de', 'top', '#925f38')) };
+    expect(level(checkLook(mine, [], [twin]), 'look.nobody else')).toBe('FAIL');
+    expect(level(checkLook(mine, [], [{ ...twin, app: 'plants' }]), 'look.not again')).toBe('WARN');
+  });
+
+  it('lets the same layout pass in another colour, and the same colours in another layout', async () => {
+    const mine = await cover('new', 'plants', '#f5ecd8', 'top', '#8a5a34');
+    expect(level(checkLook(mine, [], [await cover('a', 'kitchen', '#2350c8', 'top', '#101a4a')]), 'look.nobody else')).toBe('pass');
+    expect(level(checkLook(mine, [], [await cover('b', 'kitchen', '#fbf4de', 'bottom', '#fbf4de')]), 'look.nobody else')).toBe('pass');
+  });
+
+  it("says so when a post wears another app's colours", async () => {
+    const mine = await cover('new', 'plants', '#f5ecd8', 'top', '#8a5a34');
+    expect(level(checkLook(mine, [{ app: 'kitchen', alike: 0.8 }, { app: 'plants', alike: 0.5 }], []), 'look.like the app')).toBe('WARN');
+    expect(level(checkLook(mine, [{ app: 'kitchen', alike: 0.55 }, { app: 'plants', alike: 0.5 }], []), 'look.like the app')).toBe('pass');
   });
 });
 

@@ -14,7 +14,7 @@ import { REPO_ROOT } from '../runContext.js';
 import { FPS, check, continuityChecks, duration, humanTextProblems, openStudio, probe, renderStills, renderVideo } from '../studio.js';
 import { PYTHON } from './python.js';
 import { cutLogo, mist } from './art.js';
-import { inRepo, loadKit } from './kit.js';
+import { inRepo, loadKit, says } from './kit.js';
 
 /** One rule about the letters of a word. A word must pass to stay up. */
 export type LetterRule =
@@ -110,7 +110,7 @@ export async function makePlay(scriptFile: string, outDir: string, stills?: numb
     ? [script.title, ...script.things, ...script.beats.flatMap((b) => (b.show ? [b.show] : []))]
     : script.beats.flatMap((b) => [b.big, b.small, b.rung?.strong ?? '', b.rung?.quiet ?? '']);
   const said = [...shown, script.end.line].join('\n').toLowerCase();
-  const problems = [...humanTextProblems([...shown, script.end.line]), ...kit.voice.neverSays.filter((w) => said.includes(w.toLowerCase())).map((w) => `says "${w}", which ${kit.name} never says`)];
+  const problems = [...humanTextProblems([...shown, script.end.line]), ...kit.voice.neverSays.filter((w) => says(said, w)).map((w) => `says "${w}", which ${kit.name} never says`)];
   if (/\d/.test(said) && !script.sources.length) problems.push('states a number and names no source');
   if (problems.length) throw new Error(problems.join('\n'));
 

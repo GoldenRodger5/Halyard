@@ -13,11 +13,20 @@
  * numbers that only suit one shape.
  */
 /* global clamp */
-/* exported type, fill, bubble */
+/* exported type, fill, bubble, spell */
 const DRAWN = [];
 let quiet = 0;
 /** Words that belong to a thing in the picture (a clock, a label). Not counted, not measured. */
 const prop = (draw) => { quiet++; try { draw(); } finally { quiet--; } };
+
+/** How much of a word's box is in its own colour. */
+function shown(g, { box, colour }) {
+  const [a, b] = [Math.max(0, Math.floor(box[0])), Math.max(0, Math.floor(box[1]))], w = Math.min(g.canvas.width, Math.ceil(box[2])) - a, h = Math.min(g.canvas.height, Math.ceil(box[3])) - b;
+  if (w < 2 || h < 2) return 0;
+  const px = g.getImageData(a, b, w, h).data; let n = 0;
+  for (let k = 0; k < px.length; k += 4) if (Math.abs(px[k] - colour[0]) + Math.abs(px[k + 1] - colour[1]) + Math.abs(px[k + 2] - colour[2]) < 60) n++;
+  return n / (w * h);
+}
 
 {
   const lum = (r, g, b) => { const [x, y, z] = [r, g, b].map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * x + 0.7152 * y + 0.0722 * z; };
@@ -26,6 +35,7 @@ const prop = (draw) => { quiet++; try { draw(); } finally { quiet--; } };
   const rgb = (style) => { if (typeof style !== 'string') return null; probe.clearRect(0, 0, 1, 1); probe.fillStyle = style; probe.fillRect(0, 0, 1, 1); return [...probe.getImageData(0, 0, 1, 1).data].slice(0, 3); };
   const real = CanvasRenderingContext2D.prototype.fillText;
   CanvasRenderingContext2D.prototype.fillText = function fillText(text, x, y, ...rest) {
+    let d = null;
     const colour = rgb(this.fillStyle), said = String(text).trim();
     if (this === window.G && said && colour) {
       const m = this.measureText(text), t = this.getTransform();
@@ -35,14 +45,24 @@ const prop = (draw) => { quiet++; try { draw(); } finally { quiet--; } };
       const c = this.canvas, a = Math.max(0, Math.floor(x0)), b = Math.max(0, Math.floor(y0)), w = Math.min(c.width, Math.ceil(x1)) - a, h = Math.min(c.height, Math.ceil(y1)) - b;
       let contrast = null;
       if (w > 2 && h > 2) { // what is behind the word at the moment it is drawn, outline included
-        const d = this.getImageData(a, b, w, h).data, mine = lum(...colour), all = [];
-        for (let k = 0; k < d.length; k += 4 * 13) { const o = lum(d[k], d[k + 1], d[k + 2]); all.push((Math.max(o, mine) + 0.05) / (Math.min(o, mine) + 0.05)); }
+        const px = this.getImageData(a, b, w, h).data, mine = lum(...colour), all = [];
+        for (let k = 0; k < px.length; k += 4 * 13) { const o = lum(px[k], px[k + 1], px[k + 2]); all.push((Math.max(o, mine) + 0.05) / (Math.min(o, mine) + 0.05)); }
         contrast = all.sort((p, q) => p - q)[Math.floor(all.length * 0.1)];
       }
-      DRAWN.push({ text: said, size: Number(/([\d.]+)px/.exec(this.font)[1]) * Math.hypot(t.a, t.b), box: [x0, y0, x1, y1], contrast, colour, prop: quiet > 0 });
+      d = { text: said, font: /px\s+"?([^",]+)/.exec(this.font)?.[1], size: Number(/([\d.]+)px/.exec(this.font)[1]) * Math.hypot(t.a, t.b), box: [x0, y0, x1, y1], contrast, colour, prop: quiet > 0 };
     }
-    return real.call(this, text, x, y, ...rest);
+    real.call(this, text, x, y, ...rest);
+    if (d) { d.ink = shown(this, d); DRAWN.push(d); }
   };
+}
+
+/** A word made of separate letters (a sign, tiles, stamps): whatever `draw` writes is counted and measured as one word. */
+function spell(word, draw) {
+  const n = DRAWN.length; draw();
+  const own = DRAWN.splice(n), b = own.map((d) => d.box);
+  if (!own.length) return;
+  const whole = { ...own[0], text: word, contrast: Math.min(...own.map((d) => d.contrast ?? 21)), box: [Math.min(...b.map((v) => v[0])), Math.min(...b.map((v) => v[1])), Math.max(...b.map((v) => v[2])), Math.max(...b.map((v) => v[3]))] };
+  whole.ink = shown(window.G, whole); DRAWN.push(whole);
 }
 
 /** Draws slide i and says what is on it. */
@@ -53,20 +73,14 @@ window.show = (i, s) => {
   DRAWN.length = 0;
   g.save(); window.slide(i, g, s); g.restore();
   // Drawn, but is it still there? Something may have been painted over it.
-  for (const d of DRAWN) {
-    const [a, b] = [Math.max(0, Math.floor(d.box[0])), Math.max(0, Math.floor(d.box[1]))], w = Math.min(s.W, Math.ceil(d.box[2])) - a, h = Math.min(s.H, Math.ceil(d.box[3])) - b;
-    if (w < 2 || h < 2) { d.seen = 0; continue; }
-    const px = g.getImageData(a, b, w, h).data; let n = 0;
-    for (let k = 0; k < px.length; k += 4) if (Math.abs(px[k] - d.colour[0]) + Math.abs(px[k + 1] - d.colour[1]) + Math.abs(px[k + 2] - d.colour[2]) < 60) n++;
-    d.seen = n / (w * h);
-  }
-  return DRAWN.map(({ colour, ...d }) => d);
+  for (const d of DRAWN) { d.seen = shown(g, d); d.left = d.ink ? d.seen / d.ink : 1; }
+  return DRAWN.map(({ colour, ink, ...d }) => d);
 };
 
 /** Breaks words into even lines. `wrap(px)` gives the rows at a size, or null when a word is too wide. */
 function setting(g, text, w, { font, weight, italic = false, track = 0 }) {
   let on = false;
-  const words = text.split(/\s+/).map((raw) => { const start = raw.startsWith('*'), end = /\*[.,!?…'"]*$/.test(raw); if (start) on = true; const word = { text: raw.replaceAll('*', ''), hot: on }; if (end) on = false; return word; });
+  const words = text.split(/[ \n]+/).map((raw) => { const start = raw.startsWith('*'), end = /\*[.,!?…'"]*$/.test(raw); if (start) on = true; const word = { text: raw.replaceAll('*', ''), hot: on }; if (end) on = false; return word; });
   const face = (px) => { g.font = `${italic ? 'italic ' : ''}${weight} ${px}px ${font}`; g.letterSpacing = `${track * px}px`; };
   const wrap = (px) => {
     face(px);
@@ -91,6 +105,7 @@ function setting(g, text, w, { font, weight, italic = false, track = 0 }) {
  *   type(g, 'Which goes *first*?', { x, y, w, size: 150, font: 'KitDisplay', weight: 700, color, hot })
  * *Stars* use the `hot` colour. `h` is the most height it may take: the type
  * shrinks to fit. `align` left, center or right. `base: 'bottom'` grows upwards from y.
+ * A no-break space keeps two words on one line.
  * `rim` draws an outline first, for words on a busy picture.
  */
 function type(g, text, { x, y, w, h = Infinity, size = 120, min = 34, font = 'Lilita', weight = 400, italic = false, color = '#111', hot = color, align = 'left', lead = 1.06, track = 0, base = 'top', rim = null, rimWidth = 0.22 }) {

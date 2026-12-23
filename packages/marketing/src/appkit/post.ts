@@ -7,14 +7,15 @@
  * measured where it lands. `checkPost` then says what a phone would do to it.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { CHROME } from '../chrome.js';
 import { humanTextProblems } from '../studio.js';
-import { inRepo, loadKit, type AppKit } from './kit.js';
+import { inRepo, loadKit, says, type AppKit } from './kit.js';
+import { closestApps, madeBefore, measure, sameColours, sameLayout, type Look } from './look.js';
 
 export type Place = 'tiktok' | 'instagram' | 'threads' | 'x' | 'pinterest' | 'facebook';
 
@@ -55,7 +56,7 @@ export interface PostScript {
   reading?: boolean;
 }
 
-export interface Drawn { text: string; size: number; box: [number, number, number, number]; contrast: number | null; seen: number; prop: boolean }
+export interface Drawn { text: string; /** The first font asked for. */ font?: string; size: number; box: [number, number, number, number]; contrast: number | null; seen: number; /** Share of the word still there when the slide was finished. */ left?: number; prop: boolean }
 export interface Slide { place: Place; index: number; words: Drawn[]; /** 24 by 24 grey picture, for telling slides apart */ thumb: number[] }
 export interface Finding { level: 'FAIL' | 'WARN' | 'pass'; what: string; says: string }
 
@@ -82,7 +83,7 @@ export function checkPost(post: PostScript, slides: Slide[], kit?: AppKit): Find
     hold(!outside.length, `${place}.covered by the app`, list(outside, (w) => `is at ${w.box.map(Math.round).join(', ')}, safe is ${x0}, ${y0}, ${x1}, ${y1}`, 'every word is where nothing covers it'), 'FAIL');
     const faint = each.filter(({ w }) => w.contrast !== null && w.contrast < (w.size >= 60 * narrow ? 3 : 4.5));
     hold(!faint.length, `${place}.faint words`, list(faint, (w) => `contrast ${w.contrast!.toFixed(1)}`, 'every word stands out from what is behind it'), 'FAIL');
-    const gone = each.filter(({ w }) => w.seen < 0.04);
+    const gone = each.filter(({ w }) => w.seen < 0.04 || (w.left ?? 1) < 0.8);
     hold(!gone.length, `${place}.painted over`, list(gone, () => 'is hidden by something drawn later', 'nothing covers a word'), 'FAIL');
     const hit = mine.flatMap((s) => s.words.flatMap((a, i) => s.words.slice(i + 1).filter((b) => Math.min(a.box[2], b.box[2]) - Math.max(a.box[0], b.box[0]) > 4 && Math.min(a.box[3], b.box[3]) - Math.max(a.box[1], b.box[1]) > 0.25 * Math.min(a.box[3] - a.box[1], b.box[3] - b.box[1])).map((b) => `slide ${s.index + 1} "${a.text}" and "${b.text}"`)));
     hold(!hit.length, `${place}.words on words`, hit.length ? hit.slice(0, 3).join('; ') : 'no words overlap', 'FAIL');
@@ -96,6 +97,11 @@ export function checkPost(post: PostScript, slides: Slide[], kit?: AppKit): Find
     if (kit) hold(!mine[0]!.words.some((w) => !w.prop && w.text.toLowerCase().includes(kit.name.toLowerCase())) || mine.length === 1, `${place}.advert`, `the first slide ${mine.length === 1 ? 'is the only one' : `does not lead with ${kit.name}`}`);
   }
 
+  const faces = [...new Set(slides.flatMap((s) => s.words.map((w) => w.font)).filter(Boolean))] as string[];
+  if (kit && faces.length) {
+    const own = ['KitDisplay', 'KitText', 'KitAccent', ...Object.keys(kit.post?.fonts ?? {})];
+    hold(faces.some((f) => own.includes(f)), 'look.fonts', faces.some((f) => own.includes(f)) ? `${kit.name}'s own fonts` : `only ${faces.join(', ')}. None of ${kit.name}'s fonts is on it`);
+  }
   if (post.page) {
     const n = Math.max(0, ...slides.map((s) => s.index + 1));
     hold((post.alt ?? []).filter((a) => a.trim().length > 15).length >= n, 'words.alt', `${post.alt?.length ?? 0} descriptions for ${n} slides, for people who cannot see them`, 'FAIL');
@@ -116,13 +122,40 @@ export function checkPost(post: PostScript, slides: Slide[], kit?: AppKit): Find
   const bad = humanTextProblems(said);
   hold(!bad.length, 'words.like a person', bad.join('; ') || 'nothing that reads like a machine', 'FAIL');
   if (kit) {
-    const never = kit.voice.neverSays.filter((w) => said.join('\n').toLowerCase().includes(w.toLowerCase()));
+    const never = kit.voice.neverSays.filter((w) => says(said.join('\n'), w));
     hold(!never.length, 'words.the app', never.length ? `${kit.name} never says ${never.join(', ')}` : `nothing ${kit.name} would not say`, 'FAIL');
   }
   hold(!said.some((t) => /\d{2,}|%/.test(t)) || post.sources.length > 0, 'facts.sources', post.sources.length ? `${post.sources.length} sources` : 'there is a number here and no source. If it is part of a joke, say so in `sources`', 'FAIL');
   hold(post.understand.length > 0, 'review.answers', 'what a stranger must be able to say back');
   return out;
 }
+
+/**
+ * Held against the app's own screens, and against every post already made in the same folder.
+ *
+ * Covers are compared, because covers are what sit side by side on a profile. The limits were set
+ * on 17 covers for seven apps (December 2026). Only two pairs had both more than 0.65 of their
+ * colours and 0.6 of their layout in common, and both really did look alike: two apps with a cream
+ * wall, dark words on top and a brown shelf below (0.76, 0.74), and one fridge used twice (0.93,
+ * 0.74). The next closest pair was 0.69 and 0.31.
+ */
+export function checkLook(mine: Look, close: Array<{ app: string; alike: number }>, before: Look[]): Finding[] {
+  const out: Finding[] = [];
+  const own = close.find((c) => c.app === mine.app), best = close[0];
+  if (own && best && close.length > 1) {
+    // Two apps can share a cream paper, so a near miss is not a fault
+    const ok = own.alike > best.alike - 0.1;
+    out.push({ level: ok ? 'pass' : 'WARN', what: 'look.like the app', says: ok ? `${own.alike.toFixed(2)} of its colours are on ${own.app}'s own screens` : `closer to ${best.app}'s screens (${best.alike.toFixed(2)}) than to ${own.app}'s (${own.alike.toFixed(2)})` });
+  }
+  const alike = before.map((b) => ({ b, colours: sameColours(mine.cover, b.cover), layout: sameLayout(mine.layout, b.layout) })).filter((o) => o.colours > ALIKE.colours && o.layout > ALIKE.layout).sort((x, y) => y.colours - x.colours);
+  const show = (o: (typeof alike)[number]) => `"${o.b.id}"${o.b.app ? ` by ${o.b.app}` : ''}: colours ${o.colours.toFixed(2)}, layout ${o.layout.toFixed(2)}`;
+  const twin = alike.find((o) => o.b.app !== mine.app), again = alike.find((o) => o.b.app === mine.app);
+  const ours = before.filter((b) => b.app === mine.app).length, theirs = before.length - ours;
+  if (theirs) out.push({ level: twin ? 'FAIL' : 'pass', what: 'look.nobody else', says: twin ? `the cover looks like ${show(twin)}` : `a cover unlike all ${theirs} for other apps` });
+  if (ours) out.push({ level: again ? 'WARN' : 'pass', what: 'look.not again', says: again ? `the same cover as ${show(again)}` : `a new cover next to ${ours} earlier` });
+  return out;
+}
+export const ALIKE = { colours: 0.65, layout: 0.6 };
 
 export const QUESTIONS = `# Look at this as a stranger
 
@@ -164,19 +197,24 @@ export async function makePost(file: string, outDir: string, only?: Place[]): Pr
       if (!f || !existsSync(f)) throw new Error(`picture "${name}": no ${from}`);
       return [name, url(f)];
     }));
-    const fonts = kit ? { KitDisplay: url(inRepo(kit, kit.look.display.file)), KitText: url(inRepo(kit, kit.look.text.file)), KitAccent: url(inRepo(kit, kit.look.accent.file)) } : {};
+    const world = kit?.post?.world ? url(inRepo(kit, kit.post.world)) : null;
+    const more = Object.fromEntries(Object.entries(kit?.post?.fonts ?? {}).map(([name, f]) => [name, url(inRepo(kit!, f))]));
+    const fonts = kit ? { ...more, KitDisplay: url(inRepo(kit, kit.look.display.file)), KitText: url(inRepo(kit, kit.look.text.file)), KitAccent: url(inRepo(kit, kit.look.accent.file)) } : {};
     const browser = await chromium.launch({ executablePath: CHROME, args: ['--allow-file-access-from-files'] });
     try {
       const tab = await browser.newPage();
       const broken: Error[] = [];
       tab.on('pageerror', (e) => broken.push(e));
-      await tab.addInitScript((p) => { window.POST = p; }, { fonts, images, look: post.look ?? null, page: url(page), kit: kit?.look ?? null, name: kit?.name ?? null });
+      await tab.addInitScript((p) => { window.POST = p; }, { fonts, images, world, look: post.look ?? null, page: url(page), kit: kit?.look ?? null, name: kit?.name ?? null });
       await tab.goto(url(path.join(FLAT, 'post.html')));
       await tab.evaluate(() => window.ready);
       if (broken[0]) throw broken[0];
       const n = await tab.evaluate(() => (typeof window.show === 'function' ? window.COUNT : NaN));
       if (!(n > 0)) throw new Error('the drawing needs window.COUNT and window.slide(i, g, s)');
       for (const place of places) {
+        // An earlier version may have had more slides
+        const old = path.join(outDir, place);
+        if (existsSync(old)) for (const f of readdirSync(old)) if (new RegExp(`^${post.id}-\\d+\\.jpg$`).test(f)) rmSync(path.join(old, f));
         const { slides: limit, text: _t, tags: _g, ...shape } = PLACES[place];
         const which = post.places[place]!.slides ?? Array.from({ length: n }, (_, i) => i);
         if (which.length > limit) throw new Error(`${place} takes ${limit} pictures, not ${which.length}. Choose them with "slides"`);
@@ -205,6 +243,12 @@ export async function makePost(file: string, outDir: string, only?: Place[]): Pr
   }
   writeFileSync(path.join(outDir, 'words.md'), `# ${post.id}\n\n${places.map((p) => `## ${p}\n\n${[post.places[p]!.text, ...(post.places[p]!.replies ?? []).map((r) => `Reply: ${r}`)].join('\n\n')}\n`).join('\n')}${post.alt?.length ? `\n## Descriptions of the pictures\n\n${post.alt.map((a, i) => `${i + 1}. ${a}`).join('\n')}\n` : ''}`);
   const findings = checkPost({ ...post, places: Object.fromEntries(places.map((p) => [p, post.places[p]!])) }, slides, kit);
+  if (files.length) {
+    const show = places.includes('instagram') ? 'instagram' : places[0]!;
+    const mine: Look = { id: post.id, app: kit?.id ?? null, ...(await measure(files.filter((f) => path.basename(path.dirname(f)) === show))) };
+    writeFileSync(path.join(outDir, 'look.json'), JSON.stringify(mine, (_k, v: unknown) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v)));
+    findings.push(...checkLook(mine, kit ? await closestApps(path.resolve(here, post.kit!), mine.colours) : [], madeBefore(outDir)));
+  }
   const fresh = spawnSync('python3', [path.resolve(HERE, '../../trends.py')], { encoding: 'utf8' });
   findings.unshift({ level: fresh.status === 0 ? 'pass' : 'WARN', what: 'idea.trends', says: fresh.status === 0 ? 'the trend report is fresh' : 'the trend report is missing or old. Use the trend-scout skill first' });
   return { files, findings };
