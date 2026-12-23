@@ -2,7 +2,8 @@
  * Fridge or Counter, in the bold cartoon. An American egg finds a British egg living outside, and they are both right.
  * Needs props.js. Words and silences are in scene3d/toon_fridge.lines.json, facts in facts/pip-st7-fridge.md.
  */
-/* global END, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, egg, box, say, place, pin, rays, note, drops, tails, fridge, snow, PIP, HIP, roll */
+/* global ZOOM:writable, PACE:writable, LEAD:writable, END, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, egg, box, say, place, pin, rays, note, drops, tails, fridge, snow, PIP, HIP, roll */
+ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
 /* exported mouthOf */
 Object.assign(KIND, { yank: egg({ w: 240, h: 620 }), brit: egg({ w: 236, h: 600 }) });
 Object.assign(SKIN, { yank: ['#ffffff', '#cfd8ea', '#ffffff'], brit: ['#f3dfb0', '#d3b679', '#fffaea'] });
@@ -42,22 +43,22 @@ const LIST = [
   }],
   ['body', () => L(3) - 0.10, function body(t, q) {
     const l = L(3), m = part(3);
-    camera(1.12 + 0.07 * q, 540, 860, () => { LOOK.set('tea', t); const b = actor('brit', t, [[l - 0.3, { ...BRIT, lx: -0.6 }], [l, { lid: 0.35, rot: -0.04 }], [m(0.62), { lid: 0.55, br: 1.0, smile: 0.5, lx: -0.3 }]]); const [x, y] = b.at(...b.p.rh); cup(x + 20, y - 40, t); G.save(); G.translate(x + 70, y); LOOK.hand('fist', t); G.restore(); });
+    camera(1.06 + 0.07 * q, 560, 860, () => { LOOK.set('tea', t); const b = actor('brit', t, [[l - 0.3, { ...BRIT, lx: -0.6 }], [l, { lid: 0.35, rot: -0.04 }], [m(0.62), { lid: 0.55, br: 1.0, smile: 0.5, lx: -0.3 }]]); const [x, y] = b.at(...b.p.rh); cup(x + 20, y - 40, t); G.save(); G.translate(x + 70, y); LOOK.hand('fist', t); G.restore(); });
   }],
   ['stop', () => L(4) - 0.05, function stop(t, q, s) {
     const l = L(4), m = part(4), k = snap(t - s);
-    camera(1.02 + 0.04 * q, 540, 880, () => {
+    camera(0.92 + 0.04 * q, 550, 880, () => {
       LOOK.set('sack', t); place(180, 1210, 0.78, () => actor('yank', t, [[s - 0.2, { ...YANK, ba: -0.4, lx: 0.8, rh: [1.2, 0.6], rg: 'fist' }], [l, { rot: -0.14, bend: -0.10, lid: 0 }]])); place(900, 1210, 0.78, () => actor('brit', t, [[s - 0.2, { ...BRIT, lx: -0.8 }], [l, { rot: 0.14, bend: 0.10, lid: 0.1 }]]));
       place(540, mix(1900, 1240, k), 0.96, () => actor('pip', t, [[s - 0.2, { ...PIP, lh: [-1.5, 0.5], rh: [1.5, 0.5] }], [l, { sq: 0.13, mw: 1.35, loud: 1.35, lh: [-1.6, 0.52], rh: [1.6, 0.52] }], [m(0.35), { smile: 0.6, bh: 0.6, lh: [-1.45, 0.75], rh: [1.45, 0.75], lg: 'point', rg: 'point' }]]));
     }, 6, t);
   }],
   ['both', () => L(5) - 0.05, function both(t, q) {
     const l = L(5), P = [[l - 0.2, { ...YANK }], [l, { sq: 0.15, lid: 0, bh: 1, mw: 1.35, loud: 1.4, smile: -0.7, lh: [-1.2, 0.75], rh: [1.2, 0.75], rg: 'open' }]];
-    camera(1.04 + 0.08 * q, 540, 870, () => { LOOK.set('chop', t); place(285, 1200, 0.96, () => actor('yank', t, P)); place(795, 1200, 0.96, () => actor('brit', t, P)); }, 8, t);
+    camera(0.94 + 0.08 * q, 540, 870, () => { LOOK.set('chop', t); place(285, 1200, 0.96, () => actor('yank', t, P)); place(795, 1200, 0.96, () => actor('brit', t, P)); }, 8, t);
   }],
   ['washed', () => L(6) - 0.05, function washed(t, q) { // the shower. He loves the shower
     const l = L(6), m = part(6);
-    camera(1.04 + 0.05 * q, 540, 880, () => {
+    camera(0.98 + 0.05 * q, 560, 880, () => {
       LOOK.set('tile', t); for (let y = 160; y < 1130; y += 190) { G.beginPath(); G.moveTo(-300, y); G.lineTo(1400, y); line(6, '#d6f6ff'); } for (let x = -60; x < 1200; x += 190) { G.beginPath(); G.moveTo(x, -300); G.lineTo(x, 1120); line(6, '#d6f6ff'); }
       if (t < m(0.5) || true) { for (let i = 0; i < 26; i++) { const u = (t * 2.4 + rnd(i)) % 1, x = 330 + 420 * rnd(i + 20); G.beginPath(); G.moveTo(x, 330 + 760 * u); G.lineTo(x, 330 + 760 * u + 70); line(16, '#3aa8f0'); } }
       box(500, -200, 80, 360, 20, '#dfe8f5', LINE); G.beginPath(); G.moveTo(330, 280); G.quadraticCurveTo(540, 60, 750, 280); G.closePath(); G.fillStyle = '#dfe8f5'; G.fill(); line(LINE + 1);
@@ -126,7 +127,7 @@ const LIST = [
   }],
   ['stay', () => L(17) - 0.05, function stay(t, q) {
     const l = L(17), m = part(17);
-    camera(1.06 + 0.05 * q, 540, 880, () => { LOOK.set('mint', t); box(560, 90, 560, 1330, 60, '#f6f9ff', LINE + 5); box(590, 560, 40, 380, 20, '#c5d3ee', LINE - 1); if (t > m(0.45)) { const k = snap(t - m(0.45)); G.save(); G.translate(850, 480); G.rotate(-0.04); G.scale(k, k); box(-210, -170, 420, 340, 30, '#ffd84d', LINE); say('IN MEANS', 0, -30, 84, INK); say('IN', 0, 122, 170, '#e8403a'); G.restore(); } place(300, 1220, 0.92, () => actor('pip', t, [[l - 0.2, { ...PIP, lid: 0.1 }], [l, { rh: [1.3, 0.9], rg: 'point', br: 0.6 }], [m(0.5), { rot: 0.08, rh: [1.45, 0.62], lx: 0.7 }], [m(0.85), { sq: 0.08, lx: 0 }]])); });
+    camera(0.98 + 0.05 * q, 560, 880, () => { LOOK.set('mint', t); box(560, 90, 560, 1330, 60, '#f6f9ff', LINE + 5); box(590, 560, 40, 380, 20, '#c5d3ee', LINE - 1); if (t > m(0.45)) { const k = snap(t - m(0.45)); G.save(); G.translate(850, 480); G.rotate(-0.04); G.scale(k, k); box(-210, -170, 420, 340, 30, '#ffd84d', LINE); say('IN MEANS', 0, -30, 84, INK); say('IN', 0, 122, 170, '#e8403a'); G.restore(); } place(300, 1220, 0.92, () => actor('pip', t, [[l - 0.2, { ...PIP, lid: 0.1 }], [l, { rh: [1.3, 0.9], rg: 'point', br: 0.6 }], [m(0.5), { rot: 0.08, rh: [1.45, 0.62], lx: 0.7 }], [m(0.85), { sq: 0.08, lx: 0 }]])); });
   }],
   ['why', () => L(18) - 0.06, function why(t, q) {
     const l = L(18); camera(1.26 + 0.06 * q, 540, 860, () => { fridge(t); snow(t); actor('yank', t, [[l - 0.2, { ...YANK, leaf: 1, lid: 0.3, sq: -0.04, lh: [-0.4, 0.3], rh: [0.4, 0.3] }], [l, { lid: 0.05, br: 0.9, bh: 0.4, rot: -0.07 }]]); });
@@ -140,16 +141,16 @@ const LIST = [
     say('WET EGG', 540, 330, 160 * snap(t - m(0.12)), '#fff', 'Lilita', 52);
   }],
   ['juststay', () => L(20) - 0.14, function justStay(t, q) {
-    const l = L(20); camera(1.12 + 0.05 * q, 540, 860, () => { LOOK.set('tea', t); const b = actor('brit', t, [[l - 0.3, { ...BRIT, lx: -0.7 }], [l, { lid: 0.25, br: 0.9, rot: -0.05 }]]); const [x, y] = b.at(...b.p.rh); cup(x + 20, y - 40, t); G.save(); G.translate(x + 70, y); LOOK.hand('fist', t); G.restore(); });
+    const l = L(20); camera(1.06 + 0.05 * q, 560, 860, () => { LOOK.set('tea', t); const b = actor('brit', t, [[l - 0.3, { ...BRIT, lx: -0.7 }], [l, { lid: 0.25, br: 0.9, rot: -0.05 }]]); const [x, y] = b.at(...b.p.rh); cup(x + 20, y - 40, t); G.save(); G.translate(x + 70, y); LOOK.hand('fist', t); G.restore(); });
   }],
   ['kept', () => L(21) - 0.05, function kept(t, q) {
     const l = L(21), m = part(21);
-    camera(1.04 + 0.05 * q, 540, 870, () => { LOOK.set('tea', t); place(770, 1200, 0.90, () => { const b = actor('brit', t, [[l - 0.2, { ...BRIT, rg: 'open', lx: -0.6 }], [m(0.6), { smile: 0.8, lid: 0.5, sq: 0.06 }]]); if (t > m(0.55)) coat(b, 0.9); }); place(270, 1220, 0.90, () => actor('pip', t, [[l - 0.2, { ...PIP, lx: 0.7 }], [l, { rh: [1.45, 0.55], rg: 'point', smile: 0.7, bh: 0.4 }]])); });
+    camera(0.92 + 0.05 * q, 570, 870, () => { LOOK.set('tea', t); place(770, 1200, 0.90, () => { const b = actor('brit', t, [[l - 0.2, { ...BRIT, rg: 'open', lx: -0.6 }], [m(0.6), { smile: 0.8, lid: 0.5, sq: 0.06 }]]); if (t > m(0.55)) coat(b, 0.9); }); place(270, 1220, 0.90, () => actor('pip', t, [[l - 0.2, { ...PIP, lx: 0.7 }], [l, { rh: [1.45, 0.55], rg: 'point', smile: 0.7, bh: 0.4 }]])); });
     note(['unwashed, in the UK'], t, l + 0.10, 540, 310);
   }],
   ['borrow', () => L(22) - 0.22, function borrow(t, q, s) { // he has already got hold of the edge
     const l = L(22), m = part(22), pull = ease(t, l, over(22));
-    camera(1.06 + 0.08 * q, 540, 870, () => {
+    camera(0.90 + 0.08 * q, 545, 870, () => {
       LOOK.set('tea', t); place(800, 1200, 0.92, () => { const b = actor('brit', t, [[s - 0.2, { ...BRIT, rg: 'open', lx: -0.7, smile: 0.4 }], [l, { rot: -0.05 * 1, lid: 0.25, bh: 0.3, smile: 0 }]]); coat(b, 0.9, 0); if (pull > 0) { const [x, y] = b.at(-1.12, 0.46); G.beginPath(); G.moveTo(x, y - 70); G.lineTo(x - 130 * pull, y); G.lineTo(x, y + 70); G.closePath(); G.fillStyle = 'rgba(255,240,150,.6)'; G.fill(); line(20, '#ffe46b'); } });
       place(250, 1200, 0.94, () => actor('yank', t, [[s - 0.2, { ...YANK, lx: 0.8 }], [l, { bh: 0.7, smile: 1.0, rot: -0.08, rh: [1.42, 0.42], rg: 'fist' }], [m(0.6), { rot: -0.14 }]]));
     });
@@ -163,7 +164,7 @@ const LIST = [
   }],
   ['no', () => L(25) - 0.12, function no(t, q, s) { // so Pip is the border now
     const l = L(25), e = over(25);
-    camera(1.06 + 0.07 * ease(t, s, END), 540, 880, () => {
+    camera(0.90 + 0.07 * ease(t, s, END), 570, 880, () => {
       LOOK.set('tea', t);
       place(905, 1190, 0.90, () => { const b = actor('brit', t, [[s - 0.2, { ...BRIT, lx: -0.8, lid: 0.35, rh: [0.9, 0.3], rg: 'open' }], [e + 0.4, { lid: 0.55, smile: 0.5 }]]); void b; });
       const go = ease(t, e + 0.45, e + 1.0); place(mix(170, 250, go), 1190, 0.92, () => { const b = actor('yank', t, [[s - 0.2, { ...YANK, lx: 0.8, bh: 0.7, smile: 0.9, lh: [-1.2, 0.22], lg: 'fist' }], [l, { smile: -0.3, bh: 0.2 }], [e + 0.45, { lx: 0.9, ly: -0.2, smile: 0.5, rot: 0.14 }]]); void b; });

@@ -2,7 +2,8 @@
  * The Bread, in the bold cartoon. He is vain, he has slept in the fridge, and it shows.
  * Needs props.js. Words and silences are in scene3d/toon_bread.lines.json, facts in facts/pip-st3-bread.md.
  */
-/* global END, spring, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, mouthOf, rnd, snap, spring, L, over, part, box, say, place, pin, wrap, rays, note, confetti, PIP, HIP, fridge, snow, roll */
+/* global ZOOM:writable, PACE:writable, LEAD:writable, END, spring, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, mouthOf, rnd, snap, spring, L, over, part, box, say, place, pin, wrap, rays, note, confetti, PIP, HIP, fridge, snow, roll */
+ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
 const slice = (v) => (v < 0.03 ? mix(0.90, 0.97, v / 0.03) : v < 0.56 ? 0.97 : v < 0.64 ? mix(0.97, 1.16, ease(v, 0.56, 0.64)) : 1.16 * Math.sqrt(Math.max(0, 1 - ((v - 0.64) / 0.36) ** 2.6)));
 Object.assign(KIND, { bread: { w: 232, h: 640, prof: slice, eye: 0.60, er: 74, gap: 78, mouth: 0.335 }, oldloaf: { w: 226, h: 600, prof: slice, eye: 0.60, er: 72, gap: 76, mouth: 0.335 } });
 const LOAF = { fresh: ['#ffe6b0', '#f0c67c', '#fffbe8'], old: ['#dccfb4', '#b9a88a', '#efe7d2'], toast: ['#f5b75a', '#d98a2c', '#ffe09c'], ice: ['#cdeaff', '#93c3ea', '#ffffff'] };
@@ -48,17 +49,16 @@ function strands(t, k, a) {
 }
 
 const LIST = [
-  ['look', 0, function look(t, q) {
-    const l = L(0), m = part(0);
-    camera(1.10 + 0.07 * q, 540, 870, () => {
+  ['look', 0, function look(t) { // one picture: her and the mirror, then who she is asking
+    const l = L(0), m = part(0), n = L(1), e = over(1), back = ease(t, over(0) - 0.10, n + 0.10);
+    camera(mix(1.16, 0.96, back), mix(300, 560, back), 890, () => {
       now('old'); LOOK.set('spa', t);
-      const b = actor('bread', t, [[0, { ...BREAD, turban: 1, lid: 0.55, lx: 0.7, smile: 0.7, rot: -0.05, rh: [1.42, 0.62], rg: 'fist', lh: [-1.0, 0.92] }], [l, { lx: -0.1, lid: 0.35, br: 0.8, rot: 0.06, bend: 0.05 }], [m(0.6), { smile: 1.0, lid: 0.5 }]]);
-      const [x, y] = b.at(...b.p.rh); mirror(x + 20, y - 120, 0.12); G.save(); G.translate(x, y + 10); LOOK.hand('fist', t); G.restore(); crumbs(540, 760, t, 5);
+      place(300, 1190, 0.88, () => {
+        const b = actor('bread', t, [[0, { ...BREAD, turban: 1, lid: 0.55, lx: -0.7, smile: 0.7, rot: 0.05, lh: [-1.30, 0.62], lg: 'fist', rh: [1.0, 0.92] }], [l, { lx: 0.1, lid: 0.35, br: 0.8, rot: -0.05, bend: -0.05 }], [m(0.6), { smile: 1.0, lid: 0.5 }], [over(0) + 0.05, { lx: 0.9, lid: 0.35, rot: 0.04, bend: 0.03 }], [e + 0.05, { smile: -0.2, lid: 0.1, bh: 0.5 }]]);
+        const [x, y] = b.at(...b.p.lh); mirror(x - 20, y - 120, -0.12); G.save(); G.translate(x, y + 10); G.scale(-1, 1); LOOK.hand('fist', t); G.restore(); crumbs(540, 760, t, 5);
+      });
+      place(mix(1500, 850, back), 1200, 0.88, () => actor('pip', t, [[0, { ...PIP, lid: 0.30, lx: -0.8, smile: 0, lh: [-0.95, 0.1], rh: [0.95, 0.1] }], [n, { lid: 0.48, smile: -0.2 }], [e, { lid: 0.42 }]]));
     });
-  }],
-  ['old', () => L(1) - 0.14, function old(t, q) {
-    const l = L(1), e = over(1);
-    camera(1.18 + 0.05 * q, 540, 850, () => { LOOK.set('pip', t); actor('pip', t, [[l - 0.3, { ...PIP, lid: 0.30, smile: 0, lh: [-0.95, 0.1], rh: [0.95, 0.1] }], [l, { lid: 0.48, smile: -0.2 }], [e, { lid: 0.42 }]]); });
   }],
   ['night', () => L(2) - 0.05, function night(t) {
     const l = L(2), m = part(2);
@@ -111,7 +111,7 @@ const LIST = [
   }],
   ['toaster', () => L(12) - 0.05, function toaster(t, q) {
     const l = L(12), m = part(12);
-    camera(1.10, 540, 870, () => { LOOK.set('chop', t); place(420, 1190, 1.0, () => actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.12, bh: 0.6, mw: 1.35, loud: 1.35, lh: [-1.4, 0.9], rh: [1.2, 0.4] }], [m(0.4), { rot: 0.14, bend: 0.10, lx: 0.9, rh: [1.55, 0.45], rg: 'point' }]])); place(980, 1240, 0.42, () => { toasterBack(); toasterFront(t, 0); }); }, 6, t);
+    camera(0.98, 620, 870, () => { LOOK.set('chop', t); place(420, 1190, 1.0, () => actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.12, bh: 0.6, mw: 1.35, loud: 1.35, lh: [-1.4, 0.9], rh: [1.2, 0.4] }], [m(0.4), { rot: 0.14, bend: 0.10, lx: 0.9, rh: [1.55, 0.45], rg: 'point' }]])); place(980, 1240, 0.42, () => { toasterBack(); toasterFront(t, 0); }); }, 6, t);
   }],
   ['what', () => L(13) - 0.04, function what(t, q) {
     const l = L(13); lost = 0;
@@ -136,11 +136,11 @@ const LIST = [
   }],
   ['backin', () => L(17) - 0.05, function backIn(t, q) {
     const l = L(17), m = part(17);
-    camera(1.06 + 0.08 * q, 540, 880, () => { now('old'); LOOK.set('chop', t); place(850, 1290, 0.60, () => { toasterBack(); toasterFront(t, 0); }); place(400, 1210, 0.98, () => actor('bread', t, [[l - 0.2, { ...BREAD }], [l, { rot: 0.16, bend: 0.12, sq: 0.10, lid: 0, bh: 0.7, ba: 0.5, mw: 1.4, loud: 1.35, smile: -0.9, lx: 0.9, lh: [-1.2, 0.9], rh: [1.55, 0.42] }], [m(0.5), { rot: 0.24, sq: 0.14, rh: [1.6, 0.55] }]])); crumbs(430, 700, t, 9); }, 8, t);
+    camera(0.96 + 0.08 * q, 560, 880, () => { now('old'); LOOK.set('chop', t); place(850, 1290, 0.60, () => { toasterBack(); toasterFront(t, 0); }); place(400, 1210, 0.98, () => actor('bread', t, [[l - 0.2, { ...BREAD }], [l, { rot: 0.16, bend: 0.12, sq: 0.10, lid: 0, bh: 0.7, ba: 0.5, mw: 1.4, loud: 1.35, smile: -0.9, lx: 0.9, lh: [-1.2, 0.9], rh: [1.55, 0.42] }], [m(0.5), { rot: 0.24, sq: 0.14, rh: [1.6, 0.55] }]])); crumbs(430, 700, t, 9); }, 8, t);
   }],
   ['listen', () => L(18) - 0.05, function listen(t, q) {
     const l = L(18), m = part(18), two = t > m(0.58);
-    camera(1.04 + 0.04 * q, 540, 880, () => { LOOK.set('pip', t); place(two ? 330 : 330, 1210, 0.92, () => actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.12, mw: 1.3, loud: 1.25, lh: [-1.4, 0.85], rh: [1.4, 0.85] }], [m(0.18), { lx: 0.7, rh: [1.42, 0.60], rg: 'point', lh: [-1.0, 0.2] }], [m(0.58), { rh: [1.45, 0.42] }]])); });
+    camera(0.98 + 0.04 * q, 560, 880, () => { LOOK.set('pip', t); place(two ? 330 : 330, 1210, 0.92, () => actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.12, mw: 1.3, loud: 1.25, lh: [-1.4, 0.85], rh: [1.4, 0.85] }], [m(0.18), { lx: 0.7, rh: [1.42, 0.60], rg: 'point', lh: [-1.0, 0.2] }], [m(0.58), { rh: [1.45, 0.42] }]])); });
     const card = (y, a, c, big, small) => { if (t < a) return; const k = snap(t - a); G.save(); G.translate(765, y); G.rotate(-0.03); G.scale(k, k); box(-265, -140, 530, 280, 36, INK, 0); box(-275, -152, 530, 280, 36, c, LINE); say(big, -10, -30, 104, '#fff', 'Lilita', 30); say(small, -10, 78, 92, '#fff', 'Caveat'); G.restore(); };
     card(480, m(0.22), '#ff8a3d', 'COUNTER', 'a few days'); card(830, m(0.60), '#3f8cff', 'FREEZER', 'longer');
   }],
@@ -169,7 +169,7 @@ const LIST = [
   }],
   ['oldloaf', () => over(23) + 0.16, function theOldLoaf(t, q, s) {
     const l = L(24), e = over(24), k = ease(t, s + 0.10, s + 0.55);
-    camera(mix(1.0, 1.12, q), 540, 880, () => { fridge(t, 1); snow(t); now('ice'); place(200, 1190, 0.80, () => actor('bread', t, [[0, { ...BREAD, lid: 0.02, smile: 0.9, bh: 0.7, lx: 0.9, lh: [-1.2, 0.2], rh: [1.2, 0.2] }]], { sq: 0, rot: 0 })); now('old'); place(mix(1500, 730, k), 1190, 0.94, () => actor('oldloaf', t, [[s - 0.2, { x: 540, y: 1190, lid: 0.45, ba: 0.3, smile: -0.2, lx: -0.6, rot: -0.08, lh: [-1.2, 0.3], rh: [1.3, 0.2] }], [l, { lid: 0.25, bh: 0.5, lx: 0, lh: [-1.35, 0.55], rot: 0.04 }], [e, { lid: 0.1, smile: 0.4 }]])); });
+    camera(mix(0.90, 1.02, q), 560, 880, () => { fridge(t, 1); snow(t); now('ice'); place(200, 1190, 0.80, () => actor('bread', t, [[0, { ...BREAD, lid: 0.02, smile: 0.9, bh: 0.7, lx: 0.9, lh: [-1.2, 0.2], rh: [1.2, 0.2] }]], { sq: 0, rot: 0 })); now('old'); place(mix(1500, 730, k), 1190, 0.94, () => actor('oldloaf', t, [[s - 0.2, { x: 540, y: 1190, lid: 0.45, ba: 0.3, smile: -0.2, lx: -0.6, rot: -0.08, lh: [-1.2, 0.3], rh: [1.3, 0.2] }], [l, { lid: 0.25, bh: 0.5, lx: 0, lh: [-1.35, 0.55], rot: 0.04 }], [e, { lid: 0.1, smile: 0.4 }]])); });
   }],
   ['no', () => L(25) - 0.32, function no(t, q, s) { // the door stays shut. Somebody in there would like to discuss it
     const l = L(25), e = over(25), knock = [e + 0.55, e + 0.80].reduce((k, a) => k + spring(t - a, 1, 40, 14), 0);

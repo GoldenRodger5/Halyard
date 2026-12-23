@@ -2,7 +2,8 @@
  * The Eggnog, in the bold cartoon. Pip is on the guest list. It is not a guest list.
  * Poses hang off spoken lines (`L(n)`, plus seconds). Words and silences are in scene3d/xmas_01.py.
  */
-/* global from props.js and the rig: LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, mouthOf, rnd, snap, spring */
+/* global ZOOM:writable, PACE:writable, LEAD:writable, from props.js and the rig: pearls, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, mouthOf, rnd, snap, spring */
+ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
 
 // ── The guests ────────────────────────────────────────────────────────────
 
@@ -27,7 +28,7 @@ Object.assign(LOOK.over, {
   bourbon(b) { pin(b, 0.11 * b.p.lx, 0.325, () => { for (const s of [-1, 1]) { G.beginPath(); G.moveTo(0, -12); G.quadraticCurveTo(s * 60, -34, s * 112, 6); G.quadraticCurveTo(s * 128, 22, s * 134, -8); G.quadraticCurveTo(s * 136, 46, s * 80, 40); G.quadraticCurveTo(s * 30, 36, 0, 14); G.closePath(); G.fillStyle = '#3a1d10'; G.fill(); line(8); } }); },
   sal(b, t) { partyHat(b, '#ff4d9d', '#ffd84d', 0.955, 0.86); if (b.p.ring) wrap(b, 0.02, 0.17, '#ff5d73'); void t; },
   bruno(b) { if (b.p.towel) { pin(b, 0, 0.90, () => { oval(0, -20, 150, 70); G.fillStyle = '#fff'; G.fill(); line(LINE); G.beginPath(); G.arc(16, -34, 40, 0.3, 5.4); line(LINE - 3); }); } else partyHat(b, '#3f8cff', '#ffd84d'); },
-  pearl(b) { partyHat(b, '#e8403a', '#fff'); }, blue(b) { partyHat(b, '#ff8f2b', '#fff'); }, speck(b) { partyHat(b, '#1fa873', '#ffd84d'); }, dot(b) { partyHat(b, '#8a4bc0', '#ff8fb8'); },
+  pearl(b) { pearls(b); partyHat(b, '#e8403a', '#fff'); }, blue(b) { partyHat(b, '#ff8f2b', '#fff'); }, speck(b) { partyHat(b, '#1fa873', '#ffd84d'); }, dot(b) { partyHat(b, '#8a4bc0', '#ff8fb8'); },
 });
 
 // ── The room, dressed for the night ───────────────────────────────────────
@@ -55,7 +56,7 @@ const MENU = ['cream', 'sugar', 'nutmeg', 'bourbon', '6 EGGS'];
 
 /** Everybody else from the carton, all very pleased to be here. */
 function friends(t, s, mood = 'party') {
-  const row = [['blue', 105, 1090, 0.60], ['speck', 905, 1080, 0.62], ['dot', 300, 1130, 0.68], ['bruno', 760, 1140, 0.72]];
+  const row = [['blue', 130, 1090, 0.58], ['speck', 905, 1080, 0.62], ['dot', 300, 1130, 0.68], ['bruno', 760, 1140, 0.72]];
   for (const [i, [who, x, y, k]] of row.entries()) {
     const hop = mood === 'party' ? 44 * Math.abs(Math.sin(t * (6.5 + i * 0.5) + i * 1.3)) : 0;
     place(x, y - hop, k, () => actor(who, t, [[s - 1, { ...PIP, smile: mood === 'party' ? 1.2 : -0.7, bh: 0.5, lid: mood === 'party' ? 0.05 : 0, ba: mood === 'party' ? 0 : 0.5, lh: [-1.35, 0.95], rh: [1.35, 0.95 + 0.0 * i] }]], { rot: mood === 'party' ? 0.12 * Math.sin(t * 6.5 + i) : 0, ra: 0.4 * Math.sin(t * 13 + i), la: 0.4 * Math.sin(t * 13 + i + 1) }));
@@ -64,31 +65,26 @@ function friends(t, s, mood = 'party') {
 
 // ── The scenes ────────────────────────────────────────────────────────────
 const LIST = [
-  ['guest', 0, function guest(t, q) {
-    const m = part(0);
-    camera(1.10 + 0.05 * q, 540, 850, () => {
+  ['guest', 0, function guest(t) { // one picture: him and his list, then who he is showing it to
+    const m = part(0), l = L(1), n = part(1), back = ease(t, over(0) - 0.15, l + 0.20);
+    camera(mix(1.12, 0.96, back), mix(330, 520, back), 870, () => {
       room('green', t);
-      const b = actor('pip', t, [
-        [0, { ...PIP, x: 420, sq: -0.06, lid: 0, bh: 0.8, smile: 1.1, lh: [-1.15, 0.30], rh: [1.0, 0.48] }],
-        [L(0) - 0.04, { sq: 0.12, mw: 1.3, loud: 1.25, smile: 1.2, rh: [1.18, 0.62], lh: [-1.5, 0.95], rot: -0.06 }],
-        [m(0.48), { sq: 0.02, rot: 0.10, bend: 0.08, lx: 0.7, lh: [-1.45, 0.65], lg: 'fist' }],
-        [m(0.86), { sq: 0.10, rot: -0.05, lx: 0.1, lh: [-1.5, 1.0] }],
+      place(385, 1190, 0.86, () => { const b = actor('pip', t, [
+        [0, { ...PIP, y: 1080, floor: 1190, sq: -0.04, lid: 0, bh: 0.8, smile: 1.1, lh: [-1.10, 0.42], rh: [1.15, 0.30] }],
+        [L(0) - 0.04, { sq: 0.10, mw: 1.3, loud: 1.25, smile: 1.2, lh: [-1.20, 0.60], rh: [1.4, 0.90], rot: 0.05 }],
+        [m(0.55), { sq: 0.02, rot: -0.05, lx: -0.5, rh: [1.2, 0.60], rg: 'fist' }],
+        [over(0) + 0.05, { rot: 0.03, lx: 0.9, rg: 'open', rh: [1.0, 0.18] }],
+        [n(0.90), { bh: 0.3, smile: 0.2, lid: 0.15 }],
       ]);
-      const [x, y] = b.at(1.18, 0.62); list(x + 90, y + 30, 0.10 + b.p.rot, 0.58, ['cream', 'sugar', '6 EGGS'], 'XMAS PARTY', 0, 2);
-      G.save(); G.translate(x - 20, y + 10); LOOK.hand('fist', t); G.restore();
-    }, 4 * (mouthOf(t, 'pip') > 0.6), t);
-  }],
-  ['honey', () => L(1) - 0.06, function honey(t, q) {
-    const l = L(1), m = part(1);
-    camera(1.12 + 0.05 * q, 540, 850, () => {
-      room('red', t);
-      actor('milk', t, [
-        [l - 0.3, { x: 540, ...FRONT, lid: 0.98, smile: 0.1, rot: 0.05, ...HIP }],
-        [l + 0.02, { lid: 0.50, ba: 0.25, rot: -0.07, lx: -0.2, rh: [1.42, 0.38], rg: 'open' }],
-        [m(0.38), { lid: 0.98, rot: 0, smile: -0.1 }],
-        [m(0.48), { lid: 0.42, lx: 0.5, rot: 0.08, bend: 0.06, rh: [1.42, 0.62], ra: 0.4, br: 0.7 }],
-        [m(0.92), { lidB: 0.30, smile: 0.2, rh: [1.18, 0.12], rg: 'hip', ra: 0 }],
-      ]);
+      const [x, y] = b.at(...b.p.lh); list(x - 90, y + 30, -0.08 + b.p.rot, 0.56, ['cream', 'sugar', '6 EGGS'], 'XMAS PARTY', 0, 2);
+      G.save(); G.translate(x + 20, y + 10); G.scale(-1, 1); LOOK.hand('fist', t); G.restore(); });
+      place(mix(1500, 880, back), 1190, 0.86, () => actor('milk', t, [
+        [0, { x: 540, ...FRONT, lid: 0.45, lx: -0.8, smile: 0.1, rot: 0.03, ...HIP }],
+        [l + 0.02, { lid: 0.50, ba: 0.25, rot: -0.05 }],
+        [n(0.38), { lid: 0.98, smile: -0.1 }],
+        [n(0.48), { lid: 0.42, lx: -0.9, rot: -0.07, lh: [-1.40, 0.50], lg: 'open', br: 0.7 }],
+        [n(0.92), { lidB: 0.30, smile: 0.2, lh: [-1.18, 0.12], lg: 'hip' }],
+      ]));
     });
   }],
   ['six', () => L(2) - 0.04, function six(t, q) {
@@ -118,7 +114,7 @@ const LIST = [
   }],
   ['five', () => over(3) + 0.10, function five(t, q, s) {
     const l = L(4), turn = s + 0.30;
-    camera(1.02 + 0.06 * q, 540, 880, () => {
+    camera(0.94 + 0.06 * q, 540, 880, () => {
       room('gold', t); friends(t, s); confetti(t, s, 16);
       actor('pip', t, [
         [s - 0.2, { x: 540, y: 1250, floor: 1370, lid: 0.1, smile: 0.1, lh: [-1.0, 0.1], rh: [1.0, 0.1] }],
@@ -426,7 +422,7 @@ const LIST = [
   }],
   ['another', () => L(28) - 0.18, function another(t, q, s) {
     const l = L(28), m = part(28), e = over(28);
-    camera(1.04 + 0.05 * q, 540, 870, () => {
+    camera(0.98 + 0.05 * q, 550, 870, () => {
       room('gold', t); confetti(t, s, 20);
       place(180, 1100, 0.58, () => actor('blue', t, [[0, { ...PIP, smile: 1.2, lh: [-1.3, 0.9], rh: [1.3, 0.9] }]], { rot: 0.12 * Math.sin(t * 7) }));
       place(930, 1100, 0.58, () => actor('dot', t, [[0, { ...PIP, smile: 1.2, lh: [-1.3, 0.9], rh: [1.3, 0.9] }]], { rot: 0.12 * Math.sin(t * 7 + 2) }));

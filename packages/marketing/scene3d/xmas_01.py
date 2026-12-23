@@ -7,7 +7,7 @@ from drawn import film
 
 FPS = 24
 TITLE = 'The Eggnog'
-LINES, SHOTS, NOTES, END, cut, say = film('xmas_01')
+LINES, SHOTS, NOTES, END, cut, say = film('xmas_01', start=0.45, calm=True)
 PUNCH = set()
 
 TRACK, TRACK_FROM = 'joy-to-the-world', 19.0  # an old carol over a lazy beat, from where the beat is in

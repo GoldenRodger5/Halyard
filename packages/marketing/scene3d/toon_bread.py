@@ -6,7 +6,7 @@ from drawn import film
 
 FPS = 24
 TITLE = 'The Bread'
-LINES, SHOTS, NOTES, END, cut, say = film('toon_bread')
+LINES, SHOTS, NOTES, END, cut, say = film('toon_bread', start=0.45, calm=True)
 PUNCH = set()
 
 TRACK, TRACK_FROM = 'enby', 12.0

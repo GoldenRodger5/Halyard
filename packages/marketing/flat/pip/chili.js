@@ -2,7 +2,8 @@
  * The Chili, in the bold cartoon. Everybody agrees that he is hot. Pip would like to see some proof.
  * Needs props.js. Words and silences are in scene3d/toon_chili.lines.json, facts in facts/pip-st2-chili.md.
  */
-/* global LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, box, say, place, pin, rays, note, drops, PIP, HIP, roll */
+/* global ZOOM:writable, PACE:writable, LEAD:writable, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, box, say, place, pin, rays, note, drops, PIP, HIP, roll */
+ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
 const pod = (v) => (v < 0.80 ? 0.20 + 0.86 * Math.pow(v / 0.80, 0.62) : 1.06 * Math.sqrt(Math.max(0, 1 - ((v - 0.80) / 0.20) ** 2.4)));
 Object.assign(KIND, {
   chili: { w: 200, h: 830, prof: pod, eye: 0.70, er: 72, gap: 74, mouth: 0.51, feet: 1 },
@@ -47,17 +48,18 @@ const MILK = { x: 540, y: 1190, lid: 0.42, smile: 0.4, lh: [-1.25, 0.24], rh: [1
 const minis = (x, y, label, c, a = 0) => { G.save(); G.translate(x, y); G.rotate(a); poly([[-80, -90], [80, -90], [56, -160], [-56, -160]], '#fff'); G.beginPath(); G.moveTo(-80, -90); G.lineTo(-56, -160); G.lineTo(56, -160); G.lineTo(80, -90); line(LINE - 2); box(-56, -186, 112, 30, 6, '#fff', LINE - 2); box(-80, -90, 160, 230, 10, '#fff', LINE); box(-78, -20, 156, 90, 0, c, 0); say(label, 0, 46, label.length > 4 ? 56 : 68, '#fff'); G.restore(); };
 
 const LIST = [
-  ['whois', 0, function whoIsThat(t, q) {
-    const l = L(0), m = part(0);
-    camera(1.10 + 0.08 * q, 540, 880, () => { LOOK.set('sultry', t); actor('pearl', t, [[0, { ...PIP, y: 1190, lid: 0.1, lx: 0.7, smile: 0.6 }], [l + 0.02, { sq: 0.13, mw: 1.3, loud: 1.3, bh: 1, love: 1, lh: [-0.98, 0.42], rh: [0.98, 0.42] }], [m(0.6), { rot: 0.08 }]], { love: t > l + 0.05 ? 1 : 0 }); for (let i = 0; i < 6; i++) heart(90 + i * 180, 900 - ((t * 260 + i * 190) % 900), 26 + 6 * (i % 3)); });
-  }],
-  ['sohot', () => L(1) - 0.08, function soHot(t, q) {
-    const l = L(1);
-    camera(1.12 + 0.05 * q, 540, 870, () => { LOOK.set('sultry', t); place(260, 1210, 0.78, () => actor('pearl', t, [[l - 0.2, { ...PIP, y: 1190, lx: 0.8, love: 1, lh: [-0.6, 0.2], rh: [0.9, 0.42] }]], { love: 1 })); place(730, 1210, 0.96, () => actor('bruno', t, [[l - 0.2, { ...PIP, love: 1, smile: 0.9, lh: [-1.0, 0.40], rh: [1.0, 0.40] }], [l, { rot: -0.10, bh: 0.7, br: 0.5 }]], { love: 1 })); });
+  ['whois', 0, function whoIsThat(t) { // one picture: her, then who else is staring
+    const l = L(0), m = part(0), n = L(1), back = ease(t, over(0) - 0.10, n + 0.15);
+    camera(mix(1.18, 1.0, back), mix(300, 540, back), 890, () => {
+      LOOK.set('sultry', t);
+      place(290, 1200, 0.88, () => actor('pearl', t, [[0, { ...PIP, y: 1190, lid: 0.1, lx: 0.7, smile: 0.6 }], [l + 0.02, { sq: 0.12, mw: 1.3, loud: 1.3, bh: 1, love: 1, lh: [-0.98, 0.42], rh: [0.98, 0.42] }], [m(0.6), { rot: 0.07 }], [n, { lh: [-0.6, 0.2], rh: [0.9, 0.36], rot: 0 }]], { love: t > l + 0.05 ? 1 : 0 }));
+      place(mix(1500, 810, back), 1210, 0.94, () => actor('bruno', t, [[0, { ...PIP, y: 1190, love: 1, smile: 0.9, lh: [-1.0, 0.36], rh: [1.0, 0.36] }], [n, { rot: -0.08, bh: 0.7, br: 0.5 }]], { love: 1 }));
+      for (let i = 0; i < 6; i++) heart(90 + i * 180, 900 - ((t * 200 + i * 190) % 900), 26 + 6 * (i % 3));
+    });
   }],
   ['iknow', () => L(2) - 0.34, function iKnow(t, q, s) { // the entrance
     const l = L(2);
-    camera(1.10, 560, mix(1080, 800, ease(t, s, l + 0.05)), () => { LOOK.set('sultry', t); rays(540, 800, t * 0.5, '#c22a6e', '#a01f5c'); for (const x of [130, 330, 760, 960]) flame(x, 1190, 0.7 + 0.2 * Math.sin(t * 9 + x), t); actor('chili', t, [[s, { ...SMOOTH, lid: 0.8 }], [l, { lid: 0.46, rot: 0.05 }], [over(2) - 0.1, { lid: 0.62 }]]); });
+    camera(1.04, 560, mix(1080, 800, ease(t, s, l + 0.05)), () => { LOOK.set('sultry', t); rays(540, 800, t * 0.5, '#c22a6e', '#a01f5c'); for (const x of [130, 560, 760, 960]) flame(x, 1190, 0.7 + 0.2 * Math.sin(t * 9 + x), t); actor('chili', t, [[s, { ...SMOOTH, lid: 0.8 }], [l, { lid: 0.46, rot: 0.05 }], [over(2) - 0.1, { lid: 0.62 }]]); });
   }],
   ['pepper', () => L(3) - 0.04, function heIsAPepper(t) {
     const l = L(3); camera(1.22, 540, 850, () => { LOOK.set('pip', t); actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.12, ba: -0.35, mw: 1.35, loud: 1.35, smile: -0.5, lx: 0.8, rh: [1.55, 0.52], rg: 'point', lh: [-1.2, 0.8] }]]); }, 6, t);
@@ -72,7 +74,7 @@ const LIST = [
   }],
   ['bite', () => over(5) + 0.04, function bite(t, q, s) { // and takes one
     const l = L(6), k = snap(t - s), gone = t > s + 0.20;
-    camera(1.10 + 0.04 * q, 540, 860, () => { LOOK.set('pip', t); place(850, 1210, 0.94, () => { actor('chili', t, [[s, { ...SMOOTH, lx: -0.7, lh: [-1.2, 0.3] }], [s + 0.2, { lid: 0.1, bh: 0.6 }], [l, { lid: 0.55, bh: 0 }]]); if (gone) { for (const [x, y] of [[372, 700], [362, 760], [380, 640]]) { oval(x, y, 44, 40); G.fillStyle = WALL.pip[0]; G.fill(); } G.beginPath(); G.arc(372, 700, 46, -1.2, 1.2); line(LINE); } });
+    camera(0.90 + 0.04 * q, 590, 860, () => { LOOK.set('pip', t); place(850, 1210, 0.94, () => { actor('chili', t, [[s, { ...SMOOTH, lx: -0.7, lh: [-1.2, 0.3] }], [s + 0.2, { lid: 0.1, bh: 0.6 }], [l, { lid: 0.55, bh: 0 }]]); if (gone) { for (const [x, y] of [[372, 700], [362, 760], [380, 640]]) { oval(x, y, 44, 40); G.fillStyle = WALL.pip[0]; G.fill(); } G.beginPath(); G.arc(372, 700, 46, -1.2, 1.2); line(LINE); } });
       place(mix(180, 330, gone ? 1 - ease(t, s + 0.24, s + 0.4) : k), 1210, 0.94, () => actor('pip', t, [[s, { ...PIP, lx: 0.8, rot: 0.1, mw: 1.5, loud: 1, bend: 0.2 }], [s + 0.2, { rot: 0, bend: 0, mw: 0.6, smile: 0.9, lid: 0.3 }], [l, { mw: 1, lid: 0.45, rot: -0.05, lx: 0, rh: [1.4, 0.55] }]])); if (gone) say('CHOMP', 470, 420, 150 * snap(t - s - 0.2) * clamp((s + 0.62 - t) * 6), '#fff', 'Lilita', 50); });
   }],
   ['uhoh', () => L(6) + 0.55 * (over(6) - L(6)), function uhOh(t, q, s) { // the moment it arrives
@@ -81,7 +83,7 @@ const LIST = [
   }],
   ['water', () => L(7) - 0.05, function waterWaterWater(t, q) {
     const l = L(7), m = part(7);
-    camera(1.04 + 0.05 * q, 540, 880, () => { LOOK.set('hell', t); rays(540, 850, t * 3, '#ff7a26', '#f0400f'); fires(t, 1260, 1.1); const b = burning(t, 1, [[l - 0.2, { ...PIP }], [l, { sq: 0.15, mw: 1.45, loud: 1.5, tear: 0.7, smile: -0.8, bh: 1, lh: [-1.6, 1.0], rh: [1.6, 1.0] }], [m(0.34), { x: 420, rot: -0.16, lh: [-1.7, 0.6], rh: [1.4, 1.2] }], [m(0.67), { x: 660, rot: 0.16, lh: [-1.4, 1.2], rh: [1.7, 0.6] }]]); breathOfFire(b, t); }, 16, t);
+    camera(0.98 + 0.05 * q, 540, 880, () => { LOOK.set('hell', t); rays(540, 850, t * 3, '#ff7a26', '#f0400f'); fires(t, 1260, 1.1); const b = burning(t, 1, [[l - 0.2, { ...PIP }], [l, { sq: 0.15, mw: 1.45, loud: 1.5, tear: 0.7, smile: -0.8, bh: 1, lh: [-1.6, 1.0], rh: [1.6, 1.0] }], [m(0.34), { x: 420, rot: -0.16, lh: [-1.7, 0.6], rh: [1.4, 1.2] }], [m(0.67), { x: 660, rot: 0.16, lh: [-1.4, 1.2], rh: [1.7, 0.6] }]]); breathOfFire(b, t); }, 16, t);
   }],
   ['told', () => L(8) - 0.05, function iDidTellYou(t, q) {
     const l = L(8); camera(1.16 + 0.06 * q, 560, 800, () => { LOOK.set('sultry', t); actor('chili', t, [[l - 0.3, { ...SMOOTH, lx: -0.6 }], [l, { lx: 0, lid: 0.56, rot: 0.05, rh: [1.5, 0.5] }]]); });
@@ -128,26 +130,26 @@ const LIST = [
   }],
   ['leans', () => L(18) - 0.08, function heLeansOnIt(t, q) {
     const l = L(18), m = part(18), on = t > m(0.42);
-    camera(1.06 + 0.05 * q, 560, 860, () => { mouthRoom(t, on); alarm(270, 640, t, on, 1.2); place(on ? 640 : 760, 1240, 0.92, () => actor('chili', t, [[l - 0.3, { ...SMOOTH, lh: [-1.2, 0.4], lg: 'open' }], [m(0.42), { rot: -0.17, lh: [-1.85, 0.66], lid: 0.55 }]])); if (on) say('BEEEEP', 640, 300, 170 * snap(t - m(0.42)), '#fff', 'Lilita', 54); }, on ? 7 : 0, t);
+    camera(0.98 + 0.05 * q, 600, 860, () => { mouthRoom(t, on); alarm(270, 640, t, on, 1.2); place(on ? 640 : 760, 1240, 0.92, () => actor('chili', t, [[l - 0.3, { ...SMOOTH, lh: [-1.2, 0.4], lg: 'open' }], [m(0.42), { rot: -0.17, lh: [-1.85, 0.66], lid: 0.55 }]])); if (on) say('BEEEEP', 640, 300, 170 * snap(t - m(0.42)), '#fff', 'Lilita', 54); }, on ? 7 : 0, t);
   }],
   ['everything', () => L(19) - 0.10, function iLeanOnEverything(t, q) {
-    const l = L(19); camera(1.10 + 0.06 * q, 520, 830, () => { mouthRoom(t, false); alarm(60, 700, t, false, 0.9); place(640, 1230, 0.98, () => actor('chili', t, [[l - 0.3, { ...SMOOTH, rot: -0.17, lh: [-1.85, 0.62], lg: 'open' }], [l, { lid: 0.44, br: 1 }], [over(19) - 0.1, { lid: 0.62 }]])); });
+    const l = L(19); camera(1.00 + 0.06 * q, 480, 830, () => { mouthRoom(t, false); alarm(60, 700, t, false, 0.9); place(640, 1230, 0.98, () => actor('chili', t, [[l - 0.3, { ...SMOOTH, rot: -0.17, lh: [-1.85, 0.62], lg: 'open' }], [l, { lid: 0.44, br: 1 }], [over(19) - 0.1, { lid: 0.62 }]])); });
   }],
   ['noteven', () => L(20) - 0.05, function notEvenHot(t, q) {
     const l = L(20), m = part(20);
-    camera(1.06 + 0.05 * q, 540, 870, () => { LOOK.set('chop', t); place(800, 1210, 0.88, () => actor('chili', t, [[l - 0.3, { ...SMOOTH, lx: -0.4 }], [m(0.7), { lid: 0.2, bh: 0.5, smile: 0 }]])); place(280, 1210, 0.96, () => actor('pip', t, [[l - 0.2, { ...PIP, lx: 0.8 }], [l, { sq: 0.12, mw: 1.35, loud: 1.35, ba: -0.35, rh: [1.6, 0.60], rg: 'point', lh: [-1.4, 0.9] }], [m(0.6), { rot: 0.09, lx: 0 }]])); }, 6, t);
+    camera(0.90 + 0.05 * q, 560, 870, () => { LOOK.set('chop', t); place(800, 1210, 0.88, () => actor('chili', t, [[l - 0.3, { ...SMOOTH, lx: -0.4 }], [m(0.7), { lid: 0.2, bh: 0.5, smile: 0 }]])); place(280, 1210, 0.96, () => actor('pip', t, [[l - 0.2, { ...PIP, lx: 0.8 }], [l, { sq: 0.12, mw: 1.35, loud: 1.35, ba: -0.35, rh: [1.6, 0.60], rg: 'point', lh: [-1.4, 0.9] }], [m(0.6), { rot: 0.09, lx: 0 }]])); }, 6, t);
     note(['actual fire: none'], t, m(0.55), 540, 280);
   }],
   ['charisma', () => L(21) - 0.10, function charisma(t, q) {
-    const l = L(21); camera(1.14 + 0.12 * q, 560, 790, () => { LOOK.set('sultry', t); rays(540, 800, t * 0.5, '#c22a6e', '#a01f5c'); for (let i = 0; i < 5; i++) heart(110 + i * 215, 560 - ((t * 150 + i * 170) % 560) + 200, 26 + 7 * (i % 3)); actor('chili', t, [[l - 0.3, { ...SMOOTH }], [l, { rot: -0.05, br: 1 }], [over(21) - 0.05, { lid: 0.74 }], [over(21) + 0.05, { lid: 0.46 }]]); });
+    const l = L(21); camera(1.08 + 0.12 * q, 570, 790, () => { LOOK.set('sultry', t); rays(540, 800, t * 0.5, '#c22a6e', '#a01f5c'); for (let i = 0; i < 5; i++) heart(110 + i * 215, 560 - ((t * 150 + i * 170) % 560) + 200, 26 + 7 * (i % 3)); actor('chili', t, [[l - 0.3, { ...SMOOTH }], [l, { rot: -0.05, br: 1 }], [over(21) - 0.05, { lid: 0.74 }], [over(21) + 0.05, { lid: 0.46 }]]); });
   }],
   ['chill', () => L(22) - 0.14, function wayMoreChill(t, q, s) {
     const l = L(22), m = part(22); camera(1.10 + 0.05 * q, 540, 820, () => { LOOK.set('mint', t); actor('shishito', t, [[s - 0.2, { ...SMOOTH, bend: -0.06, lid: 0.45 }], [l, { rh: [1.6, 0.60], lh: [-1.6, 0.60], lg: 'open' }], [m(0.5), { rot: -0.05, rh: [1.4, 0.3], lx: 0.8 }]]); });
-    note(['a shishito pepper'], t, s + 0.2, 300, 290);
+    note(['a shishito pepper'], t, s + 0.2, 400, 290);
   }],
   ['goodness', () => L(23) - 0.05, function thankGoodness(t, q) {
     const l = L(23), e = over(23);
-    camera(1.10 + 0.05 * q, 540, 860, () => { LOOK.set('mint', t); place(840, 1210, 0.86, () => actor('shishito', t, [[l - 0.2, { ...SMOOTH, bend: -0.06, lx: -0.5 }]])); place(300, 1210, 0.96, () => actor('pip', t, [[l - 0.2, { ...PIP }], [l, { lid: 0.7, smile: 1, sq: -0.05, lx: 0.3 }], [e - 0.12, { mw: 1.5, rot: 0.14, lx: 0.9, lid: 0.3, bend: 0.12 }]])); if (t > e - 0.10) say('CHOMP', 470, 380, 140 * snap(t - e + 0.10), '#fff', 'Lilita', 48); });
+    camera(0.92 + 0.05 * q, 590, 860, () => { LOOK.set('mint', t); place(840, 1210, 0.86, () => actor('shishito', t, [[l - 0.2, { ...SMOOTH, bend: -0.06, lx: -0.5 }]])); place(300, 1210, 0.96, () => actor('pip', t, [[l - 0.2, { ...PIP }], [l, { lid: 0.7, smile: 1, sq: -0.05, lx: 0.3 }], [e - 0.12, { mw: 1.5, rot: 0.14, lx: 0.9, lid: 0.3, bend: 0.12 }]])); if (t > e - 0.10) say('CHOMP', 470, 380, 140 * snap(t - e + 0.10), '#fff', 'Lilita', 48); });
   }],
   ['nine', () => L(24) - 0.08, function nineTimes(t, q) { // ten little dots, and one of them is not little
     const l = L(24), m = part(24);

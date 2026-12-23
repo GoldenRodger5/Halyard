@@ -2,7 +2,8 @@
  * The Steak, in the bold cartoon. A red puddle, a detective with a hat, and a victim who talks too much.
  * Needs props.js. Words and silences are in scene3d/toon_steak.lines.json, facts in facts/pip-st5-steak.md.
  */
-/* global LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, mouthOf, rnd, snap, L, over, part, box, say, place, pin, wrap, rays, note, confetti, PIP, HIP, roll */
+/* global ZOOM:writable, PACE:writable, LEAD:writable, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, mouthOf, rnd, snap, L, over, part, box, say, place, pin, wrap, rays, note, confetti, PIP, HIP, roll */
+ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
 const slab = (v) => Math.pow(Math.max(0, 1 - Math.abs(2 * v - 1) ** 2.7), 0.42) * (0.97 + 0.14 * Math.sin(v * 7.2 + 2.9));
 Object.assign(KIND, { steak: { w: 285, h: 570, prof: slab, eye: 0.62, er: 74, gap: 80, mouth: 0.36 }, burnt: { w: 272, h: 545, prof: slab, eye: 0.62, er: 70, gap: 78, mouth: 0.36 } });
 const DONE = [['#e23a4b', '#b81f35', '#ff8b93'], ['#c9705c', '#a04c3c', '#f0a895'], ['#8e5236', '#6a3821', '#c08a62']];
@@ -42,7 +43,7 @@ const STEAK = { x: 540, y: 1185, lid: 0.15, smile: -0.3, lh: [-1.25, 0.3], rh: [
 const LIST = [
   ['move', 0, function nobodyMove(t, q) {
     const l = L(0), m = part(0);
-    camera(mix(1.02, 1.16, ease(t, 0, over(0) + 0.4)), 540, 890, () => {
+    camera(mix(0.94, 1.08, ease(t, 0, over(0) + 0.4)), 590, 890, () => {
       LOOK.set('noir', t); tray(780, 1210, 250);
       place(830, 1180, 0.72, () => actor('steak', t, [[0, { ...STEAK, lid: 0, bh: 0.8, lx: -0.7, lh: [-1.35, 0.95], rh: [1.35, 0.95], smile: -0.5 }]]));
       puddle(590, 1290, 0.95, t); marker(118, 1290, 1);
@@ -56,7 +57,7 @@ const LIST = [
   }],
   ['murderer', () => L(2) - 0.05, function murderer(t, q) {
     const l = L(2), m = part(2);
-    camera(1.08 + 0.06 * q, 540, 870, () => {
+    camera(0.94 + 0.06 * q, 600, 870, () => {
       LOOK.set('chop', t);
       place(810, 1200, 0.84, () => actor('steak', t, [[l - 0.2, { ...STEAK, lx: -0.8 }], [l + 0.06, { rot: 0.16, bend: 0.12, lid: 0, bh: 0.9, lh: [-1.1, 0.8], rh: [1.2, 0.5] }]]));
       place(330, 1220, 1.0, () => { actor('pip', t, [[l - 0.2, { ...PIP, lx: 0.8 }], [l, { rot: 0.16, bend: 0.16, sq: 0.10, mw: 1.35, loud: 1.35, ba: -0.4, smile: -0.5, lx: 0.9, rh: [1.42, 0.52], rg: 'point' }], [m(0.55), { rot: 0.22, sq: 0.13, rh: [1.55, 0.58] }]]); });
@@ -136,7 +137,7 @@ const LIST = [
   }],
   ['hot', () => over(15) + 0.12, function hot(t, q, s) {
     const l = L(16), m = part(16);
-    camera(1.06 + 0.08 * q, 540, 880, () => {
+    camera(0.90 + 0.08 * q, 590, 880, () => {
       cell(t, t > l + 0.05); tray(790, 1200, 220);
       place(790, 1180, 0.80, () => { const b = actor('steak', t, [[s - 0.2, { ...STEAK, lx: -0.8, lid: 0.1 }], [m(0.5), { lx: 0, ly: 0.9, bh: 0.6, sq: -0.06 }]]); sweat(b, t); });
       place(300, 1210, 0.96, () => actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.45, lx: 0.9, ba: -0.2, smile: 0.1, lh: [-1.0, 0.15] }], [l, { rot: 0.08, bend: 0.10, rh: [1.10, 0.98], rg: 'fist', br: 0.8 }], [m(0.55), { rh: [1.25, 1.08], smile: 0.7 }]]));
@@ -161,7 +162,7 @@ const LIST = [
   }],
   ['whysay', () => over(19) + 0.12, function whySay(t, q, s) { // the thermometer turns round
     const l = L(20), e = over(20); SKIN.steak = DONE[2];
-    camera(1.10 + 0.12 * q, 540, 900, () => { cell(t, 1); tray(540, 1190); const d = ease(t, l, e + 0.3); probe(mix(960, 790, d), mix(300, 500, d), 0.45 + 0.03 * Math.sin(t * 20), 1.0, 145); const b = actor('steak', t, [[s - 0.2, { ...STEAK, smile: 0.6, lid: 0 }], [s + 0.26, { smile: 0, lx: 0.9, ly: 0.7 }], [l, { lx: -0.2, ly: 0, lid: 0.35, ba: 0.4, smile: -0.4, sq: -0.05 }], [e, { lx: 0.9, ly: 0.7, bh: 0.6, sq: -0.09 }]]); sweat(b, t); }); SKIN.steak = DONE[0];
+    camera(1.02 + 0.12 * q, 575, 900, () => { cell(t, 1); tray(540, 1190); const d = ease(t, l, e + 0.3); probe(mix(960, 790, d), mix(300, 500, d), 0.45 + 0.03 * Math.sin(t * 20), 1.0, 145); const b = actor('steak', t, [[s - 0.2, { ...STEAK, smile: 0.6, lid: 0 }], [s + 0.26, { smile: 0, lx: 0.9, ly: 0.7 }], [l, { lx: -0.2, ly: 0, lid: 0.35, ba: 0.4, smile: -0.4, sq: -0.05 }], [e, { lx: 0.9, ly: 0.7, bh: 0.6, sq: -0.09 }]]); sweat(b, t); }); SKIN.steak = DONE[0];
   }],
   ['innocent', () => L(21) - 0.05, function innocent(t, q) {
     const l = L(21), m = part(21), rip = Math.max(0, t - m(0.52));

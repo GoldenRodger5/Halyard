@@ -6,7 +6,7 @@ from drawn import film
 
 FPS = 24
 TITLE = 'The Chili'
-LINES, SHOTS, NOTES, END, cut, say = film('toon_chili')
+LINES, SHOTS, NOTES, END, cut, say = film('toon_chili', start=0.45, calm=True)
 PUNCH = set()
 
 TRACK, TRACK_FROM = 'harsh-love', 0.0

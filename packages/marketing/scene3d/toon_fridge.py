@@ -6,7 +6,7 @@ from drawn import film
 
 FPS = 24
 TITLE = 'Fridge or Counter'
-LINES, SHOTS, NOTES, END, cut, say = film('toon_fridge')
+LINES, SHOTS, NOTES, END, cut, say = film('toon_fridge', start=0.45, calm=True)
 PUNCH = set()
 
 TRACK, TRACK_FROM = 'dirty-shoes-blues', 0.0

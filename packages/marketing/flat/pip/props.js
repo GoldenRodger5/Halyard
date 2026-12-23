@@ -6,7 +6,13 @@
 const L = (n) => T.lines[n].at, over = (n) => L(n) + T.lines[n].m.length / 24, part = (n) => (k) => mix(L(n), over(n), k);
 window.END = T.end;
 /** Hand the scenes over: [name, when it starts (seconds, or a function), draw(t, how far through, start)]. */
-function roll(list) { const at = list.map((s) => Math.round((typeof s[1] === 'function' ? s[1]() : s[1]) * 24) / 24); window.CUT = at; window.SHOTS = list.map(([, , draw], i) => (t, q) => draw(t, q, at[i])); }
+let LEAD = 0; // a new picture is on screen this long before anybody in it speaks, where the silence allows
+function early(a) {
+  const next = T.lines.find((l) => l.at >= a - 1e-6), said = T.lines.filter((l) => l.at < a - 1e-6).map((l) => l.at + l.m.length / 24);
+  if (!next || next.at - a >= LEAD || said.some((e) => e > a + 0.02)) return a;
+  return Math.min(a, Math.max(next.at - LEAD, Math.max(0, ...said) + 0.04));
+}
+function roll(list) { const at = list.map((s) => Math.round(early(typeof s[1] === 'function' ? s[1]() : s[1]) * 24) / 24); window.CUT = at; window.SHOTS = list.map(([, , draw], i) => (t, q) => draw(t, q, at[i])); }
 
 // ── The regulars ──────────────────────────────────────────────────────────
 const egg = (more = {}) => ({ ...KIND.bruno, ...more });
@@ -38,6 +44,10 @@ Object.assign(LOOK.inside, {
   sal(b) { for (const [u, v, r] of [[-0.55, 0.20, 20], [0.35, 0.13, 26], [0.62, 0.42, 16], [-0.1, 0.87, 14]]) { const [x, y] = b.at(u, v); oval(x, y, r, r); G.fillStyle = '#58a92c'; G.fill(); } },
   speck(b) { for (let i = 0; i < 16; i++) { const [x, y] = b.at(-0.8 + 1.6 * rnd(i), 0.08 + 0.85 * rnd(i + 20)); oval(x, y, 9, 11); G.fillStyle = '#a06a3c'; G.fill(); } },
 });
+
+/** Pearl is never without them. A film that dresses her calls this too. */
+const pearls = (b) => pin(b, 0, 0.09, () => { for (let i = -4; i <= 4; i++) { oval(i * 40, 26 - i * i * 2.4, 22, 22); G.fillStyle = '#fff'; G.fill(); line(7); } });
+LOOK.over.pearl = pearls;
 
 function confetti(t, s, n = 34) { for (let i = 0; i < n; i++) { const u = ((t - s) * (0.30 + 0.25 * rnd(i + 9)) + rnd(i)) % 1; G.save(); G.translate(1080 * rnd(i + 50) + 40 * Math.sin(t * 3 + i), -60 + 1500 * u); G.rotate(t * 4 * (rnd(i) - 0.5) + i); box(-15, -9, 30, 18, 4, ['#ffd84d', '#ff5d73', '#5cc4ff', '#fff', '#8fe04a'][i % 5], 6); G.restore(); } }
 function rays(x, y, t, a, b, n = 24) { for (let i = 0; i < n; i++) { const an = i / n * 6.283 + t * 0.25; poly([[x, y], [x + 2200 * Math.cos(an), y + 2200 * Math.sin(an)], [x + 2200 * Math.cos(an + 0.14), y + 2200 * Math.sin(an + 0.14)]], i % 2 ? a : b); } }

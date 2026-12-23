@@ -6,7 +6,7 @@ from drawn import film
 
 FPS = 24
 TITLE = 'Garlic'
-LINES, SHOTS, NOTES, END, cut, say = film('toon_garlic', start=0.55, hold=2.6)
+LINES, SHOTS, NOTES, END, cut, say = film('toon_garlic', start=0.55, hold=2.6, calm=True)
 PUNCH = set()
 
 TRACK, TRACK_FROM = 'my-hobby', 5.0

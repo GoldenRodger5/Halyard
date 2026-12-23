@@ -6,7 +6,7 @@ from drawn import film
 
 FPS = 24
 TITLE = 'The Banana'
-LINES, SHOTS, NOTES, END, cut, say = film('toon_banana')
+LINES, SHOTS, NOTES, END, cut, say = film('toon_banana', start=0.45, calm=True)
 PUNCH = set()
 
 TRACK, TRACK_FROM = 'friend-to-friend', 15.0

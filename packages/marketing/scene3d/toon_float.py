@@ -6,7 +6,7 @@ from drawn import film
 
 FPS = 24
 TITLE = 'Sink or Float'
-LINES, SHOTS, NOTES, END, cut, say = film('toon_float')
+LINES, SHOTS, NOTES, END, cut, say = film('toon_float', start=0.45, calm=True)
 PUNCH = set()
 
 TRACK, TRACK_FROM = 'walking-shoes', 18.0

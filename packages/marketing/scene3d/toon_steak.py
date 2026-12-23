@@ -6,7 +6,7 @@ from drawn import film
 
 FPS = 24
 TITLE = 'The Steak'
-LINES, SHOTS, NOTES, END, cut, say = film('toon_steak')
+LINES, SHOTS, NOTES, END, cut, say = film('toon_steak', start=0.45, calm=True)
 PUNCH = set()
 
 TRACK, TRACK_FROM = 'the-candle', 12.0
