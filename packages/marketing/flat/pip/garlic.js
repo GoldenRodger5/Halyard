@@ -161,8 +161,9 @@ const LIST = [
   ['day', () => L(17) - 0.05, function day(t, q, s) {
     const l = L(17), m = part(17);
     camera(1.08 + 0.05 * q, 540, 850, () => { LOOK.set('green', t); actor('milk', t, [[l - 0.2, { x: 390, ...FRONT, ...HIP, lid: 0.4 }], [l, { lx: 0.7, rh: [1.35, 0.62], rg: 'open', rot: -0.04 }], [m(0.6), { lx: 0, lid: 0.55, br: 0.7 }]]);
-      G.save(); G.translate(815, 640); const k = snap(t - m(0.10)); G.scale(k, k); oval(0, 0, 190, 190); G.fillStyle = '#fff'; G.fill(); line(LINE + 4); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; G.beginPath(); G.moveTo(150 * Math.cos(a), 150 * Math.sin(a)); G.lineTo(168 * Math.cos(a), 168 * Math.sin(a)); line(10); } for (const [r, w, a] of [[90, 22, (t - s) * 1.6], [140, 13, (t - s) * 14]]) { G.beginPath(); G.moveTo(0, 0); G.lineTo(r * Math.sin(a), -r * Math.cos(a)); line(w); } G.restore(); });
-    note(['up to 24 hours'], t, m(0.45), 540, 290);
+      G.save(); G.translate(815, 640); const k = snap(t - m(0.10)); G.scale(k, k); oval(0, 0, 190, 190); G.fillStyle = '#fff'; G.fill(); line(LINE + 4); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; G.beginPath(); G.moveTo(150 * Math.cos(a), 150 * Math.sin(a)); G.lineTo(168 * Math.cos(a), 168 * Math.sin(a)); line(10); } for (const [r, w, a] of [[90, 22, (t - s) * 1.6], [140, 13, (t - s) * 14]]) { G.beginPath(); G.moveTo(0, 0); G.lineTo(r * Math.sin(a), -r * Math.cos(a)); line(w); } G.restore();
+      for (let i = 0; i < 3; i++) { const u = clamp((t - m(0.62 + 0.10 * i)) / 1.7); if (u > 0 && u < 1) place(690 + 130 * i + 24 * Math.sin(t * 3 + i), 1330 - 250 * u, 0.30 * Math.min(1, u * 6), () => ghost(t, [[s, { x: 540, y: 1190, lid: 0.35, smile: 1.1, lh: [-1.2, 0.7], rh: [1.2, 0.7] }]], { mw: 0.01, ra: 0.5 * Math.sin(t * 10 + i) })); } });
+    note(['up to 24 hours'], t, m(0.10), 540, 290);
   }],
   ['toothbrush', () => L(18) - 0.14, function toothbrush(t, q, s) {
     const l = L(18), m = part(18);

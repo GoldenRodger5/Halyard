@@ -161,7 +161,7 @@
  },
  {
   "who": "pip",
-  "say": "Two hours! That's all you get! Then the fridge!",
+  "say": "Two hours out! That's the limit! Then the fridge!",
   "heat": 1.0,
   "wpm": 200,
   "db": 3,
@@ -173,7 +173,7 @@
   "heat": 0.4,
   "wpm": 130,
   "db": -2,
-  "gap": 0.8
+  "gap": 0.9
  },
  {
   "who": "pip",

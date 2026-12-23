@@ -227,6 +227,14 @@
    "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/INSTRUMENTAL_RB_BEATS_TO_SING_OR_RAP_ON",
    "licenceRead": "2026-12-23",
    "film": "toon_bread, The Bread"
+  },
+  "my-hobby": {
+   "title": "My hobby, destroy the universe, why ? (Evil character's theme)",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_4/",
+   "licenceRead": "2026-12-23, from the archive's own record in huggingface.co/datasets/benjamin-paine/free-music-archive-full",
+   "film": "toon_garlic, Garlic"
   }
  },
  "textures": "Poly Haven, CC0 1.0: polyhaven.com/a/NAME"
