@@ -6,8 +6,11 @@ previous frame, so frames can render in any order or on several machines.
 import math
 
 import bpy
+import mathutils
 from mathutils import Euler, Matrix, Vector
 
+import acting
+import kit
 from kit import TAU, Tube, ball, clamp, empty, lathe, lerp, link, mat, show, smooth, text, tube, _dress
 
 S = 0.62  # every egg in the show is this size
@@ -27,6 +30,30 @@ REST = dict(
 )
 
 
+CLOCK = [0.0]  # film time, set by render.py
+
+
+def alive(p, seed):
+    """Nobody holds perfectly still. Breath, a drifting weight and small darts of the
+    eyes, under whatever the scene asks for. A hand on a prop stays where it is."""
+    t = CLOCK[0]
+    if any(isinstance(p[k], Held) for k in ('hl', 'hr')):
+        return
+    slow = lambda rate, k: math.sin(t * rate + seed * k)
+    p['sq'] += 0.011 * slow(3.4, 1.7)
+    p['roll'] += 0.012 * slow(1.3, 2.3) + 0.007 * slow(2.9, 4.1)
+    p['yaw'] += 0.020 * slow(0.9, 3.1)
+    if p['lid'] < 0.7:  # eyes jump, then rest
+        beat = t * 1.6 + seed
+        n, u = math.floor(beat), smooth(beat % 1, 0, 0.06)
+        dart = lambda k, j: 0.09 * math.sin((n + j) * 12.9898 * k + seed * 78.2)
+        p['lookx'] += lerp(dart(1.0, -1), dart(1.0, 0), u)
+        p['looky'] += 0.6 * lerp(dart(1.7, -1), dart(1.7, 0), u)
+    for side, k in ((-1, 'hl'), (1, 'hr')):
+        if p[k]:
+            p[k] = (p[k][0] + 0.012 * slow(1.9, 5 + side), p[k][1], p[k][2] + 0.018 * slow(2.3, 3 + side))
+
+
 class Egg:
     radius = staticmethod(radius)  # how wide the body is at each height; other shapes replace it
 
@@ -40,14 +67,22 @@ class Egg:
             k = 0.80 * (1 - 0.17 * v.co.z)
             v.co.x *= k
             v.co.y *= k
+            if kit.LOOK == 'clay':  # rolled by hand, so never quite round
+                v.co *= 1 + 0.045 * mathutils.noise.noise(v.co * 1.9 + Vector((self.seed, 0, 0)))
 
-    def __init__(self, name, shell, band=False, limbs=False, blush=(0.95, 0.42, 0.30)):
+    def __init__(self, name, shell, band=False, limbs=False, blush=(0.95, 0.42, 0.30), iris=(0.30, 0.13, 0.04), arms=False, wide=1.0):
         ink = mat('ink', (0.03, 0.018, 0.03), 0.16, coat=1)
-        white = mat('eye white', (0.96, 0.96, 0.94), 0.12, coat=1)
+        white = mat('eye white', (0.93, 0.93, 0.92), 0.10, sss=0.1, coat=1)
+        glint = mat('glint', (1, 1, 1), 0.3, emit=1.6)
         limb = mat('limb', (0.11, 0.055, 0.07), 0.5)
         glove = mat('glove', (0.95, 0.92, 0.86), 0.55, sss=0.1)
         self.leg = LEG if limbs else 0
+        self.who = name.lower()
+        self.arms_only = arms
+        self.wide = wide
+        self.seed = sum(map(ord, name)) % 97 * 0.7
         self.hidden = False
+        bead = kit.LOOK in ('clay', 'comic')  # plain black eyes: pressed-in beads, or solid ink
         self.root = empty(name)
         self.root.scale = (S, S, S)
         self.lift = empty(name + ' lift', self.root)
@@ -62,15 +97,20 @@ class Egg:
             sock = empty('ball', e, (0, 0.05, 0))
             ball((0, 0, 0), 1, white, sock)
             lid = lathe([(1.07 * math.cos(a), 1.07 * math.sin(a)) for a in [k * math.pi / 2 / 12 for k in range(13)]], shell, sock, seg=40)
-            tube([(1.075 * math.cos(q), 1.075 * math.sin(q), 0) for q in [math.radians(-168 + 13 * j) for j in range(13)]], 0.05, limb, lid)
+            tube([(1.075 * math.cos(q), 1.075 * math.sin(q), 0) for q in [math.radians(-168 + 13 * j) for j in range(13)]], 0.030, limb, lid)
             low = lathe([(1.06 * math.cos(a), -1.06 * math.sin(a)) for a in [k * math.pi / 2 / 12 for k in range(13)]], shell, sock, seg=40)
             pup = empty('pupil', e)
-            ball((0, -0.045, 0), (0.108, 0.045, 0.135), ink, pup, 24)
-            ball((0.036, -0.088, 0.052), (0.030, 0.012, 0.036), white, pup, 12)
-            ball((-0.030, -0.086, -0.050), (0.013, 0.008, 0.015), white, pup, 10)
+            # An iris with a dark rim and a light lower half, a round pupil, and a wet highlight
+            dark = tuple(v * 0.22 for v in iris)
+            ball((0, -0.040, 0), (0.128, 0.040, 0.150), ink if bead else mat('iris rim %.2f' % iris[0], dark, 0.12, coat=1), pup, 32)
+            ball((0, -0.050, -0.006), (0.108, 0.040, 0.128), ink if bead else mat('iris %.2f' % iris[0], iris, 0.12, coat=1), pup, 32)
+            ball((0, -0.060, -0.040), (0.078, 0.036, 0.074), ink if bead else mat('iris glow %.2f' % iris[0], tuple(min(1, v * 2.1 + 0.03) for v in iris), 0.12, coat=1), pup, 32)
+            ball((0, -0.070, 0.004), (0.066, 0.034, 0.080), ink, pup, 32)
+            ball((0.046, -0.102, 0.062), (0.036, 0.012, 0.042), glint, pup, 16)
+            ball((-0.040, -0.098, -0.060), (0.016, 0.008, 0.018), glint, pup, 12)
             brow = Tube(3, 0.034, limb, self.mid, [0.75, 1.1, 0.7])
             self.eyes.append((side, sock, lid, low, pup, brow))
-            ch = ball(self.skin(side * 0.48, -0.12, -0.012), (0.09, 0.028, 0.055), mat('cheek', blush, 0.6), self.mid, 20)
+            ch = ball(self.skin(side * 0.48, -0.12, -0.012), (0.09, 0.028, 0.055), mat('cheek %.2f %.2f %.2f' % blush, blush, 0.6), self.mid, 20)
             ch.rotation_euler = (0, 0, side * 0.62)
         self.line = Tube(5, 0.026, ink, self.mid, [0.7, 1, 1, 1, 0.7])
         self.mouth = self._patch(mat('mouth', (0.10, 0.012, 0.02), 0.6))
@@ -94,6 +134,9 @@ class Egg:
             self.tails = [Tube(3, 0.052, red, self.mid, [0.9, 1.1, 0.6]) for _ in range(2)]
             self.band += [t.o for t in self.tails]
         self.arms, self.legs = [], []
+        if arms:
+            for side in (-1, 1):
+                self.arms.append((side, Tube(3, 0.056, limb, self.mid), ball((0, 0, 0), (0.115, 0.105, 0.115), glove, self.mid, 24)))
         if limbs:
             for side in (-1, 1):
                 self.arms.append((side, Tube(3, 0.056, limb, self.mid), ball((0, 0, 0), (0.115, 0.105, 0.115), glove, self.mid, 24)))
@@ -121,6 +164,9 @@ class Egg:
 
     def pose(self, **given):
         p = {**REST, **given}
+        alive(p, self.seed)
+        if not self.hidden:
+            acting.act(p, self.who, CLOCK[0], any(isinstance(p[k], Held) for k in ('hl', 'hr')))
         # Talking moves the whole face: a loud syllable lifts the brows and the body
         p['sq'] += 0.07 * p['open']
         p['browh'] += 0.35 * p['open']
@@ -129,25 +175,26 @@ class Egg:
         self.root.rotation_euler = (0, 0, p['yaw'])
         self.lift.location.z = -self.leg if p['seated'] else 0
         for _, a, b in self.arms + self.legs:
-            a.o.hide_render = b.hide_render = p['seated'] or self.hidden
+            a.o.hide_render = b.hide_render = (p['seated'] and not self.arms_only) or self.hidden
         q = p['sq']
         self.body.scale = (1 - q * 0.5, 1 - q * 0.5, 1 + q)
         self.body.rotation_euler = (p['pitch'], p['roll'], 0)
         # Eyes
         for side, sock, lid, low, pup, brow in self.eyes:
-            k = p['eye']
+            k = 1.17 * p['eye']
             sock.scale = (0.185 * k, 0.12, 0.235 * k)
             shut = p['lidr'] if side > 0 and p['lidr'] is not None else p['lid']
             lid.rotation_euler = (math.radians(min(32, -80 + 172 * shut)), 0, 0)
             low.rotation_euler = (math.radians(min(75 - 80 * p['squint'], 75 - 44 * max(0, min(1, (shut - 0.45) / 0.2)))), 0, 0)
             pup.location = (0.075 * p['lookx'] * k - 0.022 * side, 0.012 * abs(p['lookx']), 0.085 * p['looky'] * k)
             pup.scale = (p['pupil'], 1 if shut < 0.60 else 0.01, p['pupil'])
-            h = 0.43 + 0.05 * (k - 1) * 4 + 0.10 * p['browh']
+            h = 0.44 + 0.05 * (k - 1) * 4 + 0.10 * p['browh']
             ang = p['browr'] if side > 0 and p['browr'] is not None else p['browa']
             pts = [(side * 0.11, h - 0.085 * ang), (side * 0.25, h + 0.045), (side * 0.40, h + 0.070 * ang - 0.01)]
             brow.set([self.skin(x, min(z, 0.86), 0.032) for x, z in pts])
         # Mouth
         w, z0, x0, sm, op = p['mw'], p['mz'], p['mx'], p['smile'], p['open']
+        w *= 1.12 + 0.55 * op * math.sin(CLOCK[0] * 23 + self.seed)  # wide for an E, round for an O
 
         def upper(a):
             return z0 + 0.10 * sm * a * a
@@ -170,7 +217,8 @@ class Egg:
         for side, arm, hand in self.arms:
             h = p['hl'] if side < 0 else p['hr']
             h = h or (side * 0.98, -0.20, -0.52)
-            a = (side * 0.735, -0.10, -0.08)
+            a = (side * 0.735 * self.wide, -0.10, -0.08 * self.wide)
+            h = (h[0] * self.wide, h[1] * self.wide, h[2])
             dx, dy, dz = (h[0] - a[0], h[1] - a[1], h[2] - a[2])
             bend = max(0.0, 0.85 - math.sqrt(dx * dx + dy * dy + dz * dz)) * 0.7
             e = (a[0] + dx * 0.5 + side * bend, a[1] + dy * 0.5 - 0.02, a[2] + dz * 0.5 - 0.10 - bend * 0.5)

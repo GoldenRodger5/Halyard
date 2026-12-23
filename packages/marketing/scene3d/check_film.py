@@ -130,17 +130,23 @@ def identity_checks(r, f, name, folders, scripts=()):
         r.add('WARN', 'identity.card', f'no card for "{name}" in shows/. Without one nothing stops two apps sounding the same')
         return
     cast = json.load(open(os.path.join(HERE, 'voices', 'cast.json')))
-    used = {tuple(cast[l['who']]) for l in f['lines'] if isinstance(l, dict)}
+    used = {tuple(cast[l['who']][:2]) for l in f['lines'] if isinstance(l, dict)}
     used |= {(l[2], round(l[3], 2) if len(l) > 3 else 1.0) for l in f['lines'] if isinstance(l, list) and len(l) > 2}
     own = {(v[0], round(v[1], 2)) for v in mine['voices'].values()}
     r.hold(used <= own, 'identity.voices', f'voices not on the card: {sorted(used - own)}' if used - own else 'every voice is on the card')
-    clash = [f"{v[0]} also speaks for {c['id']} ({k})" for v in mine['voices'].values() for c in cards.values() if c['id'] != name for k, v2 in c['voices'].items() if v[0] == v2[0] and abs(v[1] - v2[1]) < 0.05]
+    # A series has a big cast. Only the voices heard in this film can be mistaken for another show's
+    clash = [f"{v[0]} also speaks for {c['id']} ({k})" for v in mine['voices'].values() if not used or (v[0], round(v[1], 2)) in used for c in cards.values() if c['id'] != name for k, v2 in c['voices'].items() if v[0] == v2[0] and abs(v[1] - v2[1]) < 0.05]
     r.hold(not clash, 'identity.shared voice', '; '.join(clash) or 'no other show or app uses these voices', 'FAIL')
     same = [c['id'] for c in cards.values() if c['id'] != name and c['music'].strip().lower() == mine['music'].strip().lower()]
     r.hold(not same, 'identity.music', f'same music as {same}' if same else mine['music'], 'FAIL')
     shelf = {t['id']: t for t in json.load(open(os.path.join(HERE, 'music', 'shelf.json')))['tracks']}
     track = mine.get('track')
     code = '\n'.join(open(s).read() for s in scripts if os.path.exists(s))
+    finished = re.search(r"^TRACK\b.*?=\s*'([\w-]+)'", code, re.M)
+    if finished:  # one finished song and real recordings (foley.py). An older score() left in the file is not played
+        read = json.load(open(os.path.join(HERE, 'real', 'sources.json')))['music'].get(finished[1])
+        r.hold(read, 'rights.track', f"{read['title']} by {read['artist']}, {read['licence']}, read {read['licenceRead']}: {read['page']}" if read else f'"{finished[1]}" is not in real/sources.json, so nobody has read its licence', 'FAIL')
+        code = ''
     for played in set(re.findall(r'''\bsong\(['"]([\w-]+)''', code)) - {track}:
         r.add('FAIL', 'identity.track', f'plays "{played}", and the card does not say so. Put "track": "{played}" on it')
     if track:

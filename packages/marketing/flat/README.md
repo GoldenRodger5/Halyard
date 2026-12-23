@@ -1,5 +1,7 @@
 # Flat and clay styles
 
+Pip's bold cartoon has its own folder, `pip/`, and its own command, `pip/make.py`: see the `animated-series` skill.
+
 The short way: `new_film.py NAME --look doodle --voices ... --music ...` writes a film that already runs, and `make.py NAME OUT` does everything between the words and the finished film (`--stills 0.5,2` to look first). The rest of this page is what they do for you.
 
 Each film is five small files with one name, here `broken_letters_ink`:

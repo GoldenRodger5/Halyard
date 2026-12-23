@@ -41,11 +41,18 @@ fi
 # Every time, so a machine set up last month still gets the instruments added since.
 git -C "$models/vcsl" sparse-checkout set --no-cone "/LICENSE" "*Special20_Vib_[A-G]*" "*BrettTenor_NV_Main_*_vl2_*" "*BrettTenor_Staccato*vl2*" \
     "BassRecorder_Stac_*" "ocarina_*_staccato0*" "Cajon_hit*" "wood_click*" "FMPiano_*_vl2*" "LogDrum*_MedM_v2*" "Mid_ShakerDouble*" "windchimes_*" "chimes_*_ff_*" "gong_mf*" "*Player_vl2_rr1*" "Rode_Man3Open*" "Rode_Pedal*" "HiHat_*" "slapstick_rr*" "flexatone*" "BDrumNew*" "Tamb1_*" "SoloClap*" "Snare2_HitSN*" "Snare2_rollSN*" "Snare2_taps*" \
-    "BrettSaxello_SusNV_*_vl2_*" "BrettSaxello_Stcts_*" "Marimba_hit_*_med_*" "Vibes_soft_*_v2_*" "Conga_Hit*" "Tumba_Hit*" "Mid_ShakerLowFaster*" "Mid_ShakerHighFaster*"
+    "BrettSaxello_SusNV_*_vl2_*" "BrettSaxello_Stcts_*" "Marimba_hit_*_med_*" "Vibes_soft_*_v2_*" "Conga_Hit*" "Tumba_Hit*" "Mid_ShakerLowFaster*" "Mid_ShakerHighFaster*" \
+    "/Idiophones/Struck Idiophones/Vibraphone/Bowed/" "/Idiophones/Struck Idiophones/Glockenspiel/" "**/Xylophone/Soft Mallets/" "**/Baroque Alto Recorder/Staccato/" "**/Baroque Tenor Recorder/Staccato/" "**/Baroque Soprano Recorder/Staccato/"
 git -C "$models/vcsl" checkout -q
 
 # Finished music with a licence that allows adverts (music/shelf.json), about 60 MB.
 .venv/bin/python tracks.py get >/dev/null
+
+# The browser that draws cartoons, pages and still posts. Cloud machines come with one.
+if [ ! -e /opt/pw-browsers/chromium ]; then
+  if [ -d ../node_modules ]; then (cd .. && pnpm exec playwright install chromium)
+  else echo "run 'pnpm install' at the top of the repository, then this again, to get the browser that draws cartoons"; fi
+fi
 
 # The owner's private kits and sample films travel as zips, because this repository is public.
 for z in "$models"/studio-*.zip; do

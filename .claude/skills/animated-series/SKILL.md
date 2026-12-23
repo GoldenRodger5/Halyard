@@ -1,11 +1,47 @@
 ---
 name: animated-series
-description: Make a 3D animated character story or series (like Pip Learns to Cook) for any app, with any character, set or finish. Use when asked for an animation, a cartoon, a mascot, a character story, or another episode.
+description: Make an animated character story or series (like Pip's Adventures) for any app, with any character, in any of seven styles - bold cartoon, handmade clay, comic book, real food with a drawn face, anime, glossy 3D, pebbled 3D. Use when asked for an animation, a cartoon, a mascot, a character story, another episode, or a different animation style.
 ---
 
 # Animated series
 
-This is how Pip was made, written so it works for a different character, world and app. Everything is free, local and built from code: no model files, no AI video, no paid tool. The code is in `packages/marketing/scene3d/`. The finished example is `episode_01.py` (what the owner liked: "cute" and "actually funny"). Read it before writing a new one.
+This is how Pip was made, written so it works for a different character, world and app. Everything is free, local and built from code: no model files, no AI video, no paid tool. Drawn styles are in `packages/marketing/flat/pip/`, 3D ones and all the sound in `packages/marketing/scene3d/`. **The reference is The Onion, `flat/pip/onion.js` with the words in `scene3d/star_01.py`.** Read `reference-the-onion.md` beside this file before writing or drawing a new one. The owner called it a perfect cartoon and story, and the baseline for animation, voices, comedy and story.
+
+## 0. Pick the style
+
+**Pip's Adventures is always the bold cartoon** (the owner's pick, December 23, 2026). Every other show may use any of these, and two shows for the same owner should not look alike. If the owner has not said, show the same ten seconds in two or three styles before building a whole film.
+
+| Style | Good for | Watch out | How to draw it |
+|---|---|---|---|
+| **Bold cartoon** | Comedy, shouting, fast talk. Biggest faces, clearest on a phone | Needs strong poses: a stiff cartoon looks cheap | `flat/pip/cartoon.js` |
+| **Handmade clay** | Warm, charming, crafted. Slow jokes | Slowest: about 12 s a picture | `render.py EPISODE OUT --look clay`. It holds each pose for two pictures on purpose |
+| **Comic book** | Action, a big CHOP!, heroes and villains | Eyes go muddy. Keep faces large in the frame | `render.py EPISODE IN --look comic --lines`, then `comic.py IN OUT --chop SECONDS` |
+| **Real food, drawn-on face** | Odd, deadpan, very funny. Needs few props | Needs a photo or scan of each thing, with a licence. CC BY needs a credit in the post | `flat/pip/photo.js`, pictures from `scene3d/plates.py` |
+| **Dramatic anime** | Crying, longing, rivalry, mock-serious stories | One joke. Tiring for a whole series | `flat/pip/anime.js` |
+| **Glossy 3D** | Product shots, objects that must look real | The owner found it "old" for Pip, and it looks like the AI fruit dramas | `render.py EPISODE OUT --look glossy` |
+| **Pebbled 3D** | A softer, matte version of the same | As above | `render.py EPISODE OUT --look pebbled` |
+
+Drawn styles share one performance. `rig.js` holds bodies, poses and lips, a scene file (`onion-opening.js`) holds the acting, and a style file holds only how things are drawn, so one scene can be filmed in any of the three (`PLATES` is only for `photo`):
+
+```
+PLATES=DIR node flat/pip/shoot.mjs onion-opening cartoon flat/pip/onion-opening.json OUT [--at 1.2,4.9]
+```
+
+**A whole drawn film** is `onion.js`; copy it for the next one. The words, gaps, beats and `cues` stay in a `scene3d` episode file, and poses hang off lines (`L(4)`). One command makes it, from `packages/marketing`:
+
+```
+P=scene3d/.venv/bin/python
+$P flat/pip/make.py onion star_01 OUT --stills 1,9,20    a sheet of pictures. Look, fix the drawing, again
+$P flat/pip/make.py onion star_01 OUT                    the film, every check, and a packet for a fresh reviewer
+```
+
+The first run acts the lines (`setup.sh --acting` once) and keeps them in `OUT/voice`. `--voices DIR` uses recorded ones: The Onion's are in `~/.halyard-models/studio/pip-the-onion/voices`, so it can be remade in about a minute. Do that first on a new machine and compare it with the finished film: it proves the tools before you draw anything. A new episode declares `FACTS`, `UNDERSTAND`, `TRACK` and `cues`, as `star_01.py` does.
+
+Lessons from it: brows use `ba` above zero for sad and below zero for angry. Keep hands off the eyes. A caption never outlives its picture. Give abstract things a face (the gas, the cells). Two characters who argue need voices far apart in pitch.
+
+**Compare before you show it.** Put a contact sheet of the new film beside The Onion's and answer the seven questions at the end of `reference-the-onion.md`. A no is fixed first.
+
+A drawn film takes minutes and a 3D one takes hours, so draft in a drawn style. `join.py` puts captions on 3D pictures; drawn styles letter their own.
 
 ## 1. Find the engine of the show
 
@@ -34,7 +70,7 @@ A mascot that explains features is not a show. Name the app in about one episode
 |---|---|---|
 | A new character | `cast.py`, `sample_ledge.py` | Subclass `Egg`: give `radius(z)` (its outline) and `_shell` (what it is made of). The face, lids, brows, mouth, arms and legs come with it. A tin took 20 lines, a flour sack 30, a lantern 15 |
 | A new set | `sample_ledge.py` is the one to copy | Its own class with its own lights. Do not import the kitchen |
-| A different finish | `render.py --look glossy`, `clay` or `pebbled` | Same story, different skin. Eyes stay wet in all of them |
+| A different style | Section 0 | Same story, different drawing |
 | Props | `kit.py` | `lathe`, `ball`, `box`, `tube`, `text` cover nearly everything |
 
 Scale the set to the character: a pencil as tall as the hero is a story by itself. One bold wall colour, one warm light, one cool light, and a rim light behind the head.
@@ -77,7 +113,9 @@ def score(m, a): m = cut.mix(m)    # music keeps a steady beat, effects follow t
 - `Kitchen.light` puts window sun on the wall. The wall is dark on purpose, so faces are the brightest thing.
 - Focus is shallow. If two characters matter, keep them at the same depth.
 - `finish.py` adds color and a crisp edge, nothing else. No glow, tint or dark corners: the owner called that washed and old. Judge quality on a rough at `--width 540 --samples 4`, not smaller.
-- Music is recorded instruments (`band.py`, `grooves.py`), a different band per film, never plucked strings. Stop the groove dead for a joke. Check with `sound.py ... --music` and `check_sound.py`.
+- `acting.py` moves every body with its recorded voice: do not key nods, bounces or gestures. Hold it back with `calm=` in a pose. List talk scenes in `COVER` and the camera cuts to whoever speaks; check that nothing stands in front of them.
+- `kit.photo(name, texture)` lays a photographed surface on anything. Keep the wall well behind the cast so it blurs.
+- Sound is recorded, never made in code (owner, 23 December 2026). Give the film a `TRACK` (one finished CC0 song, licence page read, one per film) and `cues(real)` with recordings from `real/fx` where the thing is seen; `foley.py` mixes them, `real/sources.json` keeps the licences. Stop the song dead for a joke. No plucked strings. `BAND`, `grooves.py` and the synthesized effects in `sound.py` are the old way.
 - Two characters who look alike get a sign, a color or a prop the moment it matters which is which. If a mix-up is the joke, the audience must know first.
 - Finish the thought out loud: not only "air gets in" but "so he floats".
 - `render.py --blur 3` averages three moments a frame, for finals. Rough cuts use every frame (`--width 360 --samples 3`); half the frames makes good movement look jerky.

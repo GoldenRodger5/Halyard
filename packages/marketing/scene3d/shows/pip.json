@@ -22,8 +22,8 @@
    1.12
   ],
   "boiled": [
-   "bm_george",
-   0.86
+   "am_michael",
+   1.0
   ],
   "tin": [
    "bm_fable",
@@ -39,11 +39,11 @@
   ],
   "onion": [
    "bm_daniel",
-   0.92
+   1.0
   ],
   "sack": [
-   "am_onyx",
-   0.88
+   "am_santa",
+   1.0
   ],
   "chili": [
    "am_fenrir",
@@ -130,5 +130,5 @@
    1.0
   ]
  },
- "music": "plucked strings, marimba and celesta, comic, moves with the action"
+ "music": "one finished CC0 song a film (TRACK), and recordings of real kitchen things"
 }

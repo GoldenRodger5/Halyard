@@ -23,11 +23,12 @@ First time on a machine: `packages/marketing/scene3d/setup.sh`. It installs Blen
 
 ### Pick the look
 
-Six looks, truly different, not four finishes on the same models. Do not reach for glossy 3D because it was last.
+Seven looks, truly different, not four finishes on the same models. Do not reach for glossy 3D because it was last.
 
 | Look | Feels like | Good for | Cost | Start from |
 |---|---|---|---|---|
-| **Glossy 3D** | a studio film | a series lead people get attached to, food, close acting | hours a minute of film | `scene3d/`, `new_show.py` |
+| **Bold cartoon** | big faces, thick outline, flat strong colour | comedy, shouting, fast talk. **Pip's Adventures is always this**, and the owner's baseline for any cartoon | under two minutes for a whole 68 s film | `flat/pip/onion.js`, `animated-series` |
+| **Glossy 3D** | a studio film | objects that must look real. The owner found it old for Pip | hours a minute of film | `scene3d/`, `new_show.py` |
 | **Cut paper** | a picture book, stop motion | warm or sad jokes, history, how a thing works, night scenes | about half a minute to draw 8 s | `flat/broken_letters_paper.js` |
 | **1930s ink** | an old cartoon, black, cream and one red | quick jokes, villains, songs, anything with a beat | about half a minute to draw 8 s | `flat/broken_letters_ink.js` |
 | **Handmade clay** | thumbprints on a kitchen table | squashing, food, silly fights, softness | about 25 minutes to draw 8 s | `scene3d/broken_letters_clay.py` |
@@ -93,7 +94,7 @@ In a `NAME.score.py` it is `s.song('sunglasses')`. Put `"track": "sunglasses"` o
 
 Adding a track: open its own page, read the licence there, put the page, date and file hash in `music/shelf.json`.
 
-Taken: `gameshow-brazz` and `sunglasses`, both by RecipeFix films. Add a line here when a film takes one, because `check_film.py` sees only the shows on your own branch.
+Taken: `gameshow-brazz` and `sunglasses`, both by RecipeFix films, and Komiku's `sexy-time` by Pip's The Onion (it lives in `scene3d/real/`, with its licence in `sources.json`). Add a line here when a film takes one, because `check_film.py` sees only the shows on your own branch.
 
 **Real objects in 3D.** When something ordinary looks fake (a banana did), use a scan of a real one. Objaverse on Hugging Face (`allenai/objaverse`) has many. Read the licence of each: leave non-commercial ones, and credit CC BY ones in the post's caption.
 

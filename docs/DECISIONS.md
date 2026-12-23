@@ -14557,3 +14557,94 @@ The owner heard the boiled egg as weird, "Twelve minutes. You don't come back th
 **Why:** posts drawn from each app's own colours still came out alike, because the sameness was in the layout. A reviewer who saw seven of them took two apps for one company, and ranked highest the posts whose words were part of the object. The limits sit where only two of seventeen covers crossed both.
 
 **Rejected:** colours alone, which failed honest posts for apps with similar palettes; a shared set of templates, which is the sameness itself; failing on the distance to the app's screens, because a good post may leave the app's palette on purpose.
+
+## §627 · Pip's kitchen is modern, his cast never freezes, and a knife cuts like a knife
+
+**Chosen.** The set moves from a vintage kitchen (dark green tile, orange wood, amber lamps) to daylight, clear blue
+tile, pale wood and white trim, for every Pip at once (`kitchen.py`). `alive()` in `cast.py` adds breath, a drifting
+weight and small eye darts under every pose, off one film clock. Cut food is split with a real plane cut
+(`shell_part` in `star_01.py`): the dull blade leans, slips and goes through at once; the sharp one lays three slices down.
+The Onion opens in ordinary light with one red lamp behind him, not a red room.
+
+**Why.** The owner said the films "still give that old vibe", that the Onion's start was red and that its cut looked fake.
+Side by side, the palette was most of the age, drafts drawn at 450 px were the smear, and held poses were the stiffness.
+The cut was a rubber dent in a mesh: nothing opened, so nothing had been cut.
+
+**Rejected.** More contrast or sharpening on the old set (§601 had already spent that). A new renderer. Motion blur on
+every draft frame: three times the drawing for something only the final needs.
+
+## §628 · Pip acts with his whole body, in a room that was photographed, to sounds that were recorded
+
+**Chosen.** `acting.py` sits under every pose of every character and reads the recorded voices: a dip before a line, a
+pop as it starts, a new attitude every 0.8 seconds, a hit on each strong syllable, hands that move with it, listeners who
+start and lean. `operator()` holds the camera nearer, a little by hand, and in films that list talk scenes in `COVER` it
+cuts to whoever has the line. Eyes have an iris, a pupil and a wet light. The onion has arms. The wall stands three
+units further back so a lens can blur it, wood is a photograph (`kit.photo`, Poly Haven, CC0) and shiny things reflect a
+photographed room. A film that sets `TRACK` gets one finished song and recordings placed by `cues(real)` through
+`foley.py`; nothing in it is synthesized. Every source and licence is in `scene3d/real/sources.json`.
+
+**Why.** After §627 the owner still saw "that old feeling" and called the sounds horrible, asking for no custom-made ones.
+Frame by frame he was right on both: in one two-second stretch nobody moved, the wall stood right behind the cast as sharp
+as they were, and a music-and-speech model rated the old mix 0.00 for sounding professionally recorded.
+
+**Rejected.** Another palette or more contrast (spent in §601 and §627). Hand-keying each line in thirteen films. Playing
+better notes in code. Drawing on the owner's Mac for now: its graphics chip works, but the internal disk is under the
+30 GB floor its storage monitor protects.
+
+**Unproven.** The owner has not judged it, and only The Onion has a `TRACK`. The other films still use the old sounds.
+
+## §629 · One Pip scene in five looks, before any more films
+
+**Chosen.** The first 11 seconds of The Onion, same voices and sound, drawn five ways: bold 2D cartoon, clay, comic book,
+real food with a drawn-on face, and anime. The three flat ones share one performance (`flat/pip/rig.js`) and differ only in
+a look file (`cartoon.js`, `photo.js`, `anime.js`). Clay and comic reuse the 3D scene with `render.py --look clay|comic`
+(`comic.py` inks the second). `shoot.mjs` and `join.py` make the films.
+
+**Why.** After §628 the owner said the style itself had not changed, asked to see several and to think about TikTok. Glossy
+3D talking food is also the look of the AI fruit dramas, whose median video got 2,529 views in Revid's 2026 index. A flat
+film of this length draws in minutes on four cores; the 3D ones take 10 to 50.
+
+**Rejected.** A 1930s ink look: the complaint is that Pip looks old.
+
+**Picked.** The owner chose the bold cartoon for Pip on December 23. The other styles stay in the `animated-series` skill for other shows. The onion photograph is a scan by DonCoasn (Objaverse, CC BY 4.0), which needs a
+credit in any post that uses it; its page was not opened, only the data set's licence field.
+
+## §630 · The whole Onion as a bold cartoon, and the cast compared by a listening model
+
+**Chosen.** `flat/pip/onion.js`: 26 scenes, 68 seconds, every pose hung off a spoken line, so new voices move the drawings.
+Words, gaps and beats stay in `scene3d/star_01.py`; `timing.py` hands them to the cartoon and `sound.py` mixes as before.
+The onion's song leaves when he loses the room and returns with him: silence is part of the joke.
+
+**Voices.** 23 candidates and all 28 recorded lines were compared for pitch and for how well a listening model matched them to
+a description of the character. Pip, the Onion and Bruno fit. The flour sack averaged the same pitch as the Onion in an
+argument (about 150 against 140 Hz), so he moved to a bigger, brighter voice (`am_santa`, about 250 Hz when shouting). Four flat lines
+were acted again with more heat.
+
+**Why a cartoon can say more.** The cells have faces, the gas is a small green onion with the same eyelids, and a close-up
+of one eye shows the acid. "12 hours later" is the chilling time in the Cornell test the film already quotes.
+
+**Rejected.** A deeper Onion (`am_onyx`): lower, but flatter. Isaac's oldest note is that the voices were monotone.
+
+**Unproven.** A model compared the voices. Nobody but the owner has listened to them.
+
+## §631 · The Onion is the baseline, and Pip opens cold with no closing card
+
+The owner approved the full cartoon Onion as the baseline for animation, voices, comedy and story. What makes it work is
+written down in `.claude/skills/animated-series/reference-the-onion.md`, with seven questions a new film has to pass, because
+"make it like the last one" is not something another session or another tool can follow.
+
+**Proposed to the owner, not agreed yet.** The Onion is the first post. No title and no closing card: each film ends on the
+next problem. "Absolutely not." is the recurring line. "Day 1. Still an egg." counts up in the caption, not in the film.
+
+**Rejected.** A new opener made for launch, because The Onion needs no introduction. "Episode 1" in the caption, because it
+tells a stranger they have missed something. A spoken sign-off, because it adds seconds after the last joke.
+
+**Unproven.** Nothing has been posted, so all of this is judgment and other people's averages. At 69 seconds The Onion is long.
+
+## §632 · The approved cartoon is one command, and it was remade from the skill to prove it
+
+**Chosen:** `flat/pip/make.py` acts, times, draws, mixes, joins and checks a bold cartoon film. The owner called The Onion the baseline and wants it reachable from Codex, so its written steps were followed on this branch exactly as given. They broke in three places: the drawing script could not find a browser, the mix asked for instruments the film no longer plays and `setup.sh` never fetched, and the last step was only described. All three are fixed, and the film comes out with the same timing as the approved one.
+
+**The checks changed too.** Shared voices are now judged on the voices heard in the film, not on a series' whole cast, and a film with a finished `TRACK` is checked for that track's licence instead of for the old score left in its file. Limits did not move. The baseline still warns on pace, one long silence and six long shots; the owner approved it as it is, so those stay warnings.
+
+**Unproven:** a signed-in Codex doing it, and the owner's Mac.
