@@ -14545,3 +14545,7 @@ The owner asked for much better background music, free and allowed for commercia
 **Why:** the owner disliked the plucked sound twice, and the voices sounded sped up. The cues were already timed to the pictures, so replacing the instrument fixes the complaint without reopening the edit.
 
 **Rejected:** writing ten new scores before the owner has judged the first two.
+
+## §604 · Tired characters get a tired sample, one breath for a two-part line, and room at the end
+
+The owner heard the boiled egg as weird, "Twelve minutes. You don't come back the same." as badly timed, and the end as cut off. The egg's voice sample was a worked-up man pitched down 14 percent, asked to act weary. He now has an unshifted voice and a weary sample (`"tired"` in `voices/cast.json`). The two sentences were recorded apart, with silence inserted inside the second; `"then": true` in a lines file records them in one breath and cuts at the pause. Slow lines are stretched 5 percent at most, not 12. Films hold at least two seconds after the last word, with the characters still moving. Rejected: a logo card at the end, which nobody has agreed to.

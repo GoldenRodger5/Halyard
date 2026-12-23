@@ -498,7 +498,7 @@ def shot_fresh(s, t):
     s.float_gus(X + 1.12, 0.10, FLOOR + 0.86, 0.08, lid=0.35, smile=0.3, mw=0.14, browh=0.2, hl=(-0.30, -1.02, -0.05), hr=(0.30, -1.02, -0.30), yaw=-0.2)
     s.spoon.location, s.spoon.rotation_euler = (X + 1.12, -0.52, FLOOR + 1.35), (0, -1.45, 0)
     settle_ = settle(t, land, -0.14, 13, 5) if t > land else 0.05
-    s.pip.act(lambda q: dict(x=X + 0.10, y=-0.55, z=FLOOR + 0.5 * (1 - smooth(q, 0, land)), sq=settle_, lid=0.06 + blink(q, 0.75, 1.75, 1.95), eye=1.05, looky=0.0, lookx=track(q, (1.95, 0), (2.08, -0.9)), browh=0.45, browa=-0.35, smile=-0.12, mw=0.10, open=0, hl=(-0.98, -0.2, lerp(0.8, -0.45, smooth(q, 0.1, 0.8))), hr=(0.98, -0.2, lerp(0.8, -0.45, smooth(q, 0.1, 0.8)))), t)
+    s.pip.act(lambda q: dict(x=X + 0.10, y=-0.55, z=FLOOR + 0.5 * (1 - smooth(q, 0, land)), sq=settle_, lid=0.06 + blink(q, 0.75, 1.75, 1.95, 3.02, 3.50) + 0.22 * smooth(q, 3.15, 3.35), eye=1.05, looky=0.0, lookx=track(q, (1.95, 0), (2.08, -0.9), (2.95, -0.9), (3.08, 0)), browh=0.45, browa=-0.35, smile=-0.12, mw=0.10, open=0, hl=(-0.98, -0.2, lerp(0.8, -0.45, smooth(q, 0.1, 0.8))), hr=(0.98, -0.2, lerp(0.8, -0.45, smooth(q, 0.1, 0.8)))), t)
     s.bruno.pose(**at_bottom(-1.08, -0.45), yaw=track(t, (0.45, 0.1), (0.70, 0.55)), lookx=track(t, (0.4, 0), (0.55, 0.9)), looky=track(t, (0.62, 0.0), (0.72, -0.5), (0.86, 0.4), (0.96, 0.0)), lid=0.40 + 0.5 * blink(t, 0.4, 2.0), browh=-0.1, browa=0.2, smile=track(t, (1.7, -0.25), (2.0, 0.35)), mw=0.15, open=0.34 * say(43.6 + t, 'bruno'), teeth=1)
     s.pearl.pose(**at_bottom(-0.48, 0.95), lookx=0.5, lid=0.12, browh=0.6, smile=0.2, mw=0.11, open=0.08)
     n = drift(t, 8, 0.6)
@@ -527,9 +527,9 @@ SHOTS = [
     ('great', 37.6, 40.0, shot_great),
     ('week', 40.0, 41.6, shot_week),
     ('grab', 41.6, 43.6, shot_grab),
-    ('fresh', 43.6, 45.95, shot_fresh),
+    ('fresh', 43.6, 47.55, shot_fresh),
 ]
-END = 46.1
+END = 47.7  # room after the last word, so it does not end on the breath
 cut = Cut(say, start=0.80, beats={3.0: 0.12, 5.7: 0.0, 9.2: 0.06, 17.5: 0.25, 19.6: 0.05, 21.55: 0.0, 23.75: 0.0, 25.5: 0.03, 27.8: 0.0, 29.5: 0.0, 33.0: 0.03, 36.5: 0.0, 37.6: 0.0, 40.0: 0.45, 41.6: 0.10, 43.6: 1.75, 45.95: 0.75}, gaps=[
     0.0, 0.0, -0.10, 0.02, 0.45, 0.30, 0.0, 0.12, 0.35, 0.0, 0.0, 0.05, 0.12, 0.0, 0.0, 0.0, 0.05, 0.0, 0.05, 0.05, 0.45])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
@@ -558,6 +558,10 @@ def score(m, a):
     g.chase(at(40.20), at(42.55), 60)
     # At the bottom of the pool
     g.m.put('music', at(44.55) - 0.05, g.band('vibes').chord((62, 66, 69, 74), 1.8, roll=0.05), 0.26)
+    # Nobody says anything. Two bubbles, and the band agrees with Bruno
+    for t, n, v in ((45.95, 74, 0.13), (46.25, 78, 0.12), (46.70, 81, 0.15)):
+        g.note('vibes', at(t), n, 2.4, v)
+    g.m.put('fx', at(46.45), a.plop(1, 520), 0.12, -0.3), g.m.put('fx', at(46.95), a.plop(1, 680), 0.10, 0.2)
     m = cut.mix(m)
     # Each sound is placed against its own shot: (where it was drawn, where the shot is now)
     drawn = ((0.0, 0.0), (3.0, 3.0), (8.1, 9.2), (15.3, 17.5), (17.3, 19.6), (19.3, 21.55), (21.6, 41.6), (23.6, 43.6))
