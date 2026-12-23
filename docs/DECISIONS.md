@@ -14510,5 +14510,5 @@ film of this length draws in minutes on four cores; the 3D ones take 10 to 50.
 
 **Rejected.** A 1930s ink look: the complaint is that Pip looks old.
 
-**Unproven.** The owner has not picked. The onion photograph is a scan by DonCoasn (Objaverse, CC BY 4.0), which needs a
+**Picked.** The owner chose the bold cartoon for Pip on December 23. The other styles stay in the `animated-series` skill for other shows. The onion photograph is a scan by DonCoasn (Objaverse, CC BY 4.0), which needs a
 credit in any post that uses it; its page was not opened, only the data set's licence field.

@@ -6,7 +6,8 @@ previous frame, so frames can render in any order or on several machines.
 import math
 
 import bpy
-from mathutils import Euler, Matrix, Vector, noise
+import mathutils
+from mathutils import Euler, Matrix, Vector
 
 import acting
 import kit
@@ -67,7 +68,7 @@ class Egg:
             v.co.x *= k
             v.co.y *= k
             if kit.LOOK == 'clay':  # rolled by hand, so never quite round
-                v.co *= 1 + 0.045 * noise.noise(v.co * 1.9 + Vector((self.seed, 0, 0)))
+                v.co *= 1 + 0.045 * mathutils.noise.noise(v.co * 1.9 + Vector((self.seed, 0, 0)))
 
     def __init__(self, name, shell, band=False, limbs=False, blush=(0.95, 0.42, 0.30), iris=(0.30, 0.13, 0.04), arms=False, wide=1.0):
         ink = mat('ink', (0.03, 0.018, 0.03), 0.16, coat=1)

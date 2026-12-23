@@ -1,4 +1,4 @@
-// node shoot.mjs LOOK TIMING.json OUT_DIR [--at 0.5,2,...] : pictures at 24 a second, or only the moments named
+// node shoot.mjs SCENE LOOK TIMING.json OUT_DIR [--at 0.5,2,...] : pictures at 24 a second, or only the moments named
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const here = path.dirname(fileURLToPath(import.meta.url));
-const [look, timing, out, , at] = process.argv.slice(2);
+const [scene, look, timing, out, , at] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--allow-file-access-from-files'] });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
@@ -16,8 +16,9 @@ await page.evaluate((p) => { window.PLATES = p; }, process.env.PLATES ? pathToFi
 await page.evaluate((t) => { window.T = t; }, JSON.parse(readFileSync(timing, 'utf8')));
 await page.addScriptTag({ path: path.join(here, 'rig.js') });
 await page.addScriptTag({ path: path.join(here, `${look}.js`) });
+await page.addScriptTag({ path: path.join(here, `${scene}.js`) });
 await page.evaluate(async () => { await Promise.all(['Lilita', 'Caveat'].map((f) => document.fonts.load(`40px ${f}`))); await window.LOOK.load?.(); });
-const frames = at ? at.split(',').map((s) => Math.round(Number(s) * 24)) : [...Array(269).keys()];
+const frames = at ? at.split(',').map((s) => Math.round(Number(s) * 24)) : [...Array(Math.ceil((await page.evaluate(() => window.END)) * 24)).keys()];
 for (const f of frames) {
   const url = await page.evaluate((t) => { frame(t); return document.querySelector('canvas').toDataURL('image/jpeg', 0.93); }, f / 24 + 1e-4);
   writeFileSync(path.join(out, `${String(f).padStart(5, '0')}.jpg`), Buffer.from(url.split(',')[1], 'base64'));

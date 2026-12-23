@@ -1,11 +1,34 @@
 ---
 name: animated-series
-description: Make a 3D animated character story or series (like Pip Learns to Cook) for any app, with any character, set or finish. Use when asked for an animation, a cartoon, a mascot, a character story, or another episode.
+description: Make an animated character story or series (like Pip's Adventures) for any app, with any character, in any of seven styles - bold cartoon, handmade clay, comic book, real food with a drawn face, anime, glossy 3D, pebbled 3D. Use when asked for an animation, a cartoon, a mascot, a character story, another episode, or a different animation style.
 ---
 
 # Animated series
 
-This is how Pip was made, written so it works for a different character, world and app. Everything is free, local and built from code: no model files, no AI video, no paid tool. The code is in `packages/marketing/scene3d/`. The finished example is `episode_01.py` (what the owner liked: "cute" and "actually funny"). Read it before writing a new one.
+This is how Pip was made, written so it works for a different character, world and app. Everything is free, local and built from code: no model files, no AI video, no paid tool. Drawn styles are in `packages/marketing/flat/pip/`, 3D ones and all the sound in `packages/marketing/scene3d/`. The finished example is `episode_01.py` (what the owner liked: "cute" and "actually funny"). Read it before writing a new one.
+
+## 0. Pick the style
+
+**Pip's Adventures is always the bold cartoon** (the owner's pick, December 23, 2026). Every other show may use any of these, and two shows for the same owner should not look alike. If the owner has not said, show the same ten seconds in two or three styles before building a whole film.
+
+| Style | Good for | Watch out | How to draw it |
+|---|---|---|---|
+| **Bold cartoon** | Comedy, shouting, fast talk. Biggest faces, clearest on a phone | Needs strong poses: a stiff cartoon looks cheap | `flat/pip/cartoon.js` |
+| **Handmade clay** | Warm, charming, crafted. Slow jokes | Slowest: about 12 s a picture | `render.py EPISODE OUT --look clay`. It holds each pose for two pictures on purpose |
+| **Comic book** | Action, a big CHOP!, heroes and villains | Eyes go muddy. Keep faces large in the frame | `render.py EPISODE IN --look comic --lines`, then `comic.py IN OUT --chop SECONDS` |
+| **Real food, drawn-on face** | Odd, deadpan, very funny. Needs few props | Needs a photo or scan of each thing, with a licence. CC BY needs a credit in the post | `flat/pip/photo.js`, pictures from `scene3d/plates.py` |
+| **Dramatic anime** | Crying, longing, rivalry, mock-serious stories | One joke. Tiring for a whole series | `flat/pip/anime.js` |
+| **Glossy 3D** | Product shots, objects that must look real | The owner found it "old" for Pip, and it looks like the AI fruit dramas | `render.py EPISODE OUT --look glossy` |
+| **Pebbled 3D** | A softer, matte version of the same | As above | `render.py EPISODE OUT --look pebbled` |
+
+Drawn styles share one performance. `rig.js` holds bodies, poses and lips, a scene file (`onion-opening.js`) holds the acting, and a style file holds only how things are drawn, so one scene can be filmed in any of the three:
+
+```
+export CHROMIUM=/opt/pw-browsers/chromium NODE_PATH=$(npm root -g)     # and PLATES=DIR for photo
+node flat/pip/shoot.mjs onion-opening cartoon flat/pip/onion-opening.json OUT [--at 1.2,4.9]
+```
+
+A drawn film takes minutes and a 3D one takes hours, so draft in a drawn style. `join.py` puts captions on 3D pictures; drawn styles letter their own.
 
 ## 1. Find the engine of the show
 
@@ -34,8 +57,7 @@ A mascot that explains features is not a show. Name the app in about one episode
 |---|---|---|
 | A new character | `cast.py`, `sample_ledge.py` | Subclass `Egg`: give `radius(z)` (its outline) and `_shell` (what it is made of). The face, lids, brows, mouth, arms and legs come with it. A tin took 20 lines, a flour sack 30, a lantern 15 |
 | A new set | `sample_ledge.py` is the one to copy | Its own class with its own lights. Do not import the kitchen |
-| A different finish | `render.py --look glossy`, `clay` or `pebbled` | Same story, different skin. Eyes stay wet in all of them |
-| A different drawing style | `flat/pip/`: one performance in `rig.js`, one look file each (`cartoon.js`, `photo.js`, `anime.js`), filmed by `shoot.mjs`; `render.py --look comic --lines` then `comic.py` for a printed page | Show the owner the same scene in several styles before rebuilding a series. §607 |
+| A different style | Section 0 | Same story, different drawing |
 | Props | `kit.py` | `lathe`, `ball`, `box`, `tube`, `text` cover nearly everything |
 
 Scale the set to the character: a pencil as tall as the hero is a story by itself. One bold wall colour, one warm light, one cool light, and a rim light behind the head.
