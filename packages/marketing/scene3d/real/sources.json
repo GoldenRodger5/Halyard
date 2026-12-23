@@ -106,6 +106,62 @@
    "start": 0.05,
    "seconds": 0.35
   },
+  "scratch": {
+   "freesound": 71853,
+   "title": "record_scratch.wav",
+   "by": "ludvique",
+   "start": 0.0,
+   "seconds": 0.45
+  },
+  "gasp": {
+   "freesound": 414213,
+   "title": "gasp.wav",
+   "by": "iokera",
+   "start": 0.2,
+   "seconds": 0.8
+  },
+  "crowd-gasp": {
+   "freesound": 324895,
+   "title": "Crowd gasp.wav",
+   "by": "Adam_N",
+   "start": 1.1,
+   "seconds": 2.0
+  },
+  "rimshot": {
+   "freesound": 132418,
+   "title": "Rimshot (sweet)",
+   "by": "Sajmund",
+   "start": 0.0,
+   "seconds": 1.05
+  },
+  "cricket": {
+   "freesound": 400663,
+   "title": "Cricket Chirp",
+   "by": "Sojan",
+   "start": 0.0,
+   "seconds": 1.25
+  },
+  "bell": {
+   "freesound": 425536,
+   "title": "bell.mp3",
+   "by": "MiaE012",
+   "start": 0.0,
+   "seconds": 1.6
+  },
+  "ding": {
+   "freesound": 380482,
+   "title": "Chime Notification",
+   "by": "josepharaoh99",
+   "start": 0.0,
+   "seconds": 0.32
+  },
+  "knock": {
+   "freesound": 413270,
+   "title": "Door Knock",
+   "by": "Timmeh515",
+   "start": 0.3,
+   "seconds": 2.2
+  },
   "pan-bite-1": {
    "freesound": 164573,
    "title": "Pan impact 4.wav",
@@ -169,7 +225,7 @@
    "start": 0,
    "seconds": 5.9
   },
-  "crowd-gasp": {
+  "one-gasp": {
    "freesound": 333412,
    "title": "Gasp 1 with surprise.wav",
    "by": "jayfrosting",
@@ -248,6 +304,14 @@
    "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/INSTRUMENTAL_RB_BEATS_TO_SING_OR_RAP_ON",
    "licenceRead": "2026-12-23",
    "film": "toon_bread, The Bread"
+  },
+  "my-hobby": {
+   "title": "My hobby, destroy the universe, why ? (Evil character's theme)",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_4/",
+   "licenceRead": "2026-12-23, from the archive's own record in huggingface.co/datasets/benjamin-paine/free-music-archive-full",
+   "film": "toon_garlic, Garlic"
   },
   "roller-fever": {
    "title": "Roller Fever",

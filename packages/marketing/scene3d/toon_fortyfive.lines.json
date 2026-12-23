@@ -1,0 +1,186 @@
+[
+ {
+  "who": "onion",
+  "say": "I've changed.",
+  "heat": 0.5,
+  "wpm": 110,
+  "db": 0,
+  "gap": 0
+ },
+ {
+  "who": "pip",
+  "say": "You said that last time!",
+  "heat": 1.0,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.1
+ },
+ {
+  "who": "onion",
+  "say": "That was a fridge. This is therapy.",
+  "heat": 0.55,
+  "wpm": 155,
+  "db": 0,
+  "gap": 0.15
+ },
+ {
+  "who": "onion",
+  "say": "Give me ten minutes.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.7
+ },
+ {
+  "who": "pip",
+  "say": "The recipe does say ten minutes.",
+  "heat": 0.6,
+  "wpm": 190,
+  "db": 0,
+  "gap": 0.2
+ },
+ {
+  "who": "pip",
+  "say": "You're exactly the same.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 1.2
+ },
+ {
+  "who": "onion",
+  "say": "I'm softer.",
+  "heat": 0.5,
+  "wpm": 120,
+  "db": 0,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
+  "say": "You're damp!",
+  "heat": 1.05,
+  "wpm": 160,
+  "db": 3,
+  "gap": 0.06
+ },
+ {
+  "who": "onion",
+  "say": "Are you rushing me?!",
+  "heat": 0.95,
+  "wpm": 185,
+  "db": 3,
+  "gap": 0.7
+ },
+ {
+  "who": "pip",
+  "say": "I'm supporting you!",
+  "heat": 1.1,
+  "wpm": 190,
+  "db": 4,
+  "gap": 0.03
+ },
+ {
+  "who": "onion",
+  "say": "Burnt outside. Raw inside. That's my twenties.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": 0,
+  "gap": 1.0
+ },
+ {
+  "who": "milk",
+  "say": "Turn it down, honey. He needs forty-five minutes.",
+  "heat": 0.5,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "The recipe says ten!",
+  "heat": 1.0,
+  "wpm": 200,
+  "db": 3,
+  "gap": 0.4
+ },
+ {
+  "who": "milk",
+  "say": "The recipe lied.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": 0,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
+  "say": "They can do that?!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3,
+  "gap": 0.2
+ },
+ {
+  "who": "onion",
+  "say": "I'm sorry about your eyes.",
+  "heat": 0.4,
+  "wpm": 120,
+  "db": -2,
+  "gap": 4.6
+ },
+ {
+  "who": "pip",
+  "say": "You're sweet.",
+  "heat": 0.4,
+  "wpm": 120,
+  "db": -2,
+  "gap": 1.7
+ },
+ {
+  "who": "onion",
+  "say": "I was always sweet. It was under the anger.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": -1,
+  "gap": 0.45
+ },
+ {
+  "who": "onion",
+  "say": "That's not me this time.",
+  "heat": 0.4,
+  "wpm": 130,
+  "db": -2,
+  "gap": 0.9
+ },
+ {
+  "who": "pip",
+  "say": "I know.",
+  "heat": 0.4,
+  "wpm": 110,
+  "db": -3,
+  "gap": 0.4
+ },
+ {
+  "who": "sack",
+  "say": "I'm fine! It's allergies!",
+  "heat": 1.05,
+  "wpm": 190,
+  "db": 4,
+  "gap": 0.25
+ },
+ {
+  "who": "onion",
+  "say": "So, are we back together?",
+  "heat": 0.55,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.9
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2,
+  "gap": 0.5
+ }
+]

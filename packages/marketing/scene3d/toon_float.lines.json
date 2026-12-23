@@ -112,44 +112,60 @@
   "gap": 0.08
  },
  {
+  "who": "pearl",
+  "say": "How old are you, exactly?",
+  "heat": 0.55,
+  "wpm": 160,
+  "db": 0,
+  "gap": 0.2
+ },
+ {
+  "who": "gus",
+  "say": "A gentleman never tells.",
+  "heat": 0.5,
+  "wpm": 155,
+  "db": -1,
+  "gap": 0.15
+ },
+ {
   "who": "pip",
-  "say": "Or! Read the carton. There's a secret code!",
-  "heat": 0.85,
+  "say": "It's on your carton! Three numbers. The day you were packed!",
+  "heat": 0.9,
   "wpm": 205,
-  "db": 2,
-  "gap": 0.1
- },
- {
-  "who": "pip",
-  "say": "Three numbers. That's the day he was packed.",
-  "heat": 0.7,
-  "wpm": 190,
-  "db": 1,
-  "gap": 0.25
- },
- {
-  "who": "bruno",
-  "say": "Three thirty five? That's not a date!",
-  "heat": 0.95,
-  "wpm": 210,
   "db": 3,
-  "gap": 0.1
+  "gap": 0.05
  },
  {
-  "who": "pip",
-  "say": "It is! Day one is New Year's Day. Three thirty five is December first!",
-  "heat": 0.85,
-  "wpm": 205,
-  "db": 2,
+  "who": "gus",
+  "say": "You looked me up?!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3,
   "gap": 0.05
  },
  {
   "who": "pip",
-  "say": "Four or five weeks from then. In the fridge.",
+  "say": "Three thirty five. Day one is New Year's. So, December first!",
+  "heat": 0.8,
+  "wpm": 200,
+  "db": 1,
+  "gap": 0.08
+ },
+ {
+  "who": "pearl",
+  "say": "He told me he was nine days old.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": -1,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "You get four or five weeks from then. In the fridge.",
   "heat": 0.7,
   "wpm": 195,
   "db": 1,
-  "gap": 0.15
+  "gap": 0.3
  },
  {
   "who": "gus",

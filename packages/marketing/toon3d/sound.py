@@ -66,7 +66,7 @@ put('fx', 15 * B, s)
 fx(22 * B, 'swish', -2); fx(23 * B, 'pan-big', -1, take=0.9); fx(23 * B + 0.02, 'toast-crunch', -5, take=0.4); fx(23 * B + 0.12, 'big-swish', -8)
 fx(25 * B, 'bench-thud', 2); fx(25 * B, 'wood-knock', -5); fx(11.95, 'pan-drop', -9, 0.35, take=0.8)
 fx(12.20, 'toast-crunch', -11, 0.35, take=0.85)
-fx(13.62, 'crowd-gasp', -9, take=0.9)
+fx(13.62, 'one-gasp', -9, take=0.9)
 fx(30 * B, 'swish', -2); fx(31 * B + 0.05, 'big-swish', -5); fx(31 * B, 'bench-thud', -5); fx(32 * B, 'pan-big', -1); fx(32 * B, 'bench-thud', 0)
 
 song = load(f'{REAL}/music/roller-fever.mp3', ['-af', f'atempo={128 / 130:.6f}'])

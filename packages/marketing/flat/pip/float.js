@@ -129,40 +129,55 @@ const LIST = [
     const l = L(13), m = part(13);
     camera(1.22 + 0.10 * q, 555, 890, () => { LOOK.set('chop', t); bathing(t, [[l - 0.2, { ...BATH, lid: 0 }], [l, { sq: 0.14, bh: 1, lid: 0, ba: 0.5, mw: 1.4, loud: 1.4, smile: -0.8, lh: [-1.6, 0.95], rh: [1.6, 0.95] }], [m(0.6), { rot: 0.10, lh: [-0.8, 0.75], rh: [0.8, 0.75] }]], { slosh: 26, p: { shake: 6 } }); drops(540, 860, t - s, '#5cc4ff', 26, 1300); }, 9, t);
   }],
-  ['secret', () => L(14) - 0.05, function secret(t, q) {
+  ['howold', () => L(14) - 0.05, function howOld(t, q) {
     const l = L(14), m = part(14);
-    camera(1.08 + 0.08 * q, 540, 870, () => {
-      LOOK.set(t < m(0.52) ? 'pip' : 'night', t);
-      const b = actor('pip', t, [[l - 0.2, { ...PIP, lid: 0 }], [l, { sq: 0.12, bh: 0.7, rh: [0.9, 0.98], rg: 'point', lh: [-1.2, 0.3], mw: 1.2 }], [m(0.28), { sq: 0, lh: [-0.62, 0.22], rh: [0.62, 0.22], lg: 'fist', rg: 'fist' }], [m(0.52), { rot: 0.07, bend: 0.06, lid: 0.35, lx: -0.9, ba: -0.2, br: 0.8, smile: 0.7 }], [m(0.80), { lx: 0.9 }]]);
-      if (t > m(0.24)) { const k = snap(t - m(0.24)); G.save(); G.translate(b.at(0, 0.20)[0], b.at(0, 0.20)[1]); G.rotate(b.p.rot); G.scale(k, k); box(-250, -80, 500, 200, 24, '#c9a57a', LINE + 1); for (let i = 0; i < 6; i++) { oval(-205 + i * 82, -80, 34, 42); G.fillStyle = i % 2 ? '#e9c79c' : '#f6e4cb'; G.fill(); line(8); } box(-262, -66, 524, 60, 14, '#dcbd95', LINE - 1); say('EGGS', 0, 88, 84, '#7a4a22'); for (const s of [-1, 1]) { G.save(); G.translate(s * 262, 40); if (s > 0) G.scale(-1, 1); LOOK.hand('fist', t); G.restore(); } G.restore(); }
+    camera(1.12 + 0.08 * q, 540, 870, () => {
+      LOOK.set('spy', t);
+      actor('pearl', t, [[l - 0.3, { ...PIP, lid: 0.2, lx: 0.7 }], [l, { rot: -0.08, lid: 0.45, br: 1.2, lx: 0.9, ba: -0.1, smile: 0.3, rh: [1.1, 0.5], rg: 'point' }], [m(0.6), { rot: 0.10, bend: 0.10, br: 1.4 }]], { x: 540 });
     });
   }],
-  ['numbers', () => L(15) - 0.05, function numbers(t, q) {
-    const m = part(15), a = [m(0.02), m(0.14), m(0.26)], ring = ease(t, m(0.42), m(0.85));
-    camera(mix(0.98, 1.10, ease(t, m(0), m(1))), 540, 880, () => { LOOK.set('dark', t); rays(540, 860, t, '#3a1f6a', '#2b1650'); G.save(); G.translate(540, 830); G.rotate(-0.03); code(t, a); if (ring > 0) { G.beginPath(); G.ellipse(0, 62, 450, 190, -0.03, -2.2, -2.2 + 6.9 * ring); line(26, '#e8403a'); } G.restore(); });
-    note(['on many US cartons'], t, m(0.50), 540, 330);
+  ['gentleman', () => L(15) - 0.08, function gentleman(t, q) {
+    const l = L(15), m = part(15);
+    camera(1.20 + 0.08 * q, 555, 890, () => { LOOK.set('love', t); bathing(t, [[l - 0.3, { ...BATH, lid: 0.5, smile: 0.7 }], [l, { lid: 0.85, smile: 1.0, br: 0.5, lh: [-1.6, 0.52], rh: [0.35, 0.60], rg: 'open' }], [m(0.65), { lid: 0.55, lx: -0.9, br: 1.0 }]]); });
   }],
-  ['notadate', () => L(16) - 0.05, function notADate(t, q) {
-    const l = L(16), m = part(16);
-    camera(1.10 + 0.05 * q, 540, 860, () => {
-      LOOK.set('onion', t);
-      actor('bruno', t, [[l - 0.2, { ...PIP, x: 420, lid: 0.35, lx: 0.9, ba: -0.2, rot: 0.10, bend: 0.12 }], [m(0.10), { lid: 0.55, lidB: -0.2 }], [m(0.52), { lid: 0, rot: -0.05, bend: 0, lx: 0, sq: 0.13, mw: 1.35, loud: 1.3, smile: -0.7, bh: 0.6, lh: [-1.5, 0.8], rh: [1.5, 0.8] }]]);
-      place(870, 760, 0.42, () => { G.save(); G.translate(540, 1000); G.rotate(0.10); code(t, [0, 0, 0]); G.restore(); });
-    }, 5 * (mouthOf(t, 'bruno') > 0.6), t);
+  ['carton', () => L(16) - 0.05, function carton(t, q) {
+    const l = L(16), m = part(16), a = [m(0.50), m(0.58), m(0.66)];
+    if (t < m(0.40)) {
+      camera(1.08 + 0.10 * q, 540, 870, () => {
+        LOOK.set('pip', t);
+        const b = actor('pip', t, [[l - 0.2, { ...PIP, lid: 0 }], [l, { sq: 0.12, bh: 0.7, lh: [-0.62, 0.22], rh: [0.62, 0.22], lg: 'fist', rg: 'fist', mw: 1.3, loud: 1.3 }]]);
+        const k = snap(t - l); G.save(); G.translate(b.at(0, 0.20)[0], b.at(0, 0.20)[1]); G.rotate(b.p.rot); G.scale(k, k); box(-250, -80, 500, 200, 24, '#c9a57a', LINE + 1); for (let i = 0; i < 6; i++) { oval(-205 + i * 82, -80, 34, 42); G.fillStyle = i % 2 ? '#e9c79c' : '#f6e4cb'; G.fill(); line(8); } box(-262, -66, 524, 60, 14, '#dcbd95', LINE - 1); say('EGGS', 0, 88, 84, '#7a4a22'); for (const s2 of [-1, 1]) { G.save(); G.translate(s2 * 262, 40); if (s2 > 0) G.scale(-1, 1); LOOK.hand('fist', t); G.restore(); } G.restore();
+      }, 6, t);
+    } else {
+      camera(mix(0.98, 1.10, ease(t, m(0.40), m(1))), 540, 880, () => { LOOK.set('dark', t); rays(540, 860, t, '#3a1f6a', '#2b1650'); G.save(); G.translate(540, 830); G.rotate(-0.03); code(t, a); const ring = ease(t, m(0.72), m(0.98)); if (ring > 0) { G.beginPath(); G.ellipse(0, 62, 450, 190, -0.03, -2.2, -2.2 + 6.9 * ring); line(26, '#e8403a'); } G.restore(); });
+      note(['on many US cartons'], t, m(0.66), 540, 330);
+    }
   }],
-  ['calendar', () => L(17) - 0.05, function calendar(t, q) {
-    const l = L(17), m = part(17), run = ease(t, m(0.50), m(0.80)), n = t < m(0.50) ? 1 : Math.round(mix(1, 335, run)), days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], names = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']; let d = n, k = 0; while (d > days[k]) { d -= days[k]; k++; }
-    const flip = run > 0 && run < 1 ? Math.abs(Math.sin(t * 40)) : 0, done = t > m(0.80);
+  ['looked', () => L(17) - 0.05, function looked(t, q, s) {
+    const l = L(17), m = part(17);
+    camera(1.22 + 0.10 * q, 555, 890, () => { LOOK.set('chop', t); bathing(t, [[l - 0.2, { ...BATH, lid: 0 }], [l, { sq: 0.14, bh: 1, lid: 0, ba: 0.5, mw: 1.4, loud: 1.4, smile: -0.8, lh: [-0.7, 0.55], rh: [0.7, 0.55] }], [m(0.7), { rot: 0.10, lid: 0.3 }]], { slosh: 24, p: { shake: 5 } }); drops(540, 860, t - s, '#5cc4ff', 22, 1300); }, 8, t);
+  }],
+  ['calendar', () => L(18) - 0.05, function calendar(t, q) {
+    const l = L(18), m = part(18), run = ease(t, m(0.58), m(0.84)), n = t < m(0.58) ? 1 : Math.round(mix(1, 335, run)), days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], names = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']; let d = n, k = 0; while (d > days[k]) { d -= days[k]; k++; }
+    const flip = run > 0 && run < 1 ? Math.abs(Math.sin(t * 40)) : 0, done = t > m(0.84);
     camera(1.0 + 0.06 * q, 540, 880, () => {
       LOOK.set('sack', t);
-      place(200, 1290, 0.66, () => actor('pip', t, [[l - 0.2, { ...PIP, lx: 0.8, ly: 0.5, lh: [-1.1, 0.2] }], [l, { sq: 0.12, rh: [1.35, 0.95], rg: 'point', mw: 1.25, loud: 1.2, bh: 0.6 }], [m(0.50), { rot: 0.08, lid: 0.1 }], [m(0.80), { sq: 0.13, rh: [1.5, 1.05], smile: 0.8 }]]));
+      place(200, 1290, 0.66, () => actor('pip', t, [[l - 0.2, { ...PIP, lx: 0.8, ly: 0.5, lh: [-1.1, 0.2] }], [l, { sq: 0.12, rh: [1.35, 0.95], rg: 'point', mw: 1.25, loud: 1.2, bh: 0.6 }], [m(0.58), { rot: 0.08, lid: 0.1 }], [m(0.84), { sq: 0.13, rh: [1.5, 1.05], smile: 0.8 }]]));
       G.save(); G.translate(640, 740); G.rotate(0.03); box(-300, -330, 640, 640, 40, INK, 0); box(-320, -350, 640, 640, 40, '#fffaf0', LINE + 3); G.save(); G.beginPath(); G.roundRect(-320, -350, 640, 640, 40); G.clip(); G.fillStyle = done ? '#1fa873' : '#e8403a'; G.fillRect(-330, -360, 660, 190); G.restore(); G.beginPath(); G.moveTo(-320, -170); G.lineTo(320, -170); line(LINE); say(names[k], 0, -205, 150, '#fff');
-      G.save(); G.translate(0, 60); G.scale(1, 1 - 0.7 * flip); const s = done ? 1 + 0.7 * Math.exp(-18 * (t - m(0.80))) : 1; G.scale(s, s); say(String(d), 0, 160, 400, INK); G.restore(); for (const s2 of [-1, 1]) { box(s2 * 170 - 18, -400, 36, 100, 18, '#dfe8f5', LINE - 2); } G.restore();
+      G.save(); G.translate(0, 60); G.scale(1, 1 - 0.7 * flip); const s = done ? 1 + 0.7 * Math.exp(-18 * (t - m(0.84))) : 1; G.scale(s, s); say(String(d), 0, 160, 400, INK); G.restore(); for (const s2 of [-1, 1]) { box(s2 * 170 - 18, -400, 36, 100, 18, '#dfe8f5', LINE - 2); } G.restore();
     });
     G.save(); G.translate(560, 300); G.rotate(-0.03); box(-235, -118, 470, 190, 28, '#c9a57a', LINE + 1); say(String(n).padStart(3, '0'), 0, 42, 190, INK); G.restore();
   }],
-  ['weeks', () => L(18) - 0.04, function weeks(t, q) { // the whole month on the fridge door
-    const m = part(18);
+  ['nine', () => L(19) - 0.08, function nine(t, q) {
+    const l = L(19), m = part(19);
+    camera(1.04 + 0.08 * q, 540, 880, () => {
+      LOOK.set('spy', t);
+      place(800, 1160, 0.62, () => bathing(t, [[l - 0.3, { ...BATH, lid: 0.3, lx: -0.6 }], [m(0.3), { lid: 0.8, smile: 0.3, lx: 0.9, lh: [-1.6, 0.52], rh: [1.6, 0.52] }]]));
+      place(330, 1240, 0.98, () => actor('pearl', t, [[l - 0.3, { ...PIP, lid: 0.2 }], [l, { lx: 0.95, lid: 0.55, ba: -0.45, smile: -0.4, rh: [1.05, 0.55], rg: 'point', rot: 0.05 }], [m(0.5), { rot: 0.12, lid: 0.4 }]]));
+    });
+  }],
+  ['weeks', () => L(20) - 0.04, function weeks(t, q) { // the whole month on the fridge door
+    const m = part(20);
     camera(1.0 + 0.05 * q, 540, 880, () => {
       LOOK.set('cold', t); box(90, 130, 900, 1330, 70, '#f6f9ff', LINE + 5); box(880, 560, 40, 420, 20, '#c5d3ee', LINE - 1); G.save(); G.translate(490, 650); G.rotate(-0.015); box(-340, -480, 690, 960, 24, INK, 0); box(-355, -495, 690, 960, 24, '#fffaf0', LINE); box(-355, -495, 690, 130, 24, '#e8403a', LINE); say('DECEMBER', -10, -400, 96, '#fff');
       for (let w = 0; w < 5; w++) { const at = m(0.05 + w * 0.10), y = -300 + w * 145; for (let i = 0; i < 7; i++) { const n = w * 7 + i + 1, x = -300 + i * 92; box(x - 37, y - 45, 74, 90, 12, t > at + i * 0.018 ? (w < 4 ? '#8fe04a' : '#ffd84d') : '#eee6d6', 7); say(String(n > 31 ? n - 31 : n), x, y + 19, 50, n > 31 ? '#8a7a5a' : INK); } }
@@ -172,28 +187,28 @@ const LIST = [
       if (t > m(0.62)) { const k = snap(t - m(0.62)); G.save(); G.translate(620, 1255); G.rotate(-0.05); G.scale(k, k); box(-290, -80, 580, 150, 26, '#3f8cff', LINE); say('IN THE FRIDGE', 0, 28, 84, '#fff'); G.restore(); }
     });
   }],
-  ['fine', () => L(19) - 0.06, function fine(t, q) {
-    const l = L(19);
+  ['fine', () => L(21) - 0.06, function fine(t, q) {
+    const l = L(21);
     camera(1.06 + 0.05 * q, 540, 900, () => { LOOK.set('love', t); rays(540, 800, t, '#ffd84d', '#ff8fb8'); confetti(t + 3, l, 20); bathing(t, [[l - 0.2, { ...BATH, lid: 0.2 }], [l, { sq: 0.12, lid: 0, bh: 0.8, smile: 1.2, mw: 1.3, loud: 1.2, lh: [-1.6, 1.05], rh: [1.6, 1.05] }]], { slosh: 14, rot: 0.14 * Math.sin(t * 9) }); });
   }],
-  ['great', () => L(20) - 0.05, function great(t, q) {
-    const l = L(20), m = part(20);
+  ['great', () => L(22) - 0.05, function great(t, q) {
+    const l = L(22), m = part(22);
     camera(1.14 + 0.06 * q, 540, 860, () => { LOOK.set('pip', t); actor('pip', t, [[l - 0.2, { ...PIP, smile: 0.8 }], [l, { sq: 0.10, smile: 1.1, bh: 0.6, rh: [1.4, 0.72], rg: 'open', lh: [-1.4, 0.72] }], [m(0.45), { sq: 0, smile: 0.2, lx: 0.95, lid: 0.35, rot: 0.06, lh: [-1.0, 0.2], rh: [1.02, 0.36] }]]); });
   }],
-  ['week', () => L(21) - 0.10, function aWeek(t, q, s) {
-    const l = L(21), e = over(21);
+  ['week', () => L(23) - 0.10, function aWeek(t, q, s) {
+    const l = L(23), e = over(23);
     camera(1.26 + 0.12 * q, 555, 890, () => { LOOK.set('chop', t); bathing(t, [[s - 0.2, { ...BATH, lid: 0.1, smile: 1.1, lh: [-1.6, 1.05], rh: [1.6, 1.05] }], [l, { sq: 0.15, lid: 0, bh: 1, ba: 0.55, mw: 1.4, loud: 1.4, smile: -0.9, lh: [-0.85, 0.85], rh: [0.85, 0.85] }], [e + 0.12, { sq: -0.06, bh: 0.3, smile: -0.6, lh: [-1.6, 0.52], rh: [1.6, 0.52] }]], { slosh: 22 * (t < e + 0.1), p: { shake: t < e ? 6 : 0 } }); }, 9 * (t < e), t);
   }],
-  ['smell', () => L(22) - 0.42, function smell(t, q, s) {
-    const l = L(22), m = part(22);
+  ['smell', () => L(24) - 0.42, function smell(t, q, s) {
+    const l = L(24), m = part(24);
     camera(1.06 + 0.05 * q, 540, 870, () => {
       LOOK.set('night', t);
       const b = actor('milk', t, [[s - 0.2, { x: mix(1500, 600, snap(t - s)), ...FRONT, lid: 0.45, lx: -0.6, smile: 0.2, lh: [-1.75, 0.30], lg: 'fist', rh: [1.18, 0.12], rg: 'hip' }], [l, { lid: 0.30, br: 0.7, rot: -0.05 }], [m(0.45), { lh: [-1.75, 0.48], rot: -0.10, bend: -0.06, lid: 0.2 }]], { x: mix(1500, 730, snap(t - s)) });
       const [x, y] = b.at(...b.p.lh); reek(x - 40, y - 150, t, 0.9); G.save(); G.translate(x - 40, y); G.rotate(-0.06); poly([[-150, -110], [150, -110], [116, 110], [-116, 110]], '#fffaf0'); G.beginPath(); G.moveTo(-150, -110); G.lineTo(150, -110); G.lineTo(116, 110); G.lineTo(-116, 110); G.closePath(); line(LINE + 1); poly([[-150, -110], [-60, -190], [60, -190], [150, -110]], '#e2d6bf'); G.beginPath(); G.moveTo(-150, -110); G.lineTo(-60, -190); G.lineTo(60, -190); G.lineTo(150, -110); G.closePath(); line(LINE); say('nov?', 0, 40, 104, '#e8403a', 'Caveat'); G.restore(); G.save(); G.translate(x + 90, y + 30); G.scale(-1, 1); LOOK.hand('fist', t); G.restore();
     });
   }],
-  ['no', () => L(23) - 0.45, function no(t, q, s) {
-    const l = L(23), e = over(23);
+  ['no', () => L(25) - 0.45, function no(t, q, s) {
+    const l = L(25), e = over(25);
     camera(1.18 + 0.12 * ease(t, s, e), 540, 850, () => {
       LOOK.set('pip', t); G.save(); G.globalAlpha = 0.85; reek(mix(-100, 210, ease(t, s, e)), 900, t, 1.0); G.restore();
       actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.1, lx: -0.8, smile: 0, lh: [-0.95, 0.1], rh: [0.95, 0.1] }], [l - 0.05, { lx: 0, lid: 0.48, ba: -0.12, smile: -0.35 }], [e + 0.45, { lx: -0.9, sq: 0 }], [e + 0.80, { lx: 0, lid: 0.55, rh: [0.16, 0.42], rg: 'fist', smile: -0.6 }], [e + 1.5, { lid: 0.98 }], [e + 1.68, { lid: 0.5 }]]);
