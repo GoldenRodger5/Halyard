@@ -1,3 +1,7 @@
+## December 23: an app's real screens on a 3D phone (branch `claude/project-thread-w8dvwu`, on top of PR 170, not merged)
+
+`mk app-phone` films real screens or a recording on a lit 3D phone with three.js, decision §640, how-to in `video-studio`. First sample: KinoLog, 7.5 seconds. Not tried on the owner's Mac. Next: the owner's verdict on the look.
+
 ## December 23: The Onion is approved as Pip's baseline (branch `pip-learns-to-cook`)
 
 The owner approved the full cartoon Onion (`packages/marketing/flat/pip/onion.js`) as the baseline. Why it works is in the `animated-series` skill, `reference-the-onion.md`. A launch plan is with the owner: first post, order, caption, which Pips to remake (§631). Nothing is posted. Next: the owner's yes to the order, then the next Pip in the cartoon. `flat/pip/make.py` makes one in a single command, merged into `claude/project-thread-e4qy04` for Codex (§632).

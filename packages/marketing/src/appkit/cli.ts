@@ -8,6 +8,7 @@ import { makeFilm } from './film.js';
 import { checkKit, loadKit } from './kit.js';
 import { learnApp } from './learn.js';
 import { filmSeekPage } from './page.js';
+import { filmPhone } from './phone.js';
 import { makePlay } from './play.js';
 import { record, type Walkthrough } from './record.js';
 import { makePost, type Place } from './post.js';
@@ -22,6 +23,7 @@ export const APP_COMMANDS = `
  *   pnpm mk app-play <play.json> --out <dir> [--stills [frame,frame]]  a film the viewer plays along with; stills to check it first
  *   pnpm mk app-film <film.json> --out <dir>  cut 3D shots and the recorded app into one film (--stills 1,5.2 to look first)
  *   pnpm mk app-page <page.html> --out <dir> [--sound mix.wav] [--stills 0,2.5]  film a page that draws itself for any second
+ *   pnpm mk app-phone <shot.json> --out <dir> [--stills 0,2.5] [--samples 4] [--sound mix.wav]  the app's real screens on a 3D phone, lit like a photo
  *   pnpm mk app-post <post.json> --out <dir> [--for tiktok,x]  a carousel, a picture or only words, drawn in each place's own shape and checked
  *   pnpm mk app-slides <deck.json> --out <dir>  the older carousel layouts: climb, shelf, paper, poster
  *   pnpm mk app-strategy <strategy.json> --out <dir> [--weeks 4] [--results results.json]  check a marketing plan, lay out its calendar, and move it by what the numbers say`;
@@ -74,6 +76,12 @@ export async function appCommand(cmd: string | undefined, rest: string[]): Promi
     case 'app-page': {
       const flag = (name: string) => (rest.includes(name) ? rest[rest.indexOf(name) + 1] : undefined);
       const r = await filmSeekPage(target, needOut(), { sound: flag('--sound'), stills: flag('--stills')?.split(',').map(Number) });
+      console.log(r.file);
+      return true;
+    }
+    case 'app-phone': {
+      const flag = (name: string) => (rest.includes(name) ? rest[rest.indexOf(name) + 1] : undefined);
+      const r = await filmPhone(target, needOut(), { sound: flag('--sound'), stills: flag('--stills')?.split(',').map(Number), samples: flag('--samples') ? Number(flag('--samples')) : undefined });
       console.log(r.file);
       return true;
     }

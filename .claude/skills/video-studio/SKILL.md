@@ -16,6 +16,7 @@ First time on a machine: `packages/marketing/scene3d/setup.sh`. It installs Blen
 | Characters with a problem: an episode, a mascot, a joke, a history | An animation. Pick the look first: next section | `animated-series` for the story and acting |
 | Shows a web app working | Record the real app, cut it with captions, voice and sound: `mk app-record`, `mk app-demo` | `app-brand` |
 | The hero demo, where the app stands for a real object (a page, a map, a shelf) | 3D shots of the object cut with the recorded app: `mk app-film`. Set `band` in the film script so it does not share another app's music | `app-brand` |
+| The app itself is the star: a hero shot, a trailer beat, the first two seconds | Its real screens on a 3D phone, lit and focused like a photograph: `mk app-phone` | below |
 | The viewer plays along: a riddle, a wall of words, a ladder | `mk app-play` | `app-brand` |
 | Mostly a camera through one picture, a phone screen, paper, fire, type | A page that draws itself for any second: `mk app-page` | below |
 | Carousel, comic, single picture, or a post that is only words | `mk app-post` | `post-studio` |
@@ -56,6 +57,25 @@ The first writes the lines, card, band and a drawing that already runs; you repl
 ### A page that draws itself
 
 The fastest method: minutes, not hours. One HTML file with a full-page 1080x1920 canvas, `window.seek(t)` that draws second `t` and remembers nothing, `window.END`, and `window.ready` if it loads pictures. Look first with `mk app-page film.html --out DIR --stills 0,2.5,6`, then add `--sound mix.wav` for the film. Take every start time from the recorded voice, never from a guess. When an app only runs on a phone, redraw its screens from real captures and say so on the end card.
+
+### A phone in a photo studio
+
+`mk app-phone shot.json --out DIR --stills 0.5,2,4 --samples 4` to look at the moves, then again without `--stills` for the film (12 samples). The phone, the lamp and the lens are made already, in `packages/marketing/live3d/`. The shot file says only what is this app's: which real screens or which stretch of an `app-record`, which color of the kit stands behind it, how it moves, what it says. `PhoneShot` in `src/appkit/phone.ts` lists every field.
+
+```
+{ "kit": "kit.json", "seconds": 5, "ground": "velvet",
+  "phones": [{ "body": "#8d7a63", "shows": [{ "at": 0, "screen": "screens/home.jpg" }, { "at": 3, "recording": "walk", "from": "opens" }],
+               "moves": { "turn": [[0, -62], [1.3, -24, "out"], [5, -14]] } }],
+  "camera": { "far": [[0, 17.5], [5, 16]], "above": 5, "y": 4.5, "lens": 50 },
+  "words": [{ "at": 0.5, "to": 3, "text": "TWO LINES\nAT MOST", "y": 250 }] }
+```
+
+- The app's colors come out exactly as they are. A test holds that.
+- Cut on a key with `"cut"`: wide, then close (`far` 8 to 10, `blur` 0.16), then wide. One slow move a shot. A phone spinning on a flat gradient is what every mock-up tool makes.
+- The words have to be true of the screen behind them at that second.
+- In the cloud there is no graphics chip: about 2 seconds a frame on four cores, so a 7 second shot takes about 6 minutes. Use it for shots, not for a whole minute.
+- It is a phone and nobody's in particular. Do not add a maker's logo.
+- For the object an app stands for, or anything with skin or cloth, `mk app-film` in Blender still looks better.
 
 ## 2. Before building anything
 
@@ -139,6 +159,8 @@ Whoever made the film already knows what it means, so cannot tell whether it is 
 
 - Claude Code: a new agent, told only "Read QUESTIONS.md in <folder> and answer it".
 - Codex: `codex exec -C DIR/packet --skip-git-repo-check -s read-only -i sheet-1.jpg,sheet-2.jpg "Read QUESTIONS.md and heard.txt and answer the questions."`
+
+Every round of fixing works the same way: put the frame next to the picture it should live up to, name the one weakest thing, fix only that, look again. A thing is not better because work went into it: if the frame did not change, neither did the verdict. Say what was skipped or made simpler.
 
 Then hold the answers against the `must-understand.txt` written beside the packet. Anything the reviewer could not say back is a fault in the film, not in the reviewer. Fix the biggest three and run it again. Stop when a round finds nothing worth fixing, or after three.
 

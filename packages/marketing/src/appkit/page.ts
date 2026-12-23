@@ -13,7 +13,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { chromium, type Page } from 'playwright';
+import { chromium, type Browser, type Page } from 'playwright';
 import { CHROME } from '../chrome.js';
 
 declare global {
@@ -22,17 +22,23 @@ declare global {
 
 const FPS = 30;
 const TABS = 3;
+/** A cloud machine has no graphics chip, so 3D is worked out on the processor. A Mac uses its own chip. */
+const GRAPHICS = process.platform === 'linux' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [];
 
 export interface PageFilm { file: string; frames: number }
 
-export async function filmSeekPage(html: string, outDir: string, opts: { sound?: string; stills?: number[] } = {}): Promise<PageFilm> {
+export async function filmSeekPage(html: string, outDir: string, opts: { sound?: string; stills?: number[]; /** Put on `window` before any script of the page runs. */ give?: Record<string, unknown> } = {}): Promise<PageFilm> {
   const frames = path.join(outDir, 'frames');
   mkdirSync(frames, { recursive: true });
-  const browser = await chromium.launch({ executablePath: CHROME, args: ['--allow-file-access-from-files'] });
+  // One browser a tab: the tabs of one browser share a single graphics process, so three of them draw 3D no faster than one.
+  const browsers: Browser[] = [];
   const broken: Error[] = [];
   const open = async (): Promise<Page> => {
+    const browser = await chromium.launch({ executablePath: CHROME, args: ['--allow-file-access-from-files', ...GRAPHICS] });
+    browsers.push(browser);
     const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
     page.on('pageerror', (e) => broken.push(e));
+    if (opts.give) await page.addInitScript((x) => { Object.assign(window, x); }, opts.give);
     const [file, query] = html.split('?'); // film.html?style&film&timing
     await page.goto(pathToFileURL(path.resolve(file!)).href + (query ? `?${query}` : ''));
     await page.evaluate(() => window.ready);
@@ -76,6 +82,6 @@ export async function filmSeekPage(html: string, outDir: string, opts: { sound?:
     execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(frames, '%05d.jpg'), ...sound, '-t', String(n / FPS), '-c:v', 'libx264', '-preset', 'fast', '-crf', '18', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', file]);
     return { file, frames: n };
   } finally {
-    await browser.close();
+    await Promise.all(browsers.map((b) => b.close()));
   }
 }

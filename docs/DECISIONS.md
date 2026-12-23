@@ -14648,3 +14648,23 @@ tells a stranger they have missed something. A spoken sign-off, because it adds 
 **The checks changed too.** Shared voices are now judged on the voices heard in the film, not on a series' whole cast, and a film with a finished `TRACK` is checked for that track's licence instead of for the old score left in its file. Limits did not move. The baseline still warns on pace, one long silence and six long shots; the owner approved it as it is, so those stay warnings.
 
 **Unproven:** a signed-in Codex doing it, and the owner's Mac.
+
+## §640 · Real 3D phone shots from an app's own screens, and what a list of twelve libraries was worth
+
+**Chosen.** `mk app-phone` (`packages/marketing/live3d/`, `src/appkit/phone.ts`): three.js in the browser we already drive, with
+one phone, one lamp and one lens made once. Each frame is several pictures added up while the lamp, sky, lens and clock
+move a little, which gives soft shadows, focus and motion blur together. The screen skips the film look, so the app's
+colours stay exact, and a test holds that. Tabs now get a browser each, because the tabs of one browser share a single
+graphics process and three of them drew 3D no faster than one.
+
+**Why.** The owner sent a post listing twelve libraries and a 3D course and asked for what applies. Halyard already used
+Remotion and Blender and had tested Manim and Motion Canvas. The real gap was the one the November test left open: an app
+on a phone in real light took a modelled phone, a lighting pass and 13 to 15 seconds a frame.
+
+**Rejected.** GSAP, Motion and Anime.js: good at timing moves on a web page, but `track()` already gives an exact value for
+any second, so they would add a dependency and no picture. Theatre.js: no release since May 2024, and a timeline to drag is no use to an agent. React Three Fiber: a second
+way to write the same scene. PixiJS: no film needs thousands of moving 2D things. Lottie and Rive: players for files we do
+not have. From the course, Tripo and Mixamo: accounts, for realistic characters nobody asked for.
+
+**Unproven.** The owner has not judged it, it has not run on his Mac, and in the cloud a second of film takes
+just under a minute.
