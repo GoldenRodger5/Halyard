@@ -1,3 +1,7 @@
+## December 23, midday: one Pip a day (branch `pip-learns-to-cook`)
+
+The owner wants a Pip every day from December 23 and posts them by hand after watching each one. Drawn as bold cartoons: The Onion, The Eggnog, Sink or Float, The Steak, The Bread, Fridge or Counter, The Banana, The Chili (`packages/marketing/flat/pip/`, words in `scene3d/toon_*.lines.json`, §633). Finished films and captions are handed over outside the repo. Next: The List and The Avocado.
+
 ## December 23: The Onion is approved as Pip's baseline (branch `pip-learns-to-cook`)
 
 The owner approved the full cartoon Onion (`packages/marketing/flat/pip/onion.js`) as the baseline. Why it works is in the `animated-series` skill, `reference-the-onion.md`. A launch plan is with the owner: first post, order, caption, which Pips to remake (§609). Nothing is posted. Next: the owner's yes to the order, then the next Pip in the cartoon.

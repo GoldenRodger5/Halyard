@@ -14544,3 +14544,25 @@ next problem. "Absolutely not." is the recurring line. "Day 1. Still an egg." co
 tells a stranger they have missed something. A spoken sign-off, because it adds seconds after the last joke.
 
 **Unproven.** Nothing has been posted, so all of this is judgment and other people's averages. At 69 seconds The Onion is long.
+
+## §633 — One Pip a day, and a film is now two files
+
+The owner approved The Onion's post and asked for one Pip a day, with the next several made. Seven follow it: The Eggnog, Sink
+or Float, The Steak, The Bread, Fridge or Counter, The Banana, The Chili.
+
+**Chosen.** The Onion's shape, written once. `flat/pip/props.js` holds what every drawn film shares: the regulars, shapes,
+notes, the fridge, finding a line. A film is a scene file (`flat/pip/NAME.js`), a `toon_NAME.lines.json` (who, words, heat,
+silence before) and a short `toon_NAME.py` (song, recorded sounds). `drawn.py` turns those into what `timing.py`, `sound.py`
+and `perform.py` already read. Every scene starts from a spoken line, so a new take moves the drawing by itself.
+
+**Scripts rewritten, not converted.** The 3D versions explained first and joked second. Now a character is wrong about itself
+and the fact is what proves it: the steak confesses while explaining its colour, the bread thinks the fridge is a spa, the
+American egg learns that it has been naked. "Absolutely not." answers the last line of each one.
+
+**Music.** One CC0 song a film, all by Loyalty Freak Music, licences in `scene3d/real/sources.json`. Checked by a listening model
+for plucked strings, which the owner has ruled out. Sounds stay recorded, and only where the thing is seen.
+
+**Rejected.** Reusing the 3D recordings, because the voices were cast for other scripts. A shorter pipeline that reuses one set of
+poses, because repeated movement is the note the owner gives most.
+
+**Unproven.** Models checked the words and the loudness. Nobody but the owner has listened. No Pip has been posted.

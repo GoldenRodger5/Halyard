@@ -192,6 +192,7 @@ Question: Fridge or counter, and where are you from?
 ## The other ingredients (approved ideas, built as roughs)
 
 The words are in each film's `LINES`, the sources in its facts file.
+Rewritten and drawn as bold cartoons on December 23 (`toon_*.lines.json`, §633): The Eggnog (`xmas_01`), Sink or Float, The Steak, The Bread, Fridge or Counter, The Banana, The Chili. The drawn script replaces the row below.
 
 | Film | Star | Point | Last beat |
 |---|---|---|---|

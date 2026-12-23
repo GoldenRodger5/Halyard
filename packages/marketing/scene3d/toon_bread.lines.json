@@ -1,0 +1,210 @@
+[
+ {
+  "who": "bread",
+  "say": "How do I look?",
+  "heat": 0.7,
+  "wpm": 160,
+  "db": 1,
+  "gap": 0
+ },
+ {
+  "who": "pip",
+  "say": "You look old.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": -1,
+  "gap": 0.4
+ },
+ {
+  "who": "bread",
+  "say": "It's been one night!",
+  "heat": 1.0,
+  "wpm": 195,
+  "db": 3,
+  "gap": 0.12
+ },
+ {
+  "who": "pip",
+  "say": "You slept in the fridge?!",
+  "heat": 1.05,
+  "wpm": 215,
+  "db": 4,
+  "gap": 0.05
+ },
+ {
+  "who": "bread",
+  "say": "It's a spa! The cold keeps me young!",
+  "heat": 0.85,
+  "wpm": 190,
+  "db": 2,
+  "gap": 0.05
+ },
+ {
+  "who": "pip",
+  "say": "That's milk! Bread goes stale faster in there!",
+  "heat": 1.0,
+  "wpm": 215,
+  "db": 3,
+  "gap": 0.05
+ },
+ {
+  "who": "bread",
+  "say": "That's ridiculous.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.12
+ },
+ {
+  "who": "bread",
+  "say": "Was that my eyebrow?",
+  "heat": 0.6,
+  "wpm": 165,
+  "db": 0,
+  "gap": 0.8
+ },
+ {
+  "who": "pip",
+  "say": "When you're fresh, you're all loose and bendy inside!",
+  "heat": 0.85,
+  "wpm": 205,
+  "db": 2,
+  "gap": 0.2
+ },
+ {
+  "who": "bread",
+  "say": "I was very bendy.",
+  "heat": 0.5,
+  "wpm": 155,
+  "db": -1,
+  "gap": 0.12
+ },
+ {
+  "who": "pip",
+  "say": "The cold lines everything up. Stiff!",
+  "heat": 0.85,
+  "wpm": 200,
+  "db": 2,
+  "gap": 0.1
+ },
+ {
+  "who": "bread",
+  "say": "I thought that was posture.",
+  "heat": 0.5,
+  "wpm": 170,
+  "db": -1,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
+  "say": "Quick! Get in the toaster!",
+  "heat": 1.1,
+  "wpm": 220,
+  "db": 4,
+  "gap": 0.15
+ },
+ {
+  "who": "bread",
+  "say": "Get in the what?!",
+  "heat": 1.05,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.03
+ },
+ {
+  "who": "bread",
+  "say": "I'm twenty! I'm twenty again!",
+  "heat": 1.15,
+  "wpm": 200,
+  "db": 4,
+  "gap": 0.75
+ },
+ {
+  "who": "pip",
+  "say": "Until you cool down.",
+  "heat": 0.4,
+  "wpm": 160,
+  "db": -1,
+  "gap": 0.15
+ },
+ {
+  "who": "bread",
+  "say": "Oh, no.",
+  "heat": 0.6,
+  "wpm": 110,
+  "db": 0,
+  "gap": 0.65
+ },
+ {
+  "who": "bread",
+  "say": "Put me back in! Put me back in!",
+  "heat": 1.1,
+  "wpm": 220,
+  "db": 4,
+  "gap": 0.2
+ },
+ {
+  "who": "pip",
+  "say": "Listen! Counter for a few days. Freezer for longer!",
+  "heat": 0.9,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.05
+ },
+ {
+  "who": "bread",
+  "say": "And the freezer stops it?",
+  "heat": 0.6,
+  "wpm": 180,
+  "db": 0,
+  "gap": 0.12
+ },
+ {
+  "who": "pip",
+  "say": "Pretty much.",
+  "heat": 0.5,
+  "wpm": 160,
+  "db": 0,
+  "gap": 0.08
+ },
+ {
+  "who": "bread",
+  "say": "So, Botox.",
+  "heat": 0.5,
+  "wpm": 130,
+  "db": 0,
+  "gap": 0.4
+ },
+ {
+  "who": "pip",
+  "say": "How do you feel?",
+  "heat": 0.5,
+  "wpm": 170,
+  "db": 0,
+  "gap": 1.3
+ },
+ {
+  "who": "bread",
+  "say": "I'm furious.",
+  "heat": 0.4,
+  "wpm": 120,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "oldloaf",
+  "say": "Is it still twenty nineteen?",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.95
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2,
+  "gap": 0.6
+ }
+]

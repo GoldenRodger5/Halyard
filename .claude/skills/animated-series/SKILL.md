@@ -28,7 +28,7 @@ export CHROMIUM=/opt/pw-browsers/chromium NODE_PATH=$(npm root -g)     # and PLA
 node flat/pip/shoot.mjs onion-opening cartoon flat/pip/onion-opening.json OUT [--at 1.2,4.9]
 ```
 
-**A whole drawn film** is `onion.js`; copy it for the next one. The words, gaps, beats and `cues` stay in a `scene3d` episode file, poses hang off lines (`L(4)`), and four commands make it:
+**A whole drawn film** is two files now. Copy `flat/pip/steak.js` (scenes) with `scene3d/toon_steak.lines.json` and `toon_steak.py` (words and song). `flat/pip/props.js` has the regulars, shapes, notes and the fridge, and loads by itself when a scene file names it. The Onion is still the one to match, written out longer in `onion.js`. The words, gaps, beats and `cues` stay in a `scene3d` episode file, poses hang off lines (`L(4)`), and four commands make it:
 
 ```
 python scene3d/perform.py star_01 VOICES                     # act the lines
