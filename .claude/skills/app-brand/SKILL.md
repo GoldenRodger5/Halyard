@@ -48,6 +48,14 @@ Layouts in `video/app/AppSlides.tsx`: `climb`, `shelf`, `paper`, `poster`, `clos
 
 Numbers are counted or cited, never estimated. Say in `sources` how each was obtained.
 
+### A trailer and a feature demo
+
+- Trailer: 40 to 50 seconds. Find the beats in the music first, then start every scene on one. Give each big feature its own look, and leave one silence before the last hit.
+- Feature demo: about 70 seconds. Give it a character and a running joke, then let the recorded words time the picture (word times from a speech recogniser). Stop the music under each punchline.
+- The first frame needs readable words and light. No screen recording may show a loading blank: jump over it.
+- Mark a paid feature as paid on screen, in both films.
+- An Expo app can be filmed from its web export: replace the page's clock, move it 1/30 of a second, take one picture, repeat.
+
 ## 5. Criticise it as other people
 
 Make a contact sheet and open three images full size. Go through it as each of these, and write down one thing each would complain about:
