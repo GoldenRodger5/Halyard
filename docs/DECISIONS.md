@@ -14582,3 +14582,7 @@ it?" "It's attached." "Then I'm moving to London!" The fact is unchanged.
 "Absolutely not." with the same pose had started to repeat.
 
 **Unproven.** Checked by frames, a speech recogniser and a loudness meter. The owner has not judged the new cuts. Nothing is posted.
+
+## §650 — A Pip with depth, as a test beside the daily films
+
+The owner sent a guide to making motion design with code and asked for a bigger, more impressive Pip for TikTok. Chosen: keep the bold cartoon he approved and give it a third dimension (`packages/marketing/toon3d`), in one unbroken shot that loops. The look he likes stays; what is new is the camera, the time-stop and the loop. Rejected: the guide's glossy 3D (he turned that look down for Pip), its music made in code (he wants recordings), its seven agents (cost), and its Glint tool (needs a graphics card and is built for product shots). The daily series is unchanged until he has seen this. Numbered 650 to stay clear of the branch that makes the daily films.

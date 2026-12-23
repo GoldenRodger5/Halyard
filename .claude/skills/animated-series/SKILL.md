@@ -14,6 +14,7 @@ This is how Pip was made, written so it works for a different character, world a
 | Style | Good for | Watch out | How to draw it |
 |---|---|---|---|
 | **Bold cartoon** | Comedy, shouting, fast talk. Biggest faces, clearest on a phone | Needs strong poses: a stiff cartoon looks cheap | `flat/pip/cartoon.js` |
+| **Bold cartoon with depth** (test, December 23, 2026, not approved yet) | One big moment, chases, a camera that flies, seamless loops | Slower to write than a drawn film: keep it for specials | `toon3d/README.md` |
 | **Handmade clay** | Warm, charming, crafted. Slow jokes | Slowest: about 12 s a picture | `render.py EPISODE OUT --look clay`. It holds each pose for two pictures on purpose |
 | **Comic book** | Action, a big CHOP!, heroes and villains | Eyes go muddy. Keep faces large in the frame | `render.py EPISODE IN --look comic --lines`, then `comic.py IN OUT --chop SECONDS` |
 | **Real food, drawn-on face** | Odd, deadpan, very funny. Needs few props | Needs a photo or scan of each thing, with a licence. CC BY needs a credit in the post | `flat/pip/photo.js`, pictures from `scene3d/plates.py` |

@@ -1,0 +1,9 @@
+[
+ {"who": "pip", "say": "I am not breakfast!", "heat": 1.1, "wpm": 200, "db": 4},
+ {"who": "onion", "say": "Miss me?", "heat": 0.45, "wpm": 130, "db": -1},
+ {"who": "pip", "say": "Not now!", "heat": 1.1, "wpm": 200, "db": 4},
+ {"who": "pip", "say": "Bad idea. Bad idea.", "heat": 0.6, "wpm": 170, "db": -1},
+ {"who": "pip", "say": "Absolutely not.", "heat": 0.4, "wpm": 105, "db": 0},
+ {"who": "pip", "say": "Safe.", "heat": 0.5, "wpm": 100, "db": 0},
+ {"who": "pearl", "say": "Again?", "heat": 0.4, "wpm": 100, "db": 0}
+]
