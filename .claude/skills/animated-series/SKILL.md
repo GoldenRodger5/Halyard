@@ -5,7 +5,7 @@ description: Make an animated character story or series (like Pip's Adventures) 
 
 # Animated series
 
-This is how Pip was made, written so it works for a different character, world and app. Everything is free, local and built from code: no model files, no AI video, no paid tool. Drawn styles are in `packages/marketing/flat/pip/`, 3D ones and all the sound in `packages/marketing/scene3d/`. The finished example is `episode_01.py` (what the owner liked: "cute" and "actually funny"). Read it before writing a new one.
+This is how Pip was made, written so it works for a different character, world and app. Everything is free, local and built from code: no model files, no AI video, no paid tool. Drawn styles are in `packages/marketing/flat/pip/`, 3D ones and all the sound in `packages/marketing/scene3d/`. **The reference is The Onion, `flat/pip/onion.js` with the words in `scene3d/star_01.py`.** Read `reference-the-onion.md` beside this file before writing or drawing a new one. The owner called it a perfect cartoon and story, and the baseline for animation, voices, comedy and story.
 
 ## 0. Pick the style
 
@@ -38,6 +38,8 @@ python scene3d/sound.py star_01 VOICES sound.wav             # then join with ff
 ```
 
 Lessons from it: brows use `ba` above zero for sad and below zero for angry. Keep hands off the eyes. A caption never outlives its picture. Give abstract things a face (the gas, the cells). Two characters who argue need voices far apart in pitch.
+
+**Compare before you show it.** Put a contact sheet of the new film beside The Onion's and answer the seven questions at the end of `reference-the-onion.md`. A no is fixed first.
 
 A drawn film takes minutes and a 3D one takes hours, so draft in a drawn style. `join.py` puts captions on 3D pictures; drawn styles letter their own.
 

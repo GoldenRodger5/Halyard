@@ -1,6 +1,6 @@
-## December 23: Pip is a bold cartoon; the full Onion waits for the owner (branch `pip-learns-to-cook`)
+## December 23: The Onion is approved as Pip's baseline (branch `pip-learns-to-cook`)
 
-The owner picked the bold cartoon (§607). The whole Onion is redrawn in it, 68 seconds, with the flour sack recast (§608, `packages/marketing/flat/pip/onion.js`). The other Pips are redrawn after the owner has watched it. The other styles are options in the `animated-series` skill.
+The owner approved the full cartoon Onion (`packages/marketing/flat/pip/onion.js`) as the baseline. Why it works is in the `animated-series` skill, `reference-the-onion.md`. A launch plan is with the owner: first post, order, caption, which Pips to remake (§609). Nothing is posted. Next: the owner's yes to the order, then the next Pip in the cartoon.
 
 ## December 23: Pip's animation and sound rebuilt, one scene drawn as proof (branch `pip-learns-to-cook`, not merged)
 

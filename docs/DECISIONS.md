@@ -14530,3 +14530,17 @@ of one eye shows the acid. "12 hours later" is the chilling time in the Cornell 
 **Rejected.** A deeper Onion (`am_onyx`): lower, but flatter. Isaac's oldest note is that the voices were monotone.
 
 **Unproven.** A model compared the voices. Nobody but the owner has listened to them.
+
+## §609 — The Onion is the baseline, and Pip opens cold with no closing card
+
+The owner approved the full cartoon Onion as the baseline for animation, voices, comedy and story. What makes it work is
+written down in `.claude/skills/animated-series/reference-the-onion.md`, with seven questions a new film has to pass, because
+"make it like the last one" is not something another session or another tool can follow.
+
+**Proposed to the owner, not agreed yet.** The Onion is the first post. No title and no closing card: each film ends on the
+next problem. "Absolutely not." is the recurring line. "Day 1. Still an egg." counts up in the caption, not in the film.
+
+**Rejected.** A new opener made for launch, because The Onion needs no introduction. "Episode 1" in the caption, because it
+tells a stranger they have missed something. A spoken sign-off, because it adds seconds after the last joke.
+
+**Unproven.** Nothing has been posted, so all of this is judgment and other people's averages. At 69 seconds The Onion is long.
