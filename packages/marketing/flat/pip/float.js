@@ -44,10 +44,10 @@ function code(t, a, k = 1) { // a: when each digit lands
 const LIST = [
   ['mob', 0, function mob(t, q) {
     const l = L(0), m = part(1);
-    camera(0.88 + 0.04 * q, 540, 900, () => {
+    camera(0.84 + 0.04 * q, 540, 928, () => {
       LOOK.set('onion', t);
       place(560, 1120, 0.84, () => bathing(t, [[0, { ...BATH, lid: 0.55, lx: -0.5, bh: 0.2 }], [L(1), { lx: 0.6 }]]));
-      place(120, 1270, 0.90, () => { const b = actor('bruno', t, [[0, { ...PIP, sq: -0.08, lx: 0.8, ba: -0.5, lh: [-1.0, 0.2], rh: [1.1, 0.5] }], [l - 0.04, { sq: 0.13, rot: 0.10, bend: 0.08, mw: 1.35, loud: 1.35, smile: -0.8, rh: [1.55, 0.34], rg: 'point' }], [part(0)(0.55), { rh: [1.65, 0.42], rot: 0.15 }], [L(1), { smile: -0.9, ba: -0.6 }]]); const [x, y] = b.at(-1.15, 0.45); fork(x, y - 60, -0.12 + 0.10 * Math.sin(t * 12), 0.9); G.save(); G.translate(x, y); LOOK.hand('fist', t); G.restore(); });
+      place(150, 1270, 0.90, () => { const b = actor('bruno', t, [[0, { ...PIP, sq: -0.08, lx: 0.8, ba: -0.5, lh: [-1.0, 0.2], rh: [1.1, 0.5] }], [l - 0.04, { sq: 0.13, rot: 0.10, bend: 0.08, mw: 1.35, loud: 1.35, smile: -0.8, rh: [1.55, 0.34], rg: 'point' }], [part(0)(0.55), { rh: [1.65, 0.42], rot: 0.15 }], [L(1), { smile: -0.9, ba: -0.6 }]]); const [x, y] = b.at(-1.15, 0.45); fork(x, y - 60, -0.12 + 0.10 * Math.sin(t * 12), 0.9); G.save(); G.translate(x, y); LOOK.hand('fist', t); G.restore(); });
       if (t > L(1) - 0.10) { const x = mix(1400, 975, snap(t - L(1) + 0.10)); place(x, 1280, 0.88, () => { const b = actor('pearl', t, [[L(1) - 0.3, { ...PIP, lx: -0.8, ba: -0.5, rh: [1.1, 0.6], rg: 'fist' }], [L(1), { sq: 0.12, rot: -0.10, mw: 1.35, loud: 1.35, smile: -0.8, lh: [-1.5, 0.36], lg: 'point' }], [m(0.5), { rot: -0.16 }]]); const [hx, hy] = b.at(1.1, 0.6); fork(hx, hy - 60, 0.12 + 0.12 * Math.sin(t * 13), 0.9); G.save(); G.translate(hx, hy); LOOK.hand('fist', t); G.restore(); }); }
     }, 6, t);
   }],
