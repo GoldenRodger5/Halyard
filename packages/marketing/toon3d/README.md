@@ -27,3 +27,4 @@ What cost time:
 - Eyes on the Pan sit on the rim, not in the lid, or their backs show in its mouth as nostrils.
 - `--sub 8` at 30 pictures a second smears the lettering. 60 a second with 4 is crisp.
 - A caption ends when its picture does. Check the pictures either side of every big hit.
+- Big letters stand behind him as the camera sees it, not in one fixed spot, or half the word is off the picture while the camera comes round.
