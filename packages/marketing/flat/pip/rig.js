@@ -43,8 +43,8 @@ function pose(t, keys) {
 
 // ── Bodies: a shape that bends, with places on it to pin a face ───────────
 const KIND = {
-  pip: { w: 235, h: 610, prof: (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)) * (1.10 - 0.36 * v) * 1.06, eye: 0.565, er: 78, gap: 76, mouth: 0.30 },
-  bruno: { w: 268, h: 650, prof: (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)) * (1.10 - 0.36 * v) * 1.06, eye: 0.60, er: 74, gap: 74, mouth: 0.36 },
+  pip: { w: 235, h: 610, prof: (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)) * (1.10 - 0.36 * v) * 1.06, eye: 0.565, er: 78, gap: 76, mouth: 0.30, feet: 1 },
+  bruno: { w: 268, h: 650, prof: (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)) * (1.10 - 0.36 * v) * 1.06, eye: 0.60, er: 74, gap: 74, mouth: 0.36, feet: 1 },
   onion: { w: 330, h: 640, prof: (v) => (v < 0.70 ? Math.pow(Math.max(0, 1 - Math.abs(v / 0.35 - 1) ** 2.3), 0.52) * (1 - 0.10 * v) + 0.0 : 0) || neck(v), eye: 0.445, er: 82, gap: 88, mouth: 0.20 },
   sack: { w: 255, h: 620, prof: (v) => (v < 0.80 ? 1 - 0.10 * Math.sin(v * 3.6) - 0.35 * Math.max(0, 0.05 - v) / 0.05 : v < 0.86 ? mix(0.98, 0.62, (v - 0.80) / 0.06) : mix(0.62, 0.92, (v - 0.86) / 0.14)), eye: 0.55, er: 72, gap: 72, mouth: 0.33 },
 };
@@ -117,11 +117,12 @@ function actor(who, t, keys, opt = {}) {
   p.lh = [p.lh[0], p.lh[1] + hit(t, who, 0.16)]; p.rh = [p.rh[0], p.rh[1] + hit(t, who, 0.16)];
   if (p.shake) { p.x += p.shake * Math.sin(t * 71); }
   const b = body(who, p);
-  if ((who === 'pip' || who === 'bruno') && !p.seated) legs(b, t);
+  if (KIND[who].feet && !p.seated) legs(b, t);
   if (p.armsBack) { arm(b, -1, t); arm(b, 1, t); }
   LOOK.body(b, t);
   if (who === 'pip') LOOK.band(b, t);
   face(b, t);
+  LOOK.over?.[who]?.(b, t); // what a film dresses them in
   fountains(b, t, p.tear);
   if (!p.armsBack) { arm(b, -1, t); arm(b, 1, t); }
   return b;

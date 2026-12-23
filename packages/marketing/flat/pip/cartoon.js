@@ -10,6 +10,7 @@ const oval = (x, y, a, b, r = 0) => { G.beginPath(); G.ellipse(x, y, Math.max(0.
 const poly = (pts, c) => { G.beginPath(); pts.forEach((p, i) => (i ? G.lineTo(...p) : G.moveTo(...p))); G.closePath(); G.fillStyle = c; G.fill(); };
 
 window.LOOK = {
+  inside: {}, over: {},
   rate: 24,
   set(name, t, q) {
     set = name;
@@ -47,6 +48,7 @@ window.LOOK = {
     if (b.who === 'sack') { const [x, y] = at(0, 0.115); G.save(); G.translate(x, y); G.rotate(b.turn(0.1)); G.fillStyle = dark; G.font = '76px Lilita'; G.textAlign = 'center'; G.fillText('FLOUR', 0, 26); G.restore(); }
     const [hx, hy] = at(-0.56, b.who === 'onion' ? 0.52 : 0.74); oval(hx, hy, 20, 52, b.turn(0.6) + 0.45); G.fillStyle = light; G.fill();
     if (b.who === 'bruno') { const q = []; for (let i = 0; i <= 10; i++) { const u = -1 + i / 5; q.push(at(u, 0.20 + 0.03 * (1 - u * u))); } trace([...q, at(1.4, -0.1), at(-1.4, -0.1)]); G.fillStyle = '#fff'; G.fill(); line(LINE); }
+    this.inside?.[b.who]?.(b); // a film's own characters: labels and stripes
     G.restore();
     trace(b.edge); line(LINE + 3);
     if (b.who === 'sack') { const l = [at(-0.70, 0.86), at(0, 0.845), at(0.70, 0.86)]; trace(l, false); line(40); trace(l, false); line(20, '#e8403a'); }
@@ -71,7 +73,7 @@ window.LOOK = {
     if (lid > 0.02) { const y = mix(-R * 1.2, R * 1.15, lid); G.save(); G.rotate(s * p.ba * 0.5); G.beginPath(); G.rect(-R * 2, -R * 3, R * 4, y + R * 3); G.fillStyle = SKIN[who][1]; G.fill(); line(LINE); G.restore(); }
     G.restore();
     oval(0, 0, R, R * 1.12); line(LINE);
-    if (who === 'onion') for (const a of [0.15, 0.5]) { G.beginPath(); const e = [s * R * Math.cos(a), -R * 1.12 * Math.sin(a) * (lid > 0.6 ? 0.1 : 1)]; G.moveTo(...e); G.lineTo(e[0] + s * 26, e[1] - 20); line(LINE - 2); }
+    if (who === 'onion' || KIND[who].lash) for (const a of [0.15, 0.5]) { G.beginPath(); const e = [s * R * Math.cos(a), -R * 1.12 * Math.sin(a) * (lid > 0.6 ? 0.1 : 1)]; G.moveTo(...e); G.lineTo(e[0] + s * 26, e[1] - 20); line(LINE - 2); }
   },
   brow(x, y, a, w, s, who) { G.save(); G.translate(x, y); G.rotate(a); G.beginPath(); G.moveTo(-w * 0.62, 5); G.quadraticCurveTo(0, -20, w * 0.62, 5); line(who === 'bruno' ? 36 : 25); G.restore(); },
   mouth(w, open, smile, who) {
@@ -120,8 +122,8 @@ window.LOOK = {
   },
   flash(q) { G.fillStyle = q < 0.04 ? '#fff' : INK; G.globalCompositeOperation = q < 0.04 ? 'source-over' : 'difference'; if (q < 0.04) { G.globalAlpha = 0.85; G.fillRect(0, 0, W, H); } G.globalAlpha = 1; G.globalCompositeOperation = 'source-over'; },
   words(list, q) {
-    const s = 1 + 0.25 * Math.exp(-16 * q) * Math.cos(20 * q); G.save(); G.translate(W / 2, 1470); G.scale(s, s); G.rotate(-0.025); G.font = '118px Lilita'; G.textAlign = 'center'; G.lineJoin = 'round';
-    const txt = list.join(' ').toUpperCase(), k = Math.min(1, 940 / G.measureText(txt).width); G.scale(k, k);
+    const pop = 1 + 0.25 * Math.exp(-16 * q) * Math.cos(20 * q); G.save(); G.translate(W / 2, 1470); G.rotate(-0.025); G.font = '118px Lilita'; G.textAlign = 'center'; G.lineJoin = 'round';
+    const txt = list.join(' ').toUpperCase(), wide = G.measureText(txt).width, k = Math.min(pop * Math.min(1, 940 / wide), 985 / wide); G.scale(k, k);
     G.fillStyle = INK; G.strokeStyle = INK; G.lineWidth = 44; G.strokeText(txt, 8, 14); G.strokeText(txt, 0, 0); G.fillStyle = '#ffd84d'; G.fillText(txt, 0, 0); G.restore();
   },
 };

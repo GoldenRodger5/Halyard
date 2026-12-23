@@ -115,6 +115,14 @@
    "page": "https://freemusicarchive.org/music/Komiku/THE_GIRL_WITH_THE_BASEBALL_BAT/Komiku_-_THE_GIRL_WITH_THE_BASEBALL_BAT_-_07_Sexy_Time",
    "licenceRead": "2026-12-23",
    "film": "star_01, The Onion"
+  },
+  "joy-to-the-world": {
+   "title": "Joy to the World",
+   "artist": "John Bartmann",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/public-domain-lofi-xmas-sludge",
+   "licenceRead": "2026-12-23",
+   "film": "xmas_01, The Eggnog"
   }
  },
  "textures": "Poly Haven, CC0 1.0: polyhaven.com/a/NAME"

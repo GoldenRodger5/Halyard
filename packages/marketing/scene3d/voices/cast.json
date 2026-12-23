@@ -47,7 +47,8 @@
  ],
  "chili": [
   "am_fenrir",
-  0.94
+  1.0,
+  "smooth"
  ],
  "milk": [
   "af_sarah",
@@ -63,11 +64,12 @@
  ],
  "bread": [
   "am_eric",
-  0.94
+  1.0
  ],
  "oldloaf": [
   "am_santa",
-  0.92
+  1.0,
+  "tired"
  ],
  "ball": [
   "am_puck",
@@ -79,11 +81,12 @@
  ],
  "baby": [
   "af_bella",
-  1.28
+  1.15
  ],
  "grown": [
   "bm_lewis",
-  0.78
+  1.0,
+  "tired"
  ],
  "peach": [
   "bf_isabella",
@@ -91,19 +94,22 @@
  ],
  "banana": [
   "am_michael",
-  0.9
+  1.0,
+  "smooth"
  ],
  "rock": [
-  "am_fenrir",
-  0.86
+  "am_echo",
+  1.0,
+  "tired"
  ],
  "steak": [
   "bm_fable",
-  0.8
+  1.0
  ],
  "burnt": [
   "am_onyx",
-  0.74
+  1.0,
+  "tired"
  ],
  "avo": [
   "am_adam",
@@ -127,6 +133,19 @@
  ],
  "both": [
   "am_onyx",
+  1.0
+ ],
+ "bourbon": [
+  "am_onyx",
+  1.0,
+  "smooth"
+ ],
+ "sal": [
+  "am_puck",
+  1.1
+ ],
+ "nog": [
+  "af_bella",
   1.0
  ]
 }
