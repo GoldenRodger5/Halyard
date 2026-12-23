@@ -137,7 +137,7 @@ class Stage(First):
         maple = mat('board', (0.62, 0.34, 0.14), 0.42, coat=0.2, vary=(1.6, (0.74, 0.46, 0.21), 0.25, (0.4, 6, 6)))
         self.board = box((X - 0.15, -0.35, TOP / 2), (4.6, 2.3, TOP), maple, 0.07)
         # Two knives, the same but for the edge
-        self.dull, self.sharp = self._knife('dull', (0.30, 0.29, 0.28), 0.50), self._knife('sharp', (0.80, 0.82, 0.86), 0.10)
+        self.dull, self.sharp = self._knife('dull', (0.30, 0.29, 0.28), 0.50), self._knife('sharp', (0.60, 0.66, 0.74), 0.22)
         # The onion on its own, for the close shots of the knives
         self.macro = empty('macro')
         self.whole, self.lump = shell_part(self.macro, hi=FIRST), shell_part(self.macro, lo=FIRST)
@@ -233,7 +233,8 @@ class Stage(First):
     def _knife(self, name, tone, rough):
         """Pivot at the bolster. The blade runs to the left, edge down."""
         g = empty('knife ' + name)
-        steel = mat('blade ' + name, tone, rough, metal=1, bump=(26, 0.15) if name == 'dull' else None)
+        steel = mat('blade ' + name, tone, rough, metal=1 if name == 'dull' else 0.45,  # a true mirror only shows the counter, and reads as wood
+                     bump=(26, 0.15) if name == 'dull' else None)
         edge = [(0.0, 0.0), (-0.9, -0.02), (-1.5, 0.02), (-1.9, 0.13), (-SPEAR, 0.36)]
         back = [(-SPEAR, 0.40), (-1.7, 0.56), (0.0, 0.60)]
         rim = edge + back
@@ -258,7 +259,7 @@ class Stage(First):
         show(self.macro, self.macro in things)
         self.onion.show(self.onion in things)
         for w in self.wet:
-            w.location.z = -5
+            w.location.z, w.rotation_euler.y = -5, 0
         for e in self.cry:
             self.tears(0, 0, e)
         if self.onion in things:
@@ -557,9 +558,10 @@ def shot_worse(s, t):
             continue
         q %= life
         u = q / life
-        w.location = (X - 0.55 + 1.9 * u, -0.85 + 0.5 * (c - 0.5) * u, 0.95 + 0.55 * math.sin(math.pi * u * 0.8) * (0.6 + b * 0.8) - 0.35 * u)
-        r = 0.55 + 0.9 * d
-        w.scale = (r * 0.10, r * 0.045, r * 0.045)
+        w.location = (X - 0.55 + 2.0 * u, -0.85 + 1.1 * (c - 0.5) * u, 0.95 + 0.75 * math.sin(math.pi * u * 0.8) * (0.35 + b * 1.1) - 0.35 * u)
+        r = 0.25 + 0.75 * d ** 2  # mostly mist, a few fat drops
+        w.scale = (r * 0.085, r * 0.032, r * 0.032)
+        w.rotation_euler.y = 0.9 * u - 0.5
     back = 0.55 * smooth(t, 0.4, 2.4)
     wet = 0.3 < t < 2.7
     s.pip.act(lambda q: dict(x=X + 0.85 + back, y=-0.30, z=TOP, yaw=-0.25, roll=0.22 * smooth(q, 0.3, 0.6) * (1 - smooth(q, 2.6, 2.9)) + shiver(q, 0.012) * wet, lid=0.62 if wet else 0.2 + blink(q, 2.95), eye=1.05, browa=-1, browh=0.4, smile=-0.6, mw=0.17, open=max(0.5 * say(g + q), 0.12 * wet), teeth=1, hl=(-0.75, -0.75, 0.05 + 0.10 * math.sin(q * 19)), hr=(0.55, -0.85, 0.20 + 0.10 * math.sin(q * 17)), fl=(0, 0.10 * math.sin(q * 16), 0), fr=(0, -0.10 * math.sin(q * 16), 0)), t)
