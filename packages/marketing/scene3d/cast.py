@@ -27,6 +27,30 @@ REST = dict(
 )
 
 
+CLOCK = [0.0]  # film time, set by render.py
+
+
+def alive(p, seed):
+    """Nobody holds perfectly still. Breath, a drifting weight and small darts of the
+    eyes, under whatever the scene asks for. A hand on a prop stays where it is."""
+    t = CLOCK[0]
+    if any(isinstance(p[k], Held) for k in ('hl', 'hr')):
+        return
+    slow = lambda rate, k: math.sin(t * rate + seed * k)
+    p['sq'] += 0.011 * slow(3.4, 1.7)
+    p['roll'] += 0.012 * slow(1.3, 2.3) + 0.007 * slow(2.9, 4.1)
+    p['yaw'] += 0.020 * slow(0.9, 3.1)
+    if p['lid'] < 0.7:  # eyes jump, then rest
+        beat = t * 1.6 + seed
+        n, u = math.floor(beat), smooth(beat % 1, 0, 0.06)
+        dart = lambda k, j: 0.09 * math.sin((n + j) * 12.9898 * k + seed * 78.2)
+        p['lookx'] += lerp(dart(1.0, -1), dart(1.0, 0), u)
+        p['looky'] += 0.6 * lerp(dart(1.7, -1), dart(1.7, 0), u)
+    for side, k in ((-1, 'hl'), (1, 'hr')):
+        if p[k]:
+            p[k] = (p[k][0] + 0.012 * slow(1.9, 5 + side), p[k][1], p[k][2] + 0.018 * slow(2.3, 3 + side))
+
+
 class Egg:
     radius = staticmethod(radius)  # how wide the body is at each height; other shapes replace it
 
@@ -47,6 +71,7 @@ class Egg:
         limb = mat('limb', (0.11, 0.055, 0.07), 0.5)
         glove = mat('glove', (0.95, 0.92, 0.86), 0.55, sss=0.1)
         self.leg = LEG if limbs else 0
+        self.seed = sum(map(ord, name)) % 97 * 0.7
         self.hidden = False
         self.root = empty(name)
         self.root.scale = (S, S, S)
@@ -121,6 +146,7 @@ class Egg:
 
     def pose(self, **given):
         p = {**REST, **given}
+        alive(p, self.seed)
         # Talking moves the whole face: a loud syllable lifts the brows and the body
         p['sq'] += 0.07 * p['open']
         p['browh'] += 0.35 * p['open']

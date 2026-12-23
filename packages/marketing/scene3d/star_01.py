@@ -17,15 +17,21 @@ TITLE = 'The Onion'
 LINES = [  # on the story clock; `cut` below sets when they are heard
     (0.30, "Don't cry."),
     (2.05, "I'm not crying!"),
-    (3.40, 'You always say that.'),
+    (3.40, "That's what you said last time."),
     (7.70, 'Why do you always do this?!'),
-    (9.20, "I'm not making you cry. You're making you cry."),
+    (9.20, "Do what? I'm just lying here."),
     (13.05, "I'm fine! It's allergies!"),
-    (16.25, 'Hold on. Every cut breaks his cells.'),
-    (18.60, 'And broken cells make a gas!'),
+    (16.25, 'Hold on. Every cut pops your cells!'),
+    (18.60, 'And you leak gas!'),
     (21.15, "It's called... cologne."),
-    (23.45, 'It stings your eyes, so they cry to wash it out!'),
+    (23.45, 'It turns to acid in my eyes! Ow!'),
+    (24.65, "That's called chemistry."),
+    (25.15, 'So they cry to wash you out!'),
     (26.35, "So... I'm not sad?"),
+    (27.55, "Well... you're a little sad."),
+    (28.21, 'Why are you like this?!'),
+    (28.29, "It's self-defense. Everyone I meet tries to eat me."),
+    (28.42, 'Yeah. Me too.'),
     (28.65, 'Okay! The internet says chill him first!'),
     (31.00, "I've... changed."),
     (33.20, "He's changed! He's changed!"),
@@ -38,15 +44,16 @@ LINES = [  # on the story clock; `cut` below sets when they are heard
     (55.00, 'That was the problem.'),
     (61.10, 'Absolutely not.'),
 ]
-SPEAKERS = {**{i: 'onion' for i in (0, 2, 4, 8, 12, 17, 19)}, 5: 'sack', 10: 'sack', 13: 'bruno'}
+SPEAKERS = {**{i: 'onion' for i in (0, 2, 4, 8, 10, 13, 15, 18, 23, 25)}, 5: 'sack', 12: 'sack', 19: 'bruno'}
 say = Mouths('star_01', LINES, SPEAKERS)
-PUNCH = {'cry', 'crying', 'always', "you're", 'fine', 'allergies', 'cells', 'gas', 'cologne', 'stings', 'out', 'sad', 'internet', 'changed', 'worse', 'crushes', 'sharp', 'slow', 'nothing', 'layers', 'problem', 'not'}
-NOTES = [(32.0, 34.5, [(32.0, 'In one lab test:'), (32.3, 'cold onions sprayed more')]), (40.7, 45.9, [(40.7, 'Sharp knife'), (41.6, '+ slow cuts = less crying')])]
+PUNCH = {'cry', 'crying', 'always', 'fine', 'allergies', 'cells', 'gas', 'cologne', 'acid', 'chemistry', 'out', 'sad', 'self-defense', 'eat', 'internet', 'changed', 'worse', 'crushes', 'sharp', 'slow', 'nothing', 'layers', 'problem', 'not'}
+NOTES = [(23.75, 24.60, [(23.75, 'just a tiny bit')]), (32.0, 34.5, [(32.0, 'In one lab test:'), (32.3, 'cold onions sprayed more')]), (40.7, 45.9, [(40.7, 'Sharp knife'), (41.6, '+ slow cuts = less crying')])]
 
 X = -1.6
 TOP = 0.17  # the board
 SPEAR = 2.15  # how long the blade is
-FLAT = 0.50  # where the onion has lost a side
+FIRST = 0.80  # where the dull knife takes a side off
+FLAT = 0.50  # and where the sharp one leaves it
 
 
 def onion(z):
@@ -62,25 +69,32 @@ PROFILE = [(onion(z), z) for z in [-1 + 1.93 * (k / 60) for k in range(61)]] + [
 def shell_part(parent, lo=-9, hi=9):
     """An onion, or the part of one between two upright cuts, rings and all."""
     skin = mat('onion skin', (0.36, 0.035, 0.12), 0.26, coat=0.7, vary=(2.2, (0.60, 0.10, 0.22), 0.16, (5, 5, 0.25)), bump=(5, 0.10))
+    import bmesh  # only where things are drawn: the sound and the captions import this file too
     g = empty('bulb', parent)
     o = lathe(PROFILE, skin, g, seg=128)
-    for v in o.data.vertices:
-        v.co.x = clamp(v.co.x, lo, hi)
+    for at, side in ((lo, -1), (hi, 1)):
+        if abs(at) < 1:
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(at, 0, 0), plane_no=(side, 0, 0), clear_outer=True)
+            bm.to_mesh(o.data)
+            bm.free()
     for at, side in ((lo, -1), (hi, 1)):
         if abs(at) > 1:
             continue
-        pale, line = mat('onion flesh', (0.93, 0.80, 0.86), 0.12, sss=0.35, coat=1), mat('onion ring', (0.62, 0.12, 0.34), 0.25, coat=0.6)
+        pale, line = mat('onion flesh', (0.90, 0.74, 0.82), 0.12, sss=0.35, coat=1), mat('onion ring', (0.55, 0.09, 0.30), 0.25, coat=0.6)
         # The cut face, drawn as onions inside onions
-        for i in range(9):
-            k = 1 - i * 0.112
-            pts = [(0, -0.2, 0)]
+        for i in range(15):  # a thick wet layer, a thin skin, and again
+            k = (1 - (i // 2) * 0.128) * (0.955 if i % 2 else 1) if i < 14 else 0.10
+            if i == 0:
+                k = 1.0
             zs = [-1 + 1.95 * j / 70 for j in range(71)]
             half = [(math.sqrt(max(0.0, onion(z) ** 2 - at * at)), z) for z in zs]
             half = [(y, z) for y, z in half if y > 0]
             zc = sum(z for _, z in half) / len(half)
             loop = [(y * k, zc + (z - zc) * k) for y, z in half] + [(-y * k, zc + (z - zc) * k) for y, z in reversed(half)]
             me = bpy.data.meshes.new('ring')
-            x = at + side * (0.002 + 0.0022 * i)
+            x = at + side * (0.002 + 0.0025 * i)
             me.from_pydata([(x, y, z) for y, z in loop], [], [tuple(range(len(loop)))])
             _dress(link(bpy.data.objects.new('ring', me), g), line if i % 2 == 0 else pale, False, None)
     return g
@@ -93,7 +107,7 @@ class Onion(Egg):
 
     def _shell(self, shell):
         self.whole = shell_part(self.mid)
-        self.less = shell_part(self.mid, hi=FLAT)
+        self.once, self.less = shell_part(self.mid, hi=FIRST), shell_part(self.mid, hi=FLAT)
         dry = mat('onion tuft', (0.62, 0.40, 0.18), 0.85)
         for i in range(7):  # hair
             a = TAU * i / 7
@@ -124,12 +138,12 @@ class Stage(First):
         self.board = box((X - 0.15, -0.35, TOP / 2), (4.6, 2.3, TOP), maple, 0.07)
         # Two knives, the same but for the edge
         self.dull, self.sharp = self._knife('dull', (0.30, 0.29, 0.28), 0.50), self._knife('sharp', (0.80, 0.82, 0.86), 0.10)
-        # Things for the close shots
+        # The onion on its own, for the close shots of the knives
         self.macro = empty('macro')
-        self.whole = shell_part(self.macro)
-        self.soft = self.whole.children[0]
-        self.rest = [tuple(v.co) for v in self.soft.data.vertices]
-        self.left, self.right = shell_part(self.macro, hi=0), shell_part(self.macro, lo=0)
+        self.whole, self.lump = shell_part(self.macro, hi=FIRST), shell_part(self.macro, lo=FIRST)
+        self.core = shell_part(self.macro, hi=FLAT)
+        thin = (FIRST - FLAT) / 3
+        self.leaves = [shell_part(self.macro, lo=FIRST - thin * (i + 1), hi=FIRST - thin * i) for i in range(3)]
         self.slices = empty('slices')
         for i in range(4):
             g = shell_part(self.slices, lo=FLAT - 0.02, hi=FLAT + 0.09)
@@ -193,7 +207,7 @@ class Stage(First):
     def _fridge(self):
         g = self.fridge = empty('fridge', None, (X - 0.75, 1.25, 0))
         white = mat('enamel', (0.86, 0.88, 0.86), 0.18, coat=1)
-        box((0, 0.45, 2.3), (2.5, 0.1, 4.6), mat('cold', (0.55, 0.85, 1.0), 0.6, emit=0.9), 0, g)
+        box((0, 0.45, 2.3), (2.5, 0.1, 4.6), mat('cold', (0.45, 0.78, 1.0), 0.6, emit=0.35), 0, g)
         for x in (-1.32, 1.32):
             box((x, 0.1, 2.3), (0.16, 0.9, 4.7), white, 0.05, g)
         for z in (1.7, 3.0):
@@ -250,9 +264,10 @@ class Stage(First):
         if self.onion in things:
             self.dress()
 
-    def dress(self, cut=False, cold=False):
-        show(self.onion.whole, not cut)
-        show(self.onion.less, cut)
+    def dress(self, cut=0, cold=False):
+        """`cut`: 0 untouched, 1 after the dull knife, 2 after the sharp one."""
+        for i, o in enumerate((self.onion.whole, self.onion.once, self.onion.less)):
+            show(o, i == cut)
         show(self.onion.frost, cold)
 
     def tears(self, u, t=0.0, who=None):
@@ -277,13 +292,13 @@ class Stage(First):
             w.scale = (r * 0.045, r * 0.045, r * 0.060)
 
     def mood(self, red=1.0, cold=0.0, dawn=0.0):
-        """The red light is hers. It goes when she does."""
-        self.k.light('night', to='dawn', u=dawn, centre=(X, 0))
-        self.k.key.data.energy *= lerp(0.55, 1, dawn)
-        self.neon.location = (X - 3.4, -3.6, 3.6)
+        """An ordinary evening kitchen, and one red lamp behind him that he brought himself. It goes when he does."""
+        self.k.light('dawn', to='day', u=0.45 + 0.55 * dawn, centre=(X, 0))
+        self.k.key.data.energy *= lerp(0.68, 0.92, dawn)
+        self.neon.location = (X - 3.0, 2.4, 2.9)
         aim(self.neon, (X, 0, 0.9))
-        self.neon.data.energy = 620 * red
-        self.neon.data.color = tuple(lerp(a, b, cold) for a, b in zip((1.0, 0.10, 0.14), (0.45, 0.80, 1.0)))
+        self.neon.data.energy = 260 * red
+        self.neon.data.color = tuple(lerp(a, b, cold) for a, b in zip((1.0, 0.16, 0.24), (0.45, 0.80, 1.0)))
 
 
 def ex(**p):
@@ -305,7 +320,7 @@ def grip(p, k, knife, *spots):
     return p
 
 
-# ── 1. Late, red light ────────────────────────────────────────────────────
+# ── 1. Him again ──────────────────────────────────────────────────────────
 def shot_door(s, t):
     s.only(s.onion, s.board)
     s.mood(1)
@@ -321,29 +336,53 @@ def shot_pair(s, t):
     s.pip.act(lambda q: dict(x=X + 0.95, y=-0.30, z=TOP, yaw=track(q, (0, -0.30), (0.9, -0.30), (1.2, 0.35)), lid=0.18 + blink(q, 0.5, 0.75, 1.0, 2.6), eye=1.05, lookx=track(q, (0, -0.8), (0.9, -0.8), (1.2, 0.7)), looky=track(q, (1.0, 0), (1.3, 0.5)), browa=-0.7, browh=0.45, smile=-0.2, mw=0.13 + shiver(q, 0.006), open=0.32 * say(1.9 + q), teeth=1, hl=(-0.55, -0.70, -0.42), hr=(0.55, -0.70, -0.42), roll=0.03 * math.sin(q * 2)), t)
     s.tears(0.6 * smooth(t, 0.2, 2.2), t * 0.3)  # one tear, denied
     s.cry[s.pip][0].o.hide_render = True
-    return (X + 0.12, -6.0 + 0.4 * smooth(t, 0, 3.5), 1.45), (X + 0.12, 0, 1.12), 41, 2.6, None
+    return (X + 0.20, -6.3 + 0.4 * smooth(t, 0, 3.5), 1.45), (X + 0.20, 0, 1.12), 41, 2.6, None
 
 
 # ── 2. The dull knife ─────────────────────────────────────────────────────
+def blade(s, knife, t, dx=0.0, x=FIRST, z=0.0, saw=0.0):
+    """The edge at height `z` over the board, cutting straight down at `x` on the onion."""
+    knife.location = (s.macro.location.x + 0.95 * x + dx, 1.15 + saw, z)
+    knife.rotation_euler = (0.05 * math.sin(saw * 9), 0, math.pi / 2)
+
+
+def tip(g, fall, x, z=-0.72):
+    """Lay a cut piece over on its side, pivoting on its own bottom edge."""
+    a = 1.45 * fall
+    g.rotation_euler = (0, a, 0)
+    # Keep the point (x, z) where it was
+    g.location = (x - (x * math.cos(a) + z * math.sin(a)) + 0.10 * fall, 0, z - (-x * math.sin(a) + z * math.cos(a)) - 0.16 * fall)
+
+
+def bench(s, *things):
+    s.only(s.macro, s.board, *things)
+    for g in (s.whole, s.lump, s.core, *s.leaves):
+        g.location, g.rotation_euler, g.scale = (0, 0, 0), (0, 0, 0), (1, 1, 1)
+    s.macro.location, s.macro.scale, s.macro.rotation_euler = (X - 0.45, 0, TOP + 0.84), (0.95,) * 3, (0, 0, 0)
+    return (X + 2.55, -4.0, 2.55), (X + 0.22, -0.05, 0.92), 41, 3.4, None
+
+
 def shot_burst(s, t):
-    """Up close and slow: the skin bends before it breaks, and that is the trouble."""
-    s.only(s.macro, s.dull)
-    s.mood(0.8)
-    show(s.left, False), show(s.right, False)
-    s.macro.location, s.macro.scale = (X, 0, 1.0), (1, 1, 1)
-    s.macro.rotation_euler = (0.25, 0, 0)
-    pop = 1.10
-    push = smooth(t, 0.15, pop) * (1 - 0.55 * smooth(t, pop, pop + 0.12))
-    depth = 0.55 * push
-    for v, (x, y, z) in zip(s.soft.data.vertices, s.rest):
-        w = smooth(z, -0.4, 0.5) * math.exp(-(x / (0.20 + 0.25 * push)) ** 2)
-        v.co.z = z - depth * w
-        v.co.x = x * (1 + 0.16 * push * smooth(z, -0.9, 0.0))
-    s.soft.data.update()
-    s.dull.location = (X + 0.02 + shiver(t, 0.006) * push, 1.05, 1.96 - depth + 0.6 * (1 - smooth(t, 0, 0.25)))
-    s.dull.rotation_euler = (0, 0, math.pi / 2)
-    s.spray(t, pop, (X, -0.55, 1.55), (0, -1.5, 1.5), spread=1.5, size=0.75, last=0.55)
-    return (X + 2.5, -3.1 + 0.12 * t, 2.35), (X, -0.1, 1.28), 40, 4.0, None
+    """A dull knife leans, slips, leans harder, then goes through all at once. That is where the spray comes from."""
+    view = bench(s, s.dull)
+    s.mood(0.35)
+    show(s.core, False), [show(g, False) for g in s.leaves]
+    pop = 1.05
+    lean = smooth(t, 0.15, 0.95)
+    gone = smooth(t, pop, pop + 0.09)
+    after = max(0.0, t - pop)
+    squash = 0.10 * lean * (1 - gone) - 0.05 * math.exp(-7 * after) * math.sin(34 * after) * (t > pop)
+    s.macro.scale = (0.95 * (1 + 0.5 * squash), 0.95 * (1 + 0.5 * squash), 0.95 * (1 - squash))
+    s.macro.location.z = TOP + 0.84 * (1 - squash)
+    s.macro.rotation_euler = (0, 0.05 * lean * (1 - gone), 0)
+    top = TOP + 1.36
+    z = lerp(lerp(top + 0.45, top, smooth(t, 0, 0.18)) - 0.34 * lean, TOP + 0.01, gone)
+    blade(s, s.dull, t, z=z, saw=0.14 * math.sin(t * 15) * smooth(t, 0.2, 0.4) * (1 - gone))
+    tip(s.lump, smooth(t, pop + 0.05, pop + 0.42), FIRST)
+    s.spray(t, pop - 0.02, (X + 0.36, -0.35, 1.05), (0.5, -1.1, 1.6), spread=1.5, size=0.42, last=0.35)
+    kick = 0.05 * math.exp(-9 * after) * math.sin(50 * after) * (t > pop)
+    (x, y, h), aim_, *rest = view
+    return ((x, y + 0.25 * lean, h + kick), aim_, *rest)
 
 
 def sob(e, t, k, **p):
@@ -353,6 +392,7 @@ def sob(e, t, k, **p):
 
 def shot_group(s, t):
     s.only(s.onion, s.pip, s.board, s.dull, s.bruno, s.sack)
+    s.dress(cut=1)
     s.mood(1)
     g = 7.2
     s.dull.location = (X + 0.22, -0.55, TOP + SPEAR - 0.16)  # it slipped, and it missed
@@ -410,19 +450,56 @@ def shot_cells(s, t):
 
 def shot_cologne(s, t):
     s.only(s.onion, s.board)
+    s.dress(cut=1)
     s.mood(1)
     s.onion.pose(**ex(x=X, yaw=0.12, lid=sultry(t, 0, 1.9), lookx=track(t, (0, 0.6), (0.4, 0)), browr=0.7, roll=lerp(0.02, -0.10, smooth(t, 0, 1.2)), smile=0.6, open=0.32 * say(21.0 + t, 'onion')))
     s.fumes(t + 0.9, (X - 0.1, -0.4, 1.25), (X + 1.0, -1.2, 1.9), 7, 0.6, 0.8, 0.7)
     return (X, -3.9 + 0.12 * t, 1.12), (X, 0, 1.0), 41, 2.2, None
 
 
-def shot_sting(s, t):
+def shot_wash(s, t):
+    shot = shot_sting(s, 1.20 + 1.3 * t, 25.10 - 1.20 / 1.3, 1.3)
+    return shot
+
+
+def shot_chem(s, t):
+    """He thinks this is going well."""
+    s.only(s.onion, s.board)
+    s.dress(cut=1)
+    s.mood(1)
+    u = t / 0.5
+    s.onion.pose(**ex(x=X, yaw=-0.10, lid=0.44 + 0.02 * u, lidr=0.44 + 0.56 * track(u, (0.72, 0), (0.80, 1), (0.93, 1), (1.0, 0)), lookx=0, browr=0.8, roll=lerp(0.08, -0.06, smooth(u, 0, 0.7)), smile=0.7, open=0.32 * say(24.6 + t, 'onion')))
+    s.fumes(2 * u + 0.6, (X - 0.1, -0.4, 1.25), (X + 1.0, -1.2, 1.9), 5, 0.6, 0.7, 0.7)
+    return (X, -3.5 + 0.12 * u, 1.10), (X, 0, 1.0), 41, 2.2, None
+
+
+def shot_why(s, t):
+    """The first true thing either of them has said."""
+    s.only(s.onion, s.pip, s.board)
+    s.dress(cut=1)
+    s.mood(0.6)
+    q = 28.2 + t
+    soft = smooth(q, 28.31, 28.36)  # he means it
+    same = smooth(q, 28.40, 28.42)  # and that lands on an egg
+    real = t * 22  # near enough film time, for the small movements
+    s.onion.pose(**ex(x=X - 0.66, y=-0.40, yaw=0.30, lookx=lerp(0.8, 0.1, soft) + 0.7 * same, looky=-0.5 * soft * (1 - same), lid=lerp(0.40, 0.24, soft) + 0.5 * blink(real, 2.3, 5.2), browa=lerp(-0.1, -0.8, soft), browr=lerp(0.4, -0.8, soft), browh=0.15, smile=lerp(0.25, -0.25, soft), roll=lerp(0.02, -0.06, soft), open=0.32 * say(q, 'onion')))
+    s.pip.act(lambda r: dict(x=X + 0.88, y=-0.42, z=TOP, yaw=-0.34 + 0.34 * same, lid=lerp(0.12, 0.34, soft) + 0.5 * blink(real, 1.7, 4.4), lookx=lerp(-0.8, 0.0, same), looky=-0.25 * same, browa=lerp(0.9, -0.5, soft), browh=lerp(0.1, 0.35, soft), smile=lerp(-0.4, -0.1, soft), mw=0.14, open=0.40 * say(q), teeth=1, sq=0.05 * (1 - soft), hl=lerp3((-0.86, -0.60, 0.20), (-0.60, -0.70, -0.42), soft), hr=lerp3((0.86, -0.60, 0.20), (0.60, -0.70, -0.42), soft)), t)
+    s.tears(0.5, real)
+    push = smooth(t, 0, 0.30)
+    if 28.35 < q < 28.408:  # his close-up
+        return (X - 0.45, -3.9 - 0.4 * push, 1.10), (X - 0.62, 0, 0.98), 41, 2.2, None
+    if q >= 28.408:  # and the egg's
+        return (X + 0.72, -4.4, 1.22), (X + 0.84, 0, 1.08), 41, 2.2, None
+    return (X + 0.17, lerp(-6.2, -5.6, push), 1.40), (X + 0.17, 0, 1.08), 41, 2.6, None
+
+
+def shot_sting(s, t, at=23.3, k=1.0):
     """Follow the gas to an eye, and see why the eye does what it does."""
     s.only(s.pip)
     s.mood(0.7)
     hit = 0.75
     wash = smooth(t, 1.25, 1.9)
-    s.pip.act(lambda q: dict(x=X, y=-0.4, yaw=0.10, lid=track(q, (0, 0.08), (hit, 0.08), (hit + 0.10, 0.60), (1.25, 0.45), (2.3, 0.15)) + 0.4 * blink(q, 1.05, 1.75), eye=1.14, lookx=track(q, (0, -0.9), (hit, -0.2), (2.0, 0)), looky=track(q, (0, 0.2), (2.0, 0)), browa=-0.8, browh=0.5, smile=lerp(-0.4, 0.2, smooth(q, 1.9, 2.4)), mw=0.13, open=0.34 * say(23.3 + q), teeth=1, hl=(-0.7, -0.6, -0.4), hr=(0.7, -0.6, -0.4)), t)
+    s.pip.act(lambda q: dict(x=X, y=-0.4, yaw=0.10, lid=track(q, (0, 0.08), (hit, 0.08), (hit + 0.10, 0.60), (1.25, 0.45), (2.3, 0.15)) + 0.4 * blink(q, 1.05, 1.75), eye=1.14, lookx=track(q, (0, -0.9), (hit, -0.2), (2.0, 0)), looky=track(q, (0, 0.2), (2.0, 0)), browa=-0.8, browh=0.5, smile=lerp(-0.4, 0.2, smooth(q, 1.9, 2.4)), mw=0.13, open=0.34 * say(at + q / k), teeth=1, hl=(-0.7, -0.6, -0.4), hr=(0.7, -0.6, -0.4)), t)
     s.fumes(t + 0.7, (X - 1.5, -1.3, 1.1), (X - 0.05, -1.05, 1.65), 6, 0.35 + 0.5 * wash, 0.55 * (1 - smooth(t, 1.7, 2.5)) + 0.01, 1.0)
     s.tears(wash, t)
     return (X - 0.04, -3.3 + 0.1 * t, 1.36), (X - 0.04, 0, 1.30), 41, 2.2, None
@@ -433,7 +510,7 @@ def shot_sad(s, t):
     s.only(s.sack)
     s.mood(0.6)
     think = smooth(t, 0.9, 1.3)
-    s.sack.pose(x=X, y=-0.2, seated=True, lid=0.22 + 0.6 * blink(t, 0.5, 2.05), lookx=track(t, (0.4, 0.5), (0.9, 0), (1.9, 0), (2.1, -0.6)), looky=track(t, (0, 0.5), (0.8, 0.0), (1.9, 0), (2.1, -0.4)), browa=lerp(-0.9, -0.5, think), browh=0.4 + 0.3 * think, smile=track(t, (0.8, -0.3), (1.4, 0.25), (1.95, 0.25), (2.2, -0.35)), mw=0.15, open=0.36 * say(26.2 + t, 'sack'), teeth=1)
+    s.sack.pose(x=X, y=-0.2, seated=True, lid=0.22 + 0.6 * blink(t, 0.5, 1.85), lookx=track(t, (0.4, 0.5), (0.9, 0), (1.4, 0), (1.5, -0.8), (1.75, 0)), looky=track(t, (0, 0.5), (0.8, 0.0), (1.7, 0), (1.9, -0.4)), browa=lerp(-0.9, -0.3, think) - 0.6 * smooth(t, 1.55, 1.8), browh=0.4 + 0.3 * think, smile=track(t, (0.8, -0.3), (1.2, 0.30), (1.55, 0.30), (1.80, -0.40)), mw=0.15, open=0.36 * say(26.2 + t, 'sack'), teeth=1)
     s.tears(0.9 * (1 - smooth(t, 0.2, 1.4)), t, s.sack)
     return (X, -4.3 + 0.35 * t / 2.3, 1.10), (X, 0, 0.95), 41, 2.4, None
 
@@ -441,7 +518,7 @@ def shot_sad(s, t):
 # ── 4. Chilled ────────────────────────────────────────────────────────────
 def shot_cold(s, t):
     s.only(s.onion, s.pip, s.board, s.fridge, s.bruno)
-    s.dress(cold=True)
+    s.dress(cut=1, cold=True)
     s.mood(0.35, cold=0.6)
     g = 28.5
     opening = smooth(t, 0.8, 2.1)
@@ -449,7 +526,7 @@ def shot_cold(s, t):
     out = smooth(t, 1.7, 2.6)
     s.onion.show(t > 0.8)
     if t > 0.8:
-        s.dress(cold=True)
+        s.dress(cut=1, cold=True)
     s.onion.pose(**ex(x=X - 0.85, y=lerp(1.15, -0.30, out), z=lerp(0.30, TOP, out), roll=0.10 * math.sin(t * 10) * (0 < out < 1) - 0.04, lid=track(t, (1.8, 1.0), (2.4, 0.46)) + 0.5 * blink(t, 4.7), yaw=0.05, lookx=track(t, (3.9, 0), (4.4, 0.6)), browa=-0.5, browr=None, browh=0.1, smile=0.2, open=0.32 * say(g + t, 'onion')))
     s.fumes(t, (X - 0.9, 0.5, 0.4), (X - 0.5, -1.2, 0.5), 0)
     melt = smooth(t, 4.2, 4.6)
@@ -467,7 +544,7 @@ def lerp3(a, b, u):
 def shot_worse(s, t):
     """The fire hose."""
     s.only(s.onion, s.pip, s.board, s.puddle)
-    s.dress(cold=True)
+    s.dress(cut=1, cold=True)
     s.mood(0.9, cold=0.85)
     g = 34.6
     s.puddle.location, s.puddle.scale = (X + 1.4, -0.4, TOP), (0.2 + 1.5 * smooth(t, 0.4, 2.8), 0.2 + 0.7 * smooth(t, 0.4, 2.8), 1)
@@ -487,7 +564,7 @@ def shot_worse(s, t):
     wet = 0.3 < t < 2.7
     s.pip.act(lambda q: dict(x=X + 0.85 + back, y=-0.30, z=TOP, yaw=-0.25, roll=0.22 * smooth(q, 0.3, 0.6) * (1 - smooth(q, 2.6, 2.9)) + shiver(q, 0.012) * wet, lid=0.62 if wet else 0.2 + blink(q, 2.95), eye=1.05, browa=-1, browh=0.4, smile=-0.6, mw=0.17, open=max(0.5 * say(g + q), 0.12 * wet), teeth=1, hl=(-0.75, -0.75, 0.05 + 0.10 * math.sin(q * 19)), hr=(0.55, -0.85, 0.20 + 0.10 * math.sin(q * 17)), fl=(0, 0.10 * math.sin(q * 16), 0), fr=(0, -0.10 * math.sin(q * 16), 0)), t)
     s.tears(1.0, t)
-    return (X + 0.25, -5.9, 1.45), (X + 0.25, 0, 1.10), 41, 2.8, None
+    return (X + 0.22, -7.2, 1.50), (X + 0.22, 0, 1.18), 41, 2.8, None
 
 
 # ── 4. The sharp one ──────────────────────────────────────────────────────
@@ -509,25 +586,25 @@ def shot_hone(s, t0):
 
 
 def shot_clean(s, t):
-    """The same shot as the burst. This time nothing happens."""
-    s.only(s.macro, s.sharp)
-    s.mood(0.25)
-    show(s.whole, t < 0.62)
-    show(s.left, t >= 0.62), show(s.right, t >= 0.62)
-    s.macro.location, s.macro.scale = (X, 0, 1.0), (1, 1, 1)
-    s.macro.rotation_euler = (0.25, 0, 0)
-    for v, r in zip(s.soft.data.vertices, s.rest):
-        v.co = r
-    s.soft.data.update()
-    down = smooth(t, 0.35, 3.2)
-    part = smooth(t, 0.9, 3.9)
-    s.left.location.x, s.left.rotation_euler = -0.10 * part, (0, -0.16 * part, 0)
-    s.right.location.x, s.right.rotation_euler = 0.10 * part, (0, 0.16 * part, 0)
-    s.sharp.location = (X, 1.25 - 0.3 * down, lerp(2.10, 0.45, down) + 0.6 * (1 - smooth(t, 0, 0.3)))
-    s.sharp.rotation_euler = (0, 0, math.pi / 2)
-    if t > 1.4:  # one drop. It thinks about it, and goes back
-        s.spray(t, 1.4, (X, -0.55, 1.6), (0.1, -0.5, 1.1), 3, 0.25, 0.7, 0.2)
-    return (X + 2.5, -3.1 + 0.05 * t, 2.35), (X, -0.1, 1.28), 40, 4.0, None
+    """The same bench. This time the edge does the work, and nothing flies."""
+    view = bench(s, s.sharp)
+    s.mood(0.15, dawn=0.5)
+    show(s.whole, False), show(s.lump, False)
+    beat = 1.12
+    n = min(2, int(t / beat))
+    q = t - n * beat
+    thin = (FIRST - FLAT) / 3
+    down, up = smooth(q, 0.12, 0.74), smooth(q, 0.84, 1.10)
+    if n == 2:
+        up = 0
+    z = lerp(TOP + 1.50, TOP + 0.01, down) + 1.49 * up
+    blade(s, s.sharp, t, x=FIRST - thin * (n + 1) - 0.0 * up, dx=-0.095 * up, z=z, saw=0.42 - 0.62 * down + 0.62 * up)
+    for i, g in enumerate(s.leaves):
+        done = t - i * beat - 0.56  # it starts to lean before the blade is all the way down
+        fall = smooth(done, 0.0, 0.46)
+        tip(g, fall, FIRST - thin * i)
+        g.location = (g.location[0] + fall * (0.62 - 0.30 * i), g.location[1] - 0.10 * i * fall, g.location[2] + 0.07 * i * fall)
+    return view
 
 
 def shot_dry(s, t):
@@ -541,7 +618,7 @@ def shot_dry(s, t):
 # ── 5. The end of it ──────────────────────────────────────────────────────
 def shot_nothing(s, t):
     s.only(s.onion, s.board, s.slices)
-    s.dress(cut=True)
+    s.dress(cut=2)
     s.mood(0.55, dawn=0.35)
     s.slices.location = (X + 0.85, -0.55, TOP)
     g = 47.9
@@ -553,7 +630,7 @@ def shot_nothing(s, t):
 def shot_leave(s, t):
     """Walks out of the light with dinner under one arm."""
     s.only(s.onion, s.pip, s.board, s.slices)
-    s.dress(cut=True)
+    s.dress(cut=2)
     s.mood(0.45, dawn=lerp(0.4, 0.9, smooth(t, 0, 4.4)))
     g = 51.3
     s.onion.pose(**ex(x=X - 0.75, y=0.45, yaw=0.45, lookx=0.8, lid=0.10 + blink(t, 1.2, 3.4), eye=1.08, browa=-0.9, browr=None, browh=0.2, smile=-0.4, roll=0.08 * smooth(t, 1.6, 1.9), open=0.50 * say(g + t, 'onion'), sq=0.05 * smooth(t, 1.6, 1.8)))
@@ -605,8 +682,11 @@ SHOTS = [
     ('detect', 16.10, 17.35, shot_detect),
     ('cells', 17.35, 21.00, shot_cells),
     ('cologne', 21.00, 23.30, shot_cologne),
-    ('sting', 23.30, 26.20, shot_sting),
-    ('sad', 26.20, 28.50, shot_sad),
+    ('sting', 23.30, 24.60, shot_sting),
+    ('chem', 24.60, 25.10, shot_chem),
+    ('wash', 25.10, 26.20, shot_wash),
+    ('sad', 26.20, 28.20, shot_sad),
+    ('why', 28.20, 28.50, shot_why),
     ('cold', 28.50, 34.60, shot_cold),
     ('worse', 34.60, 37.30, shot_worse),
     ('hone', 37.30, 42.60, shot_hone),
@@ -617,8 +697,8 @@ SHOTS = [
     ('text', 57.30, 65.30, shot_text),
 ]
 END = 65.45  # absolutely not. Then it buzzes again, and one eye opens
-cut = Cut(say, start=0.25, beats={1.90: 0.25, 5.40: 0.25, 7.20: 1.0, 12.75: 0.05, 16.10: 0.35, 17.35: 0.0, 21.00: 0.25, 23.30: 0.35, 26.20: 0.15, 28.50: 0.35, 30.60: 0.45, 34.60: 0.10, 37.30: 0.20, 42.60: 0.30, 46.30: 2.3, 47.90: 1.0, 51.30: 0.55, 57.30: 0.70, 60.20: 2.7, 62.10: 0.40}, gaps=[
-    0.0, 0.05, 0.02, 0.10, -0.10, 0.0, 0.10, 0.03, 0.10, 0.02, 0.10, 0.05, 0.05, 0.0, 0.05, 0.05, 0.25, 0.12, 0.30, 0.02, 0.15, 0.30])
+cut = Cut(say, start=0.25, beats={1.90: 0.20, 5.40: 0.15, 7.20: 1.35, 12.75: 0.05, 16.10: 0.10, 17.35: 0.0, 21.00: 0.20, 23.30: 0.30, 24.60: 0.05, 25.10: 0.40, 26.20: 0.12, 28.20: 0.25, 28.35: -0.9, 28.40: 0.15, 28.50: 0.20, 30.60: 0.40, 34.60: 0.10, 37.30: 0.15, 42.60: 0.25, 46.30: 2.75, 47.90: 0.65, 51.30: 0.30, 57.30: 0.40, 60.20: 2.1, 62.10: 0.40}, gaps=[
+    0.0, 0.05, 0.02, 0.10, 0.02, 0.0, 0.05, 0.0, 0.08, 0.02, 0.06, 0.02, 0.08, 0.10, 0.02, 0.06, 0.05, 0.03, 0.05, 0.0, 0.05, 0.05, 0.22, 0.12, 0.25, 0.02, 0.15, 0.30])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
 BAND = dict(low='vibes', lead='saxello', top='vibes', bed='bowed vibes')  # a bar at closing time
@@ -636,7 +716,7 @@ def score(m, a):
     mu(1.2, a.celesta(76), 0.08), mu(1.6, a.celesta(75), 0.08), fx(3.0, a.plop(1, 700), 0.12, 0.3)
     # The knife that crushes
     b = 5.4
-    fx(b, a.whoosh(0.35, 160, 900), 0.40), fx(b + 0.3, a.squeak(180, 90, 0.8), 0.10), fx(b + 1.10, a.thump(), 0.62), fx(b + 1.12, a.whoosh(0.7, 900, 6000), 0.50)
+    fx(b, a.whoosh(0.35, 160, 900), 0.30), fx(b + 0.25, a.squeak(180, 90, 0.8), 0.12), fx(b + 1.10, a.thump(), 0.62), fx(b + 1.12, a.whoosh(0.7, 900, 6000), 0.50)
     for i in range(10):
         fx(b + 1.2 + i * 0.05, a.plop(1, 600 + 90 * (i % 5)), 0.10, 0.6 * (-1) ** i)
     g = 7.2

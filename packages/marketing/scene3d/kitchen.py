@@ -28,12 +28,12 @@ class Kitchen:
 
     # ── Permanent room ────────────────────────────────────────────────────
     def _room(self):
-        wood = mat('counter', (0.33, 0.135, 0.05), 0.32, coat=0.25, vary=(1.6, (0.50, 0.235, 0.095), 0.22, (0.35, 5, 5)), bump=(14, 0.06))
+        wood = mat('counter', (0.47, 0.255, 0.125), 0.38, coat=0.20, vary=(1.6, (0.58, 0.345, 0.185), 0.22, (0.35, 5, 5)), bump=(14, 0.04))
         box((2, -3.4, -0.3), (26, 11.6, 0.6), wood, 0.10)
         for y in (-6.9, -5.6, -4.3, -3.0, -1.7, -0.4, 0.9):  # butcher-block seams
-            box((2, y, 0.001), (26, 0.018, 0.006), mat('seam', (0.12, 0.045, 0.02), 0.8), 0)
-        tile = mat('tile', (0.009, 0.092, 0.108), 0.13, coat=0.6, vary=(0.6, (0.020, 0.165, 0.170), 0.25, (1, 1, 1)), bump=(3, 0.05))
-        grout = mat('grout', (0.20, 0.23, 0.21), 0.9)
+            box((2, y, 0.001), (26, 0.018, 0.006), mat('seam', (0.26, 0.125, 0.06), 0.8), 0)
+        tile = mat('tile', (0.055, 0.27, 0.36), 0.16, coat=0.5, vary=(0.6, (0.10, 0.36, 0.44), 0.25, (1, 1, 1)), bump=(3, 0.04))
+        grout = mat('grout', (0.50, 0.58, 0.60), 0.9)
         box((2, 2.62, 4), (28, 0.2, 10), grout, 0)
         for row in range(2):
             o = box((-11.5 + row * 0.62, 2.5, 0.42 + row * 0.66), (1.18, 0.10, 0.60), tile, 0.045)
@@ -42,7 +42,7 @@ class Kitchen:
                 a.use_relative_offset, a.use_constant_offset = False, True
                 a.count, a.constant_offset_displace = n, step
         # Window
-        frame = mat('frame', (0.80, 0.70, 0.52), 0.5)
+        frame = mat('frame', (0.88, 0.87, 0.84), 0.45)
         self.sky = mat('sky', (1.0, 0.72, 0.42), 1, emit=2.2)
         wx, wz, ww, wh = 1.55, 4.5, 2.7, 3.5
         box((wx, 2.42, wz), (ww, 0.04, wh), self.sky, 0)
@@ -51,7 +51,7 @@ class Kitchen:
         for z in (-wh / 2, 0.25, wh / 2):
             box((wx, 2.34, wz + z), (ww + 0.16, 0.2, 0.16 if z != 0.25 else 0.09), frame, 0.03)
         box((wx, 2.05, wz - wh / 2 - 0.05), (ww + 0.6, 0.75, 0.13), frame, 0.04)
-        cloth = mat('curtain', (0.86, 0.36, 0.16), 0.95, sheen=0.4)
+        cloth = mat('curtain', (0.90, 0.88, 0.83), 0.95, sheen=0.3)
         for s in (-1, 1):
             for k in range(6):
                 ball((wx + s * (ww / 2 + 0.28 - k * 0.13), 2.12 + 0.05 * (k % 2), wz + 0.55), (0.11, 0.10, 1.75), cloth, seg=16)
@@ -67,13 +67,13 @@ class Kitchen:
             o = ball((wx + 0.75 + r * math.cos(a), 1.95 + r * math.sin(a) * 0.8, wz - wh / 2 + 0.72 + rnd.random() * 0.48), (0.13, 0.085, 0.03), leaf, seg=10)
             o.rotation_euler = (rnd.uniform(-0.7, 0.7), rnd.uniform(-0.7, 0.7), a)
         # Shelf of jars on the left
-        shelf = mat('shelf', (0.40, 0.19, 0.08), 0.5, vary=(2, (0.55, 0.28, 0.12), 0.2, (0.5, 5, 5)))
+        shelf = mat('shelf', (0.62, 0.40, 0.23), 0.5, vary=(2, (0.72, 0.50, 0.31), 0.2, (0.5, 5, 5)))
         box((-4.4, 2.05, 3.55), (5.2, 0.9, 0.16), shelf, 0.04)
         fills = [(0.80, 0.62, 0.36), (0.55, 0.12, 0.05), (0.86, 0.80, 0.68), (0.34, 0.42, 0.10), (0.75, 0.42, 0.08)]
         for i, c in enumerate(fills):
             h = [1.25, 0.95, 1.4, 0.9, 1.2][i]
             lathe([(0, 0), (0.36, 0), (0.38, 0.05), (0.38, h * 0.82), (0.30, h * 0.92), (0.30, h)], mat(f'jar{i}', c, 0.22, coat=0.9, vary=(7, tuple(v * 0.72 for v in c), 0.2, (1, 1, 1))), loc=(-6.5 + i * 0.98, 2.05, 3.64))
-            lathe([(0, h + 0.17), (0.33, h + 0.17), (0.35, h + 0.14), (0.35, h - 0.02), (0, h - 0.02)], mat('lid', (0.72, 0.52, 0.30), 0.6), loc=(-6.5 + i * 0.98, 2.05, 3.64))
+            lathe([(0, h + 0.17), (0.33, h + 0.17), (0.35, h + 0.14), (0.35, h - 0.02), (0, h - 0.02)], mat('lid', (0.90, 0.88, 0.84), 0.4), loc=(-6.5 + i * 0.98, 2.05, 3.64))
         # Hanging pans on the right
         steel = mat('steel', (0.62, 0.60, 0.57), 0.22, metal=1)
         copper = mat('copper', (0.85, 0.36, 0.17), 0.22, metal=1)
@@ -98,7 +98,7 @@ class Kitchen:
             pts = [(2.78 + 0.34 * math.sin(u * math.pi) * math.cos(a) + 0.0, 1.5 + 0.34 * math.sin(u * math.pi) * math.sin(a), 2.0 + 1.15 * (1 - math.cos(u * math.pi)) / 2) for u in [j / 6 for j in range(7)]]
             tube(pts, 0.016, steel)
         tube([(2.78, 1.5, 0.4), (2.78, 1.5, 2.02)], 0.075, steel)
-        lathe([(0, 0), (0.50, 0), (0.55, 0.08), (0.55, 1.05), (0.50, 1.05), (0.48, 0.12), (0, 0.10)], mat('mug', (0.80, 0.24, 0.09), 0.2, coat=1), loc=(-4.4, 1.5, 0))
+        lathe([(0, 0), (0.50, 0), (0.55, 0.08), (0.55, 1.05), (0.50, 1.05), (0.48, 0.12), (0, 0.10)], mat('mug', (0.96, 0.58, 0.10), 0.2, coat=1), loc=(-4.4, 1.5, 0))
         tube([(-3.88, 1.5, 0.85), (-3.5, 1.5, 0.75), (-3.5, 1.5, 0.35), (-3.88, 1.5, 0.25)], 0.075, mat('mug', (0, 0, 0)))
 
     # ── Carton ────────────────────────────────────────────────────────────
@@ -268,13 +268,13 @@ class Kitchen:
             aim(o, at)
             return o
 
-        self.key = area(1.6, (-5, -5.5, 8), (0, 0, 0.8))
+        self.key = area(3.4, (-5, -5.5, 8), (0, 0, 0.8))
         self.fill = area(6, (6, -6, 4), (0, 0, 1))
         self.rim = area(2.2, (3.5, 1.9, 6.0), (0, -0.3, 0.8))
         # Sun through a window we never see: a warm patch of panes across the wall
         self.sun = empty('sun')
         d = bpy.data.lights.new('sun', 'SPOT')
-        d.spot_size, d.spot_blend, d.shadow_soft_size, d.color = 0.62, 0.25, 0.02, (1.0, 0.66, 0.34)
+        d.spot_size, d.spot_blend, d.shadow_soft_size, d.color = 0.62, 0.45, 0.10, (1.0, 0.88, 0.70)
         self.beam_in = link(bpy.data.objects.new('sun', d), self.sun)
         dark = mat('sash', (0.02, 0.02, 0.02), 1)
         for x, z, w_, h_ in ((0, 0, 0.022, 1.2), (0.40, 0, 0.5, 1.2), (-0.40, 0, 0.5, 1.2), (0, 0.03, 1.2, 0.022), (0, 0.46, 1.2, 0.5), (0, -0.44, 1.2, 0.5)):
@@ -287,7 +287,7 @@ class Kitchen:
 
     MOODS = {
         #        key energy, colour        fill, colour          rim, colour             world, colour          sky colour, strength
-        'day': (1000, (1, 0.81, 0.58), 120, (0.55, 0.76, 1.0), 380, (1, 0.70, 0.38), 0.20, (0.40, 0.50, 0.62), (1.0, 0.62, 0.30), 1.25),
+        'day': (820, (1, 0.93, 0.84), 260, (0.78, 0.89, 1.0), 420, (1, 0.88, 0.74), 0.30, (0.62, 0.74, 0.90), (0.62, 0.82, 1.0), 2.0),
         'night': (600, (0.38, 0.56, 1.0), 40, (0.36, 0.42, 0.9), 480, (0.42, 0.62, 1.0), 0.055, (0.10, 0.16, 0.42), (0.05, 0.13, 0.42), 0.45),
         'dawn': (820, (1, 0.68, 0.48), 130, (0.60, 0.55, 0.95), 420, (1, 0.50, 0.32), 0.18, (0.34, 0.30, 0.52), (1.0, 0.36, 0.16), 1.2),
     }
@@ -305,7 +305,7 @@ class Kitchen:
         self.key.data.energy *= 1.12
         self.fill.data.energy *= 0.62
         self.rim.data.energy *= 1.35
-        self.beam_in.data.energy = {'day': 22000, 'dawn': 18000}.get(mood, 0) * (1 - u if to == 'night' else 1)
+        self.beam_in.data.energy = {'day': 8500, 'dawn': 14000}.get(mood, 0) * (1 - u if to == 'night' else 1)
         self.sun.location = (cx - 7.5, -7.0, 7.2)
         aim(self.sun, (cx + 0.75, 2.5, 2.9))
         self.sun.rotation_euler.rotate_axis('Z', 0.35)

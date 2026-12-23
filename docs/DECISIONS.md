@@ -14461,3 +14461,18 @@ He heard the same plucked strings in every film, because every score was the sam
 ## §604 · Tired characters get a tired sample, one breath for a two-part line, and room at the end
 
 The owner heard the boiled egg as weird, "Twelve minutes. You don't come back the same." as badly timed, and the end as cut off. The egg's voice sample was a worked-up man pitched down 14 percent, asked to act weary. He now has an unshifted voice and a weary sample (`"tired"` in `voices/cast.json`). The two sentences were recorded apart, with silence inserted inside the second; `"then": true` in a lines file records them in one breath and cuts at the pause. Slow lines are stretched 5 percent at most, not 12. Films hold at least two seconds after the last word, with the characters still moving. Rejected: a logo card at the end, which nobody has agreed to.
+
+## §605 — Pip's kitchen is modern, his cast never freezes, and a knife cuts like a knife
+
+**Chosen.** The set moves from a vintage kitchen (dark green tile, orange wood, amber lamps) to daylight, clear blue
+tile, pale wood and white trim, for every Pip at once (`kitchen.py`). `alive()` in `cast.py` adds breath, a drifting
+weight and small eye darts under every pose, off one film clock. Cut food is split with a real plane cut
+(`shell_part` in `star_01.py`): the dull blade leans, slips and goes through at once; the sharp one lays three slices down.
+The Onion opens in ordinary light with one red lamp behind him, not a red room.
+
+**Why.** The owner said the films "still give that old vibe", that the Onion's start was red and that its cut looked fake.
+Side by side, the palette was most of the age, drafts drawn at 450 px were the smear, and held poses were the stiffness.
+The cut was a rubber dent in a mesh: nothing opened, so nothing had been cut.
+
+**Rejected.** More contrast or sharpening on the old set (§601 had already spent that). A new renderer. Motion blur on
+every draft frame: three times the drawing for something only the final needs.

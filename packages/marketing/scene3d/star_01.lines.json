@@ -15,7 +15,7 @@
  },
  {
   "who": "onion",
-  "say": "You always say that.",
+  "say": "That's what you said last time.",
   "heat": 0.5,
   "wpm": 150,
   "db": -1
@@ -29,9 +29,9 @@
  },
  {
   "who": "onion",
-  "say": "I'm not making you cry. You're making you cry.",
-  "heat": 0.7,
-  "wpm": 195,
+  "say": "Do what? I'm just lying here.",
+  "heat": 0.6,
+  "wpm": 165,
   "db": 0
  },
  {
@@ -43,17 +43,17 @@
  },
  {
   "who": "pip",
-  "say": "Hold on. Every cut breaks his cells.",
-  "heat": 0.6,
-  "wpm": 215,
+  "say": "Hold on. Every cut pops your cells!",
+  "heat": 0.7,
+  "wpm": 205,
   "db": 0
  },
  {
   "who": "pip",
-  "say": "And broken cells make a gas!",
-  "heat": 0.8,
-  "wpm": 205,
-  "db": 1
+  "say": "And you leak gas!",
+  "heat": 0.9,
+  "wpm": 190,
+  "db": 2
  },
  {
   "who": "onion",
@@ -64,16 +64,58 @@
  },
  {
   "who": "pip",
-  "say": "It stings your eyes, so they cry to wash it out!",
-  "heat": 0.8,
-  "wpm": 215,
-  "db": 1
+  "say": "It turns to acid in my eyes! Ow!",
+  "heat": 1.1,
+  "wpm": 200,
+  "db": 3
+ },
+ {
+  "who": "onion",
+  "say": "That's called chemistry.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "So they cry to wash you out!",
+  "heat": 0.9,
+  "wpm": 205,
+  "db": 2
  },
  {
   "who": "sack",
   "say": "So, I'm not sad?",
   "heat": 0.6,
   "wpm": 125,
+  "db": -2
+ },
+ {
+  "who": "onion",
+  "say": "Well, you're a little sad.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Why are you like this?!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3
+ },
+ {
+  "who": "onion",
+  "say": "It's self-defense. Everyone I meet tries to eat me.",
+  "heat": 0.6,
+  "wpm": 165,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "Yeah. Me too.",
+  "heat": 0.4,
+  "wpm": 130,
   "db": -2
  },
  {
