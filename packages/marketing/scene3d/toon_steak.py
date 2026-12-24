@@ -16,22 +16,20 @@ def cues(real):
     """Only what is seen, recorded from the real thing."""
     at, song = real.at, lambda a, b, db=0.0: real.music(a, b, db - 3)
     on, off = [t for t, _ in LINES], [t + len(m) / 24 for t, _, m in say.lines]
-    song(0, off[4] + 0.05)
-    at(on[2] - 0.05, 'swish', -12)
-    song(on[6], on[7] - 0.25, -2)
-    at(on[10], 'wood-knock', -4)
-    song(on[12] - 0.05, off[12] + 0.05), song(on[14], on[15] - 0.05, -2)
-    song(off[15] + 0.2, off[16] + 0.1, -2)
-    song(on[18] - 0.05, on[20] - 0.10)
-    at(on[20], 'steel', -14)
-    song(on[21], off[21] - 0.05)
-    at(off[21] + 0.20, 'fridge-door', -6)
-    song(on[23] - 0.3, on[24] - 0.2, -3)
-    song(off[25] + 0.30, END)
-    # The gags, each with one real sound (the owner, December 23: "some fitting sound effects")
-    at(on[4] - 0.05, 'crowd-gasp', -13)
-    at(off[8] + 0.02, 'ding', -9)
-    at(off[9] + 0.02, 'scratch', -7)
-    at(off[20] + 0.02, 'rimshot', -10)
-    at(off[22] + 0.02, 'cricket', -8)
-    at(on[23] - 0.05, 'crowd-gasp', -15)
+    at(0.02, 'swish', 0, until=on[0])                    # the tape goes up
+    song(on[0], off[5] + 0.05)
+    at(off[6] + 0.04, 'gulp', 0, until=on[7])             # Bruno keeps it down
+    song(on[7], on[9] - 0.25, -2)
+    at(off[10] + 0.02, 'ding', -4, until=on[11])
+    at(off[11] + 0.06, 'bench-thud', 0, until=on[12] + 0.05)  # both fists on the table
+    song(on[14] - 0.05, off[14] + 0.05), song(on[16], on[17] - 0.05, -2)
+    at(off[17] + 0.10, 'sizzle', 2, until=on[18])         # it is getting hot in here
+    song(off[17] + 0.6, off[18] + 0.1, -2)
+    song(on[20] - 0.05, on[22] - 0.10)
+    at(off[22] + 0.03, 'rimshot', -1, until=on[23])
+    song(on[23], off[23] - 0.05)
+    at(off[23] + 0.20, 'fridge-door', 11, skip=1.15, until=on[24])  # somebody in the doorway
+    at(off[24] + 0.05, 'cricket', 0, until=on[25])
+    song(on[25] - 0.1, on[26] - 0.2, -3)
+    at(off[27] + 0.40, 'swish', -3)                       # and the hat goes straight
+    song(off[27] + 0.70, END)

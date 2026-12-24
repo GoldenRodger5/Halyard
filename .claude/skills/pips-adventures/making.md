@@ -66,6 +66,8 @@ A flat film has the same three numbers everywhere. Put a quiet line beside every
 - `make.py` records what's missing. To redo some: delete the wavs, change `heat` or `wpm` or the words (the same words come out the same), run it again. Two recorders at once at most: 5 GB each.
 - It fails on one-word lines ("What?"), so give it three words. "Cook" can come out rude, "Staph" as "Steph" (record "staff"). It sometimes adds "um" at the front: record again.
 - Read the "heard" column word by word, then `OUT/packet/heard.txt` for the finished film. Under 0.92 right needs another take, and so does **anything that could be heard as swearing**, whatever it scored: "start a family" and "forty what" both did. Change the words if a second take does it again.
+- A short last line often starts with a stray noise or loses its first word. Record six takes, keep them all, and cut to the words the checker timed.
+- To change only the last line of a finished film, draw from the last keyframe on, encode that with the same x264 settings and join it with `-c copy`. The rest stays as the owner approved it. After joining, look for a click: the AAC encoder leaves one now and then.
 - Never speed up, slow down much or shift the pitch of a finished voice.
 
 **A new voice.** Add the id to `scene3d/voices/cast.json`: a Kokoro voice, a pitch near 1.0, and `"tired"` or `"smooth"` if they are never worked up. Pick one that no regular has, far in pitch from whoever they argue with. Then `$P scene3d/voices/make_refs.py ~/.halyard-models/kokoro-v1.0.onnx ~/.halyard-models/voices-v1.0.bin ID`, and put the first two entries in `scene3d/shows/pip.json` too.

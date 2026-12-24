@@ -17,16 +17,19 @@ def cues(real):
     at, song = real.at, lambda a, b, db=0.0: real.music(a, b, db - 3)
     on, off = [t for t, _ in LINES], [t + len(m) / 24 for t, _, m in say.lines]
     song(0, on[2] - 0.20, -1)
-    at(on[3] - 0.03, 'crowd-gasp', -11)
+    at(off[3] + 0.02, 'crowd-gasp', -2, until=on[4])
     song(on[4] - 0.10, off[6], -2)
+    at(off[6] + 0.08, 'gasp', -5, skip=0.1, until=on[7])
     song(on[8], on[10] - 0.10)
-    at(off[10] + 0.02, 'rimshot', -11)
+    at(off[10] + 0.02, 'rimshot', -1, until=on[11])
     song(on[11], off[12], -1)
-    for i in (0.12, 0.40):
-        at(off[12] + i, 'steel', -13)                # snip, snip
-    song(on[13], off[17], -1)
-    at(off[17] + 0.10, 'crowd-gasp', -9)
-    song(on[19], off[20] + 0.65, -1)
-    at(off[20] + 0.10, 'big-swish', -12)
-    song(on[24] - 0.45, on[25] - 0.05)
-    song(off[25] + 0.25, END)
+    for i in (0.10, 0.40):
+        at(off[12] + i, 'chop', 3, until=off[12] + i + 0.28)  # snip, snip
+    song(on[13], off[18], -1)
+    at(off[18] + 0.06, 'crowd-gasp', -2, until=on[19])
+    song(on[20], off[21] + 0.65, -1)
+    at(off[21] + 0.10, 'big-swish', -3, until=on[22])
+    at(off[24] + 0.04, 'bell', -5, until=on[25])          # another guest
+    song(on[25] - 0.10, on[26] - 0.05)
+    at(off[26] + 0.85, 'bench-thud', -4)                  # he hugs anyway
+    song(off[26] + 1.2, END)

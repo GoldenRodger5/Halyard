@@ -198,9 +198,9 @@ const LIST = [
     const l = L(32), m = part(32), k = snap(t - s);
     camera(1.06, 540, 850, () => { LOOK.set('noir', t, 'bare'); G.save(); G.globalAlpha = 0.30; poly([[430, -400], [650, -400], [1000, 1290], [80, 1290]], '#ffe9b0'); G.restore(); oval(540, 1290, 460, 70); G.save(); G.globalAlpha = 0.30; G.fillStyle = '#ffe9b0'; G.fill(); G.restore(); actor('coffee', t, [[s, { x: 540, y: 1280, lid: 0.55, smile: 0.7, lx: -0.6, rot: -0.05, lh: [-1.18, 0.30], lg: 'hip' }], [m(0.30), { lx: 0, rh: [1.42, 0.62], rg: 'open' }], [m(0.72), { rot: 0.05, br: 1, lid: 0.45, rh: [0.55, 0.26], rg: 'point' }], [over(32), { lidB: 0.55 }]], { x: 540 + 900 * (1 - k) }); });
   }],
-  ['no', () => L(33) - 0.42, function no(t, q, s) {
+  ['no', () => L(33) - 0.42, function noNight(t, q, s) {
     const l = L(33), e = over(33);
-    camera(mix(1.20, 1.06, ease(t, l + 0.2, e + 0.9)), 540, 870, () => { LOOK.set('pip', t); actor('pip', t, [[s, { ...PIP, lid: 0.0, bh: 0.6, lx: 0.7, ...BRAVE, lh: [-1.18, 0.12], lg: 'hip' }], [l - 0.05, { lid: 0.5, bh: 0, lx: 0, ba: -0.14 }], [e + 0.7, { lx: 0.8, lid: 0.3 }], [e + 1.5, { lx: 0, lid: 0.99 }]], { held: spoon }); });
+    camera(mix(1.20, 1.06, ease(t, l + 0.2, e + 0.9)), 540, 870, () => { LOOK.set('pip', t); actor('pip', t, [[s, { ...PIP, lid: 0.0, bh: 0.6, lx: 0.7, ...BRAVE, lh: [-1.18, 0.12], lg: 'hip' }], [l - 0.05, { lid: 0.35, bh: 0.3, lx: 0.5, ba: 0.1, smile: -0.4 }], [part(33)(0.30), { lid: 0.05, bh: 0.7, lx: 0, sq: 0.08, mw: 1.2, lh: [-1.35, 0.80], lg: 'open' }], [e + 0.2, { lid: 0.55, bh: 0, sq: -0.04, lh: [-1.18, 0.12], lg: 'hip' }], [e + 0.7, { lx: 0.8, lid: 0.3 }], [e + 1.5, { lx: 0, lid: 0.99 }]], { held: spoon }); });
   }],
 ];
 roll(LIST);

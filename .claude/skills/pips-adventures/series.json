@@ -578,28 +578,11 @@
    "joke": "\"Absolutely not.\"",
    "used": [
     1,
-    2,
-    3,
-    4,
-    5,
     6,
-    7,
-    8,
-    9,
-    10,
     11,
-    12,
-    13,
-    14,
-    15,
-    16,
-    17,
-    18,
-    19,
-    20,
-    21
+    19
    ],
-   "rule": "The signature. Pip says it at the end of all 21, and in 19 it's the very last line, so it has stopped being a surprise. About one episode in four should end another way: somebody else says it, Pip gets halfway, or a look does it. Day 33 breaks it."
+   "rule": "Only when it fits very well: a plain offer Pip really would refuse. At least four episodes of rest between two. The owner asked for this on December 24, and days 2 to 5, 7 to 10 and 12 to 15 got lines of their own. Day 33 turns it into \"Absolutely.\""
   },
   {
    "joke": "\"u up?\"",
@@ -797,6 +780,11 @@
    "said": ""
   },
   {
+   "area": "Comedy",
+   "rule": "\"Absolutely not.\" only where it fits very well. Every other ending gets its own line that still sounds like Pip, and its own pose.",
+   "said": "do it only for some when it fits very well"
+  },
+  {
    "area": "Lesson",
    "rule": "One fact, in words you could repeat, with its why, and half a second of room after it.",
    "said": "what's the educational lesson and is this episode interesting enough"
@@ -920,7 +908,7 @@
    "lesson": "Homemade eggnog has to be heated to 160°F. The alcohol doesn't make raw eggs safe.",
    "why": "Heat kills the germs. Liquor can't be relied on to.",
    "moves_pip": "Pip learns that this kitchen's parties are made of eggs, and is happy not to be needed.",
-   "ends_on": "Bruno: \"Hey! We're on another list!\"",
+   "ends_on": "Bruno: \"Hey! We're on another list!\" / Pip: \"Tell them we moved.\"",
    "double_meanings": [
     "The guest list is the ingredient list",
     "\"Did somebody say raw?!\"",
@@ -949,7 +937,7 @@
    "lesson": "Raw dough can make you sick even with no egg in it. Bake it first.",
    "why": "Flour is usually raw too. Baking kills the germs in it.",
    "moves_pip": "Pip stops being a suspect and gets to hold the spoon for the first time.",
-   "ends_on": "A present from Flour opens its eyes: \"What year is it?\"",
+   "ends_on": "A present from Flour opens its eyes: \"What year is it?\" / Pip: \"Is there a receipt?\"",
    "double_meanings": [
     "\"Where were you?\" / \"Melting.\"",
     "\"Nobody ever asked if I was raw.\"",
@@ -978,7 +966,7 @@
    "lesson": "Fruitcake lasts so long because it's nearly all sugar and dried fruit.",
    "why": "There is hardly any water in it, and germs need water to grow.",
    "moves_pip": "The heart of the season. Pip learns that not getting eaten is not the same as living, and cooks somebody for their own good.",
-   "ends_on": "Bruno: \"Somebody drugged the family!\"",
+   "ends_on": "\"Same time next year?\" / Pip: \"I'll keep the ribbon.\" Then Bruno: \"Somebody drugged the family!\"",
    "double_meanings": [
     "\"You kept the ribbon.\"",
     "\"I had him twice.\"",
@@ -1008,7 +996,7 @@
    "lesson": "Turkey doesn't knock you out. The size of the dinner does, and the wine helps.",
    "why": "Turkey has about as much tryptophan as chicken does.",
    "moves_pip": "Pip says the dream out loud, \"I could be the chef\", and cooks a first real meal: a turkey sandwich.",
-   "ends_on": "\"They want me for breakfast!\" / \"They want you, for breakfast?\"",
+   "ends_on": "\"They want me for breakfast!\" / \"They want you, for breakfast?\" / Pip: \"As the chef! Right?\"",
    "double_meanings": [
     "\"They want you, for breakfast?\"",
     "\"They did rub my back.\"",
@@ -1038,7 +1026,7 @@
    "lesson": "A quarter cup of applesauce can stand in for one egg.",
    "why": "The egg is there to hold everything together, and applesauce can do that too.",
    "moves_pip": "Pip is hired as the family's cook.",
-   "ends_on": "Garlic texts: \"u up?\"",
+   "ends_on": "Garlic texts: \"u up?\" / Pip: \"Absolutely not.\"",
    "double_meanings": [
     "\"They want you for breakfast!\" / \"I know! I'm cooking it!\"",
     "\"I have never held it together!\"",
@@ -1068,7 +1056,7 @@
    "lesson": "You can't brush garlic breath away. A raw apple or yogurt may help.",
    "why": "The smell gets into your blood and comes out of your lungs, for up to a day.",
    "moves_pip": "First day in the job, and Pip nearly ruins it over a boy.",
-   "ends_on": "Onion at the door: \"You're seeing my cousin?\"",
+   "ends_on": "Onion at the door: \"You're seeing my cousin?\" / Pip: \"Cousin? What cousin?\"",
    "double_meanings": [
     "\"Somebody had company.\"",
     "\"I love what you've done with the place.\"",
@@ -1100,7 +1088,7 @@
    "lesson": "Save a splash of the pasta water. It helps the sauce hold on.",
    "why": "Starch comes off the pasta in the cooking water, and starch is what sauce clings to. Rinsing washes it away.",
    "moves_pip": "The first dinner the family asks for seconds of.",
-   "ends_on": "Bruno: \"Why is Pearl in the microwave?\"",
+   "ends_on": "Bruno: \"Why is Pearl in the microwave?\" / Pip: \"I was happy for ten seconds.\"",
    "double_meanings": [
     "\"He never lets me stay.\"",
     "\"I'm not looking for anything serious.\"",
@@ -1131,7 +1119,7 @@
    "lesson": "Don't microwave an egg in its shell. It can burst.",
    "why": "The water inside turns to steam, and the shell can't let it out fast enough. Popcorn does the same on purpose.",
    "moves_pip": "The hand listens to Pip for the first time. Milk says it: \"You are the chef.\"",
-   "ends_on": "Three in the morning, and Coffee: \"You look like you need me.\"",
+   "ends_on": "Three in the morning, and Coffee: \"You look like you need me.\" / Pip: \"Morning? I haven't had my night yet!\"",
    "double_meanings": [
     "\"Is it hot in here, or is it just me?\"",
     "\"The hand picked me.\""
@@ -1160,7 +1148,7 @@
    "lesson": "Coffee doesn't give you energy. It hides how tired you are.",
    "why": "It sits in the seat of the signal that says \"go to sleep\". The signal keeps piling up outside.",
    "moves_pip": "The chef falls asleep on the job, and a friend covers. \"Even chefs sleep.\"",
-   "ends_on": "An old man in the sink: \"Do you mind?\"",
+   "ends_on": "An old man in the sink: \"Do you mind?\" / Pip: \"Sir. This is a kitchen.\"",
    "double_meanings": [
     "\"He and I had a thing. Every morning.\"",
     "\"This seat's taken.\"",
@@ -1188,7 +1176,7 @@
    "lesson": "A floating egg is old, not always bad. Three numbers on the carton are the day it was packed.",
    "why": "Water slowly gets out through the shell and air gets in.",
    "moves_pip": "Pip uses what a chef knows to protect somebody.",
-   "ends_on": "Milk: \"Hey. Does this smell okay to you?\"",
+   "ends_on": "Milk: \"Hey. Does this smell okay to you?\" / Pip: \"Absolutely not.\"",
    "double_meanings": [
     "\"So I'm full of hot air.\"",
     "\"You looked me up?!\""
@@ -1216,7 +1204,7 @@
    "lesson": "One ripe banana in a paper bag ripens a hard avocado.",
    "why": "The banana gives off a gas that tells other fruit to ripen, and the bag traps it.",
    "moves_pip": "Pip plans a dinner days ahead, and turns a problem guest into a tool.",
-   "ends_on": "\"You ever think about growing up?\"",
+   "ends_on": "\"You ever think about growing up?\" / Pip: \"Into what? A chicken?!\"",
    "double_meanings": [
     "\"I'm never going to be ready.\"",
     "\"Is this a date?\"",
@@ -1245,7 +1233,7 @@
    "lesson": "For a burning mouth, drink milk. Skim works as well as whole.",
    "why": "Nothing is really burning. Chili sets off your mouth's heat alarm, and milk's protein helps calm it.",
    "moves_pip": "Pip learns that tasting is part of the job, even when it hurts.",
-   "ends_on": "\"Same time tomorrow?\"",
+   "ends_on": "\"Same time tomorrow?\" / Pip: \"I'm bringing Milk.\"",
    "double_meanings": [
     "\"He's so hot.\" / \"I know.\"",
     "\"I lean on everything.\"",
@@ -1274,7 +1262,7 @@
    "lesson": "\"Best by\" is about taste, not safety. Kept cold, milk is usually fine past it. If it smells off, throw it out.",
    "why": "The date is when the maker thinks it's at its best.",
    "moves_pip": "Pip makes a chef's call against the whole kitchen, and is right.",
-   "ends_on": "Sal: \"Did I miss the kiss?\"",
+   "ends_on": "Sal: \"Did I miss the kiss?\" / Pip: \"Nobody is kissing salmonella!\"",
    "double_meanings": [
     "\"It's when they think she peaked!\"",
     "\"Buy me a drink first.\"",
@@ -1303,7 +1291,7 @@
    "lesson": "Two hours out, then the fridge. Reheating doesn't fix pizza that sat out all night.",
    "why": "Some germs leave a poison that heat doesn't break down.",
    "moves_pip": "Pip sets a kitchen rule. \"I'm staff!\"",
-   "ends_on": "Sal: \"So, which room is ours?\"",
+   "ends_on": "Sal: \"So, which room is ours?\" / Pip: \"Checkout was two hours ago.\"",
    "double_meanings": [
     "\"Were you alone?\"",
     "\"I'm Staph.\" / \"No. I'm staff!\"",
@@ -1326,14 +1314,14 @@
    "season": 1,
    "drawing": "fortyfive",
    "script": "toon_fortyfive",
-   "status": "old cut, needs its fixes",
+   "status": "waiting for Isaac",
    "want": "To believe that the ex has changed.",
    "trouble": "The recipe says ten minutes, and in ten minutes he's exactly the same.",
    "turn": "Low heat and forty-five minutes. The recipe lied.",
    "lesson": "Caramelized onions take about forty-five minutes on low heat.",
    "why": "Slow heat cooks off the sharpness and browns the sugar that was there all along.",
-   "moves_pip": "Pip learns patience, and to question a recipe. Closes the story with Onion.",
-   "ends_on": "\"So, are we back together?\"",
+   "moves_pip": "Pip learns patience, and to question a recipe. Closes the story with Onion, then finds the note about Thursday's dinner party and takes the job.",
+   "ends_on": "Pip: \"A dinner party? I'm cooking!\"",
    "double_meanings": [
     "\"I'm softer.\" / \"You're damp!\"",
     "\"It was under the anger.\"",
@@ -1341,11 +1329,12 @@
    ],
    "jokes": [
     "\"The recipe lied.\" / \"They can do that?!\"",
-    "\"I'm fine! It's allergies!\""
+    "\"I'm fine! It's allergies!\"",
+    "\"So, are we back together?\" / \"We're coworkers.\""
    ],
    "callbacks": "Onion's \"I've changed\", Flour's allergies.",
    "isaac": "",
-   "fix": "One new line tying Pip to the chef dream, props in the hands, clearer sound effects."
+   "fix": ""
   },
   {
    "day": 17,
@@ -1355,25 +1344,26 @@
    "season": 1,
    "drawing": "fridge",
    "script": "toon_fridge",
-   "status": "old cut, needs its fixes",
+   "status": "waiting for Isaac",
    "want": "To stop two eggs fighting.",
    "trouble": "The American lives in the fridge, the British one on the counter, and each thinks the other is mad.",
    "turn": "They're both right.",
    "lesson": "American eggs go in the fridge. British ones don't have to.",
    "why": "American eggs are washed before they're sold, and that takes off the thin coat that keeps germs out.",
-   "moves_pip": "Pip runs the kitchen floor, and settles it.",
-   "ends_on": "Hank: \"Then I'm moving to London!\"",
+   "moves_pip": "Pip runs the kitchen floor, settles it, and says why an American egg isn't in the fridge: \"I'm working. I'm the chef.\"",
+   "ends_on": "Bread, in the fridge: \"Shut the door! I'm at the spa!\"",
    "double_meanings": [
     "\"I've been naked this whole time?!\"",
     "\"You live in a fridge. Like a body.\""
    ],
    "jokes": [
     "\"We didn't like to say.\"",
-    "\"Can I borrow it?\" / \"It's attached.\""
+    "\"Can I borrow it?\" / \"It's attached.\"",
+    "\"Not without a coat.\""
    ],
-   "callbacks": "Sal.",
+   "callbacks": "Sal. Bread opens tomorrow.",
    "isaac": "",
-   "fix": "Hands at 5 seconds. Pip is an American egg who's never in the fridge, and this is the film that says so. Day 22 makes the joke, so one line here is enough."
+   "fix": ""
   },
   {
    "day": 18,
@@ -1383,14 +1373,14 @@
    "season": 1,
    "drawing": "bread",
    "script": "toon_bread",
-   "status": "old cut, needs its fixes",
+   "status": "waiting for Isaac",
    "want": "To get an honest answer into Bread's head.",
    "trouble": "Bread thinks the fridge is a spa. It's aging him.",
    "turn": "The toaster makes him twenty again, until he cools down.",
    "lesson": "Keep bread on the counter for a few days, or in the freezer for longer. Not in the fridge.",
    "why": "Cold lines up the starch inside, and that makes it stiff.",
-   "moves_pip": "Pip gives bad news kindly. The least chef of the set.",
-   "ends_on": "Old Loaf: \"Is it still twenty nineteen?\"",
+   "moves_pip": "Pip wants Bread for Thursday: \"I'm the chef! I need you Thursday!\"",
+   "ends_on": "Pip, to an old loaf who thinks it's 2019: \"Go back to sleep.\"",
    "double_meanings": [
     "\"So, Botox.\"",
     "\"I was very bendy.\"",
@@ -1400,9 +1390,9 @@
     "\"How do you feel?\" / \"I'm furious.\"",
     "\"Was that my eyebrow?\""
    ],
-   "callbacks": "",
+   "callbacks": "Thursday's dinner party from day 16.",
    "isaac": "",
-   "fix": "No line moves Pip toward being the chef. Clearer sound effects."
+   "fix": ""
   },
   {
    "day": 19,
@@ -1412,14 +1402,14 @@
    "season": 1,
    "drawing": "steak",
    "script": "toon_steak",
-   "status": "old cut, needs its fixes",
+   "status": "waiting for Isaac",
    "want": "To solve a murder.",
    "trouble": "There's red all over the plate, and Steak keeps confessing to the wrong thing.",
    "turn": "It's water and a protein, not blood.",
    "lesson": "The red juice isn't blood. Use a thermometer, not the color: 145°F, then a 3 minute rest.",
    "why": "It's water and a protein that carries oxygen. The blood was gone before the store.",
-   "moves_pip": "Pip knows meat well enough to clear a suspect.",
-   "ends_on": "Well Done: \"They said, medium.\"",
+   "moves_pip": "\"I'm the chef! I can't serve a crime!\" Pip clears a suspect.",
+   "ends_on": "Ketchup, then \"Absolutely not.\"",
    "double_meanings": [
     "\"That's what a murderer would say!\"",
     "\"I go brown. Okay? I go brown!\""
@@ -1428,9 +1418,9 @@
     "\"This is just juice.\" / \"Juice?!\"",
     "\"Is there any ketchup?\""
    ],
-   "callbacks": "",
+   "callbacks": "Pearl: \"Pip's got the hat on again.\" (days 3 and 5)",
    "isaac": "",
-   "fix": "Hands at 36 and 41 seconds. This is the third detective story after days 3 and 5, so open it differently or say so."
+   "fix": ""
   },
   {
    "day": 20,
@@ -1440,14 +1430,14 @@
    "season": 1,
    "drawing": "spot",
    "script": "toon_spot",
-   "status": "old cut, needs its fixes",
+   "status": "waiting for Isaac",
    "want": "To save Cheddar before tomorrow's dinner party.",
    "trouble": "He has a spot, and the kitchen wants him out.",
    "turn": "He's hard, so it hasn't gone deep. Brie isn't so lucky.",
    "lesson": "Mold on hard cheese: cut an inch around it and under it. On soft cheese, the whole thing goes.",
    "why": "Mold can't get far into something hard. In something soft it spreads where you can't see.",
-   "moves_pip": "Pip has to make one good call and one hard one.",
-   "ends_on": "Blue Cheese: \"Finally! My people! Group hug?\"",
+   "moves_pip": "One good call and one hard one, and Cheddar is invited: \"I'm the chef tomorrow, and you're coming!\"",
+   "ends_on": "Pip: \"We can just wave.\" Blue Cheese hugs Pip anyway.",
    "double_meanings": [
     "\"I've been told I'm closed off.\"",
     "\"It was one weekend.\"",
@@ -1457,9 +1447,9 @@
     "\"Tell people I moved to Paris.\"",
     "\"I'm not a doctor. I'm an egg.\""
    ],
-   "callbacks": "",
+   "callbacks": "Tomorrow's dinner party.",
    "isaac": "",
-   "fix": "Pip has already cooked for the family on day 8, so call tomorrow \"Pip's first dinner party\"."
+   "fix": ""
   },
   {
    "day": 21,
@@ -1469,14 +1459,14 @@
    "season": 1,
    "drawing": "salty",
    "script": "toon_salty",
-   "status": "old cut, needs its fixes",
+   "status": "waiting for Isaac",
    "want": "To get through a first dinner party.",
    "trouble": "The lid comes off the salt with the guests already sitting down. The internet says potato.",
    "turn": "The potato only drank it. Make more soup.",
    "lesson": "Too much salt? Add more soup with no salt in it. A potato won't save it.",
    "why": "The potato soaks up soup and salt together, so what's left tastes the same.",
    "moves_pip": "Pip doesn't panic, fixes it, and says \"I'm staff\" to a full table.",
-   "ends_on": "The next job: dinner for forty.",
+   "ends_on": "A note asks for the same again for 4. The corner unfolds: 40. \"That is not a four.\"",
    "double_meanings": [
     "\"I've been told I'm a lot.\"",
     "\"I said I absorb. I never said I help.\"",
@@ -1486,9 +1476,9 @@
     "\"I'm not on the menu. I'm making the menu.\"",
     "\"You're just a lot for this pot.\""
    ],
-   "callbacks": "\"I'm staff\" from day 15.",
+   "callbacks": "\"I'm staff\" from day 15. Days 16, 18 and 20 set this party up.",
    "isaac": "",
-   "fix": "Hands at 6 and 24 seconds."
+   "fix": ""
   },
   {
    "day": 22,

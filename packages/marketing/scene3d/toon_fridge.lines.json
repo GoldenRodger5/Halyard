@@ -69,7 +69,7 @@
   "heat": 0.75,
   "wpm": 200,
   "db": 1,
-  "gap": 0.08
+  "gap": 0.2
  },
  {
   "who": "yank",
@@ -109,7 +109,7 @@
   "heat": 1.05,
   "wpm": 200,
   "db": 4,
-  "gap": 0.3
+  "gap": 0.8
  },
  {
   "who": "pip",
@@ -141,7 +141,7 @@
   "heat": 0.75,
   "wpm": 205,
   "db": 1,
-  "gap": 0.2
+  "gap": 0.9
  },
  {
   "who": "yank",
@@ -158,6 +158,22 @@
   "wpm": 190,
   "db": 0,
   "gap": 0.08
+ },
+ {
+  "who": "yank",
+  "say": "Then what about you?",
+  "heat": 0.75,
+  "wpm": 180,
+  "db": 1,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
+  "say": "I'm working. I'm the chef.",
+  "heat": 0.6,
+  "wpm": 165,
+  "db": 0,
+  "gap": 0.2
  },
  {
   "who": "brit",
@@ -201,10 +217,18 @@
  },
  {
   "who": "pip",
-  "say": "Absolutely not.",
+  "say": "Not without a coat.",
   "heat": 0.45,
   "wpm": 130,
-  "db": -2,
-  "gap": 0.4
+  "db": -1,
+  "gap": 0.5
+ },
+ {
+  "who": "bread",
+  "say": "Shut the door! I'm at the spa!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 3,
+  "gap": 1.2
  }
 ]

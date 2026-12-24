@@ -174,7 +174,7 @@ const LIST = [
   }],
   ['next', () => L(30) - 0.30, function sameTime(t) {
     const l = L(30), n = L(31);
-    camera(1.0, 540, 880, () => { xmas(t); place(800, 1250, 0.74, () => count(t, [[l - 0.4, { x: 540, y: 1190, lid: 0.4, lx: -0.7, ...HIP }], [l, { br: 0.9, smile: 0.9, lh: [-1.25, 0.5], lg: 'open' }]])); place(245, 1250, 0.90, () => actor('pip', t, [[l - 0.4, { ...PIP, lid: 0.15, lx: 0.8, smile: 0.7, ...HIP }], [n - 0.06, { lx: 0, lid: 0.5, ba: -0.14, smile: -0.3 }], [over(31) + 0.1, { smile: 0.5, lid: 0.4 }]])); });
+    camera(1.0, 540, 880, () => { xmas(t); place(800, 1250, 0.74, () => count(t, [[l - 0.4, { x: 540, y: 1190, lid: 0.4, lx: -0.7, ...HIP }], [l, { br: 0.9, smile: 0.9, lh: [-1.25, 0.5], lg: 'open' }]])); place(245, 1250, 0.90, () => actor('pip', t, [[l - 0.4, { ...PIP, lid: 0.15, lx: 0.8, smile: 0.7, ...HIP }], [n - 0.06, { lx: 0, lid: 0.45, smile: 0.2, lh: [-0.62, 0.10], lg: 'fist', rh: [0.62, 0.10], rg: 'fist' }], [part(31)(0.45), { lx: 0.8, lid: 0.3, ba: 0.25, smile: 0.7 }], [over(31) + 0.35, { lx: 0, smile: 0.9, lid: 0.4 }]], t > n - 0.10 ? { held: (_b, a, r) => { G.save(); G.translate((a[0] + r[0]) / 2, (a[1] + r[1]) / 2 - 4); const k = snap(t - n + 0.10); G.scale(k, k); bowTie('#e8403a', 0.95); G.restore(); } } : {})); });
   }],
   ['drugged', () => L(32) - 0.28, function theFamily(t, q, s) { // the lights are on, and nobody is home
     const l = L(32), e = over(32);

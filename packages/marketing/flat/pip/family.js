@@ -169,9 +169,9 @@ const LIST = [
     camera(1.0 + 0.04 * q, 540, 880, () => { LOOK.set('sack', t); place(825, 1290, 0.82, () => actor('bruno', t, [[s, { ...PIP, ly: 0.9, lx: -0.3, lid: 0.1 }], [l, { ly: 0.3, lx: -0.8, lid: 0.15, ba: 0.4 }], [m(0.45), { bh: 0.7, smile: -0.6, lh: [-0.4, 0.25], rh: [0.4, 0.25] }]])); place(245, 1290, 0.82, () => actor('pip', t, [[s, { ...PIP, smile: 1.1, bh: 0.6, lx: 0.4, lh: [-1.2, 0.5], rh: [1.2, 0.5] }], [m(0.72), { smile: 0.3, bh: 0.3 }], [over(33) + 0.15, { smile: -0.5, lid: 0, ly: 0.9, lx: 0.4, lh: [-1.1, 0.1], rh: [1.1, 0.1] }]])); });
     card(540, 390, 0.95, [['Breakfast:', '#e8325a'], ['Pip!', INK, 150]]);
   }],
-  ['no', () => L(34) - 0.40, function no(t, q, s) {
+  ['no', () => L(34) - 0.40, function asTheChef(t, q, s) {
     const l = L(34), e = over(34);
-    camera(mix(1.20, 1.04, ease(t, l + 0.2, e + 0.9)), 540, 870, () => { LOOK.set('pip', t); actor('pip', t, [[s, { ...PIP, lid: 0, bh: 0.6, smile: -0.4, rh: [1.12, 0.32], rg: 'fist', lh: [-1.18, 0.12], lg: 'hip' }], [l - 0.05, { lid: 0.5, bh: 0, ba: -0.14 }], [e + 0.6, { lx: 0.9 }], [e + 1.1, { lx: -0.9 }], [e + 1.6, { lx: 0, lid: 0.99 }]], { held: (b, _l, r) => ladle(...r, 0.10, 0.85, 170) }); });
+    camera(mix(1.20, 1.04, ease(t, l + 0.2, e + 0.9)), 540, 870, () => { LOOK.set('pip', t); actor('pip', t, [[s, { ...PIP, lid: 0, bh: 0.6, smile: -0.4, rh: [1.12, 0.32], rg: 'fist', lh: [-1.18, 0.12], lg: 'hip' }], [l - 0.05, { lid: 0.12, bh: 0.7, smile: 0.9, sq: 0.06, rh: [1.15, 0.72] }], [part(34)(0.62), { lid: 0.05, ba: 0.5, smile: -0.5, sq: -0.05, rh: [1.12, 0.32] }], [e + 0.45, { lx: 0.9 }], [e + 1.0, { lx: -0.9 }], [e + 1.6, { lx: 0, lid: 0.4, smile: -0.7 }]], { held: (b, _l, r) => ladle(...r, 0.10, 0.85, 170) }); });
   }],
 ];
 roll(LIST);

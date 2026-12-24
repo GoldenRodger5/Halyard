@@ -217,9 +217,9 @@
  },
  {
   "who": "pip",
-  "say": "Absolutely not.",
-  "heat": 0.7,
-  "wpm": 120,
+  "say": "I'm bringing Milk.",
+  "heat": 0.5,
+  "wpm": 140,
   "db": 0,
   "gap": 0.45
  }

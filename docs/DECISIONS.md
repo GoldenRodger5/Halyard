@@ -14744,6 +14744,17 @@ The owner liked The Onion in depth but said it moved too fast in the opening and
 
 The owner found the calmed Onion zoomed in too far, with things cut off. The framing came from the drawn film, where a flat picture can run past its edge; in depth, perspective makes the same framing tighter. Chosen: every shot has its own room (`ROOM` in `toon3d/onion.js`: further back, and a shift), judged on four moments a shot with TikTok's button column and caption area marked, and lettering kept clear of the buttons. Only the dive into the onion and the forks may cross the edge. Pip no longer walks out of frame with the soup. Rejected: scaling the finished picture down, which leaves borders.
 
-## §650 · Production, staging and short feature branches
+## §660 · Production, staging and short feature branches
 
 The owner asked for all work on GitHub with production, staging and feature branches. `main` is production, `staging` replaces `develop`, `creative` and `distribution`, and everything else is a short branch that is deleted after it merges. Old branches become `archive/` tags, so no commit is lost. The unfinished publishing work stays on its own branch instead of on `staging`, because `staging` must always be fit to release and that work needs database changes first. Rejected: merging everything at once, which would have made the next release wait for the riskiest part. Numbers 595 to 640 were used on several branches at once, so a few appear twice: go by the title.
+## §635 — "Absolutely not." is kept for when it fits
+
+Pip ended every film on "Absolutely not.", so it had stopped being a joke. The owner, December 24, asked for it only where it fits very
+well, and for other lines that still sound like Pip. Of days 2 to 15 it stays in Breakfast (Garlic's "You up?") and Sink or Float (Milk's
+"Does this smell okay to you?"), where it is a real answer. The other twelve end on a line made from their own story, with a new pose.
+`pip.py check` now fails a film that says it within four days of the last one.
+
+**How.** Only the last scene was drawn and encoded again, from its keyframe, and joined to the finished file, so everything already approved
+is the same picture. Rejected: drawing the whole films again, because the Eggnog's recordings are gone.
+
+**Unproven.** Checked by stills, a speech recogniser and a loudness meter. Nobody has listened, and the owner has not judged the new lines.

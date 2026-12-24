@@ -159,9 +159,9 @@ const LIST = [
     const l = L(25), x = mix(620, 420, q);
     camera(0.88 + 0.10 * q, 530, 860, () => { LOOK.set('haze', t); place(800, 1210, 0.90, () => actor('banana', t, [[s, { ...BAN, lx: 0 }], [l, { lx: -0.9, rot: -0.07, lid: 0.45, br: 0.7 }]])); breath(t, 690, 740, -300, 60, 6, 130); puff(x, 720, 120, 0.9); place(230, 1210, 0.92, () => actor('pip', t, [[s, { ...PIP, lx: 0.8, smile: 0.6 }], [l + 0.4, { lid: 0, bh: 0.6, smile: 0 }], [over(25) - 0.35, { rot: -0.12, lx: 0.9, smile: -0.4, sq: -0.04 }]])); });
   }],
-  ['no', () => L(26) - 0.12, function no(t, q, s) {
+  ['no', () => L(26) - 0.12, function aChicken(t, q, s) {
     const l = L(26), e = over(26);
-    camera(1.20 + 0.12 * ease(t, s, e), 540, 850, () => { LOOK.set('pip', t); actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.25, smile: -0.1, lh: [-0.95, 0.1], rh: [0.95, 0.1] }], [l - 0.03, { lid: 0.48, ba: -0.14, smile: -0.4 }], [e + 0.35, { lx: 0.9 }], [e + 0.85, { lx: 0, lid: 0.99, sq: -0.05 }], [e + 1.05, { lid: 0.50, sq: 0 }]]); const k = e + 0.45; if (t > k) puff(mix(1230, 900, ease(t, k, k + 0.9)), 560, 150, 0.92); });
+    camera(1.20 + 0.12 * ease(t, s, e), 540, 850, () => { LOOK.set('pip', t); actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.25, smile: -0.1, lh: [-0.95, 0.1], rh: [0.95, 0.1] }], [l - 0.03, { lid: 0.40, ba: -0.14, smile: -0.4, lx: 0.7 }], [part(26)(0.48), { lid: 0, bh: 0.9, ba: 0.3, lx: 0, sq: 0.12, mw: 1.3, loud: 1.2, lh: [-1.3, 0.8], rh: [1.3, 0.8] }], [e + 0.2, { lid: 0.2, bh: 0.3, sq: 0, lh: [-0.95, 0.1], rh: [0.95, 0.1] }], [e + 0.35, { lx: 0.9 }], [e + 0.85, { lx: 0, lid: 0.99, sq: -0.05 }], [e + 1.05, { lid: 0.50, sq: 0 }]]); const k = e + 0.45; if (t > k) puff(mix(1230, 900, ease(t, k, k + 0.9)), 560, 150, 0.92); });
   }],
 ];
 roll(LIST);

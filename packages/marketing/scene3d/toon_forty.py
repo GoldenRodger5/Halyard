@@ -20,12 +20,15 @@ def cues(real):
     on, off = [t for t, _ in LINES], [t + len(m) / 24 for t, _, m in say.lines]
     song(0, on[3] - 0.1)
     song(on[4] - 0.4, on[6] - 0.1, -1)
-    at(on[4] - 0.45, 'swish', -4)
-    at(off[5] + 0.45, 'splash', -2)
-    at(off[5] + 0.80, 'splash', -3)
+    at(on[4] - 0.40, 'bench-thud', -2)                    # he lands
+    at(off[5] + 0.40, 'splash', 4, until=on[6])
     song(on[7], on[10] - 0.1, -2)
-    song(on[12] - 0.3, on[18] - 0.4, -1)
-    at(on[12] - 0.3, 'splash', -4)
-    song(on[24] - 0.15, on[27] - 0.1)
-    at(on[31] - 0.30, 'swish', -4)
+    at(off[11] + 0.04, 'sizzle', 2, until=on[12] - 0.28)  # he never cools off
+    at(on[12] - 0.28, 'splash', 4, until=on[12] + 0.05)
+    song(on[12], on[18] - 0.4, -1)
+    at(off[19] + 0.03, 'fridge-door', 3, skip=4.25, until=on[20])
+    song(on[24] - 0.15, off[24])
+    at(off[24] + 0.04, 'pour', 3, until=on[25] - 0.04)    # into the tubs
+    song(on[25], on[27] - 0.1)
+    at(on[31] - 0.38, 'big-swish', -1, until=on[31])
     song(off[31] + 0.15, END)

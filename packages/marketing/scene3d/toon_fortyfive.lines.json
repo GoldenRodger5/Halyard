@@ -177,10 +177,18 @@
  },
  {
   "who": "pip",
-  "say": "Absolutely not.",
+  "say": "We're coworkers.",
   "heat": 0.45,
-  "wpm": 130,
-  "db": -2,
+  "wpm": 125,
+  "db": -1,
   "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "A dinner party? I'm cooking!",
+  "heat": 0.9,
+  "wpm": 175,
+  "db": 2,
+  "gap": 1.1
  }
 ]

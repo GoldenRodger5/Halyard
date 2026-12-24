@@ -233,9 +233,9 @@
  },
  {
   "who": "pip",
-  "say": "Absolutely not.",
-  "heat": 0.45,
-  "wpm": 130,
+  "say": "Tell them we moved.",
+  "heat": 0.5,
+  "wpm": 140,
   "db": -2,
   "gap": 1.95
  }
