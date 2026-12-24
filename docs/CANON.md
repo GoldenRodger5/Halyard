@@ -10,6 +10,22 @@ Campaign statuses are evidence-derived (`campaigns/recipefix-v1/QUALIFICATION_RE
 
 Current authority for what is done: `NEXT_PHASE_EXECUTION_20261208.md` section 11 (classified exit criteria) and `production/HALYARD_DEPLOYMENT_PACKET_20261208.md` (deploy order, verification, rollback; owner approval pending). Production unchanged. Publishing, generation and token refresh OFF.
 
+## December 11 — post-closure qualification checkpoint (02:43 ET)
+
+Read [current source reconciliation, design and campaign assessment](POST_CLOSURE_CHECKPOINT_20261211.md). Your Kitchen R4 passed 8.6; Halyard PR147 exact clean gate passed; RecipeFix main drift still requires a frozen integrated candidate. Campaign qualification and attribution improved but importer is not wired and human approvals remain pending. Prior checkpoint is historical; no new scope or unauthorized activation.
+
+## December 11 — current release reconciliation and execution order
+
+Read [the independently reconciled checkpoint and acceptance plan](RELEASE_RECONCILIATION_20261211.md). Latest RecipeFix main has moved beyond Your Kitchen PR517 and has an outstanding release gate; Halyard campaign is prepared, not approved or deployed. Prior December 9 status is historical. Fix actual main failures and re-integrate onboarding; qualify exact campaign media/attribution and preserve migration/owner holds. No new scope, no bypass, no unauthorized production activation.
+
+## December 9 — final product and campaign closure
+
+Read [current closure plan, code findings and acceptance criteria](FINAL_PRODUCT_CAMPAIGN_CLOSURE_20261209.md). Reconciles PR517 and PR165 after overnight delivery. Finish guest/account correctness, premium Your Kitchen art and motion, exact approval integrity, campaign manifest and release preparation. Do not re-render passing films or repeat broad test suites; no unauthorized rollout/publication.
+
+## December 9 — overnight scoped execution
+
+Read [current overnight checkpoint and acceptance criteria](NEXT_OVERNIGHT_EXECUTION_20261209.md). Your Kitchen implementation is the priority; Halyard bounded final media correction and exact approval/asset integrity follow in parallel. No long regression suites tonight, no gate bypass, no unauthorized rollout or social publication. Prior receipts remain historical.
+
 ## December 8 — owner opens paid creative generation
 
 [Paid-enabled hybrid creative studio](PAID_HYBRID_CREATIVE_STUDIO_20261208.md) supersedes the previous blanket no-paid-generation restriction for bounded authorized creative work. Use quality-first model/asset/voice/video routing with existing budgets and isolated reservations; no cap increase, subscription, publication or global switch activation implied. The earlier pipeline gates, historical evidence and other phase plans remain in force.

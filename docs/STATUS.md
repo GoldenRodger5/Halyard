@@ -99,6 +99,21 @@ Docs reconciled (manager docs 7abe7f9a and deploy packet #162 merged; conflicts 
 ## December 8 evening - integration candidate, deployment packet, classifications
 
 Candidate `integration/20261208` (cbe4604a) holds PRs #149 to #161. Production is unchanged: web 5ffd2216, worker 097a80c6, database marker `20261208003309`. The deployment decision packet (`production/HALYARD_DEPLOYMENT_PACKET_20261208.md`) gives the only safe order (migrations 150000 and 170000, then the worker within minutes because the old `learn` upsert targets the index 150000 replaces, then the web via the merge to main), per-layer verification and rollback. Owner approval pending; nothing executed. Generation, publishing and token refresh remain OFF. Exit-criteria classification: `NEXT_PHASE_EXECUTION_20261208.md` section 11. Hybrid studio: ledger reservation and generation lifecycle (#160); proofs A1 and B1 approved past the rough-cut gate, C held; paid video blocked on a video key and the $15 marketing cap (owner decision packet in the final report).
+## December 11 — post-closure qualification checkpoint (02:43 ET)
+
+Read [current source reconciliation, design and campaign assessment](POST_CLOSURE_CHECKPOINT_20261211.md). Your Kitchen R4 passed 8.6; Halyard PR147 exact clean gate passed; RecipeFix main drift still requires a frozen integrated candidate. Campaign qualification and attribution improved but importer is not wired and human approvals remain pending. Prior checkpoint is historical; no new scope or unauthorized activation.
+
+## December 11 — current release reconciliation and execution order
+
+Read [the independently reconciled checkpoint and acceptance plan](RELEASE_RECONCILIATION_20261211.md). Latest RecipeFix main has moved beyond Your Kitchen PR517 and has an outstanding release gate; Halyard campaign is prepared, not approved or deployed. Prior December 9 status is historical. Fix actual main failures and re-integrate onboarding; qualify exact campaign media/attribution and preserve migration/owner holds. No new scope, no bypass, no unauthorized production activation.
+
+## December 9 — final product and campaign closure
+
+Read [current closure plan, code findings and acceptance criteria](FINAL_PRODUCT_CAMPAIGN_CLOSURE_20261209.md). Reconciles PR517 and PR165 after overnight delivery. Finish guest/account correctness, premium Your Kitchen art and motion, exact approval integrity, campaign manifest and release preparation. Do not re-render passing films or repeat broad test suites; no unauthorized rollout/publication.
+
+## December 9 — overnight scoped execution
+
+Read [current overnight checkpoint and acceptance criteria](NEXT_OVERNIGHT_EXECUTION_20261209.md). Your Kitchen implementation is the priority; Halyard bounded final media correction and exact approval/asset integrity follow in parallel. No long regression suites tonight, no gate bypass, no unauthorized rollout or social publication. Prior receipts remain historical.
 
 ## December 8 — owner opens paid creative generation
 
