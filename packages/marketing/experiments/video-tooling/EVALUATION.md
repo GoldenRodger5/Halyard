@@ -19,6 +19,11 @@ about 40). Read the timings as relative, not as this Mac's best.
 | **Motion Canvas** 3.17 | **Do not adopt.** | Rendering is driven from its editor; no supported headless CLI. Revideo exists to fix that, and was tested instead. |
 | **Blender** 5.2.2 (already installed) | **Only for a rare hero device shot.** | Real 3D and light, but a premium device model, glass and lighting are hand work; Cycles is ~15 s a frame. |
 
+**December 23, 2026: three.js 0.188 (MIT) adopted** for phone shots, as `mk app-phone` (decision 640). It fills the gap in the
+Blender row: soft light, focus and true screen colours, about 2 s a frame (1080x1920, 8 samples) on four cloud cores without a graphics chip. The
+other names on the list the owner sent (GSAP, Motion, Anime.js, Theatre.js, PixiJS, React Three Fiber, Lottie, Rive) were
+checked and left out: see the same decision.
+
 ## Remotion
 
 - **What:** React components rendered frame by frame in headless Chrome, then encoded with ffmpeg.

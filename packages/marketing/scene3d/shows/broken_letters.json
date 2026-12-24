@@ -1,0 +1,14 @@
+{
+ "id": "broken_letters",
+ "voices": {
+  "q": [
+   "am_eric",
+   1.0
+  ],
+  "u": [
+   "af_nova",
+   1.08
+  ]
+ },
+ "music": "upright bass and a stopped clock, small cold room"
+}

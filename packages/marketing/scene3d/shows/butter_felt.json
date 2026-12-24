@@ -1,0 +1,15 @@
+{
+ "id": "butter_felt",
+ "voices": {
+  "butter": [
+   "am_liam",
+   0.94
+  ],
+  "toast": [
+   "af_sky",
+   1.06
+  ]
+ },
+ "music": "electric piano in the lounge of a spa, a shaker, wind chimes",
+ "style": "felt"
+}

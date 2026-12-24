@@ -1,0 +1,142 @@
+[
+ {
+  "who": "pip",
+  "say": "Nobody move.",
+  "heat": 0.45,
+  "wpm": 115,
+  "db": 0
+ },
+ {
+  "who": "steak",
+  "say": "That's not blood.",
+  "heat": 0.6,
+  "wpm": 150,
+  "db": 1
+ },
+ {
+  "who": "pip",
+  "say": "That's what a murderer would say!",
+  "heat": 1.05,
+  "wpm": 215,
+  "db": 5
+ },
+ {
+  "who": "steak",
+  "say": "I'm the victim!",
+  "heat": 1.15,
+  "wpm": 190,
+  "db": 6
+ },
+ {
+  "who": "pearl",
+  "say": "It came out of him. I saw it!",
+  "heat": 0.95,
+  "wpm": 215,
+  "db": 3
+ },
+ {
+  "who": "bruno",
+  "say": "I'm going to be sick.",
+  "heat": 0.5,
+  "wpm": 120,
+  "db": -2
+ },
+ {
+  "who": "steak",
+  "say": "It's water! And a, a protein!",
+  "heat": 1.0,
+  "wpm": 185,
+  "db": 4
+ },
+ {
+  "who": "pip",
+  "say": "Which protein?",
+  "heat": 1.05,
+  "wpm": 190,
+  "db": 5
+ },
+ {
+  "who": "steak",
+  "say": "Myoglobin.",
+  "heat": 0.45,
+  "wpm": 95,
+  "db": -2
+ },
+ {
+  "who": "pip",
+  "say": "You made that up.",
+  "heat": 0.45,
+  "wpm": 165,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "No. It's real. It holds oxygen in the muscle.",
+  "heat": 0.65,
+  "wpm": 195,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "And it's red!",
+  "heat": 0.95,
+  "wpm": 170,
+  "db": 3
+ },
+ {
+  "who": "bruno",
+  "say": "So where did the blood go?",
+  "heat": 0.6,
+  "wpm": 180,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "It's gone before the store. That's just juice.",
+  "heat": 0.6,
+  "wpm": 190,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "Heat him up, and the red goes tan. Then brown.",
+  "heat": 0.75,
+  "wpm": 195,
+  "db": 1
+ },
+ {
+  "who": "steak",
+  "say": "That's how you know when I'm done!",
+  "heat": 0.95,
+  "wpm": 215,
+  "db": 4
+ },
+ {
+  "who": "steak",
+  "say": "Why did I say that?",
+  "heat": 0.4,
+  "wpm": 120,
+  "db": -2
+ },
+ {
+  "who": "pip",
+  "say": "He's innocent! Everybody go home.",
+  "heat": 0.9,
+  "wpm": 200,
+  "db": 3
+ },
+ {
+  "who": "burnt",
+  "say": "They said, medium.",
+  "heat": 0.6,
+  "wpm": 75,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "Okay. That's a murder.",
+  "heat": 0.5,
+  "wpm": 120,
+  "db": 0
+ }
+]

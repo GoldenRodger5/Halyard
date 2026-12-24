@@ -14360,3 +14360,311 @@ After actual session recovery, the authenticated campaign endpoint supplies full
 ## §580 · Reward review is a scoped read, distinct from enrollment and cash
 
 Use the observed native submission envelope, same-row authenticated user/campaign/URL and complete bounded pagination for a unique postpublication review. Refuse partial pages, foreign accounts, conflicting records, duplicate original JSON keys and unknown statuses. Return only the closed review vocabulary and fraud flag; no estimated earnings, settlement, application acceptance or brand preapproval. Read-only diagnostics expose counts of known review words, never private submission URLs or user identifiers. Mutations remain killed and the separate Halyard product/worker stays unchanged.
+
+
+## §581 · One motion system for the render package
+
+Motion is named by its job (change, arrival, emphasis, handover, stroke) in `video/motionSystem.ts`, and only emphasis overshoots. Dozens of slightly different springs read as assembled rather than varied. Adapted as an idea from the MIT `motion-system` skill in 60fps-Design/plugin; its SwiftUI values were rejected because a video has no touch and does have cuts and a voice. `treatments.tsx` keeps its own easing for now: it is one curve already, and moving it would retime planned pieces for no visible gain.
+
+## §582 · A scene stands on one of the brand's colours, and its type fills the room
+
+Grounds are derived from brand tokens and solved to measured contrast, so a dark brand needs no configuration. Consecutive scenes never share one, and the start is seeded by the piece's words so re-renders match. Rejected: a fixed palette per format, which would make every quiz look alike again, and random choice, which cannot be re-rendered. Scenes still begin on their old frames; a transition holds the outgoing scene underneath instead of moving the incoming one, because narration was placed against those frames.
+
+## §583 · A line is illustrated only with what it already says
+
+`device.ts` draws a percentage, year, count or crossed-out myth found in the text, and returns nothing for ranges, two figures, times, money or fractions. Asking a model to propose a figure was rejected: it could invent one.
+
+## §584 · The quiz countdown is the frame, and the answer changes the ground
+
+The frame drains behind the question, so time is visible without looking away. The answer sweeps in on a ground from the other side of light and dark, with the layout unchanged. The right option is the ground inverted rather than green, which would depend on colour vision and leave the brand.
+
+## §585 · Older cards share the stage, and the scaling headline is neutral
+
+The scaling card said "Doubling is not multiplication" for eight servings cut to two. Creative plans get a ground per beat only when no photograph runs behind them.
+
+## §586 · Each format has a motion language
+
+`LANGUAGE_FOR_FORMAT` replaces one default for all formats. It is keyed by format rather than merged into the treatment map, because a comparison treatment and a comparison format are different pieces. A test fails when a format is missing or two narrative formats move alike.
+
+## §587 · Proposed: the next quality step is characters and real worlds, not more motion polish
+
+The owner judged the §581 to §586 redesign nicer but not a big enough step, and named the Wordcrag and PlantRant trailers as the standard. Those show painted worlds, real gameplay and the real app, while our automatic videos mostly animate text. The plan is a scripted Blender lane for recurring characters, starting with Pip, and a trailer builder based on those two films. Rejected: Roblox Studio (manual, borrowed look), AI video generators (characters drift between shots), and further polish of text scenes. Proposed only. The owner has not accepted the look yet. [MARKETING_TEAM_PLAN_20261222.md](MARKETING_TEAM_PLAN_20261222.md), [PIP_3D_SPEC.md](PIP_3D_SPEC.md).
+
+## §588 · An app is learned from its repository, and its kit is held to what is there
+
+`learnApp` lists store copy, reading, screens, colours, type and pictures at a commit, and `checkKit` refuses a feature with no file behind it, a number none of its evidence states, a missing picture, or a word the app never uses. Taste stays with whoever writes the kit. Rejected: having a model fill the kit from a description, which invents features, and extending the RecipeFix claims pack, which other apps do not have. Known limit: the check proves a number appears in the cited file, not that the sentence is true.
+
+## §589 · The swipe is the app's own mechanic
+
+Slides are layouts that change from one to the next (`climb`, `shelf`, `paper`) instead of a bullet template in brand colours. The first three decks were chosen so another app's logo could not fit on them. A new app may need a new layout, and adding one is the intended path.
+
+## §590 · Demo films are recorded by stepping the app's clock
+
+`record.ts` drives a real web app and advances its timers and animations by exactly one frame before each picture, so the film is smooth on a slow machine and repeats exactly. Captions hang on marks set during the recording. Limits: web builds only, native apps still need a capture from a device, and the camera beat stays under 1.07 because larger zooms cropped the interface people need to read.
+
+## §591 · Pip episodes are Python, and the stakes carry the lesson
+
+An episode file holds its own shots; the JSON scene plan in the first spec was dropped as a worse programming language. The premise is that Pip is next on the menu, so each substitution is survival, not a tip. RecipeFix is named in one episode of seven.
+
+## §592 · Every Pip episode opens on a problem a stranger can follow
+
+Episode 2 was written to open on empty shells, which only worked after episode 1. It now opens from the bottom of a bowl with "Four egg whites. There are five of us." Most people will meet the series in the middle, so no opening may depend on an earlier episode. The other characters share the eggs' face code (`Egg.radius`, `Egg.skin`), so a new character is a new outline, not a new rig. Silent cuts are timed by word length and are not a judgment of the final pace.
+
+## §600 · A demo can cut between the app and the object the app stands for
+
+RecipeFix edits a recipe, so its film has a printed recipe on a table and a red pen that makes the same edits the app just made. `scene3d/paper_page.py` lays out the page and turns edits into timed strokes, `page_film.py` films it in Blender with a real pen and shadow, and `mk app-film` cuts those shots with the recorded app. The app plays on a phone drawn once as a still from straight above, so the screen stays exactly as sharp as it was recorded. Rejected: rendering the phone in 3D every frame, which blurs the interface and costs ten seconds a frame. The pen writes only words from a recorded result, and a wait that was cut is said on screen.
+
+## §601 · An app that needs an account or a paid answer is filmed through its own test harness
+
+`filmPage` films a page somebody else opened. RecipeFix's harness serves a stored real result, so the film shows the real interface with no model call, no account and no production write. The film says the result is recorded.
+
+## §602 · The voice sets the length of a shot, and 3D shots are recut without drawing them again
+
+The owner found the narration monotone. Directed lines with real pauses run about a third longer than flat ones, so the RecipeFix film was given three more seconds. A 3D shot now carries `drawn` (when it starts on its own render clock) and can sit later in the film; a phone shot can hold a still moment of the recording (`holds`); the pen's sounds move with their shot. `quiet` drops the band to one soft chord before the line that matters. Rejected: speeding the voice up to fit the picture, and `loudnorm` on the finished mix, which can lift the music in a pause and undo it. The mix gets one gain and a limiter.
+
+## §603 · Each film picks its own band, and a typed card can stand in for a cookbook page
+
+The owner noticed every demo sharing one voice and one background. `band` in a film script now picks what plays (`kitchen` or `guitar`), and the narrator is chosen per app. `paper_page.Card` draws an old typed recipe card. It is typed, not handwritten, because RecipeFix does not promise to read handwriting. Rough cuts draw every second 3D frame at half size, so the owner can react before the full render.
+
+## §593 · The animation lane is a skill, and characters are outlines
+
+The owner loved Pip episode 1 and asked that the method not be forgotten and work for other characters, looks and apps. `animated-series` holds the method: story engine, writing rules, acting rules, order of work, critique. A character is a subclass of `Egg` with its own outline, a series has its own set file, and `--look` changes the finish. Proved with `sample_ledge.py`, which shares nothing with the kitchen. Rejected: a generic scene format, for the reason in §591. Known limit: a full episode still takes hours to draw on four cores.
+
+## §594 · Pip is the host, and the running order waits for the films
+
+The owner withdrew the agreed lineup: make the ideas, choose the order afterwards. He also set the priority (entertaining, then funny, then educational) and asked for stars other than eggs, cliffhangers, and length decided by interest instead of a 25 second limit. Each idea is therefore cut as a small rough first (`--width 270 --samples 3 --step 2`), which takes minutes instead of hours, and only a rough he has watched earns a full render. Rejected: finishing one episode at full quality before showing the next.
+
+## §595 · A marketing plan is written by judgement and held by code
+
+`strategy.ts` refuses a plan whose shares do not add up, whose posts claim a feature the kit lacks, break a platform's limits, repeat a caption across platforms, or mostly ask for something, and any belief with neither a source nor the word guess. The calendar is worked out, not written, and an empty slot is printed as work to make. Rejected: having a model fill a month of posts, which hides the gap between ideas and finished pieces, and extending the RecipeFix schedule, which other apps cannot use.
+
+## §596 · Results are read against the account's own ordinary post
+
+`readResults` compares middles, not averages or records, on the one signal each platform counts, after 72 hours and 100 views, with at least three posts of a kind. Below that it says "too early" and moves nothing. A missing number is null, never zero. The limits (1.5 times, half, three posts) are starting choices, not findings. A test may change one trait only, or the plan is refused.
+
+## §597 · The rules of a play-along film are run, not animated
+
+`playOut` applies each letter rule to the words on the wall and throws unless every rule removes something and exactly one word is left, so a film cannot knock out a word that should have stayed. Recording now stops the page's clock before the first frame: a Sprint timer had been counting the time each screenshot took.
+
+## §598 · Narration is directed inside the model, not bent afterwards
+
+The owner found the narration flat in every film. `voice.py` now reads directions written into the script and applies them to Kokoro's own phoneme lengths, pitch and loudness before it makes sound, by opening the ONNX graph at those three points. A line is spoken in one pass and opened at its silences; speaking phrases separately was tried first and mumbled short words. Rejected: a vocoder over the finished recording, which smears it; Pocket TTS, which dropped words from our lines and needs credit; Supertonic, whose voices had less range in our test and use limits in the licence. Chatterbox could not be downloaded here and remains the one to try if real acting (sighs, laughs) is needed. Kokoro is Apache 2.0. Measured on the same line, pitch range went from 11.5 to 16.6 semitones. No one has judged it by ear yet.
+
+## §599 · A riddle film gives the answer
+
+The first cut of the word histories film left the answer for the comments. The owner wanted a wait and then an explanation, so `think` counts down on screen and a rung can break off the ladder. This replaces the plan to test held-back answers first.
+
+## §604 · One copy of the skills, found by both Claude and Codex
+
+Codex reads `.agents/skills` and `AGENTS.md`; Claude reads `.claude/skills` and `CLAUDE.md`. `.agents/skills` is a link to the Claude folder, so there is nothing to keep in step. Codex 0.179.0 listed the skills by name without their descriptions when run signed out, so `AGENTS.md` carries a short table of which skill does what. Rejected: a second copy of the skills, and a personal Codex setting that would have to be repeated on every machine.
+
+## §605 · Every show has a card, and a voice belongs to one show
+
+The owner noticed all the films shared one voice and one background sound. `scene3d/shows/` holds each show's voices and music. `new_show.py` will not start a show with a voice already taken at that pitch, and `check_film.py` fails a film that shares one.
+
+## §606 · Flatness is measured, clarity is asked
+
+`check_film.py` measures melody, speed, loudness, pauses, interruptions, long shots, sources and delivery. Its limits come from takes the owner judged. All earlier films failed on loudness, because the mixer levels every line, so `LOUD` was added. Whether a stranger follows the story cannot be measured, so the check writes a packet (pictures, words, questions) for a reviewer who has not seen the script, and keeps the expected answers outside it. Rejected: letting the maker score their own film, which is how "I need a cloud" got through.
+
+## §607 · A page that draws itself is a method of its own
+
+`mk app-page` films any page with `seek(t)`. The PlantRant films were made this way in minutes with private scripts tied to one machine; this is the reusable form.
+
+## §608 · Characters are acted by Chatterbox, narrators are read by Kokoro
+
+The owner liked the pictures and not the voices: one slow pace, no drama. `perform.py` runs Chatterbox (MIT, local, CPU) from ten-second samples made with Kokoro, so no real voice is copied, and directs each line by heat, words a minute and loudness. Lines were also being levelled to the same loudness in `sound.py`, so a shout could not be louder than a whisper; `db` now sets that. ElevenLabs is available but the owner wants it saved for lines that need it. Not proven: how it sounds to him.
+
+## §609 · Pace is edited on a clock, not in the shots
+
+`kit.Cut` maps story time to film time from the recorded line lengths, a chosen silence before each line and a few pinned beats. The same choreography plays faster under fast talk. Rejected: retiming every key by hand in seven films, and speeding up finished video, which also speeds up the pauses that make the jokes.
+
+## §610 · Better pictures came from light and lens, not from more samples
+
+Side by side at the same resolution, window sun on a darker wall, shallower focus and a grade changed the picture more than samples or size did. Lean, stretch and trailing hands are computed from speed in `Egg.act`, so every film gets them.
+
+## §611 · A look is a way of moving, not a finish
+
+The owner loved the Q and U film and asked whether the lane can do another animation style. `--look clay` only changed the surface of the same 3D models, so three looks were built from nothing: cut paper and 1930s ink on canvas (`packages/marketing/flat`), and clay letters in Blender (`scene3d/broken_letters_clay.py`). Each has its own characters, set, joke and rules of movement. Rejected: an AI video model, which costs money, cannot hold a character still between shots and cannot be corrected one line at a time; and a style filter over finished 3D frames, which keeps the 3D movement and gives itself away.
+
+## §612 · Music comes from recorded instruments, and likeness is measured from the sound
+
+The owner heard the same background everywhere. He was right: scored on the audio, the first Q and U film was 0.72 like a Pip short, and Pip films score 0.6 to 0.9 against each other. All of it was made from the same few functions in `sound.py`. `band.py` now plays the Versilian Community Sample Library (CC0, commercial use allowed, no credit needed). `check_sound.py` compares bands of hearing, movement, attacks and decay, and fails above 0.55. That number was set from our own films; no listener has tested it. Rejected: comparing the words on the show cards, which passed films that sounded alike, and buying a music library, which nobody approved.
+
+## §613 · A film gets one gain, never a levelling pass
+
+`mk app-page` finished its sound with single-pass `loudnorm`, which raises quiet lines and lowers shouts, undoing the acting. It now measures the film once and applies one gain and a limiter, as `film_sound.py` already did.
+
+## §614 · Sets are shared by file, and a film never imports another film
+
+Importing a film to borrow its fridge also loads that film's words and clock, so a half-recorded film broke an unrelated one. Anything two films use now has its own module: `lamp.py`, `cold.py`, `fruit.py`. Rejected: one growing `kitchen.py`, which every film would have to build and hide.
+
+## §615 · The banana does not hold a vape
+
+The approved idea was a guy who vapes. Apps limit tobacco and vaping content and the exact line for a cartoon is not something we can confirm, so he has no device: Pip accuses him and he says it is just his breath, which for a ripe banana is true. The joke survives and the risk does not.
+
+## §616 · No plucked strings
+
+The owner named the sound he was tired of: the plucked strings behind every Pip film. `check_film.py` now fails a show whose card or script has them, recorded or synthesised, unless the card quotes him asking for them. The cut paper clip lost its strumstick for a chugging harmonica, bass recorder and ocarina. Rejected: turning the strings down, which leaves the same soundtrack, only quieter.
+
+## §617 · Felt and a quick cartoon, not the talking fruit
+
+The owner asked which other animation does well on TikTok. TikTok's own pages could not be opened from here, so this rests on articles and an index of 76,889 videos. Felt (Andrea Love, about 2.3 million followers) and simple 2D (several accounts from 4 to 10 million in an older list) have large, lasting audiences and can be made by the tools we have. Rejected: glossy AI fruit dramas, whose one hit reached 300 million views and whose typical video gets about 2,500. Rejected for now: faces drawn on real food, which needs the owner to film something.
+
+## §618 · The film-style finish is gone
+
+The owner said the new roughs looked "a little washed and old". Glow, tinted shadows, dark corners and a soft tone curve each looked cinematic alone; together they made a new film look like an old one. `finish.py` now only adds color and a crisp edge, `render.py` uses the high-contrast tone curve, and window sun and rim light are lower so faces do not burn out. A rough that he judges for quality is drawn at 540 wide, not 360: a third of the picture was simply missing.
+
+## §619 · Voices are never stretched
+
+`perform.py` was speeding lines up by as much as 35 percent to hit a pace, and he heard it. It now picks the take closest to the pace, then takes time out of the pauses inside the line, or gives them more. The words themselves move by 6 percent at most when faster and 12 percent when slower. Targets are capped at 215 words a minute.
+
+## §620 · Real instruments, one band per film, nothing plucked
+
+He heard the same plucked strings in every film, because every score was the same few synthesized notes. `grooves.py` plays recordings from the VCSL library (CC0) through `band.py`, each film gets its own band, and a groove stops dead for a joke. `check_sound.py` compares films by ear-like measurements. Rejected: more synthesized instruments, which kept sounding like cousins.
+
+## §621 · Every film is checked against a trend report that goes stale
+
+The owner wants Halyard to keep up with what works on TikTok and tell him, for Pip and for every app. A written guide would be out of date in weeks and nobody would notice, so the report is dated data: each finding has a link and says rising, steady, fading or avoid, and each idea names the findings it rests on. `trends.py` fails a report older than ten days, a finding with no link, and an idea resting on something to avoid. `check_film.py` runs it on every film, and the `trend-scout` skill says how to write the next one. Rejected: scraping TikTok, which its robots file forbids; and showing the report in the web app for now, which would mean a production deploy the owner has not approved.
+
+## §622 · A still post is drawn again for each place, and measured where it lands
+
+The owner asked for carousels and X posts to get the upgrade the films got. The old lane (`app-slides`) had five fixed layouts and one shape. `mk app-post` takes a drawing that lays itself out from the safe area it is given, draws it in each platform's own shape, records every word as it is drawn, and fails words that are small, faint, covered, overlapping or under the app's buttons. Any film look can be used, and one file can hold both a cartoon and its comic. Rejected: resizing one picture for every platform, which crops faces and shrinks words; and generated images, which cost money and cannot be corrected one word at a time. The limits on words come from one vendor's count of 327 viral slideshows.
+
+## §623 · Making a cartoon or felt film is two commands
+
+The felt and cartoon films took a dozen hand steps in three folders, and everything that made them good was inside one film's file. The wool, the faces and the people are now toolboxes (`scene3d/felt.py`, `flat/doodle.js`), `new_film.py` starts a film that already runs, and `make.py` redoes only what changed. The older films still draw the same pictures. `life_story` was made this way to prove it.
+
+## §624 · Finished music comes from a shelf of read licences
+
+The owner asked for much better background music, free and allowed for commercial use. Twelve CC0 tracks are listed in `scene3d/music/shelf.json` with the page the licence was read on, the date and the file's hash. `check_film.py` fails any other track, and a track two shows share. The files come from a public mirror because the original sites cannot be opened from the cloud; the mirror's own label was not taken as proof. A sound classifier was used to leave out plucked strings and singing, and no person has listened yet. Rejected: the most popular free sites as a first choice, because their tracks are often registered for automatic claims or need a credit; and FreePD, which has closed, so its licence can no longer be read.
+
+## §625 · Every Pip gets its own recorded band, and the old scores keep their timing
+
+**Chosen:** `grooves.Orchestra` stands in for the synthesized instruments when a film declares a `BAND`. The ten films written for plucked strings keep every musical cue where it was and play it on real recordings, a different set per film (a drunk saxello for the onion, fifes for the fridge). Speaking targets are capped at 215 words a minute in every lines file.
+
+**Why:** the owner disliked the plucked sound twice, and the voices sounded sped up. The cues were already timed to the pictures, so replacing the instrument fixes the complaint without reopening the edit.
+
+**Rejected:** writing ten new scores before the owner has judged the first two.
+
+## §604 · Tired characters get a tired sample, one breath for a two-part line, and room at the end
+
+The owner heard the boiled egg as weird, "Twelve minutes. You don't come back the same." as badly timed, and the end as cut off. The egg's voice sample was a worked-up man pitched down 14 percent, asked to act weary. He now has an unshifted voice and a weary sample (`"tired"` in `voices/cast.json`). The two sentences were recorded apart, with silence inserted inside the second; `"then": true` in a lines file records them in one breath and cuts at the pause. Slow lines are stretched 5 percent at most, not 12. Films hold at least two seconds after the last word, with the characters still moving. Rejected: a logo card at the end, which nobody has agreed to.
+
+## §626 · A still post is held against its own app and against every other app's posts
+
+**Chosen:** a kit carries a `post` section: what the posts are made of, the light, the words, the layout, the humour, what to avoid, and real screens. `mk app-post` measures the cover's colours (an Oklab histogram) and layout (a 12 by 12 grid of light). It fails a cover close to another app's on both, and warns when one is closer to another app's screens than to its own.
+
+**Why:** posts drawn from each app's own colours still came out alike, because the sameness was in the layout. A reviewer who saw seven of them took two apps for one company, and ranked highest the posts whose words were part of the object. The limits sit where only two of seventeen covers crossed both.
+
+**Rejected:** colours alone, which failed honest posts for apps with similar palettes; a shared set of templates, which is the sameness itself; failing on the distance to the app's screens, because a good post may leave the app's palette on purpose.
+
+## §627 · Pip's kitchen is modern, his cast never freezes, and a knife cuts like a knife
+
+**Chosen.** The set moves from a vintage kitchen (dark green tile, orange wood, amber lamps) to daylight, clear blue
+tile, pale wood and white trim, for every Pip at once (`kitchen.py`). `alive()` in `cast.py` adds breath, a drifting
+weight and small eye darts under every pose, off one film clock. Cut food is split with a real plane cut
+(`shell_part` in `star_01.py`): the dull blade leans, slips and goes through at once; the sharp one lays three slices down.
+The Onion opens in ordinary light with one red lamp behind him, not a red room.
+
+**Why.** The owner said the films "still give that old vibe", that the Onion's start was red and that its cut looked fake.
+Side by side, the palette was most of the age, drafts drawn at 450 px were the smear, and held poses were the stiffness.
+The cut was a rubber dent in a mesh: nothing opened, so nothing had been cut.
+
+**Rejected.** More contrast or sharpening on the old set (§601 had already spent that). A new renderer. Motion blur on
+every draft frame: three times the drawing for something only the final needs.
+
+## §628 · Pip acts with his whole body, in a room that was photographed, to sounds that were recorded
+
+**Chosen.** `acting.py` sits under every pose of every character and reads the recorded voices: a dip before a line, a
+pop as it starts, a new attitude every 0.8 seconds, a hit on each strong syllable, hands that move with it, listeners who
+start and lean. `operator()` holds the camera nearer, a little by hand, and in films that list talk scenes in `COVER` it
+cuts to whoever has the line. Eyes have an iris, a pupil and a wet light. The onion has arms. The wall stands three
+units further back so a lens can blur it, wood is a photograph (`kit.photo`, Poly Haven, CC0) and shiny things reflect a
+photographed room. A film that sets `TRACK` gets one finished song and recordings placed by `cues(real)` through
+`foley.py`; nothing in it is synthesized. Every source and licence is in `scene3d/real/sources.json`.
+
+**Why.** After §627 the owner still saw "that old feeling" and called the sounds horrible, asking for no custom-made ones.
+Frame by frame he was right on both: in one two-second stretch nobody moved, the wall stood right behind the cast as sharp
+as they were, and a music-and-speech model rated the old mix 0.00 for sounding professionally recorded.
+
+**Rejected.** Another palette or more contrast (spent in §601 and §627). Hand-keying each line in thirteen films. Playing
+better notes in code. Drawing on the owner's Mac for now: its graphics chip works, but the internal disk is under the
+30 GB floor its storage monitor protects.
+
+**Unproven.** The owner has not judged it, and only The Onion has a `TRACK`. The other films still use the old sounds.
+
+## §629 · One Pip scene in five looks, before any more films
+
+**Chosen.** The first 11 seconds of The Onion, same voices and sound, drawn five ways: bold 2D cartoon, clay, comic book,
+real food with a drawn-on face, and anime. The three flat ones share one performance (`flat/pip/rig.js`) and differ only in
+a look file (`cartoon.js`, `photo.js`, `anime.js`). Clay and comic reuse the 3D scene with `render.py --look clay|comic`
+(`comic.py` inks the second). `shoot.mjs` and `join.py` make the films.
+
+**Why.** After §628 the owner said the style itself had not changed, asked to see several and to think about TikTok. Glossy
+3D talking food is also the look of the AI fruit dramas, whose median video got 2,529 views in Revid's 2026 index. A flat
+film of this length draws in minutes on four cores; the 3D ones take 10 to 50.
+
+**Rejected.** A 1930s ink look: the complaint is that Pip looks old.
+
+**Picked.** The owner chose the bold cartoon for Pip on December 23. The other styles stay in the `animated-series` skill for other shows. The onion photograph is a scan by DonCoasn (Objaverse, CC BY 4.0), which needs a
+credit in any post that uses it; its page was not opened, only the data set's licence field.
+
+## §630 · The whole Onion as a bold cartoon, and the cast compared by a listening model
+
+**Chosen.** `flat/pip/onion.js`: 26 scenes, 68 seconds, every pose hung off a spoken line, so new voices move the drawings.
+Words, gaps and beats stay in `scene3d/star_01.py`; `timing.py` hands them to the cartoon and `sound.py` mixes as before.
+The onion's song leaves when he loses the room and returns with him: silence is part of the joke.
+
+**Voices.** 23 candidates and all 28 recorded lines were compared for pitch and for how well a listening model matched them to
+a description of the character. Pip, the Onion and Bruno fit. The flour sack averaged the same pitch as the Onion in an
+argument (about 150 against 140 Hz), so he moved to a bigger, brighter voice (`am_santa`, about 250 Hz when shouting). Four flat lines
+were acted again with more heat.
+
+**Why a cartoon can say more.** The cells have faces, the gas is a small green onion with the same eyelids, and a close-up
+of one eye shows the acid. "12 hours later" is the chilling time in the Cornell test the film already quotes.
+
+**Rejected.** A deeper Onion (`am_onyx`): lower, but flatter. Isaac's oldest note is that the voices were monotone.
+
+**Unproven.** A model compared the voices. Nobody but the owner has listened to them.
+
+## §631 · The Onion is the baseline, and Pip opens cold with no closing card
+
+The owner approved the full cartoon Onion as the baseline for animation, voices, comedy and story. What makes it work is
+written down in `.claude/skills/animated-series/reference-the-onion.md`, with seven questions a new film has to pass, because
+"make it like the last one" is not something another session or another tool can follow.
+
+**Proposed to the owner, not agreed yet.** The Onion is the first post. No title and no closing card: each film ends on the
+next problem. "Absolutely not." is the recurring line. "Day 1. Still an egg." counts up in the caption, not in the film.
+
+**Rejected.** A new opener made for launch, because The Onion needs no introduction. "Episode 1" in the caption, because it
+tells a stranger they have missed something. A spoken sign-off, because it adds seconds after the last joke.
+
+**Unproven.** Nothing has been posted, so all of this is judgment and other people's averages. At 69 seconds The Onion is long.
+
+## §632 · The approved cartoon is one command, and it was remade from the skill to prove it
+
+**Chosen:** `flat/pip/make.py` acts, times, draws, mixes, joins and checks a bold cartoon film. The owner called The Onion the baseline and wants it reachable from Codex, so its written steps were followed on this branch exactly as given. They broke in three places: the drawing script could not find a browser, the mix asked for instruments the film no longer plays and `setup.sh` never fetched, and the last step was only described. All three are fixed, and the film comes out with the same timing as the approved one.
+
+**The checks changed too.** Shared voices are now judged on the voices heard in the film, not on a series' whole cast, and a film with a finished `TRACK` is checked for that track's licence instead of for the old score left in its file. Limits did not move. The baseline still warns on pace, one long silence and six long shots; the owner approved it as it is, so those stay warnings.
+
+**Unproven:** a signed-in Codex doing it, and the owner's Mac.
+
+## §640 · Real 3D phone shots from an app's own screens, and what a list of twelve libraries was worth
+
+**Chosen.** `mk app-phone` (`packages/marketing/live3d/`, `src/appkit/phone.ts`): three.js in the browser we already drive, with
+one phone, one lamp and one lens made once. Each frame is several pictures added up while the lamp, sky, lens and clock
+move a little, which gives soft shadows, focus and motion blur together. The screen skips the film look, so the app's
+colours stay exact, and a test holds that. Tabs now get a browser each, because the tabs of one browser share a single
+graphics process and three of them drew 3D no faster than one.
+
+**Why.** The owner sent a post listing twelve libraries and a 3D course and asked for what applies. Halyard already used
+Remotion and Blender and had tested Manim and Motion Canvas. The real gap was the one the November test left open: an app
+on a phone in real light took a modelled phone, a lighting pass and 13 to 15 seconds a frame.
+
+**Rejected.** GSAP, Motion and Anime.js: good at timing moves on a web page, but `track()` already gives an exact value for
+any second, so they would add a dependency and no picture. Theatre.js: no release since May 2024, and a timeline to drag is no use to an agent. React Three Fiber: a second
+way to write the same scene. PixiJS: no film needs thousands of moving 2D things. Lottie and Rive: players for files we do
+not have. From the course, Tripo and Mixamo: accounts, for realistic characters nobody asked for.
+
+**Unproven.** The owner has not judged it, it has not run on his Mac, and in the cloud a second of film takes
+just under a minute.

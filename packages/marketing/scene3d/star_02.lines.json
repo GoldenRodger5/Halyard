@@ -1,0 +1,156 @@
+[
+ {
+  "who": "pearl",
+  "say": "Who is that?!",
+  "heat": 0.8,
+  "wpm": 190,
+  "db": 0
+ },
+ {
+  "who": "bruno",
+  "say": "He's so hot.",
+  "heat": 0.5,
+  "wpm": 105,
+  "db": -1
+ },
+ {
+  "who": "chili",
+  "say": "I know.",
+  "heat": 0.35,
+  "wpm": 85,
+  "db": -2
+ },
+ {
+  "who": "pip",
+  "say": "He's a pepper!",
+  "heat": 0.9,
+  "wpm": 200,
+  "db": 2
+ },
+ {
+  "who": "chili",
+  "say": "Careful. I'm hot.",
+  "heat": 0.4,
+  "wpm": 110,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Yeah, yeah, everyone says that.",
+  "heat": 0.7,
+  "wpm": 215,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "Huh. That's not even",
+  "heat": 0.5,
+  "wpm": 165,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Water! Water! Water! Water!",
+  "heat": 1.15,
+  "wpm": 215,
+  "db": 6
+ },
+ {
+  "who": "chili",
+  "say": "I told you I was hot.",
+  "heat": 0.4,
+  "wpm": 140,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Why is it spreading?!",
+  "heat": 1.1,
+  "wpm": 215,
+  "db": 5
+ },
+ {
+  "who": "water",
+  "say": "I'll be honest. I barely help.",
+  "heat": 0.4,
+  "wpm": 165,
+  "db": -1
+ },
+ {
+  "who": "milk",
+  "say": "Step away from the water!",
+  "heat": 0.8,
+  "wpm": 215,
+  "db": 2
+ },
+ {
+  "who": "milk",
+  "say": "Skim, or whole?",
+  "heat": 0.5,
+  "wpm": 175,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "Does it matter?!",
+  "heat": 1.15,
+  "wpm": 215,
+  "db": 6
+ },
+ {
+  "who": "milk",
+  "say": "No! They tested it.",
+  "heat": 0.6,
+  "wpm": 190,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "So, what was burning?",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": -2
+ },
+ {
+  "who": "milk",
+  "say": "Nothing! Your mouth has an alarm for heat.",
+  "heat": 0.7,
+  "wpm": 215,
+  "db": 1
+ },
+ {
+  "who": "milk",
+  "say": "And he just leans on it.",
+  "heat": 0.6,
+  "wpm": 195,
+  "db": 0
+ },
+ {
+  "who": "chili",
+  "say": "I lean on everything.",
+  "heat": 0.4,
+  "wpm": 125,
+  "db": -1
+ },
+ {
+  "who": "shishito",
+  "say": "Relax! I'm way more chill than him.",
+  "heat": 0.5,
+  "wpm": 190,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "Oh, thank goodness!",
+  "heat": 0.9,
+  "wpm": 190,
+  "db": 1
+ },
+ {
+  "who": "shishito",
+  "say": "Usually.",
+  "heat": 0.35,
+  "wpm": 75,
+  "db": -2
+ }
+]

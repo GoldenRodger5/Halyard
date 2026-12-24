@@ -27,6 +27,7 @@
  *   pnpm mk image <fact-id>           one 4:5 question image (X/Threads/Instagram) + an X text-only variant
  *   pnpm mk history [story-id]        list stories, or make a narrated food-history video + posts
  *   pnpm mk versus [set] [--no-voice] list this-or-that sets, or make a 3-round split-screen video + posts
+ *   pnpm mk app-learn | app-check | app-record | app-demo | app-slides   any app, from its own repository (see .claude/skills/app-brand)
  *   pnpm mk accounts                  Blotato accounts the lane posts to (read-only)
  *   pnpm mk publish <run> --brand <b> [--only a,b] [--at ISO]  dry-run review export; live publication uses the durable worker
  *   pnpm mk import-campaign <source-dir> --brand <b> --out <dir>  verify and import existing files; no media generation
@@ -37,6 +38,7 @@
  * Paid calls (copy, voice) go through the ledger and stop before the cap.
  */
 import path from 'node:path';
+import { appCommand } from './appkit/cli.js';
 import { loadIdeas, LEDGER_FILE, openRun, REPO_ROOT, SPEND_CAP_USD } from './runContext.js';
 import { localDate, relRepo } from './studio.js';
 import { claimById, isQuotable, loadKnowledgePack, productPostsPaused } from './knowledge.js';
@@ -53,6 +55,9 @@ async function main(): Promise<void> {
     const i = rest.indexOf(name);
     return i >= 0 ? rest[i + 1] : undefined;
   };
+
+  // Any app, from its own repository and brand kit (src/appkit).
+  if (await appCommand(cmd, rest)) return;
 
   if (cmd === 'brief') {
     const ideas = loadIdeas();

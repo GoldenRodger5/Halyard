@@ -1,0 +1,121 @@
+{
+ "note": "Real recordings, every one CC0 1.0 on freesound.org, taken from the FSD50K data set. Nothing here was made in code.",
+ "sounds": {
+  "chop": {
+   "freesound": 404969,
+   "title": "corte sobre tabla",
+   "by": "majogomez11",
+   "start": 0.38,
+   "seconds": 0.45
+  },
+  "chop-2": {
+   "freesound": 404969,
+   "title": "corte sobre tabla",
+   "by": "majogomez11",
+   "start": 3.45,
+   "seconds": 0.45
+  },
+  "press-through": {
+   "freesound": 360787,
+   "title": "prei_in_lengte_snijden.wav",
+   "by": "dutchlady",
+   "start": 0.4,
+   "seconds": 0.75
+  },
+  "blade-whoosh": {
+   "freesound": 389690,
+   "title": "Small Knife Whoosh.wav",
+   "by": "meggiepie",
+   "start": 0.35,
+   "seconds": 0.45
+  },
+  "spray": {
+   "freesound": 344664,
+   "title": "Spray Bottle.mp3",
+   "by": "daymonjlong",
+   "start": 0.38,
+   "seconds": 0.4
+  },
+  "splash": {
+   "freesound": 386440,
+   "title": "Water splash & drops 2",
+   "by": "giddster",
+   "start": 0.55,
+   "seconds": 1.2
+  },
+  "steel": {
+   "freesound": 336586,
+   "title": "knife sharpen 01.wav",
+   "by": "Anthousai",
+   "start": 0.05,
+   "seconds": 0.45
+  },
+  "sharpen": {
+   "freesound": 336589,
+   "title": "knife sharpen - slow 01.wav",
+   "by": "Anthousai",
+   "start": 0.0,
+   "seconds": 1.6
+  },
+  "swish": {
+   "freesound": 402203,
+   "title": "Simple Swoosh_28.wav",
+   "by": "s-cheremisinov",
+   "start": 0.0,
+   "seconds": 0.5
+  },
+  "big-swish": {
+   "freesound": 402238,
+   "title": "Simple Swoosh_04.wav",
+   "by": "s-cheremisinov",
+   "start": 0.15,
+   "seconds": 1.2
+  },
+  "wood-knock": {
+   "freesound": 406273,
+   "title": "hit - wooden 01.wav",
+   "by": "Anthousai",
+   "start": 0.0,
+   "seconds": 0.5
+  },
+  "fridge-hum": {
+   "freesound": 433860,
+   "title": "Appliance - refrigerator running.wav",
+   "by": "jodybruchon",
+   "start": 1.0,
+   "seconds": 9.0
+  },
+  "phone-buzz": {
+   "freesound": 369839,
+   "title": "Cell phone vibrate, on table hard surface.wav",
+   "by": "SpliceSound",
+   "start": 0.0,
+   "seconds": 6.0
+  },
+  "fridge-door": {
+   "freesound": 427089,
+   "title": "fridge open shut",
+   "by": "dr19",
+   "start": 0.0,
+   "seconds": 6.0
+  },
+  "soft-chop": {
+   "freesound": 360788,
+   "title": "hakken_champignons.wav",
+   "by": "dutchlady",
+   "start": 0.05,
+   "seconds": 0.35
+  }
+ },
+ "music": {
+  "sexy-time": {
+   "title": "Sexy Time",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Komiku/THE_GIRL_WITH_THE_BASEBALL_BAT/Komiku_-_THE_GIRL_WITH_THE_BASEBALL_BAT_-_07_Sexy_Time",
+   "licenceRead": "2026-12-23",
+   "film": "star_01, The Onion"
+  }
+ },
+ "textures": "Poly Haven, CC0 1.0: polyhaven.com/a/NAME"
+}
