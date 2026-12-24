@@ -84,6 +84,13 @@ Spend: $18.405 of the $40.85 cap, 0 open reservations.
 Every asset is on publication HOLD until a person listens and the owner approves.
 
 Production is unchanged at schema 20261208003309, worker 097a80c6. The deploy of PR #147 waits on the Supabase `apply_migration` permission.
+## December12 09:33Z — narrow Content Rewards conflict diagnostic follow-through
+
+Approved diagnostic scope only: canonical `halyard-ten.vercel.app` independently resolves to `aa3db6546b82d4db96f9f9094a15af8aa346f570`, Vercel `dpl_ETDHp37JWKWsFVwM9sLiWkWEJHoP` READY. Exactly four files over previous actual live `d66b2177`; existing `fix/cr-submit-diagnostic-20261211` reused, same patch preserved on `release/qualify-20261208` as `a835a7f7`. The broad integration packet remains unexecuted.
+
+Actual MomentCircuit08:50IG retry returned409/CONFLICT_UNVERIFIED; exact lookup/account-bound review found no matching record. The earlier diagnostic excluded409 and returned before logging. Existing sanitized/bounded logger now runs before that branch and includes409;401/403/success/5xx stay excluded. Response statuses, lookup order, one native POST and retries remain unchanged. Two causal tests failed beforefix;50route/sanitizer tests pass on narrow and integration contexts, affected lint passes, independent review clear, Vercel build READY. Read-only canonical checks: unauthenticated401 and existingYT lookupFOUND native `6a136490-2ecc-4974-bfc7-77ec166660b2`. No submit action used to test this.
+
+Owner already connected Instagram; do not repeat sign-in. Fresh09:26exactIG lookup remainsNOT_FOUND. Earlier409 explanation cannot be reconstructed; a future native conflict explanation awaits an ordinary authorized attempt. No acceptance/approval/payment inferred, no attempts reset/repost, no migration/worker/switch/secret/budget change. Existing Halyard generation/publishing/token-refresh restrictions remain.
 
 ## December 8 late - release qualification branch (`release/qualify-20261208`)
 
