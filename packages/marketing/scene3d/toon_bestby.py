@@ -28,7 +28,7 @@ def cues(real):
     at(off[16] + 0.05, 'ding', -9)                   # midnight, and nothing
     song(on[18], on[20] - 0.05, -1)
     at(off[20] + 0.02, 'rimshot', -11)
-    song(on[21], off[24] + 0.05, -2)
-    at(off[24] + 0.38, 'fridge-door', -7)
-    at(off[25] + 0.04, 'crowd-gasp', -14)
-    song(off[26] + 0.10, END)
+    song(on[22], off[25] + 0.05, -2)
+    at(off[25] + 0.38, 'fridge-door', -7)
+    at(off[26] + 0.04, 'crowd-gasp', -14)
+    song(off[27] + 0.10, END)

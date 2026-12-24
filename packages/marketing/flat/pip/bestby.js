@@ -1,9 +1,10 @@
 /**
  * Best By, in the bold cartoon. New Year's Eve, and Milk's date is tonight.
- * Needs props.js. Words and silences are in scene3d/toon_bestby.lines.json, facts in facts/pip-n2-bestby.md.
+ * Needs props.js, and xmas.js for the lights. Words and silences are in scene3d/toon_bestby.lines.json, facts in facts/pip-n2-bestby.md.
  */
 /* global pearls, ZOOM:writable, PACE:writable, LEAD:writable, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, box, say, place, pin, wrap, note, rays, confetti, fridge, PIP, HIP, FRONT, roll, crease */
 ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
+globalThis.LIGHTS = true; LIT.splice(LIT.indexOf('hush'), 1); // the party has its own string
 
 const solo = window.mouthOf; window.mouthOf = (t, who) => Math.max(solo(t, who), ['pip', 'bruno', 'pearl'].includes(who) ? solo(t, 'both') : 0); // the countdown is everybody
 
@@ -12,12 +13,12 @@ const burst = (y, t, a, b) => { G.fillStyle = b; G.fillRect(-400, -400, 1900, 28
 
 // ── Dressed for midnight ──────────────────────────────────────────────────
 const cone = (b, c, c2, v = 0.955, k = 1) => pin(b, 0, v, () => { const edge = () => { G.beginPath(); G.moveTo(-78, 12); G.lineTo(4, -176); G.lineTo(80, 8); G.quadraticCurveTo(0, 40, -78, 12); G.closePath(); }; G.rotate(0.12); G.scale(k, k); edge(); G.fillStyle = c; G.fill(); G.save(); G.clip(); for (const y of [-20, -78, -132]) { G.beginPath(); G.moveTo(-90, y + 8); G.lineTo(90, y - 10); line(18, c2); } G.restore(); edge(); line(LINE); oval(4, -182, 26, 26); G.fillStyle = c2; G.fill(); line(LINE - 2); });
-const bowTie = (b, v, c, k = 1) => pin(b, 0, v, () => { G.scale(k, k); for (const s of [-1, 1]) { G.beginPath(); G.moveTo(0, 0); G.quadraticCurveTo(s * 50, -62, s * 98, -46); G.quadraticCurveTo(s * 84, 0, s * 98, 46); G.quadraticCurveTo(s * 50, 62, 0, 0); G.closePath(); G.fillStyle = c; G.fill(); line(LINE - 1); } oval(0, 0, 24, 28); G.fillStyle = c; G.fill(); line(LINE - 1); });
+const salTie = (b, v, c, k = 1) => pin(b, 0, v, () => { G.scale(k, k); for (const s of [-1, 1]) { G.beginPath(); G.moveTo(0, 0); G.quadraticCurveTo(s * 50, -62, s * 98, -46); G.quadraticCurveTo(s * 84, 0, s * 98, 46); G.quadraticCurveTo(s * 50, 62, 0, 0); G.closePath(); G.fillStyle = c; G.fill(); line(LINE - 1); } oval(0, 0, 24, 28); G.fillStyle = c; G.fill(); line(LINE - 1); });
 LOOK.over.milk = (b) => { crease(b); if (b.p.bare) return; pin(b, 0, 0.81, () => { G.rotate(-0.05); box(-138, -44, 276, 88, 14, '#fffaf0', LINE - 3); say('DEC 31', 0, 30, 82, '#e8325a'); }); };
 LOOK.over.bruno = (b) => { if (!b.p.bare) cone(b, '#3f8cff', '#ffd84d'); };
 LOOK.over.pearl = (b) => { pearls(b); cone(b, '#e8403a', '#fff'); };
 LOOK.over.pip = (b) => { if (!b.p.bare) cone(b, '#8a4bc0', '#ffd84d'); };
-LOOK.over.sal = (b) => { bowTie(b, 0.14, '#e8325a', 0.8); if (b.p.kiss > 0.5) pin(b, 0.02, 0.33, () => { for (const [y, h] of [[-17, 24], [17, 20]]) { oval(0, y, 40, h); G.fillStyle = '#ff5d8f'; G.fill(); line(9); } }); };
+LOOK.over.sal = (b) => { salTie(b, 0.14, '#e8325a', 0.8); if (b.p.kiss > 0.5) pin(b, 0.02, 0.33, () => { for (const [y, h] of [[-17, 24], [17, 20]]) { oval(0, y, 40, h); G.fillStyle = '#ff5d8f'; G.fill(); line(9); } }); };
 Object.assign(WALL, { eve: ['#3a2a8c', '#33247e', '#1d1450'], hush: ['#2a2360', '#2a2360', '#191440'] });
 PLAIN.push('hush');
 
@@ -131,7 +132,7 @@ const LIST = [
   }],
   ['over', () => L(18) - 0.10, function isItOver(t) { // from behind the toaster
     const l = L(18), m = part(18);
-    camera(1.12, 540, 880, () => { LOOK.set('sack', t); actor('bruno', t, [[l - 0.3, { x: 540, y: 1560, floor: 4000, lid: 0.3, lx: -0.8 }], [l, { y: 1290, lid: 0, bh: 0.9, ba: 0.4, mw: 1.3, loud: 1.3, lx: 0.7 }], [m(0.5), { lx: -0.7, y: 1250 }]]); ledge(1240); for (const x of [330, 750]) { G.save(); G.translate(x, 1240); LOOK.hand('fist', t); G.restore(); } });
+    camera(1.12, 540, 880, () => { LOOK.set('sack', t); actor('bruno', t, [[l - 0.3, { x: 540, y: 1560, floor: 4000, lid: 0.3, lx: -0.8, lg: 'fist', rg: 'fist' }], [l, { y: 1290, lid: 0, bh: 0.9, ba: 0.4, mw: 1.3, loud: 1.3, lx: 0.7 }], [m(0.5), { lx: -0.7, y: 1250 }]], { grab: { l: [250, 1236], r: [830, 1236] }, held: () => ledge(1240) }); });
   }],
   ['smell', () => L(19) - 0.04, function smellHer(t) {
     const l = L(19);
@@ -141,38 +142,42 @@ const LIST = [
     const l = L(20);
     camera(1.26, 540, 810, () => { eve(t, false); actor('milk', t, [[l - 0.3, { x: 540, ...FRONT, ...HIP, lid: 0.3, lx: -0.7 }], [l, { lid: 0.5, smile: 0.4, rot: 0.05, br: 0.7 }]]); });
   }],
-  ['sniff', () => over(20) + 0.14, function sniff(t, q, s) {
-    const l = L(21), up = 0.05 * Math.max(0, Math.sin((t - s) * 13)) * (t < s + 0.9 ? 1 : 0);
+  ['iHaveTo', () => L(21) - 0.05, function iHaveTo(t, q) { // a chef smells the milk
+    const l = L(21), m = part(21);
+    camera(1.14 + 0.05 * q, 540, 860, () => { LOOK.set('pip', t); actor('pip', t, [[l - 0.2, { ...PIP, rg: 'fist', rh: [1.25, 0.42] }], [l, { lid: 0.35, br: 0.7, smile: 0.2, lh: [-0.42, 0.07], rh: [1.4, 0.55] }], [m(0.5), { rot: 0.06, lx: 0.8, lid: 0.15, ba: 0.4 }]], { held: (_b, _l, [x, y]) => ladle(x, y, 0.16 + 0.10 * Math.sin(t * 9), 0.95) }); });
+  }],
+  ['sniff', () => over(21) + 0.14, function sniff(t, q, s) {
+    const l = L(22), up = 0.05 * Math.max(0, Math.sin((t - s) * 13)) * (t < s + 0.9 ? 1 : 0);
     camera(mix(0.96, 1.10, ease(t, s, l)), 570, 840, () => { LOOK.set('love', t);
       place(770, 1200, 1.0, () => actor('milk', t, [[s - 0.2, { x: 540, ...FRONT, ...HIP, lid: 0.35, lx: -0.9 }], [s + 0.9, { ly: -0.7, lx: 0 }], [l + 0.2, { lx: -0.8, ly: 0, smile: 0.9, lid: 0.4 }]]));
       place(330, 1250, 0.92, () => actor('pip', t, [[s - 0.2, { ...PIP, rot: 0.16, lid: 0.99, lx: 0.8, smile: 0, lh: [-1.1, 0.1], rh: [0.9, 0.2] }], [s + 1.0, { lid: 0.5, lx: 0, ly: -0.6, rot: 0.02 }], [l, { lid: 0.12, lx: 0.8, ly: -0.2, smile: 0.9, lh: [-0.4, 0.08], rh: [0.4, 0.08] }]], { sq: up }));
       if (t > l) for (let i = 0; i < 6; i++) { const a = i * 1.05 + t, r = 1 + 0.4 * Math.sin(t * 6 + i); G.save(); G.translate(790 + 270 * Math.cos(a), 800 + 380 * Math.sin(a)); G.scale(r, r); poly([[0, -34], [9, -9], [34, 0], [9, 9], [0, 34], [-9, 9], [-34, 0], [-9, -9]], '#fff'); G.restore(); }
     });
   }],
-  ['how', () => L(22) - 0.10, function howKnow(t) {
-    const l = L(22);
+  ['how', () => L(23) - 0.10, function howKnow(t) {
+    const l = L(23);
     camera(1.22, 540, 860, () => { LOOK.set('plum', t); actor('pearl', t, [[l - 0.2, { ...PIP, ...HIP, lid: 0.25 }], [l, { lx: -0.7, rot: 0.06, br: 0.8, lid: 0.35 }]]); });
   }],
-  ['cold', () => L(23) - 0.08, function keepCold(t) {
-    const l = L(23), m = part(23);
+  ['cold', () => L(24) - 0.08, function keepCold(t) {
+    const l = L(24), m = part(24);
     camera(0.98, 500, 860, () => { fridge(t); place(700, 1180, 0.86, () => actor('milk', t, [[l - 0.2, { x: 540, ...FRONT, ...HIP, lid: 0.35, smile: 0.7, lx: -0.6 }], [m(0.45), { rh: [1.15, 0.80], rg: 'open', lid: 0.2, bh: 0.5 }], [m(0.72), { lid: 0.5, smile: 0.3 }]]));
       place(260, 1320, 0.80, () => actor('pip', t, [[l - 0.2, { ...PIP, lx: 0.8, rh: [1.3, 0.75], rg: 'point' }], [m(0.45), { lx: 0, rh: [0.15, 0.62], rg: 'point', smile: -0.5 }], [m(0.80), { rh: [1.4, 0.7], rg: 'open', rot: 0.06 }]]));
     });
     note(t < m(0.42) ? ['keep it cold'] : ['smells off? out'], t, t < m(0.42) ? m(0.05) : m(0.42), 540, 300);
   }],
-  ['fair', () => L(24) - 0.16, function myRule(t) {
-    const l = L(24), m = part(24);
+  ['fair', () => L(25) - 0.16, function myRule(t) {
+    const l = L(25), m = part(25);
     camera(1.24, 540, 820, () => { LOOK.set('green', t); actor('milk', t, [[l - 0.3, { x: 540, ...FRONT, ...HIP, lid: 0.4, lx: -0.5 }], [l, { ly: 0.5 }], [m(0.45), { ly: 0, lx: 0.3, lid: 0.5, smile: 0.7, rot: 0.05, br: 0.7 }]]); });
   }],
-  ['kiss', () => over(24) + 0.35, function theKiss(t, q, s) { // late, and hopeful
-    const l = L(25), open = snap(t - s - 0.05);
+  ['kiss', () => over(25) + 0.35, function theKiss(t, q, s) { // late, and hopeful
+    const l = L(26), open = snap(t - s - 0.05);
     camera(1.00 + 0.08 * q, 540, 860, () => { LOOK.set('pink', t); G.fillStyle = '#ffe9a8'; G.fillRect(200, 90, 680, 1130); box(200, 90, 680, 1130, 0, null, LINE + 40); box(200, 90, 680, 1130, 0, null, 0); G.beginPath(); G.rect(200, 90, 680, 1130); line(34, '#fff3d6');
-      place(540, 1210, 1.36, () => actor('sal', t, [[s, { x: 540, y: 1190, kiss: 0, lid: 0.3, smile: 0.9, lh: [-1.6, 0.6], rh: [1.6, 0.6], lg: 'open', rg: 'open' }], [l, { bh: 0.6, rot: -0.08 }], [over(25) + 0.05, { rot: 0.10, lid: 0.99, lx: 0, kiss: 1 }]]));
+      place(540, 1210, 1.36, () => actor('sal', t, [[s, { x: 540, y: 1190, kiss: 0, lid: 0.3, smile: 0.9, lh: [-1.6, 0.6], rh: [1.6, 0.6], lg: 'open', rg: 'open' }], [l, { bh: 0.6, rot: -0.08 }], [over(26) + 0.05, { rot: 0.10, lid: 0.99, lx: 0, kiss: 1 }]]));
       const w = mix(680, 90, open); G.beginPath(); G.moveTo(200, 90); G.lineTo(200 + w, 90 + 50 * open); G.lineTo(200 + w, 1220 + 60 * open); G.lineTo(200, 1220); G.closePath(); G.fillStyle = '#a5552a'; G.fill(); line(LINE);
     });
   }],
-  ['no', () => over(25) + 0.20, function no(t, q, s) {
-    const l = L(26), e = over(26), lean = ease(t, e + 0.35, e + 1.3);
+  ['no', () => over(26) + 0.20, function no(t, q, s) {
+    const l = L(27), e = over(27), lean = ease(t, e + 0.35, e + 1.3);
     camera(mix(1.06, 0.98, ease(t, l, e + 0.6)), 585, 860, () => { LOOK.set('pip', t); confetti(t, s, 10);
       place(430, 1220, 1.0, () => actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.1, bh: 0.6, lx: 0.8 }], [l - 0.05, { lid: 0.48, bh: 0, ba: -0.14, smile: -0.4, lx: 0, ...HIP }], [e + 0.7, { lx: 0.95, lid: 0.35 }], [e + 1.5, { rot: -0.10 * 1, lid: 0.6 }]]));
       const b = { x: mix(1330, 905, lean) }; place(b.x, 1240, 1.05, () => actor('sal', t, [[s, { x: 540, y: 1190, rot: -0.16, lid: 0.99, smile: 0.2, kiss: 1, lh: [-1.5, 0.5], rh: [1.4, 0.4] }]], { sq: 0.04 * Math.sin(t * 9) }));

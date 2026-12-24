@@ -1,9 +1,10 @@
 /**
  * Garlic, in the bold cartoon. One night together, and he never leaves: he is in the blood, so he is on the breath.
- * Needs props.js. Words and silences are in scene3d/toon_garlic.lines.json, facts in facts/pip-n1-garlic.md.
+ * Needs props.js, and xmas.js for the lights: this is the night Breakfast ended on. Words and silences are in scene3d/toon_garlic.lines.json, facts in facts/pip-n1-garlic.md.
  */
 /* global ZOOM:writable, PACE:writable, LEAD:writable, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, box, say, place, pin, note, rays, PIP, HIP, FRONT, roll, crease */
 ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
+globalThis.LIGHTS = true; globalThis.DAY = (t) => t > over(6) + 0.2; // the same snowy night, then the morning after
 
 // ── Garlic: small, pale, and far too fond of you ──────────────────────────
 const clove = (v) => Math.max(v < 0.72 ? Math.sqrt(Math.max(0, 1 - ((v - 0.35) / 0.37) ** 2)) : 0, v > 0.58 ? mix(0.46, 0.13, ease(v, 0.58, 0.84)) : 0);
@@ -33,7 +34,6 @@ function ghost(t, keys, opt = {}) { SKIN.garlic = BREATH; const b = actor('garli
 const slab = (x, y, a, k, body) => { G.save(); G.translate(x, y); G.rotate(a); G.scale(k, k); body(); G.restore(); };
 const phone = (x, y, a, k = 1) => slab(x, y, a, k, () => { box(-80, -130, 160, 270, 30, '#120c22', LINE); box(-62, -108, 124, 212, 14, '#4b6bff', 0); box(-50, -60, 100, 66, 14, '#fff', 7); });
 const brush = (x, y, a, k = 1) => slab(x, y, a, k, () => { box(-16, -40, 32, 330, 16, '#ff5d73', LINE - 1); box(-24, -140, 48, 112, 18, '#ff5d73', LINE - 1); box(20, -134, 46, 98, 10, '#fff', LINE - 2); for (const [i, c] of ['#5cc4ff', '#fff', '#5cc4ff'].entries()) { box(24, -128 + i * 30, 38, 24, 4, c, 0); } });
-const fist = (b, side, t) => { const [x, y] = b.at(...(side < 0 ? b.p.lh : b.p.rh)); G.save(); G.translate(x, y); LOOK.hand('fist', t); G.restore(); };
 const bed = (y = 1080) => { G.beginPath(); G.moveTo(-300, y); G.quadraticCurveTo(200, y - 70, 540, y + 6); G.quadraticCurveTo(880, y + 60, 1400, y - 30); G.lineTo(1500, 2400); G.lineTo(-400, 2400); G.closePath(); G.fillStyle = '#6f7fe0'; G.fill(); line(LINE + 2); for (const [x, d] of [[80, 60], [430, 90], [820, 70]]) { G.beginPath(); G.moveTo(x, y + 70); G.quadraticCurveTo(x + 50, y + 190, x - 10, y + 190 + d); line(9, '#4c5bbd'); } };
 const glow = (x, y, k = 1) => { G.save(); G.globalAlpha = 0.28; oval(x, y, 430 * k, 470 * k); G.fillStyle = '#9fc8ff'; G.fill(); G.restore(); };
 const bubble = (t, a, name, text, x, y, k0 = 1, c = '#e8325a') => { if (t < a) return; const k = snap(t - a) * k0; G.save(); G.translate(x, y); G.rotate(-0.04); G.scale(k, k); box(-260, -120, 520, 240, 54, '#fff', LINE); say(name, -30, -46, 60, '#8a7ab8'); say(text, 0, 70, 128, c); G.restore(); };
@@ -42,6 +42,8 @@ const ring = (x, y, k, c) => { G.save(); G.translate(x, y); G.scale(k, k); oval(
 const river = (y, t, c, amp = 34) => { G.beginPath(); G.moveTo(-300, y); for (let x = -300; x <= 1400; x += 40) G.lineTo(x, y + amp * Math.sin(x / 130 - t * 4)); G.lineTo(1400, 2500); G.lineTo(-300, 2500); G.closePath(); G.fillStyle = c; G.fill(); line(LINE); };
 const cell = (x, y, r, a) => { G.save(); G.translate(x, y); G.rotate(a); oval(0, 0, r, r * 0.66); G.fillStyle = '#ff5468'; G.fill(); line(LINE - 2); oval(0, 0, r * 0.5, r * 0.28); G.fillStyle = '#c81f3c'; G.fill(); G.restore(); };
 const heart = (x, y, r, c = '#ff3d6e') => { G.beginPath(); G.moveTo(x, y + r); G.bezierCurveTo(x - r * 1.7, y - r * 0.2, x - r * 0.8, y - r * 1.3, x, y - r * 0.45); G.bezierCurveTo(x + r * 0.8, y - r * 1.3, x + r * 1.7, y - r * 0.2, x, y + r); G.closePath(); G.fillStyle = c; G.fill(); line(9); };
+const fruit = (x, y, k) => { G.save(); G.translate(x, y); G.scale(k, k); G.beginPath(); G.moveTo(0, -60); G.bezierCurveTo(60, -110, 130, -60, 112, 20); G.bezierCurveTo(96, 100, 40, 112, 0, 90); G.bezierCurveTo(-40, 112, -96, 100, -112, 20); G.bezierCurveTo(-130, -60, -60, -110, 0, -60); G.closePath(); G.fillStyle = '#e8303f'; G.fill(); line(LINE); G.beginPath(); G.moveTo(0, -60); G.quadraticCurveTo(4, -110, 26, -128); line(14); oval(56, -112, 36, 16, -0.4); G.fillStyle = '#3fb56b'; G.fill(); line(8); oval(-60, -16, 16, 30, 0.5); G.fillStyle = '#ff98a0'; G.fill(); G.restore(); };
+const yogurt = (x, y, k) => { G.save(); G.translate(x, y); G.scale(k, k); G.beginPath(); G.moveTo(-118, -80); G.lineTo(118, -80); G.lineTo(92, 110); G.lineTo(-92, 110); G.closePath(); G.fillStyle = '#fff'; G.fill(); line(LINE); box(-132, -104, 264, 40, 12, '#5cc4ff', LINE - 2); say('YOGURT', 0, 4, 58, '#3f8cff'); G.restore(); };
 /** Outside the bedroom, looking in, from the bed. */
 function windowAt(t, draw) { LOOK.set('alone', t); box(170, 190, 740, 960, 20, '#3b55c9', LINE + 4); G.save(); G.beginPath(); G.rect(170, 190, 740, 960); G.clip(); oval(760, 360, 92, 92); G.fillStyle = '#ffe9a8'; G.fill(); for (let i = 0; i < 9; i++) { oval(220 + 640 * rnd(i), 230 + 380 * rnd(i + 30), 7, 7); G.fill(); } draw(); G.restore(); box(170, 190, 740, 960, 20, null, LINE + 40); G.beginPath(); G.roundRect(170, 190, 740, 960, 20); line(34, '#fff3d6'); box(110, 1140, 860, 74, 16, '#fff3d6', LINE); for (const s of [-1, 1]) { const x = 540 + s * 470; G.beginPath(); G.moveTo(x - 130, 110); G.lineTo(x + 130, 110); G.quadraticCurveTo(x + s * 60, 700, x + s * 130, 1300); G.lineTo(x - s * 60, 1300); G.quadraticCurveTo(x - s * 150, 700, x - 130, 110); G.closePath(); G.fillStyle = '#e8325a'; G.fill(); line(LINE); } }
 
@@ -54,8 +56,7 @@ const LIST = [
     camera(mix(0.94, 1.02, ease(t, 0, over(0))), 560, 860, () => {
       LOOK.set('bedroom', t); glow(430, 900);
       place(810, 1200, 0.86, () => actor('bruno', t, [[0, { ...PIP, seated: 1, lid: 0.1, lx: -0.9, ba: 0.4, bh: 0.6, smile: -0.7, rot: -0.10 }], [l + 0.1, { rot: -0.17, sq: 0.06, lh: [-1.35, 0.5], lg: 'open' }]], { armsBack: true }));
-      const b = actor('pip', t, [[0, { ...PIP, x: 380, seated: 1, lid: 0.05, bh: 0.7, ly: -0.7, lx: 0.2, smile: -0.1, lh: [-0.4, 0.30], rh: [0.30, 0.22], rg: 'fist', lg: 'fist' }], [over(0) - 0.05, { lx: 0.9, ly: 0 }]]);
-      bed(1130); const [x, y] = b.at(-0.05, 0.12); phone(x, y, -0.06, 1.05); for (const u of [-0.42, 0.32]) { const [hx, hy] = b.at(u, 0.10); G.save(); G.translate(hx, hy); LOOK.hand('fist', t); G.restore(); }
+      actor('pip', t, [[0, { ...PIP, x: 380, seated: 1, lid: 0.05, bh: 0.7, ly: -0.7, lx: 0.2, smile: -0.1, lh: [-0.44, 0.10], rh: [0.34, 0.10], rg: 'fist', lg: 'fist' }], [over(0) - 0.05, { lx: 0.9, ly: 0 }]], { held: (_b, a, c) => { bed(1130); phone((a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + 6, -0.06, 1.05); } });
     });
     bubble(t, 0.02, 'Garlic', 'u up?', 420, 300);
   }],
@@ -108,7 +109,7 @@ const LIST = [
   }],
   ['brushed', () => L(8) - 0.04, function brushed(t) {
     const l = L(8), m = part(8);
-    camera(1.14, 540, 870, () => { LOOK.set('pip', t); const b = actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.13, mw: 1.35, loud: 1.35, bh: 0.7, ba: 0.3, smile: -0.4, lh: [-1.3, 0.5], rh: [1.32, 0.60], rg: 'fist' }], [m(0.62), { rot: 0.08, rh: [1.45, 0.72] }]]); const [x, y] = b.at(...b.p.rh); brush(x, y - 40, 0.28, 1.0); fist(b, 1, t); for (const [u, v, r] of [[-0.36, 0.20, 26], [-0.15, 0.155, 34], [0.12, 0.15, 30], [0.36, 0.19, 24]]) { const [fx, fy] = b.at(u, v); oval(fx, fy, r, r * 0.9); G.fillStyle = '#fff'; G.fill(); line(8); } });
+    camera(1.14, 540, 870, () => { LOOK.set('pip', t); const b = actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.13, mw: 1.35, loud: 1.35, bh: 0.7, ba: 0.3, smile: -0.4, lh: [-1.3, 0.5], rh: [1.32, 0.60], rg: 'fist' }], [m(0.62), { rot: 0.08, rh: [1.45, 0.72] }]], { held: (_b, _l, [x, y]) => brush(x + 34, y - 116, 0.28, 1.0) }); for (const [u, v, r] of [[-0.36, 0.20, 26], [-0.15, 0.155, 34], [0.12, 0.15, 30], [0.36, 0.19, 24]]) { const [fx, fy] = b.at(u, v); oval(fx, fy, r, r * 0.9); G.fillStyle = '#fff'; G.fill(); line(8); } });
     for (let i = 0; i < 3; i++) { const u = (t * 0.7 + i / 3) % 1; G.save(); G.globalAlpha = 1 - u; oval(330 + 60 * i, 640 - 260 * u, 20 + 34 * u, 20 + 30 * u); G.fillStyle = BREATH[0]; G.fill(); line(8); G.restore(); }
   }],
   ['honey', () => L(9) - 0.18, function honey(t, q) {
@@ -161,67 +162,69 @@ const LIST = [
   }],
   ['day', () => L(17) - 0.05, function day(t, q, s) {
     const l = L(17), m = part(17);
-    camera(1.02 + 0.05 * q, 570, 850, () => { LOOK.set('green', t); actor('milk', t, [[l - 0.2, { x: 390, ...FRONT, ...HIP, lid: 0.4 }], [l, { lx: 0.7, rh: [1.35, 0.62], rg: 'open', rot: -0.04 }], [m(0.6), { lx: 0, lid: 0.55, br: 0.7 }]]);
-      G.save(); G.translate(815, 640); const k = snap(t - m(0.10)); G.scale(k, k); oval(0, 0, 190, 190); G.fillStyle = '#fff'; G.fill(); line(LINE + 4); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; G.beginPath(); G.moveTo(150 * Math.cos(a), 150 * Math.sin(a)); G.lineTo(168 * Math.cos(a), 168 * Math.sin(a)); line(10); } for (const [r, w, a] of [[90, 22, (t - s) * 1.6], [140, 13, (t - s) * 14]]) { G.beginPath(); G.moveTo(0, 0); G.lineTo(r * Math.sin(a), -r * Math.cos(a)); line(w); } G.restore();
+    camera(1.02 + 0.05 * q, 570, 850, () => { LOOK.set('green', t); actor('milk', t, [[l - 0.2, { x: 390, ...FRONT, ...HIP, lid: 0.4 }], [l, { lx: 0.7, rh: [1.35, 0.62], rg: 'fist', rot: -0.04 }], [m(0.6), { lx: 0, lid: 0.55, br: 0.7 }]], { grab: { r: [815, 850] }, held: () => {
+      G.save(); G.translate(815, 640); const k = snap(t - m(0.10)); G.scale(k, k); oval(0, 0, 190, 190); G.fillStyle = '#fff'; G.fill(); line(LINE + 4); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; G.beginPath(); G.moveTo(150 * Math.cos(a), 150 * Math.sin(a)); G.lineTo(168 * Math.cos(a), 168 * Math.sin(a)); line(10); } for (const [r, w, a] of [[90, 22, (t - s) * 1.6], [140, 13, (t - s) * 14]]) { G.beginPath(); G.moveTo(0, 0); G.lineTo(r * Math.sin(a), -r * Math.cos(a)); line(w); } G.restore(); } });
       for (let i = 0; i < 3; i++) { const u = clamp((t - m(0.62 + 0.10 * i)) / 1.7); if (u > 0 && u < 1) place(690 + 130 * i + 24 * Math.sin(t * 3 + i), 1330 - 250 * u, 0.30 * Math.min(1, u * 6), () => ghost(t, [[s, { x: 540, y: 1190, lid: 0.35, smile: 1.1, lh: [-1.2, 0.7], rh: [1.2, 0.7] }]], { mw: 0.01, ra: 0.5 * Math.sin(t * 10 + i) })); } });
     note(['up to 24 hours'], t, m(0.10), 540, 290);
   }],
-  ['toothbrush', () => L(18) - 0.14, function toothbrush(t, q, s) {
+  ['imCooking', () => L(18) - 0.05, function imCooking(t, q) { // the job he got yesterday starts today
     const l = L(18), m = part(18);
-    camera(1.10 + 0.04 * q, 540, 860, () => { LOOK.set('love', t); ribbon([[-120, 1150], [260, 1330], [540, 1120]], t, 20, 110); const b = ghost(t, [[s - 0.2, { x: 540, y: 1150, lid: 0.3, smile: 0.9, lh: [-1.0, 0.1], rh: [0.6, 0.05], rg: 'fist' }], [l, { rh: [1.12, 0.66], rot: 0.05, bh: 0.5, lid: 0.1 }], [m(0.7), { rot: -0.04, smile: 1.3 }]]); const [x, y] = b.at(...b.p.rh); brush(x, y - 30, 0.16, 1.0); fist(b, 1, t); for (let i = 0; i < 3; i++) heart(210 + 60 * i, 560 - 70 * i + 14 * Math.sin(t * 4 + i), 26 + 8 * i); });
+    camera(1.14 + 0.05 * q, 540, 860, () => { LOOK.set('pip', t); actor('pip', t, [[l - 0.2, { ...PIP, rg: 'fist', rh: [1.25, 0.42] }], [l, { sq: 0.13, mw: 1.35, loud: 1.35, bh: 0.9, ba: 0.4, smile: -0.6, lh: [-0.75, 0.86], rh: [1.4, 0.62] }], [m(0.6), { rot: 0.07, lx: 0.8, ba: 0.6 }]], { held: (_b, _l, [x, y]) => ladle(x, y, 0.16 + 0.10 * Math.sin(t * 9), 0.95) }); puffs(700, 640, t, 4, 0.8); });
   }],
-  ['nobody', () => over(18) + 0.30, function nobodyWantsMe(t, q, s) { // the quiet one
+  ['toothbrush', () => L(19) - 0.14, function toothbrush(t, q, s) {
     const l = L(19), m = part(19);
-    camera(1.02 + 0.20 * ease(t, s, over(19) + 0.4), 540, 900, () => {
+    camera(1.10 + 0.04 * q, 540, 860, () => { LOOK.set('love', t); ribbon([[-120, 1150], [260, 1330], [540, 1120]], t, 20, 110); ghost(t, [[s - 0.2, { x: 540, y: 1150, lid: 0.3, smile: 0.9, lh: [-1.0, 0.1], rh: [0.6, 0.05], rg: 'fist' }], [l, { rh: [1.12, 0.66], rot: 0.05, bh: 0.5, lid: 0.1 }], [m(0.7), { rot: -0.04, smile: 1.3 }]], { held: (_b, _l, [x, y]) => brush(x + 20, y - 118, 0.16, 1.0) }); for (let i = 0; i < 3; i++) heart(210 + 60 * i, 560 - 70 * i + 14 * Math.sin(t * 4 + i), 26 + 8 * i); });
+  }],
+  ['nobody', () => over(19) + 0.30, function nobodyWantsMe(t, q, s) { // the quiet one
+    const l = L(20), m = part(20);
+    camera(1.02 + 0.20 * ease(t, s, over(20) + 0.4), 540, 900, () => {
       LOOK.set('alone', t); G.save(); G.globalAlpha = 0.20; poly([[430, -300], [650, -300], [1000, 1300], [80, 1300]], '#c9d4ff'); G.restore(); oval(540, 1230, 470, 80); G.fillStyle = '#6a55b8'; G.fill();
-      const b = ghost(t, [[s - 0.2, { x: 540, y: 1200, sq: -0.07, lid: 0.35, ly: -0.7, smile: -0.2, ba: 0.4, lh: [-0.55, 0.02], rh: [0.55, 0.02], rg: 'fist', lg: 'fist' }], [m(0.50), { lid: 0.55, ba: 0.65, smile: -0.7, sq: -0.10, lx: -0.3 }], [over(19) + 0.12, { lid: 0.98 }], [over(19) + 0.26, { lid: 0.40 }]]); const [x, y] = b.at(0.55, 0.02); brush(x + 10, y - 20, 0.9, 0.7); fist(b, 1, t);
+      ghost(t, [[s - 0.2, { x: 540, y: 1200, sq: -0.07, lid: 0.35, ly: -0.7, smile: -0.2, ba: 0.4, lh: [-0.55, 0.02], rh: [0.55, 0.02], rg: 'fist', lg: 'fist' }], [m(0.50), { lid: 0.55, ba: 0.65, smile: -0.7, sq: -0.10, lx: -0.3 }], [over(20) + 0.12, { lid: 0.98 }], [over(20) + 0.26, { lid: 0.40 }]], { held: (_b, _l, [x, y]) => brush(x + 66, y - 52, 0.9, 0.7) });
     });
   }],
-  ['sad', () => L(20) - 0.22, function sad(t, q) {
-    const l = L(20);
+  ['sad', () => L(21) - 0.22, function sad(t, q) {
+    const l = L(21);
     camera(1.22 + 0.06 * q, 540, 850, () => { LOOK.set('alone', t); actor('pip', t, [[l - 0.4, { ...PIP, lid: 0.2, ba: 0.45, smile: -0.4, lh: [-0.35, 0.18], rh: [0.35, 0.18] }], [l, { rot: 0.05, ba: 0.65, bh: 0.4, lx: 0.4 }]], { tear: 0.03 }); });
   }],
-  ['stay', () => L(21) - 0.12, function canStay(t, q, s) {
-    const l = L(21);
+  ['stay', () => L(22) - 0.12, function canStay(t, q, s) {
+    const l = L(22);
     camera(1.10 + 0.14 * q, 540, 850, () => { LOOK.set('love', t); rays(540, 860, t, '#ff8fb8', '#ff79a8'); ghost(t, [[s - 0.2, { x: 540, y: 1180, lid: 0.4, ba: 0.4, smile: -0.4 }], [l - 0.04, { sq: 0.12, lid: 0, bh: 0.9, ba: 0.3, smile: 1.4, ly: 0.4, lh: [-0.30, 0.05], rh: [0.30, 0.05], lg: 'fist', rg: 'fist' }]]); for (const s2 of [-1, 1]) heart(540 + s2 * 330, 620 + 20 * Math.sin(t * 6), 50); });
   }],
-  ['nope', () => L(22) - 0.03, function nope(t) {
-    const l = L(22);
+  ['nope', () => L(23) - 0.03, function nope(t) {
+    const l = L(23);
     camera(1.24, 540, 850, () => { LOOK.set('chop', t); actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.17, mw: 1.45, loud: 1.45, ba: -0.4, smile: -0.7, lh: [-1.3, 0.8], rh: [1.3, 0.8] }]]); }, 10, t);
   }],
-  ['apple', () => L(23) - 0.16, function apple(t, q, s) {
-    const l = L(23), m = part(23), yo = m(0.76);
-    camera(1.06 + 0.05 * q, 540, 850, () => { LOOK.set('green', t); const b = actor('milk', t, [[s - 0.2, { x: 540, ...FRONT, ...HIP, lid: 0.4 }], [l, { rot: -0.03, lid: 0.45 }], [m(0.32), { lh: [-1.50, 0.42], lg: 'open', lx: -0.7, rot: 0.03 }], [yo, { rh: [1.50, 0.42], rg: 'open', lx: 0.7, rot: -0.03 }]]);
-      const a = snap(t - m(0.32)), c = snap(t - yo); if (t > m(0.32)) { const [x, y] = b.at(-1.55, 0.50); G.save(); G.translate(x - 10, y - 60); G.scale(a, a); G.beginPath(); G.moveTo(0, -60); G.bezierCurveTo(60, -110, 130, -60, 112, 20); G.bezierCurveTo(96, 100, 40, 112, 0, 90); G.bezierCurveTo(-40, 112, -96, 100, -112, 20); G.bezierCurveTo(-130, -60, -60, -110, 0, -60); G.closePath(); G.fillStyle = '#e8303f'; G.fill(); line(LINE); G.beginPath(); G.moveTo(0, -60); G.quadraticCurveTo(4, -110, 26, -128); line(14); oval(56, -112, 36, 16, -0.4); G.fillStyle = '#3fb56b'; G.fill(); line(8); oval(-60, -16, 16, 30, 0.5); G.fillStyle = '#ff98a0'; G.fill(); G.restore(); }
-      if (t > yo) { const [x, y] = b.at(1.55, 0.50); G.save(); G.translate(x + 10, y - 60); G.scale(c, c); poly([[-104, -80], [104, -80], [80, 110], [-80, 110]], '#fff'); G.beginPath(); G.moveTo(-104, -80); G.lineTo(104, -80); G.lineTo(80, 110); G.lineTo(-80, 110); G.closePath(); line(LINE); box(-118, -104, 236, 40, 12, '#5cc4ff', LINE - 2); say('YOGURT', 0, 34, 52, '#3f8cff'); G.restore(); } });
+  ['apple', () => L(24) - 0.16, function apple(t, q, s) {
+    const l = L(24), m = part(24), one = m(0.26), two = m(0.68);
+    camera(1.06 + 0.05 * q, 540, 850, () => { LOOK.set('green', t); actor('milk', t, [[s - 0.2, { x: 540, ...FRONT, ...HIP, lid: 0.4 }], [l, { rot: -0.03, lid: 0.45 }], [one, { lh: [-1.55, 0.42], lg: 'fist', lx: -0.7, rot: 0.03 }], [two, { rh: [1.55, 0.42], rg: 'fist', lx: 0.7, rot: -0.03 }]], { held: (_b, a, c) => { if (t > one) fruit(a[0] - 6, a[1] - 92, snap(t - one)); if (t > two) yogurt(c[0] + 6, c[1] - 104, snap(t - two)); } }); });
   }],
-  ['protection', () => L(24) - 0.10, function protection(t, q) {
-    const l = L(24);
-    camera(1.20 + 0.06 * q, 540, 850, () => { LOOK.set('pip', t); actor('pip', t, [[l - 0.3, { ...PIP, lid: 0.2, lx: 0.8, lh: [-0.9, 0.15], rh: [0.9, 0.15] }], [l, { rot: 0.06, lid: 0.35, br: 1.0, lx: 0.5, smile: -0.1 }], [over(24) + 0.02, { lx: 0, lid: 0.1, bh: 0.4 }]]); });
-  }],
-  ['exactly', () => L(25) - 0.12, function exactly(t, q) {
+  ['protection', () => L(25) - 0.10, function protection(t, q) { // he has one of each in his hands, and thinks about it
     const l = L(25);
-    camera(1.20 + 0.08 * q, 540, 820, () => { LOOK.set('green', t); actor('milk', t, [[l - 0.3, { x: 540, ...FRONT, ...HIP, lid: 0.45, lx: -0.5 }], [l, { lx: 0, lid: 0.55, smile: 0.2 }], [over(25), { lidB: 0.45, smile: 0.6, rot: 0.04 }]]); });
+    camera(1.10 + 0.06 * q, 540, 850, () => { LOOK.set('pip', t); actor('pip', t, [[l - 0.3, { ...PIP, lid: 0.2, lx: -0.8, ly: 0.3, lh: [-1.45, 0.36], rh: [1.45, 0.36], lg: 'fist', rg: 'fist' }], [l, { rot: 0.06, lid: 0.35, br: 1.0, lx: 0.5, ly: 0, smile: -0.1 }], [over(25) + 0.02, { lx: 0, lid: 0.1, bh: 0.4 }]], { held: (_b, a, c) => { fruit(a[0] - 4, a[1] - 88, 0.92); yogurt(c[0] + 4, c[1] - 100, 0.92); } }); });
   }],
-  ['knock', () => over(25) + 0.42, function knock(t, q, s) { // three heads, one door
+  ['exactly', () => L(26) - 0.12, function exactly(t, q) {
+    const l = L(26);
+    camera(1.20 + 0.08 * q, 540, 820, () => { LOOK.set('green', t); actor('milk', t, [[l - 0.3, { x: 540, ...FRONT, ...HIP, lid: 0.45, lx: -0.5 }], [l, { lx: 0, lid: 0.55, smile: 0.2 }], [over(26), { lidB: 0.45, smile: 0.6, rot: 0.04 }]]); });
+  }],
+  ['knock', () => over(26) + 0.42, function knock(t, q, s) { // three heads, one door
     camera(0.96 + 0.04 * q, 560, 880, () => { LOOK.set('hall', t); const n = s + 0.24;
       place(230, 1210, 0.72, () => actor('milk', t, [[s - 0.2, { x: 540, ...FRONT, lid: 0.4, lx: 0.2, lh: [-1.1, 0.1], rh: [1.1, 0.1] }], [n + 0.10, { lx: 0.95, br: 0.8 }]]));
       ribbon([[590, 1040], [690, 1130], [800, 1000]], t, 12, 70); place(820, 1040, 0.66, () => ghost(t, [[s - 0.2, { x: 540, y: 1190, lid: 0.3, smile: 0.9, lx: -0.8 }], [n + 0.22, { lx: 0.95, lid: 0, bh: 0.9, smile: -0.6, sq: 0.08, lh: [-0.5, 0.10], rh: [0.5, 0.10] }]]));
-      place(540, 1240, 0.84, () => actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.35, lx: -0.4 }], [n + 0.05, { lx: 0.95, lid: 0, bh: 0.8, smile: -0.5, sq: 0.06, lh: [-1.0, 0.3], rh: [1.0, 0.3] }]])); });
+      place(540, 1240, 0.84, () => actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.35, lx: -0.4, lh: [-0.55, 0.10], rh: [0.55, 0.10] }], [n + 0.05, { lx: 0.95, lid: 0, bh: 0.8, smile: -0.5, sq: 0.06, lh: [-0.55, 0.14], rh: [0.55, 0.14] }]])); });
   }],
-  ['cousin', () => L(26) - 0.62, function cousin(t, q, s) { // he brought flowers
-    const l = L(26), m = part(26), open = ease(t, s, s + 0.35);
-    camera(1.0 + 0.12 * ease(t, s, over(26)), 540, 860, () => {
+  ['cousin', () => L(27) - 0.62, function cousin(t, q, s) { // he brought flowers
+    const l = L(27), m = part(27), open = ease(t, s, s + 0.35);
+    camera(1.0 + 0.12 * ease(t, s, over(27)), 540, 860, () => {
       LOOK.set('alone', t); poly([[200, 90], [880, 90], [880, 1180], [200, 1180]], '#ff5d73'); G.save(); G.globalAlpha = 0.5 * open; poly([[200, 1180], [880, 1180], [1560, 2400], [-480, 2400]], '#ff8f9c'); G.restore();
-      G.save(); G.beginPath(); G.rect(-200, 90, 1500, 2000); G.clip(); const b = actor('onion', t, [[s - 0.2, { x: 540, y: 1200, lid: 0.45, smile: 0.7, lh: [-1.0, 0.1], rh: [0.42, 0.16], rg: 'fist', br: 0.5 }], [l - 0.05, { smile: -0.1, lid: 0.35, lx: -0.5, ba: 0.2, rot: -0.03 }], [m(0.62), { lid: 0.10, bh: 0.6, ba: 0.4, smile: -0.5, rot: 0.04 }]]);
-      const [x, y] = b.at(...b.p.rh), droop = ease(t, m(0.60), m(0.80)); G.save(); G.translate(x, y); G.rotate(0.15 + 0.5 * droop); for (const [i, [a, c]] of [[-0.45, '#ffd84d'], [0, '#fff'], [0.45, '#5cc4ff']].entries()) { G.save(); G.rotate(a); G.beginPath(); G.moveTo(0, 0); G.lineTo(0, -150); line(22); line(9, '#3fb56b'); for (let j = 0; j < 6; j++) { oval(38 * Math.cos(j * 1.047), -175 + 38 * Math.sin(j * 1.047), 27, 27); G.fillStyle = c; G.fill(); line(7); } oval(0, -175, 22, 22); G.fillStyle = '#ff8f2b'; G.fill(); line(7); G.restore(); void i; } poly([[-80, -90], [80, -90], [16, 90], [-16, 90]], '#efc98f'); G.beginPath(); G.moveTo(-80, -90); G.lineTo(80, -90); G.lineTo(16, 90); G.lineTo(-16, 90); G.closePath(); line(LINE - 2); G.restore(); fist(b, 1, t); G.restore();
+      G.save(); G.beginPath(); G.rect(-200, 90, 1500, 1090); G.clip(); const droop = ease(t, m(0.60), m(0.80)); actor('onion', t, [[s - 0.2, { x: 510, y: 1200, lid: 0.45, smile: 0.7, lh: [-0.70, 0.16], rh: [0.52, 0.12], rg: 'fist', br: 0.5 }], [l - 0.05, { smile: -0.1, lid: 0.35, lx: -0.5, ba: 0.2, rot: -0.03 }], [m(0.62), { lid: 0.10, bh: 0.6, ba: 0.4, smile: -0.5, rot: 0.04 }]], { held: (_b, _l, [x, y]) => {
+      G.save(); G.translate(x, y); G.scale(0.86, 0.86); G.rotate(0.42 + 0.5 * droop); for (const [i, [a, c]] of [[-0.45, '#ffd84d'], [0, '#fff'], [0.45, '#5cc4ff']].entries()) { G.save(); G.rotate(a); G.beginPath(); G.moveTo(0, 0); G.lineTo(0, -150); line(22); line(9, '#3fb56b'); for (let j = 0; j < 6; j++) { oval(38 * Math.cos(j * 1.047), -175 + 38 * Math.sin(j * 1.047), 27, 27); G.fillStyle = c; G.fill(); line(7); } oval(0, -175, 22, 22); G.fillStyle = '#ff8f2b'; G.fill(); line(7); G.restore(); void i; } poly([[-80, -90], [80, -90], [16, 90], [-16, 90]], '#efc98f'); G.beginPath(); G.moveTo(-80, -90); G.lineTo(80, -90); G.lineTo(16, 90); G.lineTo(-16, 90); G.closePath(); line(LINE - 2); G.restore(); } }); G.restore();
       box(200, 90, 680, 1100, 0, null, LINE + 40); G.beginPath(); G.rect(200, 90, 680, 1100); line(34, '#fff3d6'); const w = mix(680, 90, open); poly([[200, 90], [200 + w, 90 + 50 * open], [200 + w, 1180 + 60 * open], [200, 1180]], '#a5552a'); G.beginPath(); G.moveTo(200, 90); G.lineTo(200 + w, 90 + 50 * open); G.lineTo(200 + w, 1180 + 60 * open); G.lineTo(200, 1180); G.closePath(); line(LINE);
     });
   }],
-  ['no', () => over(26) + 0.16, function no(t, q, s) { // and out he comes with the words
-    const l = L(27), e = over(27), go = ease(t, l + 0.25, e + 0.25);
+  ['no', () => over(27) + 0.16, function no(t, q, s) { // and out he comes with the words
+    const l = L(28), e = over(28), go = ease(t, l + 0.25, e + 0.25);
     camera(mix(1.18, 1.02, ease(t, l + 0.2, e + 0.3)), 540, 860, () => {
-      LOOK.set('pip', t); place(mix(540, 330, go), 1220, 1.0, () => actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.1, bh: 0.6, smile: -0.2, lh: [-0.95, 0.1], rh: [0.95, 0.1] }], [l - 0.05, { lid: 0.48, bh: 0, ba: -0.14, smile: -0.4 }], [e + 0.40, { lx: 0.95, lid: 0.3 }], [e + 1.05, { lx: 0, lid: 0.55 }], [e + 1.55, { lid: 0.99 }]]));
+      LOOK.set('pip', t); place(mix(540, 330, go), 1220, 1.0, () => actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.1, bh: 0.6, smile: -0.2, lh: [-1.15, 0.12], rh: [0.3, 0.3] }], [l - 0.05, { lid: 0.48, bh: 0, ba: -0.14, smile: -0.4 }], [e + 0.40, { lx: 0.95, lid: 0.3 }], [e + 1.05, { lx: 0, lid: 0.55 }], [e + 1.55, { lid: 0.99 }]], { armsBack: true }));
       if (go > 0.02) { const x = mix(560, 770, go), y = mix(1040, 940, go), px = mix(560, 350, go); ribbon([[px, 1030], [mix(px, x, 0.4), 1170], [x, y + 30]], t, 14, 20 + 76 * go); place(x, y + 80, 0.10 + 0.72 * go, () => ghost(t, [[s, { x: 540, y: 1190, lid: 0.3, smile: 1.1, lx: 0.4, lh: [-0.8, 0.1], rh: [1.2, 0.4] }], [e + 0.45, { rh: [1.30, 0.95], lid: 0.1, bh: 0.5 }], [e + 1.05, { lx: -0.9, lid: 0.4, rot: -0.12 }]], { ra: t > e + 0.45 ? 0.5 * Math.sin(t * 14) : 0 })); }
     });
   }],

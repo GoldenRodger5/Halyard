@@ -144,6 +144,14 @@
   "gap": 0.15
  },
  {
+  "who": "pip",
+  "say": "I'm cooking for them in an hour!",
+  "heat": 1.0,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.22
+ },
+ {
   "who": "garlic",
   "say": "I brought a toothbrush.",
   "heat": 0.6,

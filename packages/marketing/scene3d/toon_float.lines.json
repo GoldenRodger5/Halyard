@@ -145,6 +145,14 @@
  },
  {
   "who": "pip",
+  "say": "A chef checks everybody!",
+  "heat": 0.95,
+  "wpm": 180,
+  "db": 2,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
   "say": "Three thirty five. Day one is New Year's. So, December first!",
   "heat": 0.8,
   "wpm": 200,

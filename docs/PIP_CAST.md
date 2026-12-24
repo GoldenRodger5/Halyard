@@ -47,3 +47,6 @@ Anything the big hand holds goes through `inFist()`, so the thumb closes over it
 or Counter, 15 The Bread, 16 The Steak, 17 The Spot, 18 Too Salty (January 7).
 Best By stays on December 31, The Morning After on January 1, and The Spot the day
 before Too Salty. Each episode has to change something for Pip and pull to the next.
+
+Pip is hired as the family's cook at the end of Breakfast, so from Day 7 on Pip says it: Garlic,
+Sink or Float, The Banana, The Chili and Best By each have one "I'm the chef" line, drawn with the wooden spoon.
