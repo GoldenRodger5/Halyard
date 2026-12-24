@@ -1,4 +1,4 @@
-# Too Salty (January 5)
+# Too Salty (January 7)
 
 | Said or shown | Source |
 |---|---|

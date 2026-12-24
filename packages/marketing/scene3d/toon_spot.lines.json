@@ -112,6 +112,14 @@
   "gap": 1.15
  },
  {
+  "who": "pip",
+  "say": "You look great! I'm the chef tomorrow, and you're coming!",
+  "heat": 0.85,
+  "wpm": 190,
+  "db": 2,
+  "gap": 0.25
+ },
+ {
   "who": "brie",
   "say": "Darling. I also have a tiny spot.",
   "heat": 0.55,
@@ -201,10 +209,10 @@
  },
  {
   "who": "pip",
-  "say": "Absolutely not.",
+  "say": "We can just wave.",
   "heat": 0.45,
-  "wpm": 130,
-  "db": -2,
+  "wpm": 140,
+  "db": -1,
   "gap": 0.45
  }
 ]

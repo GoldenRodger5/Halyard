@@ -21,7 +21,7 @@
   "heat": 1.0,
   "wpm": 195,
   "db": 3,
-  "gap": 0.12
+  "gap": 0.3
  },
  {
   "who": "pip",
@@ -46,6 +46,22 @@
   "wpm": 215,
   "db": 3,
   "gap": 0.05
+ },
+ {
+  "who": "bread",
+  "say": "And who are you?",
+  "heat": 0.6,
+  "wpm": 165,
+  "db": 0,
+  "gap": 0.2
+ },
+ {
+  "who": "pip",
+  "say": "I'm the chef! I need you Thursday!",
+  "heat": 1.0,
+  "wpm": 195,
+  "db": 3,
+  "gap": 0.12
  },
  {
   "who": "bread",
@@ -85,7 +101,7 @@
   "heat": 0.85,
   "wpm": 200,
   "db": 2,
-  "gap": 0.1
+  "gap": 0.4
  },
  {
   "who": "bread",
@@ -201,9 +217,9 @@
  },
  {
   "who": "pip",
-  "say": "Absolutely not.",
-  "heat": 0.45,
-  "wpm": 130,
+  "say": "Go back to sleep.",
+  "heat": 0.4,
+  "wpm": 120,
   "db": -2,
   "gap": 0.6
  }

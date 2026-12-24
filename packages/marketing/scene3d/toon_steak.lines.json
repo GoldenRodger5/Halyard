@@ -8,6 +8,14 @@
   "gap": 0
  },
  {
+  "who": "pearl",
+  "say": "Pip's got the hat on again.",
+  "heat": 0.55,
+  "wpm": 165,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
   "who": "steak",
   "say": "That's not blood.",
   "heat": 0.6,
@@ -48,6 +56,14 @@
   "gap": 0.12
  },
  {
+  "who": "pip",
+  "say": "I'm the chef! I can't serve a crime!",
+  "heat": 1.0,
+  "wpm": 200,
+  "db": 3,
+  "gap": 0.5
+ },
+ {
   "who": "steak",
   "say": "It's water! And a, a protein!",
   "heat": 0.95,
@@ -85,7 +101,7 @@
   "heat": 1.05,
   "wpm": 190,
   "db": 3,
-  "gap": 0.06
+  "gap": 0.3
  },
  {
   "who": "pip",
@@ -173,7 +189,7 @@
   "heat": 0.95,
   "wpm": 205,
   "db": 3,
-  "gap": 0.2
+  "gap": 0.4
  },
  {
   "who": "burnt",
