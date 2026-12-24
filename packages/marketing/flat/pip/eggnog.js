@@ -446,7 +446,7 @@ const LIST = [
         [s - 0.2, { ...PIP, x, rot: -0.2, bh: 0.7, smile: 1.1, lh: [-1.2, 0.3], rh: [1.2, 0.3] }],
         [l, { rot: 0.06, sq: 0.13, mw: 1.4, loud: 1.3, lh: [-1.45, 0.95], rh: [1.30, 0.80], rg: 'fist' }],
         [m(0.50), { rot: -0.07, sq: 0.04, lx: 0.5 }], [m(0.80), { sq: 0.12, rot: 0.05 }],
-      ], { x, held: t < e + 0.10 && ((_b, _l, [hx, hy]) => list(hx + 112, hy, 0.12, 0.44, ['cheese', '12 EGGS'], 'BRUNCH', 0, 1)) });
+      ], { x, held: t < e + 0.10 && ((_b, _l, [hx, hy]) => list(hx + 26, hy - 172, 0.08, 0.66, ['cheese', '12 EGGS'], 'BRUNCH', 0, 1)) });
     }, 5 * (mouthOf(t, 'bruno') > 0.6), t);
     if (t > e + 0.10) { const k = snap(t - e - 0.10); G.fillStyle = 'rgba(29,16,41,.55)'; G.fillRect(0, 0, 1080, 1920); list(540, 860, -0.05, mix(1.9, 1.22, clamp(k, 0, 1.2)), ['cheese', 'ham', '12 EGGS'], 'XMAS BRUNCH', ease(t, e + 0.22, e + 0.55), 2); }
   }],
