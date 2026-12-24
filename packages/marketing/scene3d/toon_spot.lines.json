@@ -1,0 +1,210 @@
+[
+ {
+  "who": "pearl",
+  "say": "What is that on you?",
+  "heat": 0.65,
+  "wpm": 175,
+  "db": 0,
+  "gap": 0
+ },
+ {
+  "who": "cheddar",
+  "say": "What's what on me?",
+  "heat": 0.7,
+  "wpm": 180,
+  "db": 0,
+  "gap": 0.12
+ },
+ {
+  "who": "pearl",
+  "say": "Nobody panic.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.25
+ },
+ {
+  "who": "bruno",
+  "say": "He's got a spot!",
+  "heat": 1.15,
+  "wpm": 180,
+  "db": 5,
+  "gap": 0.03
+ },
+ {
+  "who": "cheddar",
+  "say": "Give it to me straight, doc.",
+  "heat": 0.6,
+  "wpm": 155,
+  "db": 0,
+  "gap": 0.6
+ },
+ {
+  "who": "pip",
+  "say": "I'm not a doctor. I'm an egg.",
+  "heat": 0.5,
+  "wpm": 165,
+  "db": 0,
+  "gap": 0.2
+ },
+ {
+  "who": "cheddar",
+  "say": "How long have I got?!",
+  "heat": 1.05,
+  "wpm": 195,
+  "db": 3,
+  "gap": 0.1
+ },
+ {
+  "who": "pip",
+  "say": "It's mold.",
+  "heat": 0.45,
+  "wpm": 110,
+  "db": -1,
+  "gap": 0.5
+ },
+ {
+  "who": "pearl",
+  "say": "Throw him out!",
+  "heat": 1.1,
+  "wpm": 190,
+  "db": 4,
+  "gap": 0.06
+ },
+ {
+  "who": "pip",
+  "say": "Wait! He's a hard cheese! It can't get very far into him!",
+  "heat": 1.0,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.04
+ },
+ {
+  "who": "cheddar",
+  "say": "I've been told I'm closed off.",
+  "heat": 0.5,
+  "wpm": 155,
+  "db": 0,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
+  "say": "We cut an inch around it. And an inch under.",
+  "heat": 0.65,
+  "wpm": 190,
+  "db": 0,
+  "gap": 0.15
+ },
+ {
+  "who": "cheddar",
+  "say": "An inch?! That's my good side!",
+  "heat": 1.05,
+  "wpm": 190,
+  "db": 3,
+  "gap": 0.06
+ },
+ {
+  "who": "cheddar",
+  "say": "Have I lost weight?",
+  "heat": 0.6,
+  "wpm": 150,
+  "db": 0,
+  "gap": 1.15
+ },
+ {
+  "who": "brie",
+  "say": "Darling. I also have a tiny spot.",
+  "heat": 0.55,
+  "wpm": 145,
+  "db": 0,
+  "gap": 0.75
+ },
+ {
+  "who": "pip",
+  "say": "You have to go.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.4
+ },
+ {
+  "who": "brie",
+  "say": "I'm made of mold!",
+  "heat": 1.0,
+  "wpm": 170,
+  "db": 3,
+  "gap": 0.1
+ },
+ {
+  "who": "pip",
+  "say": "That's your mold. This is somebody else's.",
+  "heat": 0.55,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0.15
+ },
+ {
+  "who": "brie",
+  "say": "It was one weekend.",
+  "heat": 0.45,
+  "wpm": 125,
+  "db": -1,
+  "gap": 0.85
+ },
+ {
+  "who": "pip",
+  "say": "You're soft! It goes deeper than we can see!",
+  "heat": 0.95,
+  "wpm": 200,
+  "db": 2,
+  "gap": 0.2
+ },
+ {
+  "who": "brie",
+  "say": "Tell people I moved to Paris.",
+  "heat": 0.5,
+  "wpm": 135,
+  "db": 0,
+  "gap": 0.6
+ },
+ {
+  "who": "pearl",
+  "say": "Pip? Is there something on me?",
+  "heat": 0.4,
+  "wpm": 135,
+  "db": -2,
+  "gap": 1.1
+ },
+ {
+  "who": "pip",
+  "say": "It's jam.",
+  "heat": 0.4,
+  "wpm": 110,
+  "db": -2,
+  "gap": 1.1
+ },
+ {
+  "who": "pearl",
+  "say": "Tell no one.",
+  "heat": 0.4,
+  "wpm": 120,
+  "db": -2,
+  "gap": 0.35
+ },
+ {
+  "who": "bluecheese",
+  "say": "Finally! My people! Group hug?",
+  "heat": 0.95,
+  "wpm": 155,
+  "db": 3,
+  "gap": 0.6
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2,
+  "gap": 0.45
+ }
+]

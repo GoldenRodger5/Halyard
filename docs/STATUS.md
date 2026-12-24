@@ -1,3 +1,56 @@
+## December 24: the December work is joined, and any agent can pick it up
+
+`staging` holds everything finished since December 22: the redesigned videos, the app kits, the skills and checks, the cartoon and 3D lanes, play-along films, app posts, the 3D phone, the drawn Pip films, and the diagnostic that has been live since December 12. `AGENTS.md` is the way in for Codex and others, `docs/QUALITY_BAR.md` is the bar, `docs/BRANCHES.md` is the branch model (§650).
+
+**Held on purpose:** `feature/publishing-controls` (the December 8 to 12 work: approval signing, typed publish results, measurement windows, the first RecipeFix campaign). It needs two production database changes and a worker release in a set order, described in `docs/production/`. Production posting and generation stay off.
+
+**Not proven:** a signed-in Codex making a film from start to finish, and `setup.sh` on Isaac's Mac.
+
+## December 23: an app's real screens on a 3D phone (branch `claude/project-thread-w8dvwu`, on top of PR 170, not merged)
+
+`mk app-phone` films real screens or a recording on a lit 3D phone with three.js, decision §640, how-to in `video-studio`. First sample: KinoLog, 7.5 seconds. Not tried on the owner's Mac. Next: the owner's verdict on the look.
+## December 23, afternoon: a test Pip in three dimensions (branch `claude/project-thread-27kqxl`)
+
+"The Pan", 16.9 s, one unbroken looping shot in the bold cartoon look (`packages/marketing/toon3d/README.md`, §650). The owner called it "incredible" on December 23. The Onion was then redrawn whole in the same style (69.6 s, `--film onion`, §651), and the owner liked it but found the opening and scene changes too fast, so it was calmed the same day (§652): plain cuts, a camera that only drifts, the drawn film's calmer timing. The owner then chose the drawn film for the series (December 23), so the last 3D pass, wider framing (§653), is in the code and checked on stills but was never drawn whole. Use depth where it lifts a film, not by default. The daily films do not depend on it.
+
+## December 23, midday: one Pip a day (branch `pip-learns-to-cook`)
+
+The owner wants a Pip every day from December 23 and posts them by hand after watching each one. Drawn as bold cartoons: The Onion, The Eggnog, Sink or Float, The Steak, The Bread, Fridge or Counter, The Banana, The Chili (`packages/marketing/flat/pip/`, words in `scene3d/toon_*.lines.json`, §633). All eight are drawn, with calmer camera work and a new Fridge or Counter ending (§634). Next: the owner judges days 3 to 8. Finished films and captions are handed over outside the repo. Next: The List and The Avocado.
+
+## December 23: The Onion is approved as Pip's baseline (branch `pip-learns-to-cook`)
+
+The owner approved the full cartoon Onion (`packages/marketing/flat/pip/onion.js`) as the baseline. Why it works is in the `animated-series` skill, `reference-the-onion.md`. A launch plan is with the owner: first post, order, caption, which Pips to remake (§631). Nothing is posted. Next: the owner's yes to the order, then the next Pip in the cartoon. `flat/pip/make.py` makes one in a single command, merged into `claude/project-thread-e4qy04` for Codex (§632).
+
+## December 23: Pip's animation and sound rebuilt, one scene drawn as proof (branch `pip-learns-to-cook`, not merged)
+
+The owner still saw an old look and called the sounds horrible. Bodies now act with the voices (`acting.py`), eyes, room and camera are new, and The Onion plays one finished CC0 song with real recordings (`foley.py`), decision §628. Only the first 11 seconds of The Onion are drawn this way. Next: the owner's verdict, then the whole Onion, then each other Pip needs a `TRACK`, `cues` and `COVER`.
+
+## December 22: one way in for every video, usable from Codex (branch `claude/project-thread-e4qy04`, not merged)
+
+Joins the app plan, play-along and 3D demo branches into one. `AGENTS.md` and `.agents/skills` let Codex find the skills (checked with codex-cli 0.179.0; on `main` it finds none). The `video-studio` skill picks the method and holds the checks: `check_film.py`, `check_voice.py`, `check_overlaps.py`, and a packet for a reviewer who has not seen the script. `new_show.py` starts a show with its own voices and music. `mk app-page` films a self-drawing page. `scene3d/setup.sh` installs the 3D and voice tools. First show made this way: `broken_letters_01.py`. The owner loved it and asked for other styles, other sound and Chatterbox: the skill now offers cut paper, 1930s ink and handmade clay besides glossy 3D (`packages/marketing/flat/README.md`), music from recorded public-domain instruments (`scene3d/band.py`) and a check that hears when two shows share a band (`check_sound.py`), decisions §611 to §613. The owner is tired of plucked strings, so `check_film.py` now fails them. Two more looks he asked for after that, felt and a quick 2D cartoon (§617), each with a sample. The `trend-scout` skill keeps a dated report of what works on TikTok and `check_film.py` warns when it is over ten days old (§621); a weekly scheduled task outside this repository writes it. Then he asked for these looks to be easy to make, better still posts and better music: `flat/new_film.py` and `flat/make.py` (§623), `mk app-post` with the `post-studio` skill (§622), and a shelf of twelve finished CC0 tracks (`scene3d/tracks.py`, §624). Still posts then learned to look like their own app: a `post` section in each kit, and covers compared across apps (§626), first used on seven apps. First uses: the cartoon and comic `life_story`, and three carousels kept outside this repository. Open: Q in the ink clip and U in the clay clip share a voice with two Pip characters recorded the same hour (`yank`, `peach`); change them if one of those looks becomes a show. Not proven: that a signed-in Codex makes a film of the same quality, and the setup on a Mac.
+
+## December 22: a marketing plan per app, and films the viewer plays along with (branch `claude/project-thread-h6uu9u`, not merged)
+
+`mk app-strategy` checks a written plan against the app's kit and each platform's limits, lays out a calendar that says what is still to be made, and moves the shares from recorded results. `mk app-play` makes films where rules knock words off a wall or a traveller climbs a ladder. Both were first run on Wordcrag: four films, two versions of its demo, two carousels, one image, and four weeks laid out. Method in the `app-strategist` and `app-brand` skills, decisions §595 to §599. The narrator can now be directed inside the script (`scene3d/voice.py`), after the owner heard the first films as monotone. Nothing is posted. Not proven: whether any of it performs, since no Wordcrag account exists yet. The plan itself lives outside this public repository.
+
+## December 22: RecipeFix demo film (branch `claude/project-thread-tfbx8y`, on top of `pip-learns-to-cook`, not merged)
+
+`mk app-film` cuts 3D shots with the recorded app, decisions §600 to §602. First use: a 35 second RecipeFix demo where a red pen edits a printed recipe as the app is tapped. The owner asked for a woman's voice, new sound and a better recipe: a second version (a typed banana bread card, one real recorded result) is finished with the ElevenLabs voice the owner picked and new music (§603 to §605). It now has scanned bananas and a recorded track, and a separate 45 second trailer exists (§606, §607); both wait for the owner's verdict. Not posted; it waits for the owner.
+
+December 23: a trailer and a feature demo were also made for the same app, outside the repo; the method is in the `app-brand` skill and §630. The owner has not judged them.
+
+## December 22: any app, and Pip episode 1 (branch `pip-learns-to-cook`, not merged)
+
+Halyard can now learn an app from its repository and make posts and films for it: `mk app-learn`, `app-check`, `app-record`, `app-demo`, `app-slides`, code in `packages/marketing/src/appkit/`, method in the `app-brand` skill, decisions §588 to §591. It has been run on Wordcrag, Supperkeep and RecipeFix: three carousels, three single posts, two demo films. Pip episode 1 is fully rendered from `scene3d/`; the owner loved it. Twelve more are written and staged, each with a facts file: `quick_01`, `quick_02`, `episode_02`, `short_01`, `short_04` and `star_01` to `star_07`. They are being voiced by `perform.py` and cut as roughs for the owner, who has set no running order and has to watch each one before a full render or a post. He has judged the first two (Sink or Float, The Spin Test): sped-up voices, plucked strings, a washed picture and an ending that read as a mistake. All four are fixed in code (§618 to §620) and those two are being redrawn. Next: his verdict on them, then a new score for each of the other ten (they still play the old plucked notes) and their roughs. The method is the `animated-series` skill, tried on a second world and character (`scene3d/sample_ledge.py`) and three finishes. Decisions §594, §608 to §610, §614, §615 and §618 to §620, voice setup in [PIP_VOICES.md](PIP_VOICES.md), scripts in [PIP_EPISODES.md](PIP_EPISODES.md). Nothing was posted, bought or merged. Not proven: how the voices sound to a person, and whether any of it performs. Brand kits for apps that are not public live outside this repository.
+
+## December 22: marketing team plan (proposed)
+
+The owner asked for an inventory and a full plan before building. [MARKETING_TEAM_PLAN_20261222.md](MARKETING_TEAM_PLAN_20261222.md) and [PIP_3D_SPEC.md](PIP_3D_SPEC.md), decision §587. Test apps: Wordcrag, Supperkeep, RecipeFix. Only a throwaway 3D test shot exists. Next: the owner's verdict on 3D Pip, then phase 1.
+
+## December 22: video look upgrade (branch, not merged)
+
+The story, quiz, recipe-change and card videos in `packages/render` were redesigned after rendering and critiquing the current output. Full findings, what changed and what is unproven: [VIDEO_LOOK_UPGRADE_20261222.md](VIDEO_LOOK_UPGRADE_20261222.md), decisions §581 to §586. No publication, spend, migration, account or guard change. Creative acceptance remains HOLD for the owner. Next: time the words to the real voice recording.
+
 ## December 7 final production release
 
 Qualified runtime**097a80c6471e33bd259be254eb5515ccd80d22ec**, tree5ce3938a8e769d5c57aa52b2aa5513d18c42dc7a, reached main through normal PR131/132 after capture guard review. All four permanent roles synchronize by contained fast-forward. Vercel**dpl_E2hmGGKdqiL7PfbSsysijUC2zctM READY** and actual health200 report exact097a80c/reachable DB/correct pooler; signin200 and anonymous root/floor/OAuth307 tosignin. Subsequent checkpoint changes are documentation only.

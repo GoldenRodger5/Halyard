@@ -1,0 +1,56 @@
+[
+ {
+  "who": "cook_life_story",
+  "say": "How hot is the oven?",
+  "heat": 0.5,
+  "wpm": 170,
+  "db": 1,
+  "gap": 0.3,
+  "show": "How HOT is the oven?"
+ },
+ {
+  "who": "recipe_life_story",
+  "say": "It was autumn. My grandmother had just left Gerald.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": -1,
+  "gap": 0.18,
+  "show": "It was autumn. My grandmother had just left GERALD."
+ },
+ {
+  "who": "cook_life_story",
+  "say": "Just a number!",
+  "heat": 0.95,
+  "wpm": 210,
+  "db": 4,
+  "gap": 0.05,
+  "show": "Just a NUMBER!"
+ },
+ {
+  "who": "recipe_life_story",
+  "say": "Gerald never did like butter.",
+  "heat": 0.45,
+  "wpm": 128,
+  "db": -1,
+  "gap": 0.3,
+  "show": "Gerald never did like butter."
+ },
+ {
+  "who": "cook_life_story",
+  "say": "Did she bake him at three fifty?",
+  "heat": 0.6,
+  "wpm": 185,
+  "db": 2,
+  "gap": 0.12,
+  "show": "Did she bake him at 350?"
+ },
+ {
+  "who": "recipe_life_story",
+  "say": "We don't talk about that.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": -3,
+  "gap": 0.55,
+  "show": "We don't talk about that."
+ }
+]

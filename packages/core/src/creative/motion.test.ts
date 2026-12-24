@@ -13,12 +13,15 @@ import {
   TRANSITIONS,
   VISUAL_LANGUAGES,
   languageFor,
+  languageForFormat,
+  LANGUAGE_FOR_FORMAT,
   motionDensity,
   motionFor,
   motionForPlan,
   type BeatMotion,
   type VisualLanguage,
 } from './motion.js';
+import { POST_FORMATS } from '../formats/catalog.js';
 
 const beat = (over: Partial<Parameters<typeof motionFor>[0]> = {}) =>
   motionFor({
@@ -302,5 +305,37 @@ describe('the expanded vocabulary is a vocabulary, not synonyms', () => {
         expect(TRANSITIONS).toContain(m.transitionOut);
       }
     }
+  });
+});
+
+/** §586. The worker passed one language for every format, so they all moved alike. */
+describe('formats speak different visual languages', () => {
+  it('covers every post format', () => {
+    expect(Object.keys(LANGUAGE_FOR_FORMAT).sort()).toEqual([...POST_FORMATS].sort());
+  });
+
+  it('gives the narrative formats different motion', () => {
+    const narrative = ['history', 'origin', 'tips', 'myth_fact', 'comparison', 'poll', 'behind'];
+    const signatures = narrative.map((id) =>
+      [1, 2]
+        .map((index) => {
+          const m = motionFor({
+            treatment: id,
+            role: 'detail',
+            emphasis: 'normal',
+            index,
+            total: 4,
+            hasMedia: false,
+            language: languageForFormat(id),
+          });
+          return `${m.entrance}/${m.camera}/${m.transitionOut}`;
+        })
+        .join('|'),
+    );
+    expect(new Set(signatures).size).toBe(narrative.length);
+  });
+
+  it('falls back rather than throwing on an unknown format', () => {
+    expect(languageForFormat('something_new')).toBe(DEFAULT_LANGUAGE);
   });
 });

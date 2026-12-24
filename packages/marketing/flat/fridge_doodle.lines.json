@@ -1,0 +1,47 @@
+[
+ {
+  "who": "fridge_doodle",
+  "say": "You were here five minutes ago.",
+  "heat": 0.5,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0.35,
+  "show": "You were here FIVE minutes ago."
+ },
+ {
+  "who": "guy_doodle",
+  "say": "Things change.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": -1,
+  "gap": 0.22,
+  "show": "Things change."
+ },
+ {
+  "who": "fridge_doodle",
+  "say": "Nothing changed. I have mustard.",
+  "heat": 0.6,
+  "wpm": 165,
+  "db": 1,
+  "gap": 0.12,
+  "show": "Nothing changed. I have MUSTARD."
+ },
+ {
+  "who": "guy_doodle",
+  "say": "How old is that cheese?",
+  "heat": 0.6,
+  "wpm": 180,
+  "db": 0,
+  "gap": 0.35,
+  "show": "How old is that cheese?"
+ },
+ {
+  "who": "fridge_doodle",
+  "say": "Older than your last relationship.",
+  "heat": 0.7,
+  "wpm": 170,
+  "db": 2,
+  "gap": 0.18,
+  "show": "Older than your last RELATIONSHIP."
+ }
+]

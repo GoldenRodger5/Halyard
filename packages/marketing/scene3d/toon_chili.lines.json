@@ -1,0 +1,226 @@
+[
+ {
+  "who": "pearl",
+  "say": "Who is that?!",
+  "heat": 0.9,
+  "wpm": 180,
+  "db": 2,
+  "gap": 0
+ },
+ {
+  "who": "bruno",
+  "say": "He's so hot.",
+  "heat": 0.7,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.1
+ },
+ {
+  "who": "chili",
+  "say": "I know.",
+  "heat": 0.5,
+  "wpm": 110,
+  "db": 0,
+  "gap": 0.2
+ },
+ {
+  "who": "pip",
+  "say": "He's a pepper!",
+  "heat": 1.0,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.05
+ },
+ {
+  "who": "chili",
+  "say": "Careful. I'm hot.",
+  "heat": 0.5,
+  "wpm": 130,
+  "db": 0,
+  "gap": 0.12
+ },
+ {
+  "who": "pip",
+  "say": "Yeah, yeah. Everybody says that.",
+  "heat": 0.6,
+  "wpm": 205,
+  "db": 0,
+  "gap": 0.08
+ },
+ {
+  "who": "pip",
+  "say": "A chef tastes everything.",
+  "heat": 0.65,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
+  "say": "See? That's not even",
+  "heat": 0.6,
+  "wpm": 190,
+  "db": 0,
+  "gap": 0.6
+ },
+ {
+  "who": "pip",
+  "say": "Water! Water! Water!",
+  "heat": 1.2,
+  "wpm": 215,
+  "db": 5,
+  "gap": 0.35
+ },
+ {
+  "who": "chili",
+  "say": "I did tell you.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": -1,
+  "gap": 0.1
+ },
+ {
+  "who": "water",
+  "say": "Hi! I'm barely going to help.",
+  "heat": 0.7,
+  "wpm": 185,
+  "db": 1,
+  "gap": 0.2
+ },
+ {
+  "who": "pip",
+  "say": "It's still burning!",
+  "heat": 1.15,
+  "wpm": 205,
+  "db": 5,
+  "gap": 0.15
+ },
+ {
+  "who": "water",
+  "say": "I said barely.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": -1,
+  "gap": 0.1
+ },
+ {
+  "who": "milk",
+  "say": "Step away from the water.",
+  "heat": 0.55,
+  "wpm": 150,
+  "db": 1,
+  "gap": 0.45
+ },
+ {
+  "who": "milk",
+  "say": "Skim, or whole?",
+  "heat": 0.5,
+  "wpm": 155,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "Does it matter?!",
+  "heat": 1.15,
+  "wpm": 205,
+  "db": 5,
+  "gap": 0.03
+ },
+ {
+  "who": "milk",
+  "say": "No, honey. They tested it.",
+  "heat": 0.45,
+  "wpm": 165,
+  "db": -1,
+  "gap": 0.08
+ },
+ {
+  "who": "pip",
+  "say": "Am I burned?",
+  "heat": 0.6,
+  "wpm": 150,
+  "db": 0,
+  "gap": 2.1
+ },
+ {
+  "who": "milk",
+  "say": "Nothing's burning. Your mouth has an alarm for heat.",
+  "heat": 0.55,
+  "wpm": 185,
+  "db": 0,
+  "gap": 0.12
+ },
+ {
+  "who": "milk",
+  "say": "And he just leans on it.",
+  "heat": 0.5,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0.12
+ },
+ {
+  "who": "chili",
+  "say": "I lean on everything.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.2
+ },
+ {
+  "who": "pip",
+  "say": "So he's not even hot?!",
+  "heat": 1.0,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.12
+ },
+ {
+  "who": "chili",
+  "say": "It's called charisma.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.12
+ },
+ {
+  "who": "shishito",
+  "say": "Relax. I'm way more chill than him.",
+  "heat": 0.5,
+  "wpm": 175,
+  "db": 0,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "Oh, thank goodness.",
+  "heat": 0.6,
+  "wpm": 165,
+  "db": 0,
+  "gap": 0.1
+ },
+ {
+  "who": "shishito",
+  "say": "Nine times out of ten.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": -1,
+  "gap": 0.55
+ },
+ {
+  "who": "chili",
+  "say": "Same time tomorrow?",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.8
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.7,
+  "wpm": 120,
+  "db": 0,
+  "gap": 0.45
+ }
+]

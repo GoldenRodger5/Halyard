@@ -130,7 +130,7 @@ export function captionStyle(brand: BrandTokens, backdrop: CaptionBackdrop): Cap
 
 // ── colour plumbing ────────────────────────────────────────────────────────
 
-function parseColor(input: string): { r: number; g: number; b: number } {
+export function parseColor(input: string): { r: number; g: number; b: number } {
   const value = input.trim();
 
   const hex = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value);

@@ -1,0 +1,282 @@
+[
+ {
+  "who": "coffee",
+  "say": "You look terrible.",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 0,
+  "gap": 0
+ },
+ {
+  "who": "pip",
+  "say": "I'm fine! I'm the chef!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3,
+  "gap": 0.25
+ },
+ {
+  "who": "bruno",
+  "say": "Pip? You're cooking your phone.",
+  "heat": 0.6,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "I'm up! I'm up!",
+  "heat": 0.95,
+  "wpm": 185,
+  "db": 3,
+  "gap": 0.3
+ },
+ {
+  "who": "coffee",
+  "say": "One sip. I'll take care of everything.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": -1,
+  "gap": 0.35
+ },
+ {
+  "who": "milk",
+  "say": "Careful, honey. He and I had a thing. Every morning.",
+  "heat": 0.45,
+  "wpm": 155,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "coffee",
+  "say": "You look good, Milk.",
+  "heat": 0.5,
+  "wpm": 130,
+  "db": -1,
+  "gap": 0.35
+ },
+ {
+  "who": "milk",
+  "say": "I look tired.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -1,
+  "gap": 0.4
+ },
+ {
+  "who": "pip",
+  "say": "Just give me the coffee!",
+  "heat": 1.05,
+  "wpm": 195,
+  "db": 4,
+  "gap": 0.2
+ },
+ {
+  "who": "pip",
+  "say": "I can hear colors!",
+  "heat": 1.1,
+  "wpm": 205,
+  "db": 4,
+  "gap": 1.7
+ },
+ {
+  "who": "pip",
+  "say": "Hot pancakes! Hot toast! Table six!",
+  "heat": 1.1,
+  "wpm": 210,
+  "db": 4,
+  "gap": 0.1
+ },
+ {
+  "who": "bruno",
+  "say": "We only have one table!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3,
+  "gap": 0.08
+ },
+ {
+  "who": "pip",
+  "say": "He gave me so much energy!",
+  "heat": 1.05,
+  "wpm": 200,
+  "db": 3,
+  "gap": 0.15
+ },
+ {
+  "who": "coffee",
+  "say": "No, I didn't.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -1,
+  "gap": 0.45
+ },
+ {
+  "who": "milk",
+  "say": "All day, your brain gets little notes that say, go to sleep.",
+  "heat": 0.5,
+  "wpm": 165,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "milk",
+  "say": "Coffee just sits in their chair.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "coffee",
+  "say": "Sorry. This seat's taken.",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 0,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "So I'm still tired?!",
+  "heat": 0.95,
+  "wpm": 185,
+  "db": 3,
+  "gap": 0.3
+ },
+ {
+  "who": "coffee",
+  "say": "Oh, very. It's piling up out there.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "And what happens when you leave?!",
+  "heat": 1.0,
+  "wpm": 195,
+  "db": 3,
+  "gap": 0.2
+ },
+ {
+  "who": "coffee",
+  "say": "Anyway. I should get going.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": -1,
+  "gap": 0.55
+ },
+ {
+  "who": "pip",
+  "say": "No! No, no, no!",
+  "heat": 1.1,
+  "wpm": 200,
+  "db": 4,
+  "gap": 0.1
+ },
+ {
+  "who": "bruno",
+  "say": "The chef is down!",
+  "heat": 1.05,
+  "wpm": 190,
+  "db": 4,
+  "gap": 2.6
+ },
+ {
+  "who": "pearl",
+  "say": "They want breakfast in five minutes!",
+  "heat": 0.9,
+  "wpm": 185,
+  "db": 2,
+  "gap": 0.12
+ },
+ {
+  "who": "bruno",
+  "say": "Milk! What do we do?!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3,
+  "gap": 0.12
+ },
+ {
+  "who": "milk",
+  "say": "I just give the advice, honey.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.4
+ },
+ {
+  "who": "milk",
+  "say": "Okay. Move over.",
+  "heat": 0.5,
+  "wpm": 135,
+  "db": 0,
+  "gap": 2.1
+ },
+ {
+  "who": "bruno",
+  "say": "Milk made cereal!",
+  "heat": 1.0,
+  "wpm": 185,
+  "db": 3,
+  "gap": 2.0
+ },
+ {
+  "who": "pearl",
+  "say": "That's just her, in a bowl.",
+  "heat": 0.5,
+  "wpm": 155,
+  "db": 0,
+  "gap": 0.25
+ },
+ {
+  "who": "milk",
+  "say": "I gave it everything I had.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": -1,
+  "gap": 0.45
+ },
+ {
+  "who": "pip",
+  "say": "I'm up! Did I miss breakfast?!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3,
+  "gap": 0.7
+ },
+ {
+  "who": "milk",
+  "say": "I covered for you. Even chefs sleep.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.45
+ },
+ {
+  "who": "bruno",
+  "say": "Pip? There's an old man in the sink.",
+  "heat": 0.7,
+  "wpm": 175,
+  "db": 1,
+  "gap": 0.6
+ },
+ {
+  "who": "gus",
+  "say": "Do you mind?",
+  "heat": 0.6,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.45
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2,
+  "gap": 0.6
+ }
+]

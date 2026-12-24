@@ -1,0 +1,234 @@
+[
+ {
+  "who": "bruno",
+  "say": "Don't answer it.",
+  "heat": 0.55,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0
+ },
+ {
+  "who": "pip",
+  "say": "I'm not going to answer it.",
+  "heat": 0.6,
+  "wpm": 190,
+  "db": 0,
+  "gap": 0.1
+ },
+ {
+  "who": "bruno",
+  "say": "What did you say?!",
+  "heat": 1.0,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.75
+ },
+ {
+  "who": "pip",
+  "say": "Hey.",
+  "heat": 0.4,
+  "wpm": 110,
+  "db": -1,
+  "gap": 0.25
+ },
+ {
+  "who": "garlic",
+  "say": "I'm outside.",
+  "heat": 0.45,
+  "wpm": 115,
+  "db": 0,
+  "gap": 0.45
+ },
+ {
+  "who": "pip",
+  "say": "How?!",
+  "heat": 1.05,
+  "wpm": 150,
+  "db": 4,
+  "gap": 0.05
+ },
+ {
+  "who": "garlic",
+  "say": "One night. You won't even know I was here.",
+  "heat": 0.5,
+  "wpm": 160,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "pearl",
+  "say": "Somebody had company.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0,
+  "gap": 1.9
+ },
+ {
+  "who": "pip",
+  "say": "I brushed! Twice!",
+  "heat": 1.05,
+  "wpm": 190,
+  "db": 3,
+  "gap": 0.06
+ },
+ {
+  "who": "milk",
+  "say": "Honey. He's not just in your mouth.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "Then where is he?!",
+  "heat": 1.0,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.08
+ },
+ {
+  "who": "milk",
+  "say": "He's in your blood.",
+  "heat": 0.45,
+  "wpm": 125,
+  "db": 0,
+  "gap": 0.4
+ },
+ {
+  "who": "garlic",
+  "say": "I love what you've done with the place.",
+  "heat": 0.7,
+  "wpm": 190,
+  "db": 0,
+  "gap": 0.6
+ },
+ {
+  "who": "pip",
+  "say": "So every time I breathe out...",
+  "heat": 0.6,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0.25
+ },
+ {
+  "who": "garlic",
+  "say": "You think of me.",
+  "heat": 0.5,
+  "wpm": 130,
+  "db": 0,
+  "gap": 0.05
+ },
+ {
+  "who": "bruno",
+  "say": "Then stop breathing!",
+  "heat": 1.1,
+  "wpm": 205,
+  "db": 4,
+  "gap": 0.1
+ },
+ {
+  "who": "pip",
+  "say": "How long is he staying?!",
+  "heat": 1.0,
+  "wpm": 210,
+  "db": 3,
+  "gap": 0.2
+ },
+ {
+  "who": "milk",
+  "say": "Up to a day. Until he's out of your blood.",
+  "heat": 0.6,
+  "wpm": 175,
+  "db": 0,
+  "gap": 0.15
+ },
+ {
+  "who": "pip",
+  "say": "I'm cooking for them in an hour!",
+  "heat": 1.0,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.22
+ },
+ {
+  "who": "garlic",
+  "say": "I brought a toothbrush.",
+  "heat": 0.6,
+  "wpm": 160,
+  "db": 0,
+  "gap": 0.65
+ },
+ {
+  "who": "garlic",
+  "say": "Everybody wants me at dinner. Nobody wants me after.",
+  "heat": 0.4,
+  "wpm": 120,
+  "db": -2,
+  "gap": 0.85
+ },
+ {
+  "who": "pip",
+  "say": "That's actually really sad.",
+  "heat": 0.45,
+  "wpm": 145,
+  "db": -1,
+  "gap": 0.45
+ },
+ {
+  "who": "garlic",
+  "say": "So I can stay?",
+  "heat": 0.65,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "No! No, no, no!",
+  "heat": 1.1,
+  "wpm": 150,
+  "db": 4,
+  "gap": 0.02
+ },
+ {
+  "who": "milk",
+  "say": "Next time, have a raw apple after. Or yogurt.",
+  "heat": 0.6,
+  "wpm": 185,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "Like protection?",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.2
+ },
+ {
+  "who": "milk",
+  "say": "Exactly like protection.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "onion",
+  "say": "You're seeing my cousin?",
+  "heat": 0.6,
+  "wpm": 135,
+  "db": 0,
+  "gap": 1.45
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2,
+  "gap": 0.55
+ }
+]

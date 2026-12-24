@@ -1,0 +1,15 @@
+{
+ "id": "broken_letters_clay",
+ "voices": {
+  "q": [
+   "bm_fable",
+   0.93
+  ],
+  "u": [
+   "bf_isabella",
+   1.0
+  ]
+ },
+ "music": "a pipe organ playing a soap opera, and a flexatone",
+ "style": "clay"
+}

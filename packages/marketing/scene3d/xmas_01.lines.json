@@ -1,0 +1,242 @@
+[
+ {
+  "who": "pip",
+  "say": "Guess who's on the guest list!",
+  "heat": 0.8,
+  "wpm": 200,
+  "db": 3,
+  "gap": 0
+ },
+ {
+  "who": "milk",
+  "say": "Honey. That's the ingredient list.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": -1,
+  "gap": 0.12
+ },
+ {
+  "who": "pip",
+  "say": "No, look! Six eggs!",
+  "heat": 0.95,
+  "wpm": 205,
+  "db": 2,
+  "gap": 0.02
+ },
+ {
+  "who": "milk",
+  "say": "And how many friends did you bring?",
+  "heat": 0.5,
+  "wpm": 185,
+  "db": -1,
+  "gap": 0.1
+ },
+ {
+  "who": "pip",
+  "say": "Five.",
+  "heat": 0.5,
+  "wpm": 110,
+  "db": -2,
+  "gap": 0.65
+ },
+ {
+  "who": "pip",
+  "say": "What do they want with six of us?!",
+  "heat": 1.05,
+  "wpm": 220,
+  "db": 4,
+  "gap": 0.3
+ },
+ {
+  "who": "milk",
+  "say": "It's eggnog. They crack you in a bowl. Raw.",
+  "heat": 0.5,
+  "wpm": 160,
+  "db": -1,
+  "gap": 0.12
+ },
+ {
+  "who": "bruno",
+  "say": "Is the bowl heated?",
+  "heat": 0.6,
+  "wpm": 165,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "sal",
+  "say": "Did somebody say raw?!",
+  "heat": 1.1,
+  "wpm": 190,
+  "db": 4,
+  "gap": 0.1
+ },
+ {
+  "who": "pip",
+  "say": "Who is that?!",
+  "heat": 1.1,
+  "wpm": 200,
+  "db": 4,
+  "gap": 0.05
+ },
+ {
+  "who": "milk",
+  "say": "Salmonella. Sometimes he comes in with the eggs.",
+  "heat": 0.5,
+  "wpm": 180,
+  "db": -1,
+  "gap": 0.12
+ },
+ {
+  "who": "sal",
+  "say": "I'm his plus one!",
+  "heat": 1.0,
+  "wpm": 200,
+  "db": 3,
+  "gap": 0.05
+ },
+ {
+  "who": "bourbon",
+  "say": "Relax, sweetheart. I kill everything.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.5
+ },
+ {
+  "who": "sal",
+  "say": "Ooh! Is that vanilla?",
+  "heat": 0.95,
+  "wpm": 180,
+  "db": 3,
+  "gap": 0.68
+ },
+ {
+  "who": "bourbon",
+  "say": "That has never happened before.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": -1,
+  "gap": 0.55
+ },
+ {
+  "who": "milk",
+  "say": "Sure, honey.",
+  "heat": 0.4,
+  "wpm": 120,
+  "db": -2,
+  "gap": 0.15
+ },
+ {
+  "who": "pip",
+  "say": "So the booze doesn't work?!",
+  "heat": 0.95,
+  "wpm": 215,
+  "db": 3,
+  "gap": 0.1
+ },
+ {
+  "who": "milk",
+  "say": "You can't count on it. You need heat! Stir it on the stove, to one sixty.",
+  "heat": 0.7,
+  "wpm": 195,
+  "db": 1,
+  "gap": 0.08
+ },
+ {
+  "who": "sal",
+  "say": "Is it hot in here, or is it just me?",
+  "heat": 0.75,
+  "wpm": 185,
+  "db": 1,
+  "gap": 0.42
+ },
+ {
+  "who": "pip",
+  "say": "It's just you.",
+  "heat": 0.4,
+  "wpm": 140,
+  "db": -1,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "Wait. Stir who on the stove?!",
+  "heat": 1.05,
+  "wpm": 205,
+  "db": 4,
+  "gap": 0.78
+ },
+ {
+  "who": "milk",
+  "say": "You, honey.",
+  "heat": 0.4,
+  "wpm": 120,
+  "db": -2,
+  "gap": 0.35
+ },
+ {
+  "who": "nog",
+  "say": "Sorry I'm late! I'm already pasteurized.",
+  "heat": 1.05,
+  "wpm": 185,
+  "db": 2,
+  "gap": 0.6
+ },
+ {
+  "who": "pip",
+  "say": "Already what?",
+  "heat": 0.7,
+  "wpm": 190,
+  "db": 1,
+  "gap": 0.06
+ },
+ {
+  "who": "nog",
+  "say": "They heated me before I got here.",
+  "heat": 0.95,
+  "wpm": 175,
+  "db": 0,
+  "gap": 0.08
+ },
+ {
+  "who": "pip",
+  "say": "So, nobody needs us?",
+  "heat": 0.6,
+  "wpm": 165,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "nog",
+  "say": "Nobody needs you.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": -1,
+  "gap": 0.18
+ },
+ {
+  "who": "pip",
+  "say": "That's the nicest thing anyone's ever said to me.",
+  "heat": 0.7,
+  "wpm": 175,
+  "db": 0,
+  "gap": 0.42
+ },
+ {
+  "who": "bruno",
+  "say": "Hey! We're on another list!",
+  "heat": 1.05,
+  "wpm": 205,
+  "db": 4,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2,
+  "gap": 1.95
+ }
+]

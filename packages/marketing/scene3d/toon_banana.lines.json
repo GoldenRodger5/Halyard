@@ -1,0 +1,218 @@
+[
+ {
+  "who": "baby",
+  "say": "When I grow up, I want to be a,",
+  "heat": 0.9,
+  "wpm": 190,
+  "db": 2,
+  "gap": 0
+ },
+ {
+  "who": "grown",
+  "say": "I have a mortgage.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.45
+ },
+ {
+  "who": "pip",
+  "say": "He was a baby! Ten seconds ago!",
+  "heat": 1.1,
+  "wpm": 215,
+  "db": 4,
+  "gap": 0.15
+ },
+ {
+  "who": "peach",
+  "say": "My knees!",
+  "heat": 1.0,
+  "wpm": 150,
+  "db": 3,
+  "gap": 0.1
+ },
+ {
+  "who": "pip",
+  "say": "Who's doing this?!",
+  "heat": 1.1,
+  "wpm": 205,
+  "db": 4,
+  "gap": 0.05
+ },
+ {
+  "who": "banana",
+  "say": "Heyyy.",
+  "heat": 0.45,
+  "wpm": 100,
+  "db": 0,
+  "gap": 0.45
+ },
+ {
+  "who": "pip",
+  "say": "What is that coming out of you?!",
+  "heat": 1.0,
+  "wpm": 215,
+  "db": 3,
+  "gap": 0.12
+ },
+ {
+  "who": "banana",
+  "say": "That's just my breath, bro.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.1
+ },
+ {
+  "who": "pip",
+  "say": "It's a gas! It's called ethylene!",
+  "heat": 0.95,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.06
+ },
+ {
+  "who": "pip",
+  "say": "And it tells fruit to ripen. Right now!",
+  "heat": 0.9,
+  "wpm": 205,
+  "db": 2,
+  "gap": 0.08
+ },
+ {
+  "who": "banana",
+  "say": "I just tell people to grow up.",
+  "heat": 0.45,
+  "wpm": 155,
+  "db": 0,
+  "gap": 0.15
+ },
+ {
+  "who": "peach",
+  "say": "I had dreams!",
+  "heat": 1.0,
+  "wpm": 165,
+  "db": 3,
+  "gap": 0.15
+ },
+ {
+  "who": "pip",
+  "say": "Out of the bowl! Out!",
+  "heat": 1.1,
+  "wpm": 215,
+  "db": 4,
+  "gap": 0.05
+ },
+ {
+  "who": "banana",
+  "say": "Cold, man.",
+  "heat": 0.4,
+  "wpm": 115,
+  "db": -1,
+  "gap": 0.25
+ },
+ {
+  "who": "rock",
+  "say": "I'm never going to be ready.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.75
+ },
+ {
+  "who": "pip",
+  "say": "But the tacos are in two days!",
+  "heat": 1.0,
+  "wpm": 210,
+  "db": 3,
+  "gap": 0.12
+ },
+ {
+  "who": "pip",
+  "say": "And I'm the chef!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3,
+  "gap": 0.12
+ },
+ {
+  "who": "pip",
+  "say": "Hey. Breath guy.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": -1,
+  "gap": 0.75
+ },
+ {
+  "who": "pip",
+  "say": "Get in the bag.",
+  "heat": 0.4,
+  "wpm": 150,
+  "db": -1,
+  "gap": 0.45
+ },
+ {
+  "who": "banana",
+  "say": "Is this a date?",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "rock",
+  "say": "I'm hard to get to know.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.4
+ },
+ {
+  "who": "banana",
+  "say": "Just breathe, bro.",
+  "heat": 0.4,
+  "wpm": 125,
+  "db": -1,
+  "gap": 0.15
+ },
+ {
+  "who": "rock",
+  "say": "I'm ready.",
+  "heat": 0.45,
+  "wpm": 110,
+  "db": 0,
+  "gap": 2.35
+ },
+ {
+  "who": "pip",
+  "say": "It worked!",
+  "heat": 1.0,
+  "wpm": 180,
+  "db": 3,
+  "gap": 0.1
+ },
+ {
+  "who": "banana",
+  "say": "I change people.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.2
+ },
+ {
+  "who": "banana",
+  "say": "You ever think about growing up?",
+  "heat": 0.45,
+  "wpm": 165,
+  "db": 0,
+  "gap": 0.45
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2,
+  "gap": 0.4
+ }
+]

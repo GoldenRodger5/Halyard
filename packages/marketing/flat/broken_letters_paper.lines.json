@@ -1,0 +1,47 @@
+[
+ {
+  "who": "q_paper",
+  "say": "It's over, you.",
+  "heat": 0.5,
+  "wpm": 165,
+  "db": 0,
+  "gap": 0.15,
+  "show": "It's over, U."
+ },
+ {
+  "who": "q_paper",
+  "say": "I met someone.",
+  "heat": 0.55,
+  "wpm": 150,
+  "db": -1,
+  "gap": 0.22,
+  "show": "I met someone."
+ },
+ {
+  "who": "u_paper",
+  "say": "Wait, who?!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 5,
+  "gap": 0.1,
+  "show": "Wait, who?!"
+ },
+ {
+  "who": "q_paper",
+  "say": "It's... qwerty.",
+  "heat": 0.45,
+  "wpm": 110,
+  "db": -2,
+  "gap": 0.3,
+  "show": "It's... qwerty."
+ },
+ {
+  "who": "u_paper",
+  "say": "That's a keyboard!",
+  "heat": 1.1,
+  "wpm": 200,
+  "db": 6,
+  "gap": 0.55,
+  "show": "That's a KEYBOARD!"
+ }
+]
