@@ -41,3 +41,5 @@ node shoot.mjs OUT --film onion --timing T.json --fps 60 --sub 4 --part 0/4    #
 ```
 
 The sound is the drawn film's own, copied across. Scenes stand side by side on one long counter and change on a plain cut. The first version whipped the camera between them and circled everybody; the owner found it too fast. Now the camera drifts at most a few degrees a second (`DRIFT`) and really travels only three times: into the onion, back out of it, and off the phone into bed. Keep it that way: a big move is only big when the rest is calm. Lettering hangs close to the camera (`HZ`): further away, the ink of the counter eats into it.
+
+Frame for the phone, not for the picture: people, hands and tears stay left of the button column (the right tenth, from the middle down) and above the bottom fifth. `ROOM` holds each shot's distance and shift; look at four moments of every shot before the final drawing.
