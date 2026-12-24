@@ -1,0 +1,258 @@
+[
+ {
+  "who": "bruno",
+  "say": "They want you for breakfast!",
+  "heat": 1.05,
+  "wpm": 205,
+  "db": 3.0,
+  "gap": 0
+ },
+ {
+  "who": "pip",
+  "say": "I know! I'm cooking it!",
+  "heat": 0.95,
+  "wpm": 195,
+  "db": 3.0,
+  "gap": 0.1
+ },
+ {
+  "who": "pearl",
+  "say": "Turn it over, sweetheart.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": 0.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "Pancakes. You need, one egg.",
+  "heat": 0.6,
+  "wpm": 150,
+  "db": 0.0,
+  "gap": 0.5
+ },
+ {
+  "who": "bruno",
+  "say": "That's you!",
+  "heat": 1.0,
+  "wpm": 185,
+  "db": 3.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "I'm the cook!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 0.08
+ },
+ {
+  "who": "milk",
+  "say": "Honey. You can be two things.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": 0.0,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
+  "say": "Okay! Any volunteers?",
+  "heat": 0.85,
+  "wpm": 185,
+  "db": 2.0,
+  "gap": 0.4
+ },
+ {
+  "who": "pearl",
+  "say": "I have a thing.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": 0.0,
+  "gap": 0.6
+ },
+ {
+  "who": "bruno",
+  "say": "I have a family!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 2.0,
+  "gap": 0.15
+ },
+ {
+  "who": "pip",
+  "say": "You're single!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 0.08
+ },
+ {
+  "who": "bruno",
+  "say": "I could meet someone!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 0.1
+ },
+ {
+  "who": "pip",
+  "say": "What does the egg even do in there?!",
+  "heat": 1.0,
+  "wpm": 205,
+  "db": 3.0,
+  "gap": 0.45
+ },
+ {
+  "who": "milk",
+  "say": "Holds everything together.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": 0.0,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
+  "say": "I have never held it together!",
+  "heat": 1.0,
+  "wpm": 195,
+  "db": 3.0,
+  "gap": 0.12
+ },
+ {
+  "who": "sauce",
+  "say": "I could do it.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -1.0,
+  "gap": 0.7
+ },
+ {
+  "who": "pip",
+  "say": "Who are you?",
+  "heat": 0.6,
+  "wpm": 170,
+  "db": 1.0,
+  "gap": 0.3
+ },
+ {
+  "who": "sauce",
+  "say": "I used to be an apple.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "What happened?!",
+  "heat": 0.9,
+  "wpm": 180,
+  "db": 2.0,
+  "gap": 0.3
+ },
+ {
+  "who": "sauce",
+  "say": "Everything.",
+  "heat": 0.45,
+  "wpm": 105,
+  "db": -2.0,
+  "gap": 0.45
+ },
+ {
+  "who": "milk",
+  "say": "A quarter cup of applesauce can stand in for one egg.",
+  "heat": 0.5,
+  "wpm": 160,
+  "db": 0.0,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "And it just works?!",
+  "heat": 0.95,
+  "wpm": 185,
+  "db": 2.0,
+  "gap": 0.2
+ },
+ {
+  "who": "sauce",
+  "say": "I already fell apart. Now I hold things together.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": -1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "Get in the bowl!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 0.35
+ },
+ {
+  "who": "bruno",
+  "say": "They're eating it!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 2.1
+ },
+ {
+  "who": "pearl",
+  "say": "They can't even tell!",
+  "heat": 0.85,
+  "wpm": 185,
+  "db": 1.0,
+  "gap": 0.12
+ },
+ {
+  "who": "milk",
+  "say": "A little sweeter. A little denser.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": 0.0,
+  "gap": 0.25
+ },
+ {
+  "who": "sauce",
+  "say": "I've been called worse.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": -1.0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "Same cook tomorrow. It says, cook!",
+  "heat": 0.95,
+  "wpm": 175,
+  "db": 3.0,
+  "gap": 0.7
+ },
+ {
+  "who": "bruno",
+  "say": "Who's texting you this late?",
+  "heat": 0.6,
+  "wpm": 175,
+  "db": 0.0,
+  "gap": 0.8
+ },
+ {
+  "who": "garlic",
+  "say": "Hey. You up?",
+  "heat": 0.5,
+  "wpm": 130,
+  "db": -1.0,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2.0,
+  "gap": 0.55
+ }
+]
