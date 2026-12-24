@@ -25,7 +25,7 @@ Copy how they work. Their jokes, poses and songs are used up.
 | "washed", "old" | Clean, bright color. No film glow, no soft tone curve |
 | "too long and too much" | Fewer shakes, calmer camera, clear story beats, one fact that lands with room after it |
 | Fake-looking food | Use a scanned or photographed one |
-| "why does it need a cloud?" | A joke rested on something never shown. Set up every word and object on screen |
+| A line nobody could follow ("I need a cloud") | The joke rested on something never shown. Set up every word and object on screen |
 | Too kiddy, too overdone | Adult humor, dry, in character. Nothing that can be read as a joke about race |
 | The ending cut too fast | Hold at least two seconds after the last word |
 
