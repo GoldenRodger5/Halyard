@@ -196,9 +196,9 @@ const LIST = [
     const l = L(33);
     camera(1.06, 540, 890, () => { LOOK.set('bath', t); box(712, 210, 66, 380, 30, '#b7c5de', LINE); G.beginPath(); G.moveTo(745, 250); G.quadraticCurveTo(745, 170, 840, 170); G.lineTo(1250, 170); line(90); line(62, '#b7c5de'); const y = 1215 + 14 * Math.sin(t * 3.2); actor('gus', t, [[s, { x: 480, y: 1290, floor: 9000, lid: 0.55, smile: 0.2, lx: 0.4, lh: [-1.35, 0.50], rh: [1.35, 0.50] }], [l, { lx: 0, lid: 0.35, br: 1, ba: -0.2 }], [over(33), { lid: 0.6 }]], { y }); duck(845, 1010, t, 0.9); for (let i = 0; i < 11; i++) { const x = 60 + i * 96, r = 62 + 18 * rnd(i); oval(x, 1100 + 14 * Math.sin(t * 2 + i), r, r * 0.8); G.fillStyle = '#fff'; G.fill(); line(LINE - 3, '#9fd4e6'); } box(-300, 1130, 1700, 1300, 0, '#eef2fa', LINE + 4); poly([[-300, 1138], [1400, 1138], [1400, 1190], [-300, 1190]], '#fff'); });
   }],
-  ['no', () => L(34) - 0.42, function no(t, q, s) {
+  ['no', () => L(34) - 0.42, function thisIsAKitchen(t, q, s) {
     const l = L(34), e = over(34);
-    camera(mix(1.20, 1.06, ease(t, l + 0.2, e + 0.9)), 540, 870, () => { LOOK.set('pip', t); actor('pip', t, [[s, { ...PIP, lid: 0.0, bh: 0.6, lx: 0.7, rh: [1.12, 0.32], rg: 'fist', lh: [-1.18, 0.12], lg: 'hip' }], [l - 0.05, { lid: 0.5, bh: 0, lx: 0, ba: -0.14 }], [e + 0.7, { lx: 0.8, lid: 0.3 }], [e + 1.5, { lx: 0, lid: 0.99 }]], { held: (_b, _l, r) => ladle(...r, 0.12, 0.85, 170) }); });
+    camera(mix(1.20, 1.06, ease(t, l + 0.2, e + 0.9)), 540, 870, () => { LOOK.set('pip', t); actor('pip', t, [[s, { ...PIP, lid: 0.0, bh: 0.6, lx: 0.7, rh: [1.12, 0.32], rg: 'fist', lh: [-1.18, 0.12], lg: 'hip' }], [l - 0.05, { lid: 0.45, bh: 0, lx: 0.6, ba: -0.14, smile: -0.3 }], [part(34)(0.40), { lx: 0, lh: [-1.40, 0.50], lg: 'open', rot: 0.04 }], [e + 0.25, { lh: [-1.18, 0.12], lg: 'hip', rot: 0 }], [e + 0.7, { lx: 0.8, lid: 0.3 }], [e + 1.5, { lx: 0, lid: 0.99 }]], { held: (_b, _l, r) => ladle(...r, 0.12, 0.85, 170) }); });
   }],
 ];
 roll(LIST);

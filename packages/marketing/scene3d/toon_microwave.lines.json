@@ -265,9 +265,9 @@
  },
  {
   "who": "pip",
-  "say": "Absolutely not.",
-  "heat": 0.45,
-  "wpm": 130,
+  "say": "Morning? I haven't had my night yet!",
+  "heat": 0.65,
+  "wpm": 170,
   "db": -2,
   "gap": 0.6
  }

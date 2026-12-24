@@ -193,10 +193,10 @@ const LIST = [
       gift(540, 1240, 1.45, lift, 'PIP', () => { const o = ease(t, l - 0.35, l - 0.1), w = 0.6 * mouthTalk(t); for (const d of [-1, 1]) { oval(d * 82, -400, 52, Math.max(4, 48 * o)); G.fillStyle = '#ffd84d'; G.fill(); line(LINE - 4); oval(d * 82, -400, 14, Math.max(2, 34 * o)); G.fillStyle = INK; G.fill(); } void w; }); G.restore();
       if (t > s + 0.35) for (let i = 0; i < 6; i++) { const u = clamp((t - s - 0.35) * 0.8 - i * 0.06); if (u > 0 && u < 1) { G.save(); G.globalAlpha = 0.7 * (1 - u); oval(240 + i * 120, 760 - 170 * u, 50 + 40 * u, 40 + 30 * u); G.fillStyle = '#b8aecb'; G.fill(); G.restore(); } } });
   }],
-  ['no', () => L(33) - 0.30, function no(t, q, s) {
+  ['no', () => L(33) - 0.30, function receipt(t, q, s) {
     const l = L(33), e = over(33);
     camera(mix(1.16, 1.02, ease(t, l + 0.2, e + 0.9)), 540, 870, () => { LOOK.set('pip', t); gift(850, 1300, 0.62, 0.35 + 0.1 * Math.sin(t * 5), 'PIP', () => { for (const d of [-1, 1]) { oval(d * 82, -400, 50, 40); G.fillStyle = '#ffd84d'; G.fill(); line(LINE - 4); oval(d * 82 - 18, -400, 14, 30); G.fillStyle = INK; G.fill(); } });
-      place(400, 1270, 1.0, () => actor('pip', t, [[s, { ...PIP, lid: 0.05, lx: 0.9, bh: 0.7, smile: -0.2, rh: [1.12, 0.32], rg: 'fist', lh: [-1.18, 0.12], lg: 'hip' }], [l - 0.05, { lid: 0.5, bh: 0, ba: -0.14, smile: -0.4, lx: 0 }], [e + 0.6, { lx: 0.9 }], [e + 1.3, { lx: 0, lid: 0.99 }], [e + 1.6, { lid: 0.5 }]], { held: (b, _l, r) => ladle(...r, 0.10, 0.85, 170) })); });
+      place(400, 1270, 1.0, () => actor('pip', t, [[s, { ...PIP, lid: 0.05, lx: 0.9, bh: 0.7, smile: -0.2, rh: [1.12, 0.32], rg: 'fist', lh: [-1.18, 0.12], lg: 'hip' }], [l - 0.05, { lid: 0.3, bh: 0.2, ba: 0.15, smile: -0.3, lx: 0.9, lh: [-1.35, 0.55], lg: 'open' }], [e + 0.6, { lx: 0, lid: 0.5, bh: 0, ba: -0.14, lh: [-1.18, 0.12], lg: 'hip' }], [e + 1.3, { lid: 0.99 }], [e + 1.6, { lid: 0.5, lx: 0.9 }]], { held: (b, _l, r) => ladle(...r, 0.10, 0.85, 170) })); });
   }],
 ];
 const mouthTalk = (t) => mouthOf(t, 'cake'); // eslint-disable-line no-undef

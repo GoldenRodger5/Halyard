@@ -152,10 +152,10 @@ const LIST = [
     camera(0.97, 555, 880, () => { LOOK.set('pip', t); for (const [x, y, k, c] of [[110, 1010, 0.8, '#ffd84d'], [960, 1030, 0.8, '#ff5d73'], [860, 1000, 0.62, '#5cc4ff']]) bag(x, y, k, c); [[230, 1010, 0.52], [420, 960, 0.46], [700, 965, 0.48], [900, 960, 0.44]].forEach(([x, y, k], i) => germ(x, y - 20 * Math.abs(Math.sin(t * 7 + i)), k, t, i));
       place(420, 1290, 0.96, () => actor('pip', t, [[s, { ...PIP, lid: 0.2, lx: 0, smile: -0.2 }], [l + 0.15, { lx: 0.95, lid: 0.05, bh: 0.6 }]])); place(845, 1330, 0.92, () => actor('sal', t, [[s, { x: 540, y: 1190, lid: 0.3, lx: -0.8, smile: 0.9, lh: [-1.5, 0.6], rh: [1.18, 0.12], rg: 'hip' }], [l, { rot: -0.08, bh: 0.5 }]])); });
   }],
-  ['no', () => over(25) + 0.18, function no(t, q, s) {
+  ['no', () => over(25) + 0.18, function checkout(t, q, s) {
     const l = L(26), e = over(26);
     camera(mix(1.06, 0.98, ease(t, l + 0.2, e + 0.9)), 540, 870, () => { LOOK.set('pip', t); const out = ease(t, l + 0.2, e + 0.9); [[170, 1060, 0.6], [330, 1000, 0.5], [760, 1000, 0.5], [930, 1060, 0.62]].forEach(([x, y, k], i) => germ(x, y + 260 * (1 - out) - 26 * Math.abs(Math.sin(t * 8 + i)), k, t, i, { lh: [-1.3, 0.95], rh: [1.3, 0.95] }));
-      place(540, 1250, 1.0, () => actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.1, bh: 0.6, lx: 0.8 }], [l - 0.05, { lid: 0.48, bh: 0, ba: -0.14, smile: -0.4, lx: 0, ...HIP }], [e + 0.7, { lx: -0.9 }], [e + 1.25, { lx: 0.9 }], [e + 1.8, { lx: 0, lid: 0.99 }]])); });
+      place(540, 1250, 1.0, () => actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.1, bh: 0.6, lx: 0.8 }], [l - 0.05, { lid: 0.48, bh: 0, ba: -0.14, smile: -0.4, lx: 0.6, ...HIP, rh: [1.35, 0.60], rg: 'point' }], [e + 0.25, { lx: 0, ...HIP }], [e + 0.7, { lx: -0.9 }], [e + 1.25, { lx: 0.9 }], [e + 1.8, { lx: 0, lid: 0.99 }]])); });
   }],
 ];
 roll(LIST);

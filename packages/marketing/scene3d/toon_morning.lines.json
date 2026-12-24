@@ -209,9 +209,9 @@
  },
  {
   "who": "pip",
-  "say": "Absolutely not.",
-  "heat": 0.45,
-  "wpm": 130,
+  "say": "Checkout was two hours ago.",
+  "heat": 0.5,
+  "wpm": 150,
   "db": -2,
   "gap": 0.45
  }

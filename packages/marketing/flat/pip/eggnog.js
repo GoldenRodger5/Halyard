@@ -450,13 +450,14 @@ const LIST = [
     }, 5 * (mouthOf(t, 'bruno') > 0.6), t);
     if (t > e + 0.10) { const k = snap(t - e - 0.10); G.fillStyle = 'rgba(29,16,41,.55)'; G.fillRect(0, 0, 1080, 1920); list(540, 860, -0.05, mix(1.9, 1.22, clamp(k, 0, 1.2)), ['cheese', 'ham', '12 EGGS'], 'XMAS BRUNCH', ease(t, e + 0.22, e + 0.55), 2); }
   }],
-  ['no', () => L(29) - 0.24, function absolutelyNot(t, q, s) {
+  ['no', () => L(29) - 0.24, function weMoved(t, q, s) {
     const l = L(29), e = over(29);
     camera(1.18 + 0.12 * ease(t, s, e), 540, 850, () => {
       room('green', t); confetti(t, s, 14);
       actor('pip', t, [
         [s - 0.2, { ...PIP, lid: 0.10, smile: 0.2, ly: 0.2, lh: [-0.95, 0.10], rh: [0.95, 0.10] }],
-        [l - 0.05, { lid: 0.46, ba: -0.12, smile: -0.35, sq: -0.02, ly: 0 }],
+        [l - 0.05, { lid: 0.46, ba: -0.12, smile: -0.35, sq: -0.02, ly: 0, lx: -0.8 }],
+        [part(29)(0.45), { lx: 0, rh: [1.35, 0.62], rg: 'open', rot: 0.05 }], [e + 0.25, { rh: [0.95, 0.10], rot: 0 }],
         [e + 0.50, { lid: 0.99, sq: -0.05 }], [e + 0.72, { lid: 0.46, lx: 0.9, sq: 0 }],
         [e + 1.35, { lx: 0 }],
       ]);

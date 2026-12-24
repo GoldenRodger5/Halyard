@@ -176,10 +176,10 @@ const LIST = [
       const w = mix(680, 90, open); G.beginPath(); G.moveTo(200, 90); G.lineTo(200 + w, 90 + 50 * open); G.lineTo(200 + w, 1220 + 60 * open); G.lineTo(200, 1220); G.closePath(); G.fillStyle = '#a5552a'; G.fill(); line(LINE);
     });
   }],
-  ['no', () => over(26) + 0.20, function no(t, q, s) {
+  ['no', () => over(26) + 0.20, function nobodyIsKissing(t, q, s) {
     const l = L(27), e = over(27), lean = ease(t, e + 0.35, e + 1.3);
     camera(mix(1.06, 0.98, ease(t, l, e + 0.6)), 585, 860, () => { LOOK.set('pip', t); confetti(t, s, 10);
-      place(430, 1220, 1.0, () => actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.1, bh: 0.6, lx: 0.8 }], [l - 0.05, { lid: 0.48, bh: 0, ba: -0.14, smile: -0.4, lx: 0, ...HIP }], [e + 0.7, { lx: 0.95, lid: 0.35 }], [e + 1.5, { rot: -0.10 * 1, lid: 0.6 }]]));
+      place(430, 1220, 1.0, () => actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.1, bh: 0.6, lx: 0.8 }], [l - 0.05, { lid: 0.48, bh: 0, ba: -0.14, smile: -0.4, lx: 0.4, lh: [-1.30, 0.72], rh: [1.30, 0.72], lg: 'open', rg: 'open', sq: 0.06 }], [e + 0.2, { lx: 0, sq: 0, ...HIP }], [e + 0.7, { lx: 0.95, lid: 0.35 }], [e + 1.5, { rot: -0.10 * 1, lid: 0.6 }]]));
       const b = { x: mix(1330, 905, lean) }; place(b.x, 1240, 1.05, () => actor('sal', t, [[s, { x: 540, y: 1190, rot: -0.16, lid: 0.99, smile: 0.2, kiss: 1, lh: [-1.5, 0.5], rh: [1.4, 0.4] }]], { sq: 0.04 * Math.sin(t * 9) }));
     });
   }],

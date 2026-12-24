@@ -6,5 +6,5 @@
  {"who": "GUEST", "say": "Everything, all at once.", "heat": 0.4, "wpm": 120, "db": -2.0, "gap": 0.6},
  {"who": "milk", "say": "Honey. The one fact, in words you could repeat.", "heat": 0.45, "wpm": 150, "db": 0.0, "gap": 0.3},
  {"who": "bruno", "say": "The next problem just walked in!", "heat": 0.95, "wpm": 195, "db": 2.0, "gap": 0.35},
- {"who": "pip", "say": "Absolutely not.", "heat": 0.5, "wpm": 130, "db": 0.0, "gap": 0.6}
+ {"who": "pip", "say": "The answer only this story could have!", "heat": 0.5, "wpm": 130, "db": 0.0, "gap": 0.6}
 ]
