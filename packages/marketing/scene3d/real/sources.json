@@ -299,6 +299,13 @@
    "page": "http://freemusicarchive.org/music/Breuss_Arrizabalaga_Quintet/Nfamoudou-Boudougou/03_-_breuss_arrizabalaga_quintet_-_zubaida",
    "licenceRead": "2026-12-24, as recorded in the Hugging Face data set benjamin-paine/free-music-archive-full (licence 30); the page itself was not reachable",
    "film": "toon_family, Who Drugged the Family?"
+  },
+  "beach": {
+   "title": "Beach",
+   "artist": "Loyalty Freak Music",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/MELODIES_WITH_A_BEAT",
+   "licenceRead": "2026-12-22"
   }
  },
  "textures": "Poly Haven, CC0 1.0: polyhaven.com/a/NAME"

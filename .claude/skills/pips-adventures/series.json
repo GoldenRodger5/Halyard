@@ -74,15 +74,6 @@
  ],
  "plan": [
   {
-   "day": 19,
-   "title": "Dinner for Forty",
-   "story": "Pip says yes to forty people before counting them, and makes one enormous pot. Sal moves into the warm middle of it.",
-   "lesson": "A big pot of soup cools too slowly. Split it into shallow containers, then the fridge.",
-   "moves": "Forty are coming on day 30. There's a date on the wall now.",
-   "guest": "The Big Pot, who has never been put down",
-   "source": "https://www.canr.msu.edu/news/cool_soup_safely_during_national_soup_month"
-  },
-  {
    "day": 20,
    "title": "The Substitute",
    "story": "The family brings home a carton marked EGG SUBSTITUTE. He's smooth, he comes already beaten, and he's here to fill in for Pip.",
@@ -530,6 +521,14 @@
    "look": "Potato who feels everything.",
    "voice": "Wise, no use",
    "next": ""
+  },
+  {
+   "id": "pot",
+   "name": "The Big Pot",
+   "role": "guest",
+   "look": "Red enamel stock pot, steaming, soup to the brim.",
+   "voice": "Big, proud, slow",
+   "next": "Could come back for the dinner on day 30."
   }
  ],
  "running_jokes": [
@@ -577,7 +576,8 @@
     10,
     11,
     13,
-    18
+    18,
+    19
    ],
    "rule": "Milk only, once an episode."
   },
@@ -613,7 +613,8 @@
     6,
     7,
     8,
-    11
+    11,
+    19
    ],
    "rule": "Good hook, six times already. Leave at least two episodes between them."
   },
@@ -630,7 +631,8 @@
    "joke": "\"You again?!\" to Sal",
    "used": [
     12,
-    14
+    14,
+    19
    ],
    "rule": "Next time Sal says it to Pip."
   },
@@ -662,17 +664,13 @@
     15,
     16,
     17,
-    18
+    18,
+    19
    ],
    "rule": "In every caption, never in the film. Day 30 adds: \"Also the chef.\""
   }
  ],
  "threads": [
-  {
-   "what": "Pip is an American egg who's never in the fridge, and day 14 says American eggs belong there.",
-   "do": "Make it a joke before viewers do. Milk, once: \"Break's over, honey. Back in the fridge.\"",
-   "by": "day 14"
-  },
   {
    "what": "Milk's date was December 31, and she's in nearly every episode after it.",
    "do": "Day 26, Into Cheese. Mention it lightly around day 18.",
@@ -704,9 +702,14 @@
    "by": "day 30"
   },
   {
-   "what": "Dinner for forty.",
+   "what": "Dinner for forty, on January 19 (the date is on the wall).",
    "do": "Set up on day 18. Days 19 to 30.",
    "by": "day 30"
+  },
+  {
+   "what": "The family bought an egg substitute as Pip's backup.",
+   "do": "Day 20, The Substitute. He hasn't spoken yet, so he needs a voice.",
+   "by": "day 20"
   }
  ],
  "rules": [
@@ -1333,6 +1336,37 @@
    "callbacks": "\"I'm staff\" from day 12.",
    "isaac": "",
    "fix": "Hands at 6 and 24 seconds. The caption says Day 14."
+  },
+  {
+   "day": 19,
+   "date": "2027-01-08",
+   "slug": "dinner-for-forty",
+   "title": "Dinner for Forty",
+   "season": 1,
+   "drawing": "forty",
+   "script": "toon_forty",
+   "status": "waiting for Isaac",
+   "want": "To cook for forty people and be the chef for it.",
+   "trouble": "Pip said yes before counting, proves it with one enormous pot, and the pot is still hot at bedtime. Sal moves into the warm middle.",
+   "turn": "Pip admits nobody does forty alone, the pot agrees, and the soup is split into shallow tubs.",
+   "lesson": "A big pot of soup cools too slowly. Split it into shallow containers, then the fridge.",
+   "why": "Deep food takes too long to cool, and warm is where germs grow.",
+   "moves_pip": "Nearer to chef: forty are coming on day 30, the date is on the wall, and Pip has learned to ask for help.",
+   "ends_on": "Bruno: \"A backup of you!\" and a carton marked EGG SUBSTITUTE slides in.",
+   "double_meanings": [
+    "\"You stop at twelve.\" (counting / a dozen eggs)",
+    "\"Too hot for the fridge.\" (vain / still hot)",
+    "\"I never cool off.\" (temper / soup)",
+    "\"I'm having forty over too!\"",
+    "\"I've never felt so cool.\""
+   ],
+   "jokes": [
+    "\"Nobody puts me down.\"",
+    "\"How do I start a family now?!\""
+   ],
+   "callbacks": "Sal's \"You again?!\", said to Pip. Milk: \"And eggs go in there too.\" pays the day-14 fridge thread.",
+   "isaac": "",
+   "fix": ""
   }
  ]
 }

@@ -1,6 +1,10 @@
 {
  "id": "pip",
  "voices": {
+  "pot": [
+   "am_fenrir",
+   0.92
+  ],
   "pip": [
    "af_heart",
    1.13
