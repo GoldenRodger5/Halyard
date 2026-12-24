@@ -1,0 +1,74 @@
+# Drawing, voices, timing, sound
+
+Everything here was learned on the first 18 films. Paths are from `packages/marketing`.
+
+## Read these before you draw
+
+- `flat/pip/breakfast.js`, the newest approved film. Whatever you need has probably been drawn: a fridge, a phone, a stove, a dinner table, a gift, a chart. Search the folder before drawing a prop.
+- `flat/pip/props.js`: the regulars and shared shapes. `flat/pip/xmas.js`: the big hand, the spoon, the sleeping family, the Christmas guests.
+- `python3 $PIP who NAME` says which file draws somebody. A guest from another film's file has to be copied into yours.
+
+## A scene
+
+```js
+['ask', () => L(3) - 0.16, function ask(t, q, s) { ... }]     // t film time, q 0 to 1 through the scene, s when it started
+```
+
+| You want | You write |
+| --- | --- |
+| When | `L(3)` line 3 starts, `over(3)` it ends, `part(3)(0.6)` 60% through it. Never a fixed second: voices move |
+| A camera | `camera(1.2, 540, 850, () => {...})`: zoom, and the point in the middle. 1.0 for two people, 1.2 for a face. A larger x moves things left |
+| A wall | `LOOK.set('gold', t)`. A new color each scene: pip, gold, green, plum, red, pink, sack, navy, stove, mint, night, hush. `rays()` after it for a shout |
+| Somebody | `actor('milk', t, [[time, pose], [time, change], ...])`. A change lands in five frames and stays |
+| Two people | `place(260, 1290, 0.86, () => actor(...))` and `place(820, 1290, 0.86, ...)`, with `lx: 0.7` and `lx: -0.7` so they look at each other |
+| A sign | `note(['two', 'lines'], t, when, x, y)`, or `box` with `say('words', x, y, size, color, 'Caveat')` |
+| Something held | `actor(..., { held: (b, left, right) => ladle(...right, 0.12, 0.85, 170) })` |
+| The big hand holding | `cook(x, y, angle, size, 'fist', { hold: inFist(x, y, angle, size, 1, () => {...}) })` |
+
+| Pose | What it does |
+| --- | --- |
+| `lid` | 0 wide open, 0.45 unimpressed, 1 shut |
+| `ba`, `bh` | brows: `ba` above zero is sad, below is angry. `bh` lifts them |
+| `lx`, `ly` | where they look, -1 to 1. Up is positive |
+| `lh`, `rh` | hands as [across, up]. Resting ±1.25, 0.3. In the air ±0.9, 0.85. Below ±1.0 across they cross the body |
+| `lg`, `rg` | `open`, `point`, `fist`, `hip` |
+| `sq` | a hit: 0.12 on a shouted line |
+| `mw`, `loud` | a wider, bigger mouth: 1.35 to shout |
+| `smile`, `rot`, `bend`, `x`, `y` | as they sound |
+
+Start poses from `PIP` (an egg on legs), `FRONT` (somebody without legs), `HIP` (hands on hips).
+
+**Rhythm:** one scene a line, about 30 in all, none much over 4 seconds. A close-up for a shout, two people for an argument, a slow push for the sad line. Change the pose when the thought changes, not on every word. The listener reacts too.
+
+**Traps**
+
+- A prop waiting off screen shows once the camera is wide. Start it further out.
+- Total zoom (yours × 0.86) under about 0.72 shows the edge of the wall.
+- Hands resting over the eyes between lines: move them down.
+- A character's label is cut off if it's wider than the body at that height.
+- `xmas.js` already has `round`, `bowTie`, `gift`, `count`. Give yours other names.
+- `LIGHTS` (Christmas) comes down after January 6. `DAY = (t) => ...` makes the window daytime.
+- Something that comes out of a box is clipped to the opening.
+
+## Words and time
+
+`lines.json`, one entry a line: `who`, `say`, `heat` (0.4 calm, 0.6 talk, 1.05 shouting), `wpm` (120 sad, 150 dry, 195 panic), `db` (+3 shout, -2 aside), `gap` (silence before it: 0.05 interrupts, 0.3 is a turn, 0.6 is a held beat).
+
+A flat film has the same three numbers everywhere. Put a quiet line beside every shout. The film adds a little air to every gap by itself (`calm=True`), so don't add it twice.
+
+## Voices
+
+- `make.py` records what's missing. To redo some: delete the wavs, change `heat` or `wpm` or the words (the same words come out the same), run it again. Two recorders at once at most: 5 GB each.
+- It fails on one-word lines ("What?"), so give it three words. "Cook" can come out rude, "Staph" as "Steph" (record "staff"). It sometimes adds "um" at the front: record again.
+- Read the "heard" column. Words under 0.92 right need another take.
+- Never speed up, slow down much or shift the pitch of a finished voice.
+
+**A new voice.** Add the id to `scene3d/voices/cast.json`: a Kokoro voice, a pitch near 1.0, and `"tired"` or `"smooth"` if they are never worked up. Pick one that no regular has, far in pitch from whoever they argue with. Then `$P scene3d/voices/make_refs.py ~/.halyard-models/kokoro-v1.0.onnx ~/.halyard-models/voices-v1.0.bin ID`, and put the first two entries in `scene3d/shows/pip.json` too.
+
+## Song
+
+One finished recording a film, real sounds only where the thing is seen, nothing made in code, **no plucked strings** (guitar, harp, pizzicato). `pip.py status` lists the free ones; `$P $PIP song ID` brings one in. In `toon_NAME.py` the song plays under the talk and stops dead for a joke, a sad line and the fact. For a song that isn't on the shelf, read its licence page first (CC0 only), then add it to `scene3d/music/shelf.json`.
+
+## Checks
+
+`make.py` ends with a list. FAIL is fixed. WARN gets a reason: slow pace, one long shot and few interruptions are normal for the calm cut the owner chose. Words right, about -14 LUFS, peak under -1 dB, no black frames, under 25 MB.

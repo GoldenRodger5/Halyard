@@ -22,6 +22,8 @@ export interface DemoCaption {
   to: number;
   text: string;
   hot?: string[];
+  /** Set the type size by hand, for the one line that has to stop a thumb. */
+  size?: number;
 }
 
 export interface AppDemoProps {
@@ -37,27 +39,31 @@ export interface AppDemoProps {
   end: { from: number; image: string; logo: string; line: string; url: string; name?: string; on: 'light' | 'dark' };
   audio: string | null;
   frames: number;
+  /** Where captions start, so they can clear a clock or score at the top of the app. */
+  captionTop?: number;
+  /** `spoken` sets a commentator's words smaller, in the accent face. `dare` is the large default. */
+  captionStyle?: 'dare' | 'spoken';
 }
 
 const ease = Easing.bezier(0.3, 0, 0.1, 1);
 
-const Fonts: React.FC<{ look: AppLook }> = ({ look }) => (
+export const Fonts: React.FC<{ look: AppLook }> = ({ look }) => (
   <style>{`
     @font-face{font-family:AppDisplay;src:url(${staticFile(look.display.file)});font-weight:100 900}
     @font-face{font-family:AppAccent;src:url(${staticFile(look.accent.file)});font-weight:100 900}
   `}</style>
 );
 
-export const Caption: React.FC<{ c: DemoCaption; look: AppLook; band: number | null }> = ({ c, look, band }) => {
+export const Caption: React.FC<{ c: DemoCaption; look: AppLook; band: number | null; top?: number; spoken?: boolean }> = ({ c, look, band, top = 200, spoken = false }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const words = c.text.split(' ');
   const hot = new Set((c.hot ?? []).map((w) => w.toLowerCase()));
   const longest = Math.max(...words.map((w) => w.length));
-  const size = (band && c.text.length > 26 ? 0.82 : 1) * (c.text.length <= 12 ? 168 : c.text.length <= 26 ? 128 : longest > 9 ? 96 : 108);
+  const size = c.size ?? (spoken ? 82 : (band && c.text.length > 26 ? 0.82 : 1) * (c.text.length <= 12 ? 168 : c.text.length <= 26 ? 128 : longest > 9 ? 96 : 108));
   const out = interpolate(f, [c.to - c.from - 5, c.to - c.from], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
-    <div style={{ position: 'absolute', left: 90, right: 90, ...(band ? { top: 120, height: band - 150, display: 'flex', alignItems: 'center', justifyContent: 'center' } : { top: 200 }), opacity: out, textAlign: 'center', textWrap: 'balance', fontFamily: 'AppDisplay', fontWeight: look.display.weight, fontSize: size, lineHeight: 1.02, letterSpacing: '-0.025em', color: look.paper, textShadow: '0 3px 30px rgba(4,8,28,.75), 0 2px 4px rgba(4,8,28,.6)' }}>
+    <div style={{ position: 'absolute', left: 90, right: 90, ...(band ? { top: 120, height: band - 150, display: 'flex', alignItems: 'center', justifyContent: 'center' } : { top }), opacity: out, textAlign: 'center', textWrap: 'balance', fontFamily: spoken ? 'AppAccent' : 'AppDisplay', fontWeight: spoken ? look.accent.weight : look.display.weight, fontSize: size, lineHeight: spoken ? 1.1 : 1.02, letterSpacing: spoken ? '-0.01em' : '-0.025em', color: look.paper, textShadow: '0 3px 30px rgba(4,8,28,.75), 0 2px 4px rgba(4,8,28,.6)' }}>
       <div>{words.map((w, i) => {
         const s = spring({ frame: f - i * 2, fps, config: { damping: 15, stiffness: 210, mass: 0.7 } });
         const isHot = hot.has(w.replace(/[.,!?]/g, '').toLowerCase());
@@ -72,7 +78,7 @@ export const Caption: React.FC<{ c: DemoCaption; look: AppLook; band: number | n
 };
 
 /** A fingertip: it presses, and the ring it leaves opens out. */
-const Tap: React.FC<{ x: number; y: number; colour: string }> = ({ x, y, colour }) => {
+export const Tap: React.FC<{ x: number; y: number; colour: string }> = ({ x, y, colour }) => {
   const f = useCurrentFrame();
   const press = interpolate(f, [0, 5, 9, 16], [0.4, 1, 0.82, 1.05], { extrapolateRight: 'clamp' });
   const gone = interpolate(f, [9, 18], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
@@ -86,9 +92,36 @@ const Tap: React.FC<{ x: number; y: number; colour: string }> = ({ x, y, colour 
   );
 };
 
-export const AppDemo: React.FC<AppDemoProps> = ({ look, footage, camera, captions, layout, taps, end, audio }) => {
+export const EndCard: React.FC<{ end: AppDemoProps['end']; look: AppLook }> = ({ end, look }) => {
   const f = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
+  if (f < end.from) return null;
+  const arrive = spring({ frame: f - end.from, fps, config: { damping: 200, stiffness: 90 } });
+  const [endGround, endInk] = end.on === 'dark' ? [look.ink, look.paper] : [look.paper, look.ink];
+  const drift = interpolate(f, [end.from, end.from + 90], [1.16, 1.07], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  return (
+    <AbsoluteFill style={{ opacity: interpolate(f, [end.from, end.from + 10], [0, 1], { extrapolateRight: 'clamp' }) }}>
+      <Img src={staticFile(end.image)} style={{ position: 'absolute', width, height, objectFit: 'cover', transform: `scale(${drift})` }} />
+      <AbsoluteFill style={{ background: `linear-gradient(180deg, ${endGround}00 20%, ${endGround}b8 58%, ${endGround}f2 100%)` }} />
+      <div style={{ position: 'absolute', left: 100, right: 100, top: 1010, textAlign: 'center', transform: `translateY(${(1 - arrive) * 60}px)`, opacity: arrive }}>
+        {end.name ? (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 30, fontFamily: 'AppDisplay', fontWeight: look.display.weight, fontSize: 104, color: endInk }}>
+            <Img src={staticFile(end.logo)} style={{ width: 132 }} />
+            {end.name}
+          </div>
+        ) : (
+          <Img src={staticFile(end.logo)} style={{ width: 640, display: 'inline-block' }} />
+        )}
+        <div style={{ marginTop: 44, fontFamily: 'AppAccent', fontStyle: look.accent.italic ? 'italic' : 'normal', fontWeight: look.accent.weight, fontSize: 64, lineHeight: 1.12, color: endInk }}>{end.line}</div>
+        <div style={{ marginTop: 30, fontFamily: 'AppDisplay', fontWeight: 600, fontSize: 40, letterSpacing: '0.02em', color: look.hot }}>{end.url}</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const AppDemo: React.FC<AppDemoProps> = ({ look, footage, camera, captions, layout, taps, end, audio, captionTop, captionStyle }) => {
+  const f = useCurrentFrame();
+  const { width, height } = useVideoConfig();
   const keys = camera.length > 1 ? camera : [{ frame: 0, x: 0.5, y: 0.5, zoom: 1 }, { frame: 1, x: 0.5, y: 0.5, zoom: 1 }];
   const at = keys.map((k) => k.frame);
   const opt = { extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const, easing: ease };
@@ -98,9 +131,6 @@ export const AppDemo: React.FC<AppDemoProps> = ({ look, footage, camera, caption
   const tall = (width * footage.height) / footage.width;
   const top = layout === 'above' ? height - tall : 0;
   const shot = Math.min(f, footage.frames - 1);
-  const arrive = spring({ frame: f - end.from, fps, config: { damping: 200, stiffness: 90 } });
-  const [endGround, endInk] = end.on === 'dark' ? [look.ink, look.paper] : [look.paper, look.ink];
-  const drift = interpolate(f, [end.from, end.from + 90], [1.16, 1.07], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
     <AbsoluteFill style={{ background: look.ink, overflow: 'hidden' }}>
       <Fonts look={look} />
@@ -117,30 +147,13 @@ export const AppDemo: React.FC<AppDemoProps> = ({ look, footage, camera, caption
           </div>
         </div>
       )}
-      {layout === 'over' && <AbsoluteFill style={{ background: `linear-gradient(180deg, ${look.ink}d9 0%, ${look.ink}99 18%, transparent 36%)`, opacity: f < end.from ? 1 : 0 }} />}
+      {layout === 'over' && <AbsoluteFill style={{ background: captionTop ? `linear-gradient(180deg, transparent ${captionTop - 60}px, ${look.ink}a6 ${captionTop + 20}px, ${look.ink}a6 ${captionTop + 150}px, transparent ${captionTop + 330}px)` : `linear-gradient(180deg, ${look.ink}d9 0%, ${look.ink}99 18%, transparent 36%)`, opacity: f < end.from ? 1 : 0 }} />}
       {captions.map((c) => (
         <Sequence key={c.from} from={c.from} durationInFrames={Math.max(1, c.to - c.from)} layout="none">
-          <Caption c={c} look={look} band={top || null} />
+          <Caption c={c} look={look} band={top || null} top={captionTop} spoken={captionStyle === 'spoken'} />
         </Sequence>
       ))}
-      {f >= end.from && (
-        <AbsoluteFill style={{ opacity: interpolate(f, [end.from, end.from + 10], [0, 1], { extrapolateRight: 'clamp' }) }}>
-          <Img src={staticFile(end.image)} style={{ position: 'absolute', width, height, objectFit: 'cover', transform: `scale(${drift})` }} />
-          <AbsoluteFill style={{ background: `linear-gradient(180deg, ${endGround}00 20%, ${endGround}b8 58%, ${endGround}f2 100%)` }} />
-          <div style={{ position: 'absolute', left: 100, right: 100, top: 1010, textAlign: 'center', transform: `translateY(${(1 - arrive) * 60}px)`, opacity: arrive }}>
-            {end.name ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 30, fontFamily: 'AppDisplay', fontWeight: look.display.weight, fontSize: 104, color: endInk }}>
-                <Img src={staticFile(end.logo)} style={{ width: 132 }} />
-                {end.name}
-              </div>
-            ) : (
-              <Img src={staticFile(end.logo)} style={{ width: 640, display: 'inline-block' }} />
-            )}
-            <div style={{ marginTop: 44, fontFamily: 'AppAccent', fontStyle: look.accent.italic ? 'italic' : 'normal', fontWeight: look.accent.weight, fontSize: 64, lineHeight: 1.12, color: endInk }}>{end.line}</div>
-            <div style={{ marginTop: 30, fontFamily: 'AppDisplay', fontWeight: 600, fontSize: 40, letterSpacing: '0.02em', color: look.hot }}>{end.url}</div>
-          </div>
-        </AbsoluteFill>
-      )}
+      <EndCard end={end} look={look} />
       {audio && <Audio src={staticFile(audio)} />}
     </AbsoluteFill>
   );

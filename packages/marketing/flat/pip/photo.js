@@ -68,7 +68,7 @@ window.LOOK = {
   limb(p) { const q = []; for (let i = 0; i <= 8; i++) { const u = i / 8, k = 1 - u; q.push([0, 1].map((j) => k * k * p[0][j] + 2 * k * u * p[1][j] + u * u * p[2][j])); } mark(q, 26, WHITE); mark(q, 15, BLACK); },
   hand(g) {
     const F = g === 'open' ? [[-0.6, 74], [-0.05, 82], [0.5, 72], [-1.5, 56]] : g === 'point' ? [[-0.1, 96], [-1.4, 46]] : [[-0.7, 40]];
-    for (const [a, l] of F) mark([[8, 0], [8 + l * 0.5 * Math.cos(a), l * 0.5 * Math.sin(a)], [8 + l * Math.cos(a), l * Math.sin(a)]], 30, WHITE), mark([[8, 0], [8 + l * 0.5 * Math.cos(a), l * 0.5 * Math.sin(a)], [8 + l * Math.cos(a), l * Math.sin(a)]], 17, BLACK);
+    for (const [a, l] of F) { mark([[8, 0], [8 + l * 0.5 * Math.cos(a), l * 0.5 * Math.sin(a)], [8 + l * Math.cos(a), l * Math.sin(a)]], 30, WHITE); mark([[8, 0], [8 + l * 0.5 * Math.cos(a), l * 0.5 * Math.sin(a)], [8 + l * Math.cos(a), l * Math.sin(a)]], 17, BLACK); }
     trace(ring(8, 0, 30, 28), true); fill(BLACK); mark(ring(8, 0, 33, 31), 7, WHITE, true);
   },
   shoe() { trace([[-24, 14], [-20, -22], [20, -20], [66, -4], [66, 14]], true); fill(BLACK); mark([[-24, 14], [-20, -22], [20, -20], [66, -4], [66, 14]], 7, WHITE, true); },

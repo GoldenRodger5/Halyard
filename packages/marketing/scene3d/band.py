@@ -27,6 +27,8 @@ INSTRUMENTS = {
     'upright piano': '**/Upright Piano, Knight/Sustains/*_vl2_*.wav',
     'bass recorder': '**/Baroque Bass Recorder/Staccato/*.wav',
     'ocarina': '**/Ocarina, Small/Staccato/*.wav',
+    'electric piano': '**/FM Piano/*_vl2.wav',
+    'chimes': '**/Tubular Bells 1/*_ff_*.wav',
     'organ': '**/Pipe Organ/Loud/*.wav',
     'organ pedals': '**/Pipe Organ/Loud Pedal/*.wav',
     # Pip's shelf. Nothing plucked: Isaac is tired of it.
@@ -98,12 +100,14 @@ class Band:
         return out
 
 
-def hit(name, vel=1.0, length=None):
+def hit(name, vel=1.0, length=None, tune=0.0):
     """A drum, a slapstick, a flexatone: anything with no note, by file name."""
     f = glob.glob(os.path.join(HOME, '**', name + '.wav'), recursive=True)
     if not f:
         raise SystemExit(f'no recording called {name} in {HOME}: run setup.sh')
     x = vel * load(f[0])
+    if tune:  # semitones, by playing it faster or slower
+        x = np.interp(np.arange(0, len(x) - 1, 2 ** (tune / 12)), np.arange(len(x)), x)
     if length:
         x = x[: int(length * SR)].copy()
         x[-2000:] *= np.linspace(1, 0, len(x[-2000:]))

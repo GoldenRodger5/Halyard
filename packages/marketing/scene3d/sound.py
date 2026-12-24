@@ -208,7 +208,9 @@ def main():
         louder = [n.get('db', 0) if isinstance(n, dict) else 0 for n in json.load(f)]
     for i, (at, _) in enumerate(ep.LINES):
         x = read(os.path.join(voices, f'{i:02d}.wav'))
-        mix.put('voice', at, x * 0.115 * 10 ** (louder[i] / 20) / (np.sqrt((x[np.abs(x) > 0.02] ** 2).mean()) + 1e-9))
+        # Lines start equal. `db` in the lines file, or LOUD in the episode, makes a shout a shout and an aside an aside.
+        level = 0.115 * 10 ** ((louder[i] + getattr(ep, 'LOUD', {}).get(i, 0)) / 20)
+        mix.put('voice', at, x * level / (np.sqrt((x[np.abs(x) > 0.02] ** 2).mean()) + 1e-9))
     kit = sys.modules[__name__]
     if hasattr(ep, 'BAND') and not hasattr(ep, 'TRACK'):  # recorded instruments, chosen by the film
         from grooves import Orchestra

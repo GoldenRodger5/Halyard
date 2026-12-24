@@ -1,0 +1,15 @@
+{
+ "id": "life_story",
+ "voices": {
+  "recipe": [
+   "af_bella",
+   0.92
+  ],
+  "cook": [
+   "am_michael",
+   1.1
+  ]
+ },
+ "music": "vibraphone waltz like an old film, a hi-hat pedal, a needle scratch",
+ "style": "doodle"
+}

@@ -11,6 +11,8 @@ ElevenLabs is available through Halyard. The owner wants it kept for lines that 
 
 ## Set up
 
+`packages/marketing/scene3d/setup.sh --acting` does all of this and tries one line. By hand:
+
 ```
 python3.11 -m venv VOICE
 VOICE/bin/pip install torch==2.6.0 torchaudio==2.6.0 chatterbox-tts==0.1.7 faster-whisper "setuptools<80"

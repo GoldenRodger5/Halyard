@@ -5,7 +5,8 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { cutOut } from './art.js';
-import { checkKit, contrast, loadKit, type AppKit } from './kit.js';
+import { planShots } from './film.js';
+import { checkKit, contrast, loadKit, type AppKit, says } from './kit.js';
 import { coloursIn, learnApp } from './learn.js';
 import { slideText } from './slides.js';
 
@@ -94,5 +95,35 @@ describe('art and copy', () => {
   });
   it('sends every written word on a slide to the copy checks', () => {
     expect(slideText({ layout: 'paper', title: 'a', heading: 'b', lines: [{ text: 'c', fix: 'd' }, { text: 'e', add: 'f' }], note: 'g' }).sort()).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g']);
+  });
+  describe('planShots', () => {
+    const rect = { x: 100, y: 400, width: 200, height: 50 };
+    const rec = { fps: 30, frames: 120, viewport: { width: 400, height: 800, scale: 2 }, events: [{ frame: 10, kind: 'mark' as const, name: 'sheet', rect }, { frame: 25, kind: 'tap' as const, rect }, { frame: 110, kind: 'tap' as const, rect }] };
+    it('moves the taps inside a phone shot onto the film clock', () => {
+      const [, phone] = planShots({ shots: [{ from: 0, to: 2 }, { from: 2, to: 4, phone: 'a.jpg', footage: 'sheet', lean: [{ at: 3, on: 'sheet', zoom: 1.2 }] }] }, rec);
+      expect(phone).toMatchObject({ kind: 'phone', from: 60, footageFrom: 10, taps: [{ frame: 75, x: 0.5, y: 425 / 800 }], camera: [{ frame: 90, x: 0.5, y: 425 / 800, zoom: 1.2 }] });
+    });
+    it('holds the recording still and moves the later taps by the wait', () => {
+      const [phone] = planShots({ shots: [{ from: 0, to: 4.5, phone: 'a.jpg', footage: 0, holds: [{ at: 2, for: 1 }] }] }, rec);
+      expect(phone).toMatchObject({ holds: [{ frame: 60, for: 30 }], taps: [{ frame: 25 }] });
+      const [late] = planShots({ shots: [{ from: 0, to: 5, phone: 'a.jpg', footage: 0, holds: [{ at: 2, for: 1 }] }] }, rec);
+      expect(late).toMatchObject({ taps: [{ frame: 25 }, { frame: 140 }] });
+    });
+    it('lets a 3D shot sit later than it was drawn, and rest on its last frame', () => {
+      const [scene] = planShots({ shots: [{ from: 4, to: 6, drawn: 2 }] }, rec, 100);
+      expect(scene).toEqual({ kind: 'scene', from: 120, to: 180, drawn: 60, last: 100 });
+    });
+    it('refuses a shot that runs past the recording', () => {
+      expect(() => planShots({ shots: [{ from: 0, to: 5, phone: 'a.jpg', footage: 0 }] }, rec)).toThrow(/needs 150 frames/);
+    });
+  });
+});
+
+describe('says', () => {
+  it('finds a word and its endings, not the letters inside another word', () => {
+    expect(says('Ask the AI.', 'AI')).toBe(true);
+    expect(says('Training on air', 'AI')).toBe(false);
+    expect(says('a diagnosis', 'diagnos')).toBe(true);
+    expect(says('Guilt-free cake', 'guilt-free')).toBe(true);
   });
 });

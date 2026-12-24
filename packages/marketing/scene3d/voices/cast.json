@@ -75,6 +75,30 @@
   "am_puck",
   1.34
  ],
+ "q_paper": [
+  "am_echo",
+  1.06
+ ],
+ "u_paper": [
+  "af_jessica",
+  1.04
+ ],
+ "q_ink": [
+  "am_onyx",
+  1.08
+ ],
+ "u_ink": [
+  "af_aoede",
+  0.94
+ ],
+ "q_clay": [
+  "bm_fable",
+  0.93
+ ],
+ "u_clay": [
+  "bf_isabella",
+  1.0
+ ],
  "oldbread": [
   "am_eric",
   0.82
@@ -223,5 +247,29 @@
   "am_michael",
   1.0,
   "tired"
+ ],
+ "butter_felt": [
+  "am_liam",
+  0.94
+ ],
+ "toast_felt": [
+  "af_sky",
+  1.06
+ ],
+ "fridge_doodle": [
+  "bf_alice",
+  0.9
+ ],
+ "guy_doodle": [
+  "am_eric",
+  1.06
+ ],
+ "recipe_life_story": [
+  "af_bella",
+  0.92
+ ],
+ "cook_life_story": [
+  "am_michael",
+  1.1
  ]
 }

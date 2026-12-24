@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A flat film</title>
+<!-- film.html?paper&broken_letters_paper&timing.js : a style, a film, and the timing made from its voices -->
+<style>
+  @font-face { font-family: Lilita; src: url(../scene3d/fonts/lilita-one.ttf); }
+  @font-face { font-family: Caveat; src: url(../scene3d/fonts/caveat-brush.ttf); }
+  body { margin: 0; background: #000 } canvas { display: block }
+</style>
+<body><canvas width="1080" height="1920"></canvas><script>
+  const [style, film, timing] = location.search.slice(1).split('&');
+  window.G = document.querySelector('canvas').getContext('2d');
+  const load = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(`no ${src}`)); document.head.append(s); });
+  window.ready = (async () => {
+    await Promise.all(['Lilita', 'Caveat'].map((f) => document.fonts.load(`40px ${f}`)));
+    for (const s of [timing, 'stage.js', `${style}.js`, `${film}.js`]) await load(s);
+  })();
+</script></body>

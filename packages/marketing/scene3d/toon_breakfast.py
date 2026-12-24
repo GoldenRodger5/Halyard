@@ -6,6 +6,8 @@ from drawn import film
 
 FPS = 24
 TITLE = 'Breakfast'
+SHOW, FACTS = 'pip', 'facts/pip-x4-breakfast.md'
+UNDERSTAND = ['Pip is cooking, and the recipe wants an egg', 'nobody will volunteer', 'a quarter cup of applesauce can stand in for one egg, because it holds things together too', 'Pip is hired']
 LINES, SHOTS, NOTES, END, cut, say = film('toon_breakfast', start=0.35, hold=2.6, calm=True)
 PUNCH = set()
 

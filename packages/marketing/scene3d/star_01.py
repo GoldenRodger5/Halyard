@@ -714,6 +714,14 @@ cut = Cut(say, start=0.45, beats={1.90: 0.10, 5.40: 0.40, 7.20: 1.75, 12.75: 0.1
     0.0, 0.22, 0.22, 0.25, 0.32, 0.22, 0.20, 0.10, 0.22, 0.12, 0.18, 0.18, 0.22, 0.20, 0.20, 0.32, 0.22, 0.20, 0.15, 0.28, 0.08, 0.20, 0.35, 0.20, 0.25, 0.26, 0.28, 0.30, 0.10])
 LINES, SHOTS, NOTES, END = cut.apply(LINES, SHOTS, NOTES, END)
 
+FACTS = 'facts/pip-st1-onion.md'
+UNDERSTAND = [
+    'Pip is an egg who keeps going back to an onion that makes him cry, and will not admit it',
+    'Cutting pops the cells, a gas comes out, and in your eye it turns into acid. Tears are there to wash it out',
+    'Putting the onion in the cold made it worse',
+    'What works tonight: a sharp knife and slow cuts',
+    'It ends with garlic writing to Pip at night, so there is a next problem',
+]
 TRACK, TRACK_FROM = 'sexy-time', 5.6  # the onion brought his own music, and it stops when the knife goes wrong
 
 

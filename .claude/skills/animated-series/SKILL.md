@@ -21,25 +21,27 @@ This is how Pip was made, written so it works for a different character, world a
 | **Glossy 3D** | Product shots, objects that must look real | The owner found it "old" for Pip, and it looks like the AI fruit dramas | `render.py EPISODE OUT --look glossy` |
 | **Pebbled 3D** | A softer, matte version of the same | As above | `render.py EPISODE OUT --look pebbled` |
 
-Drawn styles share one performance. `rig.js` holds bodies, poses and lips, a scene file (`onion-opening.js`) holds the acting, and a style file holds only how things are drawn, so one scene can be filmed in any of the three:
+Drawn styles share one performance. `rig.js` holds bodies, poses and lips, a scene file (`onion-opening.js`) holds the acting, and a style file holds only how things are drawn, so one scene can be filmed in any of the three (`PLATES` is only for `photo`):
 
 ```
-export CHROMIUM=/opt/pw-browsers/chromium NODE_PATH=$(npm root -g)     # and PLATES=DIR for photo
-node flat/pip/shoot.mjs onion-opening cartoon flat/pip/onion-opening.json OUT [--at 1.2,4.9]
+PLATES=DIR node flat/pip/shoot.mjs onion-opening cartoon flat/pip/onion-opening.json OUT [--at 1.2,4.9]
 ```
 
-**A whole drawn film** is two files now. Copy `flat/pip/steak.js` (scenes) with `scene3d/toon_steak.lines.json` and `toon_steak.py` (words and song). `flat/pip/props.js` has the regulars, shapes, notes and the fridge, and loads by itself when a scene file names it. The Onion is still the one to match, written out longer in `onion.js`. The words, gaps, beats and `cues` stay in a `scene3d` episode file, poses hang off lines (`L(4)`), and four commands make it:
+**A whole drawn film** is a scene file, `flat/pip/NAME.js`, with `scene3d/toon_NAME.lines.json` and `toon_NAME.py` (words, song, sounds). `flat/pip/props.js` has the regulars, shapes, notes and the fridge, and loads by itself when a scene file names it. **For Pip, use the `pips-adventures` skill: it starts the files for you.** The Onion is written out longer in `onion.js`. Poses hang off lines (`L(4)`).
 
 **Shake only on a big hit.** One short, small knock, gone in about a third of a second, a few times a film. `camera()` ignores a shake under 8 for this reason. The owner enjoyed the series and still found it "too long and too much", so do not raise it to add energy: use a pose, a cut or a face.
 
 **Balance the script.** A film has to do four jobs: people get to know Pip and the cast, something is at stake, it is funny, and one fact comes out of the characters' problem. The audience is adults and late teens. No look, costume or line may read as a joke about race, including skin-like colors on characters from different countries.
 
+One command makes the film, from `packages/marketing`:
+
 ```
-python scene3d/perform.py star_01 VOICES                     # act the lines
-python flat/pip/timing.py star_01 VOICES flat/pip/onion.json # when each is said
-node flat/pip/shoot.mjs onion cartoon flat/pip/onion.json OUT
-python scene3d/sound.py star_01 VOICES sound.wav             # then join with ffmpeg at 24 a second
+P=scene3d/.venv/bin/python
+$P flat/pip/make.py onion star_01 OUT --stills 1,9,20    a sheet of pictures. Look, fix the drawing, again
+$P flat/pip/make.py onion star_01 OUT                    the film, every check, and a packet for a fresh reviewer
 ```
+
+The first run acts the lines (`setup.sh --acting` once) and keeps them in `OUT/voice`. `--voices DIR` uses recorded ones: The Onion's are in `~/.halyard-models/studio/pip-the-onion/voices`, so it can be remade in about a minute. Do that first on a new machine and compare it with the finished film: it proves the tools before you draw anything. A new episode declares `FACTS`, `UNDERSTAND`, `TRACK` and `cues`, as `star_01.py` does.
 
 Lessons from it: brows use `ba` above zero for sad and below zero for angry. Keep hands off the eyes. A caption never outlives its picture. Give abstract things a face (the gas, the cells). Two characters who argue need voices far apart in pitch.
 
@@ -143,9 +145,13 @@ python finish.py episode_NN FINAL VOICE sound.wav episode.mp4
 
 Voices: `docs/PIP_VOICES.md` has the install, the licences and how to direct a line. The cast is in `scene3d/voices/cast.json`.
 
+Narrators are directed inside their lines file: see "Direct it" in the `voice-editor` skill.
+
 Setup for the pictures is in `docs/PIP_3D_SPEC.md`.
 
 ## 8. Criticise it as other people
+
+First the measured checks and the reviewer who has not seen the script: section 5 of the `video-studio` skill. Start a new show with `new_show.py`, which gives it its own voices and music.
 
 Look at a contact sheet of the whole film, two frames a second, as each of these, and write down one complaint from each:
 

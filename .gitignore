@@ -68,3 +68,8 @@ packages/marketing/experiments/video-tooling/*/__pycache__/
 
 # Python bytecode
 __pycache__/
+
+# The 3D lane's own Python, made by scene3d/setup.sh
+packages/marketing/scene3d/.venv/
+packages/marketing/scene3d/.venv-acting
+packages/marketing/flat/*.mouth.json

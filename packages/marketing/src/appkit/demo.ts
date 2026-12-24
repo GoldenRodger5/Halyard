@@ -10,6 +10,7 @@ import path from 'node:path';
 import { FPS, check, continuityChecks, humanTextProblems, openStudio, probe, renderVideo } from '../studio.js';
 import type { GateCheck } from '../copyGate.js';
 import { REPO_ROOT } from '../runContext.js';
+import { PYTHON } from './python.js';
 import { cutLogo } from './art.js';
 import { inRepo, loadKit } from './kit.js';
 import type { Recording } from './record.js';
@@ -30,11 +31,18 @@ export interface DemoScript {
     zoom?: number;
     /** Go right up to what the mark points at and stay until the next line. For showing a thing, not for reading a screen. */
     lean?: number;
+    /** No music under this line. */
+    hush?: boolean;
   }>;
   /** Put captions in a band above a light or busy app instead of over it. */
   layout?: 'over' | 'above';
   /** Show the fingertip. Leave it off when the app is typed into. */
   showTaps?: boolean;
+  /** Pixels from the top, when the app keeps a clock or score up there. */
+  captionTop?: number;
+  captionStyle?: 'dare' | 'spoken';
+  /** The last stretch ticks like a clock unless this is false. */
+  clock?: boolean;
   end: { on?: 'light' | 'dark'; image: string; line: string; voice?: string; seconds: number };
 }
 
@@ -100,8 +108,8 @@ export async function makeDemo(scriptFile: string, outDir: string): Promise<{ fi
   ];
   const marks = [...new Set(script.lines.map((l) => mark(l.at).frame))];
   const plan = path.join(s.dir, 'sound.json');
-  writeFileSync(plan, JSON.stringify({ fps: FPS, frames, end, marks, events: rec.events, voice }));
-  execFileSync(process.env.HALYARD_PYTHON || 'python3', [path.join(REPO_ROOT, 'packages/marketing/scene3d/demo_sound.py'), plan, path.join(s.pub, 'mix.wav')], { stdio: 'inherit' });
+  writeFileSync(plan, JSON.stringify({ fps: FPS, frames, end, marks, events: rec.events, voice, clock: script.clock, hush: script.lines.flatMap((l, i) => (l.hush ? [[starts[i]! / FPS, (starts[i + 1] ?? end) / FPS]] : [])) }));
+  execFileSync(PYTHON, [path.join(REPO_ROOT, 'packages/marketing/scene3d/demo_sound.py'), plan, path.join(s.pub, 'mix.wav')], { stdio: 'inherit' });
 
   const { look } = kit;
   mkdirSync(path.join(s.pub, 'app'), { recursive: true });
@@ -113,6 +121,8 @@ export async function makeDemo(scriptFile: string, outDir: string): Promise<{ fi
     camera,
     captions,
     layout: script.layout ?? 'over',
+    captionTop: script.captionTop,
+    captionStyle: script.captionStyle,
     taps: script.showTaps
       ? rec.events.flatMap((e) => (e.kind === 'tap' && e.rect ? [{ frame: e.frame, x: (e.rect.x + e.rect.width / 2) / rec.viewport.width, y: (e.rect.y + e.rect.height / 2) / rec.viewport.height }] : []))
       : [],

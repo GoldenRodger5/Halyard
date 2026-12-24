@@ -69,3 +69,34 @@ export async function cutOut(file: string, out: string, everywhere: boolean): Pr
   await sharp(data, { raw: { width: w, height: h, channels: 4 } }).png().toFile(out);
   return path.basename(out);
 }
+
+/** A soft bank of cloud that repeats sideways, so it can drift for as long as a film needs. */
+export async function mist(out: string, colour = '#dfe8ff'): Promise<void> {
+  const [w, h] = [720, 256];
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
+  const hash = (x: number, y: number, k: number) => {
+    const n = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453;
+    return n - Math.floor(n);
+  };
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const cloud = (u: number, v: number) => {
+    let sum = 0;
+    for (let k = 0, size = 5, gain = 0.5; k < 5; k++, size *= 2, gain *= 0.52) {
+      const [x, y] = [u * size, v * size * 0.55];
+      const [i, j] = [Math.floor(x), Math.floor(y)];
+      const [a, c] = [smooth(x - i), smooth(y - j)];
+      const at = (p: number, q: number) => hash(p % size, q, k);
+      sum += gain * ((at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - c) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * c);
+    }
+    return sum;
+  };
+  const px = Buffer.alloc(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const edge = Math.sin((Math.PI * y) / (h - 1)) ** 1.4;
+      const a = Math.max(0, Math.min(1, (cloud(x / w, y / h) * edge - 0.2) * 3));
+      px.set([r!, g!, b!, Math.round(a * 255)], (y * w + x) * 4);
+    }
+  }
+  await sharp(px, { raw: { width: w, height: h, channels: 4 } }).png().toFile(out);
+}

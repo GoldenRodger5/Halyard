@@ -2,7 +2,8 @@
 /* global G, W, H, KIND, trace, clamp, mix, ease, rnd, spring, hit */
 const INK = '#2a1030', LINE = 7;
 const SKIN = { pip: ['#ffcf9e', '#d98a63', '#fff0d2', '#8a3f2a'], onion: ['#c23a86', '#74195f', '#ff9ccb', '#3f7d2e'], sack: ['#f6ead0', '#bfa184', '#ffffff', '#37508c'] };
-let now = 0, scene = 'onion', cutAt = 0;
+let now = 0, scene = 'onion';
+const cutAt = 0;
 KIND.pip.er = 92; KIND.pip.gap = 88; KIND.pip.eye = 0.53; KIND.pip.mouth = 0.255;
 KIND.onion.er = 94; KIND.onion.gap = 98; KIND.onion.eye = 0.43; KIND.onion.mouth = 0.17;
 KIND.sack.er = 86; KIND.sack.gap = 84; KIND.sack.mouth = 0.29;

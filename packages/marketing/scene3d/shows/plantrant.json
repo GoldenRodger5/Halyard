@@ -1,0 +1,14 @@
+{
+ "id": "plantrant",
+ "voices": {
+  "narrator": [
+   "af_bella",
+   1.0
+  ],
+  "person": [
+   "af_heart",
+   1.0
+  ]
+ },
+ "music": "soft warm pad and celesta, or fire and nothing else"
+}
