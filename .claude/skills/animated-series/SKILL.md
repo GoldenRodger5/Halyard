@@ -27,7 +27,13 @@ Drawn styles share one performance. `rig.js` holds bodies, poses and lips, a sce
 PLATES=DIR node flat/pip/shoot.mjs onion-opening cartoon flat/pip/onion-opening.json OUT [--at 1.2,4.9]
 ```
 
-**A whole drawn film** is `onion.js`; copy it for the next one. The words, gaps, beats and `cues` stay in a `scene3d` episode file, and poses hang off lines (`L(4)`). One command makes it, from `packages/marketing`:
+**A whole drawn film** is a scene file, `flat/pip/NAME.js`, with `scene3d/toon_NAME.lines.json` and `toon_NAME.py` (words, song, sounds). `flat/pip/props.js` has the regulars, shapes, notes and the fridge, and loads by itself when a scene file names it. **For Pip, use the `pips-adventures` skill: it starts the files for you.** The Onion is written out longer in `onion.js`. Poses hang off lines (`L(4)`).
+
+**Shake only on a big hit.** One short, small knock, gone in about a third of a second, a few times a film. `camera()` ignores a shake under 8 for this reason. The owner enjoyed the series and still found it "too long and too much", so do not raise it to add energy: use a pose, a cut or a face.
+
+**Balance the script.** A film has to do four jobs: people get to know Pip and the cast, something is at stake, it is funny, and one fact comes out of the characters' problem. The audience is adults and late teens. No look, costume or line may read as a joke about race, including skin-like colors on characters from different countries.
+
+One command makes the film, from `packages/marketing`:
 
 ```
 P=scene3d/.venv/bin/python

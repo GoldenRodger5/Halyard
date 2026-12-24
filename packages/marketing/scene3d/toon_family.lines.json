@@ -1,0 +1,282 @@
+[
+ {
+  "who": "bruno",
+  "say": "Somebody drugged the family!",
+  "heat": 1.05,
+  "wpm": 195,
+  "db": 3.0,
+  "gap": 0.0
+ },
+ {
+  "who": "pip",
+  "say": "Nobody touch anything!",
+  "heat": 1.0,
+  "wpm": 200,
+  "db": 3.0,
+  "gap": 0.1
+ },
+ {
+  "who": "turkey",
+  "say": "It was me.",
+  "heat": 0.4,
+  "wpm": 100,
+  "db": 0.0,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "Wait, what?!",
+  "heat": 0.8,
+  "wpm": 150,
+  "db": 2.0,
+  "gap": 0.3
+ },
+ {
+  "who": "turkey",
+  "say": "One slice, and they're gone. Everybody knows.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": 0.0,
+  "gap": 0.25
+ },
+ {
+  "who": "pearl",
+  "say": "I always said Turkey was dangerous.",
+  "heat": 0.6,
+  "wpm": 165,
+  "db": 0.0,
+  "gap": 0.2
+ },
+ {
+  "who": "turkey",
+  "say": "It's called tryptophan, sweetheart.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": 0.0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "Is that real?!",
+  "heat": 0.9,
+  "wpm": 190,
+  "db": 2.0,
+  "gap": 0.12
+ },
+ {
+  "who": "milk",
+  "say": "It's real. It helps you sleep. And he's got it.",
+  "heat": 0.5,
+  "wpm": 160,
+  "db": 0.0,
+  "gap": 0.2
+ },
+ {
+  "who": "turkey",
+  "say": "Go on. Cuff me.",
+  "heat": 0.4,
+  "wpm": 115,
+  "db": 0.0,
+  "gap": 0.3
+ },
+ {
+  "who": "milk",
+  "say": "Turkey's got about as much as chicken.",
+  "heat": 0.5,
+  "wpm": 155,
+  "db": 0.0,
+  "gap": 0.35
+ },
+ {
+  "who": "turkey",
+  "say": "As who?",
+  "heat": 0.55,
+  "wpm": 130,
+  "db": 0.0,
+  "gap": 0.6
+ },
+ {
+  "who": "nugget",
+  "say": "Hey.",
+  "heat": 0.6,
+  "wpm": 120,
+  "db": 0.0,
+  "gap": 0.4
+ },
+ {
+  "who": "turkey",
+  "say": "So I'm not dangerous?",
+  "heat": 0.55,
+  "wpm": 145,
+  "db": -1.0,
+  "gap": 0.6
+ },
+ {
+  "who": "pip",
+  "say": "Sir, you're a sandwich.",
+  "heat": 0.5,
+  "wpm": 155,
+  "db": 0.0,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
+  "say": "Then who did it?!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 0.4
+ },
+ {
+  "who": "plate",
+  "say": "They said they were full.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -1.0,
+  "gap": 0.6
+ },
+ {
+  "who": "wine",
+  "say": "They always say that.",
+  "heat": 0.5,
+  "wpm": 135,
+  "db": -1.0,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
+  "say": "Second Plate. And Wine.",
+  "heat": 0.6,
+  "wpm": 150,
+  "db": 1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "plate",
+  "say": "We never drugged anybody. We just said, go on. It's Christmas.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": 0.0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "So it was the big dinner!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 0.25
+ },
+ {
+  "who": "wine",
+  "say": "And me, darling. Twice.",
+  "heat": 0.5,
+  "wpm": 135,
+  "db": 0.0,
+  "gap": 0.2
+ },
+ {
+  "who": "turkey",
+  "say": "All these years, I thought I was special.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2.0,
+  "gap": 0.8
+ },
+ {
+  "who": "pip",
+  "say": "They got up at five in the morning for you.",
+  "heat": 0.45,
+  "wpm": 155,
+  "db": -1.0,
+  "gap": 0.4
+ },
+ {
+  "who": "turkey",
+  "say": "They did rub my back.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2.0,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "Wait. If they're all asleep, who's at the stove?",
+  "heat": 0.6,
+  "wpm": 165,
+  "db": 1.0,
+  "gap": 0.6
+ },
+ {
+  "who": "milk",
+  "say": "Nobody.",
+  "heat": 0.45,
+  "wpm": 120,
+  "db": -1.0,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "I could be the chef.",
+  "heat": 0.6,
+  "wpm": 120,
+  "db": -1.0,
+  "gap": 0.5
+ },
+ {
+  "who": "milk",
+  "say": "Honey. You're the egg.",
+  "heat": 0.5,
+  "wpm": 130,
+  "db": 0.0,
+  "gap": 0.4
+ },
+ {
+  "who": "turkey",
+  "say": "You're putting me in a sandwich?",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 0.0,
+  "gap": 1.6
+ },
+ {
+  "who": "pip",
+  "say": "I'm making you special!",
+  "heat": 0.8,
+  "wpm": 170,
+  "db": 2.0,
+  "gap": 0.2
+ },
+ {
+  "who": "bruno",
+  "say": "One of them's awake!",
+  "heat": 1.0,
+  "wpm": 185,
+  "db": 3.0,
+  "gap": 0.6
+ },
+ {
+  "who": "pip",
+  "say": "They liked it! They want me for breakfast!",
+  "heat": 1.0,
+  "wpm": 195,
+  "db": 3.0,
+  "gap": 2.6
+ },
+ {
+  "who": "bruno",
+  "say": "They want you, for breakfast?",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0.0,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2.0,
+  "gap": 0.8
+ }
+]

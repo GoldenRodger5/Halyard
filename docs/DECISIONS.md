@@ -14690,3 +14690,40 @@ just under a minute.
 ## §630 · A trailer is cut to the music, a feature demo is cut to the voice
 
 Two films for one app were built the same way (one page with `seek(t)`, stepped frame by frame) but timed from opposite ends. The trailer starts every scene on a beat found in the recording, with the lines placed in the gaps, because its job is momentum. The demo takes its scene changes from the recorded words, read back by a speech recogniser, because its job is a joke landing on the thing being shown; a new voice take moves the picture without editing. An app written in Expo was filmed from its web export with the page's clock stepped one frame at a time, so the footage is the real app at an even speed. Rejected: one timing method for both, which made the trailer wait for sentences and the demo step on its punchlines. Numbers 600 to 626 are used on sibling branches.
+## §633 — One Pip a day, and a film is now two files
+
+The owner approved The Onion's post and asked for one Pip a day, with the next several made. Seven follow it: The Eggnog, Sink
+or Float, The Steak, The Bread, Fridge or Counter, The Banana, The Chili.
+
+**Chosen.** The Onion's shape, written once. `flat/pip/props.js` holds what every drawn film shares: the regulars, shapes,
+notes, the fridge, finding a line. A film is a scene file (`flat/pip/NAME.js`), a `toon_NAME.lines.json` (who, words, heat,
+silence before) and a short `toon_NAME.py` (song, recorded sounds). `drawn.py` turns those into what `timing.py`, `sound.py`
+and `perform.py` already read. Every scene starts from a spoken line, so a new take moves the drawing by itself.
+
+**Scripts rewritten, not converted.** The 3D versions explained first and joked second. Now a character is wrong about itself
+and the fact is what proves it: the steak confesses while explaining its colour, the bread thinks the fridge is a spa, the
+American egg learns that it has been naked. "Absolutely not." answers the last line of each one.
+
+**Music.** One CC0 song a film, all by Loyalty Freak Music, licences in `scene3d/real/sources.json`. Checked by a listening model
+for plucked strings, which the owner has ruled out. Sounds stay recorded, and only where the thing is seen.
+
+**Rejected.** Reusing the 3D recordings, because the voices were cast for other scripts. A shorter pipeline that reuses one set of
+poses, because repeated movement is the note the owner gives most.
+
+**Unproven.** Models checked the words and the loudness. Nobody but the owner has listened. No Pip has been posted.
+
+## §634 — Calmer Pips, and a British egg that cannot be misread
+
+**Shaking.** The owner liked the films and said the shaking was "too long and too much", with some allowed for emphasis. The cause was
+shared: every scene could ask `camera()` for a shake that lasted the whole shot, and every syllable knocked the body. Now a shake under
+8 is ignored, a bigger one is halved and dies within about a third of a second, and syllable hits are softer. Frame-to-frame jitter fell by
+40 to 60 percent in the six finished films. Rejected: removing shake altogether, because the owner wants it on the big moments.
+
+**Fridge or Counter.** The British egg was brown with dirty patches, had never been washed, and the white egg asked to touch him. That
+can read as a race joke, which the owner has ruled out. He is cream now with no patches, and the ending is about his coat: "Can I borrow
+it?" "It's attached." "Then I'm moving to London!" The fact is unchanged.
+
+**Sink or Float** lost two lines and about five seconds. **The Bread** and **Fridge or Counter** end on different last shots, because
+"Absolutely not." with the same pose had started to repeat.
+
+**Unproven.** Checked by frames, a speech recogniser and a loudness meter. The owner has not judged the new cuts. Nothing is posted.

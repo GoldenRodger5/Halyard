@@ -1,6 +1,9 @@
 ## December 23: an app's real screens on a 3D phone (branch `claude/project-thread-w8dvwu`, on top of PR 170, not merged)
 
 `mk app-phone` films real screens or a recording on a lit 3D phone with three.js, decision §640, how-to in `video-studio`. First sample: KinoLog, 7.5 seconds. Not tried on the owner's Mac. Next: the owner's verdict on the look.
+## December 23, midday: one Pip a day (branch `pip-learns-to-cook`)
+
+The owner wants a Pip every day from December 23 and posts them by hand after watching each one. Drawn as bold cartoons: The Onion, The Eggnog, Sink or Float, The Steak, The Bread, Fridge or Counter, The Banana, The Chili (`packages/marketing/flat/pip/`, words in `scene3d/toon_*.lines.json`, §633). All eight are drawn, with calmer camera work and a new Fridge or Counter ending (§634). Next: the owner judges days 3 to 8. Finished films and captions are handed over outside the repo. Next: The List and The Avocado.
 
 ## December 23: The Onion is approved as Pip's baseline (branch `pip-learns-to-cook`)
 

@@ -9,7 +9,9 @@ const G = document.querySelector('canvas').getContext('2d');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a, b, k) => a + (b - a) * k;
 const ease = (t, a, b) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };
-const snap = (q) => (q <= 0 ? 0 : 1 - Math.exp(-24 * q) * Math.cos(26 * q)); // there in three frames, a little too far, back
+let ZOOM = 1; // under 1 a film stands further back in every shot
+let PACE = 1; // a film can ask for softer moves: 0.6 takes five frames to arrive where 1 takes three
+const snap = (q) => (q <= 0 ? 0 : 1 - Math.exp(-24 * PACE * q) * Math.cos(26 * PACE * q)); // there in three frames, a little too far, back
 const spring = (q, amp, rate = 24, damp = 8) => (q <= 0 ? 0 : amp * Math.exp(-damp * q) * Math.sin(rate * q));
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -20,7 +22,7 @@ function mouthOf(t, who) {
 }
 /** Every strong syllable gives the body a hit. */
 const HITS = T.lines.flatMap((l) => l.m.flatMap((v, i) => (i && v > 0.4 && v >= l.m[i - 1] && v > (l.m[i + 1] ?? 0) ? [{ who: l.who, at: l.at + i / 24 - 0.05, v }] : [])));
-const hit = (t, who, amp) => HITS.reduce((s, h) => (h.who === who && t > h.at && t < h.at + 0.5 ? s + spring(t - h.at, h.v * amp, 22, 9) : s), 0);
+const hit = (t, who, amp) => HITS.reduce((s, h) => (h.who === who && t > h.at && t < h.at + 0.5 ? s + spring(t - h.at, h.v * amp, 18, 10) : s), 0);
 
 // ── Poses ─────────────────────────────────────────────────────────────────
 const REST = { x: 0, y: 0, rot: 0, bend: 0, sq: 0, lx: 0, ly: 0, lid: 0, lidB: 0, ba: 0, bh: 0, br: 0, smile: 0.3, mw: 1, wide: 1, tear: 0, sx: 0, lh: [-1.25, 0.3], rh: [1.25, 0.3], lg: 'open', rg: 'open', la: 0, ra: 0 };
@@ -43,8 +45,8 @@ function pose(t, keys) {
 
 // ── Bodies: a shape that bends, with places on it to pin a face ───────────
 const KIND = {
-  pip: { w: 235, h: 610, prof: (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)) * (1.10 - 0.36 * v) * 1.06, eye: 0.565, er: 78, gap: 76, mouth: 0.30 },
-  bruno: { w: 268, h: 650, prof: (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)) * (1.10 - 0.36 * v) * 1.06, eye: 0.60, er: 74, gap: 74, mouth: 0.36 },
+  pip: { w: 235, h: 610, prof: (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)) * (1.10 - 0.36 * v) * 1.06, eye: 0.565, er: 78, gap: 76, mouth: 0.30, feet: 1 },
+  bruno: { w: 268, h: 650, prof: (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)) * (1.10 - 0.36 * v) * 1.06, eye: 0.60, er: 74, gap: 74, mouth: 0.36, feet: 1 },
   onion: { w: 330, h: 640, prof: (v) => (v < 0.70 ? Math.pow(Math.max(0, 1 - Math.abs(v / 0.35 - 1) ** 2.3), 0.52) * (1 - 0.10 * v) + 0.0 : 0) || neck(v), eye: 0.445, er: 82, gap: 88, mouth: 0.20 },
   sack: { w: 255, h: 620, prof: (v) => (v < 0.80 ? 1 - 0.10 * Math.sin(v * 3.6) - 0.35 * Math.max(0, 0.05 - v) / 0.05 : v < 0.86 ? mix(0.98, 0.62, (v - 0.80) / 0.06) : mix(0.62, 0.92, (v - 0.86) / 0.14)), eye: 0.55, er: 72, gap: 72, mouth: 0.33 },
 };
@@ -87,13 +89,25 @@ function face(b, t) {
   look.mouth(R * (0.80 + 0.35 * Math.sin(t * 21)* open) * p.mw, open * R * 1.15, p.smile * R * 0.5, who, t);
   G.restore();
 }
-function arm(b, side, t) {
+/** `grab: { l: [x, y], r: [x, y] }` puts a hand on a spot in the scene instead of a spot on the body. */
+function reach(b, side) {
   const p = b.p, [u, v] = side < 0 ? p.lh : p.rh, g = side < 0 ? p.lg : p.rg, sv = b.who === 'onion' ? 0.32 : 0.40;
-  const from = b.at(side * Math.min(side > 0 && p.cut || 9, b.k.prof(sv)) * 0.93, sv), to = b.at(u, v), dx = to[0] - from[0], dy = to[1] - from[1], len = Math.hypot(dx, dy) || 1;
+  const from = b.at(side * Math.min(side > 0 && p.cut || 9, b.k.prof(sv)) * 0.93, sv), to = (side < 0 ? p.grab?.l : p.grab?.r) ?? b.at(u, v), dx = to[0] - from[0], dy = to[1] - from[1], len = Math.hypot(dx, dy) || 1;
   const sag = Math.max(20, 250 - len) * 0.55, el = [(from[0] + to[0]) / 2 + side * sag * 0.8 - dy / len * 10 * side, (from[1] + to[1]) / 2 + sag * 0.7];
-  LOOK.limb([from, el, to], t, side);
-  G.save(); G.translate(...to); G.rotate(Math.atan2(to[1] - el[1], to[0] - el[0]) + (side < 0 ? p.la : p.ra)); if (side < 0) G.scale(1, -1);
-  LOOK.hand(g, t); G.restore();
+  return { from, el, to, g, side, a: Math.atan2(to[1] - el[1], to[0] - el[0]) + (side < 0 ? p.la : p.ra) };
+}
+const handOf = (r, t) => { G.save(); G.translate(...r.to); G.rotate(r.a); if (r.side < 0) G.scale(1, -1); LOOK.hand(r.g, t); G.restore(); };
+function arm(b, side, t) { const r = reach(b, side); LOOK.limb([r.from, r.el, r.to], t, side); handOf(r, t); }
+/**
+ * Both arms and what they hold. `held(b, left, right)` draws the prop at the hands' own places, over the
+ * arms and under the fingers. Never draw a second LOOK.hand over a prop: that is a third hand.
+ */
+function arms(b, t) {
+  if (!b.p.held) { arm(b, -1, t); arm(b, 1, t); return; }
+  const l = reach(b, -1), r = reach(b, 1);
+  for (const x of [l, r]) LOOK.limb([x.from, x.el, x.to], t, x.side);
+  b.p.held(b, l.to, r.to);
+  handOf(l, t); handOf(r, t);
 }
 function legs(b, t) {
   for (const s of [-1, 1]) {
@@ -112,25 +126,27 @@ function fountains(b, t, amount) {
 }
 function actor(who, t, keys, opt = {}) {
   const p = { ...pose(t, keys), ...opt }, talking = mouthOf(t, who) > 0.05;
-  p.sq += hit(t, who, 0.13); p.ly += hit(t, who, 0.6); p.bh += 1.2 * Math.max(0, hit(t, who, 0.8));
+  p.sq += hit(t, who, 0.10); p.ly += hit(t, who, 0.6); p.bh += 1.2 * Math.max(0, hit(t, who, 0.8));
   p.rot += 0.012 * Math.sin(t * 5 + who.length) + (talking ? 0 : 0);
-  p.lh = [p.lh[0], p.lh[1] + hit(t, who, 0.16)]; p.rh = [p.rh[0], p.rh[1] + hit(t, who, 0.16)];
-  if (p.shake) { p.x += p.shake * Math.sin(t * 71); }
+  p.lh = [p.lh[0], p.lh[1] + hit(t, who, 0.11)]; p.rh = [p.rh[0], p.rh[1] + hit(t, who, 0.11)];
+  if (p.shake) { p.x += 0.3 * p.shake * Math.sin(t * 71); }
   const b = body(who, p);
-  if ((who === 'pip' || who === 'bruno') && !p.seated) legs(b, t);
-  if (p.armsBack) { arm(b, -1, t); arm(b, 1, t); }
+  if (KIND[who].feet && !p.seated) legs(b, t);
+  if (p.armsBack) arms(b, t);
   LOOK.body(b, t);
   if (who === 'pip') LOOK.band(b, t);
   face(b, t);
+  LOOK.over?.[who]?.(b, t); // what a film dresses them in
   fountains(b, t, p.tear);
-  if (!p.armsBack) { arm(b, -1, t); arm(b, 1, t); }
+  if (!p.armsBack) arms(b, t);
   return b;
 }
 
 // ── The scene ─────────────────────────────────────────────────────────────
-/** A camera: zoom about a point, with a push and a shake. */
+/** A camera: zoom about a point, with a push. `shake` is for the one or two big hits in a film: it is over in a quarter of a second, so nobody reads a caption through it. */
 function camera(z, x, y, draw, shake = 0, t = 0) {
-  G.save(); G.translate(W / 2 + shake * Math.sin(t * 90), H * 0.46 + shake * Math.cos(t * 77)); G.scale(z, z); G.translate(-x, -y); draw(); G.restore();
+  const age = t - (CUT.findLast((c) => t >= c - 1e-6) ?? 0), a = shake < 8 ? 0 : Math.min(shake, 14) * 0.5 * Math.exp(-10 * age);
+  G.save(); G.translate(W / 2 + a * Math.sin(t * 90), H * 0.46 + a * Math.cos(t * 77)); G.scale(z * ZOOM, z * ZOOM); G.translate(-x, -y); draw(); G.restore();
 }
 /** Words, in the look's lettering, clear of the buttons TikTok lays over the bottom. */
 function words(t) {

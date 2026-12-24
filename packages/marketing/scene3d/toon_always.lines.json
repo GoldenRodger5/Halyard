@@ -1,0 +1,273 @@
+[
+ {
+  "who": "bruno",
+  "say": "The hand is sick!",
+  "heat": 1.05,
+  "wpm": 200,
+  "db": 3.0,
+  "gap": 0.0
+ },
+ {
+  "who": "pearl",
+  "say": "What did it eat?!",
+  "heat": 0.9,
+  "wpm": 200,
+  "db": 2.0,
+  "gap": 0.08
+ },
+ {
+  "who": "milk",
+  "say": "Cookie dough. Last night. Straight off the spoon.",
+  "heat": 0.5,
+  "wpm": 165,
+  "db": 0.0,
+  "gap": 0.2
+ },
+ {
+  "who": "pearl",
+  "say": "So it was the egg.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0.0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "Why is it always the egg?!",
+  "heat": 1.0,
+  "wpm": 205,
+  "db": 3.0,
+  "gap": 1.05},
+ {
+  "who": "bruno",
+  "say": "Because it's always the egg!",
+  "heat": 1.0,
+  "wpm": 210,
+  "db": 3.0,
+  "gap": 0.06
+ },
+ {
+  "who": "pip",
+  "say": "Bruno! You're an egg!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 0.06
+ },
+ {
+  "who": "bruno",
+  "say": "I panicked!",
+  "heat": 1.05,
+  "wpm": 180,
+  "db": 2.0,
+  "gap": 0.2
+ },
+ {
+  "who": "pearl",
+  "say": "Get the trash can.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": -1.0,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
+  "say": "Wait! One minute! I'll find out who did it!",
+  "heat": 1.0,
+  "wpm": 215,
+  "db": 3.0,
+  "gap": 0.08
+ },
+ {
+  "who": "pip",
+  "say": "Butter! Where were you?!",
+  "heat": 0.95,
+  "wpm": 195,
+  "db": 3.0,
+  "gap": 0.5
+ },
+ {
+  "who": "butter",
+  "say": "Melting.",
+  "heat": 0.4,
+  "wpm": 110,
+  "db": -1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "All night?",
+  "heat": 0.7,
+  "wpm": 170,
+  "db": 1.0,
+  "gap": 0.12
+ },
+ {
+  "who": "butter",
+  "say": "It's all I do.",
+  "heat": 0.55,
+  "wpm": 125,
+  "db": -1.0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "Flour. You're very quiet.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0.0,
+  "gap": 0.5
+ },
+ {
+  "who": "sack",
+  "say": "Nobody ever asks me anything.",
+  "heat": 0.55,
+  "wpm": 150,
+  "db": -1.0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "Okay. I'm asking.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0.0,
+  "gap": 0.2
+ },
+ {
+  "who": "sack",
+  "say": "Nobody ever asked if I was raw.",
+  "heat": 0.55,
+  "wpm": 135,
+  "db": -2.0,
+  "gap": 0.7
+ },
+ {
+  "who": "pip",
+  "say": "Flour is raw?!",
+  "heat": 1.05,
+  "wpm": 175,
+  "db": 4.0,
+  "gap": 0.4
+ },
+ {
+  "who": "sack",
+  "say": "I grew up in a field! There were birds! Birds do things!",
+  "heat": 1.0,
+  "wpm": 195,
+  "db": 3.0,
+  "gap": 0.08
+ },
+ {
+  "who": "sal",
+  "say": "Hey! Small world!",
+  "heat": 0.9,
+  "wpm": 170,
+  "db": 3.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "You were in the flour?!",
+  "heat": 1.0,
+  "wpm": 200,
+  "db": 3.0,
+  "gap": 0.06
+ },
+ {
+  "who": "sal",
+  "say": "It's my winter place!",
+  "heat": 0.85,
+  "wpm": 185,
+  "db": 2.0,
+  "gap": 0.1
+ },
+ {
+  "who": "pip",
+  "say": "So raw dough can get you, even with no egg in it!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 0.2
+ },
+ {
+  "who": "milk",
+  "say": "Bake it first. That kills him.",
+  "heat": 0.5,
+  "wpm": 155,
+  "db": 0.0,
+  "gap": 0.25
+ },
+ {
+  "who": "sal",
+  "say": "Rude.",
+  "heat": 0.5,
+  "wpm": 120,
+  "db": 0.0,
+  "gap": 0.2
+ },
+ {
+  "who": "pip",
+  "say": "So it's not always the egg!",
+  "heat": 0.95,
+  "wpm": 185,
+  "db": 3.0,
+  "gap": 0.3
+ },
+ {
+  "who": "milk",
+  "say": "Sometimes it's the egg.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": 0.0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "For me?",
+  "heat": 0.55,
+  "wpm": 110,
+  "db": -3.0,
+  "gap": 2.0
+ },
+ {
+  "who": "bruno",
+  "say": "The hand never lets anybody hold the spoon.",
+  "heat": 0.45,
+  "wpm": 155,
+  "db": -2.0,
+  "gap": 0.4
+ },
+ {
+  "who": "milk",
+  "say": "Don't lick it.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": 0.0,
+  "gap": 0.45
+ },
+ {
+  "who": "sack",
+  "say": "No hard feelings. I got you a present.",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": -1.0,
+  "gap": 0.7
+ },
+ {
+  "who": "cake",
+  "say": "What year is it?",
+  "heat": 0.4,
+  "wpm": 110,
+  "db": -1.0,
+  "gap": 1.1
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2.0,
+  "gap": 0.5
+ }
+]
