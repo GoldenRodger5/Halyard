@@ -14744,7 +14744,7 @@ The owner liked The Onion in depth but said it moved too fast in the opening and
 
 The owner found the calmed Onion zoomed in too far, with things cut off. The framing came from the drawn film, where a flat picture can run past its edge; in depth, perspective makes the same framing tighter. Chosen: every shot has its own room (`ROOM` in `toon3d/onion.js`: further back, and a shift), judged on four moments a shot with TikTok's button column and caption area marked, and lettering kept clear of the buttons. Only the dive into the onion and the forks may cross the edge. Pip no longer walks out of frame with the soup. Rejected: scaling the finished picture down, which leaves borders.
 
-## §650 · Production, staging and short feature branches
+## §660 · Production, staging and short feature branches
 
 The owner asked for all work on GitHub with production, staging and feature branches. `main` is production, `staging` replaces `develop`, `creative` and `distribution`, and everything else is a short branch that is deleted after it merges. Old branches become `archive/` tags, so no commit is lost. The unfinished publishing work stays on its own branch instead of on `staging`, because `staging` must always be fit to release and that work needs database changes first. Rejected: merging everything at once, which would have made the next release wait for the riskiest part. Numbers 595 to 640 were used on several branches at once, so a few appear twice: go by the title.
 ## §635 — "Absolutely not." is kept for when it fits
