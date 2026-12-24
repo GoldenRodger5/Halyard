@@ -14,7 +14,8 @@ import os
 import random
 
 import bpy
-from mathutils import Euler, Vector
+import numpy as np
+from mathutils import Matrix, Vector
 
 from kit import ball, box, empty, lathe, mat, track, tube
 from paper_page import H, W, Card, Ink, Page
@@ -34,6 +35,52 @@ def curl(x, y):
     """The sheet is not flat: two corners lift, and it bows a little in the middle."""
     u, v = x / (W * U) + 0.5, 0.5 - y / (H * U)
     return 0.012 + 0.10 * max(0, u - 0.72) ** 2 * max(0, v - 0.55) * 14 + 0.05 * max(0, 0.18 - u) ** 2 * max(0, 0.3 - v) * 60 + 0.006 * math.sin(3 * u + 2 * v)
+
+
+def scan(file, lies, long, turn=0, over=False, bright=1.0, rough=0.42):
+    """A real thing, photographed from all sides (a .glb), laid flat on the table.
+
+    `lies` is its middle in page pixels, `long` its longest side in page pixels.
+    Modelled food looks modelled. Scans: Objaverse on Hugging Face, where each has its own
+    licence; skip non-commercial ones, and CC BY needs its credit in the post.
+    """
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.expanduser(file))
+    new = [o for o in bpy.data.objects if o not in before]
+    bpy.context.view_layer.update()
+    parts = [o for o in new if o.type == 'MESH']
+    pts = np.array([o.matrix_world @ v.co for o in parts for v in o.data.vertices])
+    mid = pts.mean(0)
+    axes = np.linalg.eigh(np.cov((pts - mid).T))[1][:, ::-1]  # longest side first, flattest last
+    if np.linalg.det(axes) < 0:
+        axes[:, 2] *= -1
+    if over:
+        axes[:, 1:] *= -1
+    flat = (pts - mid) @ axes
+    size = long * U / np.ptp(flat[:, 0])
+    lay = Matrix(axes.T.tolist()).to_4x4() @ Matrix.Translation(-Vector(mid))
+    g = empty('scan')
+    g.location = at(*lies, -float(flat[:, 2].min()) * size)
+    g.rotation_euler, g.scale = (0, 0, math.radians(turn)), (size,) * 3
+    for o in parts:
+        o.matrix_world, world = Matrix(), lay @ o.matrix_world
+        o.data.transform(world)
+        o.parent = g
+        for p in o.data.polygons:
+            p.use_smooth = True
+        for m in o.data.materials:
+            b = m.node_tree.nodes.get('Principled BSDF')
+            for name, v in (('Roughness', rough), ('Metallic', 0)):
+                for link in list(b.inputs[name].links):
+                    m.node_tree.links.remove(link)
+                b.inputs[name].default_value = v
+            colour = b.inputs['Base Color']
+            if colour.links and bright != 1:
+                n = m.node_tree.nodes.new('ShaderNodeHueSaturation')
+                n.inputs['Value'].default_value = bright
+                m.node_tree.links.new(colour.links[0].from_socket, n.inputs['Color'])
+                m.node_tree.links.new(n.outputs[0], colour)
+    return g
 
 
 def wood():
@@ -174,18 +221,8 @@ class Stage:
         p.data.materials.append(m)
         x, y, turn = FILM['snapshot']['lies']
         g.location, g.rotation_euler = at(x, y, 0.045), (0, math.radians(-1.5), math.radians(turn))
-        skin = mat('banana', (0.80, 0.50, 0.045), 0.45, sss=0.1, vary=(7, (0.10, 0.045, 0.012), 0.13, (1, 1, 2.2)), bump=(6, 0.1))
-        tip = mat('banana tip', (0.05, 0.03, 0.015), 0.8)
-        for x, y, turn, flip in FILM.get('bananas', []):
-            c = at(x, y)
-            pts, n = [], 11
-            for i in range(n):
-                a = math.radians(-62 + 124 * i / (n - 1))
-                q = Vector((0.72 * math.sin(a), flip * (0.72 * math.cos(a) - 0.6), 0))
-                q.rotate(Euler((0, 0, math.radians(turn))))
-                pts.append((c.x + q.x, c.y + q.y, 0.125))
-            tube(pts, 0.125, skin, None, [0.16, 0.34, 0.72, 0.95, 1, 1, 1, 0.95, 0.8, 0.45, 0.2])
-            tube([pts[-1], tuple(2 * a - b for a, b in zip(pts[-1], pts[-2]))], 0.03, tip)
+        for s in FILM.get('scans', []):
+            scan(**s)
         r, flour = random.Random(8), mat('flour', (0.86, 0.82, 0.74), 1)
         for _ in range(420):
             # A pinch beside the card, thinning out.

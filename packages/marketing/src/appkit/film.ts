@@ -41,7 +41,10 @@ export interface FilmScript {
   /** A stretch where the band drops to one soft chord, so the line after it lands. */
   quiet?: [number, number];
   /** What plays under the voice (scene3d/film_sound.py). Films should not all sound alike. */
-  band?: 'kitchen' | 'guitar';
+  band?: 'kitchen' | 'guitar' | 'keys' | 'track';
+  /** For `track`: the recording, and which part of it plays when (see scene3d/film_sound.py). */
+  track?: string;
+  pieces?: { at: number; from: number; to?: number; level?: number; in?: number; out?: number }[];
   /** Seconds where a photo is taken: a flash and a shutter. */
   shutters?: number[];
   seconds: number;
@@ -110,7 +113,7 @@ export async function makeFilm(scriptFile: string, outDir: string, stills: numbe
     return x.phone ? [] : edits.filter((e) => e.at >= start && e.at < start + x.to - x.from).map((e) => ({ ...e, at: e.at + x.from - start }));
   });
   const plan = path.join(s.dir, 'sound.json');
-  writeFileSync(plan, JSON.stringify({ seconds: script.seconds, end: script.end.at, cuts: script.shots.map((x) => x.from), taps: shots.flatMap((x) => (x.kind === 'phone' ? x.taps.map((t) => t.frame / FPS) : [])), edits: heard, quiet: script.quiet, band: script.band, shutters: script.shutters, voice }));
+  writeFileSync(plan, JSON.stringify({ seconds: script.seconds, end: script.end.at, cuts: script.shots.map((x) => x.from), taps: shots.flatMap((x) => (x.kind === 'phone' ? x.taps.map((t) => t.frame / FPS) : [])), edits: heard, quiet: script.quiet, band: script.band, track: script.track, pieces: script.pieces, shutters: script.shutters, voice }));
   execFileSync(PYTHON, [path.join(REPO_ROOT, 'packages/marketing/scene3d/film_sound.py'), plan, path.join(s.pub, 'mix.wav')], { stdio: 'inherit' });
 
   const { look } = kit;

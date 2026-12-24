@@ -14426,6 +14426,24 @@ The owner found the narration monotone. Directed lines with real pauses run abou
 
 The owner noticed every demo sharing one voice and one background. `band` in a film script now picks what plays (`kitchen` or `guitar`), and the narrator is chosen per app. `paper_page.Card` draws an old typed recipe card. It is typed, not handwritten, because RecipeFix does not promise to read handwriting. Rough cuts draw every second 3D frame at half size, so the owner can react before the full render.
 
+## §604 · RecipeFix is read by an ElevenLabs voice, and half its 3D frames are filled in
+
+The owner rejected three free women's voices as not normal and not good enough, then picked Matilda from three ElevenLabs samples. The key stays on the owner's machine, so she is recorded there and only the audio leaves. One request reads the whole script, which keeps the delivery connected; it is cut into lines at the pauses.
+
+Drawing every 1080 frame takes about two and a half hours on four cores; filling the quiet ones saved about 40 minutes. `halves.py` moves the two neighbours of a missing frame half the way each, which is exact for a flat page, and leaves the frames where the pen moves for the renderer. Rejected: general optical flow, which bends lettering, and a lower resolution.
+
+## §605 · No plucked strings, and drawn frames are graded before the join
+
+The owner disliked plucked strings under the videos and called one film washed out and old. RecipeFix now has the `keys` band: recorded electric piano, vibraphone, shaker and woodblock (CC0, VCSL), locked to the wall clock and silent through the punchline. `check_sound.py` heard the first version as a near copy of another show (0.78), so it was made short and offbeat (0.50, under the 0.55 limit). `grade.py` sets a true black and white and cools the paper on every drawn frame.
+
+## §606 · Food is a real scan, and the music is a real recording
+
+The owner called the modelled bananas fake and the music poor. `page_film.scan()` lays a photographed 3D scan (`.glb`) on the table, and `band: 'track'` plays a finished recording in `pieces` cut on its beats, with silence before the line that matters. Only the part of each frame that held a banana was drawn again. Scans carry their own licences: skip non-commercial ones, and put the CC BY credit in the post text. Rejected: a better modelled banana, which still looked modelled.
+
+## §607 · A trailer explains the value, a demo shows one feature
+
+The owner kept the banana bread film as a demo of one feature and asked for a separate trailer. The trailer is one web page whose every scene starts on a beat of the chosen track, stepped frame by frame in a headless browser. It draws in about four minutes, so notes are cheap to act on. The track comes first, then the script, then the scene times. Its page, recordings and voice stay in the private app kit, because this repository is public.
+
 ## §593 · The animation lane is a skill, and characters are outlines
 
 The owner loved Pip episode 1 and asked that the method not be forgotten and work for other characters, looks and apps. `animated-series` holds the method: story engine, writing rules, acting rules, order of work, critique. A character is a subclass of `Egg` with its own outline, a series has its own set file, and `--look` changes the finish. Proved with `sample_ledge.py`, which shares nothing with the kitchen. Rejected: a generic scene format, for the reason in §591. Known limit: a full episode still takes hours to draw on four cores.
