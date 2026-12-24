@@ -57,8 +57,8 @@ function count(t, keys, opt = {}) {
 // ── The cook's hand ───────────────────────────────────────────────────────
 /** Wrist at the left, fingers to the right. how: open, limp, fist, thumb, pinch. `sick` 0..1 turns the glove green. */
 function cook(x, y, a, k, how = 'open', { sick = 0, flip = 1, wag = 0, hold = null, long = 1500 } = {}) {
-  const F = { open: [[70, -66, -0.42, 150], [98, -22, -0.12, 176], [98, 28, 0.14, 164], [72, 70, 0.42, 128], [-10, -88, -1.25, 118]], limp: [[70, -66, 0.10, 150], [98, -22, 0.35, 170], [92, 28, 0.55, 150], [66, 70, 0.85, 110], [-10, -88, -0.45, 118]], droop: [[70, -66, -0.46, 140], [98, -22, -0.14, 160], [98, 28, 0.20, 150], [72, 70, 0.52, 120], [-10, -88, -1.15, 118]], fist: [[84, -62, 0, 34], [102, -20, 0, 36], [102, 24, 0, 34], [84, 64, 0, 28], [10, -82, 0.25, 84]], thumb: [[84, -62, 0, 34], [102, -20, 0, 36], [102, 24, 0, 34], [84, 64, 0, 28], [6, -88, -1.62, 150]], pinch: [[84, -58, 0.05, 100], [102, -14, 0.0, 40], [100, 28, 0.05, 36], [80, 66, 0.1, 28], [20, -86, 0.18, 150]] }[how];
-  const glove = sick > 0.5 ? '#cfe89a' : sick > 0 ? '#eaf6cf' : '#fff', fing = ([fx, fy, r, l], i, w, c) => { const b = r + wag * Math.sin(i), e = how === 'limp' ? 0.55 : how === 'droop' ? 0.75 : 0; G.beginPath(); G.moveTo(fx - 30 * Math.cos(b), fy - 30 * Math.sin(b)); G.quadraticCurveTo(fx + l * 0.6 * Math.cos(b), fy + l * 0.6 * Math.sin(b), fx + l * Math.cos(b + e), fy + l * Math.sin(b + e)); line(w, c); };
+  const F = { open: [[70, -66, -0.42, 150], [98, -22, -0.12, 176], [98, 28, 0.14, 164], [72, 70, 0.42, 128], [-10, -88, -1.25, 118]], limp: [[70, -66, 0.10, 150], [98, -22, 0.35, 170], [92, 28, 0.55, 150], [66, 70, 0.85, 110], [-10, -88, -0.45, 118]], droop: [[60, -70, -0.80, 150], [92, -28, -0.30, 172], [94, 26, 0.18, 164], [70, 70, 0.66, 128], [-24, -84, -1.75, 124]], fist: [[84, -62, 0, 34], [102, -20, 0, 36], [102, 24, 0, 34], [84, 64, 0, 28], [10, -82, 0.25, 84]], thumb: [[84, -62, 0, 34], [102, -20, 0, 36], [102, 24, 0, 34], [84, 64, 0, 28], [6, -88, -1.62, 150]], pinch: [[84, -58, 0.05, 100], [102, -14, 0.0, 40], [100, 28, 0.05, 36], [80, 66, 0.1, 28], [20, -86, 0.18, 150]] }[how];
+  const glove = sick > 0.5 ? '#cfe89a' : sick > 0 ? '#eaf6cf' : '#fff', fing = ([fx, fy, r, l], i, w, c) => { const b = r + wag * Math.sin(i), e = how === 'limp' ? 0.55 : how === 'droop' ? 0.62 : 0; G.beginPath(); G.moveTo(fx - 30 * Math.cos(b), fy - 30 * Math.sin(b)); G.quadraticCurveTo(fx + l * 0.6 * Math.cos(b), fy + l * 0.6 * Math.sin(b), fx + l * Math.cos(b + e), fy + l * Math.sin(b + e)); line(w, c); };
   G.save(); G.translate(x, y); G.rotate(a); G.scale(k, k * flip);
   poly([[-long, -98], [-150, -98], [-150, 98], [-long, 98]], '#e8403a'); for (const s of [-1, 1]) { G.beginPath(); G.moveTo(-long, s * 98); G.lineTo(-150, s * 98); line(LINE + 3); } poly([[-long, 46], [-150, 46], [-150, 90], [-long, 90]], '#b8262c');
   F.slice(0, 4).forEach((f, i) => fing(f, i, 86, INK)); oval(16, 0, 122, 110); line(30); F.slice(0, 4).forEach((f, i) => fing(f, i, 58, glove)); oval(16, 0, 120, 108); G.fillStyle = glove; G.fill();
@@ -68,6 +68,8 @@ function cook(x, y, a, k, how = 'open', { sick = 0, flip = 1, wag = 0, hold = nu
   box(-196, -122, 96, 244, 40, '#fff', LINE + 2); G.restore();
 }
 /** The wooden spoon. The point (x, y) is `up` along the handle, which is where a hand goes. */
+/** Something held by cook(x, y, a, k, …, flip): `draw` works in the picture's own space, and the thumb still closes over it. */
+const inFist = (x, y, a, k, flip, draw) => () => { G.save(); G.scale(1 / k, 1 / (k * flip)); G.rotate(-a); G.translate(-x, -y); draw(); G.restore(); };
 const ladle = (x, y, a, k = 1, up = 250, on = null) => { G.save(); G.translate(x, y); G.rotate(a); G.scale(k, k); G.translate(0, up - 430); box(-16, 0, 32, 430, 16, '#c98a4b', LINE - 1); oval(0, -48, 66, 86); G.fillStyle = '#dca061'; G.fill(); line(LINE); oval(0, -52, 40, 56); G.fillStyle = on || '#b87838'; G.fill(); if (on) line(LINE - 5); G.restore(); };
 /** A gift. `lift` opens the lid; `inside` is drawn in the gap. */
 function gift(x, y, k, lift = 0, tag = 'PIP', inside = null) {
@@ -78,3 +80,14 @@ function gift(x, y, k, lift = 0, tag = 'PIP', inside = null) {
   if (tag) { G.save(); G.translate(150, -190); G.rotate(0.12); box(-100, -56, 200, 112, 14, '#fffaf0', LINE - 3); say(tag, 0, 30, 84, INK, 'Caveat'); G.restore(); }
   G.restore();
 }
+
+/** The Eggnog's string of lights and its snowy window, on every kitchen wall of a film that asks for them with `LIGHTS = true`. LOOK.set(name, t, 'bare') leaves them off. */
+globalThis.LIGHTS = false;
+const LIT = ['pip', 'green', 'gold', 'sack', 'pink', 'plum', 'red', 'noir', 'night', 'night2', 'tree', 'hush', 'stove', 'room', 'dream', 'sick'];
+const wallOnly = LOOK.set; LOOK.set = (name, t, q) => {
+  wallOnly.call(LOOK, name, t, q === 'bare' ? undefined : q); if (!globalThis.LIGHTS || q === 'bare' || !LIT.includes(name)) return;
+  if (!PLAIN.includes(name)) { G.save(); G.beginPath(); G.rect(838, 228, 234, 294); G.clip(); G.fillStyle = '#131a4d'; G.fillRect(800, 200, 300, 360); for (let i = 0; i < 18; i++) { const u = (t * 0.22 + rnd(i)) % 1; oval(838 + 234 * rnd(i + 30) + 14 * Math.sin(t * 2 + i), 215 + 320 * u, 8, 8); G.fillStyle = '#fff'; G.fill(); } G.fillStyle = '#fff3d6'; G.fillRect(946, 200, 18, 360); G.fillRect(800, 372, 300, 18); G.restore(); }
+  const at = (i) => [-340 + i * 110, 250 + 70 * Math.sin((((i % 4) + 4) % 4) / 4 * Math.PI)];
+  G.beginPath(); for (let i = 0; i <= 16; i++) G.lineTo(...at(i)); line(9);
+  for (let i = 0; i <= 16; i++) { const [x, y] = at(i), on = (Math.floor(t * 3) + i) % 3, c = ['#ffd84d', '#ff5d73', '#5cc4ff'][i % 3]; if (on) { G.save(); G.globalAlpha = 0.28; oval(x, y + 32, 52, 56); G.fillStyle = c; G.fill(); G.restore(); } oval(x, y + 32, 20, 27); G.fillStyle = on ? c : '#5a3b6e'; G.fill(); line(7); }
+};

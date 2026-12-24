@@ -4,6 +4,7 @@
  */
 /* global ZOOM:writable, PACE:writable, LEAD:writable, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, spring, L, over, part, box, say, place, pin, wrap, note, rays, confetti, drops, cook, ladle, gift, count, cherry, bowTie, PIP, HIP, FRONT, roll */
 ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
+globalThis.LIGHTS = true;
 
 Object.assign(WALL, { room: ['#8a2f4a', '#7c2741', '#54162b'], night2: ['#1f2658', '#1a2050', '#10143a'], dream: ['#ffb84d', '#ffa62b', '#e07a12'] });
 PLAIN.push('room', 'night2', 'dream');
@@ -15,8 +16,8 @@ function couch(x, y, k, t, up = 0) {
   for (let i = 0; i < 6; i++) { const fx = -425 + Math.floor(i / 2) * 330 + (i % 2) * 104, tw = i === 5 ? up * 0.35 * Math.sin(t * 24) : 0, c = ['#5cc4ff', '#5cc4ff', '#ffd84d', '#ffd84d', '#ff8fb8', '#ff8fb8'][i]; G.save(); G.translate(fx, 40); G.rotate((i % 2 ? 0.12 : -0.12) + 0.03 * Math.sin(t * 1.8 + i) + tw); G.beginPath(); G.roundRect(-44, -190, 88, 220, [44, 44, 8, 8]); G.fillStyle = c; G.fill(); line(LINE); box(-44, -16, 88, 40, 6, '#fff', LINE - 3); for (const d of [-60, -100]) { G.beginPath(); G.moveTo(-40, d); G.lineTo(40, d); line(10, '#ffffff'); } G.restore(); }
   G.restore();
 }
-const lights = (t, y = 200) => { G.beginPath(); for (let i = 0; i <= 12; i++) G.lineTo(-120 + i * 110, y + 50 * Math.sin(i * 1.57)); line(9); for (let i = 0; i <= 12; i++) { const on = (Math.floor(t * 2) + i) % 3; oval(-120 + i * 110, y + 30 + 50 * Math.sin(i * 1.57), 20, 26); G.fillStyle = on ? ['#ffd84d', '#5cc4ff', '#8fe04a'][i % 3] : '#5a3b6e'; G.fill(); line(7); } };
-const den = (t) => { LOOK.set('room', t); lights(t); };
+
+const den = (t) => LOOK.set('room', t);
 const stoveTop = (t, on, y = 1210) => { box(60, y - 640, 960, 90, 20, '#b7c5de', LINE + 2); box(40, y, 1000, 900, 26, '#dfe6f2', LINE + 4); box(90, y + 130, 900, 620, 30, '#8fa0bf', LINE); for (const x of [180, 330, 750, 900]) { oval(x, y + 66, 36, 36); G.fillStyle = '#e8403a'; G.fill(); line(LINE - 2); } void on; };
 const burner = (x, y, t, on = 1) => { box(x - 230, y - 16, 460, 34, 12, '#2b1c33', LINE - 4); if (on) for (let i = 0; i < 6; i++) { const X = x - 180 + i * 72, h = 80 * (0.8 + 0.3 * Math.sin(t * 17 + i * 2)); G.beginPath(); G.moveTo(X - 26, y - 14); G.quadraticCurveTo(X - 28, y - 50, X, y - 20 - h); G.quadraticCurveTo(X + 28, y - 50, X + 26, y - 14); G.closePath(); G.fillStyle = i % 2 ? '#ffd84d' : '#5cc4ff'; G.fill(); line(8); } };
 const pan = (x, y, k) => { G.save(); G.translate(x, y); G.scale(k, k); box(280, -40, 420, 54, 26, '#2b1c33', LINE); G.beginPath(); G.moveTo(-320, -30); G.lineTo(320, -30); G.quadraticCurveTo(300, 80, 230, 84); G.lineTo(-230, 84); G.quadraticCurveTo(-300, 80, -320, -30); G.closePath(); G.fillStyle = '#4a5374'; G.fill(); line(LINE + 3); oval(0, -30, 320, 50); G.fillStyle = '#2f3550'; G.fill(); line(LINE); G.restore(); };
@@ -96,7 +97,7 @@ const LIST = [
   }],
   ['whodid', () => L(15) - 0.10, function whoDidIt(t) {
     const l = L(15);
-    camera(1.20, 540, 850, () => { LOOK.set('red', t); rays(540, 780, t, '#f0505f', '#cc2c42'); actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.14, mw: 1.4, loud: 1.4, bh: 0.7, ba: -0.3, lh: [-1.4, 0.8], rh: [1.4, 0.8] }]]); });
+    camera(1.20, 540, 850, () => { LOOK.set('red', t, 'bare'); rays(540, 780, t, '#f0505f', '#cc2c42'); actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.14, mw: 1.4, loud: 1.4, bh: 0.7, ba: -0.3, lh: [-1.4, 0.8], rh: [1.4, 0.8] }]]); });
   }],
   ['full', () => L(16) - 0.55, function theySaidFull(t, q, s) { // two shapes, then a match is struck
     const l = L(16), n = L(17), lit = t > l - 0.06, glow = lit ? 1 : 0;
@@ -133,7 +134,7 @@ const LIST = [
   }],
   ['empty', () => L(26) - 0.40, function nobodyIs(t, q) { // the emptiest, most beautiful stove
     const l = L(26);
-    camera(1.0 + 0.10 * q, 540, 960, () => { LOOK.set('dream', t); rays(540, 760, t * 0.5, '#ffc870', '#ffa62b'); stoveTop(t, 0); pan(540, 1150, 0.8); for (let i = 0; i < 7; i++) { const r = 0.6 + 0.6 * Math.abs(Math.sin(t * 3 + i)); G.save(); G.translate(140 + 800 * rnd(i + 3), 640 + 420 * rnd(i + 11)); G.scale(r, r); poly([[0, -46], [11, -11], [46, 0], [11, 11], [0, 46], [-11, 11], [-46, 0], [-11, -11]], '#fff'); G.restore(); } void l; });
+    camera(1.0 + 0.10 * q, 540, 960, () => { LOOK.set('dream', t, 'bare'); rays(540, 760, t * 0.5, '#ffc870', '#ffa62b'); stoveTop(t, 0); pan(540, 1150, 0.8); for (let i = 0; i < 7; i++) { const r = 0.6 + 0.6 * Math.abs(Math.sin(t * 3 + i)); G.save(); G.translate(140 + 800 * rnd(i + 3), 640 + 420 * rnd(i + 11)); G.scale(r, r); poly([[0, -46], [11, -11], [46, 0], [11, 11], [0, 46], [-11, 11], [-46, 0], [-11, -11]], '#fff'); G.restore(); } void l; });
   }],
   ['nobody2', () => L(27) - 0.36, function nobodyWhispered(t, q) {
     const l = L(27);
@@ -166,7 +167,7 @@ const LIST = [
   }],
   ['liked', () => L(32) - 0.12, function theyLikedIt(t) { // the note stays up until the penny drops
     const l = L(32), m = part(32);
-    camera(1.0, 540, 880, () => { LOOK.set('gold', t); rays(540, 800, t, '#ffd76b', '#ffb01f'); confetti(t, l, 24); place(540, 1300, 0.90, () => actor('pip', t, [[l - 0.3, { ...PIP, smile: 1 }], [l, { sq: 0.13, mw: 1.35, loud: 1.35, bh: 0.8, smile: 1.2, lh: [-1.35, 0.95], rh: [1.35, 0.95] }], [m(0.45), { ly: 0.9, lh: [-1.3, 0.35], rh: [1.3, 0.35] }]])); });
+    camera(1.0, 540, 880, () => { LOOK.set('gold', t, 'bare'); rays(540, 800, t, '#ffd76b', '#ffb01f'); confetti(t, l, 24); place(540, 1300, 0.90, () => actor('pip', t, [[l - 0.3, { ...PIP, smile: 1 }], [l, { sq: 0.13, mw: 1.35, loud: 1.35, bh: 0.8, smile: 1.2, lh: [-1.35, 0.95], rh: [1.35, 0.95] }], [m(0.45), { ly: 0.9, lh: [-1.3, 0.35], rh: [1.3, 0.35] }]])); });
     if (t > m(0.36)) { const k = snap(t - m(0.36)); G.save(); G.translate(540, 390); G.scale(k, k); G.translate(-540, -390); card(540, 390, 0.95, [['Breakfast:', '#e8325a'], ['Pip!', INK, 150]]); G.restore(); }
   }],
   ['forb', () => L(33) - 0.34, function forBreakfast(t, q, s) {

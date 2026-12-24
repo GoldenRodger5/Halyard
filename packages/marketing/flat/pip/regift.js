@@ -4,6 +4,7 @@
  */
 /* global ZOOM:writable, PACE:writable, LEAD:writable, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, spring, L, over, part, box, say, place, pin, wrap, note, rays, confetti, drops, cook, ladle, gift, count, cherry, bowTie, PIP, HIP, FRONT, roll */
 ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
+globalThis.LIGHTS = true;
 
 Object.assign(WALL, { tree: ['#1f7a5a', '#1a6b4e', '#0f4735'], frost: ['#bfe6ff', '#aedcfa', '#7fb8e0'], box: ['#2b1c33', '#2b1c33', '#120c22'] });
 PLAIN.push('tree', 'frost', 'box');
@@ -89,7 +90,7 @@ const LIST = [
   }],
   ['dress', () => over(13) + 0.22, function dressUp(t, q, s) { // things arrive on Pip from every side
     const e = L(14) - 0.25;
-    camera(1.12, 540, 860, () => { LOOK.set('pink', t); rays(540, 800, t, '#ff9cc4', '#ff79a8'); const on = t > s + 0.42; actor('pip', t, [[s, { ...PIP, lid: 0.99, smile: 0.6, lh: [-1.45, 0.6], rh: [1.45, 0.6] }], [s + 0.44, { sq: 0.12, lid: 0, bh: 0.6 }]], { yuck: on ? 1 : 0 }); if (!on) for (let i = 0; i < 10; i++) { const a = i * 0.628, r = mix(900, 160, clamp((t - s) / 0.42)); box(540 + r * Math.cos(a) - 27, 830 + r * Math.sin(a) - 25, 54, 50, 10, ['#2fae62', '#ffd84d', '#e8403a'][i % 3], LINE - 4); } void e; });
+    camera(1.12, 540, 860, () => { LOOK.set('pink', t, 'bare'); rays(540, 800, t, '#ff9cc4', '#ff79a8'); const on = t > s + 0.42; actor('pip', t, [[s, { ...PIP, lid: 0.99, smile: 0.6, lh: [-1.45, 0.6], rh: [1.45, 0.6] }], [s + 0.44, { sq: 0.12, lid: 0, bh: 0.6 }]], { yuck: on ? 1 : 0 }); if (!on) for (let i = 0; i < 10; i++) { const a = i * 0.628, r = mix(900, 160, clamp((t - s) / 0.42)); box(540 + r * Math.cos(a) - 27, 830 + r * Math.sin(a) - 25, 54, 50, 10, ['#2fae62', '#ffd84d', '#e8403a'][i % 3], LINE - 4); } void e; });
   }],
   ['gross', () => L(14) - 0.10, function disgusting(t) {
     const l = L(14), n = L(15);
@@ -163,7 +164,7 @@ const LIST = [
   }],
   ['wanted', () => L(29) - 0.18, function youreWanted(t) {
     const l = L(29);
-    camera(1.0, 540, 870, () => { LOOK.set('gold', t); rays(540, 800, t, '#ffd76b', '#ffb01f'); confetti(t, l, 24); place(250, 1250, 0.90, () => actor('pip', t, [[l - 0.3, { ...PIP, rh: [1.15, 0.5], rg: 'fist' }], [l, { sq: 0.13, mw: 1.35, loud: 1.3, bh: 0.8, smile: 1.1, lx: 0.4, lh: [-1.35, 0.95], rh: [1.15, 0.85] }]], { held: (b, _l, r) => ladle(...r, 0.14 + 0.1 * Math.sin(t * 12), 0.8, 170) })); place(810, 1250, 0.72, () => count(t, [[l - 0.3, { x: 540, y: 1190, lid: 0.3, ba: 0.5, smile: 1, lh: [-0.4, 0.16], rh: [0.4, 0.16] }]])); });
+    camera(1.0, 540, 870, () => { LOOK.set('gold', t, 'bare'); rays(540, 800, t, '#ffd76b', '#ffb01f'); confetti(t, l, 24); place(250, 1250, 0.90, () => actor('pip', t, [[l - 0.3, { ...PIP, rh: [1.15, 0.5], rg: 'fist' }], [l, { sq: 0.13, mw: 1.35, loud: 1.3, bh: 0.8, smile: 1.1, lx: 0.4, lh: [-1.35, 0.95], rh: [1.15, 0.85] }]], { held: (b, _l, r) => ladle(...r, 0.14 + 0.1 * Math.sin(t * 12), 0.8, 170) })); place(810, 1250, 0.72, () => count(t, [[l - 0.3, { x: 540, y: 1190, lid: 0.3, ba: 0.5, smile: 1, lh: [-0.4, 0.16], rh: [0.4, 0.16] }]])); });
   }],
   ['next', () => L(30) - 0.30, function sameTime(t) {
     const l = L(30), n = L(31);

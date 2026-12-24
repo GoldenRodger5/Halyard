@@ -2,8 +2,9 @@
  * It's Always the Egg, in the bold cartoon. The cook's hand is sick, and everybody looks at Pip.
  * Needs props.js and xmas.js. Words and silences are in scene3d/toon_always.lines.json, facts in facts/pip-x1-always.md.
  */
-/* global ZOOM:writable, PACE:writable, LEAD:writable, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, spring, L, over, part, box, say, place, pin, wrap, note, rays, confetti, drops, cook, ladle, gift, count, tails, PIP, HIP, FRONT, roll */
+/* global inFist, ZOOM:writable, PACE:writable, LEAD:writable, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, spring, L, over, part, box, say, place, pin, wrap, note, rays, confetti, drops, cook, ladle, gift, count, tails, PIP, HIP, FRONT, roll */
 ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
+globalThis.LIGHTS = true;
 
 const DOUGH = '#e9c48e';
 const lash = LOOK.over.sal; LOOK.over.sal = (b, t) => { lash?.(b, t); if (b.p.ski) { pin(b, 0, 0.90, () => { G.beginPath(); G.moveTo(-112, 10); G.quadraticCurveTo(-90, -120, 0, -124); G.quadraticCurveTo(90, -120, 112, 10); G.closePath(); G.fillStyle = '#3f8cff'; G.fill(); line(LINE - 1); box(-124, -18, 248, 50, 25, '#fff', LINE - 2); oval(0, -132, 34, 34); G.fillStyle = '#fff'; G.fill(); line(LINE - 3); }); wrap(b, 0.13, 0.24, '#e8403a'); } };
@@ -46,7 +47,8 @@ const LIST = [
   }],
   ['lick', () => part(2)(0.42), function straightOff(t, q, s) { // last night, in happier times
     const u = ease(t, s, s + 0.7);
-    camera(1.0 + 0.04 * q, 540, 860, () => { LOOK.set('night', t); doughBowl(500, 1160, 1.05); const y = mix(980, 760, u); cook(760, y, -2.75, 0.86, 'fist', { flip: -1, hold: () => { G.save(); G.scale(1, -1); ladle(60, 10, -2.4, 1.5, 200, DOUGH); G.restore(); } }); if (u > 0.5) for (const [x, y2] of [[250, 520], [330, 400], [180, 390]]) say('\u2665', x, y2 + 10 * Math.sin(t * 6 + x), 100, '#ff5d73', 'Lilita', 26); });
+    camera(1.0 + 0.04 * q, 540, 860, () => { LOOK.set('night', t); const y = mix(900, 700, u) + 6 * Math.sin(t * 5), x = 800; // the bowl end goes in the dough, and comes out loaded
+      cook(x, y, -2.75, 0.86, 'fist', { flip: -1, hold: inFist(x, y, -2.75, 0.86, -1, () => { G.save(); G.translate(x - 80, y - 33); G.rotate(-2.10); ladle(0, 0, 0, 1.15, 130); G.translate(0, -402); oval(0, 6, 60, 80); G.fillStyle = DOUGH; G.fill(); line(LINE - 2); for (const [u2, v] of [[-24, -26], [22, 8], [-14, 44]]) { oval(u2, v, 15, 13); G.fillStyle = '#5a2b1a'; G.fill(); line(6); } G.restore(); }) }); doughBowl(400, 1160, 0.95); if (u > 0.5) for (const [x, y2] of [[250, 520], [330, 400], [180, 390]]) say('\u2665', x, y2 + 10 * Math.sin(t * 6 + x), 100, '#ff5d73', 'Lilita', 26); });
   }],
   ['itwas', () => L(3) - 0.20, function itWasTheEgg(t, q) {
     const l = L(3), m = part(3);
@@ -58,7 +60,7 @@ const LIST = [
   }],
   ['why', () => L(4) - 0.05, function whyAlways(t) {
     const l = L(4), m = part(4);
-    camera(1.22, 540, 850, () => { LOOK.set('pip', t); rays(540, 760, t, '#2fcabb', '#189a90'); actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.14, mw: 1.35, loud: 1.35, bh: 0.7, ba: 0.3, smile: -0.6, lh: [-1.4, 0.85], rh: [1.4, 0.85] }], [m(0.55), { rot: 0.08, lh: [-1.35, 0.5], rh: [1.35, 0.6] }]]); }, 9, t);
+    camera(1.22, 540, 850, () => { LOOK.set('pip', t, 'bare'); rays(540, 760, t, '#2fcabb', '#189a90'); actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.14, mw: 1.35, loud: 1.35, bh: 0.7, ba: 0.3, smile: -0.6, lh: [-1.4, 0.85], rh: [1.4, 0.85] }], [m(0.55), { rot: 0.08, lh: [-1.35, 0.5], rh: [1.35, 0.6] }]]); }, 9, t);
   }],
   ['because', () => L(5) - 0.03, function because(t) {
     const l = L(5);
@@ -76,7 +78,7 @@ const LIST = [
   }],
   ['wait', () => L(9) - 0.04, function waitOneMinute(t) {
     const l = L(9), m = part(9);
-    camera(1.0, 540, 830, () => { LOOK.set('red', t); rays(540, 800, t, '#f0505f', '#cc2c42'); // standing on the edge of it
+    camera(1.0, 540, 830, () => { LOOK.set('red', t, 'bare'); rays(540, 800, t, '#f0505f', '#cc2c42'); // standing on the edge of it
       const ledge = 1010, b = 0.5 + 0.5 * Math.sin(t * 9); oval(540, 1030, 420, 90); G.fillStyle = '#120c22'; G.fill(); line(LINE + 3);
       place(540, ledge + 20, 0.86, () => actor('pip', t, [[l - 0.2, { ...PIP, y: 1070, floor: 1190 }], [l, { sq: 0.10, mw: 1.35, loud: 1.35, bh: 0.9, ba: 0.4, lid: 0, lh: [-1.5, 0.7], rh: [1.5, 0.7] }], [m(0.18), { rh: [1.3, 0.9], rg: 'point', lh: [-1.45, 0.5] }], [m(0.5), { ba: -0.2, rot: -0.05, rh: [0.35, 0.22], rg: 'point' }]], { rot: 0.05 * Math.sin(t * 7) * (1 - b * 0.3) }));
       G.beginPath(); G.moveTo(120, 1030); G.bezierCurveTo(140, 1150, 940, 1150, 960, 1030); G.lineTo(890, 2200); G.lineTo(190, 2200); G.closePath(); G.fillStyle = '#8fa0bf'; G.fill(); line(LINE + 4); box(330, 1200, 420, 170, 20, '#fff', LINE); say('TRASH', 540, 1330, 130, '#e8325a'); });
@@ -99,7 +101,7 @@ const LIST = [
   }],
   ['asks', () => L(15) - 0.20, function nobodyAsks(t, q) {
     const l = L(15);
-    camera(1.12 + 0.05 * q, 540, 870, () => { LOOK.set('sack', t); actor('sack', t, [[l - 0.3, { ...FLOUR, lid: 0.3, lx: 0.5 }], [l, { ba: 0.5, bh: 0.3, smile: -0.4, ly: -0.3, lh: [-0.80, 0.42], rh: [0.80, 0.42] }]]); dust(540, 1180, t); });
+    camera(1.12 + 0.05 * q, 540, 870, () => { LOOK.set('sack', t, 'bare'); actor('sack', t, [[l - 0.3, { ...FLOUR, lid: 0.3, lx: 0.5 }], [l, { ba: 0.5, bh: 0.3, smile: -0.4, ly: -0.3, lh: [-0.80, 0.42], rh: [0.80, 0.42] }]]); dust(540, 1180, t); });
   }],
   ['asking', () => L(16) - 0.16, function okayAsking(t) {
     const l = L(16);
@@ -107,7 +109,7 @@ const LIST = [
   }],
   ['raw', () => L(17) - 0.50, function ifIWasRaw(t, q, s) { // the slow one
     const l = L(17), m = part(17);
-    camera(mix(1.02, 1.42, ease(t, s, over(17) + 0.3)), 540, mix(880, 850, q), () => { LOOK.set('hush', t); actor('sack', t, [[s, { ...FLOUR, lid: 0.55, ly: 0.7, lx: 0, smile: -0.4, ba: 0.4, lh: [-0.80, 0.42], rh: [0.80, 0.42] }], [m(0.10), { ly: 0.1, lid: 0.3 }], [m(0.80), { lid: 0.12, ly: -0.1, ba: 0.1, smile: 0.3 }]]); dust(540, 1180, t, 5); });
+    camera(mix(1.02, 1.42, ease(t, s, over(17) + 0.3)), 540, mix(880, 850, q), () => { LOOK.set('hush', t, 'bare'); actor('sack', t, [[s, { ...FLOUR, lid: 0.55, ly: 0.7, lx: 0, smile: -0.4, ba: 0.4, lh: [-0.80, 0.42], rh: [0.80, 0.42] }], [m(0.10), { ly: 0.1, lid: 0.3 }], [m(0.80), { lid: 0.12, ly: -0.1, ba: 0.1, smile: 0.3 }]]); dust(540, 1180, t, 5); });
   }],
   ['israw', () => L(18) - 0.06, function flourIsRaw(t) {
     const l = L(18), m = part(18);
@@ -123,7 +125,7 @@ const LIST = [
   }],
   ['small', () => L(20) - 0.24, function smallWorld(t, q, s) { // out of the top of him
     const l = L(20), k = snap(t - l + 0.12);
-    camera(0.96, 540, 800, () => { LOOK.set('sack', t);
+    camera(0.96, 540, 800, () => { LOOK.set('sack', t, 'bare');
       if (k > 0.02) place(540, mix(1060, 760, k), 0.92, () => actor('sal', t, [[s, { x: 540, y: 1190, lid: 0.1, smile: 1.2, bh: 0.6, lh: [-1.5, 1.0], rh: [1.5, 1.0] }]], { ...sway(t, 0.10), mw: 1.3, loud: 1.3 }));
       place(540, 1300, 1.0, () => actor('sack', t, [[s, { ...FLOUR, lid: 0.2, smile: -0.2 }], [l - 0.12, { sq: -0.12, lid: 0, bh: 1, ly: 0.95, smile: -0.8, ba: 0.5 }]])); cloud(540, 700, t - l + 0.12, 0.9); });
   }],
@@ -166,12 +168,11 @@ const LIST = [
   }],
   ['give', () => over(27) + 0.42, function theSpoon(t, q, s) { // it is still a bit green. It gets out of bed for this
     const l = L(28), come = ease(t, s + 0.1, s + 1.15), took = t > l - 0.35, sp = [mix(1300, 770, come), mix(420, 800, come)];
-    camera(1.0 + 0.07 * q, 540, 870, () => { LOOK.set('hush', t); poly([[380, -400], [800, -400], [860, 1300], [40, 1300]], '#6464a8');
+    camera(1.0 + 0.07 * q, 540, 870, () => { LOOK.set('hush', t, 'bare'); poly([[380, -400], [800, -400], [860, 1300], [40, 1300]], '#6464a8');
       const has = ease(t, l - 0.35, l + 0.05), hand = [mix(sp[0], 740, has), mix(sp[1], 860, has)], back = ease(t, l + 0.05, l + 0.9);
-      if (!took) cook(sp[0] + 60, sp[1] - 60, 2.55, 0.74, 'pinch', { sick: 0.4, flip: -1, hold: () => {} });
+      if (!took) cook(sp[0] + 60, sp[1] - 60, 2.55, 0.74, 'fist', { sick: 0.4, flip: -1, hold: inFist(sp[0] + 60, sp[1] - 60, 2.55, 0.74, -1, () => ladle(sp[0] - 10, sp[1] + 10, 0.12, 0.9, 170)) });
       else cook(sp[0] + 60 + 620 * back, sp[1] - 60 - 420 * back, 2.55, 0.74, 'open', { sick: 0.4, flip: -1 });
-      place(360, 1290, 0.98, () => actor('pip', t, [[s, { ...PIP, lid: 0.15, lx: 0.9, ly: 0.8, bh: 0.6, smile: 0, lh: [-1.0, 0.15], rh: [1.0, 0.15] }], [l - 0.5, { rh: [1.2, 0.5], rg: 'open' }], [l - 0.33, { rg: 'fist' }], [l, { lid: 0.1, ly: 0.4, ba: 0.4, smile: 0.4 }]], took ? { grab: { r: [540 + (hand[0] - 360) / 0.98, 1190 + (hand[1] - 1290) / 0.98] }, held: (b, _l, r) => ladle(...r, 0.12, 0.92, 170) } : {}));
-      if (!took) { ladle(sp[0] - 10, sp[1] + 10, 0.12, 0.9, 170); } });
+      place(360, 1290, 0.98, () => actor('pip', t, [[s, { ...PIP, lid: 0.15, lx: 0.9, ly: 0.8, bh: 0.6, smile: 0, lh: [-1.0, 0.15], rh: [1.0, 0.15] }], [l - 0.5, { rh: [1.2, 0.5], rg: 'open' }], [l - 0.33, { rg: 'fist' }], [l, { lid: 0.1, ly: 0.4, ba: 0.4, smile: 0.4 }]], took ? { grab: { r: [540 + (hand[0] - 360) / 0.98, 1190 + (hand[1] - 1290) / 0.98] }, held: (b, _l, r) => ladle(...r, 0.12, 0.92, 170) } : {})); });
   }],
   ['never', () => L(29) - 0.24, function neverLets(t) {
     const l = L(29);
