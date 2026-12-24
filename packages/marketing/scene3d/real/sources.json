@@ -161,6 +161,34 @@
    "by": "Timmeh515",
    "start": 0.3,
    "seconds": 2.2
+  },
+  "gulp": {
+   "freesound": 418853,
+   "title": "clean wet gulps.wav",
+   "by": "Wizage",
+   "start": 0.0,
+   "seconds": 2.3
+  },
+  "bag-rustle": {
+   "freesound": 40953,
+   "title": "paper bag movement.wav",
+   "by": "hopflog",
+   "start": 0.12,
+   "seconds": 0.75
+  },
+  "yawn": {
+   "freesound": 369298,
+   "title": "Man_Yawning.wav",
+   "by": "georgisound",
+   "start": 5.7,
+   "seconds": 1.5
+  },
+  "sniff": {
+   "freesound": 412854,
+   "title": "Sniff.MP3",
+   "by": "SoundsForHim",
+   "start": 0.62,
+   "seconds": 0.45
   }
  },
  "music": {
