@@ -32,6 +32,8 @@ export function ocrWords(png: Buffer, extraArgs: string[] = [], psm = '11'): Ocr
   const file = path.join(dir, 'in.png');
   writeFileSync(file, png);
   const tsv = execFileSync('tesseract', [file, 'stdout', '--psm', psm, ...extraArgs, 'tsv'], {
+    // Tesseract's own threads fight each other on a shared machine: one small image took minutes on four cores, and a second on one.
+    env: { ...process.env, OMP_THREAD_LIMIT: '1' },
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
   });
