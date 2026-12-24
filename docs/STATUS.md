@@ -1,3 +1,11 @@
+## December 24: the December work is joined, and any agent can pick it up
+
+`staging` holds everything finished since December 22: the redesigned videos, the app kits, the skills and checks, the cartoon and 3D lanes, play-along films, app posts, the 3D phone, the drawn Pip films, and the diagnostic that has been live since December 12. `AGENTS.md` is the way in for Codex and others, `docs/QUALITY_BAR.md` is the bar, `docs/BRANCHES.md` is the branch model (§650).
+
+**Held on purpose:** `feature/publishing-controls` (the December 8 to 12 work: approval signing, typed publish results, measurement windows, the first RecipeFix campaign). It needs two production database changes and a worker release in a set order, described in `docs/production/`. Production posting and generation stay off.
+
+**Not proven:** a signed-in Codex making a film from start to finish, and `setup.sh` on Isaac's Mac.
+
 ## December 23: an app's real screens on a 3D phone (branch `claude/project-thread-w8dvwu`, on top of PR 170, not merged)
 
 `mk app-phone` films real screens or a recording on a lit 3D phone with three.js, decision §640, how-to in `video-studio`. First sample: KinoLog, 7.5 seconds. Not tried on the owner's Mac. Next: the owner's verdict on the look.
