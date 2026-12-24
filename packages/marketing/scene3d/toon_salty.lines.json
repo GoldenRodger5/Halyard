@@ -21,7 +21,7 @@
   "heat": 0.5,
   "wpm": 150,
   "db": 0,
-  "gap": 0.2
+  "gap": 0.45
  },
  {
   "who": "salt",
@@ -145,10 +145,18 @@
  },
  {
   "who": "pip",
-  "say": "Absolutely not.",
+  "say": "Same again, for four? Easy!",
+  "heat": 0.8,
+  "wpm": 175,
+  "db": 1,
+  "gap": 1.9
+ },
+ {
+  "who": "pip",
+  "say": "Oh. That is not a four.",
   "heat": 0.45,
-  "wpm": 130,
+  "wpm": 120,
   "db": -2,
-  "gap": 3.4
+  "gap": 1.3
  }
 ]

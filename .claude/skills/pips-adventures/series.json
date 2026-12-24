@@ -1326,14 +1326,14 @@
    "season": 1,
    "drawing": "fortyfive",
    "script": "toon_fortyfive",
-   "status": "old cut, needs its fixes",
+   "status": "waiting for Isaac",
    "want": "To believe that the ex has changed.",
    "trouble": "The recipe says ten minutes, and in ten minutes he's exactly the same.",
    "turn": "Low heat and forty-five minutes. The recipe lied.",
    "lesson": "Caramelized onions take about forty-five minutes on low heat.",
    "why": "Slow heat cooks off the sharpness and browns the sugar that was there all along.",
-   "moves_pip": "Pip learns patience, and to question a recipe. Closes the story with Onion.",
-   "ends_on": "\"So, are we back together?\"",
+   "moves_pip": "Pip learns patience, and to question a recipe. Closes the story with Onion, then finds the note about Thursday's dinner party and takes the job.",
+   "ends_on": "Pip: \"A dinner party? I'm cooking!\"",
    "double_meanings": [
     "\"I'm softer.\" / \"You're damp!\"",
     "\"It was under the anger.\"",
@@ -1341,11 +1341,12 @@
    ],
    "jokes": [
     "\"The recipe lied.\" / \"They can do that?!\"",
-    "\"I'm fine! It's allergies!\""
+    "\"I'm fine! It's allergies!\"",
+    "\"So, are we back together?\" / \"We're coworkers.\""
    ],
    "callbacks": "Onion's \"I've changed\", Flour's allergies.",
    "isaac": "",
-   "fix": "One new line tying Pip to the chef dream, props in the hands, clearer sound effects."
+   "fix": ""
   },
   {
    "day": 17,
@@ -1355,25 +1356,26 @@
    "season": 1,
    "drawing": "fridge",
    "script": "toon_fridge",
-   "status": "old cut, needs its fixes",
+   "status": "waiting for Isaac",
    "want": "To stop two eggs fighting.",
    "trouble": "The American lives in the fridge, the British one on the counter, and each thinks the other is mad.",
    "turn": "They're both right.",
    "lesson": "American eggs go in the fridge. British ones don't have to.",
    "why": "American eggs are washed before they're sold, and that takes off the thin coat that keeps germs out.",
-   "moves_pip": "Pip runs the kitchen floor, and settles it.",
-   "ends_on": "Hank: \"Then I'm moving to London!\"",
+   "moves_pip": "Pip runs the kitchen floor, settles it, and says why an American egg isn't in the fridge: \"I'm working. I'm the chef.\"",
+   "ends_on": "Bread, in the fridge: \"Shut the door! I'm at the spa!\"",
    "double_meanings": [
     "\"I've been naked this whole time?!\"",
     "\"You live in a fridge. Like a body.\""
    ],
    "jokes": [
     "\"We didn't like to say.\"",
-    "\"Can I borrow it?\" / \"It's attached.\""
+    "\"Can I borrow it?\" / \"It's attached.\"",
+    "\"Not without a coat.\""
    ],
-   "callbacks": "Sal.",
+   "callbacks": "Sal. Bread opens tomorrow.",
    "isaac": "",
-   "fix": "Hands at 5 seconds. Pip is an American egg who's never in the fridge, and this is the film that says so. Day 22 makes the joke, so one line here is enough."
+   "fix": ""
   },
   {
    "day": 18,
@@ -1383,14 +1385,14 @@
    "season": 1,
    "drawing": "bread",
    "script": "toon_bread",
-   "status": "old cut, needs its fixes",
+   "status": "waiting for Isaac",
    "want": "To get an honest answer into Bread's head.",
    "trouble": "Bread thinks the fridge is a spa. It's aging him.",
    "turn": "The toaster makes him twenty again, until he cools down.",
    "lesson": "Keep bread on the counter for a few days, or in the freezer for longer. Not in the fridge.",
    "why": "Cold lines up the starch inside, and that makes it stiff.",
-   "moves_pip": "Pip gives bad news kindly. The least chef of the set.",
-   "ends_on": "Old Loaf: \"Is it still twenty nineteen?\"",
+   "moves_pip": "Pip wants Bread for Thursday: \"I'm the chef! I need you Thursday!\"",
+   "ends_on": "Pip, to an old loaf who thinks it's 2019: \"Go back to sleep.\"",
    "double_meanings": [
     "\"So, Botox.\"",
     "\"I was very bendy.\"",
@@ -1400,9 +1402,9 @@
     "\"How do you feel?\" / \"I'm furious.\"",
     "\"Was that my eyebrow?\""
    ],
-   "callbacks": "",
+   "callbacks": "Thursday's dinner party from day 16.",
    "isaac": "",
-   "fix": "No line moves Pip toward being the chef. Clearer sound effects."
+   "fix": ""
   },
   {
    "day": 19,
@@ -1412,14 +1414,14 @@
    "season": 1,
    "drawing": "steak",
    "script": "toon_steak",
-   "status": "old cut, needs its fixes",
+   "status": "waiting for Isaac",
    "want": "To solve a murder.",
    "trouble": "There's red all over the plate, and Steak keeps confessing to the wrong thing.",
    "turn": "It's water and a protein, not blood.",
    "lesson": "The red juice isn't blood. Use a thermometer, not the color: 145°F, then a 3 minute rest.",
    "why": "It's water and a protein that carries oxygen. The blood was gone before the store.",
-   "moves_pip": "Pip knows meat well enough to clear a suspect.",
-   "ends_on": "Well Done: \"They said, medium.\"",
+   "moves_pip": "\"I'm the chef! I can't serve a crime!\" Pip clears a suspect.",
+   "ends_on": "Ketchup, then \"Absolutely not.\"",
    "double_meanings": [
     "\"That's what a murderer would say!\"",
     "\"I go brown. Okay? I go brown!\""
@@ -1428,9 +1430,9 @@
     "\"This is just juice.\" / \"Juice?!\"",
     "\"Is there any ketchup?\""
    ],
-   "callbacks": "",
+   "callbacks": "Pearl: \"Pip's got the hat on again.\" (days 3 and 5)",
    "isaac": "",
-   "fix": "Hands at 36 and 41 seconds. This is the third detective story after days 3 and 5, so open it differently or say so."
+   "fix": ""
   },
   {
    "day": 20,
@@ -1440,14 +1442,14 @@
    "season": 1,
    "drawing": "spot",
    "script": "toon_spot",
-   "status": "old cut, needs its fixes",
+   "status": "waiting for Isaac",
    "want": "To save Cheddar before tomorrow's dinner party.",
    "trouble": "He has a spot, and the kitchen wants him out.",
    "turn": "He's hard, so it hasn't gone deep. Brie isn't so lucky.",
    "lesson": "Mold on hard cheese: cut an inch around it and under it. On soft cheese, the whole thing goes.",
    "why": "Mold can't get far into something hard. In something soft it spreads where you can't see.",
-   "moves_pip": "Pip has to make one good call and one hard one.",
-   "ends_on": "Blue Cheese: \"Finally! My people! Group hug?\"",
+   "moves_pip": "One good call and one hard one, and Cheddar is invited: \"I'm the chef tomorrow, and you're coming!\"",
+   "ends_on": "Pip: \"We can just wave.\" Blue Cheese hugs Pip anyway.",
    "double_meanings": [
     "\"I've been told I'm closed off.\"",
     "\"It was one weekend.\"",
@@ -1457,9 +1459,9 @@
     "\"Tell people I moved to Paris.\"",
     "\"I'm not a doctor. I'm an egg.\""
    ],
-   "callbacks": "",
+   "callbacks": "Tomorrow's dinner party.",
    "isaac": "",
-   "fix": "Pip has already cooked for the family on day 8, so call tomorrow \"Pip's first dinner party\"."
+   "fix": ""
   },
   {
    "day": 21,
@@ -1469,14 +1471,14 @@
    "season": 1,
    "drawing": "salty",
    "script": "toon_salty",
-   "status": "old cut, needs its fixes",
+   "status": "waiting for Isaac",
    "want": "To get through a first dinner party.",
    "trouble": "The lid comes off the salt with the guests already sitting down. The internet says potato.",
    "turn": "The potato only drank it. Make more soup.",
    "lesson": "Too much salt? Add more soup with no salt in it. A potato won't save it.",
    "why": "The potato soaks up soup and salt together, so what's left tastes the same.",
    "moves_pip": "Pip doesn't panic, fixes it, and says \"I'm staff\" to a full table.",
-   "ends_on": "The next job: dinner for forty.",
+   "ends_on": "A note asks for the same again for 4. The corner unfolds: 40. \"That is not a four.\"",
    "double_meanings": [
     "\"I've been told I'm a lot.\"",
     "\"I said I absorb. I never said I help.\"",
@@ -1486,9 +1488,9 @@
     "\"I'm not on the menu. I'm making the menu.\"",
     "\"You're just a lot for this pot.\""
    ],
-   "callbacks": "\"I'm staff\" from day 15.",
+   "callbacks": "\"I'm staff\" from day 15. Days 16, 18 and 20 set this party up.",
    "isaac": "",
-   "fix": "Hands at 6 and 24 seconds."
+   "fix": ""
   },
   {
    "day": 22,

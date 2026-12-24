@@ -1,4 +1,4 @@
-# The Spot (January 4)
+# The Spot (January 6)
 
 | Said or shown | Source |
 |---|---|

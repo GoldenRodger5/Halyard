@@ -183,7 +183,7 @@ const LIST = [
   }],
   ['nobody', () => L(23) - 0.30, function nobodyDoes(t, q) {
     const l = L(23);
-    camera(1.1 + 0.08 * q, 540, 900, () => { LOOK.set('night', t); place(760, 1270, 0.78, () => pot(t, [[l - 0.4, { ...POT, lid: 0.5, lx: -0.8, ly: -0.3 }], [l, { smile: 0.7, ba: 0.3, lid: 0.55 }]], 0.5)); place(225, 1300, 0.74, () => actor('pip', t, [[l - 0.4, { ...PIP, lx: 0.8, ly: 0.3, lid: 0.3, ba: 0.5, smile: -0.2 }], [over(23), { smile: 0.8, lid: 0.15, ba: 0.1 }]])); });
+    camera(0.97 + 0.05 * q, 540, 900, () => { LOOK.set('night', t); place(740, 1270, 0.78, () => pot(t, [[l - 0.4, { ...POT, lid: 0.5, lx: -0.8, ly: -0.3 }], [l, { smile: 0.7, ba: 0.3, lid: 0.55 }]], 0.5)); place(225, 1300, 0.74, () => actor('pip', t, [[l - 0.4, { ...PIP, lx: 0.8, ly: 0.3, lid: 0.3, ba: 0.5, smile: -0.2 }], [over(23), { smile: 0.8, lid: 0.15, ba: 0.1 }]])); });
   }],
   ['tubs', () => L(24) - 0.16, function littleTubs(t, q, s) { // the big one, poured into three little ones
     const l = L(24), lv = (i) => ease(t, l + 0.25 + i * 0.5, l + 0.85 + i * 0.5), i = Math.min(2, Math.max(0, Math.floor((t - l - 0.25) / 0.5))), X = 200 + i * 340;
