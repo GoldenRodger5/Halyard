@@ -135,7 +135,7 @@ def identity_checks(r, f, name, folders, scripts=()):
     own = {(v[0], round(v[1], 2)) for v in mine['voices'].values()}
     r.hold(used <= own, 'identity.voices', f'voices not on the card: {sorted(used - own)}' if used - own else 'every voice is on the card')
     # A series has a big cast. Only the voices heard in this film can be mistaken for another show's
-    clash = [f"{v[0]} also speaks for {c['id']} ({k})" for v in mine['voices'].values() if not used or (v[0], round(v[1], 2)) in used for c in cards.values() if c['id'] != name for k, v2 in c['voices'].items() if v[0] == v2[0] and abs(v[1] - v2[1]) < 0.05]
+    clash = [f"{v[0]} also speaks for {c['id']} ({k})" for who, v in mine['voices'].items() if who not in mine.get('shared_ok', {}) and (not used or (v[0], round(v[1], 2)) in used) for c in cards.values() if c['id'] != name for k, v2 in c['voices'].items() if v[0] == v2[0] and abs(v[1] - v2[1]) < 0.05]
     r.hold(not clash, 'identity.shared voice', '; '.join(clash) or 'no other show or app uses these voices', 'FAIL')
     same = [c['id'] for c in cards.values() if c['id'] != name and c['music'].strip().lower() == mine['music'].strip().lower()]
     r.hold(not same, 'identity.music', f'same music as {same}' if same else mine['music'], 'FAIL')

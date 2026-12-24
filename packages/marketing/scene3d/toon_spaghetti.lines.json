@@ -1,0 +1,274 @@
+[
+ {
+  "who": "onion",
+  "say": "It's him, or me, Pip.",
+  "heat": 0.6,
+  "wpm": 150,
+  "db": 1,
+  "gap": 0
+ },
+ {
+  "who": "pip",
+  "say": "It's spaghetti! I'm working!",
+  "heat": 1.0,
+  "wpm": 195,
+  "db": 3,
+  "gap": 0.1
+ },
+ {
+  "who": "garlic",
+  "say": "You won't even notice me.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": -1,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "You're on my arm!",
+  "heat": 0.95,
+  "wpm": 185,
+  "db": 3,
+  "gap": 0.12
+ },
+ {
+  "who": "pearl",
+  "say": "He's a little clingy.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "garlic",
+  "say": "I prefer, loyal.",
+  "heat": 0.5,
+  "wpm": 125,
+  "db": -1,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "This is my first dinner as the chef. Nobody ruin it.",
+  "heat": 0.75,
+  "wpm": 180,
+  "db": 1,
+  "gap": 0.45
+ },
+ {
+  "who": "bruno",
+  "say": "The sauce is falling off!",
+  "heat": 1.05,
+  "wpm": 195,
+  "db": 3,
+  "gap": 0.1
+ },
+ {
+  "who": "tomato",
+  "say": "He never lets me stay.",
+  "heat": 0.7,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.8
+ },
+ {
+  "who": "pasta",
+  "say": "I'm not looking for anything serious.",
+  "heat": 0.5,
+  "wpm": 155,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "You're spaghetti and sauce! You're supposed to be together!",
+  "heat": 1.0,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.15
+ },
+ {
+  "who": "pasta",
+  "say": "Nothing really sticks with me.",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "bruno",
+  "say": "I gave him a bath! He was all sticky!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 2,
+  "gap": 0.85
+ },
+ {
+  "who": "milk",
+  "say": "Honey. The sticky was the good part.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "What is good about sticky?!",
+  "heat": 0.95,
+  "wpm": 185,
+  "db": 2,
+  "gap": 0.15
+ },
+ {
+  "who": "milk",
+  "say": "That's starch. It comes off in the cooking water. And it helps the sauce hold on.",
+  "heat": 0.5,
+  "wpm": 165,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "bruno",
+  "say": "You mean the dirty water?",
+  "heat": 0.6,
+  "wpm": 160,
+  "db": 0,
+  "gap": 0.45
+ },
+ {
+  "who": "pip",
+  "say": "Do not pour that out!",
+  "heat": 1.05,
+  "wpm": 190,
+  "db": 4,
+  "gap": 0.1
+ },
+ {
+  "who": "pip",
+  "say": "One splash. In with both of you.",
+  "heat": 0.6,
+  "wpm": 165,
+  "db": 1,
+  "gap": 0.6
+ },
+ {
+  "who": "tomato",
+  "say": "He's holding on!",
+  "heat": 0.9,
+  "wpm": 160,
+  "db": 2,
+  "gap": 1.95
+ },
+ {
+  "who": "pasta",
+  "say": "This is new for me.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": -1,
+  "gap": 0.35
+ },
+ {
+  "who": "pasta",
+  "say": "So, what are we?",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": -1,
+  "gap": 0.55
+ },
+ {
+  "who": "tomato",
+  "say": "Dinner, darling.",
+  "heat": 0.5,
+  "wpm": 120,
+  "db": -1,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "Hmm. It's missing something.",
+  "heat": 0.55,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.7
+ },
+ {
+  "who": "garlic",
+  "say": "I know that feeling.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2,
+  "gap": 0.4
+ },
+ {
+  "who": "pip",
+  "say": "Wait. It needs garlic!",
+  "heat": 0.9,
+  "wpm": 170,
+  "db": 3,
+  "gap": 0.5
+ },
+ {
+  "who": "garlic",
+  "say": "But, I'd have to let go of you.",
+  "heat": 0.45,
+  "wpm": 120,
+  "db": -1,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "You can do it.",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "bruno",
+  "say": "They're having seconds!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3,
+  "gap": 2.6
+ },
+ {
+  "who": "pip",
+  "say": "I cooked! I cooked a real dinner!",
+  "heat": 1.0,
+  "wpm": 185,
+  "db": 3,
+  "gap": 0.15
+ },
+ {
+  "who": "garlic",
+  "say": "I'm moving in with all of them.",
+  "heat": 0.55,
+  "wpm": 145,
+  "db": 0,
+  "gap": 0.6
+ },
+ {
+  "who": "onion",
+  "say": "So, you're single.",
+  "heat": 0.6,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.45
+ },
+ {
+  "who": "bruno",
+  "say": "Pip? Why is Pearl in the microwave?",
+  "heat": 0.7,
+  "wpm": 175,
+  "db": 1,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2,
+  "gap": 0.55
+ }
+]

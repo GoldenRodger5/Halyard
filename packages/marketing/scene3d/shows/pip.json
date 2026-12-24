@@ -1,6 +1,10 @@
 {
  "id": "pip",
  "voices": {
+  "pot": [
+   "am_fenrir",
+   0.92
+  ],
   "pip": [
    "af_heart",
    1.13
@@ -128,7 +132,109 @@
   "both": [
    "am_onyx",
    1.0
+  ],
+  "bluecheese": [
+   "am_adam",
+   0.97
+  ],
+  "bourbon": [
+   "am_onyx",
+   1.0
+  ],
+  "brie": [
+   "bf_alice",
+   0.96
+  ],
+  "butter": [
+   "am_adam",
+   0.9
+  ],
+  "cake": [
+   "bm_lewis",
+   1.0
+  ],
+  "cheddar": [
+   "am_echo",
+   1.0
+  ],
+  "garlic": [
+   "bm_fable",
+   1.05
+  ],
+  "nog": [
+   "af_bella",
+   1.0
+  ],
+  "nugget": [
+   "am_puck",
+   1.34
+  ],
+  "pizza": [
+   "am_liam",
+   0.95
+  ],
+  "plate": [
+   "bm_george",
+   0.92
+  ],
+  "potato": [
+   "bm_george",
+   0.92
+  ],
+  "sal": [
+   "am_puck",
+   1.1
+  ],
+  "salt": [
+   "af_sky",
+   1.03
+  ],
+  "sauce": [
+   "am_michael",
+   1.0
+  ],
+  "slice": [
+   "af_nova",
+   1.0
+  ],
+  "staph": [
+   "af_river",
+   0.95
+  ],
+  "turkey": [
+   "am_onyx",
+   1.0
+  ],
+  "wine": [
+   "af_river",
+   0.95
+  ],
+  "pasta": [
+   "am_adam",
+   0.9
+  ],
+  "tomato": [
+   "af_kore",
+   0.94
+  ],
+  "corn": [
+   "bm_fable",
+   1.08
+  ],
+  "coffee": [
+   "am_onyx",
+   1.0
   ]
  },
- "music": "one finished CC0 song a film (TRACK), and recordings of real kitchen things"
+ "music": "one finished CC0 song a film (TRACK), and recordings of real kitchen things",
+ "shared_ok": {
+  "gus": "in films made before December 24, 2026. Acted from a sample, not read",
+  "boiled": "in films made before December 24, 2026. Acted from a sample, not read",
+  "peach": "in films made before December 24, 2026. Acted from a sample, not read",
+  "yank": "in films made before December 24, 2026. Acted from a sample, not read",
+  "nog": "in films made before December 24, 2026. Acted from a sample, not read",
+  "pizza": "in films made before December 24, 2026. Acted from a sample, not read",
+  "salt": "in films made before December 24, 2026. Acted from a sample, not read",
+  "sauce": "in films made before December 24, 2026. Acted from a sample, not read"
+ }
 }

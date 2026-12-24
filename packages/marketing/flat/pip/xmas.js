@@ -74,7 +74,7 @@ function count(t, keys, opt = {}) {
 // ── The cook's hand ───────────────────────────────────────────────────────
 /** Wrist at the left, fingers to the right. how: open, limp, fist, thumb, pinch. `sick` 0..1 turns the glove green. */
 function cook(x, y, a, k, how = 'open', { sick = 0, flip = 1, wag = 0, hold = null, long = 1500 } = {}) {
-  const F = { open: [[70, -66, -0.42, 150], [98, -22, -0.12, 176], [98, 28, 0.14, 164], [72, 70, 0.42, 128], [-10, -88, -1.25, 118]], limp: [[70, -66, 0.10, 150], [98, -22, 0.35, 170], [92, 28, 0.55, 150], [66, 70, 0.85, 110], [-10, -88, -0.45, 118]], droop: [[60, -70, -0.80, 150], [92, -28, -0.30, 172], [94, 26, 0.18, 164], [70, 70, 0.66, 128], [-24, -84, -1.75, 124]], fist: [[84, -62, 0, 34], [102, -20, 0, 36], [102, 24, 0, 34], [84, 64, 0, 28], [10, -82, 0.25, 84]], thumb: [[84, -62, 0, 34], [102, -20, 0, 36], [102, 24, 0, 34], [84, 64, 0, 28], [6, -88, -1.62, 150]], pinch: [[84, -58, 0.05, 100], [102, -14, 0.0, 40], [100, 28, 0.05, 36], [80, 66, 0.1, 28], [20, -86, 0.18, 150]] }[how];
+  const F = { open: [[70, -66, -0.42, 150], [98, -22, -0.12, 176], [98, 28, 0.14, 164], [72, 70, 0.42, 128], [-10, -88, -1.25, 118]], limp: [[70, -66, 0.10, 150], [98, -22, 0.35, 170], [92, 28, 0.55, 150], [66, 70, 0.85, 110], [-10, -88, -0.45, 118]], droop: [[60, -70, -0.80, 150], [92, -28, -0.30, 172], [94, 26, 0.18, 164], [70, 70, 0.66, 128], [-24, -84, -1.75, 124]], fist: [[84, -62, 0, 34], [102, -20, 0, 36], [102, 24, 0, 34], [84, 64, 0, 28], [10, -82, 0.25, 84]], thumb: [[84, -62, 0, 34], [102, -20, 0, 36], [102, 24, 0, 34], [84, 64, 0, 28], [6, -88, -1.62, 150]], point: [[84, -62, 0, 150], [102, -20, 0, 36], [102, 24, 0, 34], [84, 64, 0, 28], [10, -82, 0.25, 84]], pinch: [[84, -58, 0.05, 100], [102, -14, 0.0, 40], [100, 28, 0.05, 36], [80, 66, 0.1, 28], [20, -86, 0.18, 150]] }[how];
   const glove = sick > 0.5 ? '#cfe89a' : sick > 0 ? '#eaf6cf' : '#fff', fing = ([fx, fy, r, l], i, w, c) => { const b = r + wag * Math.sin(i), e = how === 'limp' ? 0.55 : how === 'droop' ? 0.62 : 0; G.beginPath(); G.moveTo(fx - 30 * Math.cos(b), fy - 30 * Math.sin(b)); G.quadraticCurveTo(fx + l * 0.6 * Math.cos(b), fy + l * 0.6 * Math.sin(b), fx + l * Math.cos(b + e), fy + l * Math.sin(b + e)); line(w, c); };
   G.save(); G.translate(x, y); G.rotate(a); G.scale(k, k * flip);
   poly([[-long, -98], [-150, -98], [-150, 98], [-long, 98]], '#e8403a'); for (const s of [-1, 1]) { G.beginPath(); G.moveTo(-long, s * 98); G.lineTo(-150, s * 98); line(LINE + 3); } poly([[-long, 46], [-150, 46], [-150, 90], [-long, 90]], '#b8262c');
@@ -130,3 +130,33 @@ function sleepers(x, y, k, t, up = 0) {
   }
   G.restore();
 }
+/** The microwave, front on. `inside(cx, floor)` is drawn behind the glass; `door` 0 shut to 1 wide open (it swings left); `on` lights it. (x, y) is the middle of its bottom edge. */
+function micro(x, y, k, t, { door = 0, on = 0, clock = '0:30', inside = null, press = 0 } = {}) {
+  G.save(); G.translate(x, y); G.scale(k, k);
+  for (const s of [-1, 1]) box(s * 400 - 50, -20, 100, 44, 10, '#3a3f5c', LINE - 2);
+  box(-520, -640, 1040, 630, 44, '#eef2fa', LINE + 4); box(-520, -80, 1040, 70, 30, '#c5cfe2', 0); G.beginPath(); G.roundRect(-520, -640, 1040, 630, 44); line(LINE + 4);
+  G.save(); G.beginPath(); G.roundRect(-470, -590, 700, 510, 26); G.clip(); G.fillStyle = on || door > 0.3 ? '#ffd76b' : '#5a4a3a'; G.fillRect(-480, -600, 720, 530); poly([[-240, -600], [0, -600], [170, -80], [-410, -80]], on || door > 0.3 ? '#fff0b0' : '#6d5a45'); oval(-120, -104, 290, 34); G.fillStyle = '#bfe6ff'; G.fill(); line(LINE - 4); inside?.(-120, -108); G.restore();
+  if (door < 0.05) { G.save(); G.beginPath(); G.roundRect(-470, -590, 700, 510, 26); G.clip(); G.globalAlpha = 0.16; for (let i = 0; i < 24; i++) { G.beginPath(); G.moveTo(-470 + i * 31, -600); G.lineTo(-470 + i * 31, -70); line(5); } for (let i = 0; i < 17; i++) { G.beginPath(); G.moveTo(-480, -590 + i * 31); G.lineTo(240, -590 + i * 31); line(5); } G.globalAlpha = 0.30; poly([[-430, -600], [-330, -600], [-430, -240], [-480, -240]], '#fff'); G.restore(); }
+  G.beginPath(); G.roundRect(-470, -590, 700, 510, 26); line(LINE + 2);
+  box(270, -590, 210, 510, 22, '#3a3f5c', LINE); box(292, -566, 166, 92, 12, '#0f2a24', LINE - 5); say(clock, 375, -496, 66, '#6dffb0');
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) box(296 + c * 56, -450 + r * 62, 46, 48, 10, '#8a93b8', LINE - 7);
+  box(296, -250 + 8 * press, 158, 76, 18, press ? '#ff8f9c' : '#2fc46a', LINE - 3); say('START', 375, -197 + 8 * press, 46, '#fff');
+  if (door >= 0.05) { const w = 90 + 250 * Math.sin(door * 1.57); poly([[-470, -590], [-470 - w, -640], [-470 - w, -30], [-470, -80]], '#dfe6f2'); G.beginPath(); G.moveTo(-470, -590); G.lineTo(-470 - w, -640); G.lineTo(-470 - w, -30); G.lineTo(-470, -80); G.closePath(); line(LINE + 2); poly([[-500, -540], [-440 - w, -578], [-440 - w, -92], [-500, -130]], '#8fa0bf'); }
+  G.restore();
+}
+
+// ── Coffee, a smooth talker in a white mug: his steam is his hair ─────────
+Object.assign(KIND, { coffee: { w: 212, h: 560, prof: (v) => (v < 0.09 ? mix(0.82, 1, Math.sqrt(v / 0.09)) : 1), eye: 0.60, er: 72, gap: 76, mouth: 0.36 } });
+Object.assign(SKIN, { coffee: ['#fffaf0', '#dccbb2', '#ffffff'] });
+const mugBody = LOOK.body; LOOK.body = (b, t) => { // the handle goes behind him
+  if (b.who === 'coffee') { const q = () => { G.beginPath(); G.moveTo(...b.at(-0.9, 0.74)); G.bezierCurveTo(...b.at(-1.80, 0.80), ...b.at(-1.80, 0.18), ...b.at(-0.9, 0.24)); }; q(); line(78); q(); line(50, '#fffaf0'); }
+  mugBody.call(LOOK, b, t);
+};
+LOOK.inside.coffee = (b) => { wrap(b, 0.055, 0.215, '#7a3f1d'); pin(b, 0, 0.135, () => say('COFFEE', 0, 27, 84, '#fff3d6')); };
+LOOK.over.coffee = (b, t) => pin(b, 0, 1, () => {
+  const w = b.w;
+  oval(0, 0, w, 50); G.fillStyle = '#fffaf0'; G.fill(); line(LINE); oval(0, 2, w * 0.86, 34); G.fillStyle = '#5b2c12'; G.fill(); line(LINE - 4);
+  if (b.p.flat) return; // nothing left to steam
+  const s = 7 * Math.sin(t * 3), hair = () => { G.beginPath(); G.moveTo(-120, 4); G.bezierCurveTo(-190, -90, -130, -190 + s, -10, -186 + s); G.bezierCurveTo(120, -196 + s, 200, -150, 176, -84 + s); G.bezierCurveTo(166, -52, 118, -66, 128, -98 + s); G.bezierCurveTo(70, -92, 104, -40, 118, 4); G.quadraticCurveTo(0, 30, -120, 4); G.closePath(); };
+  hair(); G.fillStyle = '#fff'; G.fill(); line(LINE - 1); G.beginPath(); G.moveTo(-78, -30); G.bezierCurveTo(-110, -110, -40, -142 + s, 40, -136 + s); line(8, '#b9c6e2');
+});
