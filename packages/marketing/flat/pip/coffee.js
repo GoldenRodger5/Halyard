@@ -67,7 +67,7 @@ const LIST = [
   }],
   ['sip', () => L(4) - 0.24, function oneSip(t, q) {
     const l = L(4), m = part(4);
-    camera(1.10 + 0.06 * q, 540, 860, () => { LOOK.set('noir', t); actor('coffee', t, [[l - 0.3, { ...MUG }], [l, { rh: [1.40, 0.60], rg: 'open' }], [m(0.36), { rot: -0.05, lx: 0.3, lid: 0.55 }], [m(0.72), { rot: 0.05, lx: 0, rh: [0.55, 0.27], rg: 'point', br: 1 }]]); });
+    camera(1.10 + 0.06 * q, 540, 860, () => { LOOK.set('noir', t); actor('coffee', t, [[l - 0.3, { ...MUG }], [l, { rh: [1.40, 0.60], rg: 'open' }], [m(0.36), { rot: -0.05, lx: 0.3, lid: 0.55 }], [m(0.72), { rot: 0.05, lx: 0, rh: [1.30, 0.42], rg: 'point', br: 1 }]]); });
   }],
   ['had', () => L(5) - 0.24, function weHadAThing(t) {
     const l = L(5), m = part(5);
@@ -158,7 +158,7 @@ const LIST = [
     camera(1.12, 540, 830, () => { LOOK.set('green', t); actor('milk', t, [[l - 0.4, { ...MILK, lx: -0.4 }], [l, { rh: [1.30, 0.55], rg: 'open', lh: [-1.30, 0.55], lg: 'open', lid: 0.35 }], [m(0.85), { lx: 0, lid: 0.55 }]]); });
   }],
   ['stare', () => over(25) + 0.16, function everybodyLooks(t, q, s) { // at the last one standing
-    camera(1.0, 540, 880, () => { LOOK.set('green', t); place(180, 1290, 0.74, () => actor('bruno', t, [[s, { ...PIP, lx: 0.2, bh: 0.5, ba: 0.3, smile: -0.4 }], [s + 0.24, { lx: 0.9 }]])); place(490, 1290, 0.78, () => actor('pearl', t, [[s, { ...PIP, ...HIP, lx: 0 }], [s + 0.42, { lx: 0.9, bh: 0.6 }]])); place(850, 1290, 0.80, () => actor('milk', t, [[s, { ...MILK, lx: 0.3 }], [s + 0.66, { lx: -0.7, lid: 0.2 }], [s + 1.0, { lx: 0, lid: 0.1 }]])); });
+    camera(1.0, 540, 880, () => { LOOK.set('green', t); place(222, 1290, 0.68, () => actor('bruno', t, [[s, { ...PIP, lx: 0.2, bh: 0.5, ba: 0.3, smile: -0.4 }], [s + 0.24, { lx: 0.9 }]])); place(520, 1290, 0.72, () => actor('pearl', t, [[s, { ...PIP, ...HIP, lx: 0 }], [s + 0.42, { lx: 0.9, bh: 0.6 }]])); place(858, 1290, 0.78, () => actor('milk', t, [[s, { ...MILK, lx: 0.3 }], [s + 0.66, { lx: -0.7, lid: 0.2 }], [s + 1.0, { lx: 0, lid: 0.1 }]])); });
   }],
   ['move', () => L(26) - 0.70, function moveOver(t, q, s) { // she has never picked anything up before
     const l = L(26);
