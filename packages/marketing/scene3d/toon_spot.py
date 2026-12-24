@@ -6,7 +6,7 @@ from drawn import film
 
 FPS = 24
 TITLE = 'The Spot'
-LINES, SHOTS, NOTES, END, cut, say = film('toon_spot', start=0.30, hold=2.6)
+LINES, SHOTS, NOTES, END, cut, say = film('toon_spot', start=0.45, hold=2.6, calm=True)
 PUNCH = set()
 
 TRACK, TRACK_FROM = 'tough', 5.0

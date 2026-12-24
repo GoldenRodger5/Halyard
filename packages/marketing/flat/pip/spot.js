@@ -2,7 +2,8 @@
  * The Spot, in the bold cartoon. Cheddar has something on him. Everybody is very calm about it.
  * Needs props.js. Words and silences are in scene3d/toon_spot.lines.json, facts in facts/pip-n5-spot.md.
  */
-/* global LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, box, say, place, pin, wrap, note, rays, PIP, HIP, roll */
+/* global ZOOM:writable, PACE:writable, LEAD:writable, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, box, say, place, pin, wrap, note, rays, PIP, HIP, roll */
+ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
 
 // ── The cheeses ───────────────────────────────────────────────────────────
 const block = (v) => (v < 0.04 ? 0.93 : v > 0.96 ? 0.93 : 1), wheel = (v) => 0.80 + 0.20 * Math.sqrt(Math.max(0, 1 - ((v - 0.5) / 0.5) ** 2)), chunk = (v) => mix(1, 0.80, v) * (v > 0.95 ? 0.94 : 1);
@@ -45,7 +46,7 @@ const LIST = [
   }],
   ['doc', () => over(3) + 0.05, function doc(t, q, s) { // smash to the ward
     const l = L(4), m = part(4);
-    camera(1.04 + 0.05 * q, 540, 870, () => { lamp(t); place(390, 1200, 0.94, () => actor('cheddar', t, [[s, { ...CHED, lid: 0.3, ba: 0.4, bh: 0.4, smile: -0.3, lx: 0.8, lh: [-1.0, 0.4], rh: [1.0, 0.4] }], [m(0.5), { rh: [1.3, 0.55], rg: 'open' }]])); sheet(); place(870, 1310, 0.76, () => actor('pip', t, [[s, { ...PIP, doc: 1, lx: -0.8, lid: 0.35, lh: [-1.0, 0.25], rh: [1.0, 0.1] }]])); });
+    camera(0.97 + 0.04 * q, 580, 870, () => { lamp(t); place(390, 1200, 0.94, () => actor('cheddar', t, [[s, { ...CHED, lid: 0.3, ba: 0.4, bh: 0.4, smile: -0.3, lx: 0.8, lh: [-1.0, 0.4], rh: [1.0, 0.4] }], [m(0.5), { rh: [1.3, 0.55], rg: 'open' }]])); sheet(); place(870, 1310, 0.76, () => actor('pip', t, [[s, { ...PIP, doc: 1, lx: -0.8, lid: 0.35, lh: [-1.0, 0.25], rh: [1.0, 0.1] }]])); });
   }],
   ['egg', () => L(5) - 0.14, function imAnEgg(t) {
     const l = L(5), m = part(5);
@@ -65,7 +66,7 @@ const LIST = [
   }],
   ['hard', () => L(9) - 0.04, function hardCheese(t) {
     const l = L(9), m = part(9);
-    camera(1.10, 540, 870, () => { lamp(t); place(700, 1220, 0.92, () => actor('cheddar', t, [[l - 0.2, { ...CHED, lid: 0, lx: -0.8, ba: 0.4, smile: -0.4 }], [m(0.40), { lid: 0.4, smile: 0.4, lx: 0.2 }]])); place(290, 1290, 0.88, () => actor('pip', t, [[l - 0.2, { ...PIP, doc: 1 }], [l, { sq: 0.12, mw: 1.3, loud: 1.3, bh: 0.7, lh: [-1.3, 0.85], rh: [1.2, 0.60], rg: 'open', lx: -0.5 }], [m(0.22), { lx: 0.8, rh: [1.30, 0.45], rg: 'point' }], [m(0.5), { rh: [1.25, 0.62], rg: 'fist' }], [m(0.72), { rh: [1.25, 0.50], rg: 'fist' }]])); });
+    camera(1.00, 540, 870, () => { lamp(t); place(700, 1220, 0.92, () => actor('cheddar', t, [[l - 0.2, { ...CHED, lid: 0, lx: -0.8, ba: 0.4, smile: -0.4 }], [m(0.40), { lid: 0.4, smile: 0.4, lx: 0.2 }]])); place(290, 1290, 0.88, () => actor('pip', t, [[l - 0.2, { ...PIP, doc: 1 }], [l, { sq: 0.12, mw: 1.3, loud: 1.3, bh: 0.7, lh: [-1.3, 0.85], rh: [1.2, 0.60], rg: 'open', lx: -0.5 }], [m(0.22), { lx: 0.8, rh: [1.30, 0.45], rg: 'point' }], [m(0.5), { rh: [1.25, 0.62], rg: 'fist' }], [m(0.72), { rh: [1.25, 0.50], rg: 'fist' }]])); });
   }],
   ['closed', () => L(10) - 0.18, function closedOff(t) {
     const l = L(10), m = part(10);
@@ -105,7 +106,7 @@ const LIST = [
     camera(1.18, 540, 860, () => { LOOK.set('ward', t); actor('pip', t, [[l - 0.3, { ...PIP, doc: 1, ...HIP, lid: 0.3 }], [m(0.10), { rh: [1.3, 0.35], rg: 'open', lx: 0.5 }], [m(0.52), { lx: -0.6, lid: 0.44, lh: [-1.35, 0.6], lg: 'point', rot: -0.05, br: 0.8 }]]); });
   }],
   ['gasp', () => over(17) + 0.10, function gasp(t, q, s) {
-    camera(1.04, 540, 870, () => { LOOK.set('gold', t); for (const [who, x, y, k, i] of [['pearl', 210, 1230, 0.74, 0], ['cheddar', 540, 1200, 0.80, 1], ['bruno', 870, 1230, 0.76, 2]]) place(x, y, k, () => actor(who, t, [[s - 0.3, { ...PIP, cut: 1, wall: '#ffc53d', lx: 0, lid: 0.3 }], [s + 0.05 * i, { sq: 0.12, lid: 0, bh: 1, lx: 0.4, smile: -0.8, lh: [-0.35, 0.18], rh: [0.35, 0.18] }]])); });
+    camera(0.97, 555, 870, () => { LOOK.set('gold', t); for (const [who, x, y, k, i] of [['pearl', 210, 1230, 0.74, 0], ['cheddar', 540, 1200, 0.80, 1], ['bruno', 870, 1230, 0.76, 2]]) place(x, y, k, () => actor(who, t, [[s - 0.3, { ...PIP, cut: 1, wall: '#ffc53d', lx: 0, lid: 0.3 }], [s + 0.05 * i, { sq: 0.12, lid: 0, bh: 1, lx: 0.4, smile: -0.8, lh: [-0.35, 0.18], rh: [0.35, 0.18] }]])); });
   }],
   ['weekend', () => L(18) - 0.24, function oneWeekend(t) {
     const l = L(18);
@@ -130,7 +131,7 @@ const LIST = [
   }],
   ['jam', () => over(21) + 0.12, function itsJam(t, q, s) {
     const l = L(22), wipe = s + 0.50;
-    camera(1.16 + 0.06 * q, 540, 860, () => { LOOK.set('hush', t); place(390, 1220, 0.92, () => actor('pearl', t, [[s, { ...PIP, jam: 1, lid: 0.1, ba: 0.5, bh: 0.5, smile: -0.5, lx: 0.8, lh: [-0.9, 0.1], rh: [0.7, 0.05] }], [s + 0.3, { lid: 0.99 }], [l + 0.25, { lid: 0.2, smile: 0 }]], { jam: t < wipe + 0.22 ? 1 : 0 })); place(800, 1240, 0.92, () => actor('pip', t, [[s, { ...PIP, lx: -0.8, lid: 0.3, smile: 0, lh: [-0.9, 0.2], rh: [1.0, 0.1] }], [s + 0.2, { lh: [-1.34, 0.30], lg: 'point' }], [wipe + 0.25, { lh: [-0.95, 0.42], lg: "point", smile: 0.5 }]])); });
+    camera(1.04 + 0.05 * q, 570, 860, () => { LOOK.set('hush', t); place(390, 1220, 0.92, () => actor('pearl', t, [[s, { ...PIP, jam: 1, lid: 0.1, ba: 0.5, bh: 0.5, smile: -0.5, lx: 0.8, lh: [-0.9, 0.1], rh: [0.7, 0.05] }], [s + 0.3, { lid: 0.99 }], [l + 0.25, { lid: 0.2, smile: 0 }]], { jam: t < wipe + 0.22 ? 1 : 0 })); place(800, 1240, 0.92, () => actor('pip', t, [[s, { ...PIP, lx: -0.8, lid: 0.3, smile: 0, lh: [-0.9, 0.2], rh: [1.0, 0.1] }], [s + 0.2, { lh: [-1.34, 0.30], lg: 'point' }], [wipe + 0.25, { lh: [-0.95, 0.42], lg: "point", smile: 0.5 }]])); });
   }],
   ['noone', () => L(23) - 0.24, function tellNoOne(t) {
     const l = L(23);
@@ -142,7 +143,7 @@ const LIST = [
   }],
   ['no', () => over(24) + 0.18, function no(t, q, s) {
     const l = L(25), e = over(25), go = ease(t, e + 0.25, e + 0.9);
-    camera(mix(1.18, 1.04, go), 540, 860, () => { LOOK.set('pip', t); place(mix(1500, 800, go), 1230, 1.0, () => actor('bluecheese', t, [[s, { x: 540, y: 1190, lid: 0.99, smile: 1, lh: [-1.5, 0.35], rh: [1.2, 0.35], rot: -0.08 }]]));
+    camera(mix(1.12, 0.96, go), 590, 860, () => { LOOK.set('pip', t); place(mix(1750, 800, go), 1230, 1.0, () => actor('bluecheese', t, [[s, { x: 540, y: 1190, lid: 0.99, smile: 1, lh: [-1.5, 0.35], rh: [1.2, 0.35], rot: -0.08 }]]));
       place(mix(540, 380, go), 1230, 0.96, () => actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.1, bh: 0.6, lx: 0.8 }], [l - 0.05, { lid: 0.48, bh: 0, ba: -0.14, smile: -0.4, lx: 0, ...HIP }], [e + 0.5, { lx: 0.9, lid: 0.2, sq: -0.08 }], [e + 1.2, { lx: 0, lid: 0.55, sq: 0 }], [e + 1.8, { lid: 0.99 }]])); });
   }],
 ];

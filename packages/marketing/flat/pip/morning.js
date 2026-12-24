@@ -2,7 +2,8 @@
  * The Morning After, in the bold cartoon. New Year's Day. Pizza slept on the counter, and not alone.
  * Needs props.js. Words and silences are in scene3d/toon_morning.lines.json, facts in facts/pip-n3-morning.md.
  */
-/* global LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, box, say, place, pin, wrap, note, rays, fridge, tails, PIP, HIP, FRONT, roll */
+/* global ZOOM:writable, PACE:writable, LEAD:writable, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, box, say, place, pin, wrap, note, rays, fridge, tails, PIP, HIP, FRONT, roll */
+ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
 
 // ── Pizza, and who came with him ──────────────────────────────────────────
 const wedge = (v) => (v < 0.80 ? mix(0.16, 0.92, v / 0.80) : v < 0.90 ? 1 : Math.sqrt(Math.max(0, 1 - ((v - 0.90) / 0.10) ** 2 * 0.75)));
@@ -52,7 +53,7 @@ const LIST = [
   }],
   ['college', () => L(4) - 0.16, function college(t, q) {
     const l = L(4), m = part(4);
-    camera(1.20 + 0.05 * q, 540, 800, () => { sun(t); inBox(t, [[l - 0.3, { ...BED, lid: 0.5, smile: 0.3, lh: [-1.1, 0.35], rh: [1.1, 0.35] }], [l, { ly: -0.7, lid: 0.4 }], [m(0.55), { smile: 0.9, br: 0.8, rh: [0.35, 0.30], lx: 0.2, ly: -0.2 }]]); });
+    camera(1.08 + 0.05 * q, 540, 800, () => { sun(t); inBox(t, [[l - 0.3, { ...BED, lid: 0.5, smile: 0.3, lh: [-1.1, 0.35], rh: [1.1, 0.35] }], [l, { ly: -0.7, lid: 0.4 }], [m(0.55), { smile: 0.9, br: 0.8, rh: [0.35, 0.30], lx: 0.2, ly: -0.2 }]]); });
   }],
   ['alone', () => L(5) - 0.24, function wereYouAlone(t, q) {
     const l = L(5);
@@ -60,11 +61,11 @@ const LIST = [
   }],
   ['yes', () => L(6) - 0.30, function yes(t) {
     const l = L(6);
-    camera(1.32, 540, 790, () => { sun(t); inBox(t, [[l - 0.5, { ...BED, lid: 0.3, lx: 0, smile: 0, lh: [-1.1, 0.35], rh: [1.1, 0.35] }], [l - 0.05, { lx: 0.95, lid: 0.35 }], [over(6) + 0.1, { lx: -0.95 }]]); });
+    camera(1.12, 540, 790, () => { sun(t); inBox(t, [[l - 0.5, { ...BED, lid: 0.3, lx: 0, smile: 0, lh: [-1.1, 0.35], rh: [1.1, 0.35] }], [l - 0.05, { lx: 0.95, lid: 0.35 }], [over(6) + 0.1, { lx: -0.95 }]]); });
   }],
   ['morning', () => L(7) - 0.10, function goodMorning(t, q, s) { // up from under the covers
     const l = L(7), up = snap(t - s);
-    camera(1.12, 540, 850, () => { sun(t); inBox(t, [[l - 0.3, { ...BED, x: 440, lid: 0.3, lx: -0.9, smile: -0.2, lh: [-1.1, 0.35], rh: [1.1, 0.35] }], [l + 0.1, { lx: 0.95, lid: 0, bh: 0.8, smile: -0.8 }]], {}, () => place(790, mix(1500, 1260, up), 0.80, () => actor('sal', t, [[s, { x: 540, y: 1190, lid: 0.4, smile: 1, lh: [-1.4, 0.4], rh: [1.4, 1.0] }], [l + 0.1, { lid: 0.1 }]]))); });
+    camera(1.02, 575, 850, () => { sun(t); inBox(t, [[l - 0.3, { ...BED, x: 440, lid: 0.3, lx: -0.9, smile: -0.2, lh: [-1.1, 0.35], rh: [1.1, 0.35] }], [l + 0.1, { lx: 0.95, lid: 0, bh: 0.8, smile: -0.8 }]], {}, () => place(790, mix(1500, 1260, up), 0.80, () => actor('sal', t, [[s, { x: 540, y: 1190, lid: 0.4, smile: 1, lh: [-1.4, 0.4], rh: [1.4, 1.0] }], [l + 0.1, { lid: 0.1 }]]))); });
   }],
   ['again', () => L(8) - 0.04, function youAgain(t) {
     const l = L(8);
@@ -72,7 +73,7 @@ const LIST = [
   }],
   ['one', () => L(9) - 0.04, function oneGuy(t) {
     const l = L(9);
-    camera(1.18, 540, 820, () => { sun(t); inBox(t, [[l - 0.2, { ...BED }], [l, { sq: 0.1, mw: 1.2, loud: 1.2, bh: 0.8, ba: 0.4, lid: 0.1, lh: [-1.2, 0.75], rh: [1.2, 0.95], rg: 'point' }]]); });
+    camera(1.08, 540, 820, () => { sun(t); inBox(t, [[l - 0.2, { ...BED }], [l, { sq: 0.1, mw: 1.2, loud: 1.2, bh: 0.8, ba: 0.4, lid: 0.1, lh: [-1.2, 0.75], rh: [1.2, 0.95], rg: 'point' }]]); });
   }],
   ['midnight', () => L(10) - 0.14, function atMidnight(t, q) {
     const l = L(10), m = part(10);
@@ -96,7 +97,7 @@ const LIST = [
   }],
   ['wave', () => L(14) - 0.04, function microwave(t) {
     const l = L(14), m = part(14);
-    camera(1.12, 540, 870, () => { LOOK.set('sack', t); place(700, 1220, 0.94, () => actor('bruno', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.12, mw: 1.3, loud: 1.3, bh: 0.8, lx: -0.8, lh: [-1.35, 0.42], lg: 'point', rh: [1.35, 0.8] }], [m(0.55), { rot: -0.06 }]]));
+    camera(1.00, 510, 870, () => { LOOK.set('sack', t); place(700, 1220, 0.94, () => actor('bruno', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.12, mw: 1.3, loud: 1.3, bh: 0.8, lx: -0.8, lh: [-1.35, 0.42], lg: 'point', rh: [1.35, 0.8] }], [m(0.55), { rot: -0.06 }]]));
       G.save(); G.translate(235, 1080); G.rotate(-0.03); box(-250, -190, 470, 340, 34, '#dfe6f2', LINE + 3); box(-215, -150, 300, 260, 24, '#ffd84d', LINE - 1); G.save(); G.globalAlpha = 0.5 + 0.4 * Math.sin(t * 20); box(-190, -125, 250, 210, 18, '#fff3a8', 0); G.restore(); box(110, -140, 84, 60, 10, '#1b1f3d', LINE - 4); for (const y of [-40, 20, 80]) box(120, y, 64, 34, 10, '#9fb0cf', LINE - 5); G.restore(); });
   }],
   ['sure', () => L(15) - 0.14, function sureMe(t) {
@@ -114,14 +115,14 @@ const LIST = [
   }],
   ['toxins', () => L(18) - 0.14, function toxins(t) {
     const l = L(18), m = part(18);
-    camera(1.12, 540, 870, () => { LOOK.set('pink', t); place(540, 1250, 1.30, () => actor('staph', t, [[l - 0.3, { x: 540, y: 1190, ...HIP, lid: 0.35, smile: 0.5 }], [m(0.10), { rh: [1.35, 0.55], rg: 'open', lx: 0.6 }]])); [[250, 1230, 66], [850, 1240, 72], [940, 1080, 54]].forEach(([x, y, r], i) => { const k = snap(t - m(0.18 + 0.07 * i)); if (k > 0.02) toxin(x, y, r * k, t, i); }); });
+    camera(1.04, 540, 870, () => { LOOK.set('pink', t); place(540, 1250, 1.30, () => actor('staph', t, [[l - 0.3, { x: 540, y: 1190, ...HIP, lid: 0.35, smile: 0.5 }], [m(0.10), { rh: [1.35, 0.55], rg: 'open', lx: 0.6 }]])); [[250, 1230, 66], [850, 1240, 72], [940, 1080, 54]].forEach(([x, y, r], i) => { const k = snap(t - m(0.18 + 0.07 * i)); if (k > 0.02) toxin(x, y, r * k, t, i); }); });
   }],
   ['heat', () => part(18)(0.45), function heat(t, q) { // the same three, in the microwave, having a nice time
     camera(1.0 + 0.05 * q, 540, 880, () => { G.fillStyle = '#dfe6f2'; G.fillRect(-300, -300, 1700, 2600); box(60, 420, 960, 900, 60, '#ffd84d', LINE + 6); G.save(); G.globalAlpha = 0.35 + 0.25 * Math.sin(t * 18); box(100, 460, 880, 820, 46, '#fff3a8', 0); G.restore(); for (let i = 0; i < 5; i++) { G.beginPath(); for (let j = 0; j <= 12; j++) G.lineTo(180 + i * 180 + 26 * Math.sin(j * 1.1 - t * 8 + i), 1240 - j * 58); line(13, '#ff8a3d'); } oval(540, 1180, 400, 66); G.fillStyle = '#bfe0ff'; G.fill(); line(LINE); toxin(300, 1050, 120, t, 0); toxin(560, 1010, 150, t, 1); toxin(810, 1060, 110, t, 2); });
   }],
   ['dj', () => L(19) - 0.04, function djays(t) {
     const l = L(19);
-    camera(1.20, 540, 810, () => { sun(t); inBox(t, [[l - 0.2, { ...BED }], [l, { sq: 0.1, mw: 1.3, loud: 1.3, bh: 0.8, ba: 0.4, lid: 0, lx: 0.8, lh: [-0.8, 0.95], rh: [0.8, 0.95] }]]); });
+    camera(1.08, 540, 810, () => { sun(t); inBox(t, [[l - 0.2, { ...BED }], [l, { sq: 0.1, mw: 1.3, loud: 1.3, bh: 0.8, ba: 0.4, lid: 0, lx: 0.8, lh: [-0.8, 0.95], rh: [0.8, 0.95] }]]); });
   }],
   ['limit', () => L(20) - 0.04, function theLimit(t) { // the one fact
     const l = L(20), m = part(20);
@@ -143,16 +144,16 @@ const LIST = [
   }],
   ['nerd', () => L(24) - 0.24, function nerd(t) {
     const l = L(24);
-    camera(1.34, 540, 780, () => { sun(t); inBox(t, [[l - 0.4, { ...BED, lid: 0.5, lx: 0.8, smile: -0.5, lh: [-1.1, 0.35], rh: [1.1, 0.35] }], [l, { lid: 0.62, lx: 0.3, br: 0.6 }]], { off: 1 }); });
+    camera(1.12, 540, 780, () => { sun(t); inBox(t, [[l - 0.4, { ...BED, lid: 0.5, lx: 0.8, smile: -0.5, lh: [-1.1, 0.35], rh: [1.1, 0.35] }], [l, { lid: 0.62, lx: 0.3, br: 0.6 }]], { off: 1 }); });
   }],
   ['room', () => L(25) - 0.36, function whichRoom(t, q, s) { // they have found the sock drawer
     const l = L(25);
-    camera(1.04, 540, 880, () => { LOOK.set('pip', t); for (const [x, y, k, c] of [[110, 1010, 0.8, '#ffd84d'], [960, 1030, 0.8, '#ff5d73'], [860, 1000, 0.62, '#5cc4ff']]) bag(x, y, k, c); [[230, 1010, 0.52], [420, 960, 0.46], [700, 965, 0.48], [900, 960, 0.44]].forEach(([x, y, k], i) => germ(x, y - 20 * Math.abs(Math.sin(t * 7 + i)), k, t, i));
+    camera(0.97, 555, 880, () => { LOOK.set('pip', t); for (const [x, y, k, c] of [[110, 1010, 0.8, '#ffd84d'], [960, 1030, 0.8, '#ff5d73'], [860, 1000, 0.62, '#5cc4ff']]) bag(x, y, k, c); [[230, 1010, 0.52], [420, 960, 0.46], [700, 965, 0.48], [900, 960, 0.44]].forEach(([x, y, k], i) => germ(x, y - 20 * Math.abs(Math.sin(t * 7 + i)), k, t, i));
       place(420, 1290, 0.96, () => actor('pip', t, [[s, { ...PIP, lid: 0.2, lx: 0, smile: -0.2 }], [l + 0.15, { lx: 0.95, lid: 0.05, bh: 0.6 }]])); place(845, 1330, 0.92, () => actor('sal', t, [[s, { x: 540, y: 1190, lid: 0.3, lx: -0.8, smile: 0.9, lh: [-1.5, 0.6], rh: [1.18, 0.12], rg: 'hip' }], [l, { rot: -0.08, bh: 0.5 }]])); });
   }],
   ['no', () => over(25) + 0.18, function no(t, q, s) {
     const l = L(26), e = over(26);
-    camera(mix(1.18, 1.02, ease(t, l + 0.2, e + 0.9)), 540, 870, () => { LOOK.set('pip', t); const out = ease(t, l + 0.2, e + 0.9); [[170, 1060, 0.6], [330, 1000, 0.5], [760, 1000, 0.5], [930, 1060, 0.62]].forEach(([x, y, k], i) => germ(x, y + 260 * (1 - out) - 26 * Math.abs(Math.sin(t * 8 + i)), k, t, i, { lh: [-1.3, 0.95], rh: [1.3, 0.95] }));
+    camera(mix(1.06, 0.98, ease(t, l + 0.2, e + 0.9)), 540, 870, () => { LOOK.set('pip', t); const out = ease(t, l + 0.2, e + 0.9); [[170, 1060, 0.6], [330, 1000, 0.5], [760, 1000, 0.5], [930, 1060, 0.62]].forEach(([x, y, k], i) => germ(x, y + 260 * (1 - out) - 26 * Math.abs(Math.sin(t * 8 + i)), k, t, i, { lh: [-1.3, 0.95], rh: [1.3, 0.95] }));
       place(540, 1250, 1.0, () => actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.1, bh: 0.6, lx: 0.8 }], [l - 0.05, { lid: 0.48, bh: 0, ba: -0.14, smile: -0.4, lx: 0, ...HIP }], [e + 0.7, { lx: -0.9 }], [e + 1.25, { lx: 0.9 }], [e + 1.8, { lx: 0, lid: 0.99 }]])); });
   }],
 ];

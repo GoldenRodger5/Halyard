@@ -6,7 +6,7 @@ from drawn import film
 
 FPS = 24
 TITLE = 'Forty-Five Minutes'
-LINES, SHOTS, NOTES, END, cut, say = film('toon_fortyfive', start=0.30, hold=2.6)
+LINES, SHOTS, NOTES, END, cut, say = film('toon_fortyfive', start=0.45, hold=2.6, calm=True)
 PUNCH = set()
 
 TRACK, TRACK_FROM = 'sad-walk', 8.0

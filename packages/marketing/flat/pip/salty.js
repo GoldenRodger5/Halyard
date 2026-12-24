@@ -2,7 +2,8 @@
  * Too Salty, in the bold cartoon. Pip cooks for real people at last, and the lid comes off the salt.
  * Needs props.js. Words and silences are in scene3d/toon_salty.lines.json, facts in facts/pip-n6-salty.md.
  */
-/* global LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, box, say, place, pin, wrap, note, rays, drops, confetti, PIP, HIP, FRONT, roll */
+/* global ZOOM:writable, PACE:writable, LEAD:writable, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, box, say, place, pin, wrap, note, rays, drops, confetti, PIP, HIP, FRONT, roll */
+ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
 
 // ── A lot of Salt, a deep Potato, and the soup's friends ──────────────────
 const heap = (v) => Math.sqrt(Math.max(0, 1 - v ** 1.7)) * (1 + 0.03 * Math.sin(v * 40)), tater = (v) => Math.sqrt(Math.max(0, 1 - ((v - 0.5) / 0.5) ** 2)) * (1 + 0.10 * Math.sin(v * 5 + 0.6)), slab = (v) => (v < 0.04 || v > 0.96 ? 0.93 : 1);
@@ -73,7 +74,7 @@ const LIST = [
   }],
   ['feeling', () => L(8) - 0.16, function feeling(t, q) {
     const l = L(8);
-    camera(1.18 + 0.06 * q, 540, 800, () => { LOOK.set('supper', t); steam(t); inPot('potato', t, [[l - 0.3, { ...DIP, y: RIM + 130, robe: 1, lid: 0.99, smile: 0.4, lh: [-1.5, 0.35], rh: [1.5, 0.35] }], [l, { tear: 0.6, ba: 0.4, lid: 0.4, ly: -0.6, rh: [0.35, 0.22], rg: 'open' }]]); });
+    camera(1.02 + 0.06 * q, 540, 800, () => { LOOK.set('supper', t); steam(t); inPot('potato', t, [[l - 0.3, { ...DIP, y: RIM + 130, robe: 1, lid: 0.99, smile: 0.4, lh: [-1.5, 0.35], rh: [1.5, 0.35] }], [l, { tear: 0.6, ba: 0.4, lid: 0.4, ly: -0.6, rh: [0.35, 0.22], rg: 'open' }]]); });
   }],
   ['taste', () => over(8) + 0.12, function taste(t, q, s) { // her face folds in half
     const l = L(9);
@@ -81,7 +82,7 @@ const LIST = [
   }],
   ['drank', () => L(10) - 0.04, function youDrankIt(t) {
     const l = L(10), m = part(10);
-    camera(1.06, 540, 860, () => { LOOK.set('supper', t); place(700, 1160, 0.92, () => actor('potato', t, [[l - 0.3, { x: 540, y: 1190, robe: 1, wet: 1, wide: 1.2, lid: 0.4, lx: -0.6, smile: 0.1, lh: [-0.3, 0.12], rh: [0.3, 0.12] }], [m(0.5), { lid: 0.2, bh: 0.4 }]])); place(230, 1290, 0.84, () => actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.13, mw: 1.35, loud: 1.35, bh: 0.6, ba: -0.4, lx: 0.8, rh: [1.35, 0.50], rg: 'point', lh: [-1.3, 0.8] }], [m(0.5), { rh: [1.35, 0.85], rot: 0.07 }]])); });
+    camera(0.98, 550, 860, () => { LOOK.set('supper', t); place(700, 1160, 0.92, () => actor('potato', t, [[l - 0.3, { x: 540, y: 1190, robe: 1, wet: 1, wide: 1.2, lid: 0.4, lx: -0.6, smile: 0.1, lh: [-0.3, 0.12], rh: [0.3, 0.12] }], [m(0.5), { lid: 0.2, bh: 0.4 }]])); place(230, 1290, 0.84, () => actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.13, mw: 1.35, loud: 1.35, bh: 0.6, ba: -0.4, lx: 0.8, rh: [1.35, 0.50], rg: 'point', lh: [-1.3, 0.8] }], [m(0.5), { rh: [1.35, 0.85], rot: 0.07 }]])); });
   }],
   ['never', () => L(11) - 0.14, function neverSaid(t) {
     const l = L(11), m = part(11);
@@ -89,7 +90,7 @@ const LIST = [
   }],
   ['ruin', () => over(11) + 0.18, function iRuin(t, q, s) { // the quiet one
     const l = L(12);
-    camera(1.12 + 0.06 * q, 540, 850, () => { LOOK.set('hush', t); inPot('salt', t, [[s, { ...DIP, y: RIM + 110, lid: 0.3, smile: 0, lx: -0.4, lh: [-1.1, 0.25], rh: [1.1, 0.25] }], [l - 0.35, { y: RIM + 50, rot: 0.10, ba: 0.4, lh: [-0.9, 0.18], rh: [1.25, 0.12] }], [l, { ly: 0.7, lid: 0.45, smile: -0.4 }]]); });
+    camera(1.02 + 0.05 * q, 540, 850, () => { LOOK.set('hush', t); inPot('salt', t, [[s, { ...DIP, y: RIM + 110, lid: 0.3, smile: 0, lx: -0.4, lh: [-1.1, 0.25], rh: [1.1, 0.25] }], [l - 0.35, { y: RIM + 50, rot: 0.10, ba: 0.4, lh: [-0.9, 0.18], rh: [1.25, 0.12] }], [l, { ly: 0.7, lid: 0.45, smile: -0.4 }]]); });
   }],
   ['pot', () => L(13) - 0.26, function justALot(t) {
     const l = L(13), m = part(13);
@@ -97,7 +98,7 @@ const LIST = [
   }],
   ['what', () => L(14) - 0.20, function whatDoIDo(t) {
     const l = L(14);
-    camera(1.24, 540, 830, () => { LOOK.set('hush', t); inPot('salt', t, [[l - 0.3, { ...DIP, y: RIM + 60, lid: 0.35, ly: 0.5, ba: 0.4, lh: [-1.1, 0.25], rh: [1.1, 0.25] }], [l, { ly: -0.3, lid: 0.1, bh: 0.5 }]]); });
+    camera(1.02, 540, 830, () => { LOOK.set('hush', t); inPot('salt', t, [[l - 0.3, { ...DIP, y: RIM + 60, lid: 0.35, ly: 0.5, ba: 0.4, lh: [-1.1, 0.25], rh: [1.1, 0.25] }], [l, { ly: -0.3, lid: 0.1, bh: 0.5 }]]); });
   }],
   ['more', () => L(15) - 0.22, function moreSoup(t) { // the one fact
     const l = L(15), m = part(15), up = snap(t - m(0.35));
@@ -119,7 +120,7 @@ const LIST = [
     camera(1.0, 540, 860, () => { LOOK.set('navy', t); swingDoor(t, open); for (let i = 0; i < 3; i++) { const u = clamp((t - s - 0.05 - i * 0.24) / 0.45); if (u < 1) bowl(mix(120 + i * 60, 560, u), 1330 - 220 * u, mix(1.0, 0.45, u), 1); } });
   }],
   ['silence', () => run(0.68), function silence(t, q, s) {
-    camera(1.10 + 0.05 * q, 540, 860, () => { LOOK.set('hush', t); place(760, 1230, 0.84, () => actor('pearl', t, [[s, { ...PIP, lid: 0.1, ly: -0.2, lx: 0, smile: -0.3, lh: [-1.15, 0.12], lg: 'fist', rh: [1.0, 0.1] }], [s + 0.55, { lx: -0.9, ly: 0.7, lid: 0.3 }]])); place(330, 1230, 0.86, () => actor('bruno', t, [[s, { ...PIP, lid: 0, bh: 0.9, ba: 0.5, smile: -0.8, lh: [-0.4, 0.3], lg: 'fist', rh: [1.12, 0.12], rg: 'fist' }]])); });
+    camera(1.02 + 0.05 * q, 565, 860, () => { LOOK.set('hush', t); place(760, 1230, 0.84, () => actor('pearl', t, [[s, { ...PIP, lid: 0.1, ly: -0.2, lx: 0, smile: -0.3, lh: [-1.15, 0.12], lg: 'fist', rh: [1.0, 0.1] }], [s + 0.55, { lx: -0.9, ly: 0.7, lid: 0.3 }]])); place(330, 1230, 0.86, () => actor('bruno', t, [[s, { ...PIP, lid: 0, bh: 0.9, ba: 0.5, smile: -0.8, lh: [-0.4, 0.3], lg: 'fist', rh: [1.12, 0.12], rg: 'fist' }]])); });
   }],
   ['back', () => run(0.85), function back(t, q, s) { // licked clean
     const g = ease(t, s, s + 0.45);
@@ -141,7 +142,7 @@ const LIST = [
   }],
   ['no', () => L(18) - 0.30, function no(t, q, s) {
     const l = L(18), e = over(18);
-    camera(mix(1.22, 1.04, ease(t, e + 0.3, e + 1.1)), 540, 840, () => { LOOK.set('pip', t); paper(850, 420, 0.07, 0.52, ['tomorrow.', 'for 40.'], '#e8325a'); actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.1, bh: 0.6 }], [l - 0.05, { lid: 0.48, bh: 0, ba: -0.14, smile: -0.4, lx: 0, ...HIP }], [e + 0.8, { lx: 0.8, ly: -0.7, lid: 0.3 }], [e + 1.5, { lx: 0, ly: 0, lid: 0.5 }]]); });
+    camera(mix(1.10, 1.00, ease(t, e + 0.3, e + 1.1)), 540, 840, () => { LOOK.set('pip', t); paper(850, 420, 0.07, 0.52, ['tomorrow.', 'for 40.'], '#e8325a'); actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.1, bh: 0.6 }], [l - 0.05, { lid: 0.48, bh: 0, ba: -0.14, smile: -0.4, lx: 0, ...HIP }], [e + 0.8, { lx: 0.8, ly: -0.7, lid: 0.3 }], [e + 1.5, { lx: 0, ly: 0, lid: 0.5 }]]); });
   }],
 ];
 roll(LIST);
