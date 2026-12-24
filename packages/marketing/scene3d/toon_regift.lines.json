@@ -145,27 +145,27 @@
  },
  {
   "who": "pip",
-  "say": "And then what?!",
+  "say": "How did he not go bad?!",
   "heat": 0.95,
-  "wpm": 170,
+  "wpm": 190,
   "db": 2.0,
-  "gap": 0.12
- },
- {
-  "who": "milk",
-  "say": "He looked almost good enough to eat.",
-  "heat": 0.5,
-  "wpm": 150,
-  "db": 0.0,
-  "gap": 0.25
+  "gap": 0.2
  },
  {
   "who": "cake",
-  "say": "Almost. That's the nicest thing anyone's ever said about us.",
-  "heat": 0.4,
-  "wpm": 125,
+  "say": "We're all sugar and dried fruit. There's hardly any water in us.",
+  "heat": 0.42,
+  "wpm": 150,
   "db": -1.0,
-  "gap": 0.4
+  "gap": 0.3
+ },
+ {
+  "who": "sal",
+  "say": "I tried to move in! It's a desert in there!",
+  "heat": 0.95,
+  "wpm": 185,
+  "db": 3.0,
+  "gap": 0.35
  },
  {
   "who": "pip",

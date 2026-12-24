@@ -21,7 +21,7 @@ def cues(real):
     song(on[2], on[5] - 0.25)
     song(on[6], off[13] - 0.05, -1)
     at(off[13] + 0.60, 'swish', -8)
-    song(on[14], on[20] - 0.35, -1)
+    song(on[14], on[21] - 0.35, -1)
     song(on[22], on[24] - 0.35, -3)
     song(on[26], off[27])
     at(off[27] + 0.20, 'spray', -14)

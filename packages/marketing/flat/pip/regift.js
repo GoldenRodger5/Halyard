@@ -6,8 +6,8 @@
 ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
 globalThis.LIGHTS = true;
 
-Object.assign(WALL, { tree: ['#1f7a5a', '#1a6b4e', '#0f4735'], frost: ['#bfe6ff', '#aedcfa', '#7fb8e0'], box: ['#2b1c33', '#2b1c33', '#120c22'] });
-PLAIN.push('tree', 'frost', 'box');
+Object.assign(WALL, { tree: ['#1f7a5a', '#1a6b4e', '#0f4735'], frost: ['#bfe6ff', '#aedcfa', '#7fb8e0'], box: ['#2b1c33', '#2b1c33', '#120c22'], sand: ['#ffd9a0', '#ffcf8a', '#c97b3a'] });
+PLAIN.push('tree', 'frost', 'box', 'sand');
 const pearlsToo = LOOK.over.pearl; LOOK.over.pearl = (b, t) => { pearlsToo(b, t); if (b.p.ribbon) pin(b, 0.30, 0.93, () => { G.rotate(0.3); bowTie('#e8403a', 0.95); }); };
 /** Pip, dressed as something nobody wants. */
 const bandOnly = LOOK.over.pip; LOOK.over.pip = (b, t) => {
@@ -21,7 +21,7 @@ const boxFront = (y = 1200, k = 1) => { G.save(); G.translate(540, y); G.scale(k
 const boxBack = (y = 1200, k = 1) => { G.save(); G.translate(540, y); G.scale(k, k); box(-370, -90, 740, 120, 16, '#0f4735', LINE + 2); G.restore(); };
 const IN = { x: 540, y: 1330 };
 /** Fruitcake, sitting up in his box. */
-const seated = (t, keys, opt) => { boxBack(); const b = count(t, keys, opt); boxFront(); return b; };
+const seated = (t, keys, opt) => { boxBack(); G.save(); G.beginPath(); G.rect(100, -900, 880, 2080); G.clip(); const b = count(t, keys, opt); G.restore(); boxFront(); return b; }; // nothing of him shows below the rim or past the sides
 const slice = (x, y, k, a = 0) => { G.save(); G.translate(x, y); G.rotate(a); G.scale(k, k); G.beginPath(); G.roundRect(-150, -130, 300, 200, [90, 90, 16, 16]); G.fillStyle = '#c97b3a'; G.fill(); line(LINE + 1); for (const [i, [u, v]] of [[-90, -40], [-20, -80], [60, -50], [96, 20], [10, 10], [-70, 34]].entries()) box(u - 20, v - 18, 40, 36, 8, ['#e8403a', '#2fae62', '#ffd84d'][i % 3], LINE - 5); G.beginPath(); G.moveTo(-150, -46); G.bezierCurveTo(-140, -150, 140, -150, 150, -46); G.quadraticCurveTo(100, -10, 70, -60); G.quadraticCurveTo(20, -10, -20, -66); G.quadraticCurveTo(-70, -10, -96, -56); G.quadraticCurveTo(-126, -20, -150, -46); G.closePath(); G.fillStyle = '#fff'; G.fill(); line(LINE - 3); G.restore(); };
 const dish = (x, y, k) => { G.save(); G.translate(x, y); G.scale(k, k); oval(0, 0, 270, 62); G.fillStyle = '#fff'; G.fill(); line(LINE + 2); oval(0, -6, 190, 38); line(8, '#e8403a'); G.restore(); };
 const pan = (x, y, k, t, melt = 1) => { G.save(); G.translate(x, y); G.scale(k, k); box(300, -40, 520, 60, 28, '#2b1c33', LINE); G.beginPath(); G.moveTo(-340, -30); G.lineTo(340, -30); G.quadraticCurveTo(320, 100, 240, 104); G.lineTo(-240, 104); G.quadraticCurveTo(-320, 100, -340, -30); G.closePath(); G.fillStyle = '#4a5374'; G.fill(); line(LINE + 3); oval(0, -30, 340, 62); G.fillStyle = '#2f3550'; G.fill(); line(LINE); oval(0, -26, 250 * melt, 40 * melt); G.fillStyle = '#ffd84d'; G.fill(); for (let i = 0; i < 8; i++) { const u = (t * 2 + rnd(i)) % 1; oval(-220 + 440 * rnd(i + 5), -40 - 90 * u, 10 * (1 - u) + 3, 10 * (1 - u) + 3); G.fillStyle = '#ffe89a'; G.fill(); line(5); } G.restore(); };
@@ -68,13 +68,14 @@ const LIST = [
     camera(1.22, 540, 850, () => { LOOK.set('pip', t); actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.12, mw: 1.3, loud: 1.3, bh: 0.6, ba: -0.2, lh: [-1.3, 0.55], rh: [1.3, 0.55] }], [part(9)(0.6), { rot: 0.07, rh: [0.35, 0.2], rg: 'point' }]]); });
   }],
   ['eaten', () => L(10) - 0.24, function theyGotEaten(t, q) { // the ones he came up with
-    const l = L(10), m = part(10);
-    camera(1.12 + 0.04 * q, 540, 900, () => { LOOK.set('noir', t);
-      const gone = [t > m(0.30), t > m(0.66)];
-      dish(230, 1210, 0.62); if (!gone[0]) { for (const [x, y] of [[170, 1160], [290, 1165], [230, 1110]]) { oval(x, y, 74, 40); G.fillStyle = '#e9c48e'; G.fill(); line(LINE); for (const d of [-30, 4, 34]) { oval(x + d, y - 4, 10, 8); G.fillStyle = '#5a2b14'; G.fill(); } } } else for (let i = 0; i < 6; i++) { oval(130 + i * 40, 1195 + 14 * rnd(i), 8, 6); G.fillStyle = '#e9c48e'; G.fill(); line(4); }
-      dish(860, 1210, 0.62); if (!gone[1]) { poly([[710, 1170], [1010, 1170], [980, 1212], [740, 1212]], '#c98a4b'); G.beginPath(); G.moveTo(700, 1170); G.quadraticCurveTo(860, 1040, 1020, 1170); G.closePath(); G.fillStyle = '#f0b24a'; G.fill(); line(LINE); for (const d of [-50, 0, 50]) { G.beginPath(); G.moveTo(860 + d, 1100 + Math.abs(d) * 0.3); G.lineTo(860 + d, 1140); line(10); } } else for (let i = 0; i < 6; i++) { oval(760 + i * 40, 1195 + 14 * rnd(i + 9), 8, 6); G.fillStyle = '#c98a4b'; G.fill(); line(4); }
-      place(540, 1250, 0.80, () => count(t, [[l - 0.4, { x: 540, y: 1190, lid: 0.45, ...HIP }], [l, { lx: -0.9, ly: 0.2 }], [m(0.36), { lx: 0.9 }], [m(0.74), { lx: 0, lid: 0.55, smile: 0.7, rh: [0.30, 0.18], rg: 'open' }]])); });
-    if (t > m(0.30)) say('GONE', 230, 760, 110 * snap(t - m(0.30)), '#ff5d73', 'Lilita', 34); if (t > m(0.66)) say('GONE', 840, 760, 110 * snap(t - m(0.66)), '#ff5d73', 'Lilita', 34);
+    const l = L(10), m = part(10), gone = [t > m(0.36), t > m(0.70)];
+    camera(1.02 + 0.03 * q, 540, 920, () => { LOOK.set('noir', t);
+      
+      place(540, 1110, 0.62, () => count(t, [[l - 0.4, { x: 540, y: 1190, lid: 0.45, ...HIP }], [l, { lx: -0.9, ly: 0.5 }], [m(0.40), { lx: 0.9 }], [m(0.74), { lx: 0, ly: 0, lid: 0.55, smile: 0.7, rh: [0.30, 0.18], rg: 'open' }]]));
+      const crumbs = (x, c, n) => { for (let i = 0; i < 9; i++) { oval(x - 130 + i * 33, 1262 + 22 * rnd(i + n), 11, 8); G.fillStyle = c; G.fill(); line(5); } };
+      dish(245, 1275, 0.84); if (!gone[0]) { for (const [x, y] of [[150, 1225], [345, 1228], [248, 1160]]) { oval(x, y, 112, 74); G.fillStyle = '#e9c48e'; G.fill(); line(LINE + 1); for (const [u, v] of [[-52, -14], [6, -32], [50, 2], [-14, 22]]) { oval(x + u, y + v, 16, 13); G.fillStyle = '#5a2b14'; G.fill(); line(4); } } } else crumbs(245, '#e9c48e', 0);
+      dish(835, 1275, 0.84); if (!gone[1]) { poly([[630, 1190], [1040, 1190], [990, 1268], [680, 1268]], '#dfe6f2'); G.beginPath(); G.moveTo(630, 1190); G.lineTo(1040, 1190); G.lineTo(990, 1268); G.lineTo(680, 1268); G.closePath(); line(LINE); G.beginPath(); G.moveTo(612, 1190); G.bezierCurveTo(660, 1040, 1010, 1040, 1058, 1190); G.closePath(); G.fillStyle = '#e8a23f'; G.fill(); line(LINE + 2); for (const d of [-90, 0, 90]) { G.beginPath(); G.moveTo(835 + d, 1108 + Math.abs(d) * 0.12); G.lineTo(835 + d * 1.15, 1156); line(14, '#8f4a18'); } for (let i = 0; i < 9; i++) { oval(622 + i * 53, 1192, 31, 21); G.fillStyle = '#f5bd62'; G.fill(); line(LINE - 3); } } else crumbs(835, '#c98a4b', 9); });
+    if (gone[0]) say('GONE', 245, 1130, 130 * snap(t - m(0.36)), '#ff5d73', 'Lilita', 40); if (gone[1]) say('GONE', 835, 1130, 130 * snap(t - m(0.70)), '#ff5d73', 'Lilita', 40);
   }],
   ['how', () => L(11) - 0.14, function nobodyEverAteYou(t) {
     const l = L(11), m = part(11);
@@ -116,13 +117,18 @@ const LIST = [
     const l = L(18);
     camera(1.36, 540, 830, () => { LOOK.set('pip', t); actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.14, mw: 1.4, loud: 1.4, bh: 1, lid: 0, lh: [-0.9, 0.3], rh: [0.9, 0.3] }]], { yuck: 1 }); });
   }],
-  ['almost', () => L(19) - 0.20, function almostGood(t) {
-    const l = L(19);
-    camera(1.14, 540, 830, () => { LOOK.set('green', t); actor('milk', t, [[l - 0.3, { x: 540, ...FRONT, lid: 0.45, ...HIP }], [l, { rh: [1.40, 0.45], rg: 'open', rot: -0.05 }], [part(19)(0.45), { lid: 0.68, br: 0.7, rot: 0.03 }]]); });
+  ['dry', () => L(19) - 0.20, function whyHeLasts(t) { // the reason, shown
+    const l = L(19), m = part(19), k = snap(t - m(0.10)), w = snap(t - m(0.62));
+    camera(1.0, 540, 890, () => { LOOK.set('noir', t); place(540, 1290, 0.90, () => count(t, [[l - 0.4, { x: 540, y: 1190, lid: 0.45, ...HIP }], [l, { ly: -0.5, lid: 0.35 }], [m(0.62), { lx: 0.5, br: 0.7 }]])); });
+    if (k > 0.02) { G.save(); G.translate(310, 440); G.scale(k, k); box(-230, -190, 460, 380, 30, '#fffaf0', LINE + 1); for (const [i, [x, y]] of [[-130, -90], [-40, -110], [60, -84], [140, -104], [-80, -24], [20, -20], [110, -18]].entries()) { G.save(); G.translate(x, y); G.rotate(i); if (i % 2) { oval(0, 0, 36, 25); G.fillStyle = '#5a2b6e'; G.fill(); line(LINE - 3); } else box(-28, -26, 56, 52, 10, ['#e8403a', '#2fae62', '#ffd84d'][i % 3], LINE - 3); G.restore(); } say('sugar and', 0, 82, 84, INK, 'Caveat'); say('dried fruit', 0, 154, 84, INK, 'Caveat'); G.restore(); }
+    if (w > 0.02) { G.save(); G.translate(790, 440); G.scale(w, w); box(-210, -190, 420, 380, 30, '#fffaf0', LINE + 1); G.beginPath(); G.moveTo(0, -164); G.bezierCurveTo(50, -80, 76, -40, 76, -10); G.bezierCurveTo(76, 66, -76, 66, -76, -10); G.bezierCurveTo(-76, -40, -50, -80, 0, -164); G.closePath(); G.fillStyle = '#5cc4ff'; G.fill(); line(LINE); for (const d of [-1, 1]) { G.beginPath(); G.moveTo(-96 * d, -150); G.lineTo(96 * d, 50); line(24, '#e8325a'); } say('hardly any', 0, 108, 70, INK, 'Caveat'); say('water', 0, 166, 76, INK, 'Caveat'); G.restore(); }
   }],
-  ['nicest', () => L(20) - 0.36, function nicestThing(t, q) {
-    const l = L(20);
-    camera(1.26 + 0.10 * q, 540, 930, () => { LOOK.set('noir', t); count(t, [[l - 0.4, { x: 540, y: 1200, lid: 0.45, lh: [-0.4, 0.14], rh: [0.4, 0.14] }], [l, { lid: 0.3, ly: -0.5, ba: 0.4 }], [part(20)(0.35), { ly: 0.1, lid: 0.45, smile: 0.7 }], [part(20)(0.75), { rh: [0.62, 0.52], rg: 'open', lx: 0.3 }]]); });
+  ['desert', () => L(20) - 0.16, function salTried(t) { // inside a fruitcake, nothing grows
+    const l = L(20), m = part(20);
+    camera(1.0, 540, 890, () => { LOOK.set('sand', t); oval(850, 330, 120, 120); G.fillStyle = '#ffd84d'; G.fill(); line(LINE);
+      G.beginPath(); G.moveTo(-300, 1010); G.quadraticCurveTo(140, 820, 520, 1000); G.quadraticCurveTo(860, 1130, 1500, 900); G.lineTo(1500, 2500); G.lineTo(-300, 2500); G.closePath(); G.fillStyle = '#c97b3a'; G.fill(); line(LINE); G.beginPath(); G.moveTo(-300, 1230); G.quadraticCurveTo(420, 1090, 1500, 1260); G.lineTo(1500, 2500); G.lineTo(-300, 2500); G.closePath(); G.fillStyle = '#a9622a'; G.fill(); line(LINE);
+      for (const [i, [x, y, z]] of [[130, 1000, 1.5], [930, 1080, 1.9], [330, 1800, 1.3], [820, 1860, 1.5]].entries()) { G.save(); G.translate(x, y); G.rotate(0.3 * (i - 1)); G.scale(z, z); box(-44, -42, 88, 84, 14, ['#e8403a', '#2fae62', '#ffd84d'][i % 3], LINE); G.restore(); }
+      place(500, 1330, 1.10, () => actor('sal', t, [[l - 0.3, { x: 540, y: 1190, lid: 0.2, bh: 0.6, smile: -0.5 }], [l, { sq: 0.10, mw: 1.3, loud: 1.3, lh: [-1.4, 0.8], rh: [1.4, 0.8] }], [m(0.55), { sq: -0.06, lid: 0.35, ba: 0.6, lh: [-0.4, 0.3], rh: [1.4, 0.5], rg: 'open' }]])); });
   }],
   ['sit', () => L(21) - 0.60, function soYouJustSit(t, q) { // the quiet one
     const l = L(21);

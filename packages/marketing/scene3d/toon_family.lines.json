@@ -19,13 +19,13 @@
   "who": "turkey",
   "say": "It was me.",
   "heat": 0.4,
-  "wpm": 115,
+  "wpm": 100,
   "db": 0.0,
   "gap": 0.5
  },
  {
   "who": "pip",
-  "say": "What?",
+  "say": "Wait, what?!",
   "heat": 0.8,
   "wpm": 150,
   "db": 2.0,
@@ -73,7 +73,7 @@
  },
  {
   "who": "turkey",
-  "say": "Cuff me.",
+  "say": "Go on. Cuff me.",
   "heat": 0.4,
   "wpm": 115,
   "db": 0.0,
