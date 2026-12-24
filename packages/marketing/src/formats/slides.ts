@@ -12,7 +12,7 @@
  * hooks and captions are written by a person in facts/slides.yaml.
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { requireFormatOwner, type BrandId } from '../brandKit.js';
+import { requireBrand, requireFormatOwner, type BrandId } from '../brandKit.js';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import sharp from 'sharp';
@@ -225,7 +225,7 @@ function packFor(brand: BrandId, claims: string[]): { pack: KnowledgePack; check
 }
 
 function finish(s: Studio, r: Omit<StudioRecord, 'schema' | 'id' | 'brand' | 'made_at' | 'assets' | 'cost_usd'>): StudioRecord {
-  const record: StudioRecord = { schema: 1, id: s.id, brand: s.brand, made_at: new Date().toISOString(), assets: s.assets, cost_usd: runCost(s), ...r };
+  const record: StudioRecord = { schema: 1, id: s.id, brand: requireBrand(s.brand, 'deck record'), made_at: new Date().toISOString(), assets: s.assets, cost_usd: runCost(s), ...r };
   writeJson(path.join(s.dir, 'record.json'), record);
   writeStudioPreview(s, record);
   rmSync(path.join(s.dir, 'qa-frames'), { recursive: true, force: true });

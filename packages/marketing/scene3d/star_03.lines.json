@@ -1,0 +1,149 @@
+[
+ {
+  "who": "bread",
+  "say": "Finally. Me time.",
+  "heat": 0.35,
+  "wpm": 110,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Dude. That's the fridge!",
+  "heat": 0.8,
+  "wpm": 195,
+  "db": 1
+ },
+ {
+  "who": "bread",
+  "say": "It's a spa! I'm here to stay young.",
+  "heat": 0.7,
+  "wpm": 195,
+  "db": 0
+ },
+ {
+  "who": "oldbread",
+  "say": "I feel amazing.",
+  "heat": 0.4,
+  "wpm": 85,
+  "db": -2
+ },
+ {
+  "who": "oldbread",
+  "say": "How do I look?",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Experienced.",
+  "heat": 0.4,
+  "wpm": 65,
+  "db": -1
+ },
+ {
+  "who": "oldbread",
+  "say": "It's been one day!",
+  "heat": 1.1,
+  "wpm": 190,
+  "db": 5
+ },
+ {
+  "who": "pip",
+  "say": "The cold makes you go stale faster!",
+  "heat": 0.9,
+  "wpm": 215,
+  "db": 2
+ },
+ {
+  "who": "pip",
+  "say": "Fresh bread is all loose and bendy inside.",
+  "heat": 0.7,
+  "wpm": 215,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "The cold lines it up, and it goes hard!",
+  "heat": 0.8,
+  "wpm": 215,
+  "db": 1
+ },
+ {
+  "who": "oldbread",
+  "say": "I thought my posture was better.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Quick! Heat loosens it!",
+  "heat": 1.05,
+  "wpm": 215,
+  "db": 4
+ },
+ {
+  "who": "bread",
+  "say": "I'm twenty! I'm twenty again!",
+  "heat": 1.1,
+  "wpm": 215,
+  "db": 5
+ },
+ {
+  "who": "pip",
+  "say": "For about ten minutes.",
+  "heat": 0.4,
+  "wpm": 135,
+  "db": -1
+ },
+ {
+  "who": "bread",
+  "say": "Put me back in!",
+  "heat": 1.15,
+  "wpm": 210,
+  "db": 6
+ },
+ {
+  "who": "pip",
+  "say": "Counter, for a few days. Freezer, for longer.",
+  "heat": 0.6,
+  "wpm": 195,
+  "db": 0
+ },
+ {
+  "who": "bread",
+  "say": "The freezer. So, Botox.",
+  "heat": 0.5,
+  "wpm": 115,
+  "db": -1
+ },
+ {
+  "who": "bread",
+  "say": "How do I look?",
+  "heat": 0.4,
+  "wpm": 170,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Surprised.",
+  "heat": 0.4,
+  "wpm": 70,
+  "db": -1
+ },
+ {
+  "who": "bread",
+  "say": "I can't move my eyebrows!",
+  "heat": 0.95,
+  "wpm": 200,
+  "db": 2
+ },
+ {
+  "who": "oldloaf",
+  "say": "Is it still twenty nineteen?",
+  "heat": 0.35,
+  "wpm": 95,
+  "db": -2
+ }
+]

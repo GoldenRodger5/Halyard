@@ -25,7 +25,9 @@ import { wer } from './qa/video.js';
 import type { GateCheck } from './copyGate.js';
 import { generateAndSettle, GenerationStore } from './generationJobs.js';
 import { openAIImageAdapter, RIGHTS } from './providerAdapters.js';
-import { assertCompositionBrand, brandKit, needLogo, needVoice, requireBrand, requireFormatOwner, type BrandId } from './brandKit.js';
+import { APP_KIT, assertCompositionBrand, brandKit, needLogo, needVoice, requireBrand, requireFormatOwner, type BrandId, type StudioBrand } from './brandKit.js';
+
+import { CHROME } from './chrome.js';
 
 export const FPS = 30;
 export const SAFE = { x0: 120, y0: 270, x1: 900, y1: 1250 };
@@ -37,7 +39,7 @@ const VO_CACHE = path.join(RUNS_DIR, '_cache', 'vo');
 export interface Studio {
   id: string;
   /** The product this run is for. Required: nothing downstream may assume one. */
-  brand: BrandId;
+  brand: StudioBrand;
   dir: string;
   pub: string;
   ledger: Ledger;
@@ -52,9 +54,9 @@ export const localDate = () => new Date().toLocaleDateString('en-CA');
  * (or none, when the kit has no logo, as with KinoLog). `brandMark: false` stages no mark for
  * original work that carries no logo. There is no default product.
  */
-export function openStudio(kind: string, id: string, date = localDate(), runsRoot = RUNS_DIR, opts: { brand: BrandId; brandMark?: boolean }): Studio {
-  const brand = requireBrand(opts?.brand, `openStudio(${kind}/${id})`);
-  const kit = brandKit(brand);
+export function openStudio(kind: string, id: string, date = localDate(), runsRoot = RUNS_DIR, opts: { brand: StudioBrand; brandMark?: boolean }): Studio {
+  const brand = opts?.brand === APP_KIT ? APP_KIT : requireBrand(opts?.brand, `openStudio(${kind}/${id})`);
+  const kit = brand === APP_KIT ? null : brandKit(brand);
   const runId = `${kind}-${id}`;
   const dir = path.join(runsRoot, date, runId);
   const pub = path.join(dir, 'public');
@@ -68,7 +70,7 @@ export function openStudio(kind: string, id: string, date = localDate(), runsRoo
   // Instrument Serif Italic (SIL OFL), the hand the RecipeFix app writes its replacements and step notes in: the red pen.
   copyFileSync(path.join(path.dirname(require.resolve('@fontsource/instrument-serif/package.json')), 'files/instrument-serif-latin-400-italic.woff2'), path.join(pub, 'fonts', 'InstrumentSerif-Italic.woff2'));
   const s: Studio = { id: runId, brand, dir, pub, ledger: new Ledger(runsRoot === RUNS_DIR ? LEDGER_FILE : path.join(runsRoot, 'ledger.jsonl'), SPEND_CAP_USD), assets: [] };
-  if (opts.brandMark === false || !kit.logo) return s;
+  if (opts.brandMark === false || !kit?.logo) return s;
   const logo = needLogo(kit);
   const mark = gitBytes(logo.repoPath);
   writeFileSync(path.join(pub, logo.file), mark);
@@ -170,7 +172,7 @@ export async function voice(s: Studio, text: string, name: string): Promise<Voic
   const align = path.join(VO_CACHE, `${key}.json`);
   if (!existsSync(mp3) || !existsSync(align)) {
     // Reserved, verified (ffprobe) and settled through the generation lifecycle (synthWithTimestamps).
-    const { audio, words } = await synthWithTimestamps(text, s.brand, { ledger: s.ledger, run: s.id, purpose: `voice: ${name}` });
+    const { audio, words } = await synthWithTimestamps(text, requireBrand(s.brand, 'voice'), { ledger: s.ledger, run: s.id, purpose: `voice: ${name}` });
     writeFileSync(mp3, audio);
     writeFileSync(align, JSON.stringify({ text, words }));
   }
@@ -234,13 +236,17 @@ export interface RenderOptions {
   outDir?: string;
 }
 
+/** A browser already on this machine, for places that cannot download Remotion's own. */
+const BROWSER = CHROME ?? null;
+
 /** Render, then normalise loudness to −14 LUFS / −2 dBTP (video re-encoded once at CRF 17). */
 export async function renderVideo(s: Studio, compositionId: string, props: Record<string, unknown>, frames: number, out: string, opts: RenderOptions = {}): Promise<string> {
   assertCompositionBrand(s.brand, compositionId);
   const url = await serveUrl(s.pub);
-  const composition = await selectComposition({ serveUrl: url, id: compositionId, inputProps: props });
+  const composition = await selectComposition({ browserExecutable: BROWSER, serveUrl: url, id: compositionId, inputProps: props });
   const raw = path.join(s.dir, `${out}.raw.mp4`);
   await renderMedia({
+    browserExecutable: BROWSER,
     serveUrl: url,
     composition: { ...composition, durationInFrames: frames },
     codec: 'h264',
@@ -276,12 +282,12 @@ export async function renderStills(s: Studio, compositionId: string, props: Reco
   assertCompositionBrand(s.brand, compositionId);
   if (opts.scale !== undefined && (!Number.isFinite(opts.scale) || opts.scale <= 0 || opts.scale > 1)) throw new Error('Still scale must be greater than 0 and at most 1.');
   const url = await serveUrl(s.pub);
-  const composition = await selectComposition({ serveUrl: url, id: compositionId, inputProps: props });
+  const composition = await selectComposition({ browserExecutable: BROWSER, serveUrl: url, id: compositionId, inputProps: props });
   const files: string[] = [];
   for (const [i, frame] of frames.entries()) {
     const png = path.join(opts.outDir ?? s.dir, `${prefix}-${i + 1}.png`);
     mkdirSync(path.dirname(png), { recursive: true });
-    await renderStill({ serveUrl: url, composition: { ...composition, durationInFrames: Math.max(frame + 1, composition.durationInFrames) }, frame, output: png, inputProps: props, scale: opts.scale, chromiumOptions: { gl: 'swangle' } });
+    await renderStill({ browserExecutable: BROWSER, serveUrl: url, composition: { ...composition, durationInFrames: Math.max(frame + 1, composition.durationInFrames) }, frame, output: png, inputProps: props, scale: opts.scale, chromiumOptions: { gl: 'swangle' } });
     // Instagram publishing takes JPEG only.
     const jpg = png.replace(/\.png$/, '.jpg');
     await sharp(png).jpeg({ quality: 93, chromaSubsampling: '4:4:4' }).toFile(jpg);

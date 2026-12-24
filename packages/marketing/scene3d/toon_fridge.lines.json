@@ -1,0 +1,210 @@
+[
+ {
+  "who": "yank",
+  "say": "Why is he outside?!",
+  "heat": 1.05,
+  "wpm": 205,
+  "db": 4,
+  "gap": 0
+ },
+ {
+  "who": "brit",
+  "say": "I live here.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.12
+ },
+ {
+  "who": "yank",
+  "say": "On the counter?! Like an animal?!",
+  "heat": 1.05,
+  "wpm": 205,
+  "db": 4,
+  "gap": 0.04
+ },
+ {
+  "who": "brit",
+  "say": "You live in a fridge. Like a body.",
+  "heat": 0.5,
+  "wpm": 165,
+  "db": 0,
+  "gap": 0.1
+ },
+ {
+  "who": "pip",
+  "say": "Stop! You're both right!",
+  "heat": 1.0,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.1
+ },
+ {
+  "who": "both",
+  "say": "What?!",
+  "heat": 1.1,
+  "wpm": 150,
+  "db": 4,
+  "gap": 0.05
+ },
+ {
+  "who": "pip",
+  "say": "In America, eggs get washed before they're sold!",
+  "heat": 0.85,
+  "wpm": 205,
+  "db": 2,
+  "gap": 0.1
+ },
+ {
+  "who": "yank",
+  "say": "I'm very clean.",
+  "heat": 0.55,
+  "wpm": 160,
+  "db": 0,
+  "gap": 0.08
+ },
+ {
+  "who": "pip",
+  "say": "Yeah, but it washes off your coat.",
+  "heat": 0.75,
+  "wpm": 200,
+  "db": 1,
+  "gap": 0.08
+ },
+ {
+  "who": "yank",
+  "say": "My what?",
+  "heat": 0.7,
+  "wpm": 170,
+  "db": 1,
+  "gap": 0.12
+ },
+ {
+  "who": "pip",
+  "say": "You were born with a thin coat! It keeps the germs out.",
+  "heat": 0.85,
+  "wpm": 205,
+  "db": 2,
+  "gap": 0.08
+ },
+ {
+  "who": "yank",
+  "say": "I've been naked this whole time?!",
+  "heat": 1.1,
+  "wpm": 205,
+  "db": 4,
+  "gap": 0.3
+ },
+ {
+  "who": "brit",
+  "say": "We didn't like to say.",
+  "heat": 0.4,
+  "wpm": 145,
+  "db": -1,
+  "gap": 0.35
+ },
+ {
+  "who": "sal",
+  "say": "Hey! This one's open!",
+  "heat": 1.05,
+  "wpm": 200,
+  "db": 4,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "You again?!",
+  "heat": 1.1,
+  "wpm": 190,
+  "db": 4,
+  "gap": 0.04
+ },
+ {
+  "who": "pip",
+  "say": "Get in the cold! It slows him down!",
+  "heat": 1.05,
+  "wpm": 220,
+  "db": 4,
+  "gap": 0.06
+ },
+ {
+  "who": "sal",
+  "say": "I'm so, sleepy.",
+  "heat": 0.45,
+  "wpm": 110,
+  "db": -1,
+  "gap": 0.65
+ },
+ {
+  "who": "pip",
+  "say": "And once you've been in the fridge, stay in the fridge.",
+  "heat": 0.75,
+  "wpm": 205,
+  "db": 1,
+  "gap": 0.2
+ },
+ {
+  "who": "yank",
+  "say": "Why?",
+  "heat": 0.6,
+  "wpm": 160,
+  "db": 0,
+  "gap": 0.1
+ },
+ {
+  "who": "pip",
+  "say": "You'll sweat. And that helps him get in.",
+  "heat": 0.7,
+  "wpm": 190,
+  "db": 0,
+  "gap": 0.08
+ },
+ {
+  "who": "brit",
+  "say": "And I just stay out here?",
+  "heat": 0.5,
+  "wpm": 180,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "You kept your coat.",
+  "heat": 0.6,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0.1
+ },
+ {
+  "who": "yank",
+  "say": "Can I borrow it?",
+  "heat": 0.7,
+  "wpm": 180,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "brit",
+  "say": "It's attached.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.2
+ },
+ {
+  "who": "yank",
+  "say": "Then I'm moving to London!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 3,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2,
+  "gap": 0.4
+ }
+]

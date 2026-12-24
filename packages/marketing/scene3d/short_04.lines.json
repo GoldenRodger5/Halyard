@@ -1,0 +1,72 @@
+[
+ {
+  "who": "pip",
+  "say": "Nobody eats a ping-pong ball.",
+  "heat": 0.35,
+  "wpm": 185,
+  "db": -3
+ },
+ {
+  "who": "ball",
+  "say": "Big fella!",
+  "heat": 0.7,
+  "wpm": 130,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "I'm a genius.",
+  "heat": 0.5,
+  "wpm": 120,
+  "db": 0
+ },
+ {
+  "who": "ball",
+  "say": "Before us, they used champagne corks!",
+  "heat": 1.0,
+  "wpm": 215,
+  "db": 3
+ },
+ {
+  "who": "pip",
+  "say": "Ha! What happened to the corks?",
+  "heat": 0.6,
+  "wpm": 195,
+  "db": 0
+ },
+ {
+  "who": "ball",
+  "say": "It's game day! Game day!",
+  "heat": 1.1,
+  "wpm": 215,
+  "db": 5
+ },
+ {
+  "who": "pip",
+  "say": "What happens on game day?",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": -1
+ },
+ {
+  "who": "ball",
+  "say": "They hit us! They hit us!",
+  "heat": 1.1,
+  "wpm": 215,
+  "db": 4
+ },
+ {
+  "who": "pip",
+  "say": "I'm an egg! I'm an egg! I'm an egg!",
+  "heat": 1.15,
+  "wpm": 215,
+  "db": 6
+ },
+ {
+  "who": "pip",
+  "say": "Oh.",
+  "heat": 0.4,
+  "wpm": 70,
+  "db": -3
+ }
+]

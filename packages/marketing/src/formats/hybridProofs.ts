@@ -8,7 +8,7 @@ import { finalProductionGate, productionReviewBinding, type ProductionSubject } 
 import { contactSheet, loudnessChecked, openStudio, probe, renderStills, renderVideo } from '../studio.js';
 import { mixTimeline, renderFoley, type FoleyCue } from '../foley.js';
 import { aboutPoint, mapPoint, type Affine, type EndCard, type HybridFilmProps, type Layer } from '../../video/HybridFilm.js';
-import { DEFAULT_HYBRID_TRUST, hybridShotBinding, LEGACY_SHOT_SELECTION, legacyInputsSha256, RECIPEFIX_ICON_SHA256, requireHybridShotAcceptance, requireLegacyHistoricalCandidate, shaOfFile, shaOfJson, type HybridShotBinding, type HybridShotInputs, type HybridTrust } from '../hybridShotAcceptance.js';
+import { DEFAULT_HYBRID_TRUST, hybridShotBinding, LEGACY_SHOT_SELECTION, RECIPEFIX_ICON_SHA256, requireHybridShotAcceptance, requireLegacyHistoricalCandidate, shaOfFile, shaOfJson, type HybridShotBinding, type HybridShotInputs, type HybridTrust } from '../hybridShotAcceptance.js';
 import type { GenerationRecord } from '../generationJobs.js';
 import type { BrandId } from '../brandKit.js';
 
@@ -197,7 +197,6 @@ export const B1_BRAND_LINE = 'Kitchen science from RecipeFix, recipefix.app';
 /** The knife plate's own flat background (every border pixel of plates/knife.png is rgb 250,237,208); the strip above the lowered plate is filled with exactly this. */
 export const KNIFE_PAPER = 'rgb(250, 237, 208)';
 const PAPER = '#FAEDD0', NAVY = '#1B2A4A', RED = '#B3261E', AMBER = '#8A5A00';
-const toB = (x: number, y: number): [number, number] => [90 + x * 900 / 1024, 120 + y * 1350 / 1536];
 
 /** The ONE affine every relay-plate layer shares from frame 0 to the bridge (ink box y 130 to 1455): the one-line title sits above it, the notes below. */
 export const B1_PLATE: Affine = { s: 1.22, tx: -118, ty: -154 };

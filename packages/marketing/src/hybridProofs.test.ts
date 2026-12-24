@@ -137,10 +137,10 @@ describe.each(['a1', 'b1'] as const)('hybrid proof %s: independent generated-sho
     expect(reached.openStudio).toBe(1);
   });
   it.each([
-    ['a selected clip / take changed after acceptance', (a: string) => writeFileSync(path.join(root, dir, proof === 'a1' ? 'clips/paid-s09-720p-t3.mp4' : 'plates/../../keyframes/relay.png'), 'swapped bytes'), /selected take "(s09|relay-keyframe)" bytes changed/],
-    ['a derived clip changed after acceptance', (a: string) => writeFileSync(path.join(root, dir, proof === 'a1' ? 'clips/bridge.mp4' : 'plates/plume.png'), 'swapped derived bytes'), /derived media "(a1\/bridge.mp4|b1\/plume.png)" bytes changed/],
-    ['the narration changed after acceptance (B1) / a track changed (A1)', (a: string) => writeFileSync(path.join(root, dir, proof === 'a1' ? 'clips/note-track.json' : `takes/${b1TakeOf(B1_VO[1]!)}.mp3`), proof === 'a1' ? '[null,null]' : 're-voiced'), proof === 'a1' ? /derived media "note-track.json" bytes changed/ : /narration selection, its bytes, its generation or its timing changed/],
-    ['the product mark changed after acceptance (B1) / the renderer-bound plan (A1 board)', (a: string) => writeFileSync(path.join(root, dir, proof === 'a1' ? 'frames/board-k5-sealed-1080.png' : 'plates/recipefix-icon.svg'), 'another mark'), proof === 'a1' ? /derived media "a1\/board-k5-sealed-1080.png" bytes changed/ : /derived media "b1\/recipefix-icon.svg" bytes changed/],
+    ['a selected clip / take changed after acceptance', (_a: string) => writeFileSync(path.join(root, dir, proof === 'a1' ? 'clips/paid-s09-720p-t3.mp4' : 'plates/../../keyframes/relay.png'), 'swapped bytes'), /selected take "(s09|relay-keyframe)" bytes changed/],
+    ['a derived clip changed after acceptance', (_a: string) => writeFileSync(path.join(root, dir, proof === 'a1' ? 'clips/bridge.mp4' : 'plates/plume.png'), 'swapped derived bytes'), /derived media "(a1\/bridge.mp4|b1\/plume.png)" bytes changed/],
+    ['the narration changed after acceptance (B1) / a track changed (A1)', (_a: string) => writeFileSync(path.join(root, dir, proof === 'a1' ? 'clips/note-track.json' : `takes/${b1TakeOf(B1_VO[1]!)}.mp3`), proof === 'a1' ? '[null,null]' : 're-voiced'), proof === 'a1' ? /derived media "note-track.json" bytes changed/ : /narration selection, its bytes, its generation or its timing changed/],
+    ['the product mark changed after acceptance (B1) / the renderer-bound plan (A1 board)', (_a: string) => writeFileSync(path.join(root, dir, proof === 'a1' ? 'frames/board-k5-sealed-1080.png' : 'plates/recipefix-icon.svg'), 'another mark'), proof === 'a1' ? /derived media "a1\/board-k5-sealed-1080.png" bytes changed/ : /derived media "b1\/recipefix-icon.svg" bytes changed/],
   ])('%s', async (_name, mutate, why) => {
     const acceptance = acceptanceFor(proof);
     mutate(acceptance);

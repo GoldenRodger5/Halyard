@@ -102,6 +102,7 @@ import {
   isRefusal,
   decideStrategy,
   DEFAULT_LANGUAGE,
+  languageForFormat,
   EDITORIAL,
   PUNCH,
   chooseOpening,
@@ -4329,7 +4330,7 @@ export async function generateHandler(job: Job, ctx: HandlerContext): Promise<vo
                * shape was in the way.
                */
               if (built.compositionId === 'Narrative') {
-                const language = DEFAULT_LANGUAGE;
+                const language = languageForFormat(chosenFormat.format.id);
                 const beatsIn = (props as { beats?: Array<Record<string, unknown>> }).beats ?? [];
 
                 const hookText = String(beatsIn[0]?.text ?? '');
@@ -5577,7 +5578,7 @@ export async function generateHandler(job: Job, ctx: HandlerContext): Promise<vo
               aspectRatio: renderAspect,
               beats: briefBeats,
               visualDirection: {
-                language: DEFAULT_LANGUAGE,
+                language: languageForFormat(chosenFormat.format.id),
                 typography: typography?.system.id ?? null,
                 opening: briefBeats[0]?.opening ?? null,
               },

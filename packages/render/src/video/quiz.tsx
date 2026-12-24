@@ -28,26 +28,21 @@
  * a citation nobody can see is a citation that did no work.
  */
 import React from 'react';
-import {
-  AbsoluteFill,
-  Audio,
-  Sequence,
-  interpolate,
-  spring,
-  useCurrentFrame,
-  useVideoConfig,
-} from 'remotion';
+import { AbsoluteFill, Audio, Sequence, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { BrandTokens } from '../brand.js';
 import { brandTypography, type RenderTypography } from '../typography.js';
 import { Fonts } from './fonts.js';
+import { motionAt, staggerDelay } from './motionSystem.js';
+import { SAFE, Scene, sceneLayout } from './narrativeScene.js';
 import {
   QUIZ_TEMPLATE_COMPONENTS,
   chooseQuizTemplate,
   quizPalette,
-  useQuizProgress,
+  quizPaletteOn,
   type QuizPalette,
   type QuizTemplateId,
 } from './quizTemplates.js';
+import { blend, fitType, groundsForScenes, stageGrounds, type GroundId, type StageGround } from './stage.js';
 
 export interface QuizQuestion {
   question: string;
@@ -261,81 +256,111 @@ export function quizDurationFor(
   );
 }
 
-const face = (t: RenderTypography | undefined, role: 'display' | 'body' | 'label') =>
-  t
-    ? { fontFamily: t[role].family, fontWeight: t[role].weight, letterSpacing: `${t[role].tracking}em` }
-    : {};
+const face = (t: RenderTypography, role: 'display' | 'body' | 'label') => ({
+  fontFamily: t[role].family,
+  fontWeight: t[role].weight,
+});
+
+/** Room under the question for the count, and then for the source. */
+const FOOT_HEIGHT = 236;
 
 /**
- * The countdown ring and numeral.
+ * The ground a reveal lands on.
  *
- * A ring rather than a bare number because a shrinking arc is readable at a
- * glance and in peripheral vision — a viewer reading the question does not have
- * to look away to know how long is left, which is the point of showing it at all.
+ * Always across the light and dark divide from its question, so the answer
+ * changes the whole frame and not only one bar in it.
  */
-const Countdown: React.FC<{
-  seconds: number;
-  /**
-   * When the countdown starts, in seconds from the beat's own start.
-   *
-   * `useCurrentFrame` inside a `Sequence` counts from the *sequence*, not from
-   * this component, so measuring elapsed time directly ran the count during the
-   * question as well. The first render burned 3-2-1 while the question was
-   * still being read and then held an empty ring through the pause — a dead
-   * beat at exactly the moment the format is meant to be tightest.
-   */
-  startsAtSeconds: number;
-  brand: BrandTokens;
-  type?: RenderTypography;
-}> = ({ seconds, startsAtSeconds, brand, type }) => {
+export function revealGroundFor(question: GroundId, index: number): GroundId {
+  if (question === 'paper' || question === 'tint') return index % 2 === 0 ? 'primary' : 'accent';
+  return index % 2 === 0 ? 'tint' : 'paper';
+}
+
+/** What the viewer sees until the answer: the question, and time running out. */
+const Asking: React.FC<{
+  children: React.ReactNode;
+  palette: QuizPalette;
+  /** Null over a photograph, which shows through. */
+  ground: StageGround | null;
+  type: RenderTypography;
+  countdownSeconds: number;
+}> = ({ children, palette, ground, type, countdownSeconds }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const elapsed = Math.max(0, frame / fps - startsAtSeconds);
-  const remaining = Math.max(0, seconds - elapsed);
-  const shown = Math.ceil(remaining);
-  const progress = Math.min(1, elapsed / seconds);
-
-  const R = 80;
-  const circumference = 2 * Math.PI * R;
-
-  /* A small pulse as each numeral changes, so the count is felt as well as read. */
-  const sinceTick = (elapsed % 1) / 1;
-  const pulse = interpolate(sinceTick, [0, 0.18, 1], [1.12, 1, 1], { extrapolateRight: 'clamp' });
-
+  /*
+   * Counted from the end of the question. `useCurrentFrame` counts from the
+   * sequence, and the first version burned 3-2-1 while the question was still
+   * being read.
+   */
+  const elapsed = Math.max(0, frame / fps - QUIZ_QUESTION_SECONDS);
+  const running = frame / fps >= QUIZ_QUESTION_SECONDS;
+  const left = Math.max(0, 1 - elapsed / countdownSeconds);
+  const shown = Math.max(1, Math.ceil(countdownSeconds - elapsed));
+  const tick = motionAt('emphasis', Math.round((elapsed % 1) * fps), fps);
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 260 }}>
-      <svg width={200} height={200} viewBox="0 0 200 200">
-        <circle cx={100} cy={100} r={R} fill="none" /* `muted` at low opacity, because BrandTokens has no line colour. */
-          stroke={brand.muted}
-          strokeOpacity={0.25} strokeWidth={8} />
-        <circle
-          cx={100}
-          cy={100}
-          r={R}
-          fill="none"
-          stroke={brand.primary}
-          strokeWidth={8}
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * progress}
-          transform="rotate(-90 100 100)"
-        />
-      </svg>
-      <span
+    <AbsoluteFill style={{ backgroundColor: ground?.bg ?? 'transparent' }}>
+      {/*
+        §584. The countdown is the frame itself, draining. A small ring at the
+        foot had to be looked at, and a viewer is reading the question.
+      */}
+      <div
         style={{
           position: 'absolute',
-          fontSize: 128,
-          color: 'inherit',
-          transform: `scale(${pulse})`,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: '100%',
+          backgroundColor: ground ? blend(ground.bg, ground.fg, 0.08) : 'rgba(255,255,255,0.14)',
+          transform: `scaleY(${left.toFixed(5)})`,
+          transformOrigin: 'bottom',
+        }}
+      />
+      {children}
+      {running ? (
+        <span
+          style={{
+            position: 'absolute',
+            left: SAFE.left,
+            bottom: SAFE.bottom + 56,
+            fontSize: 220,
+            lineHeight: 0.9,
+            color: palette.fg,
+            transform: `scale(${(0.8 + 0.2 * tick).toFixed(4)})`,
+            transformOrigin: 'left bottom',
+            ...face(type, 'display'),
+          }}
+        >
+          {shown}
+        </span>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+/** The answer on its own, when there were no options to fill. */
+const AnswerAlone: React.FC<{
+  item: QuizQuestion;
+  palette: QuizPalette;
+  type: RenderTypography;
+  box: { width: number; height: number };
+  at: number;
+}> = ({ item, palette, type, box, at }) => {
+  const asked = fitType(item.question, { width: box.width, height: 170 }, { max: 64, min: 44, family: type.display.family, lineHeight: 1.1 });
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
+      <span style={{ fontSize: asked, lineHeight: 1.08, color: palette.dimmed, ...face(type, 'display') }}>{item.question}</span>
+      <span
+        style={{
+          fontSize: fitType(item.answer, { width: box.width, height: box.height - 260 }, { max: 380, min: 64, family: type.display.family, lineHeight: 1.02 }),
+          lineHeight: 1,
+          letterSpacing: '-0.025em',
+          textWrap: 'balance',
+          color: palette.fg,
+          transform: `scale(${(0.86 + 0.14 * at).toFixed(4)})`,
+          transformOrigin: 'left top',
           ...face(type, 'display'),
         }}
       >
-        {/*
-          Clamped to 1 rather than blanked. The ring is only on screen while the
-          countdown is running, so a blank numeral is a frame that reads as
-          broken rather than as "time is up".
-        */}
-        {Math.max(1, shown)}
+        {item.answer}
       </span>
     </div>
   );
@@ -346,232 +371,130 @@ const QuestionBeat: React.FC<{
   item: QuizQuestion;
   index: number;
   total: number;
-  brand: BrandTokens;
-  type?: RenderTypography;
+  type: RenderTypography;
   countdownSeconds: number;
-  revealSeconds: number;
   /** §302. Which of the five treatments draws this one. */
   template: QuizTemplateId;
-  palette: QuizPalette;
-}> = ({ item, index, total, brand, type, countdownSeconds, revealSeconds, template, palette }) => {
-  const countdownStart = QUIZ_QUESTION_SECONDS;
-  const revealStart = countdownStart + countdownSeconds;
-  const { rise, reveal, revealed } = useQuizProgress(revealStart);
+  /** Null when a photograph is behind the question. */
+  asking: StageGround | null;
+  answering: StageGround;
+  photoPalette: QuizPalette;
+  wordmark?: string | undefined;
+}> = ({ item, index, total, type, countdownSeconds, template, asking, answering, photoPalette, wordmark }) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const revealFrame = Math.round((QUIZ_QUESTION_SECONDS + countdownSeconds) * fps);
   const Template = QUIZ_TEMPLATE_COMPONENTS[template];
+  const since = frame - revealFrame;
+  const revealed = since >= 0;
+  /* One frame ahead, so the first frame of the answer already shows it moving. */
+  const sweep = revealed ? motionAt('handover', since + 1, fps) : 0;
+  const land = revealed ? motionAt('emphasis', since, fps) : 0;
+  const options = item.options ?? [];
 
-  return (
-    <AbsoluteFill
+  const box = {
+    width: width - SAFE.left - SAFE.right,
+    height: height - SAFE.top - SAFE.bottom - FOOT_HEIGHT - 72,
+  };
+  const askPalette = asking ? quizPaletteOn(asking) : photoPalette;
+  const answerPalette = quizPaletteOn(answering);
+
+  const body = (palette: QuizPalette, reveal: number) => (
+    <div
       style={{
-        /* Transparent when a photograph is behind the whole piece. */
-        backgroundColor: 'transparent',
-        /*
-         * §302. Asymmetric, and it has to be. Rendering the first version
-         * showed the whole question sitting in the middle 40% of a 9:16 frame
-         * with dead space above and below it — which on a phone reads as timid
-         * next to a feed of edge-to-edge video. Type at the top, a fixed slot
-         * for the timer at the bottom, and the question fills what is left.
-         */
-        padding: '150px 68px 60px',
+        position: 'absolute',
+        left: SAFE.left,
+        top: SAFE.top,
+        width: box.width,
+        height: box.height,
+        display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'flex-start',
+        justifyContent: options.length > 0 ? 'center' : 'flex-start',
       }}
     >
-      {/*
-        §302. The question, its options and their reveal state, drawn by
-        whichever treatment was chosen for this question. Before this, options
-        were carried on `QuizQuestion` and never rendered at all — every
-        multiple choice reached the viewer as a free-form question.
-      */}
-      {/* The question takes every pixel the timer slot does not need. */}
-      <div
-        style={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          minHeight: 0,
-        }}
-      >
-      <Template
-        question={item.question}
-        options={item.options ?? []}
-        correctIndex={item.correctIndex}
-        revealed={revealed}
-        brand={brand}
-        type={type}
-        rise={rise}
-        reveal={reveal}
-        index={index}
-        total={total}
-        palette={palette}
-      />
-      </div>
-
-      {/*
-        The countdown occupies the space the answer will fill, so the reveal
-        replaces it in place rather than pushing the question up the frame. A
-        layout that jumps at the moment of payoff undercuts the payoff.
-
-        §302. Pinned to a slot of fixed height at the foot of the frame, so the
-        timer lands in the same place whichever treatment is above it. It used
-        to sit directly under the options, which put it at a different height in
-        every template and made a four-question quiz look unsteady.
-      */}
-      <div
-        style={{
-          minHeight: 240,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-        }}
-      >
-      {!revealed ? (
-        <Countdown
-          seconds={countdownSeconds}
-          startsAtSeconds={countdownStart}
-          brand={brand}
-          type={type}
-        />
+      {reveal > 0 && options.length === 0 ? (
+        <AnswerAlone item={item} palette={palette} type={type} box={box} at={land} />
       ) : (
-        <Reveal
-          item={item}
-          brand={brand}
+        <Template
+          question={item.question}
+          options={options}
+          correctIndex={item.correctIndex}
           type={type}
-          revealSeconds={revealSeconds}
-          /*
-           * §302. When the treatment has options, it has already filled the
-           * right one — restating the answer in display type underneath is the
-           * same information twice and pushes the options off frame at the
-           * exact moment the viewer is checking whether they were right.
-           */
-          answerAlreadyShown={(item.options?.length ?? 0) > 0}
+          arrive={(i) => (reveal > 0 ? 1 : motionAt('arrival', frame, fps, staggerDelay(i)))}
+          reveal={reveal}
+          index={index}
+          total={total}
           palette={palette}
+          box={box}
         />
       )}
-      </div>
-    </AbsoluteFill>
+    </div>
   );
-};
 
-const Reveal: React.FC<{
-  item: QuizQuestion;
-  brand: BrandTokens;
-  type?: RenderTypography;
-  revealSeconds: number;
-  /** §302. The chosen template already filled the right option. */
-  answerAlreadyShown?: boolean;
-  palette: QuizPalette;
-}> = ({ item, brand, type, answerAlreadyShown, palette }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-
-  /*
-   * The answer arrives on a spring rather than a fade. A fade reads as a
-   * transition; a spring reads as an arrival, which is what a reveal is.
-   */
-  const enter = spring({
-    frame,
-    fps,
-    config: { damping: 14, stiffness: 120 },
-    durationInFrames: Math.round(fps * 0.5),
-  });
-
-  /*
-   * With options on screen the reveal is the fill, not a second headline. All
-   * that is left to add is the citation, small and under it.
-   */
-  if (answerAlreadyShown) {
-    return (
-      <div
-        style={{
-          minHeight: 120,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          gap: 12,
-          marginTop: 20,
-        }}
+  const name = (colour: string) =>
+    wordmark ? (
+      <span
+        style={{ position: 'absolute', left: SAFE.left, bottom: SAFE.bottom - 8, fontSize: 30, fontWeight: 600, color: colour }}
       >
-        {item.aside ? (
-          <span
-            style={{
-              fontSize: 38,
-              lineHeight: 1.2,
-              color: palette.fg,
-              /* A beat behind the fill, so it reads as a second thought. */
-              opacity: Math.min(1, Math.max(0, enter * 1.6 - 0.6)),
-              ...face(type, 'body'),
-            }}
-          >
-            {item.aside}
-          </span>
-        ) : null}
-        {item.source ? (
-          <span
-            style={{
-              fontSize: 24,
-              color: palette.dimmed,
-              opacity: Math.min(1, enter * 1.2),
-              ...face(type, 'body'),
-            }}
-          >
-            {item.source}
-          </span>
-        ) : null}
-      </div>
-    );
-  }
+        {wordmark}
+      </span>
+    ) : null;
+
+  /* §306. A second beat after the answer, so the reveal is one thought and the fact is another. */
+  const asideAt = motionAt('arrival', since, fps, 0.5);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: 260, justifyContent: 'center' }}>
-      <div
-        style={{
-          height: 4,
-          width: `${Math.min(100, enter * 100)}%`,
-          backgroundColor: brand.primary,
-          marginBottom: 28,
-        }}
-      />
-      <span
-        style={{
-          fontSize: 86,
-          lineHeight: 1.06,
-          color: palette.fg,
-          opacity: Math.min(1, enter * 1.4),
-          transform: `translateY(${(1 - enter) * 18}px)`,
-          ...face(type, 'display'),
-        }}
-      >
-        {item.answer}
-      </span>
-      {item.aside ? (
-        <span
-          style={{
-            fontSize: 36,
-            marginTop: 20,
-            lineHeight: 1.2,
-            color: palette.fg,
-            opacity: Math.min(1, Math.max(0, enter * 1.6 - 0.6)),
-            ...face(type, 'body'),
-          }}
+    <AbsoluteFill>
+      <Asking palette={askPalette} ground={asking} type={type} countdownSeconds={countdownSeconds}>
+        {body(askPalette, 0)}
+        {name(askPalette.fg)}
+      </Asking>
+      {revealed ? (
+        /*
+         * §584. The answer arrives as a new ground sweeping up the frame with
+         * the same layout on it, so nothing jumps and everything changes.
+         */
+        <AbsoluteFill
+          style={{ backgroundColor: answering.bg, clipPath: `inset(${((1 - sweep) * 100).toFixed(3)}% 0 0 0)` }}
         >
-          {item.aside}
-        </span>
+          {body(answerPalette, Math.max(0.001, land))}
+          <div
+            style={{
+              position: 'absolute',
+              left: SAFE.left,
+              width: box.width,
+              bottom: SAFE.bottom + 48,
+              height: FOOT_HEIGHT,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'flex-end',
+              gap: 16,
+            }}
+          >
+            {item.aside ? (
+              <span
+                style={{
+                  fontSize: fitType(item.aside, { width: box.width, height: 170 }, { max: 48, min: 34, family: type.body.family, lineHeight: 1.2 }),
+                  lineHeight: 1.2,
+                  color: answerPalette.fg,
+                  opacity: asideAt,
+                  transform: `translateY(${((1 - asideAt) * 24).toFixed(2)}px)`,
+                  ...face(type, 'body'),
+                }}
+              >
+                {item.aside}
+              </span>
+            ) : null}
+            {item.source ? (
+              <span style={{ fontSize: 28, lineHeight: 1.2, color: answerPalette.dimmed, ...face(type, 'body') }}>
+                {item.source}
+              </span>
+            ) : null}
+          </div>
+          {name(answerPalette.dimmed)}
+        </AbsoluteFill>
       ) : null}
-      {item.source ? (
-        <span
-          style={{
-            fontSize: 24,
-            marginTop: 14,
-            color: palette.dimmed,
-            opacity: Math.min(1, Math.max(0, enter * 1.2 - 0.3)),
-            ...face(type, 'body'),
-          }}
-        >
-          {item.source}
-        </span>
-      ) : null}
-    </div>
+    </AbsoluteFill>
   );
 };
 
@@ -588,7 +511,7 @@ export const QuizVideo: React.FC<QuizVideoProps> = ({
   forceTemplate,
   treatments,
 }) => {
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
 
   /*
    * §522. Two things every video in this format was missing.
@@ -608,15 +531,11 @@ export const QuizVideo: React.FC<QuizVideoProps> = ({
    * stable across a re-render, and chosen with the running history so five
    * questions cycle through the treatments that fit rather than repeating one.
    */
-  /*
-   * §302. Type and surface colours, measured from the brand once. Over a
-   * photograph it is white; on the brand ground it is whichever of ink and
-   * white actually contrasts with it — which is how a dark-ground product gets
-   * legible type without anybody configuring one.
-   */
-  const palette = React.useMemo(
-    () => quizPalette(brand, Boolean(backgroundDataUri)),
-    [brand, backgroundDataUri],
+  const photoPalette = React.useMemo(() => quizPalette(brand, true), [brand]);
+  const grounds = React.useMemo(() => stageGrounds(brand), [brand]);
+  const groundIds = React.useMemo(
+    () => groundsForScenes(['hook', ...questions.map(() => 'detail')], title),
+    [questions, title],
   );
 
   const templates = React.useMemo(() => {
@@ -642,21 +561,8 @@ export const QuizVideo: React.FC<QuizVideoProps> = ({
     });
   }, [questions, forceTemplate, treatments]);
 
-  const titleFrames = Math.round(titleSecondsFor(title) * fps);
-
-  return (
-    <AbsoluteFill
-      style={{
-        backgroundColor: brand.background,
-        color: backgroundDataUri ? '#FFFFFF' : brand.ink,
-        fontFamily: brand.bodyFont,
-      }}
-    >
-      <Fonts />
-      {audioSrc ? <Audio src={audioSrc} /> : null}
-
-      {/* §294. Same full-bleed treatment the shared Stage uses. */}
-      {backgroundDataUri ? (
+  /* §294. A photograph behind the title and every question. The answers cover it. */
+  const photo = backgroundDataUri ? (
         <>
           <img
             src={backgroundDataUri}
@@ -682,44 +588,80 @@ export const QuizVideo: React.FC<QuizVideoProps> = ({
             }}
           />
         </>
-      ) : null}
+      ) : null;
+
+  const titleFrames = Math.round(titleSecondsFor(title) * fps);
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: brand.background,
+        color: backgroundDataUri ? '#FFFFFF' : brand.ink,
+        fontFamily: brand.bodyFont,
+      }}
+    >
+      <Fonts />
+      {audioSrc ? <Audio src={audioSrc} /> : null}
+
+      {photo}
 
       {/*
-        The title card is the hook and holds from frame 0 — §274's rule. An
-        opening that animates in spends the only window that decides whether
-        anyone sees the first question.
+        The title card is the hook and holds from frame 0, §274's rule. Drawn by
+        the same scene the narrative formats open with.
       */}
       <Sequence durationInFrames={titleFrames}>
-        <AbsoluteFill
-          style={{
-            padding: '160px 84px',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            /*
-             * §301/§302. The same resolved type colour the questions use. The
-             * title card was `brand.ink` unconditionally, which is dark type on
-             * the dark end of a scrim — the contrast problem the operator
-             * flagged, and it was in the first two seconds of every quiz.
-             */
-            color: palette.fg,
+        <Scene
+          text={title}
+          kicker={`${questions.length} ${questions.length === 1 ? 'question' : 'questions'}`}
+          seconds={titleFrames / fps}
+          role="hook"
+          hold={false}
+          motion={{
+            entrance: 'cascade',
+            camera: 'still',
+            transitionOut: 'cut',
+            entranceSeconds: 0.3,
+            cameraAmount: 1,
+            direction: { x: 0, y: 0 },
           }}
-        >
+          layout={sceneLayout({
+            treatment: 'statement',
+            picture: Boolean(backgroundDataUri),
+            kicker: true,
+            device: false,
+            frame: { width, height },
+          })}
+          ground={grounds[groundIds[0]!]}
+          onPicture={{
+            fg: photoPalette.fg,
+            waiting: photoPalette.fg,
+            mark: photoPalette.accent,
+            strike: brand.primary,
+            soft: photoPalette.fg,
+            plate: photoPalette.plate,
+          }}
+          type={type}
+          device={null}
+          picture={photo}
+          first
+          arrivedMoving={false}
+          dissolving={Infinity}
+          continues={false}
+        />
+        {wordmark ? (
           <span
             style={{
+              position: 'absolute',
+              left: SAFE.left,
+              bottom: SAFE.bottom - 8,
               fontSize: 30,
-              textTransform: 'uppercase',
-              letterSpacing: '0.12em',
-              color: brand.primary,
-              marginBottom: 24,
-              ...face(type, 'label'),
+              fontWeight: 600,
+              color: backgroundDataUri ? photoPalette.fg : grounds[groundIds[0]!].soft,
             }}
           >
-            {questions.length} questions
+            {wordmark}
           </span>
-          <span style={{ fontSize: 124, lineHeight: 0.98, ...face(type, 'display') }}>
-            {title}
-          </span>
-        </AbsoluteFill>
+        ) : null}
       </Sequence>
 
       {questions.map((item, i) => {
@@ -752,32 +694,17 @@ export const QuizVideo: React.FC<QuizVideoProps> = ({
             item={item}
             index={i}
             total={questions.length}
-            brand={brand}
             type={type}
             countdownSeconds={countdownSeconds}
             template={templates[i]!}
-            palette={palette}
-            revealSeconds={reveal}
+            asking={backgroundDataUri ? null : grounds[groundIds[i + 1]!]}
+            answering={grounds[revealGroundFor(groundIds[i + 1]!, i)]}
+            photoPalette={photoPalette}
+            wordmark={wordmark}
           />
         </Sequence>
         );
       })}
-
-      {wordmark ? (
-        <AbsoluteFill style={{ justifyContent: 'flex-end', padding: 64, pointerEvents: 'none' }}>
-          <span
-            style={{
-              fontSize: 26,
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
-              /* §301. Same reason: `brand.muted` disappears into a scrim. */
-              color: palette.dimmed,
-            }}
-          >
-            {wordmark}
-          </span>
-        </AbsoluteFill>
-      ) : null}
     </AbsoluteFill>
   );
 };

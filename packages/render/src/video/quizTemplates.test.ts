@@ -6,13 +6,16 @@
  * the right answer — a video that shows the wrong answer as correct.
  */
 import { describe, it, expect } from 'vitest';
+import { DEFAULT_BRAND } from '../brand.js';
 import { contrastRatio } from './captionStyle.js';
+import { stageGrounds } from './stage.js';
 import {
   QUIZ_TEMPLATES,
   QUIZ_TEMPLATE_INFO,
   chooseQuizTemplate,
   chooseQuizTreatments,
   quizPalette,
+  quizPaletteOn,
   type QuizTemplateId,
 } from './quizTemplates.js';
 
@@ -65,6 +68,18 @@ describe('chooseQuizTemplate', () => {
 
   it('explains itself', () => {
     expect(chooseQuizTemplate({ optionCount: 3 }).reason.length).toBeGreaterThan(20);
+  });
+});
+
+describe('quizPaletteOn', () => {
+  it('keeps a wrong answer readable on every ground once the answer is out', () => {
+    for (const primary of ['#C4714A', '#707070', '#E8B04B']) {
+      for (const ground of Object.values(stageGrounds({ ...DEFAULT_BRAND, primary }))) {
+        const p = quizPaletteOn(ground);
+        expect(contrastRatio(p.dimmed, ground.bg), `${primary} ${ground.id}`).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(p.onFill, p.fill), `${primary} ${ground.id}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 });
 

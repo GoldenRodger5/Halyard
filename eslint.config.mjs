@@ -16,6 +16,7 @@ export default tseslint.config(
       '**/dist/**',
       '**/.render-output/**',
       '**/.screenshots/**',
+      '**/.venv*/**',
       '**/types.gen.ts',
       '**/next-env.d.ts',
       '.claude/skills/**', // vendored third-party skill sources (remotion-dev/skills)
@@ -50,5 +51,27 @@ export default tseslint.config(
     // empty pattern is the correct way to declare a fixture that takes nothing.
     files: ['e2e/**/*.ts'],
     rules: { 'no-console': 'off', 'no-empty-pattern': 'off' },
+  },
+  {
+    // Plain browser scripts that film.html loads side by side, so a name made
+    // in one file is used (or set) in the next and neither can see it here.
+    files: ['packages/marketing/flat/**/*.js'],
+    rules: {
+      'no-undef': 'off',
+      'no-constant-condition': 'off',
+      'prefer-const': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+    },
+  },
+  {
+    // Film scenes drawn in a browser page, and the scripts that photograph them.
+    files: ['packages/marketing/toon3d/**/*.{js,mjs}', 'packages/marketing/flat/**/*.mjs'],
+    rules: {
+      'no-undef': 'off',
+      'no-useless-assignment': 'off',
+      'prefer-const': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-expressions': 'off',
+    },
   },
 );

@@ -34,6 +34,7 @@
  * Pure. No React, no Remotion, no clock — the render package restates the types
  * it needs, because it is webpacked and cannot import this barrel (gotcha 10).
  */
+import type { PostFormatId } from '../formats/catalog.js';
 
 /** How a beat's content arrives. */
 export const ENTRANCES = [
@@ -159,6 +160,37 @@ export const DEFAULT_LANGUAGE: VisualLanguage = 'documentary';
 
 export function languageFor(treatment: string): VisualLanguage {
   return LANGUAGE_FOR_TREATMENT[treatment] ?? DEFAULT_LANGUAGE;
+}
+
+/**
+ * §586. Which language a post format speaks.
+ *
+ * Nine of eleven formats draw through one composition, and the worker passed
+ * `DEFAULT_LANGUAGE` for all of them, so a poll moved like a court case. Keyed
+ * by `PostFormatId` rather than added to the treatment map, because a
+ * `comparison` treatment and a `comparison` format are different pieces.
+ * `motion.test.ts` fails when a format is missing here.
+ */
+export const LANGUAGE_FOR_FORMAT: Record<PostFormatId, VisualLanguage> = {
+  /* A story with a turn. Slow pulls and dissolves let the pictures carry it. */
+  history: 'cinematic',
+  origin: 'documentary',
+  /* Order has to be visible, so every tip arrives from the same side. */
+  tips: 'premium_instructional',
+  /* A claim, then its correction. The cut between them is the point. */
+  myth_fact: 'editorial_cut',
+  /* Two options side by side, squared off. */
+  comparison: 'clean_modern',
+  poll: 'playful',
+  behind: 'fast_cut_creator',
+  quiz: 'energetic_short',
+  recipe: 'editorial_food',
+  transformation: 'editorial_food',
+  walkthrough: 'product_led',
+};
+
+export function languageForFormat(format: string): VisualLanguage {
+  return (LANGUAGE_FOR_FORMAT as Record<string, VisualLanguage>)[format] ?? DEFAULT_LANGUAGE;
 }
 
 /**

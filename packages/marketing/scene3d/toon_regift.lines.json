@@ -1,0 +1,266 @@
+[
+ {
+  "who": "pip",
+  "say": "Somebody gave me a fruitcake!",
+  "heat": 1.0,
+  "wpm": 195,
+  "db": 3.0,
+  "gap": 0.0
+ },
+ {
+  "who": "cake",
+  "say": "What year is it?",
+  "heat": 0.4,
+  "wpm": 110,
+  "db": -1.0,
+  "gap": 0.5
+ },
+ {
+  "who": "bruno",
+  "say": "It's moving!",
+  "heat": 1.05,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 0.1
+ },
+ {
+  "who": "cake",
+  "say": "Hello, Pearl.",
+  "heat": 0.4,
+  "wpm": 115,
+  "db": 0.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pearl",
+  "say": "I have never seen him before.",
+  "heat": 0.8,
+  "wpm": 185,
+  "db": 2.0,
+  "gap": 0.12
+ },
+ {
+  "who": "cake",
+  "say": "You kept the ribbon.",
+  "heat": 0.4,
+  "wpm": 120,
+  "db": 0.0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "You gave him away?!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 0.4
+ },
+ {
+  "who": "milk",
+  "say": "Everybody did, honey. I had him twice.",
+  "heat": 0.5,
+  "wpm": 160,
+  "db": 0.0,
+  "gap": 0.15
+ },
+ {
+  "who": "cake",
+  "say": "I knew your grandmother.",
+  "heat": 0.45,
+  "wpm": 125,
+  "db": 0.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "I came out of a carton!",
+  "heat": 0.9,
+  "wpm": 200,
+  "db": 2.0,
+  "gap": 0.08
+ },
+ {
+  "who": "cake",
+  "say": "The cookies got eaten. The pie got eaten. Not me.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "Nobody ever ate you? How?!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 2.0,
+  "gap": 0.2
+ },
+ {
+  "who": "cake",
+  "say": "Simple. Be something nobody wants.",
+  "heat": 0.45,
+  "wpm": 120,
+  "db": 0.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "That's genius.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0.0,
+  "gap": 0.45
+ },
+ {
+  "who": "bruno",
+  "say": "You look disgusting!",
+  "heat": 0.95,
+  "wpm": 180,
+  "db": 3.0,
+  "gap": 1.0
+ },
+ {
+  "who": "pip",
+  "say": "Thank you!",
+  "heat": 0.9,
+  "wpm": 150,
+  "db": 2.0,
+  "gap": 0.1
+ },
+ {
+  "who": "pip",
+  "say": "So how long can you last?",
+  "heat": 0.7,
+  "wpm": 180,
+  "db": 1.0,
+  "gap": 0.3
+ },
+ {
+  "who": "cake",
+  "say": "My cousin went to Antarctica. They found him a hundred and six years later.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": 0.0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "How did he not go bad?!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 2.0,
+  "gap": 0.2
+ },
+ {
+  "who": "cake",
+  "say": "We're all sugar and dried fruit. There's hardly any water in us.",
+  "heat": 0.42,
+  "wpm": 150,
+  "db": -1.0,
+  "gap": 0.3
+ },
+ {
+  "who": "sal",
+  "say": "I tried to move in! It's a desert in there!",
+  "heat": 0.95,
+  "wpm": 185,
+  "db": 3.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "So you just sit in the box?",
+  "heat": 0.4,
+  "wpm": 145,
+  "db": -2.0,
+  "gap": 0.8
+ },
+ {
+  "who": "cake",
+  "say": "Every year, somebody picks me up. And I think, maybe this one.",
+  "heat": 0.4,
+  "wpm": 125,
+  "db": -2.0,
+  "gap": 0.4
+ },
+ {
+  "who": "pip",
+  "say": "That's not living. That's just not getting eaten.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": -1.0,
+  "gap": 0.6
+ },
+ {
+  "who": "milk",
+  "say": "Honey. This says you were made in November.",
+  "heat": 0.5,
+  "wpm": 155,
+  "db": 0.0,
+  "gap": 0.5
+ },
+ {
+  "who": "cake",
+  "say": "It has been a very long November.",
+  "heat": 0.4,
+  "wpm": 120,
+  "db": 0.0,
+  "gap": 0.6
+ },
+ {
+  "who": "pip",
+  "say": "Get me a pan! And butter!",
+  "heat": 0.8,
+  "wpm": 180,
+  "db": 2.0,
+  "gap": 0.4
+ },
+ {
+  "who": "butter",
+  "say": "I'm already melting.",
+  "heat": 0.4,
+  "wpm": 125,
+  "db": 0.0,
+  "gap": 0.25
+ },
+ {
+  "who": "cake",
+  "say": "They came back.",
+  "heat": 0.5,
+  "wpm": 110,
+  "db": -2.0,
+  "gap": 2.6
+ },
+ {
+  "who": "pip",
+  "say": "You're wanted!",
+  "heat": 0.95,
+  "wpm": 175,
+  "db": 3.0,
+  "gap": 0.4
+ },
+ {
+  "who": "cake",
+  "say": "Same time next year?",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0.0,
+  "gap": 0.4
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "bruno",
+  "say": "Somebody drugged the family!",
+  "heat": 1.05,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 1.0
+ }
+]

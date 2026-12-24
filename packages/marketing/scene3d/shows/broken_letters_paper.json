@@ -1,0 +1,15 @@
+{
+ "id": "broken_letters_paper",
+ "voices": {
+  "q": [
+   "am_echo",
+   1.06
+  ],
+  "u": [
+   "af_jessica",
+   1.04
+  ]
+ },
+ "music": "a harmonica chugging like a train leaving, bass recorder, ocarina, cajon, slapstick and tambourine",
+ "style": "paper"
+}

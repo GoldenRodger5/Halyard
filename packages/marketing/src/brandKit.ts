@@ -171,15 +171,21 @@ export function brandHashtag(kit: BrandKit): string {
 }
 
 /**
- * Remotion compositions that take the brand through props and carry no brand of their own.
- * Today there are NONE: every composition under `video/` draws the RecipeFix mark, wordmark, palette
- * or Pip. A studio for any other brand is refused a composition until one is listed here.
+ * An app connected through an app kit (packages/marketing/src/appkit). Its name, palette, logo and words come from its own
+ * kit file, never from this one, so it has no id here. It may only use the compositions listed below.
  */
-export const BRAND_NEUTRAL_COMPOSITIONS: readonly string[] = [];
+export const APP_KIT = 'app-kit' as const;
+export type StudioBrand = BrandId | typeof APP_KIT;
 
-export function assertCompositionBrand(brand: BrandId, compositionId: string): void {
+/**
+ * Remotion compositions that take the brand through props and carry no brand of their own. Every other composition under
+ * `video/` draws the RecipeFix mark, wordmark, palette or Pip, so a studio for any other brand is refused it.
+ */
+export const BRAND_NEUTRAL_COMPOSITIONS: readonly string[] = ['AppDemo', 'AppFilm', 'AppPlay', 'AppSlides'];
+
+export function assertCompositionBrand(brand: StudioBrand, compositionId: string): void {
   if (brand === 'recipefix' || BRAND_NEUTRAL_COMPOSITIONS.includes(compositionId)) return;
-  throw new BrandError(`composition ${compositionId} is RecipeFix art and cannot render for ${brand}; no brand-neutral composition is registered`);
+  throw new BrandError(`composition ${compositionId} is RecipeFix art and cannot render for ${brand}; brand-neutral compositions: ${BRAND_NEUTRAL_COMPOSITIONS.join(', ')}`);
 }
 
 // ─── leakage ──────────────────────────────────────────────────────────────────

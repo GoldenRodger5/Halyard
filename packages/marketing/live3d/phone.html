@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Phones in a small photo studio</title>
+<!-- Opened by `pnpm mk app-phone`, which hands it window.SHOT before any script runs. -->
+<style>body { margin: 0; background: #000 } canvas { display: block }</style>
+<script type="importmap">{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }</script>
+<body><canvas width="1080" height="1920"></canvas><script>
+  // Modules load late, so the promise is made here and kept by phone.js.
+  window.ready = new Promise((ok, no) => { window.opened = ok; window.failed = no; });
+</script><script type="module" src="phone.js" onerror="failed(new Error('phone.js did not load: run pnpm install'))"></script></body>

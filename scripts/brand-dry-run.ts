@@ -25,11 +25,12 @@ const out: Res[] = [];
 const check = (name: string, ok: boolean, detail = '') => out.push({ name, ok, detail });
 
 async function main(): Promise<void> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a hand-written manifest with free-form placements
   const m = JSON.parse(readFileSync(MANIFEST, 'utf8')) as { placements: Array<Record<string, any>> };
   // 1. RecipeFix text placements through validateVariant + readiness (no approval exists, so readiness must say so).
   const texts = m.placements.filter((p) => p.variant === 'text' && p.platform === 'x' && !p.reserve);
   check('recipefix: scheduled X text placements found', texts.length === 12 - 8, `${texts.length} scheduled X text placements`);
-  let bad: string[] = [];
+  const bad: string[] = [];
   for (const p of texts) {
     const v: PlatformVariant = { id: p.placementId, ideaId: p.contentId, brand: 'recipefix', platform: 'x', format: 'text', caption: p.copy, media: [], account: { id: 'registry', ownerBrand: 'recipefix', verified: false }, sourceUrls: [], scheduledAt: undefined } as unknown as PlatformVariant;
     const errs = validateVariant(v); if (errs.length) bad.push(`${p.placementId}: ${errs.join(', ')}`);

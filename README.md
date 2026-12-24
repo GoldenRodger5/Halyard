@@ -1,5 +1,7 @@
 # Halyard
 
+> **Agents** (Codex, Claude Code or any other): start at [AGENTS.md](AGENTS.md).
+
 An autonomous product-marketing system for builders. Connect a product and
 Halyard learns what it does, writes and renders content grounded in that
 product's own output, gates it, corrects its own mistakes, and holds the result

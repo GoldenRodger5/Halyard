@@ -1,0 +1,275 @@
+{
+ "pip": [
+  "af_heart",
+  1.13
+ ],
+ "gus": [
+  "bm_george",
+  0.96
+ ],
+ "bruno": [
+  "bm_lewis",
+  1.02
+ ],
+ "pearl": [
+  "bf_emma",
+  1.1
+ ],
+ "raw": [
+  "am_puck",
+  1.12
+ ],
+ "boiled": [
+  "am_michael",
+  1.0,
+  "tired"
+ ],
+ "tin": [
+  "bm_fable",
+  1.08
+ ],
+ "hand": [
+  "af_nicole",
+  1.0
+ ],
+ "blue": [
+  "am_puck",
+  1.18
+ ],
+ "onion": [
+  "bm_daniel",
+  1.0,
+  "smooth"
+ ],
+ "sack": [
+  "am_santa",
+  1.0
+ ],
+ "chili": [
+  "am_fenrir",
+  1.0,
+  "smooth"
+ ],
+ "milk": [
+  "af_sarah",
+  1.0
+ ],
+ "water": [
+  "am_adam",
+  1.04
+ ],
+ "shishito": [
+  "am_liam",
+  1.04
+ ],
+ "bread": [
+  "am_eric",
+  1.0
+ ],
+ "oldloaf": [
+  "am_santa",
+  1.0,
+  "tired"
+ ],
+ "ball": [
+  "am_puck",
+  1.34
+ ],
+ "q_paper": [
+  "am_echo",
+  1.06
+ ],
+ "u_paper": [
+  "af_jessica",
+  1.04
+ ],
+ "q_ink": [
+  "am_onyx",
+  1.08
+ ],
+ "u_ink": [
+  "af_aoede",
+  0.94
+ ],
+ "q_clay": [
+  "bm_fable",
+  0.93
+ ],
+ "u_clay": [
+  "bf_isabella",
+  1.0
+ ],
+ "oldbread": [
+  "am_eric",
+  0.82
+ ],
+ "baby": [
+  "af_bella",
+  1.15
+ ],
+ "grown": [
+  "bm_lewis",
+  1.0,
+  "tired"
+ ],
+ "peach": [
+  "bf_isabella",
+  0.98
+ ],
+ "banana": [
+  "am_michael",
+  1.0,
+  "smooth"
+ ],
+ "rock": [
+  "am_echo",
+  1.0,
+  "tired"
+ ],
+ "steak": [
+  "bm_fable",
+  1.0
+ ],
+ "burnt": [
+  "am_onyx",
+  1.0,
+  "tired"
+ ],
+ "avo": [
+  "am_adam",
+  0.9
+ ],
+ "pit": [
+  "af_kore",
+  0.94
+ ],
+ "brit": [
+  "bm_daniel",
+  1.05
+ ],
+ "yank": [
+  "am_onyx",
+  1.04
+ ],
+ "germ": [
+  "am_puck",
+  1.26
+ ],
+ "both": [
+  "am_onyx",
+  1.0
+ ],
+ "bourbon": [
+  "am_onyx",
+  1.0,
+  "smooth"
+ ],
+ "sal": [
+  "am_puck",
+  1.1
+ ],
+ "nog": [
+  "af_bella",
+  1.0
+ ],
+ "garlic": [
+  "bm_fable",
+  1.05,
+  "smooth"
+ ],
+ "pizza": [
+  "am_liam",
+  0.95,
+  "tired"
+ ],
+ "staph": [
+  "af_river",
+  0.95,
+  "smooth"
+ ],
+ "slice": [
+  "af_nova",
+  1.0,
+  "smooth"
+ ],
+ "cheddar": [
+  "am_echo",
+  1.0
+ ],
+ "brie": [
+  "bf_alice",
+  0.96,
+  "smooth"
+ ],
+ "bluecheese": [
+  "am_adam",
+  0.97
+ ],
+ "salt": [
+  "af_sky",
+  1.03,
+  "smooth"
+ ],
+ "potato": [
+  "bm_george",
+  0.92,
+  "smooth"
+ ],
+ "butter": [
+  "am_adam",
+  0.9
+ ],
+ "cake": [
+  "bm_lewis",
+  1.0,
+  "tired"
+ ],
+ "turkey": [
+  "am_onyx",
+  1.0,
+  "smooth"
+ ],
+ "nugget": [
+  "am_puck",
+  1.34
+ ],
+ "plate": [
+  "bm_george",
+  0.92,
+  "smooth"
+ ],
+ "wine": [
+  "af_river",
+  0.95,
+  "smooth"
+ ],
+ "sauce": [
+  "am_michael",
+  1.0,
+  "tired"
+ ],
+ "butter_felt": [
+  "am_liam",
+  0.94
+ ],
+ "toast_felt": [
+  "af_sky",
+  1.06
+ ],
+ "fridge_doodle": [
+  "bf_alice",
+  0.9
+ ],
+ "guy_doodle": [
+  "am_eric",
+  1.06
+ ],
+ "recipe_life_story": [
+  "af_bella",
+  0.92
+ ],
+ "cook_life_story": [
+  "am_michael",
+  1.1
+ ]
+}

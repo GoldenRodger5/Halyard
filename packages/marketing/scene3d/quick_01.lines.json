@@ -1,0 +1,23 @@
+[
+ {"who": "bruno", "say": "He floats!", "heat": 0.9, "wpm": 170, "db": 3},
+ {"who": "bruno", "say": "He's bad! Throw him out!", "heat": 1.0, "wpm": 215, "db": 3},
+ {"who": "pearl", "say": "Out! Out, out, out!", "heat": 1.1, "wpm": 215, "db": 4},
+ {"who": "gus", "say": "Yeah! Throw him out!", "heat": 0.9, "wpm": 215, "db": 2},
+ {"who": "gus", "say": "Who?", "heat": 0.5, "wpm": 110, "db": -2},
+ {"who": "pip", "say": "Nope! Floating doesn't always mean an egg's bad.", "heat": 0.8, "wpm": 205, "db": 1},
+ {"who": "pip", "say": "Shells have tiny holes. The older the egg, the more air gets in.", "heat": 0.7, "wpm": 205},
+ {"who": "pip", "say": "So he floats! He's old... Not rotten.", "heat": 0.7, "wpm": 170},
+ {"who": "gus", "say": "Can we not say old?", "heat": 0.35, "wpm": 130, "db": -3},
+ {"who": "pearl", "say": "Then how do we know he's still good?", "heat": 1.0, "wpm": 215, "db": 2},
+ {"who": "pip", "say": "Easy! Crack him open, and smell him.", "heat": 0.8, "wpm": 215, "db": 1},
+ {"who": "gus", "say": "Do what to me?!", "heat": 1.0, "wpm": 215, "db": 5},
+ {"who": "pip", "say": "Or! Or, we read the carton.", "heat": 0.9, "wpm": 215, "db": 1},
+ {"who": "pip", "say": "Three digits. That's the day he was packed.", "heat": 0.6, "wpm": 215},
+ {"who": "bruno", "say": "Three thirty-five? That's not a date!", "heat": 0.9, "wpm": 215, "db": 3},
+ {"who": "pip", "say": "Day one is New Year's Day. Three sixty-five is New Year's Eve.", "heat": 0.7, "wpm": 215},
+ {"who": "pip", "say": "So he's December first. Good for four to five weeks in the fridge!", "heat": 0.8, "wpm": 215, "db": 1},
+ {"who": "gus", "say": "So I'm good?", "heat": 0.7, "wpm": 190},
+ {"who": "pip", "say": "You're great! For about a week.", "heat": 0.5, "wpm": 150, "db": -1},
+ {"who": "gus", "say": "A week?!", "heat": 1.0, "wpm": 130, "db": 5},
+ {"who": "bruno", "say": "Fresh.", "heat": 0.4, "wpm": 90, "db": -2}
+]

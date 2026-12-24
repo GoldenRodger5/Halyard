@@ -1,0 +1,154 @@
+[
+ {
+  "who": "pip",
+  "say": "I'm not on the menu. I'm making the menu.",
+  "heat": 0.65,
+  "wpm": 165,
+  "db": 0,
+  "gap": 0
+ },
+ {
+  "who": "bruno",
+  "say": "They're sitting down! They have forks!",
+  "heat": 1.05,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.08
+ },
+ {
+  "who": "pip",
+  "say": "It just needs a pinch.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.2
+ },
+ {
+  "who": "salt",
+  "say": "I've been told I'm a lot.",
+  "heat": 0.55,
+  "wpm": 145,
+  "db": 0,
+  "gap": 1.5
+ },
+ {
+  "who": "bruno",
+  "say": "We're all going to be breakfast!",
+  "heat": 1.15,
+  "wpm": 200,
+  "db": 5,
+  "gap": 0.05
+ },
+ {
+  "who": "pearl",
+  "say": "The internet says potato!",
+  "heat": 1.0,
+  "wpm": 200,
+  "db": 3,
+  "gap": 0.06
+ },
+ {
+  "who": "potato",
+  "say": "Give it to me. I absorb.",
+  "heat": 0.45,
+  "wpm": 125,
+  "db": 0,
+  "gap": 0.7
+ },
+ {
+  "who": "pip",
+  "say": "Is it working?!",
+  "heat": 1.0,
+  "wpm": 195,
+  "db": 3,
+  "gap": 0.2
+ },
+ {
+  "who": "potato",
+  "say": "I'm feeling so much.",
+  "heat": 0.45,
+  "wpm": 120,
+  "db": 0,
+  "gap": 0.25
+ },
+ {
+  "who": "milk",
+  "say": "Still salty, honey.",
+  "heat": 0.5,
+  "wpm": 130,
+  "db": 0,
+  "gap": 1.0
+ },
+ {
+  "who": "pip",
+  "say": "You drank the soup! You didn't fix the soup!",
+  "heat": 1.05,
+  "wpm": 205,
+  "db": 4,
+  "gap": 0.08
+ },
+ {
+  "who": "potato",
+  "say": "I said I absorb. I never said I help.",
+  "heat": 0.45,
+  "wpm": 145,
+  "db": 0,
+  "gap": 0.25
+ },
+ {
+  "who": "salt",
+  "say": "It's fine. I ruin everything.",
+  "heat": 0.4,
+  "wpm": 125,
+  "db": -2,
+  "gap": 0.9
+ },
+ {
+  "who": "pip",
+  "say": "No. You're just a lot for this pot.",
+  "heat": 0.45,
+  "wpm": 145,
+  "db": -2,
+  "gap": 0.45
+ },
+ {
+  "who": "salt",
+  "say": "So what do I do?",
+  "heat": 0.4,
+  "wpm": 140,
+  "db": -2,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "Nothing. We make more soup.",
+  "heat": 0.6,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.4
+ },
+ {
+  "who": "milk",
+  "say": "Well, look at you.",
+  "heat": 0.5,
+  "wpm": 130,
+  "db": -1,
+  "gap": 7.0
+ },
+ {
+  "who": "pip",
+  "say": "Yeah. I'm staff.",
+  "heat": 0.45,
+  "wpm": 110,
+  "db": -1,
+  "gap": 0.45
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2,
+  "gap": 3.4
+ }
+]

@@ -1,0 +1,15 @@
+{
+ "id": "fridge_doodle",
+ "voices": {
+  "fridge": [
+   "bf_alice",
+   0.9
+  ],
+  "guy": [
+   "am_eric",
+   1.06
+  ]
+ },
+ "music": "log drum and claps, church bells for the mustard, one gong",
+ "style": "doodle"
+}

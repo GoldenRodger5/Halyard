@@ -1,0 +1,210 @@
+[
+ {
+  "who": "bruno",
+  "say": "He floats! He's bad!",
+  "heat": 1.1,
+  "wpm": 215,
+  "db": 4,
+  "gap": 0
+ },
+ {
+  "who": "pearl",
+  "say": "Throw him out!",
+  "heat": 1.1,
+  "wpm": 210,
+  "db": 4,
+  "gap": -0.05
+ },
+ {
+  "who": "gus",
+  "say": "I'm just having a bath.",
+  "heat": 0.5,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
+  "say": "Stop! He's not bad. He's just old.",
+  "heat": 0.9,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.05
+ },
+ {
+  "who": "gus",
+  "say": "Excuse me?",
+  "heat": 0.6,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.2
+ },
+ {
+  "who": "bruno",
+  "say": "Then why does he float?!",
+  "heat": 1.0,
+  "wpm": 215,
+  "db": 3,
+  "gap": 0.05
+ },
+ {
+  "who": "pip",
+  "say": "His shell is full of tiny holes!",
+  "heat": 0.85,
+  "wpm": 205,
+  "db": 2,
+  "gap": 0.06
+ },
+ {
+  "who": "gus",
+  "say": "You're telling everybody?!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 2,
+  "gap": 0.05
+ },
+ {
+  "who": "pip",
+  "say": "Every day, a bit of water gets out, and air gets in.",
+  "heat": 0.8,
+  "wpm": 205,
+  "db": 1,
+  "gap": 0.1
+ },
+ {
+  "who": "pip",
+  "say": "More air. So he floats!",
+  "heat": 0.85,
+  "wpm": 200,
+  "db": 2,
+  "gap": 0.12
+ },
+ {
+  "who": "gus",
+  "say": "So I'm full of hot air.",
+  "heat": 0.5,
+  "wpm": 160,
+  "db": -1,
+  "gap": 0.3
+ },
+ {
+  "who": "bruno",
+  "say": "But is he rotten, or not?!",
+  "heat": 1.0,
+  "wpm": 215,
+  "db": 3,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "Floating can't tell you. You have to crack him open, and smell him.",
+  "heat": 0.75,
+  "wpm": 200,
+  "db": 1,
+  "gap": 0.1
+ },
+ {
+  "who": "gus",
+  "say": "You have to do what to me?!",
+  "heat": 1.1,
+  "wpm": 205,
+  "db": 4,
+  "gap": 0.08
+ },
+ {
+  "who": "pearl",
+  "say": "How old are you, exactly?",
+  "heat": 0.55,
+  "wpm": 160,
+  "db": 0,
+  "gap": 0.2
+ },
+ {
+  "who": "gus",
+  "say": "A gentleman never tells.",
+  "heat": 0.5,
+  "wpm": 155,
+  "db": -1,
+  "gap": 0.15
+ },
+ {
+  "who": "pip",
+  "say": "It's on your carton! Three numbers. The day you were packed!",
+  "heat": 0.9,
+  "wpm": 205,
+  "db": 3,
+  "gap": 0.05
+ },
+ {
+  "who": "gus",
+  "say": "You looked me up?!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3,
+  "gap": 0.05
+ },
+ {
+  "who": "pip",
+  "say": "Three thirty five. Day one is New Year's. So, December first!",
+  "heat": 0.8,
+  "wpm": 200,
+  "db": 1,
+  "gap": 0.08
+ },
+ {
+  "who": "pearl",
+  "say": "He told me he was nine days old.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": -1,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "You get four or five weeks from then. In the fridge.",
+  "heat": 0.7,
+  "wpm": 195,
+  "db": 1,
+  "gap": 0.3
+ },
+ {
+  "who": "gus",
+  "say": "So I'm fine!",
+  "heat": 0.9,
+  "wpm": 185,
+  "db": 2,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
+  "say": "You're great! For about a week.",
+  "heat": 0.6,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0.08
+ },
+ {
+  "who": "gus",
+  "say": "A week?!",
+  "heat": 1.1,
+  "wpm": 170,
+  "db": 4,
+  "gap": 0.2
+ },
+ {
+  "who": "milk",
+  "say": "Hey. Does this smell okay to you?",
+  "heat": 0.5,
+  "wpm": 165,
+  "db": -1,
+  "gap": 0.85
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2,
+  "gap": 0.55
+ }
+]

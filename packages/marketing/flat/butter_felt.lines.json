@@ -1,0 +1,47 @@
+[
+ {
+  "who": "butter_felt",
+  "say": "Is it hot in here?",
+  "heat": 0.6,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.35,
+  "show": "Is it hot in here?"
+ },
+ {
+  "who": "toast_felt",
+  "say": "Gary. You're on the stove.",
+  "heat": 0.7,
+  "wpm": 165,
+  "db": 1,
+  "gap": 0.1,
+  "show": "Gary. You're on the STOVE."
+ },
+ {
+  "who": "butter_felt",
+  "say": "I feel so relaxed.",
+  "heat": 0.4,
+  "wpm": 115,
+  "db": -2,
+  "gap": 0.3,
+  "show": "I feel so relaxed."
+ },
+ {
+  "who": "toast_felt",
+  "say": "Gary, you're melting!",
+  "heat": 1.15,
+  "wpm": 190,
+  "db": 6,
+  "gap": 0.06,
+  "show": "Gary, you're MELTING!"
+ },
+ {
+  "who": "butter_felt",
+  "say": "Worth it.",
+  "heat": 0.4,
+  "wpm": 110,
+  "db": -2,
+  "gap": 0.55,
+  "show": "Worth it."
+ }
+]

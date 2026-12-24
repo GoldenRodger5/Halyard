@@ -1,0 +1,390 @@
+{
+ "note": "Real recordings, every one CC0 1.0 on freesound.org, taken from the FSD50K data set. Nothing here was made in code.",
+ "sounds": {
+  "chop": {
+   "freesound": 404969,
+   "title": "corte sobre tabla",
+   "by": "majogomez11",
+   "start": 0.38,
+   "seconds": 0.45
+  },
+  "chop-2": {
+   "freesound": 404969,
+   "title": "corte sobre tabla",
+   "by": "majogomez11",
+   "start": 3.45,
+   "seconds": 0.45
+  },
+  "press-through": {
+   "freesound": 360787,
+   "title": "prei_in_lengte_snijden.wav",
+   "by": "dutchlady",
+   "start": 0.4,
+   "seconds": 0.75
+  },
+  "blade-whoosh": {
+   "freesound": 389690,
+   "title": "Small Knife Whoosh.wav",
+   "by": "meggiepie",
+   "start": 0.35,
+   "seconds": 0.45
+  },
+  "spray": {
+   "freesound": 344664,
+   "title": "Spray Bottle.mp3",
+   "by": "daymonjlong",
+   "start": 0.38,
+   "seconds": 0.4
+  },
+  "splash": {
+   "freesound": 386440,
+   "title": "Water splash & drops 2",
+   "by": "giddster",
+   "start": 0.55,
+   "seconds": 1.2
+  },
+  "steel": {
+   "freesound": 336586,
+   "title": "knife sharpen 01.wav",
+   "by": "Anthousai",
+   "start": 0.05,
+   "seconds": 0.45
+  },
+  "sharpen": {
+   "freesound": 336589,
+   "title": "knife sharpen - slow 01.wav",
+   "by": "Anthousai",
+   "start": 0.0,
+   "seconds": 1.6
+  },
+  "swish": {
+   "freesound": 402203,
+   "title": "Simple Swoosh_28.wav",
+   "by": "s-cheremisinov",
+   "start": 0.0,
+   "seconds": 0.5
+  },
+  "big-swish": {
+   "freesound": 402238,
+   "title": "Simple Swoosh_04.wav",
+   "by": "s-cheremisinov",
+   "start": 0.15,
+   "seconds": 1.2
+  },
+  "wood-knock": {
+   "freesound": 406273,
+   "title": "hit - wooden 01.wav",
+   "by": "Anthousai",
+   "start": 0.0,
+   "seconds": 0.5
+  },
+  "fridge-hum": {
+   "freesound": 433860,
+   "title": "Appliance - refrigerator running.wav",
+   "by": "jodybruchon",
+   "start": 1.0,
+   "seconds": 9.0
+  },
+  "phone-buzz": {
+   "freesound": 369839,
+   "title": "Cell phone vibrate, on table hard surface.wav",
+   "by": "SpliceSound",
+   "start": 0.0,
+   "seconds": 6.0
+  },
+  "fridge-door": {
+   "freesound": 427089,
+   "title": "fridge open shut",
+   "by": "dr19",
+   "start": 0.0,
+   "seconds": 6.0
+  },
+  "soft-chop": {
+   "freesound": 360788,
+   "title": "hakken_champignons.wav",
+   "by": "dutchlady",
+   "start": 0.05,
+   "seconds": 0.35
+  },
+  "scratch": {
+   "freesound": 71853,
+   "title": "record_scratch.wav",
+   "by": "ludvique",
+   "start": 0.0,
+   "seconds": 0.45
+  },
+  "gasp": {
+   "freesound": 414213,
+   "title": "gasp.wav",
+   "by": "iokera",
+   "start": 0.2,
+   "seconds": 0.8
+  },
+  "crowd-gasp": {
+   "freesound": 324895,
+   "title": "Crowd gasp.wav",
+   "by": "Adam_N",
+   "start": 1.1,
+   "seconds": 2.0
+  },
+  "rimshot": {
+   "freesound": 132418,
+   "title": "Rimshot (sweet)",
+   "by": "Sajmund",
+   "start": 0.0,
+   "seconds": 1.05
+  },
+  "cricket": {
+   "freesound": 400663,
+   "title": "Cricket Chirp",
+   "by": "Sojan",
+   "start": 0.0,
+   "seconds": 1.25
+  },
+  "bell": {
+   "freesound": 425536,
+   "title": "bell.mp3",
+   "by": "MiaE012",
+   "start": 0.0,
+   "seconds": 1.6
+  },
+  "ding": {
+   "freesound": 380482,
+   "title": "Chime Notification",
+   "by": "josepharaoh99",
+   "start": 0.0,
+   "seconds": 0.32
+  },
+  "knock": {
+   "freesound": 413270,
+   "title": "Door Knock",
+   "by": "Timmeh515",
+   "start": 0.3,
+   "seconds": 2.2
+  },
+  "pan-bite-1": {
+   "freesound": 164573,
+   "title": "Pan impact 4.wav",
+   "by": "Adam_N",
+   "start": 0.17,
+   "seconds": 1.3
+  },
+  "pan-bite-2": {
+   "freesound": 164578,
+   "title": "Pan impact 7.wav",
+   "by": "Adam_N",
+   "start": 0.05,
+   "seconds": 0.85
+  },
+  "pan-bite-3": {
+   "freesound": 164574,
+   "title": "Pan impact 12.wav",
+   "by": "Adam_N",
+   "start": 0.05,
+   "seconds": 0.28
+  },
+  "pan-big": {
+   "freesound": 33919,
+   "title": "lid02.wav",
+   "by": "Necrosensual",
+   "start": 0.03,
+   "seconds": 1.5
+  },
+  "pan-drop": {
+   "freesound": 202010,
+   "title": "pan hit6.wav",
+   "by": "ryancacophony",
+   "start": 0.29,
+   "seconds": 2.6
+  },
+  "lid-shut": {
+   "freesound": 33925,
+   "title": "lid08.wav",
+   "by": "Necrosensual",
+   "start": 0.03,
+   "seconds": 1.6
+  },
+  "toaster-spring": {
+   "freesound": 418229,
+   "title": "Spring loaded release",
+   "by": "KieranKeegan",
+   "start": 0.1,
+   "seconds": 0.9
+  },
+  "toast-crunch": {
+   "freesound": 320675,
+   "title": "eating a croissant 01.wav",
+   "by": "inbeeld",
+   "start": 0.03,
+   "seconds": 1.5
+  },
+  "pan-sizzle": {
+   "freesound": 398771,
+   "title": "cooking - scrambled eggs.wav",
+   "by": "Anthousai",
+   "start": 0,
+   "seconds": 5.9
+  },
+  "one-gasp": {
+   "freesound": 333412,
+   "title": "Gasp 1 with surprise.wav",
+   "by": "jayfrosting",
+   "start": 0.03,
+   "seconds": 1.6
+  },
+  "bench-thud": {
+   "freesound": 330523,
+   "title": "Ball dropping on bench.wav",
+   "by": "casemundy",
+   "start": 0.03,
+   "seconds": 0.24
+  }
+ },
+ "music": {
+  "sexy-time": {
+   "title": "Sexy Time",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Komiku/THE_GIRL_WITH_THE_BASEBALL_BAT/Komiku_-_THE_GIRL_WITH_THE_BASEBALL_BAT_-_07_Sexy_Time",
+   "licenceRead": "2026-12-23",
+   "film": "star_01, The Onion"
+  },
+  "joy-to-the-world": {
+   "title": "Joy to the World",
+   "artist": "John Bartmann",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/public-domain-lofi-xmas-sludge",
+   "licenceRead": "2026-12-23",
+   "film": "xmas_01, The Eggnog"
+  },
+  "walking-shoes": {
+   "title": "Walking Shoes",
+   "artist": "Loyalty Freak Music",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/INSTRUMENTAL_RB_BEATS_TO_SING_OR_RAP_ON",
+   "licenceRead": "2026-12-23",
+   "film": "toon_float, Sink or Float"
+  },
+  "the-candle": {
+   "title": "The candle",
+   "artist": "Loyalty Freak Music",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/INSTRUMENTAL_RB_BEATS_TO_SING_OR_RAP_ON",
+   "licenceRead": "2026-12-23",
+   "film": "toon_steak, The Steak"
+  },
+  "friend-to-friend": {
+   "title": "Friend to friend",
+   "artist": "Loyalty Freak Music",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/INSTRUMENTAL_RB_BEATS_TO_SING_OR_RAP_ON",
+   "licenceRead": "2026-12-23",
+   "film": "toon_banana, The Banana"
+  },
+  "harsh-love": {
+   "title": "Harsh Love",
+   "artist": "Loyalty Freak Music",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/INSTRUMENTAL_RB_BEATS_TO_SING_OR_RAP_ON",
+   "licenceRead": "2026-12-23",
+   "film": "toon_chili, The Chili"
+  },
+  "dirty-shoes-blues": {
+   "title": "Dirty shoes blues",
+   "artist": "Loyalty Freak Music",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/INSTRUMENTAL_RB_BEATS_TO_SING_OR_RAP_ON",
+   "licenceRead": "2026-12-23",
+   "film": "toon_fridge, Fridge or Counter"
+  },
+  "enby": {
+   "title": "Enby",
+   "artist": "Loyalty Freak Music",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/INSTRUMENTAL_RB_BEATS_TO_SING_OR_RAP_ON",
+   "licenceRead": "2026-12-23",
+   "film": "toon_bread, The Bread"
+  },
+  "my-hobby": {
+   "title": "My hobby, destroy the universe, why ? (Evil character's theme)",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_4/",
+   "licenceRead": "2026-12-23, from the archive's own record in huggingface.co/datasets/benjamin-paine/free-music-archive-full",
+   "film": "toon_garlic, Garlic"
+  },
+  "big-person": {
+   "title": "Big person, tiny cities (world map's theme)",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_3/",
+   "licenceRead": "2026-12-23, from the archive's own record in huggingface.co/datasets/benjamin-paine/free-music-archive-full",
+   "film": "toon_bestby, Best By"
+  },
+  "childhood-scene": {
+   "title": "Childhood scene",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_3/",
+   "licenceRead": "2026-12-23, from the archive's own record in huggingface.co/datasets/benjamin-paine/free-music-archive-full",
+   "film": "toon_morning, The Morning After"
+  },
+  "sad-walk": {
+   "title": "Sad walk with sad melodica",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_2/",
+   "licenceRead": "2026-12-23, from the archive's own record in huggingface.co/datasets/benjamin-paine/free-music-archive-full",
+   "film": "toon_fortyfive, Forty-Five Minutes"
+  },
+  "tough": {
+   "title": "This one is tough",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_2/",
+   "licenceRead": "2026-12-23, from the archive's own record in huggingface.co/datasets/benjamin-paine/free-music-archive-full",
+   "film": "toon_spot, The Spot"
+  },
+  "fight-run": {
+   "title": "Fight, run, breath deeply",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_2/",
+   "licenceRead": "2026-12-23, from the archive's own record in huggingface.co/datasets/benjamin-paine/free-music-archive-full",
+   "film": "toon_salty, Too Salty"
+  },
+  "other-quest": {
+   "title": "Sorry, I'm maybe available in an other minor quest ! (Bonus Character's theme)",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "http://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_4/Komiku_-_Its_time_for_adventure_vol_4_-_05_Sorry_Im_maybe_available_in_an_other_minor_quest__Bonus_Characters_theme",
+   "licenceRead": "2026-12-24, as recorded in the Hugging Face data set benjamin-paine/free-music-archive-full (licence 30); the page itself was not reachable",
+   "film": "toon_always, It's Always the Egg"
+  },
+  "never-get-old": {
+   "title": "The place that never get old",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "http://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_3/Komiku_-_Its_time_for_adventure_vol_3_-_07_The_place_that_never_get_old",
+   "licenceRead": "2026-12-24, as recorded in the Hugging Face data set benjamin-paine/free-music-archive-full (licence 30); the page itself was not reachable",
+   "film": "toon_regift, The Regift"
+  },
+  "zubaida": {
+   "title": "Zubaida",
+   "artist": "Breuss Arrizabalaga Quintet",
+   "licence": "CC0 1.0",
+   "page": "http://freemusicarchive.org/music/Breuss_Arrizabalaga_Quintet/Nfamoudou-Boudougou/03_-_breuss_arrizabalaga_quintet_-_zubaida",
+   "licenceRead": "2026-12-24, as recorded in the Hugging Face data set benjamin-paine/free-music-archive-full (licence 30); the page itself was not reachable",
+   "film": "toon_family, Who Drugged the Family?"
+  },
+  "roller-fever": {
+   "title": "Roller Fever",
+   "artist": "Loyalty Freak Music",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/ROLLER_DISCO_DANCE_DANCE",
+   "licenceRead": "2026-12-22",
+   "film": "toon3d/loop, The Pan"
+  }
+ },
+ "textures": "Poly Haven, CC0 1.0: polyhaven.com/a/NAME"
+}

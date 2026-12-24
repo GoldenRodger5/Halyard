@@ -10,16 +10,16 @@ import {
   AbsoluteFill,
   Audio,
   Sequence,
-  interpolate,
-  spring,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
 import { DEFAULT_BRAND, type BrandTokens } from '../brand.js';
 import { Fonts } from './fonts.js';
+import { MOTION, motionAt, wordTimes } from './motionSystem.js';
+import { blend, brandOnGround, fitType, stageGrounds, type StageGround } from './stage.js';
 import { layoutScenes, type CaptionCue } from './timing.js';
 import { captionStyle, type CaptionBackdrop } from './captionStyle.js';
-import { BEFORE_AFTER_TREATMENTS, PlannedBeats, type RenderableBeat, type RenderPresentation } from './treatments.js';
+import { BEFORE_AFTER_TREATMENTS, PlannedBeats, beatScenes, plannedGrounds, type RenderableBeat, type RenderPresentation } from './treatments.js';
 
 export interface VideoBaseProps {
   /**
@@ -142,11 +142,13 @@ const Stage: React.FC<{
    * than assuming a mid-grey — the same distinction every gate here draws.
    */
   backgroundLuminance?: number;
-}> = ({ brand, children, wordmark, backgroundDataUri, backgroundLuminance }) => (
+  /** §582. The colour this card stands on. Absent, the brand's background. */
+  ground?: StageGround;
+}> = ({ brand, children, wordmark, backgroundDataUri, backgroundLuminance, ground }) => (
   <AbsoluteFill
     style={{
-      backgroundColor: brand.background,
-      color: backgroundDataUri ? '#FFFFFF' : brand.ink,
+      backgroundColor: ground?.bg ?? brand.background,
+      color: backgroundDataUri ? '#FFFFFF' : (ground?.fg ?? brand.ink),
       fontFamily: brand.bodyFont,
     }}
   >
@@ -192,7 +194,7 @@ const Stage: React.FC<{
           }}
         />
       </>
-    ) : (
+    ) : ground ? null : (
       /*
         No photograph: a vignette in the brand's own ink rather than a flat
         fill. Barely visible and it stops the frame reading as a blank page.
@@ -215,7 +217,7 @@ const Stage: React.FC<{
           letterSpacing: 3,
           textTransform: 'uppercase',
           /* Legible over a photograph as well as over the flat ground. */
-          color: backgroundDataUri ? 'rgba(255,255,255,0.75)' : brand.muted,
+          color: backgroundDataUri ? 'rgba(255,255,255,0.75)' : (ground?.soft ?? brand.muted),
         }}
       >
         {wordmark}
@@ -364,12 +366,13 @@ export const Captions: React.FC<{
 const Rise: React.FC<{ delay?: number; children: React.ReactNode }> = ({ delay = 0, children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const progress = spring({ frame: frame - delay, fps, config: { damping: 200 } });
+  const progress = motionAt('arrival', frame - delay, fps);
   return (
     <div
       style={{
-        opacity: progress,
-        transform: `translateY(${interpolate(progress, [0, 1], [28, 0])}px)`,
+        /* §294. Something that opens a scene is there from its first frame. */
+        opacity: delay === 0 ? 1 : progress,
+        transform: `translateY(${((1 - progress) * 44).toFixed(2)}px)`,
       }}
     >
       {children}
@@ -427,9 +430,21 @@ export const TransformationDiffVideo: React.FC<TransformationDiffVideoProps> = (
         fps,
       );
 
+  /*
+   * §585. The colour behind this frame. The wordmark and the captions sit outside
+   * the beats and have to be read against whichever one is showing.
+   */
+  const frame = useCurrentFrame();
+  const grounds = planned && !props.backgroundDataUri ? plannedGrounds(planned, brand, props.headline) : undefined;
+  const showing = planned
+    ? layoutScenes(beatScenes(planned), durationInFrames, fps).findLastIndex((scene) => scene.startFrame <= frame)
+    : -1;
+  const ground = planned?.[showing]?.image ? undefined : grounds?.[showing];
+  const captionBrand = ground ? brandOnGround(brand, ground) : brand;
+
   return (
     <Stage brand={brand} wordmark={props.wordmark} backgroundDataUri={props.backgroundDataUri}
-      backgroundLuminance={props.backgroundLuminance}>
+      backgroundLuminance={props.backgroundLuminance} {...(ground ? { ground } : {})}>
       {props.audioSrc ? <Audio src={props.audioSrc} /> : null}
 
       {planned ? (
@@ -440,6 +455,7 @@ export const TransformationDiffVideo: React.FC<TransformationDiffVideoProps> = (
           headline={props.headline}
           hasCaptions={hasCaptions}
           presentation={props.presentation}
+          grounds={grounds}
         />
       ) : (
         legacyScenes.map((scene, index) => (
@@ -447,10 +463,7 @@ export const TransformationDiffVideo: React.FC<TransformationDiffVideoProps> = (
             <Scene>
               {index === 0 ? (
                 <Rise>
-                  <div style={{ fontSize: 30, letterSpacing: 3, textTransform: 'uppercase', color: brand.primary }}>
-                    One adaptation
-                  </div>
-                  <div style={{ fontFamily: brand.headingFont, fontSize: 86, lineHeight: 1.05, marginTop: 20 }}>
+                  <div style={{ fontFamily: brand.headingFont, fontSize: 150, lineHeight: 1.02, letterSpacing: '-0.018em' }}>
                     {props.headline}
                   </div>
                 </Rise>
@@ -465,12 +478,12 @@ export const TransformationDiffVideo: React.FC<TransformationDiffVideoProps> = (
       {props.captions ? (
         <Captions
           cues={props.captions}
-          brand={brand}
+          brand={captionBrand}
           hookEndsAtSeconds={hookEndsAtSeconds}
           backdrop={
             props.captionBackdrop === 'media'
               ? { kind: 'media' }
-              : { kind: 'surface', color: brand.background }
+              : { kind: 'surface', color: captionBrand.background }
           }
         />
       ) : null}
@@ -478,50 +491,70 @@ export const TransformationDiffVideo: React.FC<TransformationDiffVideoProps> = (
   );
 };
 
+/**
+ * §585. What a card stands on and how much room its type has.
+ *
+ * Over a photograph the colours are white on the scrim; on a flat card they are
+ * one of the brand's grounds. The room stops above the caption band.
+ */
+function useCard(props: VideoBaseProps, id: StageGround['id']) {
+  const { width, height } = useVideoConfig();
+  const brand = useBrand(props.brand);
+  const ground = React.useMemo(() => stageGrounds(brand)[id], [brand, id]);
+  const colours = props.backgroundDataUri
+    ? { fg: '#FFFFFF', soft: 'rgba(255,255,255,0.82)', waiting: '#C4C4C4', mark: '#FFFFFF', bg: '#000000' }
+    : ground;
+  return { ground, colours, box: { width: width - 144 - 60, height: height * 0.52 } };
+}
+
 const SwapScene: React.FC<{
   swap: { before: string; after: string; reason: string };
   brand: BrandTokens;
 }> = ({ swap, brand }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const strike = interpolate(frame, [8, 8 + fps * 0.5], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
+  const { fps, width } = useVideoConfig();
+  const strike = motionAt('stroke', frame, fps, 0.3);
+  const line = { width: width - 204, height: 300 };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <div style={{ position: 'relative', alignSelf: 'flex-start' }}>
-        <div style={{ fontSize: 52, color: brand.muted }}>{swap.before}</div>
-        <div
-          style={{
-            position: 'absolute',
-            top: '52%',
-            left: 0,
-            height: 4,
-            width: `${strike * 100}%`,
-            backgroundColor: brand.muted,
-          }}
-        />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 34 }}>
+      <div
+        style={{
+          fontFamily: brand.headingFont,
+          fontSize: fitType(swap.before, line, { max: 96, family: brand.headingFont, lineHeight: 1.1 }),
+          lineHeight: 1.1,
+          color: brand.muted,
+          /* Struck per line, so a before that wraps is crossed out on every line. */
+          backgroundImage: `linear-gradient(${brand.primary}, ${brand.primary})`,
+          backgroundRepeat: 'no-repeat',
+          backgroundSize: `${(strike * 100).toFixed(2)}% 7px`,
+          backgroundPosition: '0 56%',
+          display: 'inline',
+          boxDecorationBreak: 'clone',
+          WebkitBoxDecorationBreak: 'clone',
+          alignSelf: 'flex-start',
+        }}
+      >
+        {swap.before}
       </div>
 
       <Rise delay={Math.round(fps * 0.7)}>
-        <div style={{ fontSize: 60, fontWeight: 600 }}>{swap.after}</div>
-      </Rise>
-
-      <Rise delay={Math.round(fps * 1.2)}>
         <div
           style={{
-            borderLeft: `6px solid ${brand.primary}`,
-            paddingLeft: 26,
-            fontSize: 38,
-            lineHeight: 1.4,
-            marginTop: 12,
+            fontFamily: brand.headingFont,
+            fontSize: fitType(swap.after, { ...line, height: 460 }, { max: 150, family: brand.headingFont, lineHeight: 1.04 }),
+            lineHeight: 1.04,
           }}
         >
-          {swap.reason}
+          {swap.after}
         </div>
       </Rise>
+
+      {swap.reason ? (
+        <Rise delay={Math.round(fps * 1.2)}>
+          <div style={{ fontSize: 46, lineHeight: 1.35, marginTop: 8 }}>{swap.reason}</div>
+        </Rise>
+      ) : null}
     </div>
   );
 };
@@ -539,52 +572,93 @@ export const SubstitutionExplainer: React.FC<SubstitutionExplainerProps> = (prop
     durationInFrames,
     fps,
   );
+  const cards = [useCard(props, 'tint'), useCard(props, 'primary'), useCard(props, 'ink')] as const;
+  const [swap, ratio, failure] = cards;
+  const big = (text: string, height: number, max: number): React.CSSProperties => ({
+    fontFamily: brand.headingFont,
+    fontSize: fitType(text, { width: swap.box.width, height }, { max, family: brand.headingFont, lineHeight: 1.04 }),
+    lineHeight: 1.04,
+    letterSpacing: '-0.018em',
+    textWrap: 'balance',
+  });
+  const content = [
+    <>
+      <div style={big(props.ingredient, swap.box.height * 0.45, 210)}>{props.ingredient}</div>
+      <Rise delay={Math.round(fps * 0.6)}>
+        <div style={{ fontSize: 40, color: swap.colours.soft, margin: '44px 0 14px' }}>swapped for</div>
+        <div style={{ ...big(props.substitute, swap.box.height * 0.45, 170), textWrap: 'wrap', color: swap.colours.mark }}>
+          {props.substitute}
+        </div>
+      </Rise>
+    </>,
+    <div style={big(props.ratio, ratio.box.height, 230)}>{props.ratio}</div>,
+    <>
+      <div style={{ fontSize: 40, color: failure.colours.soft, marginBottom: 28 }}>What goes wrong</div>
+      <Words text={props.failureMode} style={big(props.failureMode, failure.box.height * 0.85, 140)} colours={failure.colours} seconds={scenes[2]!.durationFrames / fps} />
+    </>,
+  ];
 
   return (
-    <Stage brand={brand} wordmark={props.wordmark} backgroundDataUri={props.backgroundDataUri}
-      backgroundLuminance={props.backgroundLuminance}>
+    <AbsoluteFill style={{ fontFamily: brand.bodyFont }}>
       {props.audioSrc ? <Audio src={props.audioSrc} /> : null}
+      {scenes.map((scene, i) => (
+        <Sequence key={scene.id} from={scene.startFrame} durationInFrames={scene.durationFrames}>
+          <Stage brand={brand} wordmark={props.wordmark} backgroundDataUri={props.backgroundDataUri}
+            backgroundLuminance={props.backgroundLuminance} ground={cards[i]!.ground}>
+            <Scene>
+              <Rise>{content[i]}</Rise>
+            </Scene>
+            {/* The caption is read against this scene's colour, not the brand's. */}
+            {props.captions ? (
+              <Captions
+                cues={shiftCues(props.captions, scene.startFrame, fps)}
+                brand={brandOnGround(brand, cards[i]!.ground)}
+              />
+            ) : null}
+          </Stage>
+        </Sequence>
+      ))}
+    </AbsoluteFill>
+  );
+};
 
-      <Sequence from={scenes[0]!.startFrame} durationInFrames={scenes[0]!.durationFrames}>
-        <Scene><Rise>
-          <div style={{ fontFamily: brand.headingFont, fontSize: 78, lineHeight: 1.08 }}>
-            {props.ingredient}
-          </div>
-          <div style={{ fontSize: 40, color: brand.muted, marginTop: 16 }}>
-            swapped for {props.substitute}
-          </div>
-        </Rise></Scene>
-      </Sequence>
+/** Cues in a sequence's own frames. `useCurrentFrame` counts from the sequence. */
+function shiftCues(cues: CaptionCue[], frames: number, fps: number): CaptionCue[] {
+  const seconds = frames / fps;
+  return cues.map((cue) => ({
+    ...cue,
+    startFrame: cue.startFrame - frames,
+    endFrame: cue.endFrame - frames,
+    startSeconds: cue.startSeconds - seconds,
+    endSeconds: cue.endSeconds - seconds,
+    ...(cue.words
+      ? {
+          words: cue.words.map((w) => ({ ...w, startSeconds: w.startSeconds - seconds, endSeconds: w.endSeconds - seconds })),
+        }
+      : {}),
+  }));
+}
 
-      <Sequence from={scenes[1]!.startFrame} durationInFrames={scenes[1]!.durationFrames}>
-        <Scene><Rise>
-          <div
-            style={{
-              alignSelf: 'flex-start',
-              backgroundColor: brand.primary,
-              color: brand.background,
-              padding: '22px 34px',
-              borderRadius: 14,
-              fontSize: 64,
-              fontWeight: 600,
-            }}
-          >
-            {props.ratio}
-          </div>
-        </Rise></Scene>
-      </Sequence>
-
-      <Sequence from={scenes[2]!.startFrame} durationInFrames={scenes[2]!.durationFrames}>
-        <Scene><Rise>
-          <div style={{ fontSize: 28, letterSpacing: 3, textTransform: 'uppercase', color: brand.muted }}>
-            What goes wrong
-          </div>
-          <div style={{ fontSize: 46, lineHeight: 1.35, marginTop: 18 }}>{props.failureMode}</div>
-        </Rise></Scene>
-      </Sequence>
-
-      {props.captions ? <Captions cues={props.captions} brand={brand} /> : null}
-    </Stage>
+/** Words that come up as they are read. All of them are legible from the first frame. */
+const Words: React.FC<{
+  text: string;
+  style: React.CSSProperties;
+  colours: { fg: string; waiting: string };
+  seconds: number;
+}> = ({ text, style, colours, seconds }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const words = text.trim().split(/\s+/);
+  const times = wordTimes(words, seconds);
+  return (
+    <div style={style}>
+      {words.map((word, i) => (
+        <React.Fragment key={i}>
+          {i > 0 ? ' ' : ''}
+          <span style={{ color: blend(colours.waiting, colours.fg, motionAt('change', frame, fps, times[i]!)) }}>{word}</span>
+        </React.Fragment>
+      ))}
+    </div>
   );
 };
 
@@ -592,92 +666,139 @@ export const SubstitutionExplainer: React.FC<SubstitutionExplainerProps> = (prop
 export const ScalingMathVideo: React.FC<ScalingMathVideoProps> = (props) => {
   const brand = useBrand(props.brand);
   const { fps } = useVideoConfig();
+  const { ground, colours, box } = useCard(props, 'tint');
+  const down = props.toServings < props.fromServings;
+  /*
+   * §585. This read "Doubling is not multiplication" whatever the numbers were,
+   * including on eight servings cut to two.
+   */
+  const headline = 'Not everything scales the same';
 
   return (
     <Stage brand={brand} wordmark={props.wordmark} backgroundDataUri={props.backgroundDataUri}
-      backgroundLuminance={props.backgroundLuminance}>
+      backgroundLuminance={props.backgroundLuminance} ground={ground}>
       {props.audioSrc ? <Audio src={props.audioSrc} /> : null}
 
       <Scene>
-      <Rise>
-        <div style={{ fontSize: 30, letterSpacing: 3, textTransform: 'uppercase', color: brand.primary }}>
-          {props.fromServings} servings down to {props.toServings}
-        </div>
-        <div style={{ fontFamily: brand.headingFont, fontSize: 76, lineHeight: 1.05, marginTop: 18 }}>
-          Doubling is not multiplication
-        </div>
-      </Rise>
+        <Rise>
+          <div style={{ fontSize: 40, color: colours.soft }}>
+            {props.fromServings} servings {down ? 'down' : 'up'} to {props.toServings}
+          </div>
+          <div
+            style={{
+              fontFamily: brand.headingFont,
+              fontSize: fitType(headline, { width: box.width, height: 420 }, { max: 170, family: brand.headingFont }),
+              lineHeight: 1.02,
+              letterSpacing: '-0.018em',
+              textWrap: 'balance',
+              marginTop: 22,
+            }}
+          >
+            {headline}
+          </div>
+        </Rise>
 
-      <div style={{ marginTop: 44 }}>
-        {props.rows.map((row, i) => (
-          <Rise key={row.label} delay={Math.round(fps * (0.8 + i * 0.4))}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '18px 0',
-                borderTop: i === 0 ? 'none' : '2px solid rgba(0,0,0,0.08)',
-                fontSize: 38,
-              }}
-            >
-              <span>{row.label}</span>
-              <span style={{ color: brand.muted, textDecoration: 'line-through' }}>{row.linear}</span>
-              <span style={{ color: brand.primary, fontWeight: 600 }}>{row.actual}</span>
-            </div>
-          </Rise>
-        ))}
-      </div>
-
-      <Rise delay={Math.round(fps * 2.4)}>
-        <div style={{ fontSize: 32, color: brand.muted, marginTop: 32, lineHeight: 1.4 }}>
-          {props.note}
+        <div style={{ marginTop: 56 }}>
+          {props.rows.map((row, i) => (
+            <Rise key={row.label} delay={Math.round(fps * (0.8 + i * 0.9))}>
+              <ScalingRow row={row} brand={brand} colours={colours} strikeAt={0.8 + i * 0.9 + MOTION.arrival.seconds} />
+            </Rise>
+          ))}
         </div>
-      </Rise>
+
+        <Rise delay={Math.round(fps * (1.4 + props.rows.length * 0.9))}>
+          <div style={{ fontSize: 42, color: colours.soft, marginTop: 44, lineHeight: 1.35 }}>{props.note}</div>
+        </Rise>
       </Scene>
 
-      {props.captions ? <Captions cues={props.captions} brand={brand} /> : null}
+      {props.captions ? <Captions cues={props.captions} brand={brandOnGround(brand, ground)} /> : null}
     </Stage>
+  );
+};
+
+/** The straight-line amount is crossed out, then the real one takes its place. */
+const ScalingRow: React.FC<{
+  row: { label: string; linear: string; actual: string };
+  brand: BrandTokens;
+  colours: { fg: string; soft: string; mark: string };
+  strikeAt: number;
+}> = ({ row, brand, colours, strikeAt }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const cut = motionAt('stroke', frame, fps, strikeAt);
+  const land = motionAt('emphasis', frame, fps, strikeAt + 0.25);
+  return (
+    <div style={{ padding: '24px 0', borderTop: `3px solid ${colours.soft}` }}>
+      <div style={{ fontSize: 40, color: colours.soft }}>{row.label}</div>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 48, fontFamily: brand.headingFont }}>
+        <span style={{ position: 'relative', fontSize: 72, color: colours.soft }}>
+          {row.linear}
+          <span
+            style={{
+              position: 'absolute',
+              left: '-4%',
+              top: '54%',
+              width: '108%',
+              height: 7,
+              backgroundColor: colours.mark,
+              transform: `scaleX(${cut.toFixed(4)})`,
+              transformOrigin: 'left',
+            }}
+          />
+        </span>
+        <span
+          style={{
+            fontSize: 128,
+            lineHeight: 1,
+            color: colours.fg,
+            opacity: Math.min(1, land * 2),
+            transform: `scale(${(0.8 + 0.2 * land).toFixed(4)})`,
+            transformOrigin: 'left bottom',
+          }}
+        >
+          {row.actual}
+        </span>
+      </div>
+    </div>
   );
 };
 
 /** Kinetic typography. 12 to 20 seconds. */
 export const ChefNoteCardVideo: React.FC<ChefNoteCardProps> = (props) => {
   const brand = useBrand(props.brand);
-  const { fps } = useVideoConfig();
-  const words = props.quote.split(' ');
+  const { fps, durationInFrames } = useVideoConfig();
+  const { ground, colours, box } = useCard(props, 'primary');
+  /* Read once at speaking pace, then held. Stretching it to the card's length crawls. */
+  const read = Math.min(durationInFrames / fps, props.quote.trim().split(/\s+/).length / 2.2 + 1);
 
   return (
     <Stage brand={brand} wordmark={props.wordmark} backgroundDataUri={props.backgroundDataUri}
-      backgroundLuminance={props.backgroundLuminance}>
+      backgroundLuminance={props.backgroundLuminance} ground={ground}>
       {props.audioSrc ? <Audio src={props.audioSrc} /> : null}
 
       <Scene>
-      <div
-        style={{
-          fontFamily: brand.headingFont,
-          fontSize: 72,
-          lineHeight: 1.25,
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '0 18px',
-        }}
-      >
-        {words.map((word, i) => (
-          <Rise key={`${word}-${i}`} delay={Math.round(i * (fps * 0.09))}>
-            <span>{word}</span>
-          </Rise>
-        ))}
-      </div>
-
-      {props.attribution ? (
-        <Rise delay={Math.round(words.length * fps * 0.09 + fps * 0.4)}>
-          <div style={{ fontSize: 32, color: brand.muted, marginTop: 40 }}>{props.attribution}</div>
+        <Rise>
+          <Words
+            text={props.quote}
+            seconds={read}
+            colours={colours}
+            style={{
+              fontFamily: brand.headingFont,
+              fontSize: fitType(props.quote, box, { max: 190, family: brand.headingFont, lineHeight: 1.04 }),
+              lineHeight: 1.04,
+              letterSpacing: '-0.018em',
+              textWrap: 'balance',
+            }}
+          />
         </Rise>
-      ) : null}
+        {props.attribution ? (
+          <Rise delay={Math.round(fps * read * 0.8)}>
+            <div style={{ fontSize: 40, color: colours.soft, marginTop: 48 }}>{props.attribution}</div>
+          </Rise>
+        ) : null}
       </Scene>
 
-      {props.captions ? <Captions cues={props.captions} brand={brand} /> : null}
+      {props.captions ? <Captions cues={props.captions} brand={brandOnGround(brand, ground)} /> : null}
     </Stage>
   );
 };

@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import type { BandLine, Block, DeckSlide, RfImageSpec, Shot } from '../../video/RfStills.js';
-import { requireFormatOwner, type BrandId } from '../brandKit.js';
+import { requireBrand, requireFormatOwner, type BrandId } from '../brandKit.js';
 import { gitBytes, openStudio, renderStills, writeJson, type Studio } from '../studio.js';
 import { studioFontAssets } from '../studioFonts.js';
 import { REPO_ROOT } from '../runContext.js';
@@ -296,7 +296,7 @@ export async function makeDeck(key: keyof typeof DECK_META, st: Studio, staged: 
     moveFile(j.replace(/\.jpg$/, '.png'), to);
     return to;
   });
-  const record = writeDeckRecord(st.brand, key, out, files, staged, studioFontAssets(st), 'v2');
+  const record = writeDeckRecord(requireBrand(st.brand, 'deck record'), key, out, files, staged, studioFontAssets(st), 'v2');
   writeJson(path.join(out, 'render-receipt.json'), { sourceHead: execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), slides: files.map((f) => ({ file: f, sha256: sha(readFileSync(f)) })), fullPlaybackApproval: false });
   return { out, files, record };
 }

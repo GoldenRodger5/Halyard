@@ -1,0 +1,100 @@
+[
+ {
+  "who": "bruno",
+  "say": "I'm the healthy one.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0
+ },
+ {
+  "who": "pearl",
+  "say": "You're me, with better marketing!",
+  "heat": 0.9,
+  "wpm": 210,
+  "db": 2
+ },
+ {
+  "who": "pip",
+  "say": "Nope! That's a myth.",
+  "heat": 0.8,
+  "wpm": 215,
+  "db": 1
+ },
+ {
+  "who": "pip",
+  "say": "Same egg. Different hen!",
+  "heat": 0.7,
+  "wpm": 195,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "You can usually tell by the earlobes!",
+  "heat": 0.8,
+  "wpm": 215,
+  "db": 1
+ },
+ {
+  "who": "bruno",
+  "say": "We don't have earlobes.",
+  "heat": 0.4,
+  "wpm": 150,
+  "db": -1
+ },
+ {
+  "who": "pip",
+  "say": "Every shell starts out white.",
+  "heat": 0.6,
+  "wpm": 205,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "Brown goes on at the end.",
+  "heat": 0.6,
+  "wpm": 215,
+  "db": 0
+ },
+ {
+  "who": "pip",
+  "say": "It's just a paint job!",
+  "heat": 0.8,
+  "wpm": 200,
+  "db": 1
+ },
+ {
+  "who": "bruno",
+  "say": "I cost two dollars more, for a paint job?!",
+  "heat": 1.05,
+  "wpm": 215,
+  "db": 4
+ },
+ {
+  "who": "pip",
+  "say": "And lunch! Your hen eats more.",
+  "heat": 0.8,
+  "wpm": 215,
+  "db": 0
+ },
+ {
+  "who": "blue",
+  "say": "What about me? What about me?",
+  "heat": 1.0,
+  "wpm": 215,
+  "db": 3
+ },
+ {
+  "who": "pip",
+  "say": "Blue goes all the way through.",
+  "heat": 0.5,
+  "wpm": 170,
+  "db": 0
+ },
+ {
+  "who": "blue",
+  "say": "I've always felt deep.",
+  "heat": 0.4,
+  "wpm": 105,
+  "db": -2
+ }
+]
