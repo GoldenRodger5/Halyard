@@ -203,6 +203,49 @@
    "by": "Caitlin_100",
    "start": 1.48,
    "seconds": 1.0
+  },
+  "microwave-hum": {
+   "freesound": 389664,
+   "title": "Microwave; medium distant.wav",
+   "by": "TylerAM",
+   "start": 1.6,
+   "seconds": 9
+  },
+  "microwave-beep": {
+   "freesound": 422814,
+   "title": "microwave beep.wav",
+   "by": "pinto0lucas",
+   "start": 0,
+   "seconds": 0.3
+  },
+  "microwave-door": {
+   "freesound": 400687,
+   "title": "Microwave door open",
+   "by": "supersnd",
+   "start": 1.4,
+   "seconds": 0.7
+  },
+  "microwave-ding": {
+   "freesound": 153283,
+   "title": "Microwave ding",
+   "by": "gerardcatala",
+   "start": 0,
+   "seconds": 1.1
+  },
+  "pour": {
+   "freesound": 386439,
+   "title": "Water, pouring into glass",
+   "by": "giddster",
+   "start": 0.3,
+   "seconds": 2.2
+  },
+  "pops": {
+   "freesound": 214675,
+   "title": "Bubble wrap",
+   "by": "Macif",
+   "start": 0,
+   "seconds": 6.5,
+   "note": "Bubble wrap, standing in for popcorn: the library has no CC0 popcorn popping."
   }
  },
  "music": {

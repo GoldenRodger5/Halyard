@@ -1,0 +1,274 @@
+[
+ {
+  "who": "bruno",
+  "say": "Do not get in the microwave!",
+  "heat": 1.05,
+  "wpm": 200,
+  "db": 3,
+  "gap": 0
+ },
+ {
+  "who": "pearl",
+  "say": "The hand picked me, Bruno. Me.",
+  "heat": 0.55,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "bruno",
+  "say": "It kills eggs!",
+  "heat": 1.05,
+  "wpm": 190,
+  "db": 3,
+  "gap": 0.1
+ },
+ {
+  "who": "pearl",
+  "say": "You said the moon was an egg.",
+  "heat": 0.5,
+  "wpm": 160,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "bruno",
+  "say": "Nobody has checked!",
+  "heat": 1.0,
+  "wpm": 185,
+  "db": 3,
+  "gap": 0.12
+ },
+ {
+  "who": "pip",
+  "say": "Pearl. Why are you in there?",
+  "heat": 0.7,
+  "wpm": 175,
+  "db": 1,
+  "gap": 0.45
+ },
+ {
+  "who": "pearl",
+  "say": "There's a light. And it turns. It's a stage.",
+  "heat": 0.6,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "Milk. Is Bruno right?",
+  "heat": 0.7,
+  "wpm": 170,
+  "db": 1,
+  "gap": 0.35
+ },
+ {
+  "who": "milk",
+  "say": "For once, yes.",
+  "heat": 0.45,
+  "wpm": 125,
+  "db": 0,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "Bruno is right?!",
+  "heat": 1.0,
+  "wpm": 180,
+  "db": 3,
+  "gap": 0.25
+ },
+ {
+  "who": "milk",
+  "say": "There's water in an egg. In there, it turns to steam.",
+  "heat": 0.5,
+  "wpm": 160,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "milk",
+  "say": "And the shell won't let it out.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "So what happens to the steam?!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 2,
+  "gap": 0.15
+ },
+ {
+  "who": "corn",
+  "say": "It goes boom, baby!",
+  "heat": 0.95,
+  "wpm": 155,
+  "db": 2,
+  "gap": 0.5
+ },
+ {
+  "who": "corn",
+  "say": "Popcorn. I do this for a living.",
+  "heat": 0.75,
+  "wpm": 165,
+  "db": 1,
+  "gap": 0.3
+ },
+ {
+  "who": "bruno",
+  "say": "The hand pressed start!",
+  "heat": 1.05,
+  "wpm": 190,
+  "db": 4,
+  "gap": 0.45
+ },
+ {
+  "who": "pearl",
+  "say": "Is it hot in here, or is it just me?",
+  "heat": 0.65,
+  "wpm": 160,
+  "db": 0,
+  "gap": 0.9
+ },
+ {
+  "who": "pip",
+  "say": "How do we stop it?!",
+  "heat": 1.05,
+  "wpm": 195,
+  "db": 4,
+  "gap": 0.1
+ },
+ {
+  "who": "milk",
+  "say": "Just open the door.",
+  "heat": 0.6,
+  "wpm": 165,
+  "db": 1,
+  "gap": 0.15
+ },
+ {
+  "who": "pip",
+  "say": "Bruno! You're the closest!",
+  "heat": 1.05,
+  "wpm": 195,
+  "db": 4,
+  "gap": 0.15
+ },
+ {
+  "who": "bruno",
+  "say": "I'm afraid of everything!",
+  "heat": 1.0,
+  "wpm": 185,
+  "db": 3,
+  "gap": 0.12
+ },
+ {
+  "who": "pip",
+  "say": "Me too! Go!",
+  "heat": 1.05,
+  "wpm": 180,
+  "db": 4,
+  "gap": 0.1
+ },
+ {
+  "who": "pearl",
+  "say": "You ruined my big moment.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 2.6
+ },
+ {
+  "who": "pearl",
+  "say": "You're scared of toast. And you ran.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": -1,
+  "gap": 0.6
+ },
+ {
+  "who": "bruno",
+  "say": "I would like to sit down now.",
+  "heat": 0.6,
+  "wpm": 150,
+  "db": -1,
+  "gap": 0.45
+ },
+ {
+  "who": "pearl",
+  "say": "Thank you, Bruno.",
+  "heat": 0.45,
+  "wpm": 120,
+  "db": -2,
+  "gap": 0.55
+ },
+ {
+  "who": "pip",
+  "say": "Hey! No eggs in the microwave! Use him!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 4,
+  "gap": 0.6
+ },
+ {
+  "who": "corn",
+  "say": "Finally! My stage!",
+  "heat": 0.95,
+  "wpm": 160,
+  "db": 3,
+  "gap": 0.3
+ },
+ {
+  "who": "corn",
+  "say": "Same steam. I just like it.",
+  "heat": 0.7,
+  "wpm": 150,
+  "db": 1,
+  "gap": 2.6
+ },
+ {
+  "who": "pip",
+  "say": "The hand listened to me!",
+  "heat": 0.9,
+  "wpm": 175,
+  "db": 2,
+  "gap": 0.6
+ },
+ {
+  "who": "milk",
+  "say": "Well. You are the chef.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "bruno",
+  "say": "Pip? Breakfast is in three hours.",
+  "heat": 0.75,
+  "wpm": 175,
+  "db": 1,
+  "gap": 0.6
+ },
+ {
+  "who": "coffee",
+  "say": "Morning. You look like you need me.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.45
+ },
+ {
+  "who": "pip",
+  "say": "Absolutely not.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2,
+  "gap": 0.6
+ }
+]

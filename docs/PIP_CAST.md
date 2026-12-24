@@ -29,6 +29,8 @@ pictures is linked in project memory; the drawings live in
 - The Eggnog: Bourbon, Eggnog. It's Always the Egg: Flour, Butter.
 - The Regift: Fruitcake (`cake`, wears a cape). Who Drugged the Family?: Turkey, a
   Chicken (a drumstick, key `nugget`), Second Plate, Wine. Breakfast: Applesauce (`sauce`, "I used to be an apple").
+- The Spaghetti: Spaghetti (key `pasta`), Sauce (key `tomato`, she). Don't Microwave the Egg: Popcorn (`corn`,
+  then `popped`). The Coffee: Coffee (a mug, steam for hair; drawn in `xmas.js` because he also ends the episode before).
 - Garlic: Garlic. Sink or Float: Gus (old egg, moustache). The Banana: Banana,
   Avocado (`rock`), Peach. The Chili: Chili, Water, Shishito. The Morning After:
   Pizza, Staph (purple). Fridge or Counter: Hank (`yank`), Nigel (`brit`), names
@@ -42,11 +44,22 @@ Anything the big hand holds goes through `inFist()`, so the thumb closes over it
 ## Order
 
 1 The Onion (December 23), 2 The Eggnog, 3 It's Always the Egg, 4 The Regift,
-5 Who Drugged the Family?, 6 Breakfast, 7 Garlic, 8 Sink or Float, 9 The Banana,
-10 The Chili, 11 Best By, 12 The Morning After, 13 Forty-Five Minutes, 14 Fridge
-or Counter, 15 The Bread, 16 The Steak, 17 The Spot, 18 Too Salty (January 7).
+5 Who Drugged the Family?, 6 Breakfast, 7 Garlic, 8 The Spaghetti, 9 Don't Microwave
+the Egg, 10 The Coffee, 11 Sink or Float (December 28), 12 The Banana, 13 The Chili,
+14 Best By, 15 The Morning After, 16 Forty-Five Minutes, 17 Fridge or Counter,
+18 The Bread, 19 The Steak, 20 The Spot, 21 Too Salty.
 Best By stays on December 31, The Morning After on January 1, and The Spot the day
 before Too Salty. Each episode has to change something for Pip and pull to the next.
 
 Pip is hired as the family's cook at the end of Breakfast, so from Day 7 on Pip says it: Garlic,
 Sink or Float, The Banana, The Chili and Best By each have one "I'm the chef" line, drawn with the wooden spoon.
+
+Days 7 to 11 run straight on: Garlic will not let go of Pip's arm (8 opens there); dinner ends with Pearl
+in the microwave (9); 9 ends at 3:00 AM with Coffee offering help (10); 10 ends on Gus in the sink (11).
+
+## How the regulars change
+
+- Garlic (8) lets go of Pip for the first time, because dinner needs him.
+- Bruno (9) is right for once, and runs at the thing he is afraid of. Pearl sits down with him and says thank you.
+- Milk (10) only ever gave advice. When Pip is asleep, she cooks. It is cereal.
+- Pip cooks a first real dinner (8), gets the hand to listen (9), and learns that chefs sleep (10).

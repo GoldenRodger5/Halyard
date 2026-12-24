@@ -223,5 +223,22 @@
   "am_michael",
   1.0,
   "tired"
+ ],
+ "pasta": [
+  "am_adam",
+  0.9
+ ],
+ "tomato": [
+  "af_kore",
+  0.94
+ ],
+ "corn": [
+  "bm_fable",
+  1.08
+ ],
+ "coffee": [
+  "am_onyx",
+  1.0,
+  "smooth"
  ]
 }
