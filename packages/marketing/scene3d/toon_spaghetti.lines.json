@@ -233,7 +233,7 @@
  },
  {
   "who": "pip",
-  "say": "I made dinner! A real dinner!",
+  "say": "I cooked! I cooked a real dinner!",
   "heat": 1.0,
   "wpm": 185,
   "db": 3,

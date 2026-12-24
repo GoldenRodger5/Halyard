@@ -17,7 +17,7 @@
  },
  {
   "who": "bruno",
-  "say": "You're stirring your phone.",
+  "say": "Pip? You're cooking your phone.",
   "heat": 0.6,
   "wpm": 170,
   "db": 0,
@@ -81,7 +81,7 @@
  },
  {
   "who": "pip",
-  "say": "Pancakes! Toast! Table six!",
+  "say": "Hot pancakes! Hot toast! Table six!",
   "heat": 1.1,
   "wpm": 210,
   "db": 4,
@@ -121,7 +121,7 @@
  },
  {
   "who": "milk",
-  "say": "He just sits in their chair.",
+  "say": "Coffee just sits in their chair.",
   "heat": 0.5,
   "wpm": 150,
   "db": 0,
@@ -133,7 +133,7 @@
   "heat": 0.5,
   "wpm": 145,
   "db": 0,
-  "gap": 0.35
+  "gap": 0.5
  },
  {
   "who": "pip",
@@ -253,7 +253,7 @@
   "heat": 0.5,
   "wpm": 150,
   "db": 0,
-  "gap": 0.35
+  "gap": 0.45
  },
  {
   "who": "bruno",
