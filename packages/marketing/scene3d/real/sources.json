@@ -189,6 +189,20 @@
    "by": "SoundsForHim",
    "start": 0.62,
    "seconds": 0.45
+  },
+  "sizzle": {
+   "freesound": 405756,
+   "title": "sizzle1-water-into-hot-pan.wav",
+   "by": "davidh4976",
+   "start": 1.95,
+   "seconds": 2.0
+  },
+  "crunch": {
+   "freesound": 365550,
+   "title": "Eating a sandwich.mp3",
+   "by": "Caitlin_100",
+   "start": 1.48,
+   "seconds": 1.0
   }
  },
  "music": {
