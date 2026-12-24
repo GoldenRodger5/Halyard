@@ -14686,3 +14686,7 @@ not have. From the course, Tripo and Mixamo: accounts, for realistic characters 
 
 **Unproven.** The owner has not judged it, it has not run on his Mac, and in the cloud a second of film takes
 just under a minute.
+
+## §630 · A trailer is cut to the music, a feature demo is cut to the voice
+
+Two films for one app were built the same way (one page with `seek(t)`, stepped frame by frame) but timed from opposite ends. The trailer starts every scene on a beat found in the recording, with the lines placed in the gaps, because its job is momentum. The demo takes its scene changes from the recorded words, read back by a speech recogniser, because its job is a joke landing on the thing being shown; a new voice take moves the picture without editing. An app written in Expo was filmed from its web export with the page's clock stepped one frame at a time, so the footage is the real app at an even speed. Rejected: one timing method for both, which made the trailer wait for sentences and the demo step on its punchlines. Numbers 600 to 626 are used on sibling branches.
