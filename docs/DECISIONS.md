@@ -14727,3 +14727,19 @@ it?" "It's attached." "Then I'm moving to London!" The fact is unchanged.
 "Absolutely not." with the same pose had started to repeat.
 
 **Unproven.** Checked by frames, a speech recogniser and a loudness meter. The owner has not judged the new cuts. Nothing is posted.
+
+## §650 — A Pip with depth, as a test beside the daily films
+
+The owner sent a guide to making motion design with code and asked for a bigger, more impressive Pip for TikTok. Chosen: keep the bold cartoon he approved and give it a third dimension (`packages/marketing/toon3d`), in one unbroken shot that loops. The look he likes stays; what is new is the camera, the time-stop and the loop. Rejected: the guide's glossy 3D (he turned that look down for Pip), its music made in code (he wants recordings), its seven agents (cost), and its Glint tool (needs a graphics card and is built for product shots). The daily series is unchanged until he has seen this. Numbered 650 to stay clear of the branch that makes the daily films.
+
+## §651 — The Onion in depth, by reusing its acting rather than writing it again
+
+The owner called "The Pan" incredible and asked to see that day's film, The Onion, in the same style. Chosen: run the drawn film's own acting code with nothing drawn, and stand its poses up in 3D (`toon3d/acting.js`, `doll.js`), with the camera running along one counter instead of cutting. The approved story, voices, timing and sound stay untouched, so he is comparing one thing only. Rejected: writing the film again by hand (slower, and it would drift from the approved one) and new sound (the approved mix fits). He has not yet chosen between the two. He wants 3D used where it lifts a film, not everywhere.
+
+## §652 — The Onion calmed: big camera moves are for three moments, not thirty
+
+The owner liked The Onion in depth but said it moved too fast in the opening and at scene changes. Two causes: the camera whipped across the counter at every change of scene, thirty times in seventy seconds, and circled up to thirty degrees within a shot; and the voices themselves left no air. Chosen: plain cuts, a drift capped per second (`DRIFT` in `toon3d/onion.js`), one opening shot that starts on Onion and pulls back to bring Pip in, a new speaker on screen 0.22 s before the line, and the dive into the onion, the way out and the phone kept as the only real moves. The drawn film was calmed at the same time and both use one timing and one mix (`flat/pip/onion.js`, `scene3d/star_01.py`), so the two differ only in look. Rejected: slowing the voices (they would sound wrong) and slower whips (still thirty places where nobody knows where they are).
+
+## §653 — Whole people in the part of the screen nothing covers
+
+The owner found the calmed Onion zoomed in too far, with things cut off. The framing came from the drawn film, where a flat picture can run past its edge; in depth, perspective makes the same framing tighter. Chosen: every shot has its own room (`ROOM` in `toon3d/onion.js`: further back, and a shift), judged on four moments a shot with TikTok's button column and caption area marked, and lettering kept clear of the buttons. Only the dive into the onion and the forks may cross the edge. Pip no longer walks out of frame with the soup. Rejected: scaling the finished picture down, which leaves borders.

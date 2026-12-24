@@ -161,6 +161,83 @@
    "by": "Timmeh515",
    "start": 0.3,
    "seconds": 2.2
+  },
+  "pan-bite-1": {
+   "freesound": 164573,
+   "title": "Pan impact 4.wav",
+   "by": "Adam_N",
+   "start": 0.17,
+   "seconds": 1.3
+  },
+  "pan-bite-2": {
+   "freesound": 164578,
+   "title": "Pan impact 7.wav",
+   "by": "Adam_N",
+   "start": 0.05,
+   "seconds": 0.85
+  },
+  "pan-bite-3": {
+   "freesound": 164574,
+   "title": "Pan impact 12.wav",
+   "by": "Adam_N",
+   "start": 0.05,
+   "seconds": 0.28
+  },
+  "pan-big": {
+   "freesound": 33919,
+   "title": "lid02.wav",
+   "by": "Necrosensual",
+   "start": 0.03,
+   "seconds": 1.5
+  },
+  "pan-drop": {
+   "freesound": 202010,
+   "title": "pan hit6.wav",
+   "by": "ryancacophony",
+   "start": 0.29,
+   "seconds": 2.6
+  },
+  "lid-shut": {
+   "freesound": 33925,
+   "title": "lid08.wav",
+   "by": "Necrosensual",
+   "start": 0.03,
+   "seconds": 1.6
+  },
+  "toaster-spring": {
+   "freesound": 418229,
+   "title": "Spring loaded release",
+   "by": "KieranKeegan",
+   "start": 0.1,
+   "seconds": 0.9
+  },
+  "toast-crunch": {
+   "freesound": 320675,
+   "title": "eating a croissant 01.wav",
+   "by": "inbeeld",
+   "start": 0.03,
+   "seconds": 1.5
+  },
+  "pan-sizzle": {
+   "freesound": 398771,
+   "title": "cooking - scrambled eggs.wav",
+   "by": "Anthousai",
+   "start": 0,
+   "seconds": 5.9
+  },
+  "one-gasp": {
+   "freesound": 333412,
+   "title": "Gasp 1 with surprise.wav",
+   "by": "jayfrosting",
+   "start": 0.03,
+   "seconds": 1.6
+  },
+  "bench-thud": {
+   "freesound": 330523,
+   "title": "Ball dropping on bench.wav",
+   "by": "casemundy",
+   "start": 0.03,
+   "seconds": 0.24
   }
  },
  "music": {
@@ -299,6 +376,14 @@
    "page": "http://freemusicarchive.org/music/Breuss_Arrizabalaga_Quintet/Nfamoudou-Boudougou/03_-_breuss_arrizabalaga_quintet_-_zubaida",
    "licenceRead": "2026-12-24, as recorded in the Hugging Face data set benjamin-paine/free-music-archive-full (licence 30); the page itself was not reachable",
    "film": "toon_family, Who Drugged the Family?"
+  },
+  "roller-fever": {
+   "title": "Roller Fever",
+   "artist": "Loyalty Freak Music",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/ROLLER_DISCO_DANCE_DANCE",
+   "licenceRead": "2026-12-22",
+   "film": "toon3d/loop, The Pan"
   }
  },
  "textures": "Poly Haven, CC0 1.0: polyhaven.com/a/NAME"
