@@ -225,9 +225,9 @@
  },
  {
   "who": "pip",
-  "say": "Absolutely not.",
-  "heat": 0.45,
-  "wpm": 130,
+  "say": "Cousin? What cousin?",
+  "heat": 0.6,
+  "wpm": 160,
   "db": -2,
   "gap": 0.55
  }

@@ -273,8 +273,8 @@
  },
  {
   "who": "pip",
-  "say": "Absolutely not.",
-  "heat": 0.45,
+  "say": "Sir. This is a kitchen.",
+  "heat": 0.5,
   "wpm": 130,
   "db": -2,
   "gap": 0.6

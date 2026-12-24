@@ -66,7 +66,7 @@ Look at every still at full size at least once. Expect three rounds. **Go throug
 - **One quiet, true moment** in the middle of the noise: "Everyone I meet tries to eat me." / "Yeah. Me too."
 - **It costs something.** Pip can lose, be wrong or be embarrassed. Never killed, and always a narrow escape.
 - **Double meanings** are the owner's favorite joke: dating, aging, jobs, roommates. For adults and late teens, never crude, and nothing that could be read as a joke about race, in words, colors or costume.
-- **Endings.** Pip's next problem walks in. "Absolutely not." has ended nearly every one, so about one in four should end another way.
+- **Endings.** Pip's next problem walks in, and Pip answers it with a line only this story could end on. "Absolutely not." is kept for when it fits very well (the owner, December 24): a plain yes-or-no offer that Pip really would refuse, such as Garlic's "You up?" or ketchup on steak, and never twice in five episodes. Otherwise use something from this film: its fact ("Checkout was two hours ago." after the two-hour rule), an earlier joke ("I'll keep the ribbon."), a bad lie ("Cousin? What cousin?"), or hope with a crack in it ("As the chef! Right?"). Two to seven words, dry or panicked, and not the shape of a line used lately: no run of "Not without...". Give the last scene its own pose too, not always the half-shut stare.
 - Name eggs and germs. Other foods go by their food. Pip is never he or she. "Honey" is only Milk's. The narrator doesn't exist.
 
 ## The others grow too

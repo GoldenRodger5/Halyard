@@ -227,9 +227,9 @@ const LIST = [
     const l = L(32), m = part(32);
     camera(1.0, 540, 880, () => { LOOK.set('night', t); micro(700, 1300, 0.72, t, { door: 1, clock: '0:30', inside: (x, y) => { G.save(); G.translate(x, y); G.scale(0.66, 0.66); G.translate(-540, -1190); actor('pearl', t, [[s, { x: 540, y: 1100, floor: 1190, lid: 0.45, smile: 0.9, lh: [-1.0, 0.2], rh: [1.0, 0.2] }], [m(0.5), { rh: [1.15, 0.72], rg: 'open', lid: 0.35 }]]); G.restore(); } }); place(185, 1310, 0.74, () => actor('bruno', t, [[s, { ...PIP, lx: 0.8, lid: 0.1 }], [l, { bh: 0.7, lx: -0.2 }], [m(0.35), { lx: 0.9, lid: 0, bh: 1, smile: -0.6, lh: [-0.85, 0.85] }]])); });
   }],
-  ['no', () => L(33) - 0.40, function no(t, q, s) {
+  ['no', () => L(33) - 0.40, function tenSeconds(t, q, s) {
     const l = L(33), e = over(33);
-    camera(mix(1.20, 1.06, ease(t, l + 0.2, e + 0.9)), 540, 870, () => { LOOK.set('pip', t); actor('pip', t, [[s, { ...PIP, lid: 0.0, bh: 0.6, lx: 0.7, rh: [1.12, 0.32], rg: 'fist', lh: [-1.18, 0.12], lg: 'hip' }], [l - 0.05, { lid: 0.5, bh: 0, lx: 0, ba: -0.14 }], [e + 0.7, { lx: 0.8, lid: 0.3 }], [e + 1.5, { lx: 0, lid: 0.99 }]], { held: (_b, _l, r) => spoon(r) }); });
+    camera(mix(1.20, 1.06, ease(t, l + 0.2, e + 0.9)), 540, 870, () => { LOOK.set('pip', t); actor('pip', t, [[s, { ...PIP, lid: 0.0, bh: 0.6, lx: 0.7, rh: [1.12, 0.32], rg: 'fist', lh: [-1.18, 0.12], lg: 'hip' }], [l - 0.05, { lid: 0.42, bh: 0, lx: 0, ba: 0.35, smile: -0.5, sq: -0.05 }], [part(33)(0.55), { ly: 0.5, rot: -0.04 }], [e + 0.5, { ly: 0, rot: 0 }], [e + 1.1, { lid: 0.99, sq: -0.08 }], [e + 1.6, { lid: 0.42, lx: 0.8 }]], { held: (_b, _l, r) => spoon(r) }); });
   }],
 ];
 roll(LIST);

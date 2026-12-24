@@ -217,9 +217,9 @@
  },
  {
   "who": "pip",
-  "say": "Absolutely not.",
-  "heat": 0.45,
-  "wpm": 130,
+  "say": "Nobody is kissing salmonella!",
+  "heat": 0.65,
+  "wpm": 160,
   "db": -2,
   "gap": 0.45
  }

@@ -264,9 +264,9 @@
  },
  {
   "who": "pip",
-  "say": "Absolutely not.",
-  "heat": 0.45,
-  "wpm": 130,
+  "say": "Is there a receipt?",
+  "heat": 0.5,
+  "wpm": 150,
   "db": -2.0,
   "gap": 0.5
  }

@@ -186,8 +186,11 @@ def check(o):
     silent = sorted({n['who'] for n in said if not os.path.exists(os.path.join(WORDS, 'voices', n['who'] + '.wav'))})
     say(not silent, 'everybody has a voice', f'no voice yet for {silent}: "A new voice" in making.md')
     say(sum('honey' in n['say'].lower() for n in said) <= 2 and all(n['who'] == 'milk' for n in said if 'honey' in n['say'].lower()), '"honey" is only Milk\'s, and rare', '"honey" belongs to Milk, once an episode')
-    ends = [bool(lines(x)) and flat(lines(x)[-1]['say']) == 'absolutely not' for x in EPISODES if x['day'] <= here][-4:]
-    say(not all(ends) or len(ends) < 4, 'the ending is not the same as the last three', '"Absolutely not." has been the very last line four times running. End this one another way', False)
+    no = 'absolutely not'
+    uses = [x['day'] for x in EPISODES if here - 4 <= x['day'] < here and any(flat(n['say']) == no for n in lines(x))]
+    say(not uses or not any(flat(n['say']) == no for n in said), '"Absolutely not." is rested', f'"Absolutely not." was said on day {uses}. It needs four days off: give Pip a line only this story could end on')
+    last = flat(said[-1]['say']) if said else ''
+    say(last == no or not any(x['day'] < here and lines(x) and flat(lines(x)[-1]['say']) == last for x in EPISODES), 'nobody has ended on this line before', 'an earlier episode ends on this very line')
     say('LOOK.hand(' not in scene, 'no loose hands are drawn', 'LOOK.hand( usually draws a third hand. Use held, grab or inFist, or look closely at each one', False)
     say(all(k in scene for k in ('ZOOM = 0.86', 'PACE = 0.62', 'LEAD = 0.22')), "the approved Onion's pace and distance", 'set ZOOM = 0.86; PACE = 0.62; LEAD = 0.22')
     say('LIGHTS = true' not in scene or e['date'][5:] <= '01-06' or e['date'][5:] >= '12-01', 'no Christmas lights out of season', 'the Christmas lights are still up')

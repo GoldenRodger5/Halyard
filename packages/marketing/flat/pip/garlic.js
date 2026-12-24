@@ -221,10 +221,10 @@ const LIST = [
       box(200, 90, 680, 1100, 0, null, LINE + 40); G.beginPath(); G.rect(200, 90, 680, 1100); line(34, '#fff3d6'); const w = mix(680, 90, open); poly([[200, 90], [200 + w, 90 + 50 * open], [200 + w, 1180 + 60 * open], [200, 1180]], '#a5552a'); G.beginPath(); G.moveTo(200, 90); G.lineTo(200 + w, 90 + 50 * open); G.lineTo(200 + w, 1180 + 60 * open); G.lineTo(200, 1180); G.closePath(); line(LINE);
     });
   }],
-  ['no', () => over(27) + 0.16, function no(t, q, s) { // and out he comes with the words
+  ['no', () => over(27) + 0.16, function whatCousin(t, q, s) { // and out he comes with the words
     const l = L(28), e = over(28), go = ease(t, l + 0.25, e + 0.25);
     camera(mix(1.18, 1.02, ease(t, l + 0.2, e + 0.3)), 540, 860, () => {
-      LOOK.set('pip', t); place(mix(540, 330, go), 1220, 1.0, () => actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.1, bh: 0.6, smile: -0.2, lh: [-1.15, 0.12], rh: [0.3, 0.3] }], [l - 0.05, { lid: 0.48, bh: 0, ba: -0.14, smile: -0.4 }], [e + 0.40, { lx: 0.95, lid: 0.3 }], [e + 1.05, { lx: 0, lid: 0.55 }], [e + 1.55, { lid: 0.99 }]], { armsBack: true }));
+      LOOK.set('pip', t); place(mix(540, 330, go), 1220, 1.0, () => actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.1, bh: 0.6, smile: -0.2, lh: [-1.15, 0.12], rh: [0.3, 0.3] }], [l - 0.05, { lid: 0.08, bh: 0.8, ba: 0.3, smile: 0.5, lx: -0.7, ly: 0.3, lh: [-1.35, 0.60], lg: 'open' }], [e + 0.40, { lx: 0.95, ly: 0, lid: 0.3, bh: 0, smile: -0.4, lh: [-1.15, 0.12] }], [e + 1.05, { lx: 0, lid: 0.55, ba: -0.14 }], [e + 1.55, { lid: 0.99 }]], { armsBack: true }));
       if (go > 0.02) { const x = mix(560, 770, go), y = mix(1040, 940, go), px = mix(560, 350, go); ribbon([[px, 1030], [mix(px, x, 0.4), 1170], [x, y + 30]], t, 14, 20 + 76 * go); place(x, y + 80, 0.10 + 0.72 * go, () => ghost(t, [[s, { x: 540, y: 1190, lid: 0.3, smile: 1.1, lx: 0.4, lh: [-0.8, 0.1], rh: [1.2, 0.4] }], [e + 0.45, { rh: [1.30, 0.95], lid: 0.1, bh: 0.5 }], [e + 1.05, { lx: -0.9, lid: 0.4, rot: -0.12 }]], { ra: t > e + 0.45 ? 0.5 * Math.sin(t * 14) : 0 })); }
     });
   }],

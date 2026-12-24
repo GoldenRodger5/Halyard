@@ -167,9 +167,9 @@ const LIST = [
   ['tomorrow', () => L(26) - 0.12, function sameTime(t, q) {
     const l = L(26); camera(1.14 + 0.08 * q, 560, 790, () => { LOOK.set('sultry', t); for (const x of [110, 940]) flame(x, 1190, 0.8 + 0.2 * Math.sin(t * 9 + x), t); actor('chili', t, [[l - 0.3, { ...SMOOTH }], [l, { rh: [1.5, 0.6], rg: 'point', br: 1, rot: 0.04 }], [over(26) - 0.05, { lid: 0.75 }], [over(26) + 0.08, { lid: 0.46 }]]); });
   }],
-  ['no', () => L(27) - 0.10, function no(t, q, s) {
+  ['no', () => L(27) - 0.10, function bringingMilk(t, q, s) {
     const l = L(27), e = over(27);
-    camera(1.18 + 0.12 * ease(t, s, e), 540, 850, () => { LOOK.set('pip', t); const b = burning(t, 0.9, [[s - 0.2, { ...PIP, lid: 0.25, smile: -0.1, lh: [-0.95, 0.1], rh: [0.95, 0.1] }], [l - 0.03, { lid: 0.48, ba: -0.14, smile: -0.4 }], [e + 0.35, { lid: 0.50 }], [e + 0.85, { lid: 0.99, sq: -0.05 }], [e + 1.05, { lid: 0.50, sq: 0 }]]); if (t > e + 0.30 && t < e + 0.62) { const [x, y] = b.at(0, 0.27); flame(x, y + 20, 0.55 * snap(t - e - 0.30), t); } });
+    camera(1.18 + 0.12 * ease(t, s, e), 540, 850, () => { LOOK.set('pip', t); const b = burning(t, 0.9, [[s - 0.2, { ...PIP, lid: 0.25, smile: -0.1, lh: [-0.95, 0.1], rh: [0.95, 0.1] }], [l - 0.03, { lid: 0.48, ba: -0.14, smile: -0.4, rh: [1.25, 0.62], rg: 'point' }], [e + 0.2, { rh: [0.95, 0.1], rg: 'open' }], [e + 0.35, { lid: 0.50 }], [e + 0.85, { lid: 0.99, sq: -0.05 }], [e + 1.05, { lid: 0.50, sq: 0 }]]); if (t > e + 0.30 && t < e + 0.62) { const [x, y] = b.at(0, 0.27); flame(x, y + 20, 0.55 * snap(t - e - 0.30), t); } });
   }],
 ];
 roll(LIST);

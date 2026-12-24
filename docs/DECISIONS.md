@@ -14686,3 +14686,15 @@ it?" "It's attached." "Then I'm moving to London!" The fact is unchanged.
 "Absolutely not." with the same pose had started to repeat.
 
 **Unproven.** Checked by frames, a speech recogniser and a loudness meter. The owner has not judged the new cuts. Nothing is posted.
+
+## §635 — "Absolutely not." is kept for when it fits
+
+Pip ended every film on "Absolutely not.", so it had stopped being a joke. The owner, December 24, asked for it only where it fits very
+well, and for other lines that still sound like Pip. Of days 2 to 15 it stays in Breakfast (Garlic's "You up?") and Sink or Float (Milk's
+"Does this smell okay to you?"), where it is a real answer. The other twelve end on a line made from their own story, with a new pose.
+`pip.py check` now fails a film that says it within four days of the last one.
+
+**How.** Only the last scene was drawn and encoded again, from its keyframe, and joined to the finished file, so everything already approved
+is the same picture. Rejected: drawing the whole films again, because the Eggnog's recordings are gone.
+
+**Unproven.** Checked by stills, a speech recogniser and a loudness meter. Nobody has listened, and the owner has not judged the new lines.

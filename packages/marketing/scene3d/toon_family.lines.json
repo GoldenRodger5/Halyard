@@ -273,8 +273,8 @@
  },
  {
   "who": "pip",
-  "say": "Absolutely not.",
-  "heat": 0.45,
+  "say": "As the chef! Right?",
+  "heat": 0.6,
   "wpm": 130,
   "db": -2.0,
   "gap": 0.8
