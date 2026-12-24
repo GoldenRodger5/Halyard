@@ -9,14 +9,6 @@ globalThis.LIGHTS = true;
 Object.assign(WALL, { room: ['#8a2f4a', '#7c2741', '#54162b'], night2: ['#1f2658', '#1a2050', '#10143a'], dream: ['#ffb84d', '#ffa62b', '#e07a12'] });
 PLAIN.push('room', 'night2', 'dream');
 const ZZ = (x, y, t, n = 3, k = 1) => { for (let i = 0; i < n; i++) { const u = (t * 0.4 + i / n) % 1; say('Z', x + 50 * i * k + 24 * Math.sin(u * 6), y - 300 * u * k, (56 + 70 * u) * k, '#fff', 'Lilita', 26); } };
-/** Socks over the end of a couch: all anybody ever sees of the family. `up` twitches one. */
-function couch(x, y, k, t, up = 0) {
-  G.save(); G.translate(x, y); G.scale(k, k); box(-560, -330, 1120, 420, 90, '#1fa873', LINE + 4); box(-560, -120, 1120, 330, 60, '#26c287', LINE + 4);
-  G.beginPath(); G.moveTo(-500, -90); for (let i = 0; i < 3; i++) G.bezierCurveTo(-470 + i * 330, -330 - 14 * Math.sin(t * 1.8 + i), -230 + i * 330, -330 - 14 * Math.sin(t * 1.8 + i), -170 + i * 330, -100); G.lineTo(500, 30); G.lineTo(-500, 30); G.closePath(); G.fillStyle = '#e8403a'; G.fill(); line(LINE + 1); for (let i = 0; i < 9; i++) { G.beginPath(); G.moveTo(-440 + i * 108, -60); G.lineTo(-440 + i * 108, 20); line(16, '#fff'); }
-  for (let i = 0; i < 6; i++) { const fx = -425 + Math.floor(i / 2) * 330 + (i % 2) * 104, tw = i === 5 ? up * 0.35 * Math.sin(t * 24) : 0, c = ['#5cc4ff', '#5cc4ff', '#ffd84d', '#ffd84d', '#ff8fb8', '#ff8fb8'][i]; G.save(); G.translate(fx, 40); G.rotate((i % 2 ? 0.12 : -0.12) + 0.03 * Math.sin(t * 1.8 + i) + tw); G.beginPath(); G.roundRect(-44, -190, 88, 220, [44, 44, 8, 8]); G.fillStyle = c; G.fill(); line(LINE); box(-44, -16, 88, 40, 6, '#fff', LINE - 3); for (const d of [-60, -100]) { G.beginPath(); G.moveTo(-40, d); G.lineTo(40, d); line(10, '#ffffff'); } G.restore(); }
-  G.restore();
-}
-
 const den = (t) => LOOK.set('room', t);
 const stoveTop = (t, on, y = 1210) => { box(60, y - 640, 960, 90, 20, '#b7c5de', LINE + 2); box(40, y, 1000, 900, 26, '#dfe6f2', LINE + 4); box(90, y + 130, 900, 620, 30, '#8fa0bf', LINE); for (const x of [180, 330, 750, 900]) { oval(x, y + 66, 36, 36); G.fillStyle = '#e8403a'; G.fill(); line(LINE - 2); } void on; };
 const burner = (x, y, t, on = 1) => { box(x - 230, y - 16, 460, 34, 12, '#2b1c33', LINE - 4); if (on) for (let i = 0; i < 6; i++) { const X = x - 180 + i * 72, h = 80 * (0.8 + 0.3 * Math.sin(t * 17 + i * 2)); G.beginPath(); G.moveTo(X - 26, y - 14); G.quadraticCurveTo(X - 28, y - 50, X, y - 20 - h); G.quadraticCurveTo(X + 28, y - 50, X + 26, y - 14); G.closePath(); G.fillStyle = i % 2 ? '#ffd84d' : '#5cc4ff'; G.fill(); line(8); } };
@@ -26,7 +18,9 @@ const sandwich = (x, y, k, n = 6, bite = 0) => {
   G.save(); G.translate(x, y); G.scale(k, k); const bun = (yy, top) => { G.beginPath(); G.roundRect(-230, yy - 62, 460, 66, top ? [50, 50, 12, 12] : [12, 12, 26, 26]); G.fillStyle = '#e0a04a'; G.fill(); line(LINE); G.beginPath(); G.moveTo(-160, yy - 34); G.lineTo(-40, yy - 38); line(10, '#ffd98a'); };
   G.save(); if (bite) { G.beginPath(); G.rect(-400, -500, 480, 700); G.clip(); }
   const S = [() => bun(0, 0), () => { for (let i = 0; i < 4; i++) { oval(-165 + i * 110, -74, 82, 24); G.fillStyle = '#fff0dc'; G.fill(); line(LINE - 3); } }, () => { G.beginPath(); for (let i = 0; i <= 10; i++) G.lineTo(-240 + i * 48, -96 - 20 * (i % 2)); G.lineTo(240, -122); G.lineTo(-240, -122); G.closePath(); G.fillStyle = '#5cc85a'; G.fill(); line(LINE - 3); }, () => box(-226, -152, 452, 32, 14, '#c81f3c', LINE - 3), () => { poly([[-236, -156], [236, -156], [150, -108], [60, -156], [-80, -100], [-150, -156]], '#ffd84d'); box(-236, -176, 472, 24, 6, '#ffd84d', LINE - 4); }, () => bun(-176, 1)];
-  S.slice(0, n).forEach((f) => f()); G.restore();
+  S.slice(0, n).forEach((f) => f());
+  if (n > 1 && !bite) { const y0 = [0, 0, -96, -122, -150, -176, -240][n]; box(-6, y0 - 170, 12, 176, 4, '#c98a4b', LINE - 5); box(4, y0 - 172, 214, 84, 8, '#fff', LINE - 3); say('TURKEY', 111, y0 - 112, 56, '#e8325a'); } // so nobody has to ask what is in it
+  G.restore();
   if (bite) for (let i = 0; i < 4; i++) { oval(86, -210 + i * 62, 34, 36); G.fillStyle = WALL.dream[0]; G.fill(); }
   G.restore();
 };
@@ -38,8 +32,8 @@ const PLATE = { x: 540, y: 1190 }, TURK = { x: 540, y: 1190 };
 
 const LIST = [
   ['drugged', 0, function drugged(t) {
-    camera(mix(0.98, 1.04, ease(t, 0, over(0))), 540, 880, () => { den(t); couch(590, 960, 0.80, t); ZZ(720, 600, t, 3, 1);
-      place(245, 1360, 0.80, () => actor('bruno', t, [[0, { ...PIP, lid: 0, bh: 1, ba: 0.5, lx: 0.4, lh: [-0.88, 0.85], rh: [0.88, 0.85], sq: 0.08 }], [part(0)(0.6), { rh: [1.35, 0.85], rg: 'point' }]], { mw: 1.35, loud: 1.35 })); });
+    camera(mix(0.98, 1.04, ease(t, 0, over(0))), 540, 880, () => { den(t); sleepers(690, 900, 0.72, t); ZZ(760, 540, t, 3, 1);
+      place(200, 1400, 0.74, () => actor('bruno', t, [[0, { ...PIP, lid: 0, bh: 1, ba: 0.5, lx: 0.4, lh: [-0.88, 0.85], rh: [0.88, 0.85], sq: 0.08 }], [part(0)(0.6), { rh: [1.35, 0.85], rg: 'point' }]], { mw: 1.35, loud: 1.35 })); });
   }],
   ['nobody', () => L(1) - 0.06, function nobodyTouch(t) {
     const l = L(1);
@@ -111,7 +105,7 @@ const LIST = [
   }],
   ['goon', () => L(19) - 0.24, function goOn(t, q) {
     const l = L(19), m = part(19);
-    camera(1.12 + 0.12 * q, 540, 870, () => { LOOK.set('room', t); actor('plate', t, [[l - 0.3, { ...PLATE, y: 1210, lid: 0.45, ...HIP }], [l, { lh: [-0.62, 0.22], lg: 'open', ba: 0.3, lid: 0.35 }], [m(0.48), { lh: [-1.18, 0.12], lg: 'hip', lid: 0.52, ba: -0.15 }], [m(0.62), { rh: [1.35, 0.42], rg: 'open', smile: 1.0, rot: 0.05 }], [m(0.85), { lidB: 0.45 }]]); });
+    camera(1.12 + 0.12 * q, 540, 870, () => { LOOK.set('room', t); actor('plate', t, [[l - 0.3, { ...PLATE, y: 1210, lid: 0.45, ...HIP }], [l, { lh: [-1.30, 0.66], lg: 'open', ba: 0.3, lid: 0.35 }], [m(0.48), { lh: [-1.18, 0.12], lg: 'hip', lid: 0.52, ba: -0.15 }], [m(0.62), { rh: [1.35, 0.42], rg: 'open', smile: 1.0, rot: 0.05 }], [m(0.85), { lidB: 0.45 }]]); });
   }],
   ['big', () => L(20) - 0.18, function theBigDinner(t) { // what an honest answer looks like
     const l = L(20), m = part(20);
@@ -155,7 +149,7 @@ const LIST = [
   }],
   ['awake', () => L(31) - 0.46, function oneIsAwake(t, q, s) {
     const l = L(31);
-    camera(1.0, 540, 880, () => { den(t); couch(600, 960, 0.78, t, t > s + 0.1 ? 1 : 0); ZZ(330, 600, t, 2, 0.9); if (t > s + 0.2) say('!', 890, 640, 230 * snap(t - s - 0.2), '#ffd84d', 'Lilita', 50); place(235, 1360, 0.78, () => actor('bruno', t, [[s, { ...PIP, lx: 0.8, lid: 0.1 }], [l, { lx: 0.4, sq: 0.13, mw: 1.35, loud: 1.35, bh: 1, ba: 0.4, lh: [-0.88, 0.85], rh: [0.88, 0.85] }]])); });
+    camera(1.0, 540, 880, () => { den(t); sleepers(690, 900, 0.72, t, t > s + 0.1 ? 1 : 0); ZZ(560, 540, t, 2, 0.9); if (t > s + 0.2) say('!', 945, 500, 230 * snap(t - s - 0.2), '#ffd84d', 'Lilita', 50); place(200, 1400, 0.74, () => actor('bruno', t, [[s, { ...PIP, lx: 0.8, lid: 0.1 }], [l, { lx: 0.4, sq: 0.13, mw: 1.35, loud: 1.35, bh: 1, ba: 0.4, lh: [-0.88, 0.85], rh: [0.88, 0.85] }]])); });
   }],
   ['taste', () => over(31) + 0.14, function theTaste(t, q, s) { // nobody breathes
     const go = L(32), a = ease(t, s + 0.05, s + 0.55), b = ease(t, s + 0.70, s + 1.10), c = ease(t, s + 1.75, s + 2.05), away = t > s + 0.70, thumb = t > s + 1.75;

@@ -1,6 +1,6 @@
 /**
  * Who and what the three Christmas films share: always.js, regift.js, family.js. Needs props.js.
- * The cook's hand (white glove, red sleeve), Pip's spoon, Butter, Fruitcake, Turkey, Second Plate, Wine.
+ * The cook's hand (white glove, red sleeve), Pip's spoon, Butter, Fruitcake, Turkey, the Chicken (a drumstick), Second Plate, Wine.
  */
 /* global LOOK, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, pose, clamp, mix, rnd, box, say, place, pin, wrap, crease */
 const sq2 = (k) => Math.sqrt(Math.max(0, k)), round = (v, top = 0.25, low = 0.06) => (v > 1 - top ? sq2(1 - ((v - 1 + top) / top) ** 2) : v < low ? mix(0.90, 1, v / low) : 1);
@@ -8,7 +8,7 @@ Object.assign(KIND, {
   butter: { w: 285, h: 400, prof: (v) => (v < 0.10 ? mix(1.22, 1, v / 0.10) : v > 0.94 ? 0.95 : 1), eye: 0.67, er: 70, gap: 76, mouth: 0.41 },
   cake: { w: 300, h: 470, prof: (v) => round(v, 0.24, 0.05) * mix(1, 0.93, v), eye: 0.53, er: 74, gap: 80, mouth: 0.25 },
   turkey: { w: 330, h: 600, prof: (v) => (v < 0.34 ? sq2(1 - ((v - 0.34) / 0.40) ** 2) : v > 0.62 ? 0.78 * sq2(1 - ((v - 0.62) / 0.38) ** 2) ** 0.8 : mix(1, 0.78, (v - 0.34) / 0.28 * (v - 0.34) / 0.28 * (3 - 2 * (v - 0.34) / 0.28))), eye: 0.66, er: 74, gap: 78, mouth: 0.465 },
-  nugget: { w: 190, h: 300, prof: (v) => sq2(1 - ((v - 0.5) / 0.5) ** 2) * (1 + 0.05 * Math.sin(v * 22)), eye: 0.60, er: 48, gap: 52, mouth: 0.32 },
+  nugget: { w: 215, h: 500, prof: (v) => (v < 0.36 ? sq2(1 - ((v - 0.36) / 0.38) ** 2) : v < 0.80 ? mix(1, 0.40, ((v - 0.36) / 0.44) ** 2 * (3 - 2 * (v - 0.36) / 0.44)) : 0.40 + 0.05 * Math.sin((v - 0.8) * 16)) * (1 + 0.018 * Math.sin(v * 34)), eye: 0.46, er: 56, gap: 60, mouth: 0.28 }, // a drumstick: the chicken
   plate: { w: 300, h: 600, prof: (v) => sq2(1 - (2 * v - 1) ** 2), eye: 0.56, er: 68, gap: 74, mouth: 0.34 },
   wine: { w: 190, h: 830, prof: (v) => (v < 0.56 ? 1 : v < 0.72 ? mix(1, 0.32, (v - 0.56) / 0.16) : v < 0.95 ? 0.32 : 0.40), eye: 0.44, er: 64, gap: 70, mouth: 0.275, lash: 1 },
 });
@@ -25,8 +25,17 @@ Object.assign(LOOK.inside, {
     const q = [b.at(-1.3, 0.62), b.at(-0.90, 0.74), b.at(-0.45, 0.87), b.at(0, 0.68), b.at(0.45, 0.87), b.at(0.90, 0.74), b.at(1.3, 0.62), b.at(1.3, 1.3), b.at(-1.3, 1.3)]; G.beginPath(); G.moveTo(...q[0]); G.quadraticCurveTo(...q[1], ...q[2]); G.lineTo(...q[3]); G.lineTo(...q[4]); G.quadraticCurveTo(...q[5], ...q[6]); G.lineTo(...q[7]); G.lineTo(...q[8]); G.closePath(); G.fillStyle = '#fff'; G.fill(); line(LINE - 2);
   },
   turkey(b) { for (const [u, v] of [[-0.6, 0.30], [0.55, 0.22], [0.45, 0.88], [0.62, 0.52], [-0.72, 0.52]]) { const [x, y] = b.at(u, v); G.beginPath(); G.moveTo(x - 26, y); G.quadraticCurveTo(x, y + 14, x + 26, y - 2); line(9, '#8f480d'); } },
-  nugget(b) { for (let i = 0; i < 9; i++) { const [x, y] = b.at(-0.8 + 1.6 * rnd(i), 0.1 + 0.8 * rnd(i + 20)); oval(x, y, 8, 6); G.fillStyle = '#cc8424'; G.fill(); } },
-  plate(b) { const [x, y] = b.at(0, 0.5); oval(x, y, b.w * 0.86, b.h * 0.43, b.p.rot); line(14, '#e8403a'); oval(x, y, b.w * 0.76, b.h * 0.38, b.p.rot); line(7, '#1fa873'); },
+  nugget(b) {
+    for (const [u, v] of [[-0.68, 0.40], [0.66, 0.50], [0.10, 0.66], [-0.40, 0.62], [0.30, 0.76], [0.74, 0.30]]) { const [x, y] = b.at(u, v); G.beginPath(); G.arc(x, y, 15, 0.3, 2.9); line(8, '#a85f12'); }
+    wrap(b, 0.075, 0.205, '#fff'); pin(b, 0, 0.14, () => say('CHICKEN', 0, 18, 56, '#e8325a'));
+  },
+  plate(b) {
+    const [x, y] = b.at(0, 0.5), at = (k, a) => [x + b.w * k * Math.cos(a), y + b.h * 0.5 * k * Math.sin(a)];
+    oval(x, y, b.w * 0.97, b.h * 0.485); G.fillStyle = '#2fa873'; G.fill(); // a green rim with holly berries, then the white well
+    for (let i = 0; i < 18; i++) { const a = i * Math.PI / 9; oval(...at(0.875, a), 13, 13); G.fillStyle = i % 2 ? '#ffd84d' : '#e8403a'; G.fill(); line(5); }
+    oval(x, y, b.w * 0.76, b.h * 0.38); G.fillStyle = '#ffffff'; G.fill(); line(LINE - 2); oval(x, y, b.w * 0.70, b.h * 0.35); line(6, '#cdd8ec');
+    wrap(b, 0.075, 0.205, '#fffaf0'); pin(b, 0, 0.14, () => say('2nd PLATE', 0, 20, 68, '#e8325a'));
+  },
   wine(b) { wrap(b, 0.03, 0.19, '#fff1d0'); pin(b, 0, 0.105, () => say('WINE', 0, 28, 84, '#8c2350')); wrap(b, 0.84, 1.1, '#e7b25a'); },
   milk: LOOK.inside.milk,
 });
@@ -41,7 +50,15 @@ Object.assign(LOOK.over, {
     pin(b, 0, 0.115, () => { G.rotate(-0.04); box(-104, -40, 208, 84, 12, '#fffaf0', LINE - 3); say('TURKEY', 0, 25, 58, '#e8325a'); });
     if (!b.p.plain) { const [x, y] = b.at(0.26 + 0.11 * b.p.lx, KIND.turkey.mouth - 0.005); G.beginPath(); G.moveTo(x, y); G.lineTo(x + 92, y - 34); line(20); G.beginPath(); G.moveTo(x, y); G.lineTo(x + 90, y - 33); line(8, '#e9c48e'); } // a toothpick
   },
-  plate(b) { pin(b, 0, 0.955, () => { G.scale(1.12, 1.12); oval(-96, 6, 74, 40); G.fillStyle = '#2fae62'; G.fill(); line(LINE - 2); oval(98, 2, 78, 46, 0.2); G.fillStyle = '#c96a1b'; G.fill(); line(LINE - 2); G.beginPath(); G.moveTo(-104, 26); G.bezierCurveTo(-140, -70, -60, -60, -44, -96); G.bezierCurveTo(-20, -156, 40, -140, 46, -90); G.bezierCurveTo(100, -80, 120, -20, 88, 26); G.closePath(); G.fillStyle = '#fff3c9'; G.fill(); line(LINE - 1); G.beginPath(); G.moveTo(-40, -70); G.bezierCurveTo(-20, -110, 60, -110, 56, -62); G.bezierCurveTo(60, 10, 30, 0, 26, -34); G.bezierCurveTo(0, -20, -30, -20, -40, -70); G.closePath(); G.fillStyle = '#8f4310'; G.fill(); line(LINE - 5); }); pin(b, 0, 0.17, () => bowTie('#2b1c33', 0.72)); },
+  nugget(b) { pin(b, 0, 0.985, () => { box(-24, -104, 48, 116, 14, '#fff6e3', LINE - 1); for (const d of [-1, 1]) { oval(d * 28, -112, 35, 33); G.fillStyle = '#fff6e3'; G.fill(); line(LINE - 1); } box(-19, -112, 38, 40, 0, '#fff6e3', 0); const q = []; for (let i = 0; i <= 8; i++) q.push([-78 + i * 19.5, i % 2 ? 18 : -8]); q.push([70, 40], [-70, 40]); poly(q, '#f2b04a'); G.beginPath(); q.slice(0, 9).forEach((p, i) => (i ? G.lineTo(...p) : G.moveTo(...p))); line(LINE - 2); }); },
+  plate(b) { pin(b, 0, 0.90, () => { // the pile: turkey, peas, mash and gravy, a cranberry, and a fork already in it
+    G.save(); G.translate(150, -90); G.rotate(0.5); box(-11, -190, 22, 200, 10, '#dfe6f2', LINE - 4); box(-40, -250, 80, 74, 20, '#dfe6f2', LINE - 4); for (const d of [-30, 0, 30]) box(d - 9, -318, 18, 84, 8, '#dfe6f2', LINE - 5); G.restore();
+    for (const [x, y, r] of [[-120, -44, 0.2], [-168, -14, -0.1]]) { oval(x, y, 98, 44, r); G.fillStyle = '#fff0dc'; G.fill(); line(LINE - 2); G.beginPath(); G.ellipse(x, y, 82, 30, r, 3.3, 6.0); line(12, '#c96a1b'); }
+    G.beginPath(); G.moveTo(-120, 26); G.bezierCurveTo(-160, -80, -80, -90, -66, -128); G.bezierCurveTo(-34, -204, 62, -190, 74, -124); G.bezierCurveTo(140, -100, 150, -30, 118, 26); G.closePath(); G.fillStyle = '#fff3c9'; G.fill(); line(LINE);
+    G.beginPath(); G.moveTo(-64, -104); G.bezierCurveTo(-50, -176, 66, -176, 72, -100); G.bezierCurveTo(80, 0, 40, -6, 36, -56); G.bezierCurveTo(20, -78, 4, -78, -6, -40); G.bezierCurveTo(-20, -14, -60, -50, -64, -104); G.closePath(); G.fillStyle = '#8f4310'; G.fill(); line(LINE - 3);
+    for (const [x, y] of [[128, -34], [170, -38], [212, -20], [150, -4], [192, 4], [228, 14], [120, 12]]) { oval(x, y, 25, 25); G.fillStyle = '#5cc85a'; G.fill(); line(LINE - 4); }
+    for (const [x, y] of [[-40, 8], [6, 16], [52, 6]]) { oval(x, y, 24, 24); G.fillStyle = '#e8325a'; G.fill(); line(LINE - 4); }
+  }); },
 });
 const bowTie = (c, k = 1) => { G.save(); G.scale(k, k); for (const s of [-1, 1]) { G.beginPath(); G.moveTo(0, 0); G.quadraticCurveTo(s * 50, -62, s * 98, -46); G.quadraticCurveTo(s * 84, 0, s * 98, 46); G.quadraticCurveTo(s * 50, 62, 0, 0); G.closePath(); G.fillStyle = c; G.fill(); line(LINE - 1); } oval(0, 0, 24, 28); G.fillStyle = c; G.fill(); line(LINE - 1); G.restore(); };
 
@@ -83,11 +100,33 @@ function gift(x, y, k, lift = 0, tag = 'PIP', inside = null) {
 
 /** The Eggnog's string of lights and its snowy window, on every kitchen wall of a film that asks for them with `LIGHTS = true`. LOOK.set(name, t, 'bare') leaves them off. */
 globalThis.LIGHTS = false;
-const LIT = ['pip', 'green', 'gold', 'sack', 'pink', 'plum', 'red', 'noir', 'night', 'night2', 'tree', 'hush', 'stove', 'room', 'dream', 'sick'];
+const LIT = ['pip', 'green', 'gold', 'sack', 'pink', 'plum', 'red', 'noir', 'night', 'night2', 'tree', 'hush', 'stove', 'room', 'den', 'dream', 'sick'];
 const wallOnly = LOOK.set; LOOK.set = (name, t, q) => {
   wallOnly.call(LOOK, name, t, q === 'bare' ? undefined : q); if (!globalThis.LIGHTS || q === 'bare' || !LIT.includes(name)) return;
-  if (!PLAIN.includes(name)) { G.save(); G.beginPath(); G.rect(838, 228, 234, 294); G.clip(); G.fillStyle = '#131a4d'; G.fillRect(800, 200, 300, 360); for (let i = 0; i < 18; i++) { const u = (t * 0.22 + rnd(i)) % 1; oval(838 + 234 * rnd(i + 30) + 14 * Math.sin(t * 2 + i), 215 + 320 * u, 8, 8); G.fillStyle = '#fff'; G.fill(); } G.fillStyle = '#fff3d6'; G.fillRect(946, 200, 18, 360); G.fillRect(800, 372, 300, 18); G.restore(); }
+  if (!PLAIN.includes(name)) { G.save(); G.beginPath(); G.rect(838, 228, 234, 294); G.clip(); G.fillStyle = globalThis.DAY?.(t) && !name.startsWith('night') ? '#8fd0ff' : '#131a4d'; G.fillRect(800, 200, 300, 360); for (let i = 0; i < 18; i++) { const u = (t * 0.22 + rnd(i)) % 1; oval(838 + 234 * rnd(i + 30) + 14 * Math.sin(t * 2 + i), 215 + 320 * u, 8, 8); G.fillStyle = '#fff'; G.fill(); } G.fillStyle = '#fff3d6'; G.fillRect(946, 200, 18, 360); G.fillRect(800, 372, 300, 18); G.restore(); }
   const at = (i) => [-340 + i * 110, 250 + 70 * Math.sin((((i % 4) + 4) % 4) / 4 * Math.PI)];
   G.beginPath(); for (let i = 0; i <= 16; i++) G.lineTo(...at(i)); line(9);
   for (let i = 0; i <= 16; i++) { const [x, y] = at(i), on = (Math.floor(t * 3) + i) % 3, c = ['#ffd84d', '#ff5d73', '#5cc4ff'][i % 3]; if (on) { G.save(); G.globalAlpha = 0.28; oval(x, y + 32, 52, 56); G.fillStyle = c; G.fill(); G.restore(); } oval(x, y + 32, 20, 27); G.fillStyle = on ? c : '#5a3b6e'; G.fill(); line(7); }
 };
+/** The family, asleep in a row on the couch, Santa hats pulled down over their faces: nobody ever sees one. `up` wakes the last. */
+function sleepers(x, y, k, t, up = 0) {
+  G.save(); G.translate(x, y); G.scale(k, k);
+  box(-560, -330, 1120, 460, 90, '#1fa873', LINE + 4);
+  for (let i = 0; i < 3; i++) {
+    const [knit, trim, sock] = [['#5cc4ff', '#ffffff', '#ffd84d'], ['#ffd84d', '#e8403a', '#8fe04a'], ['#ff8fb8', '#ffffff', '#5cc4ff']][i], wake = i === 2 ? up : 0, b = 9 * Math.sin(t * 1.8 + i * 1.3);
+    G.save(); G.translate(-330 + i * 330, 0);
+    G.beginPath(); G.moveTo(-128, 110); G.bezierCurveTo(-150, -90 - b, -120, -210 - b, 0, -212 - b); G.bezierCurveTo(120, -210 - b, 150, -90 - b, 128, 110); G.closePath(); G.fillStyle = knit; G.fill(); line(LINE + 1);
+    G.beginPath(); for (let j = 0; j <= 8; j++) G.lineTo(-112 + j * 28, -74 - b + (j % 2 ? 22 : 0)); line(15, trim);
+    for (const d of [-1, 1]) { G.beginPath(); G.moveTo(d * 118, -110 - b); G.quadraticCurveTo(d * 158, 20, d * 46, 36 - b); line(66); G.beginPath(); G.moveTo(d * 118, -110 - b); G.quadraticCurveTo(d * 158, 20, d * 46, 36 - b); line(44, knit); oval(d * 34, 38 - b, 34, 30); G.fillStyle = '#fff'; G.fill(); line(LINE - 2); }
+    G.save(); G.translate(0, -214 - b); G.rotate([0.20, -0.17, 0.14][i] * (1 - wake) + 0.02 * Math.sin(t * 1.8 + i)); G.translate(0, -34 * wake);
+    G.beginPath(); G.moveTo(-104, -40); G.bezierCurveTo(-112, -190, -40, -236, 40, -232); G.bezierCurveTo(120, -226, 176, -170, 170, -92); G.bezierCurveTo(150, -128, 128, -140, 106, -138); G.bezierCurveTo(108, -100, 106, -70, 104, -40); G.closePath(); G.fillStyle = '#e8403a'; G.fill(); line(LINE + 1); oval(170, -78, 34, 34); G.fillStyle = '#fff'; G.fill(); line(LINE - 2);
+    box(-122, -64, 244, 72, 36, '#fff', LINE); G.restore();
+    G.restore();
+  }
+  box(-560, 60, 1120, 170, 50, '#26c287', LINE + 4);
+  for (let i = 0; i < 3; i++) for (const d of [-1, 1]) { // knees over the edge, feet on the floor
+    const sock = ['#ffd84d', '#8fe04a', '#5cc4ff'][i], tw = i === 2 && d > 0 ? up * 0.10 * Math.sin(t * 24) : 0; G.save(); G.translate(-330 + i * 330 + d * 62, 66); G.rotate(-d * 0.06 + tw);
+    G.beginPath(); G.ellipse(d * 26, 316, 66, 36, 0, 0, 7); G.fillStyle = sock; G.fill(); line(LINE); box(-34, 200, 68, 110, 20, sock, LINE); box(-37, 206, 74, 30, 8, '#fff', LINE - 4); box(-50, -30, 100, 244, 44, '#3b4fa0', LINE); G.restore();
+  }
+  G.restore();
+}

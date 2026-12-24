@@ -7,7 +7,7 @@ ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved 
 globalThis.LIGHTS = true;
 
 Object.assign(WALL, { tree: ['#1f7a5a', '#1a6b4e', '#0f4735'], frost: ['#bfe6ff', '#aedcfa', '#7fb8e0'], box: ['#2b1c33', '#2b1c33', '#120c22'], sand: ['#ffd9a0', '#ffcf8a', '#c97b3a'] });
-PLAIN.push('tree', 'frost', 'box', 'sand');
+PLAIN.push('tree', 'frost', 'box', 'sand', 'den'); WALL.den = ['#8a2f49', '#7c2740', '#4a1830']; // the same room Who Drugged the Family? opens in
 const pearlsToo = LOOK.over.pearl; LOOK.over.pearl = (b, t) => { pearlsToo(b, t); if (b.p.ribbon) pin(b, 0.30, 0.93, () => { G.rotate(0.3); bowTie('#e8403a', 0.95); }); };
 /** Pip, dressed as something nobody wants. */
 const bandOnly = LOOK.over.pip; LOOK.over.pip = (b, t) => {
@@ -178,10 +178,8 @@ const LIST = [
   }],
   ['drugged', () => L(32) - 0.28, function theFamily(t, q, s) { // the lights are on, and nobody is home
     const l = L(32), e = over(32);
-    camera(1.0, 540, 880, () => { LOOK.set('night', t); poly([[620, 260], [1010, 260], [1010, 1130], [620, 1130]], '#ffe9a8'); G.beginPath(); G.rect(620, 260, 390, 870); line(LINE + 6); feet(815, 1010, t);
-      place(300, 1270, 0.98, () => actor('bruno', t, [[s, { ...PIP, lx: 0.9, lid: 0 }], [l, { lx: 0, sq: 0.15, mw: 1.45, loud: 1.45, bh: 1, ba: 0.5, lh: [-0.88, 0.85], rh: [0.88, 0.85] }], [e + 0.2, { lx: 0.9, sq: 0 }], [e + 1.0, { lx: 0 }], [e + 1.5, { lx: 0.9 }]])); });
+    camera(1.0, 540, 880, () => { LOOK.set('den', t); sleepers(690, 900, 0.72, t); for (let i = 0; i < 3; i++) { const u = (t * 0.4 + i / 3) % 1; say('Z', 760 + 50 * i + 24 * Math.sin(u * 6), 540 - 300 * u, 56 + 70 * u, '#fff', 'Lilita', 26); }
+      place(200, 1400, 0.74, () => actor('bruno', t, [[s, { ...PIP, lx: 0.9, lid: 0 }], [l, { lx: 0, sq: 0.15, mw: 1.45, loud: 1.45, bh: 1, ba: 0.5, lh: [-0.88, 0.85], rh: [0.88, 0.85] }], [e + 0.2, { lx: 0.9, sq: 0 }], [e + 1.0, { lx: 0 }], [e + 1.5, { lx: 0.9 }]])); });
   }],
 ];
-/** Six socks over the end of a couch. */
-function feet(x, y, t) { box(x - 190, y - 60, 380, 180, 40, '#e8403a', LINE + 2); for (let i = 0; i < 6; i++) { const fx = x - 155 + i * 62, a = 0.14 * (i % 2 ? 1 : -1) + 0.02 * Math.sin(t * 2 + i), c = ['#5cc4ff', '#5cc4ff', '#8fe04a', '#8fe04a', '#ff8fb8', '#ff8fb8'][i]; G.save(); G.translate(fx, y - 40); G.rotate(a); G.beginPath(); G.roundRect(-27, -140, 54, 150, [27, 27, 6, 6]); G.fillStyle = c; G.fill(); line(LINE - 3); box(-27, -30, 54, 24, 0, '#fff', LINE - 5); G.restore(); } for (let i = 0; i < 3; i++) { const u = (t * 0.5 + i * 0.33) % 1; say('Z', x - 90 + i * 70 + 20 * Math.sin(u * 6), y - 240 - 300 * u, 60 + 60 * u, '#fff', 'Lilita', 24); } }
 roll(LIST);

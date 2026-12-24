@@ -217,15 +217,15 @@
  },
  {
   "who": "pip",
-  "say": "Nobody.",
-  "heat": 0.4,
-  "wpm": 110,
-  "db": -3.0,
+  "say": "I could be the chef.",
+  "heat": 0.6,
+  "wpm": 120,
+  "db": -1.0,
   "gap": 0.5
  },
  {
   "who": "milk",
-  "say": "Honey, no.",
+  "say": "Honey. You're the egg.",
   "heat": 0.5,
   "wpm": 130,
   "db": 0.0,
@@ -233,7 +233,7 @@
  },
  {
   "who": "turkey",
-  "say": "You're making me a sandwich?",
+  "say": "You're putting me in a sandwich?",
   "heat": 0.5,
   "wpm": 145,
   "db": 0.0,

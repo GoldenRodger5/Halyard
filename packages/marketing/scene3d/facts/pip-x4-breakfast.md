@@ -8,4 +8,4 @@
 
 https://randolph.ces.ncsu.edu/2023/01/looking-for-a-substitute-for-eggs-in-cooking-or-baking and
 https://health.clevelandclinic.org/egg-substitutes, read December 24, 2026.
-The pages talk about cakes, muffins, brownies and cookies. The film makes pancakes, so say "pancakes and muffins", never "any recipe".
+The pages talk about cakes, muffins, brownies and cookies. The film makes pancakes, so the caption says "pancakes and muffins", never "any recipe".

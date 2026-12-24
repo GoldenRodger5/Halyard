@@ -28,7 +28,7 @@ pictures is linked in project memory; the drawings live in
 
 - The Eggnog: Bourbon, Eggnog. It's Always the Egg: Flour, Butter.
 - The Regift: Fruitcake (`cake`, wears a cape). Who Drugged the Family?: Turkey, a
-  Nugget, Second Plate, Wine. Breakfast: Applesauce (`sauce`, "I used to be an apple").
+  Chicken (a drumstick, key `nugget`), Second Plate, Wine. Breakfast: Applesauce (`sauce`, "I used to be an apple").
 - Garlic: Garlic. Sink or Float: Gus (old egg, moustache). The Banana: Banana,
   Avocado (`rock`), Peach. The Chili: Chili, Water, Shishito. The Morning After:
   Pizza, Staph (purple). Fridge or Counter: Hank (`yank`), Nigel (`brit`), names

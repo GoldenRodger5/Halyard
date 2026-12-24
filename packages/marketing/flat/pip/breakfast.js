@@ -4,14 +4,14 @@
  */
 /* global ZOOM:writable, PACE:writable, LEAD:writable, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, spring, L, over, part, box, say, place, pin, wrap, note, rays, confetti, drops, cook, ladle, gift, count, inFist, PIP, HIP, FRONT, roll */
 ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
-globalThis.LIGHTS = true;
+globalThis.LIGHTS = true; globalThis.DAY = (t) => t < L(29) - 0.8; // a snowy morning, until the phone buzzes that night
 
 Object.assign(WALL, { dream: ['#ffb84d', '#ffa62b', '#e07a12'], shelf: ['#3a3f7a', '#32376c', '#1d2150'] });
 PLAIN.push('dream', 'shelf');
 // Applesauce: a jar, and what is left of an apple. `low` is how much of him has gone in the bowl
 Object.assign(KIND, { sauce: { w: 235, h: 520, prof: (v) => (v < 0.06 ? mix(0.90, 1, v / 0.06) : v < 0.80 ? 1 : v < 0.88 ? mix(1, 0.80, (v - 0.80) / 0.08) : 0.80), eye: 0.60, er: 66, gap: 70, mouth: 0.40 } });
 Object.assign(SKIN, { sauce: ['#f0cf7a', '#d3a848', '#fff1c4'] });
-LOOK.inside.sauce = (b) => { wrap(b, 0.80 - 0.42 * (b.p.low || 0), 1.2, '#dff1f7'); wrap(b, 0.06, 0.26, '#fff'); pin(b, 0, 0.15, () => say('SAUCE', 0, 20, 74, '#e23b50')); };
+LOOK.inside.sauce = (b) => { wrap(b, 0.80 - 0.42 * (b.p.low || 0), 1.2, '#dff1f7'); wrap(b, 0.06, 0.26, '#fff'); pin(b, 0, 0.15, () => say('APPLESAUCE', 0, 16, 60, '#e23b50')); };
 LOOK.over.sauce = (b) => { if (!b.p.open) wrap(b, 0.89, 1.2, '#e23b50'); };
 
 const card = (x, y, k, rows, a = -0.04, turn = 1) => { G.save(); G.translate(x, y); G.rotate(a); G.scale(k * turn, k); const h = rows.length * 130 + 80; box(-330, -h / 2 + 14, 680, h, 16, INK, 0); box(-340, -h / 2, 680, h, 16, '#fffaf0', LINE); rows.forEach(([w, c, z], i) => say(w, 0, -h / 2 + 135 + i * 130, z || 116, c || INK, 'Caveat')); G.restore(); };
@@ -112,7 +112,7 @@ const LIST = [
     const l = L(20), m = part(20), a = snap(t - m(0.10)), b = snap(t - m(0.55)), c = snap(t - m(0.72));
     camera(1.0, 540, 890, () => { LOOK.set('green', t); place(540, 1330, 0.80, () => actor('milk', t, [[l - 0.3, { x: 540, ...FRONT, lid: 0.45, ...HIP }], [m(0.1), { lh: [-1.3, 0.6], lg: 'open', lx: -0.5, ly: -0.4 }], [m(0.72), { rh: [1.3, 0.6], rg: 'open', lx: 0.5 }]])); });
     G.save(); G.translate(540, 470); box(-440, -200, 880, 400, 34, '#fffaf0', LINE + 1); G.restore();
-    if (a > 0.02) { cup(270, 470, 0.92 * a); say('applesauce', 285, 640, 78 * a, INK, 'Caveat'); } if (b > 0.02) say('=', 595, 510, 190 * b, '#e8325a'); if (c > 0.02) { plainEgg(800, 460, 0.86 * c); say('1 egg', 800, 640, 84 * c, INK, 'Caveat'); }
+    if (a > 0.02) { cup(270, 470, 0.92 * a); say('applesauce', 285, 640, 78 * a, INK, 'Caveat'); } if (b > 0.02) say('=', 640, 540, 190 * b, '#e8325a'); if (c > 0.02) { plainEgg(845, 460, 0.86 * c); say('1 egg', 845, 640, 84 * c, INK, 'Caveat'); }
   }],
   ['works', () => L(21) - 0.10, function itJustWorks(t) {
     const l = L(21);
@@ -120,7 +120,7 @@ const LIST = [
   }],
   ['apart', () => L(22) - 0.30, function fellApart(t, q) {
     const l = L(22), m = part(22);
-    camera(1.10 + 0.10 * q, 540, 890, () => { LOOK.set('shelf', t); actor('sauce', t, [[l - 0.3, { ...JAR }], [l, { ly: 0.5 }], [m(0.45), { ly: 0, lid: 0.35, smile: 0.5, lh: [-0.80, 0.46], rh: [0.80, 0.46] }]]); });
+    camera(1.10 + 0.10 * q, 540, 890, () => { LOOK.set('shelf', t); actor('sauce', t, [[l - 0.3, { ...JAR }], [l, { ly: 0.5 }], [m(0.45), { ly: 0, lid: 0.35, smile: 0.5, lh: [-1.08, 0.42], rh: [1.08, 0.42] }]]); });
   }],
   ['getin', () => L(23) - 0.16, function getInTheBowl(t, q, s) { // a quarter of him goes in
     const l = L(23), e = over(23), tip = ease(t, e - 0.15, e + 0.25);
