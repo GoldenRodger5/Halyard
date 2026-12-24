@@ -1,11 +1,12 @@
 # Drawing, voices, timing, sound
 
-Everything here was learned on the first 18 films. Paths are from `packages/marketing`.
+Everything here was learned on the first 21 films. Paths are from `packages/marketing`.
 
 ## Read these before you draw
 
 - `flat/pip/breakfast.js`, the newest approved film. Whatever you need has probably been drawn: a fridge, a phone, a stove, a dinner table, a gift, a chart. Search the folder before drawing a prop.
 - `flat/pip/props.js`: the regulars and shared shapes. `flat/pip/xmas.js`: the big hand, the spoon, the sleeping family, the Christmas guests.
+- `flat/pip/forty.js`, made from this skill alone: a guest who isn't a jar (handles, an open top, something inside), a calendar, a cut-open pot, tubs in a fridge.
 - `python3 $PIP who NAME` says which file draws somebody. A guest from another film's file has to be copied into yours.
 
 ## A scene
@@ -49,18 +50,22 @@ Start poses from `PIP` (an egg on legs), `FRONT` (somebody without legs), `HIP` 
 - `xmas.js` already has `round`, `bowTie`, `gift`, `count`. Give yours other names.
 - `LIGHTS` (Christmas) comes down after January 6. `DAY = (t) => ...` makes the window daytime.
 - Something that comes out of a box is clipped to the opening.
+- Shut lids on a red body look like holes. Give the eyelids a darker shade of the body, with a line under them.
+- `LOOK.set('sack', t)` paints a yellow board on the counter. Use another wall if nothing is standing on it.
+- A hand behind somebody else's body reads as a third hand. Move it out, or down.
+- Sal always wears his party hat: `partyHat` in `eggnog.js`. Copy the line with him.
 
 ## Words and time
 
 `lines.json`, one entry a line: `who`, `say`, `heat` (0.4 calm, 0.6 talk, 1.05 shouting), `wpm` (120 sad, 150 dry, 195 panic), `db` (+3 shout, -2 aside), `gap` (silence before it: 0.05 interrupts, 0.3 is a turn, 0.6 is a held beat).
 
-A flat film has the same three numbers everywhere. Put a quiet line beside every shout. The film adds a little air to every gap by itself (`calm=True`), so don't add it twice.
+A flat film has the same three numbers everywhere. Put a quiet line beside every shout. The film adds a little air to every gap by itself (`calm=True`), so don't add it twice. The same air means a `gap` of 0.05 won't really cut anybody off, and the check says there are no interruptions. That is fine for this show.
 
 ## Voices
 
 - `make.py` records what's missing. To redo some: delete the wavs, change `heat` or `wpm` or the words (the same words come out the same), run it again. Two recorders at once at most: 5 GB each.
 - It fails on one-word lines ("What?"), so give it three words. "Cook" can come out rude, "Staph" as "Steph" (record "staff"). It sometimes adds "um" at the front: record again.
-- Read the "heard" column. Words under 0.92 right need another take.
+- Read the "heard" column word by word, then `OUT/packet/heard.txt` for the finished film. Under 0.92 right needs another take, and so does **anything that could be heard as swearing**, whatever it scored: "start a family" and "forty what" both did. Change the words if a second take does it again.
 - Never speed up, slow down much or shift the pitch of a finished voice.
 
 **A new voice.** Add the id to `scene3d/voices/cast.json`: a Kokoro voice, a pitch near 1.0, and `"tired"` or `"smooth"` if they are never worked up. Pick one that no regular has, far in pitch from whoever they argue with. Then `$P scene3d/voices/make_refs.py ~/.halyard-models/kokoro-v1.0.onnx ~/.halyard-models/voices-v1.0.bin ID`, and put the first two entries in `scene3d/shows/pip.json` too.
@@ -68,6 +73,15 @@ A flat film has the same three numbers everywhere. Put a quiet line beside every
 ## Song
 
 One finished recording a film, real sounds only where the thing is seen, nothing made in code, **no plucked strings** (guitar, harp, pizzicato). `pip.py status` lists the free ones; `$P $PIP song ID` brings one in. In `toon_NAME.py` the song plays under the talk and stops dead for a joke, a sad line and the fact. For a song that isn't on the shelf, read its licence page first (CC0 only), then add it to `scene3d/music/shelf.json`.
+
+## Sound effects
+
+The owner asked where they had gone: they were there, too quiet or under a voice. So:
+
+- Put each one in a gap, where its action is seen. `real.at(t, 'splash', db, skip=0.4, until=on[8] - 0.05)`: `skip` starts later in the recording, `until` fades it out before the next line.
+- Then `cd scene3d && .venv/bin/python effects.py toon_NAME`. Aim for -7 to 0 dB against the voices. If it prints UNDER, move it.
+- Four to nine in a film. The recordings are in `scene3d/real/fx`. `phone-buzz` needs `skip=0.40`; `fridge-door` needs `skip=1.15` and slams at 4.4 s; the loud part of `gasp` is 0.35 s in.
+- A new one is a CC0 recording of the real thing, with its page written in `real/sources.json`. Nothing made in code.
 
 ## Checks
 

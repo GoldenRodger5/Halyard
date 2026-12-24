@@ -1,5 +1,5 @@
 /**
- * TITLE, in the bold cartoon. ONE SENTENCE: what Pip wants, and what goes wrong.
+ * EPISODE_TITLE, in the bold cartoon. ONE SENTENCE: what Pip wants, and what goes wrong.
  * Needs props.js and xmas.js. Words and silences are in scene3d/toon_NAME.lines.json, facts in facts/pip-NAME.md.
  */
 /* global ZOOM:writable, PACE:writable, LEAD:writable, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, actor, camera, clamp, ease, mix, rnd, snap, spring, L, over, part, box, say, place, pin, wrap, note, rays, confetti, drops, cook, ladle, inFist, PIP, HIP, FRONT, roll */

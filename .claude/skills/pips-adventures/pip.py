@@ -4,7 +4,7 @@
     python pip.py status                              where the story is, what is owed, what is resting, which songs are free
     python pip.py story [DAY]                         every episode in a few lines, or one with all its words
     python pip.py who gus                             one character: where they've been, their voice, and the file that draws them
-    python pip.py new 19 forty "Dinner for Forty" --guest pot      start the files of an episode
+    python pip.py new 22 forty "Dinner for Forty" --guest pot      start the files of an episode
     python pip.py check forty                         the rules a computer can check
     python pip.py song beach                          bring a free song in from the music shelf, licence and all
     python pip.py pack forty FILM.mp4 FOLDER --cover 1.2           the folder that gets posted
@@ -88,7 +88,15 @@ def status(_):
         print(f"{e['day']:>3}  {e['date']}  {e['title']:<28} {e['status']}")
     print(f"\nThe last one ends on: {last['ends_on']}\n\nOwed to viewers")
     for t in series['threads']:
-        print(f"  by {t['by']:<9} {t['what']} -> {t['do']}")
+        due = re.fullmatch(r'day (\d+)', t['by'])
+        print(f"  {'LATE, ' if due and int(due[1]) <= last['day'] else ''}by {t['by']:<9} {t['what']} -> {t['do']}")
+    print('\nWho is changing (one step at a time, and it sticks)')
+    for a in series['arcs']:
+        done = [s for s in a['steps'] if s['day'] and s['day'] <= last['day']]
+        then = next((s for s in a['steps'] if s not in done), None)
+        print(f"  {CAST[a['id']]['name']}: {a['goes']}\n    now   {done[-1]['what'] + ' (day ' + str(done[-1]['day']) + ')' if done else 'not started'}")
+        if then:
+            print(f"    next  {then['what']} ({'day ' + str(then['day']) if then['day'] else 'season ' + str(then['season'])})")
     print('\nJokes, and when they were last used')
     for j in series['running_jokes']:
         print(f"  {j['joke']:<44} day {j['used'][-1]:<3} {j['rule']}")
@@ -116,6 +124,9 @@ def who(o):
     for k, v in c.items():
         if v:
             print(f'{k:<8} {v}')
+    for a in series['arcs']:
+        if a['id'] == c['id']:
+            print('story   ', a['goes'], *(f"\n  {'day ' + str(s['day']) if s['day'] else 'season ' + str(s['season'])}: {s['what']}" for s in a['steps']))
     print('speaks in', heard(c['id']), '\ndrawn in ', drawn_in(c['id']) or 'one of the scene files', '\nvoice    packages/marketing/scene3d/voices/' + c['id'] + '.wav')
 
 
@@ -132,7 +143,7 @@ def new(o):
         s = open(os.path.join(HERE, 'starter', f), encoding='utf-8').read()
         if f == 'scene.js' and o.guest in CAST:  # somebody who has been here before is copied from their own film
             s = re.sub(r"// w and h are.*?(?=\nconst STAND = )", f"// {CAST[o.guest]['name']} is drawn in {drawn_in(o.guest)}. If that isn't rig.js, props.js or xmas.js, copy the KIND, SKIN and LOOK lines here.\n", s, flags=re.S)
-        for a, b in (("'GUEST'", f"'{o.guest}'"), ('"GUEST"', f'"{o.guest}"'), ('{ GUEST:', '{ ' + o.guest + ':'), ('.GUEST', '.' + o.guest), ('TITLE = \'TITLE\'', 'TITLE = ' + repr(o.title)), ('TITLE', o.title), ('NAME', o.name), ('Day DAY', f'Day {o.day}'), ('WEEKDAY, DATE', f'{date:%A, %B} {date.day}')):
+        for a, b in (("'GUEST'", f"'{o.guest}'"), ('"GUEST"', f'"{o.guest}"'), ('{ GUEST:', '{ ' + o.guest + ':'), ('.GUEST', '.' + o.guest), ("'EPISODE_TITLE'", repr(o.title)), ('EPISODE_TITLE', o.title), ('NAME', o.name), ('Day DAY', f'Day {o.day}'), ('WEEKDAY, DATE', f'{date:%A, %B} {date.day}')):
             s = s.replace(a, b)
         open(to, 'w', encoding='utf-8').write(s)
         print(os.path.relpath(to))
@@ -181,9 +192,9 @@ def check(o):
     say(all(k in scene for k in ('ZOOM = 0.86', 'PACE = 0.62', 'LEAD = 0.22')), "the approved Onion's pace and distance", 'set ZOOM = 0.86; PACE = 0.62; LEAD = 0.22')
     say('LIGHTS = true' not in scene or e['date'][5:] <= '01-06' or e['date'][5:] >= '12-01', 'no Christmas lights out of season', 'the Christmas lights are still up')
     left = [w for w in ('LABEL', 'THE FACT', 'ONE SENTENCE', 'in words you could repeat', 'PASTE THE ADDRESS', "'SONG'") if w in scene + episode + json.dumps(said) + read(os.path.join(WORDS, 'facts', f"pip-{e['drawing']}.md"))]
-    say(not left, 'nothing is left over from the starter', f'still from the starter: {left}')
-    m = re.search(r"^SHOW, FACTS = '\w+', '(.+?)'|^FACTS = '(.+?)'", episode, re.M)
-    say(m and 'https://' in read(os.path.join(WORDS, m[1] or m[2])), 'the facts file has a source', 'no source in the facts file, or FACTS is not set')
+    say(not left, 'nothing is left over from the starter', f'still from the starter: {left}. The words clear in step 3, the drawing and the song in step 4', bool(set(left) & {'THE FACT', 'in words you could repeat', 'PASTE THE ADDRESS'}))
+    m = re.search(r"facts/[\w-]+\.md", episode)
+    say(m and 'https://' in read(os.path.join(WORDS, m[0])), 'the facts file has a source', 'no web address in the facts file, or the episode file does not name it')
     clash = [(s, d) for s, d in songs().items() if here in d and len(d) > 1]
     say(not clash, 'its song is its own', f'song already used: {clash}', False)
     print(f"\n{bad} to fix. A computer can't tell whether it's funny: read it aloud, then go through `rules` in series.json.")

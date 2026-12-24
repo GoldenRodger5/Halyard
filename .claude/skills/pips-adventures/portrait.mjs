@@ -15,11 +15,11 @@ const lines = JSON.parse(readFileSync(path.join(films, `scene3d/toon_${scene}.li
 await page.evaluate((T) => { window.T = T; }, { lines, caps: [], notes: [], end: lines.length * 2 + 2, shots: {}, old: [0], new: [0] });
 for (const f of ['rig', 'cartoon', 'props', 'xmas', scene]) await page.addScriptTag({ path: path.join(films, `flat/pip/${f}.js`) });
 await page.evaluate(() => Promise.all(['Lilita', 'Caveat'].map((f) => document.fonts.load(`40px ${f}`))));
-/* global G, actor, count */
+/* global G, actor, cook, count */
 const url = await page.evaluate((who) => {
   G.setTransform(1, 0, 0, 1, 0, 0); G.clearRect(0, 0, 1080, 1920);
   const pose = [[0, { x: 540, y: 1200, lid: 0.25, smile: 0.5, rh: [1.25, 0.6], lh: [-1.2, 0.25] }]];
-  if (who === 'cake') count(1.95, pose); else actor(who, 1.95, pose);
+  if (who === 'hand') cook(560, 900, -0.1, 1, 'open', { long: 330 }); else if (who === 'cake') count(1.95, pose); else actor(who, 1.95, pose);
   return document.querySelector('canvas').toDataURL('image/png');
 }, id);
 writeFileSync(out, Buffer.from(url.split(',')[1], 'base64'));

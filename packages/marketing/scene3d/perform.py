@@ -43,8 +43,18 @@ RATE = 48000
 NUMBERS = {'1': 'one', '3': 'three', '5': 'five', '12': 'twelve', '335': 'three thirty five', '365': 'three sixty five', '4': 'four', '4-5': 'four to five', '1st': 'first'}
 
 
+ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
+TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split()
+
+
+def spoken(n):
+    """40 -> forty: the checker writes digits where the actor said words"""
+    return ONES[n] if n < 20 else ' '.join([TENS[n // 10 - 2]] + ([ONES[n % 10]] if n % 10 else [])) if n < 100 else str(n)
+
+
 def plain(s):
-    s = ' '.join(NUMBERS.get(w.strip('.,!?'), w) for w in s.lower().replace('-', ' ').split())
+    words = [w.strip('.,!?') for w in s.lower().replace('-', ' ').split()]
+    s = ' '.join(NUMBERS.get(w) or (spoken(int(w)) if w.isdecimal() else w) for w in words)
     return re.sub(r"[^a-z ]", '', s).split()
 
 

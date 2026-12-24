@@ -21,22 +21,24 @@ The owner is Isaac. **Breakfast** ("this was great") and **The Onion** ("perfect
 
 Films are in `packages/marketing`: pictures in `flat/pip/`, words and sound in `scene3d/`. Run commands from `packages/marketing`, with `PIP=../../.claude/skills/pips-adventures/pip.py` and `P=scene3d/.venv/bin/python`.
 
-**1. Catch up.** `python3 $PIP status`, then `python3 $PIP story DAY` for the last three. You now know how the last one ended, what's owed to viewers, which jokes are resting, and what's planned next. A plan is an idea, not an order: improve it.
+**1. Catch up.** `python3 $PIP status`, then `python3 $PIP story DAY` for the last three. You now know how the last one ended, what's owed to viewers (LATE means it should have been paid), who is changing, which jokes are resting, and what's planned next. A plan is an idea, not an order: improve it.
 
-**2. Answer the questions, before any line.** `python3 $PIP new 19 forty "Dinner for Forty" --guest pot` starts the files. Then fill in the new record in `series.json`:
+**2. Answer the questions, before any line.** `python3 $PIP new 22 forty "Dinner for Forty" --guest pot` starts the files. Then fill in the new record in `series.json`:
 
 - What does Pip want? What goes wrong? What turns it?
 - What is the one fact, and why is it true? Open the source now and quote it in `facts/pip-NAME.md`. If the fact can be cut and the story still works, start again.
 - Where does it leave Pip: nearer to being the chef, or further away?
 - What sad or vain thing does the guest want? The guest carries the middle.
 - Two double meanings, each true both ways.
+- Whose story moves, besides Pip's? At most one step for one of them, from `arcs` in `series.json`. Many episodes move nobody.
 - What does it end on? That is tomorrow's first line.
+- Does the plan make sense in its own calendar? (The dinner is ten days away, so why cook tonight?)
 
 Then say in one sentence why a stranger would send it to a friend. If you can't, change the story, not the jokes.
 
-**3. Write 28 to 35 lines** in `toon_NAME.lines.json`. Rules below. Read them aloud. `python3 $PIP check NAME` until it's clean.
+**3. Write 28 to 35 lines** in `toon_NAME.lines.json`. Rules below. Read them aloud. Thirty-two lines with calm gaps come out near 75 seconds, so cut a line for every 2.3 seconds over. Then run `python3 $PIP check NAME`: only the drawing, the song and the leftovers of the starter film may still be on its list.
 
-**4. Draw it silent.** Voices are slow and pictures are quick, so get the pictures right first.
+**4. Pick the song, then draw it silent.** `python3 $PIP status` lists the free songs, `$P $PIP song ID` brings one in. Voices are slow and pictures are quick, so get the pictures right before recording. `check NAME` is clean at the end of this step.
 
 ```
 $P flat/pip/make.py NAME toon_NAME OUT --draft --stills 1,4,8,12,16,20,24,30     one picture a scene, on one sheet
@@ -45,13 +47,13 @@ $P flat/pip/make.py NAME toon_NAME OUT --draft                                  
 
 Look at every still at full size at least once. Expect three rounds. **Go through the picture rules below with the sheet open**, one at a time.
 
-**5. Record** (free, on this machine, about 45 seconds a line): `make.py` without `--draft` records whatever is missing into `OUT/voice`. Check the words it heard and redo the wrong ones: `making.md`, "Voices". Keep the folder of recordings, because one line can then be changed alone.
+**5. Record** (free, on this machine: 1 to 3 minutes a line without a graphics card, so run it three or four lines at a time or in the background): `make.py` without `--draft` records whatever is missing into `OUT/voice`. **Read every line it heard, not only the scores**: a rude word can score well. Redo the wrong ones: `making.md`, "Voices". Keep the folder of recordings, because one line can then be changed alone.
 
 **6. Make it and check it.** `$P flat/pip/make.py NAME toon_NAME OUT`. Fix every FAIL. Then look at `OUT/packet/sheet-*.jpg` as three people: a stranger with the sound off, a cook, and Isaac. Write down one complaint from each and fix it. If you can start a separate run that hasn't seen your work, give it the packet folder and nothing else.
 
 **7. Pack it.** `python3 $PIP pack NAME OUT/film.mp4 FOLDER --cover SECONDS` after writing `facts/pip-NAME.caption.txt`. The cover is the moment that asks a question with no sound.
 
-**8. Write down what happened.** Update the record in `series.json`: how it really ends, its double meanings and jokes, and `status`. Add new characters to `cast`, days to `running_jokes`, and anything left open to `threads`. Then make the guide page again (last section).
+**8. Write down what happened.** If somebody took a step, make sure `arcs` says so with the day, and that their `next` step still follows. Update the record in `series.json`: how it really ends, its double meanings and jokes, and `status`. Add new characters to `cast`, days to `running_jokes`, and anything left open to `threads`. Then make the guide page again (last section).
 
 **Isaac watches every film before it is posted or queued. Never post, queue or spend anything without his yes.** Say plainly that nobody has listened to it, only a speech checker.
 
@@ -66,6 +68,16 @@ Look at every still at full size at least once. Expect three rounds. **Go throug
 - **Double meanings** are the owner's favorite joke: dating, aging, jobs, roommates. For adults and late teens, never crude, and nothing that could be read as a joke about race, in words, colors or costume.
 - **Endings.** Pip's next problem walks in. "Absolutely not." has ended nearly every one, so about one in four should end another way.
 - Name eggs and germs. Other foods go by their food. Pip is never he or she. "Honey" is only Milk's. The narrator doesn't exist.
+
+## The others grow too
+
+The owner wants this to run for seasons, with side characters who change as well. `arcs` in `series.json` has where each one is going and every step so far; `pip.py who bruno` prints one.
+
+- Pip leads every episode. A side character's step is the turn or the last quiet moment, never a second plot.
+- A step sticks. Bruno opened the door on day 9, so he can still panic, but now he does things while panicking.
+- Somebody who has never seen Pip must still get the whole joke. Somebody who has seen them all gets a second one.
+- Best is when the food fact makes the step happen: Garlic lets go because the sauce needs him.
+- Leave the slow things unsaid. Pearl and Bruno never talk about it in season one.
 
 ## Picture rules
 
@@ -83,7 +95,7 @@ These are the owner's own notes, in the order he gave them. Each one has come ba
 
 ## The page people read
 
-One page, made from `series.json`: `python3 $PIP page FOLDER --covers READY --cast PORTRAITS` (Pillow needed). `READY` is the folder of packed episodes and `PORTRAITS` holds one transparent picture per character id; `portrait.mjs` makes a new one. On Claude, publish `FOLDER` over the existing guide page. Elsewhere, open `index.html`.
+One page, made from `series.json`: `python3 $PIP page FOLDER --covers READY --cast PORTRAITS` (Pillow needed). `READY` is the folder of packed episodes and `PORTRAITS` holds one transparent picture per character id; `portrait.mjs` makes a new one. On Claude, publish `FOLDER` over the existing guide page (keep it inside the home folder, not `/tmp`, which is refused). Elsewhere, open `index.html`.
 
 ## A new machine
 

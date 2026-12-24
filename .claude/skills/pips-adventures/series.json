@@ -1,5 +1,5 @@
 {
- "about": "The one source for Pip's Adventures. The guide page is made from this file with `pip.py page`, so change it here and never on the page. Who speaks in which episode is read from the scripts, so it isn't kept here.",
+ "about": "The one source for Pip's Adventures. The guide page is made from this file with `pip.py page`, so change it here and never on the page. Who speaks in which episode is read from the scripts, so it isn't kept here. Days were renumbered on December 24, 2026, when three new episodes went in as days 8 to 10.",
  "updated": "2026-12-24",
  "promise": "An egg wants to be the chef in a kitchen where eggs get eaten.",
  "why_care": "Everybody has wanted a job from people who saw them as something else. Pip's whole life is that, with real danger, and every way out is a true thing about food.",
@@ -8,10 +8,10 @@
    "n": 1,
    "name": "Still an Egg",
    "state": "proposed",
-   "days": "1 to 30",
+   "days": "1 to 33",
    "dates": "December 23 to January 19",
    "question": "Will Pip become the chef before becoming breakfast?",
-   "answer": "On day 30 somebody asks, \"Are you the chef?\" and Pip says \"Absolutely.\" It's the only time in the season that the catchphrase changes.",
+   "answer": "On day 33 somebody asks, \"Are you the chef?\" and Pip says \"Absolutely.\" It's the only time in the season that the catchphrase changes.",
    "parts": [
     {
      "name": "The egg",
@@ -25,15 +25,15 @@
      "name": "The new cook",
      "days": [
       7,
-      18
+      21
      ],
      "what": "Pip learns the job one guest at a time, and gets through a first dinner party."
     },
     {
      "name": "Dinner for forty",
      "days": [
-      19,
-      30
+      22,
+      33
      ],
      "what": "The biggest dinner of the year, a rival for the job, one very bad day, and the answer."
     }
@@ -48,6 +48,11 @@
    "question": "Can Pip make it in a kitchen where nobody knows an egg can cook?",
    "answer": "Left open on purpose. Pip goes to work in a restaurant: a cruel Knife, a Dishwasher who hears everything, a menu with an omelet on it.",
    "parts": [
+    {
+     "name": "The others",
+     "days": [],
+     "what": "Bruno becomes second in command. We find out what's under Pearl's pearls. Onion really has changed. Milk decides how her story ends."
+    },
     {
      "name": "Dates to use",
      "days": [],
@@ -65,6 +70,11 @@
    "answer": "Pip looks for a mother and finds a chicken. It pays off \"I came out of a carton!\", and makes the drumstick who said \"Hey\" on day 5 very awkward.",
    "parts": [
     {
+     "name": "The others",
+     "days": [],
+     "what": "Pearl and Bruno finally talk. Bruno has a family of his own, and we meet them."
+    },
+    {
      "name": "The finale",
      "days": [],
      "what": "Easter: people paint eggs, hide them, and forget where. Everybody Pip knows is missing."
@@ -74,7 +84,7 @@
  ],
  "plan": [
   {
-   "day": 20,
+   "day": 23,
    "title": "The Substitute",
    "story": "The family brings home a carton marked EGG SUBSTITUTE. He's smooth, he comes already beaten, and he's here to fill in for Pip.",
    "lesson": "Most egg substitute in a carton is real egg white. He's an egg.",
@@ -83,7 +93,7 @@
    "source": "https://en.wikipedia.org/wiki/Egg_substitute"
   },
   {
-   "day": 21,
+   "day": 24,
    "title": "The Twins",
    "story": "Two white powders, one tin apart. She can't do anything without somebody sour. He brought his own.",
    "lesson": "Baking soda needs an acid to work. Baking powder has one already in it.",
@@ -92,25 +102,25 @@
    "source": "https://news.ncsu.edu/2014/05/baking-soda-powder"
   },
   {
-   "day": 22,
-   "title": "Save the Water",
-   "story": "Water comes back, cloudy and confident. \"This time I'm going to help.\" Nobody believes it.",
-   "lesson": "Save some pasta water. It helps the sauce cling.",
-   "moves": "Pip stops wasting people.",
-   "guest": "Pasta, who is clingy, and Water from day 10",
-   "source": "https://www.americastestkitchen.com/articles/5284-making-your-pasta-water-work-for-you"
+   "day": 25,
+   "title": "It's Fine",
+   "story": "Pearl has eaten everything Pip ever made and never said a word. Tonight Pip wants one word. The soup is good and dull, everybody reaches for the salt, and Lemon walks in, sour about not being asked.",
+   "lesson": "If a dish tastes dull, try a squeeze of lemon before more salt.",
+   "moves": "Pearl says \"It's fine.\" Pip has never been so happy.",
+   "guest": "Lemon",
+   "source": "https://www.americastestkitchen.com/articles/4073-put-down-the-salt-and-season-your-food-with-vinegar"
   },
   {
-   "day": 23,
+   "day": 26,
    "title": "The Hot Tub",
    "story": "Gus is a week past his week. He's not sad about it. He'd like a bath, a hot one, and he knows what it means.",
    "lesson": "Older eggs are the ones to boil. They peel more easily than fresh ones.",
    "moves": "The first time Pip cooks a friend, because he asked.",
-   "guest": "Gus from day 8",
+   "guest": "Gus from day 11",
    "source": "https://brunswick.ces.ncsu.edu/2024/07/peeling-a-hard-cooked-egg/"
   },
   {
-   "day": 24,
+   "day": 27,
    "title": "Trust Issues",
    "story": "The cast iron pan won't let anybody near her with soap. Not since 1987.",
    "lesson": "A little soap is fine on cast iron. Dry it well afterwards.",
@@ -119,43 +129,43 @@
    "source": "https://lodgecastiron.com/cast-iron-myths"
   },
   {
-   "day": 25,
+   "day": 28,
    "title": "Both of Them",
    "story": "The recipe calls for Onion and Garlic in the same pan on the same night.",
    "lesson": "Onion goes in first. Garlic burns fast, so he goes in near the end.",
-   "moves": "Pip runs both exes as a chef, not as a date. \"u up?\" comes back here after its rest.",
+   "moves": "Pip runs both exes as a chef, not as a date. Onion goes first, does his job, and asks for nothing. \"u up?\" comes back here after its rest.",
    "guest": "Onion and Garlic",
    "source": "https://www.americastestkitchen.com/articles/7557-why-you-should-wait-to-add-garlic"
   },
   {
-   "day": 26,
-   "title": "Into Cheese",
-   "story": "Milk's time really is nearly up, and she decides how it ends: warm, with a lemon.",
-   "lesson": "Heat milk, add something sour, and it turns into fresh cheese. Start with good milk.",
-   "moves": "Pip helps a friend change and keeps her. Pays off \"Into cheese!\" / \"Honey, I wish.\"",
-   "guest": "Lemon",
-   "source": "https://www.americastestkitchen.com/articles/how-to-make-cheese-from-scratch"
+   "day": 29,
+   "title": "Take It Slow",
+   "story": "Coffee asks Milk out. She's past her date and she's been hurt before: too hot, too fast, and she went to pieces in front of everybody.",
+   "lesson": "Milk can curdle in hot coffee, because coffee is acidic and hot. Older milk goes first. Warm her gently.",
+   "moves": "Pip cooks for two people who are in love, and keeps out of it. Nearly.",
+   "guest": "Coffee from day 10",
+   "source": "https://www.mashed.com/163812/why-does-cream-curdle-in-coffee"
   },
   {
-   "day": 27,
+   "day": 30,
    "title": "The Avocado",
    "story": "Everybody told Avocado the pit would protect him.",
    "lesson": "Press the wrap right against the green. The pit only saves the bit under it.",
    "moves": "A small win the day before it all goes wrong.",
-   "guest": "Avocado, ready at last, from day 9",
+   "guest": "Avocado, ready at last, from day 12",
    "source": "scene3d/facts/pip-st6-avocado.md"
   },
   {
-   "day": 28,
+   "day": 31,
    "title": "The Freezer",
    "story": "The Substitute gets the apron. Pip goes to the freezer to be alone, and starts to crack.",
    "lesson": "Never freeze an egg in its shell. It swells and cracks.",
    "moves": "The low point, and the quiet episode of the season. Bruno, who panics at everything, doesn't, and gets Pip out.",
-   "guest": "Bruno's best day",
+   "guest": "Bruno, on his best day, and Applesauce",
    "source": "https://www.aol.com/yes-freeze-eggs-heres-safely-102937173.html"
   },
   {
-   "day": 29,
+   "day": 32,
    "title": "One Egg",
    "story": "Forty guests, one dessert, and the recipe wants an egg. The Substitute has a yolk problem: he hasn't got one. Everybody looks at Pip.",
    "lesson": "The yolk is the part that makes a custard rich and thick.",
@@ -164,7 +174,7 @@
    "source": "https://www.americastestkitchen.com/lessons/articles/1420-custard-basics"
   },
   {
-   "day": 30,
+   "day": 33,
    "title": "The Chef",
    "story": "The can everybody was about to pour out speaks up. Chickpea water whips like egg white. Forty people get dessert, and one of them asks who made it.",
    "lesson": "Two tablespoons of the water from a can of chickpeas can stand in for one egg white.",
@@ -183,7 +193,7 @@
    "flaw": "Says yes first and counts later.",
    "to_pip": "The hero.",
    "voice": "Bright, quick, easily alarmed",
-   "says": "Absolutely not.",
+   "says": "\"Absolutely not.\"",
    "next": "Never he or she."
   },
   {
@@ -196,7 +206,7 @@
    "to_pip": "Best friend from the carton.",
    "voice": "British, breathless",
    "says": "Opens with the alarm: \"He floats!\", \"The hand is sick!\"",
-   "next": "Day 28: the one time he stays calm."
+   "next": ""
   },
   {
    "id": "pearl",
@@ -208,7 +218,7 @@
    "to_pip": "Carton neighbor who says it out loud.",
    "voice": "British, dry",
    "says": "\"Tell no one.\"",
-   "next": "She \"kept the ribbon\" from Fruitcake. That's a story."
+   "next": ""
   },
   {
    "id": "milk",
@@ -220,7 +230,7 @@
    "to_pip": "The older friend who has the facts.",
    "voice": "Calm, low",
    "says": "\"Honey.\"",
-   "next": "Her date was December 31. From about January 7 viewers will ask. Day 26 answers it."
+   "next": "Her date was December 31, and she knows it."
   },
   {
    "id": "sal",
@@ -232,7 +242,7 @@
    "to_pip": "The guest who won't leave.",
    "voice": "Loud, cheerful",
    "says": "\"Hey! Small world!\"",
-   "next": "Only turns up where a real germ would. He's never the hero."
+   "next": "Only turns up where a real germ would. He's never the hero, and no germ is ever good for you."
   },
   {
    "id": "onion",
@@ -244,7 +254,7 @@
    "to_pip": "The ex.",
    "voice": "British, smooth",
    "says": "\"I've changed.\"",
-   "next": "Closed on day 13. Next: day 25."
+   "next": ""
   },
   {
    "id": "garlic",
@@ -256,7 +266,7 @@
    "to_pip": "The text Pip shouldn't have answered. Onion's cousin.",
    "voice": "British, soft",
    "says": "\"u up?\"",
-   "next": "Rests until day 25."
+   "next": ""
   },
   {
    "id": "sack",
@@ -268,7 +278,7 @@
    "to_pip": "The coworker who cries.",
    "voice": "Big, wounded",
    "says": "\"I'm fine! It's allergies!\"",
-   "next": "Any baking episode."
+   "next": ""
   },
   {
    "id": "hand",
@@ -280,7 +290,7 @@
    "to_pip": "Pip's hero and everyone else's villain.",
    "voice": "Never speaks",
    "says": "",
-   "next": "Never explained. On day 30 it could shake Pip's hand."
+   "next": "Never explained. On day 33 it could shake Pip's hand."
   },
   {
    "id": "bourbon",
@@ -352,7 +362,39 @@
    "role": "guest",
    "look": "Jar with a red lid, tired eyes.",
    "voice": "Tired, dry",
-   "next": "Isaac's favorite guest. Bring him back when somebody else falls apart: day 28."
+   "next": "Isaac's favorite guest. Bring him back when somebody else falls apart: day 31."
+  },
+  {
+   "id": "pasta",
+   "name": "Spaghetti",
+   "role": "guest",
+   "look": "A bundle of spaghetti who avoids commitment.",
+   "voice": "Cool, noncommittal",
+   "next": ""
+  },
+  {
+   "id": "tomato",
+   "name": "Sauce",
+   "role": "guest",
+   "look": "Tomato sauce with a broken heart. She.",
+   "voice": "Warm, hurt",
+   "next": ""
+  },
+  {
+   "id": "corn",
+   "name": "Popcorn",
+   "role": "guest",
+   "look": "A kernel who does this for a living.",
+   "voice": "British, showbiz",
+   "next": ""
+  },
+  {
+   "id": "coffee",
+   "name": "Coffee",
+   "role": "guest",
+   "look": "A mug with steam for hair.",
+   "voice": "Smooth, tired",
+   "next": "Takes Milk out on day 29."
   },
   {
    "id": "gus",
@@ -360,7 +402,7 @@
    "role": "guest",
    "look": "Old speckled egg, white moustache.",
    "voice": "British gentleman",
-   "next": "Day 23."
+   "next": "Day 26."
   },
   {
    "id": "banana",
@@ -376,7 +418,7 @@
    "role": "guest",
    "look": "Green, hard, guarded.",
    "voice": "Deep, flat",
-   "next": "Day 27."
+   "next": "Day 30."
   },
   {
    "id": "peach",
@@ -400,7 +442,7 @@
    "role": "guest",
    "look": "Glass with a striped straw.",
    "voice": "Bright, useless",
-   "next": "Day 22, helping at last."
+   "next": ""
   },
   {
    "id": "shishito",
@@ -528,7 +570,7 @@
    "role": "guest",
    "look": "Red enamel stock pot, steaming, soup to the brim.",
    "voice": "Big, proud, slow",
-   "next": "Could come back for the dinner on day 30."
+   "next": "Could come back for the dinner on day 33."
   }
  ],
  "running_jokes": [
@@ -552,9 +594,12 @@
     15,
     16,
     17,
-    18
+    18,
+    19,
+    20,
+    21
    ],
-   "rule": "The signature. Pip says it at the end of all 18, and in 16 it's the very last line, so it has stopped being a surprise. About one episode in four should end another way: somebody else says it, Pip gets halfway, or a look does it. Day 30 breaks it."
+   "rule": "The signature. Pip says it at the end of all 21, and in 19 it's the very last line, so it has stopped being a surprise. About one episode in four should end another way: somebody else says it, Pip gets halfway, or a look does it. Day 33 breaks it."
   },
   {
    "joke": "\"u up?\"",
@@ -563,7 +608,7 @@
     6,
     7
    ],
-   "rule": "Rests until day 25."
+   "rule": "Rests until day 28."
   },
   {
    "joke": "\"Honey.\"",
@@ -573,11 +618,13 @@
     5,
     6,
     7,
+    8,
     10,
-    11,
     13,
-    18,
-    19
+    14,
+    16,
+    21,
+    22
    ],
    "rule": "Milk only, once an episode."
   },
@@ -585,15 +632,22 @@
    "joke": "\"I'm fine! It's allergies!\"",
    "used": [
     1,
-    13
+    16
    ],
    "rule": "Flour only. At most once every two weeks."
   },
   {
+   "joke": "\"Still good.\"",
+   "used": [
+    14
+   ],
+   "rule": "New, for after Milk's date on December 31. Somebody smells her in passing and says it. No more than once in four episodes, and never explained."
+  },
+  {
    "joke": "\"I'm staff.\"",
    "used": [
-    12,
-    18
+    15,
+    21
    ],
    "rule": "For moments when somebody forgets Pip works here."
   },
@@ -601,7 +655,7 @@
    "joke": "\"I've changed.\"",
    "used": [
     1,
-    13
+    16
    ],
    "rule": "Onion only. Both times it is a lie."
   },
@@ -612,27 +666,28 @@
     5,
     6,
     7,
-    8,
+    9,
     11,
-    19
+    14,
+    22
    ],
-   "rule": "Good hook, six times already. Leave at least two episodes between them."
+   "rule": "Good hook, eight times already. Leave at least two episodes between them."
   },
   {
    "joke": "Pip the detective",
    "used": [
     3,
     5,
-    16
+    19
    ],
    "rule": "Three is enough for this season."
   },
   {
    "joke": "\"You again?!\" to Sal",
    "used": [
-    12,
-    14,
-    19
+    15,
+    17,
+    22
    ],
    "rule": "Next time Sal says it to Pip."
   },
@@ -640,7 +695,7 @@
    "joke": "\"The internet says...\" and it's wrong",
    "used": [
     1,
-    18
+    21
    ],
    "rule": "Useful for any myth. Keep it to one in six."
   },
@@ -665,21 +720,29 @@
     16,
     17,
     18,
-    19
+    19,
+    20,
+    21,
+    22
    ],
-   "rule": "In every caption, never in the film. Day 30 adds: \"Also the chef.\""
+   "rule": "In every caption, never in the film. Day 33 adds: \"Also the chef.\""
   }
  ],
  "threads": [
   {
    "what": "Milk's date was December 31, and she's in nearly every episode after it.",
-   "do": "Day 26, Into Cheese. Mention it lightly around day 18.",
-   "by": "day 26"
+   "do": "The \"Still good.\" joke from day 22 on, then her date with Coffee.",
+   "by": "day 29"
   },
   {
-   "what": "Onion caught Pip with Garlic.",
-   "do": "One line in day 13, or day 25 pays it off.",
-   "by": "day 25"
+   "what": "Pearl thanked Bruno, and he sat down. Nobody has mentioned it since.",
+   "do": "Let looks do it: she sits a little nearer. Don't explain it this season.",
+   "by": "season 3"
+  },
+  {
+   "what": "Coffee: \"You look good, Milk.\"",
+   "do": "Day 29, Take It Slow.",
+   "by": "day 29"
   },
   {
    "what": "Pearl and Fruitcake have a past. \"You kept the ribbon.\"",
@@ -693,23 +756,23 @@
   },
   {
    "what": "Bruno says he has a family. Pip says he's single.",
-   "do": "Nobody has asked again.",
-   "by": "open"
+   "do": "Season three. We meet them.",
+   "by": "season 3"
   },
   {
    "what": "Pip has never been seen by the family. They know somebody cooks.",
-   "do": "Day 30: they find out who.",
-   "by": "day 30"
+   "do": "Day 33: they find out who.",
+   "by": "day 33"
   },
   {
    "what": "Dinner for forty, on January 19 (the date is on the wall).",
-   "do": "Set up on day 18. Days 19 to 30.",
-   "by": "day 30"
+   "do": "Set up on day 21. Days 22 to 33.",
+   "by": "day 33"
   },
   {
    "what": "The family bought an egg substitute as Pip's backup.",
-   "do": "Day 20, The Substitute. He hasn't spoken yet, so he needs a voice.",
-   "by": "day 20"
+   "do": "Day 23, The Substitute. He hasn't spoken yet, so he needs a voice.",
+   "by": "day 23"
   }
  ],
  "rules": [
@@ -805,7 +868,7 @@
   ],
   "topics_hold": [
    "The Earlobe",
-   "Just the Whites (its chickpea water is saved for day 30)"
+   "Just the Whites (its chickpea water is saved for day 33)"
   ],
   "topics_dropped": [
    "The Spin Test",
@@ -992,13 +1055,13 @@
   },
   {
    "day": 7,
-   "date": "2026-12-27",
+   "date": "2026-12-26",
    "slug": "garlic",
    "title": "Garlic",
    "season": 1,
    "drawing": "garlic",
    "script": "toon_garlic",
-   "status": "waiting for Isaac",
+   "status": "queued",
    "want": "To answer one text and still be fresh for work.",
    "trouble": "Garlic stays the night, and brushing doesn't get rid of him.",
    "turn": "He's in the blood, so it's a matter of waiting.",
@@ -1017,18 +1080,108 @@
     "\"Everybody wants me at dinner. Nobody wants me after.\""
    ],
    "callbacks": "\"u up?\", for the third time.",
-   "isaac": "",
+   "isaac": "\"queue all of these\", \"i really like these\".",
    "fix": ""
   },
   {
+   "season": 1,
+   "status": "waiting for Isaac",
+   "isaac": "",
+   "fix": "",
+   "date": "2026-12-27",
    "day": 8,
+   "slug": "the-spaghetti",
+   "title": "The Spaghetti",
+   "drawing": "spaghetti",
+   "script": "toon_spaghetti",
+   "want": "A first real dinner as the chef, with nobody ruining it.",
+   "trouble": "The sauce won't stay on the spaghetti, because Bruno rinsed him. And Garlic won't let go of Pip's arm.",
+   "turn": "The dirty water was the good part. One splash and the sauce holds on. Then the sauce needs garlic, so he has to let go.",
+   "lesson": "Save a splash of the pasta water. It helps the sauce hold on.",
+   "why": "Starch comes off the pasta in the cooking water, and starch is what sauce clings to. Rinsing washes it away.",
+   "moves_pip": "The first dinner the family asks for seconds of.",
+   "ends_on": "Bruno: \"Why is Pearl in the microwave?\"",
+   "double_meanings": [
+    "\"He never lets me stay.\"",
+    "\"I'm not looking for anything serious.\"",
+    "\"Nothing really sticks with me.\"",
+    "\"So, what are we?\" / \"Dinner, darling.\""
+   ],
+   "jokes": [
+    "\"He's a little clingy.\" / \"I prefer, loyal.\"",
+    "\"I gave him a bath! He was all sticky!\"",
+    "\"I'm moving in with all of them.\""
+   ],
+   "callbacks": "Onion walking in on Garlic at the end of day 7."
+  },
+  {
+   "season": 1,
+   "status": "waiting for Isaac",
+   "isaac": "",
+   "fix": "",
+   "date": "2026-12-27",
+   "day": 9,
+   "slug": "dont-microwave-the-egg",
+   "title": "Don't Microwave the Egg",
+   "drawing": "microwave",
+   "script": "toon_microwave",
+   "want": "To get Pearl out of the microwave.",
+   "trouble": "She thinks it's a stage. Bruno says it kills eggs, and Bruno is always wrong. The hand presses start.",
+   "turn": "Bruno is right, for once. He's also the closest to the door, and he opens it.",
+   "lesson": "Don't microwave an egg in its shell. It can burst.",
+   "why": "The water inside turns to steam, and the shell can't let it out fast enough. Popcorn does the same on purpose.",
+   "moves_pip": "The hand listens to Pip for the first time. Milk says it: \"You are the chef.\"",
+   "ends_on": "Three in the morning, and Coffee: \"You look like you need me.\"",
+   "double_meanings": [
+    "\"Is it hot in here, or is it just me?\"",
+    "\"The hand picked me.\""
+   ],
+   "jokes": [
+    "\"You said the moon was an egg.\" / \"Nobody has checked!\"",
+    "\"I'm afraid of everything!\" / \"Me too! Go!\"",
+    "\"I would like to sit down now.\""
+   ],
+   "callbacks": "Bruno's rumors, from every episode before it."
+  },
+  {
+   "season": 1,
+   "status": "being made",
+   "isaac": "",
+   "fix": "",
+   "date": "2026-12-28",
+   "day": 10,
+   "slug": "the-coffee",
+   "title": "The Coffee",
+   "drawing": "coffee",
+   "script": "toon_coffee",
+   "want": "To stay awake for a first breakfast shift.",
+   "trouble": "Coffee takes care of everything, until he leaves and Pip drops, with five minutes to go.",
+   "turn": "Milk, who only ever gives advice, moves everybody over and makes breakfast.",
+   "lesson": "Coffee doesn't give you energy. It hides how tired you are.",
+   "why": "It sits in the seat of the signal that says \"go to sleep\". The signal keeps piling up outside.",
+   "moves_pip": "The chef falls asleep on the job, and a friend covers. \"Even chefs sleep.\"",
+   "ends_on": "An old man in the sink: \"Do you mind?\"",
+   "double_meanings": [
+    "\"He and I had a thing. Every morning.\"",
+    "\"This seat's taken.\"",
+    "\"I gave it everything I had.\""
+   ],
+   "jokes": [
+    "\"You're stirring your phone.\"",
+    "\"Pancakes! Toast! Table six!\" / \"We only have one table!\"",
+    "\"That's just her, in a bowl.\""
+   ],
+   "callbacks": "Coffee arriving at the end of day 9."
+  },
+  {
+   "day": 11,
    "date": "2026-12-28",
    "slug": "sink-or-float",
    "title": "Sink or Float",
    "season": 1,
    "drawing": "float",
    "script": "toon_float",
-   "status": "waiting for Isaac",
+   "status": "queued",
    "want": "To stop the kitchen throwing out an old egg.",
    "trouble": "Gus floats, so everybody says he's bad.",
    "turn": "He's only old. The date is on his carton.",
@@ -1045,18 +1198,18 @@
     "\"He told me he was nine days old.\""
    ],
    "callbacks": "",
-   "isaac": "Doesn't love it for a big day.",
+   "isaac": "\"queue all of these\", \"i really like these\". About this idea, earlier: doesn't love it for a big day.",
    "fix": ""
   },
   {
-   "day": 9,
+   "day": 12,
    "date": "2026-12-29",
    "slug": "the-banana",
    "title": "The Banana",
    "season": 1,
    "drawing": "banana",
    "script": "toon_banana",
-   "status": "waiting for Isaac",
+   "status": "queued",
    "want": "Ripe avocados in time for tacos.",
    "trouble": "Banana's breath is making everybody around him grow old.",
    "turn": "Put him in a bag with the one who's never ready.",
@@ -1074,18 +1227,18 @@
     "\"My knees!\""
    ],
    "callbacks": "",
-   "isaac": "",
+   "isaac": "\"queue all of these\", \"i really like these\".",
    "fix": ""
   },
   {
-   "day": 10,
+   "day": 13,
    "date": "2026-12-30",
    "slug": "the-chili",
    "title": "The Chili",
    "season": 1,
    "drawing": "chili",
    "script": "toon_chili",
-   "status": "waiting for Isaac",
+   "status": "queued",
    "want": "To taste everything, like a chef.",
    "trouble": "Chili warned everybody, and Water is barely any help.",
    "turn": "Milk is the one who helps.",
@@ -1103,18 +1256,18 @@
     "\"Nine times out of ten.\""
    ],
    "callbacks": "",
-   "isaac": "",
+   "isaac": "\"queue all of these\", \"i really like these\".",
    "fix": ""
   },
   {
-   "day": 11,
+   "day": 14,
    "date": "2026-12-31",
    "slug": "best-by",
    "title": "Best By",
    "season": 1,
    "drawing": "bestby",
    "script": "toon_bestby",
-   "status": "waiting for Isaac",
+   "status": "queued",
    "want": "To save Milk from the trash at midnight.",
    "trouble": "The date on her carton is tonight, and the kitchen is already saying goodbye.",
    "turn": "Midnight comes and nothing happens. Smell her.",
@@ -1131,19 +1284,19 @@
     "\"Into cheese!\" / \"Honey, I wish.\"",
     "\"What's back there?\" / \"Mustard.\""
    ],
-   "callbacks": "Pays off Milk's worry on day 8.",
-   "isaac": "",
+   "callbacks": "Pays off Milk's worry on day 11.",
+   "isaac": "\"queue all of these\", \"i really like these\".",
    "fix": ""
   },
   {
-   "day": 12,
+   "day": 15,
    "date": "2027-01-01",
    "slug": "the-morning-after",
    "title": "The Morning After",
    "season": 1,
    "drawing": "morning",
    "script": "toon_morning",
-   "status": "waiting for Isaac",
+   "status": "queued",
    "want": "To find out what happened to Pizza last night.",
    "trouble": "He slept on the counter, and he wasn't alone.",
    "turn": "Heating him kills the germs, but not what they left behind.",
@@ -1162,11 +1315,11 @@
     "\"Nerd.\""
    ],
    "callbacks": "Sal.",
-   "isaac": "",
+   "isaac": "\"queue all of these\", \"i really like these\".",
    "fix": ""
   },
   {
-   "day": 13,
+   "day": 16,
    "date": "2027-01-02",
    "slug": "forty-five-minutes",
    "title": "Forty-Five Minutes",
@@ -1192,10 +1345,10 @@
    ],
    "callbacks": "Onion's \"I've changed\", Flour's allergies.",
    "isaac": "",
-   "fix": "The caption says Day 12. Onion caught Pip with Garlic on day 7 and never mentions it here: one line would pay that off."
+   "fix": "One new line tying Pip to the chef dream, props in the hands, clearer sound effects."
   },
   {
-   "day": 14,
+   "day": 17,
    "date": "2027-01-03",
    "slug": "fridge-or-counter",
    "title": "Fridge or Counter",
@@ -1220,10 +1373,10 @@
    ],
    "callbacks": "Sal.",
    "isaac": "",
-   "fix": "The caption says Day 6 and promises Garlic's text, which was day 7. Pip is an American egg who is never in the fridge, and this is the film that says so. Viewers will ask."
+   "fix": "Hands at 5 seconds. Pip is an American egg who's never in the fridge, and this is the film that says so. Day 22 makes the joke, so one line here is enough."
   },
   {
-   "day": 15,
+   "day": 18,
    "date": "2027-01-04",
    "slug": "the-bread",
    "title": "The Bread",
@@ -1249,10 +1402,10 @@
    ],
    "callbacks": "",
    "isaac": "",
-   "fix": "The caption says Day 5 and teases the American and British eggs, who were yesterday. No line moves Pip toward being the chef."
+   "fix": "No line moves Pip toward being the chef. Clearer sound effects."
   },
   {
-   "day": 16,
+   "day": 19,
    "date": "2027-01-05",
    "slug": "the-steak",
    "title": "The Steak",
@@ -1277,10 +1430,10 @@
    ],
    "callbacks": "",
    "isaac": "",
-   "fix": "Hands at 36 and 41 seconds. The caption says Day 4. This is the third detective story after days 3 and 5, so open it differently or say so."
+   "fix": "Hands at 36 and 41 seconds. This is the third detective story after days 3 and 5, so open it differently or say so."
   },
   {
-   "day": 17,
+   "day": 20,
    "date": "2027-01-06",
    "slug": "the-spot",
    "title": "The Spot",
@@ -1306,10 +1459,10 @@
    ],
    "callbacks": "",
    "isaac": "",
-   "fix": "The caption says Day 13 and \"Tomorrow: Pip cooks for real people\", but Pip has done that since day 5. Say \"Pip's first dinner party\"."
+   "fix": "Pip has already cooked for the family on day 8, so call tomorrow \"Pip's first dinner party\"."
   },
   {
-   "day": 18,
+   "day": 21,
    "date": "2027-01-07",
    "slug": "too-salty",
    "title": "Too Salty",
@@ -1333,12 +1486,12 @@
     "\"I'm not on the menu. I'm making the menu.\"",
     "\"You're just a lot for this pot.\""
    ],
-   "callbacks": "\"I'm staff\" from day 12.",
+   "callbacks": "\"I'm staff\" from day 15.",
    "isaac": "",
-   "fix": "Hands at 6 and 24 seconds. The caption says Day 14."
+   "fix": "Hands at 6 and 24 seconds."
   },
   {
-   "day": 19,
+   "day": 22,
    "date": "2027-01-08",
    "slug": "dinner-for-forty",
    "title": "Dinner for Forty",
@@ -1351,7 +1504,7 @@
    "turn": "Pip admits nobody does forty alone, the pot agrees, and the soup is split into shallow tubs.",
    "lesson": "A big pot of soup cools too slowly. Split it into shallow containers, then the fridge.",
    "why": "Deep food takes too long to cool, and warm is where germs grow.",
-   "moves_pip": "Nearer to chef: forty are coming on day 30, the date is on the wall, and Pip has learned to ask for help.",
+   "moves_pip": "Nearer to chef: forty are coming on day 33, the date is on the wall, and Pip has learned to ask for help.",
    "ends_on": "Bruno: \"A backup of you!\" and a carton marked EGG SUBSTITUTE slides in.",
    "double_meanings": [
     "\"You stop at twelve.\" (counting / a dozen eggs)",
@@ -1364,9 +1517,208 @@
     "\"Nobody puts me down.\"",
     "\"How do I start a family now?!\""
    ],
-   "callbacks": "Sal's \"You again?!\", said to Pip. Milk: \"And eggs go in there too.\" pays the day-14 fridge thread.",
+   "callbacks": "Sal's \"You again?!\", said to Pip. Milk: \"And eggs go in there too.\" pays the day-17 fridge thread.",
    "isaac": "",
    "fix": ""
+  }
+ ],
+ "later": [
+  {
+   "title": "Into Cheese",
+   "who": "milk",
+   "season": 2,
+   "story": "Milk chooses how it ends: warm, with a lemon. She comes back as cheese, in a new voice, and still says \"Honey.\"",
+   "lesson": "Heat milk, add something sour, and it turns into fresh cheese. Start with good milk.",
+   "source": "https://www.americastestkitchen.com/articles/how-to-make-cheese-from-scratch"
+  },
+  {
+   "title": "The Inspection",
+   "who": "sal",
+   "season": 2,
+   "story": "The inspector is coming, and only one person knows every place a germ would hide.",
+   "lesson": "To be found",
+   "source": ""
+  },
+  {
+   "title": "How Are You?",
+   "who": "sack",
+   "season": 2,
+   "story": "Somebody finally asks Flour how he is. He's been waiting so long that he hasn't prepared anything.",
+   "lesson": "To be found",
+   "source": ""
+  },
+  {
+   "title": "The Crack",
+   "who": "pearl",
+   "season": 2,
+   "story": "The pearls come off for one second, and Bruno sees. He tells no one. Bruno, who tells everybody everything.",
+   "lesson": "To be found: when a cracked egg is safe, and when it is not.",
+   "source": ""
+  }
+ ],
+ "arc_rules": [
+  "Pip is always the lead. A side character moves one step, then lives with it for a few episodes.",
+  "A step sticks. Nobody goes back to who they were because a joke needs it.",
+  "Someone who has seen nothing still gets the episode. Someone who has seen everything gets more.",
+  "The food fact causes the step when it can."
+ ],
+ "arcs": [
+  {
+   "id": "bruno",
+   "goes": "From the one who panics to the one who stays calm.",
+   "steps": [
+    {
+     "season": 1,
+     "day": 9,
+     "what": "Right for once, and he opens the door while terrified."
+    },
+    {
+     "season": 1,
+     "day": 31,
+     "what": "Pip's worst day. He doesn't panic, and gets Pip out of the freezer."
+    },
+    {
+     "season": 2,
+     "day": null,
+     "what": "Pip's second in command. He's good at it, because he already thought of everything that could go wrong."
+    },
+    {
+     "season": 3,
+     "day": null,
+     "what": "We meet the family he keeps mentioning."
+    }
+   ]
+  },
+  {
+   "id": "pearl",
+   "goes": "Runs out of reasons to look down on everybody.",
+   "steps": [
+    {
+     "season": 1,
+     "day": 9,
+     "what": "Thanks Bruno. It hurts."
+    },
+    {
+     "season": 1,
+     "day": 25,
+     "what": "Tells Pip the soup is \"fine\". Pip has never been so happy."
+    },
+    {
+     "season": 2,
+     "day": null,
+     "what": "Why she always wears the pearls: they hide a crack. She judges first so nobody looks at her."
+    },
+    {
+     "season": 3,
+     "day": null,
+     "what": "She and Bruno stop pretending. It takes three seasons, and they're the last to know."
+    }
+   ]
+  },
+  {
+   "id": "milk",
+   "goes": "From giving advice and watching the clock to living past her date.",
+   "steps": [
+    {
+     "season": 1,
+     "day": 10,
+     "what": "Makes breakfast herself, instead of telling others how."
+    },
+    {
+     "season": 1,
+     "day": 14,
+     "what": "Her date comes and goes. She's still good."
+    },
+    {
+     "season": 1,
+     "day": 29,
+     "what": "Goes out with Coffee. Slowly."
+    },
+    {
+     "season": 2,
+     "day": null,
+     "what": "Decides how it ends, and becomes cheese. She's still here, and she's better with age."
+    }
+   ]
+  },
+  {
+   "id": "onion",
+   "goes": "Says he's changed. One day it's true.",
+   "steps": [
+    {
+     "season": 1,
+     "day": 1,
+     "what": "Says it, and lies."
+    },
+    {
+     "season": 1,
+     "day": 16,
+     "what": "Says it again. Forty-five minutes help, but he only did it to get Pip back."
+    },
+    {
+     "season": 1,
+     "day": 28,
+     "what": "Works beside Garlic all night and doesn't ask for anything."
+    },
+    {
+     "season": 2,
+     "day": null,
+     "what": "Really has changed. Doesn't ask for Pip back, and that's how we know."
+    }
+   ]
+  },
+  {
+   "id": "garlic",
+   "goes": "Looks for someone who still wants him after dinner.",
+   "steps": [
+    {
+     "season": 1,
+     "day": 7,
+     "what": "Stays the night and won't go."
+    },
+    {
+     "season": 1,
+     "day": 8,
+     "what": "Lets go of Pip, because the sauce needs him."
+    },
+    {
+     "season": 2,
+     "day": null,
+     "what": "Meets Apple, who can stand his breath."
+    }
+   ]
+  },
+  {
+   "id": "sal",
+   "goes": "The guest nobody invited, until the kitchen needs what he knows.",
+   "steps": [
+    {
+     "season": 1,
+     "day": 22,
+     "what": "\"You again?!\" Pip starts to know him, and how to keep him out."
+    },
+    {
+     "season": 2,
+     "day": null,
+     "what": "The Inspection. He knows every place a germ would hide, and shows them. Then he has to leave too."
+    }
+   ]
+  },
+  {
+   "id": "sack",
+   "goes": "Waits for somebody to ask how he is.",
+   "steps": [
+    {
+     "season": 1,
+     "day": 16,
+     "what": "\"I'm fine! It's allergies!\" Nobody asks twice."
+    },
+    {
+     "season": 2,
+     "day": null,
+     "what": "Somebody asks, and he gets to finish."
+    }
+   ]
   }
  ]
 }

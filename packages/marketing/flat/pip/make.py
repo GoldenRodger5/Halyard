@@ -10,6 +10,7 @@ file) and `star_01` the scene3d episode that holds the words, the silences and t
 sounds. Lines are acted once and kept in OUT/voice; delete one to act it again.
 """
 import argparse
+import atexit
 import glob
 import json
 import math
@@ -74,7 +75,10 @@ for i in range(len(lines)):
     x, _ = sf.read(os.path.join(voice, f'{i:02d}.wav'))
     e = np.array([np.sqrt((x[j:j + 2000] ** 2).mean()) for j in range(0, len(x), 2000)] + [0.0])
     lips.append([round(float(v), 3) for v in np.clip(e / (np.percentile(e, 92) + 1e-9), 0, 1)])
-json.dump(lips, open(os.path.join(STUDIO, o.episode + '.mouth.json'), 'w'))
+mouth = os.path.join(STUDIO, o.episode + '.mouth.json')
+if o.draft and os.path.exists(mouth):  # a hum must not leave its lips behind in a film that has voices
+    atexit.register(lambda was=open(mouth).read(): open(mouth, 'w').write(was))
+json.dump(lips, open(mouth, 'w'))
 
 timing, sound, film = (os.path.join(out, n) for n in ('timing.json', 'sound.wav', 'film.mp4'))
 frames = os.path.join(out, 'stills' if o.stills else 'frames')
