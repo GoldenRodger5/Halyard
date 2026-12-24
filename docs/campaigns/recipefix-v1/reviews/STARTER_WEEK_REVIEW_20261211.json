@@ -1,0 +1,660 @@
+{
+ "schema": "starter-week-review/1",
+ "reviewer": {
+  "kind": "independent_agent",
+  "id": "Claude Sonnet 5.5 fresh-context reviewer"
+ },
+ "provenance": {
+  "actor": "claude-code subagent (general-purpose)",
+  "runId": "swr-5c3637ac7bfa"
+ },
+ "at": "2026-12-11T14:39:56Z",
+ "audioHeard": false,
+ "method": "Computed sha256 of every file and re-derived each packet copy hash (YouTube placements reproduce only as caption+newline+title; others as caption alone, which is what copySha256 holds for those). Extracted frames at 0.5 fps tiles plus full-size start, middle and end frames from both videos, opened all six carousel JPEGs and re-did all pan arithmetic and the swap table plus a pixel check of the grid scale; verified the X numbers. Audio not heard; NSW Health PDF could not be fetched (DNS failure), so that citation is unconfirmed. Round 2: recomputed sha256 and the packet copy hash for the four new subjects (YouTube = caption + newline + title), extracted 0.5 fps tiles plus start, middle and end frames from the new Pip film (69.1s) and read its narration script text; audio still not heard. Round 3: re-read the pilot YouTube copy and title from CAMPAIGN_MANIFEST_20261209.json, recomputed the copy hash and the file sha256 (both match the manifest); video unchanged from round 2.",
+ "items": [
+  {
+   "placementId": "rfv1-w2-before-after:instagram:reel_9x16",
+   "files": [
+    {
+     "role": "final_video",
+     "sha256": "a7b9a9e4c8f497a974ac82c10be7edb3fa425c26243738d62db671bfc8710c4b"
+    }
+   ],
+   "copySha256": "0675e6127d4e16c9dc2cde29d50af51abfd358f07cc3aa91cf68c3ded1d4dc29",
+   "decision": "accept",
+   "scores": {
+    "hook": 1.5,
+    "story": 2,
+    "craft": 1.5,
+    "truth": 1.5,
+    "brand": 2
+   },
+   "total": 8.5,
+   "findings": [
+    {
+     "severity": "minor",
+     "category": "audio_unverified",
+     "detail": "Synthetic narration, music and mix could not be heard by this reviewer (no audio review). Pronunciation, pacing against the on-screen text and loudness are unverified."
+    },
+    {
+     "severity": "minor",
+     "category": "truth",
+     "detail": "Capture shows the native button \"Adapt recipe\"; current web wording is \"Make it fit\". CLAIMS_PACK marks this usable-flagged and the end card dates the recording (Nov 13, 2026); caption makes no label claim. Acceptable, keep the dated end card."
+    },
+    {
+     "severity": "minor",
+     "category": "craft",
+     "detail": "Phone-mock body text is small at 1080 wide and the top ~120px of the frame is empty; the highlighted batches/oil lines carry the story so it still reads, but the first 2s is a quiet strikethrough rather than a punchy visual."
+    },
+    {
+     "severity": "minor",
+     "category": "truth",
+     "detail": "Linked CTA string \"Try one free adaptation\" is not an approved claim wording (C16 is \"Free, no account to start\", which the end card uses correctly). It is not in the caption; do not add it to the post."
+    }
+   ],
+   "summary": "Clear before/after: flour 1/2 cup to 3/4 cup GF blend, panko 1.5 to 2.25 cups (both exactly x1.5), and the browning step rewritten to three batches not two, all matching landingRealResult.ts (2 swapped + 12 scaled = all 14 lines). End card carries C1, C16 and the synthetic-voice disclosure; caption repeats it with #AIvoiceover. Strong, honest recorded evidence; hook is more informational than punchy. Borderline at the bar."
+  },
+  {
+   "placementId": "rfv1-optional-carousel-pan-areas:instagram:carousel_jpeg_1080x1350",
+   "files": [
+    {
+     "role": "slide_01",
+     "sha256": "59664fb9e1e5b7b9e718fa09b6a7aa9d3e78d9457e849c5411664775b148af03"
+    },
+    {
+     "role": "slide_02",
+     "sha256": "ebce906e28e8d12321a0798c40b5722ee70c0efea8582a254528784dbc766261"
+    },
+    {
+     "role": "slide_03",
+     "sha256": "602c27c73b66c2874d4a9587716d0cf4f63738e267e35b0147e681499731a766"
+    },
+    {
+     "role": "slide_04",
+     "sha256": "cd2641eeb01da95399f108cb8373c361251985e37fcfd5a0931f81d44b2cc4fc"
+    },
+    {
+     "role": "slide_05",
+     "sha256": "6d8c2c5d05c908cb829687f26d44cd1626260e9e9eee434b47fd2528f2317a5d"
+    },
+    {
+     "role": "slide_06",
+     "sha256": "92b0b14a481e490d4370125dc590633606747399c513ecd7e07bceaf8f9f6c10"
+    },
+    {
+     "role": "ig_jpeg_01",
+     "sha256": "5b0f7cb1ccd14260242243da39d96cffcad4d78550e49c2711e90fb20f8627eb"
+    },
+    {
+     "role": "ig_jpeg_02",
+     "sha256": "ec5fa6664691b7b4324f75fc210328ab449ce553ebcae9a18141671674b60165"
+    },
+    {
+     "role": "ig_jpeg_03",
+     "sha256": "b4debde071fd706281382459cf6b039e089f8dca0c73a9d8852d437057f7f979"
+    },
+    {
+     "role": "ig_jpeg_04",
+     "sha256": "bbe62620270c950f210b1abab079b412fbbc357e42f4a73901c41585902b12a3"
+    },
+    {
+     "role": "ig_jpeg_05",
+     "sha256": "2b004483aabf5d776815c51a5eee65bd2f1d74a77e369a0131a68d8d09092ba4"
+    },
+    {
+     "role": "ig_jpeg_06",
+     "sha256": "efbee33ced67f30ee5f26a27ffc3211a165d78ec00f2f2547e1832e32074a74d"
+    }
+   ],
+   "copySha256": "548b1941365a1b8f43311318b8847cfaa94da6368600f56b6381745593f82565",
+   "decision": "accept",
+   "scores": {
+    "hook": 2,
+    "story": 2,
+    "craft": 2,
+    "truth": 1.5,
+    "brand": 1
+   },
+   "total": 8.5,
+   "findings": [
+    {
+     "severity": "minor",
+     "category": "truth",
+     "detail": "Slide 1 \"53 sq in of the pan is missing\" is arithmetically right (117-64) but reads oddly: it is the 8x8 that is short. Slide 2 shows \"9 x 5 loaf 45 sq in\" without the nominal-size caveat that appears only on slide 6; loaf pans taper. Hedged elsewhere, not misleading."
+    },
+    {
+     "severity": "minor",
+     "category": "brand",
+     "detail": "Slides 1-5 are navy/gold blueprint; only slide 6 carries the RecipeFix mark and its cream/terracotta look. Caption never names RecipeFix. Fine for a utility post, but brand attachment is thin."
+    },
+    {
+     "severity": "minor",
+     "category": "craft",
+     "detail": "Slide 2 claims \"One grid square is 1 inch\": verified by pixel analysis (27 px grid pitch, 12x17 drawn 458 px wide = 17 in at 27 px/in)."
+    }
+   ],
+   "summary": "Strongest placement. Every figure re-computed: 9x13=117, 8x8=64, ratio 0.547 (~0.55), 1/0.547=1.83 (~1.8), rounds 78.54/63.62, and all eight rows of the swap table (two nearest by area, factors 0.574-1.42) match. Honest caveats on depth and no timings or safety claims; caption is specific and useful. Accept; weak only on brand."
+  },
+  {
+   "placementId": "rfv1-w2-before-after:youtube:short_9x16",
+   "files": [
+    {
+     "role": "final_video",
+     "sha256": "a7b9a9e4c8f497a974ac82c10be7edb3fa425c26243738d62db671bfc8710c4b"
+    }
+   ],
+   "copySha256": "62e60a3b6df4c1ffdb409c77f98ffd47caad2265fc965014fd40788c01d0a7ac",
+   "decision": "accept",
+   "scores": {
+    "hook": 1.5,
+    "story": 2,
+    "craft": 1.5,
+    "truth": 1.5,
+    "brand": 2
+   },
+   "total": 8.5,
+   "findings": [
+    {
+     "severity": "minor",
+     "category": "audio_unverified",
+     "detail": "Synthetic narration, music and sound effects could not be heard by this reviewer. Pronunciation, narration pacing against the on-screen text and loudness are unverified."
+    },
+    {
+     "severity": "minor",
+     "category": "truth",
+     "detail": "Title \"Gluten-free chicken parmesan, scaled to six\" is specific and exactly what the recorded result shows (4 to 6 servings, all 14 lines changed per landingRealResult.ts). Round-1 major (generic title) is resolved."
+    },
+    {
+     "severity": "minor",
+     "category": "truth",
+     "detail": "Capture shows the native button \"Adapt recipe\"; current web wording is \"Make it fit\". CLAIMS_PACK marks this usable-flagged; the end card dates the recording (Nov 13, 2026). Keep the dated end card."
+    },
+    {
+     "severity": "minor",
+     "category": "provenance",
+     "detail": "Packet hash reproduces as sha256(caption + \"\\n\" + title); caption alone does not match."
+    }
+   ],
+   "summary": "Same verified video and caption as the accepted Instagram placement; the only change is a specific, true title, which fixes the round-1 weakness. Disclosure is in the caption and on the end card. Accept at the bar."
+  },
+  {
+   "placementId": "rfv1-w4-pilot:instagram:reel_9x16",
+   "files": [
+    {
+     "role": "final_video",
+     "sha256": "3da223a1a0ce7c17dadb400db53dd4122307b065e7bef59bcfde8efaa6ce51c0"
+    }
+   ],
+   "copySha256": "eb099422c941342aa80f729b7c29fb71e81ead6ae2336e8ff3ae5fade910d9f5",
+   "decision": "accept",
+   "scores": {
+    "hook": 2,
+    "story": 2,
+    "craft": 1.5,
+    "truth": 2,
+    "brand": 1
+   },
+   "total": 8.5,
+   "findings": [
+    {
+     "severity": "minor",
+     "category": "audio_unverified",
+     "detail": "Synthetic narration, music and sound effects could not be heard by this reviewer. Pronunciation, narration pacing against the on-screen text and loudness are unverified."
+    },
+    {
+     "severity": "minor",
+     "category": "brand",
+     "detail": "No RecipeFix wordmark, logo, end tag or product mention in the 69s film or the caption; CTA is the bio link only. Scored as a penalty (brand 1), not as a blocker: this is a mascot story consistent with a handle-attached account, but a reader learns nothing about RecipeFix. Round 1 labelled the same gap on the earlier Pip film major; this round it is minor on the same reasoning the owner gave for the X canary, and the owner should decide whether the character needs a tag."
+    },
+    {
+     "severity": "minor",
+     "category": "craft",
+     "detail": "69.1s is long for a Reel or Short; retention risk in the middle (checklist, timer and clock beats). The last beat stacks a \"SURPRISE!\" sticker over the recipe card so the circled \"CHILL DOUGH 2 HRS\" line is partly hidden, and there is no end card; the film stops on the gag. Recipe-card text is tiny on a phone."
+    },
+    {
+     "severity": "minor",
+     "category": "copy",
+     "detail": "Caption retells the whole plot including the punchline and never states the lesson (\"read the whole recipe first\" is only in the film). Accurate to the film (step six, one giant cookie, read it first the next day), but not a hook."
+    },
+    {
+     "severity": "minor",
+     "category": "craft",
+     "detail": "\"Voiceover is synthetic.\" chip appears only in roughly the last 13 seconds (about 56s onward); the caption carries the required #AIvoiceover disclosure for the whole film."
+    }
+   ],
+   "summary": "Strong hook (a sad egg and one giant cookie in frame 1, burned-in captions that carry the story muted) and a complete arc with a callback: step six \"chill dough 2 hrs\" with guests in twenty minutes, unchilled dough spreads, next day he circles the chill line and starts early, round cookies, \"the only surprise should be chocolate chips\". No product claims, fiction labelled \"Original kitchen story\", AI voice disclosed in caption. Weak only on brand and length; accepted at the bar."
+  },
+  {
+   "placementId": "rfv1-w4-pilot:youtube:short_9x16",
+   "files": [
+    {
+     "role": "final_video",
+     "sha256": "3da223a1a0ce7c17dadb400db53dd4122307b065e7bef59bcfde8efaa6ce51c0"
+    }
+   ],
+   "copySha256": "796abc7187595d20fe37c74d10721e52d18ac8c1b34c648cbd47a1960a94494c",
+   "decision": "accept",
+   "scores": {
+    "hook": 2,
+    "story": 2,
+    "craft": 1.5,
+    "truth": 2,
+    "brand": 1
+   },
+   "total": 8.5,
+   "findings": [
+    {
+     "severity": "minor",
+     "category": "audio_unverified",
+     "detail": "Synthetic narration, music and sound effects could not be heard by this reviewer."
+    },
+    {
+     "severity": "minor",
+     "category": "copy",
+     "detail": "Round-2 major resolved: title is now \"Pip reads the whole recipe\", no internal label. It is plain and descriptive rather than a hook (a title naming the gag, such as \"Pip skipped step six\", would pull harder), but accurate to the film."
+    },
+    {
+     "severity": "minor",
+     "category": "brand",
+     "detail": "No RecipeFix wordmark, logo, end tag or product mention in the 69s film or caption; CTA is the bio link. Scored as a penalty (brand 1), not a blocker, same reasoning as the Instagram Pip placement."
+    },
+    {
+     "severity": "minor",
+     "category": "craft",
+     "detail": "69.1s is long for a Short; the final \"SURPRISE!\" sticker partly covers the circled \"CHILL DOUGH 2 HRS\" line; no end card; recipe-card text is tiny on a phone."
+    },
+    {
+     "severity": "minor",
+     "category": "copy",
+     "detail": "Caption retells the whole plot including the punchline and does not state the lesson, but is accurate to the film and carries the #AIvoiceover disclosure."
+    },
+    {
+     "severity": "minor",
+     "category": "craft",
+     "detail": "\"Voiceover is synthetic.\" chip appears only in roughly the last 13 seconds; caption carries the disclosure for the whole film."
+    },
+    {
+     "severity": "minor",
+     "category": "provenance",
+     "detail": "Manifest copySha256 reproduces as sha256(caption + \"\\n\" + title); caption alone does not match."
+    }
+   ],
+   "summary": "Same film as the accepted Instagram Pip placement (strong hook, full arc, no product claims, AI voice disclosed in caption). With the \"(pilot)\" label removed the title is clean and true, if unexciting, and no open major remains. Hook scored on the film, whose first frame (\"One giant cookie.\") is identical to the Instagram placement; the plain title neither helps nor hurts. Accepted at the bar (8.5); weak only on brand and length."
+  },
+  {
+   "placementId": "rfv1-w2-x11:x:text",
+   "files": [],
+   "copySha256": "e2d8ef55897e9b34d8a886a4fee2e2c852b6998886af9fb5a29c1243b9d363aa",
+   "decision": "accept",
+   "scores": {
+    "hook": 2,
+    "story": 1.5,
+    "craft": 1.5,
+    "truth": 2,
+    "brand": 1.5
+   },
+   "total": 8.5,
+   "findings": [
+    {
+     "severity": "minor",
+     "category": "truth",
+     "detail": "Numbers verified: pi x 36 = 113.1, pi x 9 = 28.3, ratio 4.00. \"The printed size is the diameter\" now follows \"round\" and is correct. Caption is 276 characters, inside the 280 limit."
+    },
+    {
+     "severity": "minor",
+     "category": "craft",
+     "detail": "Weak-to-solid post, not a standout: \"four times\" appears three times, and a 6 in to 12 in swap is an unusual real-world case (most swaps are 8 to 9 or 9 to 10, where the ratio is subtle); one realistic pair would teach more. No error, so not blocking."
+    },
+    {
+     "severity": "minor",
+     "category": "brand",
+     "detail": "Brand scored as handle attachment only, per the owner: educational text, no product mention, no link. Nothing off-brand; no tie to RecipeFix beyond the account."
+    }
+   ],
+   "summary": "Crisp hook, correct arithmetic, same-depth caveat kept, and the concrete swap added since round 1 makes it usable as a standalone fact. It is a competent but modest educational post; accepted at the bar as an educational-only canary, with brand credit limited to the account handle."
+  }
+ ],
+ "round1Items": [
+  {
+   "placementId": "rfv1-w2-before-after:instagram:reel_9x16",
+   "files": [
+    {
+     "role": "final_video",
+     "sha256": "a7b9a9e4c8f497a974ac82c10be7edb3fa425c26243738d62db671bfc8710c4b"
+    }
+   ],
+   "copySha256": "0675e6127d4e16c9dc2cde29d50af51abfd358f07cc3aa91cf68c3ded1d4dc29",
+   "decision": "accept",
+   "scores": {
+    "hook": 1.5,
+    "story": 2,
+    "craft": 1.5,
+    "truth": 1.5,
+    "brand": 2
+   },
+   "total": 8.5,
+   "findings": [
+    {
+     "severity": "minor",
+     "category": "audio_unverified",
+     "detail": "Synthetic narration, music and mix could not be heard by this reviewer (no audio review). Pronunciation, pacing against the on-screen text and loudness are unverified."
+    },
+    {
+     "severity": "minor",
+     "category": "truth",
+     "detail": "Capture shows the native button \"Adapt recipe\"; current web wording is \"Make it fit\". CLAIMS_PACK marks this usable-flagged and the end card dates the recording (Nov 13, 2026); caption makes no label claim. Acceptable, keep the dated end card."
+    },
+    {
+     "severity": "minor",
+     "category": "craft",
+     "detail": "Phone-mock body text is small at 1080 wide and the top ~120px of the frame is empty; the highlighted batches/oil lines carry the story so it still reads, but the first 2s is a quiet strikethrough rather than a punchy visual."
+    },
+    {
+     "severity": "minor",
+     "category": "truth",
+     "detail": "Linked CTA string \"Try one free adaptation\" is not an approved claim wording (C16 is \"Free, no account to start\", which the end card uses correctly). It is not in the caption; do not add it to the post."
+    }
+   ],
+   "summary": "Clear before/after: flour 1/2 cup to 3/4 cup GF blend, panko 1.5 to 2.25 cups (both exactly x1.5), and the browning step rewritten to three batches not two, all matching landingRealResult.ts (2 swapped + 12 scaled = all 14 lines). End card carries C1, C16 and the synthetic-voice disclosure; caption repeats it with #AIvoiceover. Strong, honest recorded evidence; hook is more informational than punchy. Borderline at the bar."
+  },
+  {
+   "placementId": "rfv1-w2-before-after:youtube:short_9x16",
+   "files": [
+    {
+     "role": "final_video",
+     "sha256": "a7b9a9e4c8f497a974ac82c10be7edb3fa425c26243738d62db671bfc8710c4b"
+    }
+   ],
+   "copySha256": "92fac5f91613e6ed6abb206d4348b880db8b0094eccb5e65ef3f9b8e37bc06bd",
+   "decision": "revise",
+   "scores": {
+    "hook": 1.5,
+    "story": 2,
+    "craft": 1.5,
+    "truth": 1.5,
+    "brand": 1.5
+   },
+   "total": 8.0,
+   "findings": [
+    {
+     "severity": "minor",
+     "category": "audio_unverified",
+     "detail": "Synthetic narration, music and mix could not be heard by this reviewer (no audio review). Pronunciation, pacing against the on-screen text and loudness are unverified."
+    },
+    {
+     "severity": "major",
+     "category": "copy",
+     "detail": "Title \"Before and after\" is generic: no dish, diet or product, so it is unsearchable and says nothing in a Shorts feed. Suggest a specific title such as \"Gluten-free chicken parmesan, scaled to six\" (no new claims)."
+    },
+    {
+     "severity": "minor",
+     "category": "truth",
+     "detail": "Same dated-capture \"Adapt recipe\" label note as the Instagram placement; usable-flagged in CLAIMS_PACK."
+    },
+    {
+     "severity": "minor",
+     "category": "provenance",
+     "detail": "Packet hash for this placement reproduces only as sha256(caption + \"\\n\" + title); caption-alone does not match. Reproducible, so not a blocker."
+    }
+   ],
+   "summary": "Same strong video and caption as the Instagram placement, which passes. The YouTube title is the weak point: \"Before and after\" wastes the one searchable field. Fix the title and this should clear 8.5."
+  },
+  {
+   "placementId": "rfv1-w3-pip-board:instagram:reel_9x16",
+   "files": [
+    {
+     "role": "final_video",
+     "sha256": "f25e0a4c9ce0c1048377ba6431fdf277b38224ad7b2919fe2c2edc210518dd2f"
+    }
+   ],
+   "copySha256": "36de5f5927a5fc64044626918c4c151b0f36f62622664f9eac7cd770d9d6a01e",
+   "decision": "revise",
+   "scores": {
+    "hook": 1.5,
+    "story": 1.5,
+    "craft": 1.5,
+    "truth": 1.5,
+    "brand": 1
+   },
+   "total": 7.0,
+   "findings": [
+    {
+     "severity": "minor",
+     "category": "audio_unverified",
+     "detail": "Synthetic narration, music and mix could not be heard by this reviewer (no audio review). Pronunciation, pacing against the on-screen text and loudness are unverified."
+    },
+    {
+     "severity": "minor",
+     "category": "truth",
+     "detail": "NSW Health citation could not be confirmed: the PDF host did not resolve from this environment (curl and WebFetch both failed with a DNS error). Judged as common-knowledge safe kitchen advice (damp cloth or paper towel under a board). Confirm the PDF says this before publishing a caption that names NSW Health."
+    },
+    {
+     "severity": "major",
+     "category": "brand",
+     "detail": "No RecipeFix presence anywhere: no logo, wordmark, end tag or product line in the 31s film, and the caption never names RecipeFix; CTA is \"bio link\" only. A reader cannot tell what the account or Pip is for. Add a quiet end tag (wordmark) and a caption line."
+    },
+    {
+     "severity": "minor",
+     "category": "craft",
+     "detail": "Runs 30.9s for one gag and one tip; the middle repeats slide-left/slide-right beats. The \"Voiceover is synthetic.\" chip sits low (~y 1540 of 1920), partly in Instagram UI overlap; move it up. The first 2s (Pip with knife beside a tilted board) is decent but not an obvious hook."
+    }
+   ],
+   "summary": "Charming, consistent mascot film with a clear gag and a correct damp-cloth payoff panel, and disclosure is on screen and in the caption. Weak on brand (no RecipeFix anywhere), a touch long, and the NSW Health attribution could not be verified here. Revise, do not reject."
+  },
+  {
+   "placementId": "rfv1-w3-pip-board:youtube:short_9x16",
+   "files": [
+    {
+     "role": "final_video",
+     "sha256": "f25e0a4c9ce0c1048377ba6431fdf277b38224ad7b2919fe2c2edc210518dd2f"
+    }
+   ],
+   "copySha256": "4d5e6d4131b21c73d89791193a4e7def7764f6536c759d95536ad890b8387736",
+   "decision": "revise",
+   "scores": {
+    "hook": 2,
+    "story": 1.5,
+    "craft": 1.5,
+    "truth": 1.5,
+    "brand": 1
+   },
+   "total": 7.5,
+   "findings": [
+    {
+     "severity": "minor",
+     "category": "audio_unverified",
+     "detail": "Synthetic narration, music and mix could not be heard by this reviewer (no audio review). Pronunciation, pacing against the on-screen text and loudness are unverified."
+    },
+    {
+     "severity": "minor",
+     "category": "truth",
+     "detail": "NSW Health citation could not be confirmed (PDF host did not resolve from this environment); judged as common-knowledge safe advice. Confirm before publishing."
+    },
+    {
+     "severity": "major",
+     "category": "brand",
+     "detail": "No RecipeFix logo, wordmark or mention in the video or caption; the title \"Pip and the board that would not stay\" is good but brand-free. Add an end tag and a caption line."
+    },
+    {
+     "severity": "minor",
+     "category": "craft",
+     "detail": "30.9s is long for a single tip on Shorts; synthetic-voice chip sits low in the frame."
+    },
+    {
+     "severity": "minor",
+     "category": "provenance",
+     "detail": "Packet hash reproduces only as sha256(caption + \"\\n\" + title)."
+    }
+   ],
+   "summary": "Same film as the Instagram Pip placement. The title is a real hook and the story is clean, but the piece never connects to RecipeFix and the NSW Health attribution is unconfirmed here. Revise."
+  },
+  {
+   "placementId": "rfv1-optional-carousel-pan-areas:instagram:carousel_jpeg_1080x1350",
+   "files": [
+    {
+     "role": "slide_01",
+     "sha256": "59664fb9e1e5b7b9e718fa09b6a7aa9d3e78d9457e849c5411664775b148af03"
+    },
+    {
+     "role": "slide_02",
+     "sha256": "ebce906e28e8d12321a0798c40b5722ee70c0efea8582a254528784dbc766261"
+    },
+    {
+     "role": "slide_03",
+     "sha256": "602c27c73b66c2874d4a9587716d0cf4f63738e267e35b0147e681499731a766"
+    },
+    {
+     "role": "slide_04",
+     "sha256": "cd2641eeb01da95399f108cb8373c361251985e37fcfd5a0931f81d44b2cc4fc"
+    },
+    {
+     "role": "slide_05",
+     "sha256": "6d8c2c5d05c908cb829687f26d44cd1626260e9e9eee434b47fd2528f2317a5d"
+    },
+    {
+     "role": "slide_06",
+     "sha256": "92b0b14a481e490d4370125dc590633606747399c513ecd7e07bceaf8f9f6c10"
+    },
+    {
+     "role": "ig_jpeg_01",
+     "sha256": "5b0f7cb1ccd14260242243da39d96cffcad4d78550e49c2711e90fb20f8627eb"
+    },
+    {
+     "role": "ig_jpeg_02",
+     "sha256": "ec5fa6664691b7b4324f75fc210328ab449ce553ebcae9a18141671674b60165"
+    },
+    {
+     "role": "ig_jpeg_03",
+     "sha256": "b4debde071fd706281382459cf6b039e089f8dca0c73a9d8852d437057f7f979"
+    },
+    {
+     "role": "ig_jpeg_04",
+     "sha256": "bbe62620270c950f210b1abab079b412fbbc357e42f4a73901c41585902b12a3"
+    },
+    {
+     "role": "ig_jpeg_05",
+     "sha256": "2b004483aabf5d776815c51a5eee65bd2f1d74a77e369a0131a68d8d09092ba4"
+    },
+    {
+     "role": "ig_jpeg_06",
+     "sha256": "efbee33ced67f30ee5f26a27ffc3211a165d78ec00f2f2547e1832e32074a74d"
+    }
+   ],
+   "copySha256": "548b1941365a1b8f43311318b8847cfaa94da6368600f56b6381745593f82565",
+   "decision": "accept",
+   "scores": {
+    "hook": 2,
+    "story": 2,
+    "craft": 2,
+    "truth": 1.5,
+    "brand": 1
+   },
+   "total": 8.5,
+   "findings": [
+    {
+     "severity": "minor",
+     "category": "truth",
+     "detail": "Slide 1 \"53 sq in of the pan is missing\" is arithmetically right (117-64) but reads oddly: it is the 8x8 that is short. Slide 2 shows \"9 x 5 loaf 45 sq in\" without the nominal-size caveat that appears only on slide 6; loaf pans taper. Hedged elsewhere, not misleading."
+    },
+    {
+     "severity": "minor",
+     "category": "brand",
+     "detail": "Slides 1-5 are navy/gold blueprint; only slide 6 carries the RecipeFix mark and its cream/terracotta look. Caption never names RecipeFix. Fine for a utility post, but brand attachment is thin."
+    },
+    {
+     "severity": "minor",
+     "category": "craft",
+     "detail": "Slide 2 claims \"One grid square is 1 inch\": verified by pixel analysis (27 px grid pitch, 12x17 drawn 458 px wide = 17 in at 27 px/in)."
+    }
+   ],
+   "summary": "Strongest placement. Every figure re-computed: 9x13=117, 8x8=64, ratio 0.547 (~0.55), 1/0.547=1.83 (~1.8), rounds 78.54/63.62, and all eight rows of the swap table (two nearest by area, factors 0.574-1.42) match. Honest caveats on depth and no timings or safety claims; caption is specific and useful. Accept; weak only on brand."
+  },
+  {
+   "placementId": "rfv1-w2-x11:x:text",
+   "files": [],
+   "copySha256": "49e984b5f19da21e1f9a00baa22bc5f06b5ea53fc96b88c7a5ada1b5a71c95ba",
+   "decision": "revise",
+   "scores": {
+    "hook": 2,
+    "story": 1.5,
+    "craft": 1.5,
+    "truth": 2,
+    "brand": 1
+   },
+   "total": 8.0,
+   "findings": [
+    {
+     "severity": "minor",
+     "category": "truth",
+     "detail": "Numbers verified: pi x 36 = 113.1, pi x 9 = 28.3, ratio 4.0. \"The size printed on a pan is its diameter\" is true for round pans but unqualified; consider \"on a round pan\"."
+    },
+    {
+     "severity": "major",
+     "category": "brand",
+     "detail": "Post names neither RecipeFix nor anything it does, and the manifest gives no CTA, yet carries a utm link field. Standalone value is high but nothing connects it to the account beyond the handle. Add one short product tie (approved wording only) or confirm that a bare value post is intended."
+    },
+    {
+     "severity": "minor",
+     "category": "craft",
+     "detail": "Reads as a single fact with no example of when you meet it (swapping a 6 in for a 12 in pan); a second sentence with a concrete swap would lift it."
+    }
+   ],
+   "summary": "Crisp hook (\"Double the width, quadruple the pan\") and correct arithmetic, with the same-depth caveat included, so it is a good standalone post. It is below the bar only because it has no brand tie and little story beyond one fact."
+  }
+ ],
+ "round": 3,
+ "round2Items": [
+  {
+   "placementId": "rfv1-w4-pilot:youtube:short_9x16",
+   "files": [
+    {
+     "role": "final_video",
+     "sha256": "3da223a1a0ce7c17dadb400db53dd4122307b065e7bef59bcfde8efaa6ce51c0"
+    }
+   ],
+   "copySha256": "bfa1890f7c351c4de86de88fe4758fb32f6dbb95029b3f38e99967b12d156497",
+   "decision": "revise",
+   "scores": {
+    "hook": 1.5,
+    "story": 2,
+    "craft": 1.5,
+    "truth": 2,
+    "brand": 1
+   },
+   "total": 8.0,
+   "findings": [
+    {
+     "severity": "minor",
+     "category": "audio_unverified",
+     "detail": "Synthetic narration, music and sound effects could not be heard by this reviewer. Pronunciation, narration pacing against the on-screen text and loudness are unverified."
+    },
+    {
+     "severity": "major",
+     "category": "copy",
+     "detail": "Public title \"Pip reads the whole recipe (pilot)\" ships an internal label: \"(pilot)\" means nothing to a viewer and signals test content. Drop it, ideally for a title that carries the hook, e.g. \"Pip skipped step six\"."
+    },
+    {
+     "severity": "minor",
+     "category": "brand",
+     "detail": "No RecipeFix wordmark, logo, end tag or product mention in the 69s film or the caption; CTA is the bio link only. Scored as a penalty (brand 1), not as a blocker: this is a mascot story consistent with a handle-attached account, but a reader learns nothing about RecipeFix. Round 1 labelled the same gap on the earlier Pip film major; this round it is minor on the same reasoning the owner gave for the X canary, and the owner should decide whether the character needs a tag."
+    },
+    {
+     "severity": "minor",
+     "category": "craft",
+     "detail": "69.1s is long for a Reel or Short; retention risk in the middle (checklist, timer and clock beats). The last beat stacks a \"SURPRISE!\" sticker over the recipe card so the circled \"CHILL DOUGH 2 HRS\" line is partly hidden, and there is no end card; the film stops on the gag. Recipe-card text is tiny on a phone."
+    },
+    {
+     "severity": "minor",
+     "category": "copy",
+     "detail": "Caption retells the whole plot including the punchline and never states the lesson (\"read the whole recipe first\" is only in the film). Accurate to the film (step six, one giant cookie, read it first the next day), but not a hook."
+    },
+    {
+     "severity": "minor",
+     "category": "craft",
+     "detail": "\"Voiceover is synthetic.\" chip appears only in roughly the last 13 seconds (about 56s onward); the caption carries the required #AIvoiceover disclosure for the whole film."
+    }
+   ],
+   "summary": "Same strong film as the Instagram placement (hook, arc, disclosure, no product claims all hold). The YouTube title leaks the word \"(pilot)\" and is plain, which is the one blocking copy defect; brand and length notes are as for Instagram. Revise the title and it clears the bar."
+  }
+ ]
+}

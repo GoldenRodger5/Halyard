@@ -169,6 +169,51 @@ d('verifyFeatureHandler', () => {
     expect(ctx.logs).toContain('feature claim refused by safety check');
   }, 60_000);
 
+  it('skips a replay that would run a paid adaptation, and leaves the claim as it was', async () => {
+    /**
+     * Replaying "adapt" is a real RecipeFix adaptation: model calls and a credit,
+     * every six hours, unattended. It runs only when the owner has turned
+     * HALYARD_VERIFY_PAID_ACTIONS on. Skipping says nothing about whether the
+     * feature works, so status and verified_at must not move.
+     */
+    const previous = process.env.HALYARD_VERIFY_PAID_ACTIONS;
+    delete process.env.HALYARD_VERIFY_PAID_ACTIONS;
+    try {
+      const id = await seedClaim([
+        { name: 'open the adapter', action: 'goto', value: 'https://recipefix.app/adapt' },
+        { name: 'adapt it', action: 'click', target: 'Adapt this recipe' },
+        { name: 'the swapped badge', action: 'expectText', target: 'Swapped' },
+      ]);
+      await pool.query(
+        `update feature_claims
+            set status = 'verified', verified_at = now() - interval '20 days'
+          where id = $1`,
+        [id],
+      );
+      const before = (
+        await pool.query<{ verified_at: Date }>('select verified_at from feature_claims where id = $1', [id])
+      ).rows[0]!.verified_at;
+
+      const ctx = context();
+      await verifyFeatureHandler(job(id), ctx);
+
+      const { rows } = await pool.query<{
+        status: string;
+        verified_at: Date;
+        attempts: number;
+        last_verdict: string;
+      }>('select status, verified_at, attempts, last_verdict from feature_claims where id = $1', [id]);
+      expect(rows[0]!.status).toBe('verified');
+      expect(rows[0]!.verified_at.getTime()).toBe(before.getTime());
+      expect(rows[0]!.attempts).toBe(1);
+      expect(rows[0]!.last_verdict).toMatch(/^Skipped: .*HALYARD_VERIFY_PAID_ACTIONS is not on/);
+      expect(ctx.logs).toContain('feature claim replay skipped: paid action, switch off');
+    } finally {
+      if (previous === undefined) delete process.env.HALYARD_VERIFY_PAID_ACTIONS;
+      else process.env.HALYARD_VERIFY_PAID_ACTIONS = previous;
+    }
+  }, 60_000);
+
   it('never moves verified_at on anything but a pass', async () => {
     /**
      * A refutation that looked freshly checked-and-fine would be worse than no

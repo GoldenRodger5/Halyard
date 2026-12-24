@@ -3,6 +3,7 @@ import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { AppSlide } from '../../video/app/AppSlides.js';
 import { humanTextProblems, openStudio, renderStills } from '../studio.js';
+import { APP_KIT } from '../brandKit.js';
 import { cutLogo, cutOut } from './art.js';
 import { inRepo, loadKit, says } from './kit.js';
 
@@ -33,7 +34,7 @@ export async function makeDeck(scriptFile: string, outDir: string): Promise<stri
   if (/\d/.test(said) && !deck.sources.length) problems.push('states a number and names no source');
   if (problems.length) throw new Error(problems.join('\n'));
 
-  const s = openStudio('deck', deck.id, undefined, undefined, { brandMark: null });
+  const s = openStudio('deck', deck.id, undefined, undefined, { brand: APP_KIT });
   const put = (file: string, to: string) => {
     const name = `app/${to}${path.extname(file)}`;
     mkdirSync(path.join(s.pub, 'app'), { recursive: true });

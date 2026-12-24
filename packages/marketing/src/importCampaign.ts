@@ -1,4 +1,5 @@
 /** Import existing, hash-verified campaign files without regenerating media. */
+import { requireBrand } from './brandKit.js';
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -44,7 +45,7 @@ function inside(root: string, file: string): string {
 export async function importCampaign(sourceDir: string, opts: { brand: string; outDir: string }) {
   const root = path.resolve(sourceDir);
   const out = path.resolve(opts.outDir);
-  if (!opts.brand.trim()) throw new Error('Campaign intake requires an explicit brand.');
+  const brand = requireBrand(opts.brand, 'import-campaign');
   if (existsSync(out)) throw new Error('Intake output already exists; preserve it and choose a new output directory.');
   const manifestBytes = readFileSync(path.join(root, 'manifest.json'));
   const placementsBytes = readFileSync(path.join(root, 'manifest-14d-updated.json'));
@@ -79,7 +80,7 @@ export async function importCampaign(sourceDir: string, opts: { brand: string; o
     const cover = files.find((file) => file.kind === 'cover' && file.stable_id === placement.stable_id);
     const key = placement.platform === 'instagram' && kind === 'video' ? 'instagram_reel' : placement.platform;
     return {
-      schema: 1, id: placement.stable_id, brand: opts.brand, format: placement.format,
+      schema: 1, id: placement.stable_id, brand, format: placement.format,
       summary: `${placement.concept} · ${placement.series} · ${placement.platform}`,
       made_at: new Date().toISOString(),
       outputs: kind === 'video' ? { video: media[0]!.absolute } : kind === 'text' ? {} : { slides: media.map((file) => file.absolute) },
@@ -101,9 +102,9 @@ export async function importCampaign(sourceDir: string, opts: { brand: string; o
     const dir = path.join(out, 'records', record.id); mkdirSync(dir, { recursive: true });
     writeJson(path.join(dir, 'record.json'), record); return dir;
   });
-  const gallery = buildReviewPage(runDirs, { title: `${opts.brand} campaign · owner review`, outDir: path.join(out, 'review'), reuseMedia: true });
+  const gallery = buildReviewPage(runDirs, { title: `${brand} campaign · owner review`, outDir: path.join(out, 'review'), reuseMedia: true });
   const receipt = {
-    campaign: manifest.campaign, brand: opts.brand, sourceDir: root, gallery,
+    campaign: manifest.campaign, brand, sourceDir: root, gallery,
     filesVerified: files.length, placements: records.length,
     sourceManifestSha256: digest(manifestBytes), sourcePlacementsSha256: digest(placementsBytes), sourceRightsSha256: digest(rightsBytes),
     approved: 0, scheduled: 0, submitted: 0, published: 0,
@@ -119,7 +120,8 @@ export async function importCaptureSet(manifestFile: string, opts: { brand: stri
   const absoluteManifest = path.resolve(manifestFile);
   const root = path.dirname(absoluteManifest);
   const out = path.resolve(opts.outDir);
-  if (!opts.brand.trim() || existsSync(out)) throw new Error('Capture intake requires a brand and a new output directory.');
+  const brand = requireBrand(opts.brand, 'import-captures');
+  if (existsSync(out)) throw new Error('Capture intake requires a brand and a new output directory.');
   const bytes = readFileSync(absoluteManifest);
   const source = JSON.parse(bytes.toString()) as {
     kind: string; native: boolean; fixture: string; recipe: string; entitlement: string; sourceHead: string;
@@ -144,7 +146,7 @@ export async function importCaptureSet(manifestFile: string, opts: { brand: stri
     writeFileSync(frozen, verifiedBytes.get(image.id)!); return { ...image, frozen };
   });
   const record: StudioRecord = {
-    schema: 1, id: `${opts.brand}-product-evidence`, brand: opts.brand, format: 'product-evidence', summary: `${source.recipe} · ${source.native ? 'native' : 'web fixture'} evidence`, made_at: new Date().toISOString(),
+    schema: 1, id: `${brand}-product-evidence`, brand, format: 'product-evidence', summary: `${source.recipe} · ${source.native ? 'native' : 'web fixture'} evidence`, made_at: new Date().toISOString(),
     outputs: { slides: frozenImages.map((image) => image.frozen) }, posts: {},
     sources: [{ name: 'Product-owned capture manifest and claim limitations', url: path.join(out, 'source-captures.json'), quote: provenance }],
     claims: [], assets: frozenImages.map((image) => ({ id: image.frozen, provenance: `${provenance}; source ${image.absolute}; HEAD ${source.sourceHead}; capture ${image.id}, ${image.url ?? ''}`, licence: 'first-party product-interface fixture capture; embedded-image limitations remain authoritative', sha256: image.sha256 })),
@@ -154,7 +156,7 @@ export async function importCaptureSet(manifestFile: string, opts: { brand: stri
   const recordDir = path.join(out, 'record'); mkdirSync(recordDir, { recursive: true });
   writeFileSync(path.join(out, 'source-captures.json'), bytes);
   writeJson(path.join(recordDir, 'record.json'), record);
-  const gallery = buildReviewPage([recordDir], { title: `${opts.brand} · product evidence`, outDir: path.join(out, 'review'), reuseMedia: true });
+  const gallery = buildReviewPage([recordDir], { title: `${brand} · product evidence`, outDir: path.join(out, 'review'), reuseMedia: true });
   const receipt = { sourceManifest: absoluteManifest, sourceManifestSha256: digest(bytes), native: source.native, kind: source.kind, fixture: source.fixture, sourceHead: source.sourceHead, images: frozenImages, gallery, approved: 0 };
   writeJson(path.join(out, 'import-receipt.json'), receipt);
   return receipt;

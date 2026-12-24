@@ -10,6 +10,7 @@ import {
   PublishError,
   composeCaption,
   platformFetch,
+  submitStep,
   type CapabilityReport,
   type MetricSnapshot,
   type OAuthClientOptions,
@@ -25,6 +26,7 @@ import {
   type PublishResult,
   type TokenSet,
 } from './types.js';
+import { preflightPublish } from './preflight.js';
 
 const API = 'https://graph.threads.net/v1.0';
 const AUTHORIZE_URL = 'https://threads.net/oauth/authorize';
@@ -183,9 +185,10 @@ export class ThreadsAdapter implements PlatformAdapter {
     const userId = account.platformUserId ?? (account.meta?.threadsUserId as string | undefined);
     if (!userId) throw new PublishError('No Threads user id on the account.', 'permanent');
 
+    // H5: a multi-asset post is refused, never reduced to its first image.
+    preflightPublish(item, assets, { transport: 'direct' }, this.constraints);
     const { text } = composeCaption(item, this.constraints);
     const asset = assets[0];
-
     const fields: Record<string, string> = { text };
     if (!asset) {
       fields.media_type = 'TEXT';
@@ -201,10 +204,9 @@ export class ThreadsAdapter implements PlatformAdapter {
     const container = (await this.post(`/${userId}/threads`, fields, account)) as { id?: string };
     if (!container.id) throw new PublishError('Threads container had no id.', 'malformed_response');
 
-    const published = (await this.post(
-      `/${userId}/threads_publish`,
-      { creation_id: container.id },
-      account,
+    const published = (await submitStep(
+      () => this.post(`/${userId}/threads_publish`, { creation_id: container.id! }, account),
+      'Threads threads_publish',
     )) as { id?: string };
 
     if (!published.id) return { mode: 'direct', malformedResponse: true, raw: published };

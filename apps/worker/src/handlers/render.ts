@@ -15,6 +15,7 @@ import {
   checkThumbnail,
   thumbnailPasses,
 } from '@halyard/core';
+import { requireProductWordmark } from './productWordmark.js';
 import { renderTemplate, resolveBrand, type TemplateId } from '@halyard/render';
 import { calloutsFromSteps, motifFor } from '@halyard/render/video';
 import {
@@ -198,6 +199,13 @@ async function renderVideoAsset(
    */
   wordmark: string | undefined,
 ): Promise<UploadedAsset> {
+  let productWordmark: string;
+  try {
+    productWordmark = requireProductWordmark(wordmark, render.id);
+  } catch (e) {
+    // Retrying cannot attach a product to a render that has none.
+    throw new PermanentJobFailure((e as Error).message, 'the render has no product, so it has no wordmark');
+  }
   const audio = render.content_item_id ? await loadVoiceover(ctx, render.content_item_id) : null;
 
   /**
@@ -473,7 +481,7 @@ async function renderVideoAsset(
          * silently became whatever the composition defaulted to.
          */
         brand: resolveBrand(brandTokens),
-        ...(wordmark ? { wordmark } : {}),
+        wordmark: productWordmark,
         // Captions are burned in from data. The audio is muxed afterwards
         // rather than played by the renderer, so the composition gets none.
         ...(audio?.captions ? { captions: audio.captions } : {}),

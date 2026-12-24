@@ -5,6 +5,7 @@
  * format exists.
  */
 import { execFileSync } from 'node:child_process';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
@@ -76,20 +77,21 @@ export function loadLists(): Record<string, ListSpec> {
   return (yaml.load(readFileSync(path.join(REPO_ROOT, 'packages/marketing/facts/lists.yaml'), 'utf8')) as { lists: Record<string, ListSpec> }).lists;
 }
 
-export async function makeList(id: string, opts: { voice: boolean; date?: string; look?: 'sticker' | 'editorial' | 'magazine' | 'native' }): Promise<StudioRecord> {
+export async function makeList(id: string, opts: { brand: BrandId; voice: boolean; date?: string; look?: 'sticker' | 'editorial' | 'magazine' | 'native' }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('list', 'recipefix', opts.brand);
   const spec = loadLists()[id];
   if (!spec) throw new Error(`unknown list ${id}; known: ${Object.keys(loadLists()).join(', ')}`);
   const facts = new Map(loadFacts().map((f) => [f.id, f]));
   const all = [...spec.items, ...(spec.twist ? [spec.twist] : [])];
   for (const it of all) if (!facts.has(it.fact)) throw new Error(`${id}: item "${it.name}" points at unknown fact ${it.fact}`);
 
-  const ideas = loadIdeas();
+  const ideas = loadIdeas(brand);
   const pack = loadKnowledgePack({ kind: 'git', repo: ideas.product_repo, ref: ideas.knowledge.ref, path: ideas.knowledge.path });
   for (const c of spec.claims) if (!isQuotable(claimById(pack, c))) throw new Error(`${c} not quotable at ${pack.commit}`);
   const paused = productPostsPaused(pack);
   // Native is the default since 2026-10-27 (owner: the card looks read as Canva).
   const look = opts.look ?? 'native';
-  const s = openStudio('list', look !== 'native' ? `${id}-${look}` : id, opts.date);
+  const s = openStudio('list', look !== 'native' ? `${id}-${look}` : id, opts.date, undefined, { brand });
   const fx = sfx(s);
 
   const guessText = spec.guess ?? (spec.kind === 'swaps' ? 'Swap it for…' : "What's hiding in it?");
@@ -148,7 +150,7 @@ export async function makeList(id: string, opts: { voice: boolean; date?: string
   const phrase = spec.search?.[0] ?? (await searchPhrase({ topic: spec.topic, question: spec.hook, options: [spec.items[0]!.name], correct: 0, why: spec.items.map((i) => i.line).join(' ') }));
   const lead = `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}${/^(is|are|does|do|how|can|why|what|which)\b/i.test(phrase) ? '?' : ':'}`;
   const series = { name: spec.series, n: seriesNumber(spec.series, s.id) };
-  const tags = hashtags(spec.topic).map((x) => `#${x}`).join(' ');
+  const tags = hashtags(brand, spec.topic).map((x) => `#${x}`).join(' ');
   const body = `${lead} ${spec.caption}`;
   const sourcesText = all.map((it) => `${it.name}: ${facts.get(it.fact)!.source.short}`).join('\n');
   const media = [relRepo(video)];
@@ -190,6 +192,7 @@ export async function makeList(id: string, opts: { voice: boolean; date?: string
   checks.push(check('knowledge.product_posts', !paused, paused ? `paused: ${paused}` : 'release receipt present'));
 
   const record: StudioRecord = {
+  brand,
     schema: 1,
     id: s.id,
     format: 'list',

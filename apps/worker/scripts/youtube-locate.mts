@@ -7,7 +7,7 @@
  */
 import pg from 'pg';
 import { readFileSync } from 'node:fs';
-import { getAdapter, openToken } from '@halyard/core';
+import { getAdapter, openToken, tokenRefreshDisabled } from '@halyard/core';
 
 /*
  * The shape of the YouTube v3 fields this diagnostic actually reads. Every
@@ -67,6 +67,9 @@ async function main(): Promise<void> {
 
     const stale = !tokens.expiresAt || tokens.expiresAt.getTime() - Date.now() < 60_000;
     if (stale && tokens.refreshToken) {
+      if (tokenRefreshDisabled(process.env)) {
+        throw new Error('HALYARD_TOKEN_REFRESH=off: this machine does not own the tokens, so it will not refresh one. Use a current access token or turn refresh on deliberately.');
+      }
       tokens = await adapter.refresh(tokens as never, { clientId, clientSecret } as never) as never;
       console.log('token refreshed for this read');
     }

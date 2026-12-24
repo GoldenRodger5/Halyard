@@ -20,6 +20,7 @@
     "db:seed:assets": "tsx scripts/seed-assets.ts",
     "test:e2e": "playwright test",
     "first-contact": "tsx scripts/first-contact.ts",
+    "campaign:import": "tsx apps/worker/scripts/import-campaign.mts",
     "discover": "tsx scripts/discover-selectors.ts",
     "verify-flows": "tsx scripts/verify-flows.ts",
     "verify-provider": "tsx scripts/verify-provider.ts",

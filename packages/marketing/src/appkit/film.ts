@@ -10,6 +10,7 @@ import { copyFileSync, cpSync, mkdirSync, readdirSync, readFileSync, writeFileSy
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { FPS, check, continuityChecks, humanTextProblems, openStudio, probe, renderStills, renderVideo } from '../studio.js';
+import { APP_KIT } from '../brandKit.js';
 import type { GateCheck } from '../copyGate.js';
 import { REPO_ROOT } from '../runContext.js';
 import type { AppFilmProps, FilmShot } from '../../video/app/AppFilm.js';
@@ -91,7 +92,7 @@ export async function makeFilm(scriptFile: string, outDir: string, stills: numbe
   const problems = humanTextProblems([...words, script.end.line]);
   if (problems.length) throw new Error(problems.join('\n'));
 
-  const s = openStudio('film', script.id, undefined, undefined, { brandMark: null });
+  const s = openStudio('film', script.id, undefined, undefined, { brand: APP_KIT });
   cpSync(here(script.recording), path.join(s.pub, 'footage'), { recursive: true });
   cpSync(here(script.scenes), path.join(s.pub, 'scenes'), { recursive: true });
   cpSync(here(script.phones), path.join(s.pub, 'phones'), { recursive: true });

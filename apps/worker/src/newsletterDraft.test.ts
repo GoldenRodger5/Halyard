@@ -42,6 +42,8 @@ beforeEach(async () => {
   if (!available) return;
   await pool.query('delete from newsletters');
   await pool.query('delete from subscribers');
+  await pool.query('delete from performance_family_scores');
+  await pool.query('delete from performance_scores');
   await pool.query('delete from publications');
   await pool.query('delete from content_items');
 });
@@ -103,5 +105,40 @@ d('draft_newsletter', () => {
     expect(rows).toHaveLength(1);
     // Drafted for a human, never sent by this job.
     expect(rows[0]!.status).toBe('pending_approval');
+  });
+
+  /**
+   * Owner decision 2026-12-08 (item 8): the issue ranks on the ATTENTION family at the learning
+   * window (72 h), never the legacy blended `performance_scores.score`. The two orderings are made
+   * to DISAGREE here, so reverting the query to the legacy table flips the first source item.
+   */
+  describe('ranking', () => {
+    async function seedRanked(title: string, legacy: number, attention72: number, attention6: number | null): Promise<string> {
+      const { rows } = await pool.query<{ id: string }>(
+        `insert into content_items
+           (product_id, account_id, platform, persona, format, category, status, title, body, published_at)
+         values ('recipefix', $1, 'x','brand','text','education','published', $2, $3, now() - interval '1 day')
+         returning id`,
+        [accountId, title, `${title} body`],
+      );
+      const id = rows[0]!.id;
+      await pool.query('insert into performance_scores (content_item_id, score) values ($1, $2)', [id, legacy]);
+      const fam = (w: number, score: number) => pool.query(
+        `insert into performance_family_scores (content_item_id, family, window_hours, product_id, score, metrics_measured, low_confidence)
+         values ($1, 'attention', $2, 'recipefix', $3, '{impressions}', false)`, [id, w, score]);
+      await fam(72, attention72);
+      if (attention6 !== null) await fam(6, attention6);
+      return id;
+    }
+
+    it('orders by the attention score at 72 hours, not the legacy blended score and not another window', async () => {
+      const seen = await seedRanked('Seen most', 0.1, 0.9, 0.05);
+      const legacyWinner = await seedRanked('Legacy winner', 0.99, 0.2, 0.99);
+      await subscribe(true);
+      await HANDLERS.draft_newsletter!(job, ctx());
+      const { rows } = await pool.query<{ source_item_ids: string[] }>('select source_item_ids from newsletters');
+      expect(rows).toHaveLength(1);
+      expect(rows[0]!.source_item_ids).toEqual([seen, legacyWinner]);
+    });
   });
 });

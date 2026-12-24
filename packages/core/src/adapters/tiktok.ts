@@ -27,6 +27,10 @@ import {
   PublishError,
   composeCaption,
   platformFetch,
+  submitStep,
+  classifyHttpFailure,
+  PROVIDER_TIMEOUT_MS,
+  type DeliveryStatus,
   type CapabilityReport,
   type MetricSnapshot,
   type OAuthClientOptions,
@@ -41,6 +45,7 @@ import {
   type PublishResult,
   type TokenSet,
 } from './types.js';
+import { PreflightRejection, preflightPublish, tiktokDeliveryMode } from './preflight.js';
 
 const AUTHORIZE_URL = 'https://www.tiktok.com/v2/auth/authorize/';
 const API = 'https://open.tiktokapis.com/v2';
@@ -239,6 +244,10 @@ export class TikTokAdapter implements PlatformAdapter {
     assets: PublishAsset[],
     account: PublishAccount,
   ): Promise<PublishResult> {
+    // H5: delivery mode (draft vs direct) and privacy must be explicit; public posting is
+    // refused in code while the app is unaudited; one video only.
+    preflightPublish(item, assets, { transport: 'direct' }, this.constraints);
+    const delivery = tiktokDeliveryMode(item);
     const asset = assets.find((a) => a.kind === 'video');
     if (!asset) throw new PublishError('TikTok requires a video asset.', 'permanent');
 
@@ -276,36 +285,46 @@ export class TikTokAdapter implements PlatformAdapter {
       );
     }
 
-    const endpoint = `${API}/post/publish/video/init/`;
+    // Draft (inbox upload) is a different endpoint and scope from Direct Post.
+    // https://developers.tiktok.com/doc/content-posting-api-reference-upload-video
+    if (delivery === 'draft' && !(account.tokens.scopes ?? []).includes('video.upload')) {
+      throw new PreflightRejection('tiktok_inbox_scope_missing', 'draft (inbox) delivery needs the video.upload scope, which this connection was not granted.');
+    }
+    const endpoint = delivery === 'draft' ? `${API}/post/publish/inbox/video/init/` : `${API}/post/publish/video/init/`;
 
-    const payload: Record<string, unknown> = {
-      source_info: {
-        source: 'PULL_FROM_URL',
-        video_url: asset.publicUrl,
-      },
-      post_info: {
-        ...toTikTokPostInfo(options, text.slice(0, this.constraints.maxChars)),
-        // v2 Part C: declare synthetic content natively where a toggle exists.
-        ...(item.requiresAiLabel ? { is_aigc: true } : {}),
-      },
-    };
+    const sourceInfo = { source: 'PULL_FROM_URL', video_url: asset.publicUrl };
+    const payload: Record<string, unknown> =
+      delivery === 'draft'
+        ? { source_info: sourceInfo }
+        : {
+            source_info: sourceInfo,
+            post_info: {
+              ...toTikTokPostInfo(options, text.slice(0, this.constraints.maxChars)),
+              // v2 Part C: declare synthetic content natively where a toggle exists.
+              ...(item.requiresAiLabel ? { is_aigc: true } : {}),
+            },
+          };
 
-    const initiated = (await platformFetch(
-      fetchImpl,
-      endpoint,
-      {
-        method: 'POST',
-        headers: {
-          authorization: `Bearer ${account.tokens.accessToken}`,
-          'content-type': 'application/json; charset=UTF-8',
-        },
-        body: JSON.stringify(payload),
-      },
+    const initiated = (await submitStep(
+      () =>
+        platformFetch(
+          fetchImpl,
+          endpoint,
+          {
+            method: 'POST',
+            headers: {
+              authorization: `Bearer ${account.tokens.accessToken}`,
+              'content-type': 'application/json; charset=UTF-8',
+            },
+            body: JSON.stringify(payload),
+          },
+          'TikTok publish init',
+        ),
       'TikTok publish init',
     )) as { data?: { publish_id?: string } };
 
     const publishId = initiated.data?.publish_id;
-    if (!publishId) return { mode: 'draft', malformedResponse: true, raw: initiated };
+    if (!publishId) return { mode: delivery === 'draft' ? 'draft' : 'direct', malformedResponse: true, raw: initiated };
 
     /*
      * `publish_id` is a receipt for the *request*, not for a post. TikTok pulls
@@ -313,7 +332,53 @@ export class TikTokAdapter implements PlatformAdapter {
      * `/status/fetch/` before anything is recorded as published — see
      * `interpretPublishStatus`.
      */
-    return { mode: 'direct', platformPostId: publishId, raw: initiated };
+    // An accepted submission is NOT a publication. The receipt is returned as
+    // `pending`; the worker settles it from /status/fetch/ and stores a post id only
+    // when TikTok reports one (see fetchDeliveryStatus).
+    return {
+      mode: delivery === 'draft' ? 'draft' : 'direct',
+      pending: true,
+      providerStatus: 'accepted',
+      platformPostId: publishId,
+      raw: initiated,
+    };
+  }
+
+  /**
+   * Settle an accepted TikTok submission. Documented statuses:
+   * https://developers.tiktok.com/doc/content-posting-api-reference-get-video-status
+   * `publicaly_available_post_id` (sic) is present only for a public post that has
+   * passed moderation, so a completed SELF_ONLY post legitimately has no post id.
+   */
+  async fetchDeliveryStatus(publishId: string, account: PublishAccount): Promise<DeliveryStatus> {
+    const fetchImpl = (account.meta?.fetchImpl as typeof fetch | undefined) ?? fetch;
+    const url = `${API}/post/publish/status/fetch/`;
+    const http = await fetchImpl(url, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${account.tokens.accessToken}`,
+        'content-type': 'application/json; charset=UTF-8',
+      },
+      body: JSON.stringify({ publish_id: publishId }),
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+    });
+    // Read the TEXT: post ids are int64 and JSON.parse would round anything above 2^53,
+    // storing an id that belongs to a different video.
+    const text = await http.text();
+    if (!http.ok) {
+      throw new PublishError(`TikTok status fetch failed: HTTP ${http.status} ${text.slice(0, 200)}`, classifyHttpFailure(http.status, text), http.status);
+    }
+    let response: { data?: { status?: string; fail_reason?: string } } = {};
+    try { response = JSON.parse(text) as typeof response; } catch { /* non-JSON stays pending */ }
+    const status = String(response.data?.status ?? '').toUpperCase();
+    const idList = /"publicaly_available_post_id"\s*:\s*\[([^\]]*)\]/.exec(text)?.[1] ?? '';
+    const reported = idList.match(/\d+/)?.[0] ?? null;
+    if (status === 'PUBLISH_COMPLETE') return { state: 'published', platformPostId: reported, raw: response };
+    if (status === 'SEND_TO_USER_INBOX') return { state: 'draft', raw: response };
+    if (status === 'FAILED') {
+      return { state: 'failed', errorMessage: `TikTok reported FAILED: ${response.data?.fail_reason ?? 'no reason given'}`, raw: response };
+    }
+    return { state: 'pending', raw: response };
   }
 
   /** Step 3: poll /status/fetch/ until PUBLISH_COMPLETE. */

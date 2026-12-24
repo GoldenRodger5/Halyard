@@ -18,6 +18,7 @@
  * updated_note, explanations[], servings / originalServings.
  */
 import { execFileSync } from 'node:child_process';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
@@ -255,17 +256,18 @@ function markerSfx(s: Studio): { scribble: string; swipe: string } {
 
 // ── The video ───────────────────────────────────────────────────────────────
 
-export async function makeTransform(id: string, opts: { voice: boolean; date?: string }): Promise<StudioRecord> {
+export async function makeTransform(id: string, opts: { brand: BrandId; voice: boolean; date?: string }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('transform', 'recipefix', opts.brand);
   const spec = loadTransforms().find((t) => t.id === id);
   if (!spec) throw new Error(`unknown transform ${id}; known: ${loadTransforms().map((t) => t.id).join(', ')}`);
   if (opts.voice && !spec.voice) throw new Error(`${id} has no voice lines`);
-  const ideas = loadIdeas();
+  const ideas = loadIdeas(brand);
   const pack = loadKnowledgePack({ kind: 'git', repo: ideas.product_repo, ref: ideas.knowledge.ref, path: ideas.knowledge.path });
   for (const c of spec.claims) if (!isQuotable(claimById(pack, c))) throw new Error(`${c} is not quotable in the pack at ${pack.commit}`);
   const paused = productPostsPaused(pack);
   const content = readTransform(spec);
 
-  const s = openStudio('transform', opts.voice ? `${spec.id}-voice` : spec.id, opts.date);
+  const s = openStudio('transform', opts.voice ? `${spec.id}-voice` : spec.id, opts.date, undefined, { brand });
   const fx = { ...sfx(s), ...markerSfx(s) };
   const photoTall = await originalPhoto(s, spec.original, 'tall');
   const photoWide = await originalPhoto(s, spec.original, 'wide');
@@ -415,6 +417,7 @@ export async function makeTransform(id: string, opts: { voice: boolean; date?: s
   checks.push(check('knowledge.product_posts', !paused, paused ? `product posts paused: ${paused}` : `pack ${(pack.commit ?? '?').slice(0, 8)} has a release receipt`));
 
   const record: StudioRecord = {
+  brand,
     schema: 1,
     id: s.id,
     format: 'transform',

@@ -10,6 +10,7 @@
  * captions are those words, the posts are templates over the story.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import sharp from 'sharp';
 import path from 'node:path';
 import yaml from 'js-yaml';
@@ -134,15 +135,16 @@ const LEAD = 6;
  */
 const HOLD = Math.round(1.3 * 30);
 
-export async function makeHistory(id: string, opts: { date?: string } = {}): Promise<StudioRecord> {
+export async function makeHistory(id: string, opts: { brand: BrandId; date?: string }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('history', 'recipefix', opts.brand);
   const story = loadStories().find((x) => x.id === id);
   if (!story) throw new Error(`unknown story ${id}; known: ${loadStories().map((x) => x.id).join(', ')}`);
-  const ideas = loadIdeas();
+  const ideas = loadIdeas(brand);
   const pack = loadKnowledgePack({ kind: 'git', repo: ideas.product_repo, ref: ideas.knowledge.ref, path: ideas.knowledge.path });
   const paused = productPostsPaused(pack);
   for (const c of story.claims) if (!isQuotable(claimById(pack, c))) throw new Error(`${c} is not quotable in the pack at ${pack.commit}`);
 
-  const s = openStudio('history', story.id, opts.date);
+  const s = openStudio('history', story.id, opts.date, undefined, { brand });
   const fx = sfx(s);
   const stampSfx = thud(s);
   await paperTexture(s.pub);
@@ -350,6 +352,7 @@ export async function makeHistory(id: string, opts: { date?: string } = {}): Pro
   checks.push(check('knowledge.product_posts', !paused, paused ? `product posts paused: ${paused}` : `pack ${(pack.commit ?? '?').slice(0, 8)} has a release receipt`));
 
   const record: StudioRecord = {
+  brand,
     schema: 1,
     id: s.id,
     format: 'history',

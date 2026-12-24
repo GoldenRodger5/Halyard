@@ -1,0 +1,34 @@
+{
+  "id": "kinolog-film-diary-four-questions",
+  "brand": "kinolog",
+  "format": "educational-carousel",
+  "summary": "Four questions to ask about every film, before, during and after. Original editorial prompts; no product feature, number or film is claimed.",
+  "slides": [
+    { "role": "cover", "kicker": "Film diary", "headline": "Four questions to ask about every film", "body": "Before, during and after." },
+    { "role": "prompt", "kicker": "01 · Before", "headline": "What do you expect?", "body": "Write one line before you press play. A guess you can check later is worth more than a feeling you cannot." },
+    { "role": "prompt", "kicker": "02 · During", "headline": "When did you look away?", "body": "Note the minute your attention drifted, or the minute you leaned in. It tells you what the film was doing to you." },
+    { "role": "prompt", "kicker": "03 · After", "headline": "Which shot stays with you?", "body": "Name one image you can still see. If none stays, that is an answer too." },
+    { "role": "prompt", "kicker": "04 · After", "headline": "Were you right?", "body": "Read your first line. Where did the film surprise you, and what does that say about what you choose?" },
+    { "role": "close", "kicker": "Last frame", "headline": "Keep the answers.", "body": "KinoLog is a personal movie diary." }
+  ],
+  "caption": "Four questions to ask about every film, before, during and after.\n\n1. What do you expect?\n2. When did you look away?\n3. Which shot stays with you?\n4. Were you right?\n\nSave this for your next watch.\n\nKinoLog is a personal movie diary.",
+  "hashtags": ["#kinolog", "#filmdiary", "#moviediary"],
+  "altText": "Six slides on a dark warm background with a film strip down both sides. Four questions to ask about every film: what do you expect, when did you look away, which shot stays with you, were you right. The last slide reads KinoLog is a personal movie diary.",
+  "claims": [
+    {
+      "text": "KinoLog is a personal movie diary.",
+      "slide": 6,
+      "status": "needs_review",
+      "claimId": "core.diary_watchlist",
+      "source": "docs/marketing/second-brand-candidates/kinolog-4bedfa57/product.md#1-product-identity",
+      "evidence": "product.md section 1: 'Source canon describes a personal movie diary'; claims.yaml core.diary_watchlist is status implemented, needs_review true, not quotable. Identification only, no feature, number or availability is stated."
+    }
+  ],
+  "editorial": "Slides 2 to 5 are original editorial prompts written for this asset. They state no fact about any film, person, release or product behaviour and are not drawn from a KinoLog source; they are advice, not evidence.",
+  "sources": [
+    "docs/marketing/second-brand-candidates/kinolog-4bedfa57/brand.md",
+    "docs/marketing/second-brand-candidates/kinolog-4bedfa57/product.md",
+    "docs/marketing/second-brand-candidates/kinolog-4bedfa57/claims.yaml",
+    "docs/marketing/second-brand-candidates/kinolog-4bedfa57/state.json"
+  ]
+}

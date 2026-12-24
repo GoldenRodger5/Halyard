@@ -14,6 +14,7 @@ import { PLATFORM_SCOPES, buildAuthUrl, toTokenSet, type TokenResponse } from '.
 import {
   PublishError,
   platformFetch,
+  submitStep,
   type CapabilityReport,
   type MetricSnapshot,
   type OAuthClientOptions,
@@ -28,6 +29,7 @@ import {
   type PublishResult,
   type TokenSet,
 } from './types.js';
+import { preflightPublish } from './preflight.js';
 
 const AUTHORIZE_URL = 'https://www.pinterest.com/oauth/';
 const PRODUCTION = 'https://api.pinterest.com/v5';
@@ -172,6 +174,8 @@ export class PinterestAdapter implements PlatformAdapter {
     assets: PublishAsset[],
     account: PublishAccount,
   ): Promise<PublishResult> {
+    // H5: video and multi-asset pins are refused rather than sent wrong or dropped.
+    preflightPublish(item, assets, { transport: 'direct' }, this.constraints);
     const boardId = item.boardId ?? (account.meta?.defaultBoardId as string | undefined);
     if (!boardId) {
       throw new PublishError('Every pin requires a board_id. None was set on the item or account.', 'permanent');
@@ -193,7 +197,7 @@ export class PinterestAdapter implements PlatformAdapter {
           : { source_type: 'image_url', url: asset.publicUrl },
     };
 
-    const created = (await this.post('/pins', payload, account)) as { id?: string };
+    const created = (await submitStep(() => this.post('/pins', payload, account), 'Pinterest POST /pins')) as { id?: string };
     if (!created.id) return { mode: 'direct', malformedResponse: true, raw: created };
 
     const isSandbox = account.capabilityState !== 'live';

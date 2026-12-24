@@ -12,6 +12,7 @@ import type { AppPlayProps, ClimbFilm, Scene, WallFilm } from '../../video/app/A
 import type { GateCheck } from '../copyGate.js';
 import { REPO_ROOT } from '../runContext.js';
 import { FPS, check, continuityChecks, duration, humanTextProblems, openStudio, probe, renderStills, renderVideo } from '../studio.js';
+import { APP_KIT } from '../brandKit.js';
 import { PYTHON } from './python.js';
 import { cutLogo, mist } from './art.js';
 import { inRepo, loadKit, says } from './kit.js';
@@ -93,7 +94,7 @@ export async function makePlay(scriptFile: string, outDir: string, stills?: numb
   const script = JSON.parse(readFileSync(scriptFile, 'utf8')) as PlayScript;
   const here = (f: string) => path.resolve(path.dirname(scriptFile), f);
   const kit = loadKit(here(script.kit));
-  const s = openStudio('play', script.id, undefined, undefined, { brandMark: null });
+  const s = openStudio('play', script.id, undefined, undefined, { brand: APP_KIT });
   mkdirSync(path.join(s.pub, 'app'), { recursive: true });
   const put = (file: string, name: string) => {
     const to = `app/${name}${path.extname(file)}`;

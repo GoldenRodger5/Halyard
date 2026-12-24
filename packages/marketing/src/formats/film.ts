@@ -18,6 +18,7 @@
  * - silent with captions until a licensed score exists.
  */
 import { createHash } from 'node:crypto';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import { copyFileSync, createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -300,13 +301,14 @@ export async function footageProxy(src: string): Promise<{ file: string; sha: st
 
 // ── Make ───────────────────────────────────────────────────────────────────
 
-export async function makeFilm(opts: { cuts?: Cut[]; date?: string; footage?: string; outDir?: string }): Promise<StudioRecord[]> {
+export async function makeFilm(opts: { brand: BrandId; cuts?: Cut[]; date?: string; footage?: string; outDir?: string }): Promise<StudioRecord[]> {
+  const brand = requireFormatOwner('film', 'recipefix', opts.brand);
   const cuts = opts.cuts ?? ['appstore', 'wide'];
   const footageSrc = opts.footage ?? process.env.MK_FILM_FOOTAGE ?? DEFAULT_FOOTAGE;
   const proxy = await footageProxy(footageSrc);
   const records: StudioRecord[] = [];
   for (const cut of cuts) {
-    const st = openStudio('film', `recipefix-parmesan-${cut}`, opts.date);
+    const st = openStudio('film', `recipefix-parmesan-${cut}`, opts.date, undefined, { brand });
     const pubName = 'footage-parmesan-cfr30.mp4';
     copyFileSync(proxy.file, path.join(st.pub, pubName));
     st.assets.push({ id: pubName, provenance: `${footageSrc} (agent B r3 continuous take, iOS simulator, real RecipeFix result), 30 fps CFR proxy`, licence: 'first-party capture', sha256: proxy.sha });
@@ -346,7 +348,7 @@ export async function makeFilm(opts: { cuts?: Cut[]; date?: string; footage?: st
     const texts = [...BOARD.flatMap((b) => [...b.captions.map((x) => `${x.kicker ?? ''} ${x.text}`), ...b.notes.map((n) => n.text)]), OUTRO.line, OUTRO.fine];
     const problems = humanTextProblems(texts);
     try {
-      const ideas = loadIdeas();
+      const ideas = loadIdeas(brand);
       const pack = loadKnowledgePack({ kind: 'git', repo: ideas.product_repo, ref: ideas.knowledge.ref, path: ideas.knowledge.path });
       for (const fc of forbiddenClaims(pack)) for (const ex of fc.examples ?? []) for (const t of texts) if (forbiddenMatches(t, ex)) problems.push(`forbidden (${fc.id}) "${ex}"`);
     } catch (e) {
@@ -356,6 +358,7 @@ export async function makeFilm(opts: { cuts?: Cut[]; date?: string; footage?: st
     checks.push(...truthChecks(props));
 
     const record: StudioRecord = {
+    brand,
       schema: 1,
       id: st.id,
       format: 'film',

@@ -9,6 +9,7 @@
  * right is to never let anything paraphrase it.
  */
 import { readFileSync } from 'node:fs';
+import { requireFormatOwner, type BrandId } from '../brandKit.js';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import { forbiddenMatches, type GateCheck } from '../copyGate.js';
@@ -117,7 +118,8 @@ export function loadSets(file = path.join(REPO_ROOT, 'packages/marketing/facts/f
 }
 
 /** `set:<name>` expands to that set's facts; plain ids are facts. */
-export async function makeQuiz(args: string[], opts: { voice: boolean; date?: string }): Promise<StudioRecord> {
+export async function makeQuiz(args: string[], opts: { brand: BrandId; voice: boolean; date?: string }): Promise<StudioRecord> {
+  const brand = requireFormatOwner('quiz', 'recipefix', opts.brand);
   const facts = loadFacts();
   const setName = args.length === 1 && args[0]!.startsWith('set:') ? args[0]!.slice(4) : null;
   const set = setName ? loadSets()[setName] : null;
@@ -128,12 +130,12 @@ export async function makeQuiz(args: string[], opts: { voice: boolean; date?: st
     if (!f) throw new Error(`unknown fact ${id}; known: ${facts.map((x) => x.id).join(', ')}`);
     return f;
   });
-  const ideas = loadIdeas();
+  const ideas = loadIdeas(brand);
   const pack = loadKnowledgePack({ kind: 'git', repo: ideas.product_repo, ref: ideas.knowledge.ref, path: ideas.knowledge.path });
   const paused = productPostsPaused(pack);
   for (const id of new Set([...chosen.flatMap((f) => f.claims), ...(set?.claims ?? [])])) if (!isQuotable(claimById(pack, id))) throw new Error(`${id} is not quotable in the pack at ${pack.commit}`);
 
-  const s = openStudio('quiz', setName ?? chosen.map((f) => f.id).join('+'), opts.date);
+  const s = openStudio('quiz', setName ?? chosen.map((f) => f.id).join('+'), opts.date, undefined, { brand });
   const topic = TOPIC[chosen[0]!.topic] ?? { label: 'Food quiz', tags: ['foodfacts', 'cookingtips'], close: 'Save this one for later.' };
   const one = chosen.length === 1;
   const label = set?.label ?? (one ? topic.label : 'Food quiz');
@@ -206,7 +208,7 @@ export async function makeQuiz(args: string[], opts: { voice: boolean; date?: st
   const searchLead = phrase ? `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}${/^(is|are|does|do|how|can|why|what|which)\b/i.test(phrase) ? '?' : ''}` : '';
   const seriesName = (set?.label ?? label).replace(/\b\w/g, (c) => c.toUpperCase());
   const series = { name: seriesName, n: seriesNumber(seriesName, s.id) };
-  const tags = hashtags(chosen[0]!.topic).map((x) => `#${x}`).join(' ');
+  const tags = hashtags(brand, chosen[0]!.topic).map((x) => `#${x}`).join(' ');
   const f0 = chosen[0]!;
   const answerLine = (f: Fact) => (f.format === 'myth' ? f.options[f.correct]! : `${LETTERS[f.correct]}) ${f.options[f.correct]}`);
   const sourceLine = (f: Fact) => `Source: ${f.source.short}`;
@@ -269,6 +271,7 @@ export async function makeQuiz(args: string[], opts: { voice: boolean; date?: st
   checks.push(check('knowledge.product_posts', !paused, paused ? `product posts paused: ${paused}` : `pack ${(pack.commit ?? '?').slice(0, 8)} has a release receipt`));
 
   const record: StudioRecord = {
+  brand,
     schema: 1,
     id: s.id,
     format: 'quiz',
