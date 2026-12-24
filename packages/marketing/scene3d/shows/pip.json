@@ -208,6 +208,22 @@
   "wine": [
    "af_river",
    0.95
+  ],
+  "pasta": [
+   "am_adam",
+   0.9
+  ],
+  "tomato": [
+   "af_kore",
+   0.94
+  ],
+  "corn": [
+   "bm_fable",
+   1.08
+  ],
+  "coffee": [
+   "am_onyx",
+   1.0
   ]
  },
  "music": "one finished CC0 song a film (TRACK), and recordings of real kitchen things",

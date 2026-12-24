@@ -28,9 +28,14 @@ class Real:
         self.song *= 0.10 / np.sqrt((self.song ** 2).mean())
         self.level = np.zeros(mix.n)
 
-    def at(self, t, name, db=0.0, pan=0.0):
+    def at(self, t, name, db=0.0, pan=0.0, skip=0.0, until=None):
+        """`skip` starts that far into the recording; `until` fades it out by then, before a voice comes in."""
         x = load(os.path.join(HERE, 'fx', name + '.wav'))[:, 0]
-        x = x / np.abs(x).max() * 0.5 * 10 ** (db / 20)
+        x = (x / np.abs(x).max() * 0.5 * 10 ** (db / 20))[int(skip * SR):]
+        if until is not None:
+            x = x[:max(0, int((self.film(until) - self.film(t)) * SR))]
+        if not len(x):
+            return
         n = min(len(x) // 4, SR // 20)
         x[-n:] *= np.linspace(1, 0, n)
         self.mix.put('fx', self.film(t), x, 1.0, pan)

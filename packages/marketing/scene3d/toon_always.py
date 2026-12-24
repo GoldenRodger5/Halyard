@@ -18,13 +18,16 @@ def cues(real):
     on, off = [t for t, _ in LINES], [t + len(m) / 24 for t, _, m in say.lines]
     song(0, on[3] - 0.20)
     song(on[4], off[7])
-    at((on[8] + off[8]) / 2 + 0.1, 'steel', -13)
+    at(off[3] + 0.12, 'cricket', -5, until=on[4])     # everyone looks at the egg
+    at(off[11] + 0.02, 'rimshot', -5, until=on[12])
+    at(off[17] + 0.02, 'scratch', -6)                 # flour is what?
     song(on[9], on[16] - 0.20, -1)
     song(on[18], on[20] - 0.25)
-    at(on[20] - 0.12, 'big-swish', -8)
+    at(off[19] + 0.05, 'big-swish', -3, until=on[20] + 0.04)
     song(on[20], off[25], -1)
-    at(off[25] + 0.10, 'swish', -10)
+    at(off[25] + 0.10, 'swish', -5, until=on[26])
+    at(on[28] - 0.62, 'bell', -9, until=on[28])       # the spoon, handed over
     song(on[26], on[27] - 0.25)
     song(on[31] + 1.45, on[32] - 1.0, -5)
-    at(on[32] - 0.60, 'wood-knock', -10)
+    at(on[32] - 0.60, 'wood-knock', 4)
     song(off[33] + 0.10, END)
