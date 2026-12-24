@@ -96,6 +96,7 @@ async function main(): Promise<void> {
           platform === 'tiktok'
             ? {
                 privacyLevel: 'SELF_ONLY',
+                deliveryMode: 'direct',
                 allowComment: false,
                 allowDuet: false,
                 allowStitch: false,

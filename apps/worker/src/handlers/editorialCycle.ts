@@ -15,6 +15,7 @@ import {
   type Insight,
   type PortfolioReport,
   type SlotWindow,
+  CREATIVE_LEARNING_FAMILY,
 } from '@halyard/core';
 import type { JobHandler } from '../poller.js';
 
@@ -402,8 +403,8 @@ export const planEditorialHandler: JobHandler = async (job, ctx) => {
       "lift, sample_size, baseline_size, status, confidence, corroborations, " +
       "supporting_content_ids, contradicting_content_ids, evidence_window_start, evidence_window_end, " +
       "observation, recommendation, review_after from learned_insights " +
-      "where product_id = $1 and feature = 'creative_type'",
-    [productId],
+      "where product_id = $1 and family = $2 and feature = 'creative_type'",
+    [productId, CREATIVE_LEARNING_FAMILY],
   );
   const insights = insightRows.rows.map((row) => mapInsight(row));
 

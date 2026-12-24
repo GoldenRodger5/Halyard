@@ -18,6 +18,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
+import { requireFormatOwner, type BrandId } from './brandKit.js';
 import { REPO_ROOT, RUNS_DIR } from './runContext.js';
 
 export interface PlanItem {
@@ -99,7 +100,9 @@ function listFacts(): Record<string, string[]> {
   return Object.fromEntries(Object.entries(doc.lists).map(([id, l]) => [id, [...l.items, ...(l.twist ? [l.twist] : [])].map((i) => i.fact)]));
 }
 
-export function planWeek(opts: { start: string; perDay?: number; days?: number; extraFormats?: string[] }): PlanItem[] {
+export function planWeek(opts: { brand: BrandId; start: string; perDay?: number; days?: number; extraFormats?: string[] }): PlanItem[] {
+  // The pools below are RecipeFix food facts and Originals; another brand is refused rather than given them.
+  const brand = requireFormatOwner('plan-week', 'recipefix', opts.brand);
   const { facts, sets } = factBank() as unknown as { facts: FactRow[]; sets: Record<string, { facts: string[]; label: string; season?: { from: string; to: string } }> };
   const used = recentlyPosted();
   const freshSet = (name: string) => sets[name]!.facts.every((f) => !used.has(f));
@@ -188,6 +191,8 @@ export function planWeek(opts: { start: string; perDay?: number; days?: number; 
       items.push({ day, slot: SLOTS[slot]!, command: cand.command, format: want.format, topic: cand.topic, facts: cand.facts, posts: want.posts });
     }
   }
+  // Every planned command names its product, because the CLI refuses a command without one.
+  for (const it of items) if (!it.command.startsWith('(')) it.command = `${it.command} --brand ${brand}`;
   const dir = path.join(RUNS_DIR, 'schedule');
   mkdirSync(dir, { recursive: true });
   writeFileSync(path.join(dir, `${opts.start}.json`), `${JSON.stringify(items, null, 2)}\n`);

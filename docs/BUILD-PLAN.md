@@ -1,3 +1,51 @@
+## December 12 — premium marketing closeout authorized
+
+[Execution contract](PREMIUM_MARKETING_CLOSEOUT_20261212.md): two bounded creative and engineering workstreams, actual media and visual lock, exact release qualification, distribution and second-brand proof; no production publication or migration authorized.
+
+## December 11 - closure pass
+
+Campaign statuses are evidence-derived (`campaigns/recipefix-v1/QUALIFICATION_RECEIPT_20261211.md`); the attribution importer (`packages/core/src/campaignImport.ts`) keeps the UUID scoring join and mints the final link before any hash. Next, in order: (1) gate on `fda617d3` PASSED (`production/RELEASE_CANDIDATE_PR147_20261211.md` section 3); the owner decides migration permission and deploy; (2) independent current-byte review of the four stale films, the images and the four scheduled texts, then rerun `tools/qualify_manifest.py`; (3) merge the importer on its own after PR #147 is deployed, before any link-bearing post. No migration, deploy, publication or spend without the owner.
+
+## December 8 evening - integration candidate and deployment packet
+
+Current authority for what is done: `NEXT_PHASE_EXECUTION_20261208.md` section 11 (classified exit criteria) and `production/HALYARD_DEPLOYMENT_PACKET_20261208.md` (deploy order, verification, rollback; owner approval pending). Production unchanged. Publishing, generation and token refresh OFF.
+
+## December 11 — post-closure qualification checkpoint (02:43 ET)
+
+Read [current source reconciliation, design and campaign assessment](POST_CLOSURE_CHECKPOINT_20261211.md). Your Kitchen R4 passed 8.6; Halyard PR147 exact clean gate passed; RecipeFix main drift still requires a frozen integrated candidate. Campaign qualification and attribution improved but importer is not wired and human approvals remain pending. Prior checkpoint is historical; no new scope or unauthorized activation.
+
+## December 11 — current release reconciliation and execution order
+
+Read [the independently reconciled checkpoint and acceptance plan](RELEASE_RECONCILIATION_20261211.md). Latest RecipeFix main has moved beyond Your Kitchen PR517 and has an outstanding release gate; Halyard campaign is prepared, not approved or deployed. Prior December 9 status is historical. Fix actual main failures and re-integrate onboarding; qualify exact campaign media/attribution and preserve migration/owner holds. No new scope, no bypass, no unauthorized production activation.
+
+## December 9 — final product and campaign closure
+
+Read [current closure plan, code findings and acceptance criteria](FINAL_PRODUCT_CAMPAIGN_CLOSURE_20261209.md). Reconciles PR517 and PR165 after overnight delivery. Finish guest/account correctness, premium Your Kitchen art and motion, exact approval integrity, campaign manifest and release preparation. Do not re-render passing films or repeat broad test suites; no unauthorized rollout/publication.
+
+## December 9 — overnight scoped execution
+
+Read [current overnight checkpoint and acceptance criteria](NEXT_OVERNIGHT_EXECUTION_20261209.md). Your Kitchen implementation is the priority; Halyard bounded final media correction and exact approval/asset integrity follow in parallel. No long regression suites tonight, no gate bypass, no unauthorized rollout or social publication. Prior receipts remain historical.
+
+## December 8 — owner opens paid creative generation
+
+[Paid-enabled hybrid creative studio](PAID_HYBRID_CREATIVE_STUDIO_20261208.md) supersedes the previous blanket no-paid-generation restriction for bounded authorized creative work. Use quality-first model/asset/voice/video routing with existing budgets and isolated reservations; no cap increase, subscription, publication or global switch activation implied. The earlier pipeline gates, historical evidence and other phase plans remain in force.
+
+## December 8 — creative pipeline convergence and quality recovery
+
+Read [pipeline convergence plan](CREATIVE_PIPELINE_CONVERGENCE_20261208.md). The failed premium pilot (1/7 pass) changes H1/H2/H3 execution: enforce existing independent preproduction gates, improve asset/art direction, add rough-cut review, and prove three distinct formats before scaling. Preserve historical evidence and the current campaign. Other phase plans and owner-only controls remain in force.
+
+## December 8 — scoped next execution program
+
+Read [detailed next-phase plan](NEXT_PHASE_EXECUTION_20261208.md) for owner-directed execution, acceptance criteria and priorities. This expands the morning reconciliation; historical records below remain evidence, not current instructions. No runtime or publication authorization is implied.
+
+## December 8 morning independent checkpoint
+
+See [overnight reconciliation](OVERNIGHT_RECONCILIATION_20261208.md) for current verified/partial/open phase state; historical receipts remain below.
+
+## December 7 late review — current execution authority
+
+See [current reconciled plan](NEXT_CREATIVE_ACCEPTANCE_20261207.md). This checkpoint supersedes older pending-release/creative statements only where the new evidence establishes completion; historical receipts are retained.
+
 ## December 7 final production release
 
 Qualified runtime**097a80c6471e33bd259be254eb5515ccd80d22ec**, tree5ce3938a8e769d5c57aa52b2aa5513d18c42dc7a, reached main through normal PR131/132 after capture guard review. All four permanent roles synchronize by contained fast-forward. Vercel**dpl_E2hmGGKdqiL7PfbSsysijUC2zctM READY** and actual health200 report exact097a80c/reachable DB/correct pooler; signin200 and anonymous root/floor/OAuth307 tosignin. Subsequent checkpoint changes are documentation only.
@@ -170,3 +218,5 @@ Original 65–90s food history/trivia/games/entertainment for potential TikTok C
 
 ## Reporting and cadence
 Agent A owns H0 repository/contracts/DB/worker/distribution isolation; Agent B owns creative format/asset/voice/QA and independent visual review after H0 baseline. No more than two active agents, coordinator owns merges/evidence. Use related tests while iterating, one complete gate per actual integrated runtime checkpoint, don't repeat full suite for documentation. Continue sequentially through gates instead of requesting generic confirmation. Explicit owner-only external access/spend/publication/unsafe archive choices may block a stage; continue unrelated safe work. Update STATUS, CANON and this build plan with exact evidence, SHA/PR, actual source/route/render paths, tests, performance and outstanding blockers. Status labels: not started, implemented, fixture-qualified, real-render-qualified, playback-approved, integrated, live verified, blocked. No score inflation, no fake full test pass, no claims that historical artifacts are approved. Final target 8.5–10/10 creative quality on actual outputs, reliable repeatability and all four active branches reconciled; external release only separately authorized.
+
+> **December 11 final release pass:** starter week of six placements is independently reviewed on exact bytes and captions (8.5 each), claims are reconciled to RecipeFix main `f8306be6d`, and the campaign importer is wired to the real content pathway as a dry-run-first CLI (`apps/worker/src/importCampaign.ts`). Next: owner decisions in `docs/production/PUBLICATION_APPROVAL_PACKET_20261211.md`; nothing is approved, scheduled or published.

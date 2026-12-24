@@ -1,3 +1,19 @@
+## December 8 — owner opens paid creative generation
+
+[Paid-enabled hybrid creative studio](PAID_HYBRID_CREATIVE_STUDIO_20261208.md) supersedes the previous blanket no-paid-generation restriction for bounded authorized creative work. Use quality-first model/asset/voice/video routing with existing budgets and isolated reservations; no cap increase, subscription, publication or global switch activation implied. The earlier pipeline gates, historical evidence and other phase plans remain in force.
+
+## December 8 — creative pipeline convergence and quality recovery
+
+Read [pipeline convergence plan](CREATIVE_PIPELINE_CONVERGENCE_20261208.md). The failed premium pilot (1/7 pass) changes H1/H2/H3 execution: enforce existing independent preproduction gates, improve asset/art direction, add rough-cut review, and prove three distinct formats before scaling. Preserve historical evidence and the current campaign. Other phase plans and owner-only controls remain in force.
+
+## December 8 — scoped next execution program
+
+Read [detailed next-phase plan](NEXT_PHASE_EXECUTION_20261208.md) for owner-directed execution, acceptance criteria and priorities. This expands the morning reconciliation; historical records below remain evidence, not current instructions. No runtime or publication authorization is implied.
+
+## December 7 late review — current execution authority
+
+See [current reconciled plan](NEXT_CREATIVE_ACCEPTANCE_20261207.md). This checkpoint supersedes older pending-release/creative statements only where the new evidence establishes completion; historical receipts are retained.
+
 > **Current entry points:** [CANON.md](CANON.md) defines the four-branch operating model and creative/operational standards; [BUILD-PLAN.md](BUILD-PLAN.md) defines the owner-approved execution and qualification sequence. The research and source evidence below remain supporting scope.
 
 > **Implementation authority update:** Read [Halyard reconciliation and media pipeline implementation plan](HALYARD_RECONCILIATION_AND_MEDIA_PIPELINE_20261202.md) and the [complete Git ref inventory](HALYARD_REF_INVENTORY_20261202.md). These record the current branch/worktree audit, selected production tools, reusable character/illustration and footage capabilities, per-stage acceptance, and the required consolidation-first execution sequence. Do not mistake the existing draft PRs or historical test receipts for a qualified current integration. No runtime merge, installation, spend or publication was performed in this audit.

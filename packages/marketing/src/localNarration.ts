@@ -14,7 +14,29 @@ export interface NarrationLine<Id extends string = string> { id: Id; text: strin
 export interface NarrationBeat<Id extends string = string> { id: Id; from: number; frames: number; caption: string }
 
 /** Reuses the existing local Whisper/script-alignment/cue pipeline; never a provider call. */
-export async function prepareSocialCaptions(studio: Studio, beats: readonly NarrationBeat[], audioFile: string, profile: { maxWords?: number; commaBreak?: boolean } = {}): Promise<SocialCaptionCue[]> {
+/** Whisper sometimes mishears a short line and piles several words onto one span. The script itself says which beat each word lives in,
+ * and the measured speech length says how long that beat is spoken, so any beat whose aligned words leave its own window (or collapse)
+ * gets proportional-by-letters timings across its measured speech instead. Returns the repaired words and which beats were repaired. */
+export function repairBeatAlignment(aligned: TimedWord[], beats: readonly NarrationBeat[], speech: readonly number[], lead = 0.3, fps = FPS) {
+  const out = aligned.map((w) => ({ ...w })), repaired: string[] = [];
+  let at = 0;
+  beats.forEach((beat, bi) => {
+    const n = beat.caption.split(/\s+/).filter(Boolean).length, words = out.slice(at, at + n);
+    const t0 = beat.from / fps + lead, t1 = t0 + (speech[bi] ?? 0);
+    const bad = words.some((w, i) => !(w.start >= t0 - 0.25 && w.start <= t1 + 0.2 && w.end > w.start && (i === 0 || w.start >= words[i - 1]!.start - 0.001))) ||
+      words.length > 2 && new Set(words.map((w) => w.start.toFixed(2))).size < words.length * 0.7;
+    if (!bad) words.forEach((w) => { w.end = Math.min(w.end, Math.max(w.start + 0.05, t1 + 0.3)); });
+    if (bad && speech[bi]) {
+      const total = words.reduce((a, w) => a + w.word.length + 2, 0); let cursor = t0;
+      words.forEach((w) => { const span = (w.word.length + 2) / total * (t1 - t0); w.start = cursor; w.end = cursor + span; cursor += span; });
+      repaired.push(beat.id);
+    }
+    at += n;
+  });
+  return { aligned: out, repaired };
+}
+
+export async function prepareSocialCaptions(studio: Studio, beats: readonly NarrationBeat[], audioFile: string, profile: { maxWords?: number; commaBreak?: boolean; speech?: readonly number[] } = {}): Promise<SocialCaptionCue[]> {
   const audioSha256 = createHash('sha256').update(readFileSync(audioFile)).digest('hex');
   const model = WHISPER_MODEL;
   const modelStat = statSync(model);
@@ -36,7 +58,10 @@ export async function prepareSocialCaptions(studio: Studio, beats: readonly Narr
   }
   if (!heard.length || heard.some((word) => !Number.isFinite(word.start) || !Number.isFinite(word.end) || word.start < 0 || word.end < word.start)) throw new Error('Local caption transcription has no valid word timing.');
   const discardedTimings = heard.filter((word) => word.end === word.start);
-  if (discardedTimings.length > heard.length * 0.2) throw new Error('Too many local caption words have no reliable timing; alignment held for review.');
+  // Whisper snaps the first word of each segment to a whole second (zero length), about one per beat. With the measured speech of every beat
+  // supplied, repairBeatAlignment re-times any beat whose words leave its own spoken window, so a longer film may carry a few more of them.
+  const discardLimit = profile.speech ? 0.25 : 0.2;
+  if (discardedTimings.length > heard.length * discardLimit) throw new Error('Too many local caption words have no reliable timing; alignment held for review.');
   // Whisper sometimes emits a zero-length token. Keep it in raw evidence, never as a timing anchor.
   // The existing aligner retains every script word and interpolates its neighbouring span.
   heard = heard.filter((word) => word.end > word.start);
@@ -46,7 +71,8 @@ export async function prepareSocialCaptions(studio: Studio, beats: readonly Narr
   const unmatched = scriptWords.filter((word) => !heardKeys.has(normalise(word)));
   const wordMatchFraction = 1 - unmatched.length / scriptWords.length;
   if (wordMatchFraction < 0.8) throw new Error(`Actual narration/script word match is ${wordMatchFraction.toFixed(2)}; automatic caption alignment held for review.`);
-  const aligned = alignScript(scriptWords, heard);
+  const rawAligned = alignScript(scriptWords, heard);
+  const { aligned, repaired } = profile.speech ? repairBeatAlignment(rawAligned, beats, profile.speech) : { aligned: rawAligned, repaired: [] as string[] };
   const frames = beats.at(-1)!.from + beats.at(-1)!.frames;
   const fontFile = path.join(REPO_ROOT, 'packages/render/assets/fonts/Inter-SemiBold.woff');
   const fontBytes = readFileSync(fontFile);
@@ -69,17 +95,35 @@ export async function prepareSocialCaptions(studio: Studio, beats: readonly Narr
   });
   const captionLayout = { fontFile, fontSha256: createHash('sha256').update(fontBytes).digest('hex'), fontPx: 74, maxLineWidth: 720, maxLines: 2, profile: 'natural-phrases-v1', maxWords: profile.maxWords ?? 6, commaBreak: profile.commaBreak ?? true };
   if (cues.some((cue) => cue.start >= frames || cue.end <= cue.start)) throw new Error('Caption alignment lies outside its actual narration timeline.');
-  writeFileSync(path.join(studio.dir, 'caption-alignment.json'), JSON.stringify({ method: 'existing local Whisper, alignScript and captionCues', audioSha256, modelIdentity, cacheFile, captionLayout, wordMatchFraction, unmatched, discardedTimings, heard, aligned, cues, approval: 'Human listening and word-sync review required.' }, null, 2));
+  writeFileSync(path.join(studio.dir, 'caption-alignment.json'), JSON.stringify({ method: 'existing local Whisper, alignScript and captionCues', audioSha256, modelIdentity, cacheFile, captionLayout, wordMatchFraction, unmatched, discardedTimings, heard, aligned, rawAligned, repairedBeats: repaired, cues, approval: 'Human listening and word-sync review required.' }, null, 2));
   return cues;
 }
 
 export const cueChecks = (cues: readonly SocialCaptionCue[]) => cues.map((cue) => ({ from: cue.start, frames: cue.end - cue.start, caption: cue.text }));
+/** Seconds of picture the last beat keeps after its last spoken word (the critique finalHold check wants at least 1.0 s). */
+export const FINAL_HOLD_SECONDS = 1.15;
+/** Seconds into the film at which the last caption or word of narration ends: the later of the last caption cue and the last spoken word. */
+export function lastCaptionEndSeconds(narration: { beats: readonly NarrationBeat[]; voices: ReadonlyArray<{ seconds: number }>; captions: ReadonlyArray<{ end: number }> }, fps = FPS): number {
+  const last = narration.beats.length - 1;
+  const spoken = narration.beats[last]!.from / fps + 0.3 + narration.voices[last]!.seconds;
+  const cue = Math.max(0, ...narration.captions.map((c) => c.end)) / fps;
+  return Math.round(Math.max(spoken, cue) * 100) / 100;
+}
+/** The `final` block every pipeline writes into record.json: the file, its length and when the last caption ends. Absent for a stills-only run. */
+export function finalBlock(video: string | undefined, narration: Parameters<typeof lastCaptionEndSeconds>[0], frames: number, fps = FPS) {
+  return video ? { file: video, durationSeconds: Math.round(frames / fps * 100) / 100, lastCaptionEnd: lastCaptionEndSeconds(narration, fps) } : undefined;
+}
+/** Frame 0 is the cover: the first caption is on screen from the first frame (the voice still starts 0.3 s in; the word highlight follows the speech). */
+export function coverCaption<C extends { start: number }>(cues: readonly C[]): C[] {
+  return cues.map((cue, i) => (i === 0 ? { ...cue, start: 0 } : cue));
+}
 export function narrationTimeline<Id extends string>(script: readonly NarrationLine<Id>[], measured: number[], band: { minSeconds: number; maxSeconds: number }) {
   if (!script.length || script.length !== measured.length || new Set(script.map((line) => line.id)).size !== script.length ||
       measured.some((seconds) => !Number.isFinite(seconds) || seconds <= 0) || script.some((line) => !line.text.trim() || !Number.isFinite(line.minSeconds) || line.minSeconds <= 0)) throw new Error('Narration needs unique beats and actual positive speech durations.');
   let cursor = 0;
   const beats: NarrationBeat<Id>[] = script.map((line, i) => {
-    const frames = Math.ceil(Math.max(line.minSeconds, measured[i]! + 0.85) * FPS);
+    const tail = i === script.length - 1 ? 0.3 + FINAL_HOLD_SECONDS : 0.85;
+    const frames = Math.ceil(Math.max(line.minSeconds, measured[i]! + tail) * FPS);
     const beat = { id: line.id, from: cursor, frames, caption: line.text }; cursor += frames; return beat;
   });
   if (cursor < band.minSeconds * FPS || cursor > band.maxSeconds * FPS) throw new Error(`Narrative duration ${cursor / FPS}s is outside ${band.minSeconds}–${band.maxSeconds}s.`);
@@ -147,5 +191,24 @@ export async function prepareLocalNarration<Id extends string>(studio: Studio, s
   const filters = voices.map((_, i) => { const ms = Math.round((timeline.beats[i]!.from / FPS + 0.3) * 1000); return `[${i}:a]adelay=${ms}|${ms}[a${i}]`; });
   filters.push(`${voices.map((_, i) => `[a${i}]`).join('')}amix=inputs=${voices.length}:normalize=0,apad=whole_dur=${timeline.frames / FPS},atrim=0:${timeline.frames / FPS}[m]`);
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...voices.flatMap((voice) => ['-i', voice.file]), '-filter_complex', filters.join(';'), '-map', '[m]', '-ar', '48000', '-ac', '2', path.join(audioDir, 'narration.wav')]);
-  return { ...timeline, captions: await prepareSocialCaptions(studio, timeline.beats, path.join(audioDir, 'narration.wav'), opts.captions), audio: 'audio/narration.wav', voices, voiceImport };
+  const captions = coverCaption(await prepareSocialCaptions(studio, timeline.beats, path.join(audioDir, 'narration.wav'), { ...opts.captions, speech: voices.map((voice) => voice.seconds) }));
+  return { ...timeline, captions, audio: 'audio/narration.wav', voices, voiceImport };
+}
+
+/** Gives each caption cue its words' measured start/end frames, from the same local Whisper alignment that cut the cues.
+ * `aligned` is the `aligned` array in `caption-alignment.json` (seconds on the narration timeline). */
+export function attachWordTimings(cues: readonly SocialCaptionCue[], aligned: ReadonlyArray<{ word: string; start: number; end: number }>, fps = FPS) {
+  let cursor = 0;
+  return cues.map((cue) => {
+    const count = cue.text.split(/\s+/).filter(Boolean).length;
+    const slice = aligned.slice(cursor, cursor + count);
+    cursor += count;
+    if (slice.length !== count) throw new Error('Caption cue words are not covered by the measured alignment.');
+    const words = slice.map((word, i) => {
+      const start = Math.round(word.start * fps);
+      const next = slice[i + 1] ? Math.round(slice[i + 1]!.start * fps) : Math.max(start + 1, Math.round(word.end * fps));
+      return { w: word.word, start, end: Math.max(start + 1, Math.min(next, cue.end)) };
+    });
+    return { ...cue, words };
+  });
 }

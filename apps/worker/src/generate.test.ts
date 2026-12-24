@@ -17,6 +17,7 @@ import {
   postFormatForTarget,
   shouldNarrateVideo,
 } from './handlers/generate.js';
+import { historicalConversionByCategory } from './historicalConversion.js';
 import type { Job } from './poller.js';
 import { testContext, type TestContext } from './testContext.js';
 
@@ -416,22 +417,12 @@ d('proposing ideas from signals', () => {
  * difference between a cold start and an edge that never connects.
  */
 d('past conversion reaches the scorer', () => {
-  /** The statement `generate` runs, driven against this pool. */
-  async function conversionByCategory(productId: string): Promise<Map<string, number>> {
-    const { rows } = await pool.query<{ category: string; mean: string }>(
-      `select ci.category, avg(ps.conversion_score) as mean
-         from performance_scores ps
-         join content_items ci on ci.id = ps.content_item_id
-        where ci.product_id = $1 and ps.conversion_score is not null
-        group by ci.category`,
-      [productId],
-    );
-    return new Map(rows.map((r) => [r.category, Number(r.mean)]));
-  }
+  /** The statement `generate` runs: the SAME function, driven against this pool. */
+  const conversionByCategory = (productId: string) => historicalConversionByCategory(pool, productId);
 
   beforeEach(async () => {
     if (!available) return;
-    await pool.query('delete from performance_scores');
+    await pool.query('delete from performance_family_scores');
     await pool.query(`delete from content_items where product_id = 'recipefix'`);
   });
 
@@ -458,9 +449,15 @@ d('past conversion reaches the scorer', () => {
         [account[0]!.id, category],
       );
       await pool.query(
-        `insert into performance_scores (content_item_id, score, conversion_score)
-         values ($1, 0.5, $2)`,
+        `insert into performance_family_scores (content_item_id, family, window_hours, product_id, score, metrics_measured, low_confidence)
+         values ($1, 'acquisition', 72, 'recipefix', $2, array['link_clicks'], false)`,
         [item[0]!.id, conversion],
+      );
+      // An attention score on the same post must not leak into a CONVERSION mean.
+      await pool.query(
+        `insert into performance_family_scores (content_item_id, family, window_hours, product_id, score, metrics_measured, low_confidence)
+         values ($1, 'attention', 72, 'recipefix', 0.99, array['impressions'], false)`,
+        [item[0]!.id],
       );
     }
 

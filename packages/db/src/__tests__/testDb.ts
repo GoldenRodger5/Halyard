@@ -109,7 +109,13 @@ export function createPool(max = 12): pg.Pool {
  */
 const MAX_CONNECTIONS_PER_SUITE = 4;
 
-export async function createIsolatedPool(suffix: string, max = 12): Promise<pg.Pool> {
+/**
+ * `through`: apply migrations up to and including this version prefix only. For a
+ * suite that replays a migration whose own checks pin the schema as it stood at
+ * that point (the hosted forward-compatibility guard pins the canonical columns at
+ * marker 20261208003309), so a later, legitimate migration cannot break it.
+ */
+export async function createIsolatedPool(suffix: string, max = 12, opts: { through?: string } = {}): Promise<pg.Pool> {
   const base = new URL(TEST_DATABASE_URL);
   const dbName = `halyard_t_${suffix.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`;
 
@@ -124,14 +130,18 @@ export async function createIsolatedPool(suffix: string, max = 12): Promise<pg.P
     connectionString: base.toString(),
     max: Math.min(max, MAX_CONNECTIONS_PER_SUITE),
   });
-  await migrateInto(pool);
+  await migrateInto(pool, opts.through);
   return pool;
 }
 
-async function migrateInto(pool: pg.Pool): Promise<void> {
+async function migrateInto(pool: pg.Pool, through?: string): Promise<void> {
   const files = readdirSync(MIGRATIONS)
     .filter((f) => f.endsWith('.sql'))
+    .filter((f) => through === undefined || f.slice(0, through.length) <= through)
     .sort();
+  if (through !== undefined && !files.some((f) => f.startsWith(through))) {
+    throw new Error(`createIsolatedPool: no migration ${through} to stop at`);
+  }
   for (const file of files) {
     try {
       await pool.query(readFileSync(path.join(MIGRATIONS, file), 'utf8'));

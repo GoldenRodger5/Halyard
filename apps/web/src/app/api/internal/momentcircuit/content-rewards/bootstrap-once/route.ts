@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { hasRenderSecret } from '@/lib/momentcircuit/renderSecret';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -26,6 +27,11 @@ function cookieHeader(cookies: Record<string, string>) {
 }
 
 export async function POST(request: NextRequest) {
+  // First-caller-wins seeding of a session vault: it must never be open to the
+  // internet, so the internal secret is checked before the vault is even read.
+  if (!hasRenderSecret(request.headers)) {
+    return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 });
+  }
   try {
     const client = adminClient();
     const existing = await client.rpc('get_momentcircuit_cr_cookie_bundle');

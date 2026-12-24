@@ -22,13 +22,14 @@ import {
   type CarouselCopy,
 } from './formats/carousel.js';
 import { qaStill } from './qa/image.js';
+import type { BrandId } from './brandKit.js';
 import { openRun, proofExcerpts, readJsonIfExists, REPO_ROOT, writeJson, type RunContext } from './runContext.js';
 import { writePreview } from './preview.js';
 
 const CAPTURES_V2 = path.join(REPO_ROOT, 'runs/2026-10-26/captures-v2');
 
-export async function makeCarousel(ideaId: string, opts: { copyFile?: string; date?: string }): Promise<void> {
-  const ctx = openRun(ideaId, opts.date);
+export async function makeCarousel(ideaId: string, opts: { brand: BrandId; copyFile?: string; date?: string }): Promise<void> {
+  const ctx = openRun(ideaId, opts.brand, opts.date);
   const { idea } = ctx;
   writeBrief(ctx);
   if (idea.format !== 'ig_carousel') throw new Error(`${ideaId} is not a carousel idea`);

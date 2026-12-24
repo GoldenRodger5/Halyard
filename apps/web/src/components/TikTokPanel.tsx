@@ -119,6 +119,23 @@ export function TikTokPanel({
             ) : null}
           </fieldset>
 
+          {/* ── Delivery. An accepted submission is not a publication in either mode. ── */}
+          <fieldset>
+            <legend className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+              How it is delivered <span className="text-danger">*</span>
+            </legend>
+            <div className="mt-2 space-y-1.5">
+              <label className="flex items-center gap-2 text-sm text-ink">
+                <input type="radio" name="deliveryMode" value="draft" defaultChecked={options.deliveryMode === 'draft'} required />
+                Draft in the creator&apos;s TikTok inbox (finished in the app)
+              </label>
+              <label className="flex items-center gap-2 text-sm text-ink">
+                <input type="radio" name="deliveryMode" value="direct" defaultChecked={options.deliveryMode === 'direct'} required />
+                Direct post (TikTok must still process it; public posting is refused while the app is unaudited)
+              </label>
+            </div>
+          </fieldset>
+
           {/* ── Interactions. Off unless chosen; disabled where TikTok says so. ── */}
           <fieldset>
             <legend className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">

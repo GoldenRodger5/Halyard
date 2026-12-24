@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
+import { hasRenderSecret } from '@/lib/momentcircuit/renderSecret';
 import { createClient } from '@supabase/supabase-js';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +12,12 @@ function adminClient() {
   return createClient(url, key, { auth: { persistSession: false } });
 }
 
-export async function POST() {
+export async function POST(request: NextRequest) {
+  // This route stores a deployment-protection bypass secret in the database, so
+  // it is never reachable without the internal secret.
+  if (!hasRenderSecret(request.headers)) {
+    return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 });
+  }
   try {
     const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
     if (!bypass) {

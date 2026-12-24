@@ -24,7 +24,7 @@ import {
 import { createIsolatedPool, databaseAvailable } from '../../../packages/db/src/__tests__/testDb.js';
 import type { HandlerContext, Job } from './poller.js';
 import { DuplicatePublishAbort, publishHandler } from './handlers/publish.js';
-import { approveTextFixture, PUBLICATION_FIXTURE_KEY } from './publishApproval.testHelpers.js';
+import { approveTextFixture, identityAwareFetch, PUBLICATION_FIXTURE_KEY } from './publishApproval.testHelpers.js';
 
 const available = await databaseAvailable();
 const d = available ? describe : describe.skip;
@@ -111,7 +111,7 @@ function context(): HandlerContext {
 }
 
 function job(contentItemId: string, fetchImpl: typeof fetch, attempts = 1): Job {
-  vi.stubGlobal('fetch', fetchImpl);
+  vi.stubGlobal('fetch', identityAwareFetch(pool, fetchImpl));
   return {
     id: randomBytes(16).toString('hex'),
     kind: 'publish',
@@ -646,7 +646,14 @@ d('rehearsal 6 — what one real publication has to produce', () => {
       `select kind, dedupe_key from jobs
         where kind in ('collect_metrics','collect_comments') order by kind`,
     );
-    expect(queued.map((q) => q.kind)).toEqual(['collect_comments', 'collect_metrics']);
+    expect(queued.map((q) => q.kind)).toEqual([
+      'collect_comments',
+      'collect_metrics',
+      'collect_metrics',
+      'collect_metrics',
+      'collect_metrics',
+      'collect_metrics',
+    ]);
     // Deduped per publication, so a second publish attempt cannot double them.
     // Asserted against the real id — `includes('')` would pass for anything.
     expect(publication.id).toMatch(/[0-9a-f-]{36}/);

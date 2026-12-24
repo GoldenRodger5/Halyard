@@ -124,8 +124,14 @@ export async function saveTikTokOptions(formData: FormData): Promise<void> {
   const on = (name: string) => formData.get(name) === 'on';
   const commercialContent = on('commercialContent');
 
+  // H5: draft (creator inbox) vs direct post is chosen, never defaulted. Absent means the
+  // adapter refuses with `tiktok_delivery_mode_missing`.
+  const rawMode = String(formData.get('deliveryMode') ?? '');
+  const deliveryMode = rawMode === 'draft' || rawMode === 'direct' ? rawMode : undefined;
+
   const options: TikTokPostOptions = {
     privacyLevel,
+    ...(deliveryMode ? { deliveryMode } : {}),
     allowComment: on('allowComment'),
     allowDuet: on('allowDuet'),
     allowStitch: on('allowStitch'),

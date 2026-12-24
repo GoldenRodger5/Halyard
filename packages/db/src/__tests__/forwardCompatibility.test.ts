@@ -10,7 +10,10 @@ const forward=readFileSync(path.join(root,'supabase/migrations/20261208002821_ha
 const available=await databaseAvailable(),d=available?describe:describe.skip;
 let pool:pg.Pool;
 d('guarded hosted forward compatibility',()=>{
- beforeAll(async()=>{pool=await createIsolatedPool('forward_compatibility');},120_000);
+ beforeAll(async()=>{// The guard pins the canonical schema as it stood at marker 20261208003309, the
+ // state it was qualified against on the hosted database. Later migrations add
+ // columns legitimately, so the replay is built through that marker only.
+ pool=await createIsolatedPool('forward_compatibility',12,{through:'20261208003309'});},120_000);
  afterAll(async()=>{await pool?.end();});
  async function transaction(run:(client:pg.PoolClient)=>Promise<void>){const client=await pool.connect();try{await client.query('begin');
   // Exercise the already-applied predecessor phase before marker alignment.

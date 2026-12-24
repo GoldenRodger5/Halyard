@@ -356,11 +356,12 @@ describe('InstagramAdapter — v2 A.3', () => {
         match: (u) => u.includes('/media_publish'),
         respond: () => json({ id: 'ig-post-1' }),
       },
+      { match: (u) => u.includes('status_code'), respond: () => json({ status_code: 'FINISHED' }) },
       { match: (u) => u.includes('fields=permalink'), respond: () => json({ permalink: 'https://instagram.com/p/abc' }) },
     ]);
 
     const slides = [1, 2, 3].map((n) =>
-      asset({ id: `slide-${n}`, publicUrl: `https://storage.example.com/public/${n}.png`, width: 1080, height: 1350 }),
+      asset({ id: `slide-${n}`, publicUrl: `https://storage.example.com/public/${n}.jpg`, mimeType: 'image/jpeg', width: 1080, height: 1350 }),
     );
 
     const result = await adapter.publish(
@@ -397,7 +398,7 @@ describe('InstagramAdapter — v2 A.3', () => {
 
     const result = await adapter.publish(
       item({ platform: 'instagram', format: 'video' }),
-      [asset({ kind: 'video', mimeType: 'video/mp4', publicUrl: 'https://storage.example.com/public/reel.mp4', durationSeconds: 28 })],
+      [asset({ kind: 'video', mimeType: 'video/mp4', publicUrl: 'https://storage.example.com/public/reel.mp4', width: 1080, height: 1920, durationSeconds: 28 })],
       { ...ig(), meta: { fetchImpl, sleep: async () => undefined } },
     );
 
@@ -416,7 +417,7 @@ describe('InstagramAdapter — v2 A.3', () => {
     await expect(
       adapter.publish(
         item({ platform: 'instagram', format: 'video' }),
-        [asset({ kind: 'video', mimeType: 'video/mp4', publicUrl: 'https://storage.example.com/public/r.mp4' })],
+        [asset({ kind: 'video', mimeType: 'video/mp4', publicUrl: 'https://storage.example.com/public/r.mp4', width: 1080, height: 1920, durationSeconds: 28 })],
         { ...ig(), meta: { fetchImpl, sleep: async () => undefined } },
       ),
     ).rejects.toThrow(/ERROR/);
@@ -426,7 +427,7 @@ describe('InstagramAdapter — v2 A.3', () => {
     await expect(
       adapter.publish(
         item({ platform: 'instagram', format: 'video', isSponsored: true }),
-        [asset({ kind: 'video', mimeType: 'video/mp4', publicUrl: 'https://storage.example.com/public/sponsored.mp4' })],
+        [asset({ kind: 'video', mimeType: 'video/mp4', publicUrl: 'https://storage.example.com/public/sponsored.mp4', width: 1080, height: 1920, durationSeconds: 28 })],
         ig(),
       ),
     ).rejects.toThrow(/CAPABILITY_REPAIRABLE/);
@@ -449,7 +450,7 @@ describe('InstagramAdapter — v2 A.3', () => {
         isSponsored: true,
         instagramSponsorIds: ['12345'],
       }),
-      [asset({ kind: 'video', mimeType: 'video/mp4', publicUrl: 'https://storage.example.com/public/sponsored.mp4' })],
+      [asset({ kind: 'video', mimeType: 'video/mp4', publicUrl: 'https://storage.example.com/public/sponsored.mp4', width: 1080, height: 1920, durationSeconds: 28 })],
       {
         ...ig(),
         tokens: { accessToken: 'fb-token', scopes: ['instagram_basic', 'instagram_content_publish'] },
@@ -719,7 +720,9 @@ describe('TikTokAdapter — Direct Post, §179', () => {
 
   /** A completed panel: what a creator actually chose, plus their consent. */
   const chosen = {
-    privacyLevel: 'MUTUAL_FOLLOW_FRIENDS',
+    // SELF_ONLY: the app is unaudited, so public levels are refused in code (H5).
+    privacyLevel: 'SELF_ONLY',
+    deliveryMode: 'direct' as const,
     allowComment: true,
     allowDuet: false,
     allowStitch: false,
@@ -750,7 +753,7 @@ describe('TikTokAdapter — Direct Post, §179', () => {
 
     expect(calls[0]?.url).toContain('/post/publish/video/init/');
     const post = (calls[0]!.body as { post_info: Record<string, unknown> }).post_info;
-    expect(post.privacy_level).toBe('MUTUAL_FOLLOW_FRIENDS');
+    expect(post.privacy_level).toBe('SELF_ONLY');
     /* Halyard's "allow" is TikTok's "disable"; getting this backwards would
        publish the opposite of what the creator asked for. */
     expect(post.disable_comment).toBe(false);
@@ -758,6 +761,8 @@ describe('TikTokAdapter — Direct Post, §179', () => {
     expect(post.disable_stitch).toBe(true);
     expect(result.mode).toBe('direct');
     expect(result.platformPostId).toBe('pub-1');
+    // H5: an accepted submission is a receipt, not a publication.
+    expect(result.pending).toBe(true);
   });
 
   it('pulls the video from a URL rather than uploading bytes', async () => {
@@ -789,7 +794,7 @@ describe('TikTokAdapter — Direct Post, §179', () => {
         [video()],
         account({ platform: 'tiktok', capabilityState: 'live', meta: { fetchImpl } }),
       ),
-    ).rejects.toThrow(/complete the TikTok panel/i);
+    ).rejects.toThrow(/tiktok_options_missing/);
     expect(calls).toHaveLength(0);
   });
 
@@ -802,7 +807,7 @@ describe('TikTokAdapter — Direct Post, §179', () => {
         account({ platform: 'tiktok', capabilityState: 'live', meta: { fetchImpl } }),
       );
 
-    await expect(attempt({ ...chosen, privacyLevel: null })).rejects.toThrow(/will not pick one/i);
+    await expect(attempt({ ...chosen, privacyLevel: null })).rejects.toThrow(/tiktok_privacy_missing/);
     await expect(attempt({ ...chosen, musicConfirmedAt: null })).rejects.toThrow(/Music Usage/i);
     expect(calls).toHaveLength(0);
   });

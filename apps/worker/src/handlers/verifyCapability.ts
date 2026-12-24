@@ -457,10 +457,7 @@ export async function verifyCapabilityHandler(
        set capabilities = excluded.capabilities,
            verified_at = excluded.verified_at,
            probe_id = excluded.probe_id,
-           method = case
-             when provider_capabilities.method = 'real_publication' then provider_capabilities.method
-             else excluded.method
-           end`,
+           method = excluded.method`,
     [provider, JSON.stringify(mergedCapabilities), probeId],
   );
 

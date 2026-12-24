@@ -2,6 +2,10 @@ import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ rpc }) }));
+// The global publishing switch is read through the web tier's own pool. These
+// tests exercise the bridge with publishing ON; the OFF case is pinned in
+// ../../momentcircuit/killSwitches.test.ts.
+vi.mock("@/lib/db", () => ({ one: async () => ({ publishing_enabled: true }) }));
 import { POST } from "./route";
 const campaign = "11111111-1111-4111-8111-111111111111";
 const url = "https://www.tiktok.com/@account/video/123";

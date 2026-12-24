@@ -1,0 +1,226 @@
+/**
+ * Read one post's numbers at one window after publication, and say so honestly.
+ *
+ * Three things this handler used to get wrong, each of which looked like success:
+ *
+ * 1. It read every publication with the ACCOUNT'S OWN platform token. A post made
+ *    through the unified provider has no such token, so `loadAccount` returned
+ *    null and the handler logged a line and returned. Every unified post was
+ *    never measured, and nothing recorded that it had not been.
+ * 2. A window that could not be read left no trace. Now it leaves a
+ *    `post_metric_unavailable` row with a reason.
+ * 3. A retry wrote a second snapshot of the same age. Now (publication, window)
+ *    is unique.
+ *
+ * A metric the provider did not return is stored as null with a reason, never 0.
+ */
+import {
+  METRIC_COLUMNS,
+  METRIC_WINDOWS_HOURS,
+  PublishError,
+  adapterForAccount,
+  getAdapter,
+  recordSnapshot,
+  type MetricSnapshot,
+  type PlatformAdapter,
+  type PlatformId,
+  type ProviderCapabilities,
+  type PublishAccount,
+  type UnavailableReason,
+} from '@halyard/core';
+import { PermanentJobFailure } from '../poller.js';
+import type { HandlerContext, JobHandler } from '../poller.js';
+import { loadAccount } from './loadAccount.js';
+
+interface PublicationRow {
+  id: string;
+  account_id: string;
+  platform: PlatformId;
+  platform_post_id: string | null;
+  published_at: string | null;
+  outcome: string | null;
+  submission_id: string | null;
+  transport: 'direct' | 'unified';
+  provider_account_id: string | null;
+  handle: string;
+}
+
+/** The window a job is for. Legacy jobs carry none, so fall back to the nearest by age. */
+export function windowFor(payloadWindow: unknown, publishedAt: Date | null, now = new Date()): number {
+  const requested = Number(payloadWindow);
+  if ((METRIC_WINDOWS_HOURS as readonly number[]).includes(requested)) return requested;
+  const ageHours = publishedAt ? (now.getTime() - publishedAt.getTime()) / 3_600_000 : 0;
+  return METRIC_WINDOWS_HOURS.reduce((best, w) =>
+    Math.abs(w - ageHours) < Math.abs(best - ageHours) ? w : best,
+  );
+}
+
+async function recordUnavailable(
+  ctx: HandlerContext,
+  publication: PublicationRow,
+  windowHours: number,
+  code: UnavailableReason,
+  detail: string,
+): Promise<void> {
+  // Never replaces a real measurement: a window that was read is not unavailable.
+  await ctx.pool.query(
+    `insert into post_metric_unavailable (publication_id, window_hours, reason_code, detail, source)
+     select $1, $2, $3, $4, $5
+      where not exists (
+        select 1 from post_metrics where publication_id = $1 and window_hours = $2
+      )
+     on conflict (publication_id, window_hours)
+     do update set reason_code = excluded.reason_code, detail = excluded.detail,
+                   source = excluded.source, recorded_at = now()`,
+    [publication.id, windowHours, code, detail.slice(0, 1000), publication.transport],
+  );
+  ctx.log('metrics window recorded as unavailable', {
+    publicationId: publication.id,
+    platform: publication.platform,
+    transport: publication.transport,
+    windowHours,
+    reason: code,
+  });
+}
+
+export const collectMetricsHandler: JobHandler = async (job, ctx) => {
+  /**
+   * §155. A job without a publication id cannot become valid by retrying; the
+   * uuid cast would otherwise fail with a message about the database.
+   */
+  const publicationId = String(job.payload.publicationId ?? '');
+  if (!publicationId) {
+    throw new PermanentJobFailure(
+      'collect_metrics job has no publicationId. It is enqueued by `publish` after a real ' +
+        'publication; a job without one cannot be made valid by retrying.',
+      'a missing payload field is not transient',
+    );
+  }
+
+  const { rows } = await ctx.pool.query<PublicationRow>(
+    `select p.id, p.account_id, p.platform, p.platform_post_id, p.published_at,
+            -- The typed column; a row written before it falls back to the legacy raw_response field.
+            coalesce(p.outcome, p.raw_response->>'outcome') as outcome, p.submission_id,
+            sa.transport, sa.provider_account_id, sa.handle
+       from publications p
+       join social_accounts sa on sa.id = p.account_id
+      where p.id = $1`,
+    [publicationId],
+  );
+  const publication = rows[0];
+  if (!publication?.platform_post_id) {
+    // A publication that never went live has nothing to measure, and recording an
+    // "unavailable" window for it would claim a post existed. Said, not silent.
+    ctx.log('metrics skipped: the publication has no platform post id', { publicationId });
+    return;
+  }
+  if (publication.outcome === 'deleted' || publication.outcome === 'delete_unknown') {
+    // A post an operator deleted (or tried to delete and could not confirm) has nothing reliable left
+    // to measure; asking the platform for it only errors or measures a post that may be gone.
+    ctx.log('metrics skipped: the post is recorded as deleted or its deletion is unconfirmed', { publicationId, outcome: publication.outcome });
+    return;
+  }
+
+  const windowHours = windowFor(
+    job.payload.windowHours,
+    publication.published_at ? new Date(publication.published_at) : null,
+  );
+
+  let adapter: PlatformAdapter;
+  let account: PublishAccount;
+
+  if (publication.transport === 'unified') {
+    // The account has no platform token of its own — the provider holds it — so
+    // the direct credential path below is the wrong one and would skip this post.
+    const capabilities = (
+      await ctx.pool.query<{ capabilities: ProviderCapabilities }>(
+        `select capabilities from provider_capabilities where provider = 'blotato'`,
+      )
+    ).rows[0]?.capabilities;
+    if (!capabilities) {
+      await recordUnavailable(
+        ctx,
+        publication,
+        windowHours,
+        'provider_not_verified',
+        'No unified-provider capability record exists, so the provider has never been verified and cannot be asked for analytics.',
+      );
+      return;
+    }
+    adapter = adapterForAccount(
+      {
+        platform: publication.platform,
+        transport: 'unified',
+        provider_account_id: publication.provider_account_id,
+      },
+      capabilities,
+    );
+    account = {
+      id: publication.account_id,
+      platform: publication.platform,
+      handle: publication.handle,
+      capabilityState: 'live',
+      tokens: { accessToken: 'managed-by-unified-provider', scopes: [] },
+      meta: { providerAccountId: publication.provider_account_id },
+    };
+  } else {
+    const direct = await loadAccount(ctx, publication.account_id);
+    if (!direct) {
+      await recordUnavailable(
+        ctx,
+        publication,
+        windowHours,
+        'no_stored_credential',
+        'The account has no stored credential, so the platform cannot be asked for this post.',
+      );
+      return;
+    }
+    adapter = getAdapter(publication.platform);
+    account = direct;
+  }
+
+  const availability = adapter.metricsAvailability?.() ?? { available: true as const };
+  if (!availability.available) {
+    await recordUnavailable(ctx, publication, windowHours, availability.code, availability.reason);
+    return;
+  }
+
+  let snapshot: MetricSnapshot;
+  try {
+    // The unified provider keys analytics on its own submission id when it issued one; a post that was
+    // reconciled by hand has none, and its real post id is used (which the provider may refuse: recorded
+    // unavailable below, never zero).
+    const analyticsId = publication.transport === 'unified' ? (publication.submission_id ?? publication.platform_post_id) : publication.platform_post_id;
+    snapshot = await adapter.collectMetrics({ platformPostId: analyticsId }, account);
+  } catch (err) {
+    // The provider's answer, not a delay: retrying on a schedule will not change it.
+    if (err instanceof PublishError && (err.kind === 'permanent' || err.kind === 'auth')) {
+      await recordUnavailable(ctx, publication, windowHours, 'provider_refused', err.message);
+      return;
+    }
+    throw err; // transient: the retry policy applies.
+  }
+
+  const { values, reasons } = recordSnapshot(snapshot);
+  const columns = Object.values(METRIC_COLUMNS);
+  await ctx.pool.query(
+    `insert into post_metrics (publication_id, window_hours, source, metric_reasons, raw, purge_after,
+                               ${columns.join(', ')})
+     values ($1,$2,$3,$4,$5,$6, ${columns.map((_, i) => `$${i + 7}`).join(', ')})
+     on conflict (publication_id, window_hours) where window_hours is not null do nothing`,
+    [
+      publicationId,
+      windowHours,
+      publication.transport,
+      reasons,
+      snapshot.raw ?? null,
+      snapshot.purgeAfter ?? null,
+      ...columns.map((c) => values[c]),
+    ],
+  );
+  // A window that has now been read is no longer unavailable.
+  await ctx.pool.query(
+    'delete from post_metric_unavailable where publication_id = $1 and window_hours = $2',
+    [publicationId, windowHours],
+  );
+};

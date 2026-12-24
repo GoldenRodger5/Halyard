@@ -9,6 +9,7 @@ import { PublishError, type PlatformAdapter, type PlatformId } from './types.js'
 import { UnifiedAdapter, type ProviderCapabilities } from './unified/index.js';
 
 export * from './types.js';
+export * from './preflight.js';
 export * from './unified/index.js';
 export * from './oauth.js';
 export * from './x.js';

@@ -1,3 +1,163 @@
+## December 12 — premium marketing closeout authorized
+
+[Execution contract](PREMIUM_MARKETING_CLOSEOUT_20261212.md): two bounded creative and engineering workstreams, actual media and visual lock, exact release qualification, distribution and second-brand proof; no production publication or migration authorized.
+
+## December 11 (final release pass) - starter week, claims, campaign importer (branch `campaign/qualify-20261211`)
+
+- **Starter week**: six placements (x11 X text, pan-area carousel, before and after film x2, Pip pilot film x2) independently reviewed on the exact files and captions, all accept at 8.5, bound by hash in `docs/campaigns/recipefix-v1/reviews/STARTER_WEEK_REVIEW_20261211.json`. Counts now: scheduled 22 qualified / 30 review / 3 held; reserve 3 / 6 / 13; optional 1 / 1 / 6. Qualified is not approved: every approval, rights and identity gate is still the owner's.
+- **Claims** reconciled to RecipeFix main `f8306be6d` (`CLAIMS_PACK_20261211.md`); Cook with AI media held for the stale name; nothing re-rendered, no spend ($18.807023 of $40.85).
+- **Importer wired (H2)**: `apps/worker/src/importCampaign.ts` + `apps/worker/scripts/import-campaign.mts` (`pnpm campaign:import`, dry run unless `--apply`, local database only) writes qualified placements as `draft` content items through the existing lineage writers: id = the UUIDv5 as primary key, final link and caption minted first, one transaction per placement, approval invalidation on any change, no metric ever written. 11 database-backed tests (`importCampaign.test.ts`), 6 mutations killed; manifest and importer suites 66 pass. No migration was needed or applied.
+- **Owner-only, unchanged**: migration authorization, deploy go, approval key secure entry, per-item approval and listening, X canary account/copy/UTC slot, identity readback, metrics windows: `docs/production/PUBLICATION_APPROVAL_PACKET_20261211.md`.
+
+## December 11 - release closure pass (branch `campaign/qualify-20261211`, off PR #165)
+
+### Campaign qualification (H-A)
+- Status labels are now derived from evidence and cannot imply acceptance: `qualified_pending_human_review` needs a score of 8.5 or more hash-bound to the exact current bytes, matching file and copy hashes, passed QC and no open defect-class major finding. Otherwise `review_required_current_bytes` or `held`.
+- Placements (85): scheduled 24 qualified / 31 need a current-byte review / 0 held; reserve 3 / 7 / 12; optional 0 / 2 / 6. Four films are scored on earlier bytes (half-egg, berry, rest, tomato court). Weak texts x04, x06, x08, x09 are reserve and held. A1 and B1 stay held.
+- Owner gallery regenerated at `/Volumes/T9/Halyard-media/recipefix-campaign-v1-20261209/index.html`; every approval box pending. Receipt: `docs/campaigns/recipefix-v1/QUALIFICATION_RECEIPT_20261211.md`.
+
+### Attribution (H-B)
+- Decided: keep the production UUID join (`utm_medium=social`, `utm_content=<UUID>`); `packages/core/src/campaignImport.ts` mints a deterministic UUID and the final link BEFORE the copy hash and snapshot, and maps stable campaign, content and placement ids at import. Never restamped. Not yet called by the worker or web, and not in PR #147.
+
+### Release candidate (H-C)
+- `docs/production/RELEASE_CANDIDATE_PR147_20261211.md`: candidate `fda617d3`, reconciled packet and receipt, exact deploy sequence, the X canary packet, metric windows. The clean full gate PASSED on `fda617d3` (107/107 migrations, vitest 5,495/5,495, tsc and lint 8/8, builds). Nothing deployed.
+- The first X canary text (x11) is now `review_required_current_bytes`: its score is not bound to the exact string.
+- Still held on the owner: migration permission, deploy go, approval-key step, canary slot and publication approval, listening to the films, A1/B1 legacy acceptance. Spend unchanged ($18.807 of $40.85).
+
+## December 9 (closure pass) - campaign package, approval chain, Proof C, release readiness (PR #165)
+
+### Approval chain
+- Each new asset needs a structured independent review receipt and an accepted, settled generation record.
+- Legacy shot selection is locked to 7 archived hashes.
+- A1 v2 and B1 v5 qualify only with an independent receipt bound to their pinned inputs; none exists yet.
+- Model acceptance now needs an owner-signed `modelAcceptance`, so no model is production-eligible.
+
+### Campaign v1
+- 33 pieces, with technical checks passing: 13 of 13 videos and 8 of 8 carousels and images.
+- Three text posts were rewritten and score 8.5 or higher.
+- Manifest: 85 placements, every human-approval status `pending`.
+- The calendar has 21 scheduled pieces, 7 of them product (33%), plus 12 reserve pieces.
+- Owner packet: `/Volumes/T9/Halyard-media/recipefix-campaign-v1-20261209/index.html`.
+
+### Proof C
+- A genuine live recording was made on the eval account, and its pantry was restored to 0 items.
+- The 19.5 s cut is an UNAPPROVED rough cut. It is not creatively qualified: the screen is small and the recipe photo is a blank placeholder.
+
+### Release
+- Readiness doc: `docs/production/RELEASE_READINESS_20261209.md`.
+- PR #147 / fda617d3 needs a clean-tree requalification; the 2026-12-08 run passed 5,495 of 5,495 on a dirty tree.
+- The UTM scheme is undecided: `attribution.ts` uses the item UUID, while the manifest uses stable ids.
+- An X canary is prepared, not sent.
+- The deploy is still held on the migration permission.
+
+### Spend
+$18.807 of $40.85, 0 open reservations. This includes $0.402 of Gemini art for RecipeFix Your Kitchen.
+
+## December 9 overnight - hybrid studio closeout (PR #165)
+B1 "The Onion's Second Key" v5 (sha256 78a7d778...0a127):
+- Scored 8.6 and PASSED the coordinator's independent sampled-frame review (hook 1.7, story 1.7, craft 1.7, truth 1.8, brand 1.7).
+- Recorded in the critique ledger as coordinator-review-20261209-b1-v5.
+- The B1 revision loop is closed.
+- A Gemini listening check heard the "alliinase" line as correct (cost about $0.003). That is model evidence, not human listening.
+
+A1 v2 (8.7) is unchanged. Its human listening checklist is next to the file.
+
+Review integrity:
+- Generated shots now need independent acceptance (`hybridShotAcceptance.ts`).
+- The acceptance binds the takes, trims, narration, derived media, shot plan and renderer by full sha256.
+- The producer cannot sign its own acceptance.
+- Earlier renders are labelled `legacy_producer_selection`. The legacy path is now an immutable allowlist (A1 v2 and B1 v5 reproducible only from their pinned inputs; B1 v1 to v4 and both `-final` renders archive-only), burns an on-frame banner, never overwrites archived bytes, and its 7 archived hashes are refused by studio qualification and the generated-production review that publication needs.
+- The reviewer is a structured `independent_review_receipt` (kind, actor/run provenance, decision enum, time, scope, subject hash, every examined file by full hash); it is a file somebody else authors and carries no signature. New generated takes and narration need an accepted, settled generation record (exact model entry, version, capability, mode, product, bytes); only 11 pinned historical files are exempt. A model is production-eligible only through an owner-signed `modelAcceptance` on its calibration receipt (the old `humanReview` prefix test is gone); none exists, so no model is eligible. Owner HMAC publication approval is untouched.
+
+Hybrid proofs now take the brand as a parameter. A KinoLog binding cannot carry the RecipeFix mark.
+
+Proof C "Ready to Cook" is HELD:
+- p09-kitchen.mp4 does not show the ready-to-cook half.
+- An unapproved 18.4 s draft was cut from one real capture.
+
+Calibration receipt: `docs/production/HYBRID_CAPABILITY_CALIBRATION_20261209.md`. No provider is qualified to run unattended.
+
+Owner gallery: `/Volumes/T9/Halyard-media/claude-20261208-hybrid-studio/OWNER_GALLERY_20261209.md`.
+
+Spend: $18.405 of the $40.85 cap, 0 open reservations.
+
+Every asset is on publication HOLD until a person listens and the owner approves.
+
+Production is unchanged at schema 20261208003309, worker 097a80c6. The deploy of PR #147 waits on the Supabase `apply_migration` permission.
+## December12 09:33Z — narrow Content Rewards conflict diagnostic follow-through
+
+Approved diagnostic scope only: canonical `halyard-ten.vercel.app` independently resolves to `aa3db6546b82d4db96f9f9094a15af8aa346f570`, Vercel `dpl_ETDHp37JWKWsFVwM9sLiWkWEJHoP` READY. Exactly four files over previous actual live `d66b2177`; existing `fix/cr-submit-diagnostic-20261211` reused, same patch preserved on `release/qualify-20261208` as `a835a7f7`. The broad integration packet remains unexecuted.
+
+Actual MomentCircuit08:50IG retry returned409/CONFLICT_UNVERIFIED; exact lookup/account-bound review found no matching record. The earlier diagnostic excluded409 and returned before logging. Existing sanitized/bounded logger now runs before that branch and includes409;401/403/success/5xx stay excluded. Response statuses, lookup order, one native POST and retries remain unchanged. Two causal tests failed beforefix;50route/sanitizer tests pass on narrow and integration contexts, affected lint passes, independent review clear, Vercel build READY. Read-only canonical checks: unauthenticated401 and existingYT lookupFOUND native `6a136490-2ecc-4974-bfc7-77ec166660b2`. No submit action used to test this.
+
+Owner already connected Instagram; do not repeat sign-in. Fresh09:26exactIG lookup remainsNOT_FOUND. Earlier409 explanation cannot be reconstructed; a future native conflict explanation awaits an ordinary authorized attempt. No acceptance/approval/payment inferred, no attempts reset/repost, no migration/worker/switch/secret/budget change. Existing Halyard generation/publishing/token-refresh restrictions remain.
+
+## December 8 late - release qualification branch (`release/qualify-20261208`)
+
+Docs reconciled (manager docs 7abe7f9a and deploy packet #162 merged; conflicts in STATUS, BUILD-PLAN and CANON kept both sides, newest first). `provider_capabilities.method` fixed in code: a confirmed publication is now `live_api`, no migration. Reusable `scripts/release/qualify-candidate.sh` (disposable Postgres, every migration from scratch, momentcircuit RLS invariance across 150000/170000, types, vitest, tsc, lint, builds). It found and this branch fixed: stale `types.gen.ts`, undocumented `DECK_WORK_DIR`, 12 per-package lint errors. Open: root `eslint .` (CI) has 23 errors in `packages/marketing/video/` compositions. Receipt: `production/HALYARD_QUALIFICATION_RECEIPT_20261208.md`; packet gains worker suspension (4a) and forward-fix rollback (5a), final SHA placeholder. Nothing deployed.
+
+## December 8 evening - integration candidate, deployment packet, classifications
+
+Candidate `integration/20261208` (cbe4604a) holds PRs #149 to #161. Production is unchanged: web 5ffd2216, worker 097a80c6, database marker `20261208003309`. The deployment decision packet (`production/HALYARD_DEPLOYMENT_PACKET_20261208.md`) gives the only safe order (migrations 150000 and 170000, then the worker within minutes because the old `learn` upsert targets the index 150000 replaces, then the web via the merge to main), per-layer verification and rollback. Owner approval pending; nothing executed. Generation, publishing and token refresh remain OFF. Exit-criteria classification: `NEXT_PHASE_EXECUTION_20261208.md` section 11. Hybrid studio: ledger reservation and generation lifecycle (#160); proofs A1 and B1 approved past the rough-cut gate, C held; paid video blocked on a video key and the $15 marketing cap (owner decision packet in the final report).
+## December 11 — post-closure qualification checkpoint (02:43 ET)
+
+Read [current source reconciliation, design and campaign assessment](POST_CLOSURE_CHECKPOINT_20261211.md). Your Kitchen R4 passed 8.6; Halyard PR147 exact clean gate passed; RecipeFix main drift still requires a frozen integrated candidate. Campaign qualification and attribution improved but importer is not wired and human approvals remain pending. Prior checkpoint is historical; no new scope or unauthorized activation.
+
+## December 11 — current release reconciliation and execution order
+
+Read [the independently reconciled checkpoint and acceptance plan](RELEASE_RECONCILIATION_20261211.md). Latest RecipeFix main has moved beyond Your Kitchen PR517 and has an outstanding release gate; Halyard campaign is prepared, not approved or deployed. Prior December 9 status is historical. Fix actual main failures and re-integrate onboarding; qualify exact campaign media/attribution and preserve migration/owner holds. No new scope, no bypass, no unauthorized production activation.
+
+## December 9 — final product and campaign closure
+
+Read [current closure plan, code findings and acceptance criteria](FINAL_PRODUCT_CAMPAIGN_CLOSURE_20261209.md). Reconciles PR517 and PR165 after overnight delivery. Finish guest/account correctness, premium Your Kitchen art and motion, exact approval integrity, campaign manifest and release preparation. Do not re-render passing films or repeat broad test suites; no unauthorized rollout/publication.
+
+## December 9 — overnight scoped execution
+
+Read [current overnight checkpoint and acceptance criteria](NEXT_OVERNIGHT_EXECUTION_20261209.md). Your Kitchen implementation is the priority; Halyard bounded final media correction and exact approval/asset integrity follow in parallel. No long regression suites tonight, no gate bypass, no unauthorized rollout or social publication. Prior receipts remain historical.
+
+## December 8 — owner opens paid creative generation
+
+[Paid-enabled hybrid creative studio](PAID_HYBRID_CREATIVE_STUDIO_20261208.md) supersedes the previous blanket no-paid-generation restriction for bounded authorized creative work. Use quality-first model/asset/voice/video routing with existing budgets and isolated reservations; no cap increase, subscription, publication or global switch activation implied. The earlier pipeline gates, historical evidence and other phase plans remain in force.
+
+## December 8 — creative pipeline convergence and quality recovery
+
+Read [pipeline convergence plan](CREATIVE_PIPELINE_CONVERGENCE_20261208.md). The failed premium pilot (1/7 pass) changes H1/H2/H3 execution: enforce existing independent preproduction gates, improve asset/art direction, add rough-cut review, and prove three distinct formats before scaling. Preserve historical evidence and the current campaign. Other phase plans and owner-only controls remain in force.
+
+## December 8 - second-brand proof: one KinoLog asset through the shared pipeline by explicit product id
+
+Branch `brand/kinolog-proof-20261208`, into `integration/20261208`. Nothing was published, deployed, scheduled or paid for: no model, voice, image or stock call, no token refresh, no account touched. Evidence is local tests, mutation runs and files under `/Volumes/T9/Halyard-media/claude-20261208-kinolog-proof/`.
+
+- **Defaults removed.** `packages/marketing/src/brandKit.ts` is now the one place a product's identity is assembled, keyed by an explicit id (`recipefix` or `kinolog`); a missing, blank or unknown id throws. Removed: `openStudio` staging the RecipeFix mark when no brand was given (the brand is now required, and a kit with no logo stages none); `loadIdeas()` and `openRun()` defaulting to `ideas/recipefix.yaml`; `hashtags()` always ending `#recipefix`; `StudioRecord.brand` being optional; the publication contract accepting only a RecipeFix-owned account; `voice()` and `synthWithTimestamps()` reading one global `ELEVENLABS_VOICE_ID` (a brand with no voice now throws); `cheese` taking `opts.brand ?? 'recipefix'`; `planWeek` building commands with no brand; the dead `Brand` and `SignOff` Remotion components defaulting to `recipefix.app`; and the worker's video render letting a product-less render fall through to the composition's sample wordmark `recipefix` (it now fails permanently, `apps/worker/src/handlers/productWordmark.ts`).
+- **CLI policy** (`cliBrand.ts`): every command that renders or writes copy requires `--brand`. The 30 RecipeFix-owned formats accept only `recipefix` and refuse `kinolog`; ten commands take any registered brand; six (ledger, critique, publish, status, accounts, attach-review) need none. A test fails when a command in `cli.ts` is unclassified. `publish` was already fail-closed per brand and is unchanged. `mk` with `--brand recipefix` behaves as before; `plan-week` now appends `--brand recipefix` to the commands it plans.
+- **Still RecipeFix art.** Every Remotion composition under `packages/marketing/video/` and the Remotion `defaultProps` in `packages/render/src/video/root.tsx` still draw RecipeFix identity; they are sample data when the worker passes the product wordmark. `assertCompositionBrand` refuses any KinoLog studio every composition until a brand-neutral one is registered, so a KinoLog VIDEO is not yet possible through the lean lane.
+- **Leakage tests** (`brandKit.test.ts`, `brandIsolation.test.ts`, `formats/brandDeck.test.ts`, `apps/worker/src/videoBrand.test.ts`): the kit boundary, the studio, the CLI policy, the formats, hashtags, the contract, and an end to end audit of the finished KinoLog files (record, copy, post text, OCR of every slide, pixel palette scan, JPEG format) with negative controls in both directions. `mk audit-brand <dir> --brand <id>` runs the same audit on any asset folder. Twenty mutations, each reverting one fix, all made a test fail; results are in the PR.
+- **The asset.** `mk deck --brand kinolog` rendered a six slide, 1080x1350 Instagram carousel (PNG master plus JPEG) of original editorial prompts, "Four questions to ask about every film", on KinoLog's six source colours with an original film-strip frame drawn from rectangles. No film still, poster, logo, voice, music or other brand's asset is used. QA passes; `critique check` passes dashes, visibleText and frameUse (worst lower-half flat area 34 percent).
+- **Claims and limits.** The pack at `docs/marketing/second-brand-candidates/kinolog-4bedfa57/` has zero quotable claims and `state.json` pauses product posts. The only product line is "KinoLog is a personal movie diary", an identification resting on `product.md` section 1 and `core.diary_watchlist` (status implemented, `needs_review`, not quotable); the record says so. Slides 2 to 5 are original advice with no factual claim. The asset is a proof of the pipeline, not a publishable post: no CTA or URL exists in the sources, no KinoLog voice or account is approved, and the owner has not reviewed it.
+- **Owner decisions.** Approve or replace the editorial prompts; supply a current product-owned KinoLog pack (quotable claims, URL, CTA) before any product post; decide whether KinoLog gets a brand-neutral Remotion composition (and a licensed voice) for video; the Blotato account mapping `BLOTATO_ACCOUNT_KINOLOG_*` is unset by design.
+
+## December 8 - publication control round 2 (branch `control/round2-20261208`)
+
+Owner decisions of 2026-12-08 implemented against mocks; nothing published, no hosted database touched, generation, publishing and token refresh stay OFF. (1) The worker makes one read-only identity read per attempt, after local gates and before the claim, and refuses a mismatch permanently (D3 resolved, Option A). (2) X post deletion behind a separate signed single-use authorization that does not need `publishing_enabled`, with one in-flight delete, retyped confirmation, audit rows and `delete_unknown` reconciliation. (3) Migration `20261208170000` adds typed `outcome`, `submission_id`, `deleted_at/by`, `replaces_publication_id` and `publication_delete_attempts`; neither it nor `20261208150000` calls `apply_admin_rls()` (which would touch 28 `momentcircuit_*` tables), enforced by a test; rollback in `docs/production/HALYARD_TYPED_OUTCOME_ROLLBACK_20261208.sql`. (4-7) Reconciled posts enter metrics anchored to the verified time, permalinks are validated per platform, web and CLI actions need a trusted named operator, replacement linkage is explicit. (8) Blended-score readers moved to family scores. Detail and open limits: `DISTRIBUTION_QUALIFICATION_20261208.md` section 9. Next: owner reviews the PR; apply the two migrations to the hosted database only after review.
+
+## December 8 - publication control layer (branch `control/reconcile-approval-20261208`)
+
+Operator path for unknown outcomes (`reconcilePublication`, gallery "Outcome unknown" panel, `scripts/publication-control.ts`), capability-aware deletion (`deletePublishedPost`, refused `delete_unsupported` because no adapter declares `deletePost`; `recordNativeDeletion` for an owner delete), attestation hashes now computed from the asset folder (D1), the stale worker test replaced by two, and approval cases driven through the real worker path (`approvalCases.test.ts`). Only tests were run; no provider, model, deploy, merge or token call. OPEN: the five-minute identity readback has no refresher (D3, `DISTRIBUTION_QUALIFICATION_20261208.md` section 8); owner decides option B vs by-hand. Generation, publishing and token refresh remain OFF.
+
+## December 8 - post-publication measurement made correct before first publish
+
+Branch `measure/performance-loop-20261208`. Nothing has been published, so every result is from tests. Unified (Blotato) publications are now read through the unified adapter and recorded as unavailable with a reason when it cannot be asked, instead of being skipped. Snapshots are keyed by publication and window (1h, 6h, 24h, 72h, 7d), all queued up front, one dedupe key each. A metric the provider did not return is null with a reason, never 0. Learning reads three separate family scores (attention, loyalty, acquisition) at the 72h window, per product, and stores how many posts had each metric. The old blended `performance_scores.score` is untouched and no longer feeds learning. Owner choices still open: which family steers creative decisions (`CREATIVE_LEARNING_FAMILY`, currently attention) and the learning window (72h). Known gaps: the blended score still drives the repost cooldown and dashboards, and `provider_capabilities.method = 'real_publication'` violates its own check constraint (reconcile now tolerates it).
+
+## December 8 — scoped next execution program
+
+Read [detailed next-phase plan](NEXT_PHASE_EXECUTION_20261208.md) for owner-directed execution, acceptance criteria and priorities. This expands the morning reconciliation; historical records below remain evidence, not current instructions. No runtime or publication authorization is implied.
+
+## December 8 morning independent checkpoint
+
+See [overnight reconciliation](OVERNIGHT_RECONCILIATION_20261208.md) for current verified/partial/open phase state; historical receipts remain below.
+
+## December 7 late review — current execution authority
+
+See [current reconciled plan](NEXT_CREATIVE_ACCEPTANCE_20261207.md). This checkpoint supersedes older pending-release/creative statements only where the new evidence establishes completion; historical receipts are retained.
 ## December 24: the December work is joined, and any agent can pick it up
 
 `staging` holds everything finished since December 22: the redesigned videos, the app kits, the skills and checks, the cartoon and 3D lanes, play-along films, app posts, the 3D phone, the drawn Pip films, and the diagnostic that has been live since December 12. `AGENTS.md` is the way in for Codex and others, `docs/QUALITY_BAR.md` is the bar, `docs/BRANCHES.md` is the branch model (§650).

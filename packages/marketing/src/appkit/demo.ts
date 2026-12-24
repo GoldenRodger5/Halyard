@@ -8,6 +8,7 @@ import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'no
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { FPS, check, continuityChecks, humanTextProblems, openStudio, probe, renderVideo } from '../studio.js';
+import { APP_KIT } from '../brandKit.js';
 import type { GateCheck } from '../copyGate.js';
 import { REPO_ROOT } from '../runContext.js';
 import { PYTHON } from './python.js';
@@ -58,7 +59,7 @@ export async function makeDemo(scriptFile: string, outDir: string): Promise<{ fi
     return e;
   };
 
-  const s = openStudio('demo', script.id, undefined, undefined, { brandMark: null });
+  const s = openStudio('demo', script.id, undefined, undefined, { brand: APP_KIT });
   const put = (from: string, to: string) => {
     mkdirSync(path.dirname(path.join(s.pub, to)), { recursive: true });
     copyFileSync(from, path.join(s.pub, to));

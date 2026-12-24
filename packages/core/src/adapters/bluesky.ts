@@ -13,6 +13,7 @@ import {
   PublishError,
   composeCaption,
   platformFetch,
+  submitStep,
   type CapabilityReport,
   type MetricSnapshot,
   type OAuthClientOptions,
@@ -27,6 +28,7 @@ import {
   type PublishResult,
   type TokenSet,
 } from './types.js';
+import { preflightPublish } from './preflight.js';
 
 const DEFAULT_PDS = 'https://bsky.social';
 
@@ -208,6 +210,8 @@ export class BlueskyAdapter implements PlatformAdapter {
     const did = account.platformUserId ?? (account.meta?.did as string | undefined);
     if (!did) throw new PublishError('No DID stored for this account.', 'permanent');
 
+    // H5: video, more than four images and oversize blobs are refused, not dropped.
+    preflightPublish(item, assets, { transport: 'direct' }, this.constraints);
     const { text } = composeCaption(item, this.constraints);
     if (graphemeLength(text) > this.constraints.maxChars) {
       throw new PublishError(
@@ -224,7 +228,7 @@ export class BlueskyAdapter implements PlatformAdapter {
       langs: ['en'],
     };
 
-    const images = assets.filter((a) => a.kind === 'image').slice(0, 4);
+    const images = assets.filter((a) => a.kind === 'image');
     if (images.length > 0) {
       const blobs = [];
       for (const asset of images) {
@@ -236,10 +240,9 @@ export class BlueskyAdapter implements PlatformAdapter {
       record.embed = { $type: 'app.bsky.embed.images', images: blobs };
     }
 
-    const created = (await this.post(
-      'com.atproto.repo.createRecord',
-      { repo: did, collection: 'app.bsky.feed.post', record },
-      account,
+    const created = (await submitStep(
+      () => this.post('com.atproto.repo.createRecord', { repo: did, collection: 'app.bsky.feed.post', record }, account),
+      'Bluesky createRecord',
     )) as { uri?: string; cid?: string };
 
     if (!created.uri) return { mode: 'direct', malformedResponse: true, raw: created };
