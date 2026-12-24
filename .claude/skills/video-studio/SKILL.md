@@ -151,6 +151,7 @@ All of them, on the rough, every time.
 
 - **FAIL** gets fixed. **WARN** gets fixed, or a reason in one line. **look** needs eyes on that second.
 - A limit is never loosened to make a film pass.
+- **TikTok's safe area, every upright film:** in a 1080x1920 frame keep all text and anything that matters inside x 90 to 890 (to 990 above y 1000) and y 250 to 1480. The search bar covers the top 225, the app crops 56 off each side, buttons cover the right from x 908 below y 1015, and the caption covers everything under 1560. Backgrounds still fill the frame. Look at stills with those areas marked before handing over.
 - They measure flatness, pace, gaps, shared voices, shared music, missing sources, loudness and frozen pictures. They cannot tell whether anything is funny.
 
 ### The fresh reviewer

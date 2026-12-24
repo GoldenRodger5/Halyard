@@ -61,6 +61,15 @@ Start poses from `PIP` (an egg on legs), `FRONT` (somebody without legs), `HIP` 
 
 A flat film has the same three numbers everywhere. Put a quiet line beside every shout. The film adds a little air to every gap by itself (`calm=True`), so don't add it twice. The same air means a `gap` of 0.05 won't really cut anybody off, and the check says there are no interruptions. That is fine for this show.
 
+## TikTok's safe area
+
+Measured on the owner's iPhone, December 24, 2026, in the film's own 1080x1920 pixels. The app crops 56 off each side; the search bar covers the top 225; the buttons cover everything right of 908 from y 1015 down; the name and caption cover everything under 1560.
+
+- Words, signs and anything the joke needs: x 90 to 890 (to 990 above y 1000), y 250 to 1480.
+- `rig.js` does most of it: `SAFE` draws every shot at 0.94 and 92 lower, and the bold cartoon's `words()` keeps captions in the box, on two lines when long. Don't undo that in a scene.
+- A sign near the top still needs a look: its top edge at or below y 175 in the scene's own numbers.
+- The anime and photo looks still draw their captions wide. Give them the same `words()` limits before posting one.
+
 ## Voices
 
 - `make.py` records what's missing. To redo some: delete the wavs, change `heat` or `wpm` or the words (the same words come out the same), run it again. Two recorders at once at most: 5 GB each.

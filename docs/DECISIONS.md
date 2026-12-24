@@ -14758,3 +14758,7 @@ well, and for other lines that still sound like Pip. Of days 2 to 15 it stays in
 is the same picture. Rejected: drawing the whole films again, because the Eggnog's recordings are gone.
 
 **Unproven.** Checked by stills, a speech recogniser and a loudness meter. Nobody has listened, and the owner has not judged the new lines.
+
+## §661 — Films keep their words inside what TikTok leaves visible
+
+The owner's screenshots showed titles under TikTok's search bar and lines running off the sides. Measured from them, in a 1080x1920 frame: 56 cropped off each side, the top 225 under the search bar, the right side past 908 under buttons from y 1015, everything below 1560 under the caption. Chosen: one rule for every upright film (video-studio skill) and one place in the Pip rig (`SAFE` in `flat/pip/rig.js`, and `words()` in `cartoon.js`), so the scenes need no edits and the timing and sound stay the same. Rejected: shrinking the finished film inside a border, which softens it and leaves bars; and moving things scene by scene.
