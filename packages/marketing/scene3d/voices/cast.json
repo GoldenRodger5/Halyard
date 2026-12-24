@@ -190,5 +190,33 @@
   "bm_george",
   0.92,
   "smooth"
+ ],
+ "butter": [
+  "am_adam",
+  0.9
+ ],
+ "cake": [
+  "bm_lewis",
+  1.0,
+  "tired"
+ ],
+ "turkey": [
+  "am_onyx",
+  1.0,
+  "smooth"
+ ],
+ "nugget": [
+  "am_puck",
+  1.34
+ ],
+ "plate": [
+  "bm_george",
+  0.92,
+  "smooth"
+ ],
+ "wine": [
+  "af_river",
+  0.95,
+  "smooth"
  ]
 }

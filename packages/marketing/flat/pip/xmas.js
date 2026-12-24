@@ -1,0 +1,80 @@
+/**
+ * Who and what the three Christmas films share: always.js, regift.js, family.js. Needs props.js.
+ * The cook's hand (white glove, red sleeve), Pip's spoon, Butter, Fruitcake, Turkey, Second Plate, Wine.
+ */
+/* global LOOK, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, pose, clamp, mix, rnd, box, say, place, pin, wrap, crease */
+const sq2 = (k) => Math.sqrt(Math.max(0, k)), round = (v, top = 0.25, low = 0.06) => (v > 1 - top ? sq2(1 - ((v - 1 + top) / top) ** 2) : v < low ? mix(0.90, 1, v / low) : 1);
+Object.assign(KIND, {
+  butter: { w: 285, h: 400, prof: (v) => (v < 0.10 ? mix(1.22, 1, v / 0.10) : v > 0.94 ? 0.95 : 1), eye: 0.67, er: 70, gap: 76, mouth: 0.41 },
+  cake: { w: 300, h: 470, prof: (v) => round(v, 0.24, 0.05) * mix(1, 0.93, v), eye: 0.53, er: 74, gap: 80, mouth: 0.25 },
+  turkey: { w: 330, h: 600, prof: (v) => (v < 0.34 ? sq2(1 - ((v - 0.34) / 0.40) ** 2) : v > 0.62 ? 0.78 * sq2(1 - ((v - 0.62) / 0.38) ** 2) ** 0.8 : mix(1, 0.78, (v - 0.34) / 0.28 * (v - 0.34) / 0.28 * (3 - 2 * (v - 0.34) / 0.28))), eye: 0.66, er: 74, gap: 78, mouth: 0.465 },
+  nugget: { w: 190, h: 300, prof: (v) => sq2(1 - ((v - 0.5) / 0.5) ** 2) * (1 + 0.05 * Math.sin(v * 22)), eye: 0.60, er: 48, gap: 52, mouth: 0.32 },
+  plate: { w: 300, h: 600, prof: (v) => sq2(1 - (2 * v - 1) ** 2), eye: 0.56, er: 68, gap: 74, mouth: 0.34 },
+  wine: { w: 190, h: 830, prof: (v) => (v < 0.56 ? 1 : v < 0.72 ? mix(1, 0.32, (v - 0.56) / 0.16) : v < 0.95 ? 0.32 : 0.40), eye: 0.44, er: 64, gap: 70, mouth: 0.275, lash: 1 },
+});
+Object.assign(SKIN, { butter: ['#ffe066', '#eebb35', '#fff6c2'], cake: ['#c97b3a', '#9c5524', '#efb173'], turkey: ['#d97c2b', '#ad5915', '#ffbd6e'], nugget: ['#f2b04a', '#cc8424', '#ffdc9a'], plate: ['#f7f9ff', '#c9d4ea', '#ffffff'], wine: ['#8c2350', '#5e1033', '#d9638f'] });
+Object.assign(WALL, { lamp: ['#1f3f4a', '#1f3f4a', '#12262e'], field: ['#8fd8ff', '#8fd8ff', '#3c93cf'], hush: ['#4a4a86', '#4a4a86', '#2d2d5c'], sick: ['#c8e86a', '#b8da55', '#7da32a'], noir: ['#3a3f7a', '#32376c', '#1d2150'] });
+PLAIN.push('lamp', 'field', 'hush', 'noir');
+
+const drip = (b, v, c, seed, deep = 0.10) => { const q = []; for (let i = 0; i <= 20; i++) { const u = -1.15 + i * 0.115; q.push(b.at(u, v - deep * (0.5 + 0.5 * Math.sin(i * 1.7 + seed)))); } for (let i = 10; i >= 0; i--) q.push(b.at(-1.2 + i * 0.24, 1.25)); trace(q); G.fillStyle = c; G.fill(); line(LINE - 3); };
+Object.assign(LOOK.inside, {
+  butter(b) { wrap(b, -0.2, 0.25, '#fff'); pin(b, 0, 0.135, () => say('BUTTER', 0, 18, 68, '#3f8cff')); const [x, y] = b.at(0.55, 0.86); oval(x, y, 60, 14); G.fillStyle = '#fff6c2'; G.fill(); },
+  cake(b) {
+    for (const [i, [u, v]] of [[-0.78, 0.40], [0.80, 0.52], [-0.62, 0.12], [-0.12, 0.08], [0.42, 0.13], [0.78, 0.24], [-0.86, 0.66]].entries()) pin(b, u, v, () => { G.rotate(i); box(-20, -18, 40, 36, 8, ['#e8403a', '#2fae62', '#ffd84d'][i % 3], LINE - 5); });
+    // Icing, combed to a point
+    const q = [b.at(-1.3, 0.62), b.at(-0.90, 0.74), b.at(-0.45, 0.87), b.at(0, 0.68), b.at(0.45, 0.87), b.at(0.90, 0.74), b.at(1.3, 0.62), b.at(1.3, 1.3), b.at(-1.3, 1.3)]; G.beginPath(); G.moveTo(...q[0]); G.quadraticCurveTo(...q[1], ...q[2]); G.lineTo(...q[3]); G.lineTo(...q[4]); G.quadraticCurveTo(...q[5], ...q[6]); G.lineTo(...q[7]); G.lineTo(...q[8]); G.closePath(); G.fillStyle = '#fff'; G.fill(); line(LINE - 2);
+  },
+  turkey(b) { for (const [u, v] of [[-0.6, 0.30], [0.55, 0.22], [0.45, 0.88], [0.62, 0.52], [-0.72, 0.52]]) { const [x, y] = b.at(u, v); G.beginPath(); G.moveTo(x - 26, y); G.quadraticCurveTo(x, y + 14, x + 26, y - 2); line(9, '#8f480d'); } },
+  nugget(b) { for (let i = 0; i < 9; i++) { const [x, y] = b.at(-0.8 + 1.6 * rnd(i), 0.1 + 0.8 * rnd(i + 20)); oval(x, y, 8, 6); G.fillStyle = '#cc8424'; G.fill(); } },
+  plate(b) { const [x, y] = b.at(0, 0.5); oval(x, y, b.w * 0.86, b.h * 0.43, b.p.rot); line(14, '#e8403a'); oval(x, y, b.w * 0.76, b.h * 0.38, b.p.rot); line(7, '#1fa873'); },
+  wine(b) { wrap(b, 0.03, 0.19, '#fff1d0'); pin(b, 0, 0.105, () => say('WINE', 0, 28, 84, '#8c2350')); wrap(b, 0.84, 1.1, '#e7b25a'); },
+  milk: LOOK.inside.milk,
+});
+const cherry = (x, y, r = 34) => { G.beginPath(); G.moveTo(x, y - r); G.quadraticCurveTo(x + 10, y - r * 2.4, x + 44, y - r * 2.6); line(11, '#1f7a45'); oval(x, y, r, r); G.fillStyle = '#e8403a'; G.fill(); line(LINE - 3); oval(x - r * 0.3, y - r * 0.35, r * 0.25, r * 0.2); G.fillStyle = '#fff'; G.fill(); };
+Object.assign(LOOK.over, {
+  milk(b) { crease(b); },
+  cake(b) { pin(b, 0, 1.0, () => { for (const [x, y] of [[-70, 4], [70, 4], [0, -10]]) cherry(x, y, 30); }); if (b.p.ribbon) pin(b, 0, 0.03, () => bowTie('#e8403a', 0.9)); },
+  turkey(b) {
+    // Drumsticks out in front, like feet on a desk. Nothing white on them: white means a hand
+    for (const s of [-1, 1]) pin(b, s * 0.66, 0.12, () => { G.rotate(s * 0.50); G.beginPath(); G.moveTo(-40, -120); G.quadraticCurveTo(-52, -190, 0, -196); G.quadraticCurveTo(52, -190, 40, -120); G.closePath(); G.fillStyle = '#e8403a'; G.fill(); line(LINE - 1); for (const x of [-14, 14]) { G.beginPath(); G.moveTo(x, -130); G.lineTo(x * 1.2, -180); line(7, '#a3202a'); } G.beginPath(); G.moveTo(-34, -124); G.lineTo(34, -124); G.quadraticCurveTo(112, -40, 92, 26); G.quadraticCurveTo(60, 84, 0, 80); G.quadraticCurveTo(-60, 84, -92, 26); G.quadraticCurveTo(-112, -40, -34, -124); G.closePath(); G.fillStyle = '#e8933c'; G.fill(); line(LINE); G.beginPath(); G.moveTo(-52, -20); G.quadraticCurveTo(-56, 20, -34, 42); line(14, '#ffcf86'); });
+{ const q = [b.at(0, 0.99), b.at(0.05, 0.93), b.at(0, 0.86)]; trace(q, false); line(12); } // the breastbone
+    pin(b, 0, 0.115, () => { G.rotate(-0.04); box(-104, -40, 208, 84, 12, '#fffaf0', LINE - 3); say('TURKEY', 0, 25, 58, '#e8325a'); });
+    if (!b.p.plain) { const [x, y] = b.at(0.26 + 0.11 * b.p.lx, KIND.turkey.mouth - 0.005); G.beginPath(); G.moveTo(x, y); G.lineTo(x + 92, y - 34); line(20); G.beginPath(); G.moveTo(x, y); G.lineTo(x + 90, y - 33); line(8, '#e9c48e'); } // a toothpick
+  },
+  plate(b) { pin(b, 0, 0.955, () => { G.scale(1.12, 1.12); oval(-96, 6, 74, 40); G.fillStyle = '#2fae62'; G.fill(); line(LINE - 2); oval(98, 2, 78, 46, 0.2); G.fillStyle = '#c96a1b'; G.fill(); line(LINE - 2); G.beginPath(); G.moveTo(-104, 26); G.bezierCurveTo(-140, -70, -60, -60, -44, -96); G.bezierCurveTo(-20, -156, 40, -140, 46, -90); G.bezierCurveTo(100, -80, 120, -20, 88, 26); G.closePath(); G.fillStyle = '#fff3c9'; G.fill(); line(LINE - 1); G.beginPath(); G.moveTo(-40, -70); G.bezierCurveTo(-20, -110, 60, -110, 56, -62); G.bezierCurveTo(60, 10, 30, 0, 26, -34); G.bezierCurveTo(0, -20, -30, -20, -40, -70); G.closePath(); G.fillStyle = '#8f4310'; G.fill(); line(LINE - 5); }); pin(b, 0, 0.17, () => bowTie('#2b1c33', 0.72)); },
+});
+const bowTie = (c, k = 1) => { G.save(); G.scale(k, k); for (const s of [-1, 1]) { G.beginPath(); G.moveTo(0, 0); G.quadraticCurveTo(s * 50, -62, s * 98, -46); G.quadraticCurveTo(s * 84, 0, s * 98, 46); G.quadraticCurveTo(s * 50, 62, 0, 0); G.closePath(); G.fillStyle = c; G.fill(); line(LINE - 1); } oval(0, 0, 24, 28); G.fillStyle = c; G.fill(); line(LINE - 1); G.restore(); };
+
+/** Fruitcake, and the cape he is never without. */
+function count(t, keys, opt = {}) {
+  const p = { ...pose(t, keys), ...opt };
+  G.save(); G.translate(p.x, p.y); G.rotate(p.rot * 0.7);
+  G.beginPath(); G.moveTo(-250, -350); G.lineTo(-395, -540); G.quadraticCurveTo(-330, -200, -430, 6); G.lineTo(430, 6); G.quadraticCurveTo(330, -200, 395, -540); G.lineTo(250, -350); G.closePath(); G.fillStyle = '#2b1c33'; G.fill(); line(LINE + 2);
+  for (const s of [-1, 1]) { G.beginPath(); G.moveTo(s * 252, -330); G.lineTo(s * 376, -500); G.quadraticCurveTo(s * 326, -300, s * 330, -190); G.closePath(); G.fillStyle = '#e8325a'; G.fill(); line(LINE - 5); }
+  G.restore(); return actor('cake', t, keys, opt);
+}
+
+// ── The cook's hand ───────────────────────────────────────────────────────
+/** Wrist at the left, fingers to the right. how: open, limp, fist, thumb, pinch. `sick` 0..1 turns the glove green. */
+function cook(x, y, a, k, how = 'open', { sick = 0, flip = 1, wag = 0, hold = null, long = 1500 } = {}) {
+  const F = { open: [[70, -66, -0.42, 150], [98, -22, -0.12, 176], [98, 28, 0.14, 164], [72, 70, 0.42, 128], [-10, -88, -1.25, 118]], limp: [[70, -66, 0.10, 150], [98, -22, 0.35, 170], [92, 28, 0.55, 150], [66, 70, 0.85, 110], [-10, -88, -0.45, 118]], droop: [[70, -66, -0.46, 140], [98, -22, -0.14, 160], [98, 28, 0.20, 150], [72, 70, 0.52, 120], [-10, -88, -1.15, 118]], fist: [[84, -62, 0, 34], [102, -20, 0, 36], [102, 24, 0, 34], [84, 64, 0, 28], [10, -82, 0.25, 84]], thumb: [[84, -62, 0, 34], [102, -20, 0, 36], [102, 24, 0, 34], [84, 64, 0, 28], [6, -88, -1.62, 150]], pinch: [[84, -58, 0.05, 100], [102, -14, 0.0, 40], [100, 28, 0.05, 36], [80, 66, 0.1, 28], [20, -86, 0.18, 150]] }[how];
+  const glove = sick > 0.5 ? '#cfe89a' : sick > 0 ? '#eaf6cf' : '#fff', fing = ([fx, fy, r, l], i, w, c) => { const b = r + wag * Math.sin(i), e = how === 'limp' ? 0.55 : how === 'droop' ? 0.75 : 0; G.beginPath(); G.moveTo(fx - 30 * Math.cos(b), fy - 30 * Math.sin(b)); G.quadraticCurveTo(fx + l * 0.6 * Math.cos(b), fy + l * 0.6 * Math.sin(b), fx + l * Math.cos(b + e), fy + l * Math.sin(b + e)); line(w, c); };
+  G.save(); G.translate(x, y); G.rotate(a); G.scale(k, k * flip);
+  poly([[-long, -98], [-150, -98], [-150, 98], [-long, 98]], '#e8403a'); for (const s of [-1, 1]) { G.beginPath(); G.moveTo(-long, s * 98); G.lineTo(-150, s * 98); line(LINE + 3); } poly([[-long, 46], [-150, 46], [-150, 90], [-long, 90]], '#b8262c');
+  F.slice(0, 4).forEach((f, i) => fing(f, i, 86, INK)); oval(16, 0, 122, 110); line(30); F.slice(0, 4).forEach((f, i) => fing(f, i, 58, glove)); oval(16, 0, 120, 108); G.fillStyle = glove; G.fill();
+  if (!['open', 'limp', 'droop'].includes(how)) for (const fy of [-40, 2, 44]) { G.beginPath(); G.moveTo(70, fy); G.lineTo(128, fy); line(8); }
+  if (hold) hold();
+  fing(F[4], 4, 86, INK); fing(F[4], 4, 58, glove); oval(6, -52, 52, 46); G.fillStyle = glove; G.fill();
+  box(-196, -122, 96, 244, 40, '#fff', LINE + 2); G.restore();
+}
+/** The wooden spoon. The point (x, y) is `up` along the handle, which is where a hand goes. */
+const ladle = (x, y, a, k = 1, up = 250, on = null) => { G.save(); G.translate(x, y); G.rotate(a); G.scale(k, k); G.translate(0, up - 430); box(-16, 0, 32, 430, 16, '#c98a4b', LINE - 1); oval(0, -48, 66, 86); G.fillStyle = '#dca061'; G.fill(); line(LINE); oval(0, -52, 40, 56); G.fillStyle = on || '#b87838'; G.fill(); if (on) line(LINE - 5); G.restore(); };
+/** A gift. `lift` opens the lid; `inside` is drawn in the gap. */
+function gift(x, y, k, lift = 0, tag = 'PIP', inside = null) {
+  G.save(); G.translate(x, y); G.scale(k, k);
+  if (lift > 0.02) { box(-250, -400 - 160 * lift, 500, 300 + 160 * lift, 12, '#120c22', LINE); inside?.(); }
+  box(-250, -340, 500, 340, 16, '#1fa873', LINE + 2); box(-50, -340, 100, 340, 0, '#ffd84d', LINE - 3);
+  G.save(); G.translate(0, -340 - 170 * lift); G.rotate(-0.10 * lift); box(-280, -96, 560, 110, 18, '#26c287', LINE + 2); box(-50, -96, 100, 110, 0, '#ffd84d', LINE - 3); G.translate(0, -112); bowTie('#ffd84d', 1.35); G.restore();
+  if (tag) { G.save(); G.translate(150, -190); G.rotate(0.12); box(-100, -56, 200, 112, 14, '#fffaf0', LINE - 3); say(tag, 0, 30, 84, INK, 'Caveat'); G.restore(); }
+  G.restore();
+}

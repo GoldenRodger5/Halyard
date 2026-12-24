@@ -275,6 +275,30 @@
    "page": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_2/",
    "licenceRead": "2026-12-23, from the archive's own record in huggingface.co/datasets/benjamin-paine/free-music-archive-full",
    "film": "toon_salty, Too Salty"
+  },
+  "other-quest": {
+   "title": "Sorry, I'm maybe available in an other minor quest ! (Bonus Character's theme)",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "http://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_4/Komiku_-_Its_time_for_adventure_vol_4_-_05_Sorry_Im_maybe_available_in_an_other_minor_quest__Bonus_Characters_theme",
+   "licenceRead": "2026-12-24, as recorded in the Hugging Face data set benjamin-paine/free-music-archive-full (licence 30); the page itself was not reachable",
+   "film": "toon_always, It's Always the Egg"
+  },
+  "never-get-old": {
+   "title": "The place that never get old",
+   "artist": "Komiku",
+   "licence": "CC0 1.0",
+   "page": "http://freemusicarchive.org/music/Komiku/Its_time_for_adventure__vol_3/Komiku_-_Its_time_for_adventure_vol_3_-_07_The_place_that_never_get_old",
+   "licenceRead": "2026-12-24, as recorded in the Hugging Face data set benjamin-paine/free-music-archive-full (licence 30); the page itself was not reachable",
+   "film": "toon_regift, The Regift"
+  },
+  "zubaida": {
+   "title": "Zubaida",
+   "artist": "Breuss Arrizabalaga Quintet",
+   "licence": "CC0 1.0",
+   "page": "http://freemusicarchive.org/music/Breuss_Arrizabalaga_Quintet/Nfamoudou-Boudougou/03_-_breuss_arrizabalaga_quintet_-_zubaida",
+   "licenceRead": "2026-12-24, as recorded in the Hugging Face data set benjamin-paine/free-music-archive-full (licence 30); the page itself was not reachable",
+   "film": "toon_family, Who Drugged the Family?"
   }
  },
  "textures": "Poly Haven, CC0 1.0: polyhaven.com/a/NAME"
