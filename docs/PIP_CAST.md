@@ -26,15 +26,24 @@ pictures is linked in project memory; the drawings live in
 
 ## Guests, by episode
 
-1 Flour. 2 Bourbon, Eggnog. 3 Gus (old egg, moustache). 4 Steak, Well Done.
-5 Bread (he), Old Loaf. 6 Hank (American egg, `yank`), Nigel (British egg,
-`brit`): both names are proposed, not yet confirmed by Isaac and not spoken in the film.
-8 Banana, Avocado (`rock`), Peach. 9 Chili, Water, Shishito. 11 Pizza,
-Staph (purple). 13 Cheddar, Brie, Blue Cheese. 14 Salt, Potato.
+- The Eggnog: Bourbon, Eggnog. It's Always the Egg: Flour, Butter.
+- The Regift: Fruitcake (`cake`, wears a cape). Who Drugged the Family?: Turkey, a
+  Nugget, Second Plate, Wine. Breakfast: Applesauce (`sauce`, "I used to be an apple").
+- Garlic: Garlic. Sink or Float: Gus (old egg, moustache). The Banana: Banana,
+  Avocado (`rock`), Peach. The Chili: Chili, Water, Shishito. The Morning After:
+  Pizza, Staph (purple). Fridge or Counter: Hank (`yank`), Nigel (`brit`), names
+  proposed and not spoken. The Bread: Bread (he), Old Loaf. The Steak: Steak, Well
+  Done. The Spot: Cheddar, Brie, Blue Cheese. Too Salty: Salt, Potato.
+
+The Christmas guests and the cook's big hand are drawn in `flat/pip/xmas.js`.
+Anything the big hand holds goes through `inFist()`, so the thumb closes over it.
+`LIGHTS = true` in a scene file hangs the Christmas lights.
 
 ## Order
 
-1 The Onion, 2 The Eggnog, 3 Sink or Float, 4 The Steak, 5 The Bread, 6 Fridge
-or Counter, 7 Garlic, 8 The Banana, 9 The Chili, 10 Best By, 11 The Morning
-After, 12 Forty-Five Minutes, 13 The Spot, 14 Too Salty. Best By belongs on
-December 31 and The Morning After on January 1.
+1 The Onion (December 23), 2 The Eggnog, 3 It's Always the Egg, 4 The Regift,
+5 Who Drugged the Family?, 6 Breakfast, 7 Garlic, 8 Sink or Float, 9 The Banana,
+10 The Chili, 11 Best By, 12 The Morning After, 13 Forty-Five Minutes, 14 Fridge
+or Counter, 15 The Bread, 16 The Steak, 17 The Spot, 18 Too Salty (January 7).
+Best By stays on December 31, The Morning After on January 1, and The Spot the day
+before Too Salty. Each episode has to change something for Pip and pull to the next.
