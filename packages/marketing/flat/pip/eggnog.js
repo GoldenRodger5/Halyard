@@ -2,7 +2,7 @@
  * The Eggnog, in the bold cartoon. Pip is on the guest list. It is not a guest list.
  * Poses hang off spoken lines (`L(n)`, plus seconds). Words and silences are in scene3d/xmas_01.py.
  */
-/* global ZOOM:writable, PACE:writable, LEAD:writable, from props.js and the rig: pearls, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, mouthOf, rnd, snap, spring */
+/* global ZOOM:writable, PACE:writable, LEAD:writable, pearls, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, mouthOf, rnd, snap, spring -- from props.js and the rig */
 ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
 
 // ── The guests ────────────────────────────────────────────────────────────

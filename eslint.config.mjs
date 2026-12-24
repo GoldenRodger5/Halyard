@@ -54,8 +54,24 @@ export default tseslint.config(
   },
   {
     // Plain browser scripts that film.html loads side by side, so a name made
-    // in one file is used in the next and neither can see it here.
+    // in one file is used (or set) in the next and neither can see it here.
     files: ['packages/marketing/flat/**/*.js'],
-    rules: { 'no-undef': 'off', '@typescript-eslint/no-unused-vars': 'off' },
+    rules: {
+      'no-undef': 'off',
+      'no-constant-condition': 'off',
+      'prefer-const': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+    },
+  },
+  {
+    // Film scenes drawn in a browser page, and the scripts that photograph them.
+    files: ['packages/marketing/toon3d/**/*.{js,mjs}', 'packages/marketing/flat/**/*.mjs'],
+    rules: {
+      'no-undef': 'off',
+      'no-useless-assignment': 'off',
+      'prefer-const': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-expressions': 'off',
+    },
   },
 );
