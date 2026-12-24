@@ -89,13 +89,25 @@ function face(b, t) {
   look.mouth(R * (0.80 + 0.35 * Math.sin(t * 21)* open) * p.mw, open * R * 1.15, p.smile * R * 0.5, who, t);
   G.restore();
 }
-function arm(b, side, t) {
+/** `grab: { l: [x, y], r: [x, y] }` puts a hand on a spot in the scene instead of a spot on the body. */
+function reach(b, side) {
   const p = b.p, [u, v] = side < 0 ? p.lh : p.rh, g = side < 0 ? p.lg : p.rg, sv = b.who === 'onion' ? 0.32 : 0.40;
-  const from = b.at(side * Math.min(side > 0 && p.cut || 9, b.k.prof(sv)) * 0.93, sv), to = b.at(u, v), dx = to[0] - from[0], dy = to[1] - from[1], len = Math.hypot(dx, dy) || 1;
+  const from = b.at(side * Math.min(side > 0 && p.cut || 9, b.k.prof(sv)) * 0.93, sv), to = (side < 0 ? p.grab?.l : p.grab?.r) ?? b.at(u, v), dx = to[0] - from[0], dy = to[1] - from[1], len = Math.hypot(dx, dy) || 1;
   const sag = Math.max(20, 250 - len) * 0.55, el = [(from[0] + to[0]) / 2 + side * sag * 0.8 - dy / len * 10 * side, (from[1] + to[1]) / 2 + sag * 0.7];
-  LOOK.limb([from, el, to], t, side);
-  G.save(); G.translate(...to); G.rotate(Math.atan2(to[1] - el[1], to[0] - el[0]) + (side < 0 ? p.la : p.ra)); if (side < 0) G.scale(1, -1);
-  LOOK.hand(g, t); G.restore();
+  return { from, el, to, g, side, a: Math.atan2(to[1] - el[1], to[0] - el[0]) + (side < 0 ? p.la : p.ra) };
+}
+const handOf = (r, t) => { G.save(); G.translate(...r.to); G.rotate(r.a); if (r.side < 0) G.scale(1, -1); LOOK.hand(r.g, t); G.restore(); };
+function arm(b, side, t) { const r = reach(b, side); LOOK.limb([r.from, r.el, r.to], t, side); handOf(r, t); }
+/**
+ * Both arms and what they hold. `held(b, left, right)` draws the prop at the hands' own places, over the
+ * arms and under the fingers. Never draw a second LOOK.hand over a prop: that is a third hand.
+ */
+function arms(b, t) {
+  if (!b.p.held) { arm(b, -1, t); arm(b, 1, t); return; }
+  const l = reach(b, -1), r = reach(b, 1);
+  for (const x of [l, r]) LOOK.limb([x.from, x.el, x.to], t, x.side);
+  b.p.held(b, l.to, r.to);
+  handOf(l, t); handOf(r, t);
 }
 function legs(b, t) {
   for (const s of [-1, 1]) {
@@ -120,13 +132,13 @@ function actor(who, t, keys, opt = {}) {
   if (p.shake) { p.x += 0.3 * p.shake * Math.sin(t * 71); }
   const b = body(who, p);
   if (KIND[who].feet && !p.seated) legs(b, t);
-  if (p.armsBack) { arm(b, -1, t); arm(b, 1, t); }
+  if (p.armsBack) arms(b, t);
   LOOK.body(b, t);
   if (who === 'pip') LOOK.band(b, t);
   face(b, t);
   LOOK.over?.[who]?.(b, t); // what a film dresses them in
   fountains(b, t, p.tear);
-  if (!p.armsBack) { arm(b, -1, t); arm(b, 1, t); }
+  if (!p.armsBack) arms(b, t);
   return b;
 }
 
