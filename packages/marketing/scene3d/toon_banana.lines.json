@@ -129,6 +129,14 @@
  },
  {
   "who": "pip",
+  "say": "And I'm the chef!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3,
+  "gap": 0.12
+ },
+ {
+  "who": "pip",
   "say": "Hey. Breath guy.",
   "heat": 0.45,
   "wpm": 140,
@@ -173,7 +181,7 @@
   "heat": 0.45,
   "wpm": 110,
   "db": 0,
-  "gap": 1.25
+  "gap": 2.35
  },
  {
   "who": "pip",

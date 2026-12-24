@@ -1,4 +1,5 @@
 // node shoot.mjs SCENE LOOK TIMING.json OUT_DIR [--at 0.5,2,...] : pictures at 24 a second, or only the moments named
+// PART=1/3 draws every third picture, starting with the second, so three can work at once
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -20,7 +21,8 @@ if (readFileSync(path.join(here, `${scene}.js`), 'utf8').includes('props.js')) a
 if (readFileSync(path.join(here, `${scene}.js`), 'utf8').includes('xmas.js')) await page.addScriptTag({ path: path.join(here, 'xmas.js') }); // the three Christmas films share a cast
 await page.addScriptTag({ path: path.join(here, `${scene}.js`) });
 await page.evaluate(async () => { await Promise.all(['Lilita', 'Caveat'].map((f) => document.fonts.load(`40px ${f}`))); await window.LOOK.load?.(); });
-const frames = at ? at.split(',').map((s) => Math.round(Number(s) * 24)) : [...Array(Math.ceil((await page.evaluate(() => window.END)) * 24)).keys()];
+const [part, parts] = (process.env.PART || '0/1').split('/').map(Number);
+const frames = (at ? at.split(',').map((s) => Math.round(Number(s) * 24)) : [...Array(Math.ceil((await page.evaluate(() => window.END)) * 24)).keys()]).filter((_, i) => i % parts === part);
 for (const f of frames) {
   const url = await page.evaluate((t) => { window.frame(t); return document.querySelector('canvas').toDataURL('image/jpeg', 0.93); }, f / 24 + 1e-4);
   writeFileSync(path.join(out, `${String(f).padStart(5, '0')}.jpg`), Buffer.from(url.split(',')[1], 'base64'));

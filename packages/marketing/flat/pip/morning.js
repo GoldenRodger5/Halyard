@@ -1,9 +1,10 @@
 /**
  * The Morning After, in the bold cartoon. New Year's Day. Pizza slept on the counter, and not alone.
- * Needs props.js. Words and silences are in scene3d/toon_morning.lines.json, facts in facts/pip-n3-morning.md.
+ * Needs props.js, and xmas.js for the lights. Words and silences are in scene3d/toon_morning.lines.json, facts in facts/pip-n3-morning.md.
  */
 /* global ZOOM:writable, PACE:writable, LEAD:writable, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, box, say, place, pin, wrap, note, rays, fridge, tails, PIP, HIP, FRONT, roll */
 ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
+globalThis.LIGHTS = true; globalThis.DAY = () => true;
 
 // ── Pizza, and who came with him ──────────────────────────────────────────
 const wedge = (v) => (v < 0.80 ? mix(0.16, 0.92, v / 0.80) : v < 0.90 ? 1 : Math.sqrt(Math.max(0, 1 - ((v - 0.90) / 0.10) ** 2 * 0.75)));
@@ -36,7 +37,7 @@ const LIST = [
   ['wake', 0, function wake(t) {
     const l = L(0), m = part(0), up = ease(t, m(0.35), m(0.95));
     camera(mix(1.0, 1.06, ease(t, 0, over(0))), 540, 880, () => { sun(t); lid();
-      G.save(); G.translate(mix(230, 0, up), mix(170, 0, up)); G.translate(540, 1180); G.rotate(mix(-1.22, -0.10, up)); G.translate(-540, -1180);
+      G.save(); G.beginPath(); G.rect(-400, -400, 1900, 1640); G.clip(); G.translate(mix(230, 0, up), mix(170, 0, up)); G.translate(540, 1180); G.rotate(mix(-1.22, -0.10, up)); G.translate(-540, -1180);
       actor('pizza', t, [[0, { ...BED, lid: 0.99, smile: -0.5, ba: 0.3, lh: [-0.4, 0.42], rh: [1.0, 0.3] }], [l + 0.15, { lid: 0.72, lx: 0.5 }], [m(0.6), { lid: 0.55, lh: [-1.0, 0.3] }]]); G.restore(); crate(); });
   }],
   ['slept', () => L(1) - 0.04, function sleptOut(t) {
@@ -140,7 +141,7 @@ const LIST = [
   ['eleven', () => over(22) + 0.36, function wentHome(t, q, s) { // nine hours' sleep
     const l = L(23);
     camera(1.06 + 0.05 * q, 540, 870, () => { fridge(t); for (let i = 0; i < 6; i++) { const a = i * 1.05 + t * 0.7, r = 1 + 0.4 * Math.sin(t * 5 + i); G.save(); G.translate(540 + 420 * Math.cos(a), 800 + 420 * Math.sin(a)); G.scale(r, r); poly([[0, -34], [9, -9], [34, 0], [9, 9], [0, 34], [-9, 9], [-34, 0], [-9, -9]], '#fff'); G.restore(); }
-      const b = actor('slice', t, [[s, { x: 540, y: 1170, floor: 1230, lid: 0.45, smile: 0.8, rh: [1.25, 0.60], rg: 'fist', lh: [-1.18, 0.30], lg: 'hip' }], [l, { lid: 0.3, br: 0.8, rot: -0.04 }], [over(23), { lid: 0.5, rh: [0.95, 0.52] }]]); const [x, y] = b.at(...b.p.rh); juice(x + 4, y - 6, -0.08); G.save(); G.translate(x, y); LOOK.hand('fist', t); G.restore(); });
+      actor('slice', t, [[s, { x: 540, y: 1170, floor: 1230, lid: 0.45, smile: 0.8, rh: [1.25, 0.60], rg: 'fist', lh: [-1.18, 0.30], lg: 'hip' }], [l, { lid: 0.3, br: 0.8, rot: -0.04 }], [over(23), { lid: 0.5, rh: [0.95, 0.52] }]], { held: (_b, _l, [x, y]) => juice(x + 4, y - 26, -0.08) }); });
   }],
   ['nerd', () => L(24) - 0.24, function nerd(t) {
     const l = L(24);

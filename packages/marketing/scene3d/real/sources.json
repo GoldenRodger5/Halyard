@@ -238,6 +238,91 @@
    "by": "casemundy",
    "start": 0.03,
    "seconds": 0.24
+  },
+  "gulp": {
+   "freesound": 418853,
+   "title": "clean wet gulps.wav",
+   "by": "Wizage",
+   "start": 0.0,
+   "seconds": 2.3
+  },
+  "bag-rustle": {
+   "freesound": 40953,
+   "title": "paper bag movement.wav",
+   "by": "hopflog",
+   "start": 0.12,
+   "seconds": 0.75
+  },
+  "yawn": {
+   "freesound": 369298,
+   "title": "Man_Yawning.wav",
+   "by": "georgisound",
+   "start": 5.7,
+   "seconds": 1.5
+  },
+  "sniff": {
+   "freesound": 412854,
+   "title": "Sniff.MP3",
+   "by": "SoundsForHim",
+   "start": 0.62,
+   "seconds": 0.45
+  },
+  "sizzle": {
+   "freesound": 405756,
+   "title": "sizzle1-water-into-hot-pan.wav",
+   "by": "davidh4976",
+   "start": 1.95,
+   "seconds": 2.0
+  },
+  "crunch": {
+   "freesound": 365550,
+   "title": "Eating a sandwich.mp3",
+   "by": "Caitlin_100",
+   "start": 1.48,
+   "seconds": 1.0
+  },
+  "microwave-hum": {
+   "freesound": 389664,
+   "title": "Microwave; medium distant.wav",
+   "by": "TylerAM",
+   "start": 1.6,
+   "seconds": 9
+  },
+  "microwave-beep": {
+   "freesound": 422814,
+   "title": "microwave beep.wav",
+   "by": "pinto0lucas",
+   "start": 0,
+   "seconds": 0.3
+  },
+  "microwave-door": {
+   "freesound": 400687,
+   "title": "Microwave door open",
+   "by": "supersnd",
+   "start": 1.4,
+   "seconds": 0.7
+  },
+  "microwave-ding": {
+   "freesound": 153283,
+   "title": "Microwave ding",
+   "by": "gerardcatala",
+   "start": 0,
+   "seconds": 1.1
+  },
+  "pour": {
+   "freesound": 386439,
+   "title": "Water, pouring into glass",
+   "by": "giddster",
+   "start": 0.3,
+   "seconds": 2.2
+  },
+  "pops": {
+   "freesound": 214675,
+   "title": "Bubble wrap",
+   "by": "Macif",
+   "start": 0,
+   "seconds": 6.5,
+   "note": "Bubble wrap, standing in for popcorn: the library has no CC0 popcorn popping."
   }
  },
  "music": {
@@ -384,6 +469,13 @@
    "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/ROLLER_DISCO_DANCE_DANCE",
    "licenceRead": "2026-12-22",
    "film": "toon3d/loop, The Pan"
+  },
+  "beach": {
+   "title": "Beach",
+   "artist": "Loyalty Freak Music",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/MELODIES_WITH_A_BEAT",
+   "licenceRead": "2026-12-22"
   }
  },
  "textures": "Poly Haven, CC0 1.0: polyhaven.com/a/NAME"

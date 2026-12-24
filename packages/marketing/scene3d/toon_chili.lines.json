@@ -49,6 +49,14 @@
  },
  {
   "who": "pip",
+  "say": "A chef tastes everything.",
+  "heat": 0.65,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
   "say": "See? That's not even",
   "heat": 0.6,
   "wpm": 190,
@@ -133,7 +141,7 @@
   "heat": 0.6,
   "wpm": 150,
   "db": 0,
-  "gap": 0.8
+  "gap": 2.1
  },
  {
   "who": "milk",

@@ -1,14 +1,15 @@
 /**
  * The Banana, in the bold cartoon. Somebody in the fruit bowl is making everybody old, and he is very relaxed about it.
- * Needs props.js. Words and silences are in scene3d/toon_banana.lines.json, facts in facts/pip-st4-banana.md.
+ * Needs props.js, and xmas.js for the lights. Words and silences are in scene3d/toon_banana.lines.json, facts in facts/pip-st4-banana.md.
  */
 /* global ZOOM:writable, PACE:writable, LEAD:writable, LOOK, T, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, box, say, place, pin, rays, note, confetti, PIP, HIP, roll */
 ZOOM = 0.86; PACE = 0.62; LEAD = 0.22; // the pace and distance of the approved Onion
-const pear = (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)) * (1.22 - 0.62 * v), round = (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2));
+globalThis.LIGHTS = true; globalThis.DAY = () => true;
+const pear = (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)) * (1.22 - 0.62 * v), globe = (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2));
 const AVO = { w: 255, h: 610, prof: pear, eye: 0.56, er: 74, gap: 74, mouth: 0.31, feet: 1 };
 Object.assign(KIND, {
   baby: { ...AVO, w: 190, h: 400, er: 72, gap: 68, eye: 0.54, mouth: 0.27, lash: 1 }, grown: AVO, rock: AVO,
-  peach: { w: 285, h: 540, prof: round, eye: 0.55, er: 74, gap: 80, mouth: 0.29, lash: 1, feet: 1 },
+  peach: { w: 285, h: 540, prof: globe, eye: 0.55, er: 74, gap: 80, mouth: 0.29, lash: 1, feet: 1 },
   banana: { w: 158, h: 860, prof: (v) => (v < 0.09 ? mix(0.30, 0.74, v / 0.09) : v < 0.80 ? 0.74 + 0.26 * Math.sin((v - 0.09) / 0.71 * 3.14) : v < 0.90 ? mix(0.74, 0.26, ease(v, 0.80, 0.90)) : 0.26), eye: 0.60, er: 68, gap: 70, mouth: 0.425, feet: 1 },
 });
 Object.assign(SKIN, { baby: ['#a4e05a', '#74b534', '#dcffa0'], grown: ['#4c6b3a', '#334a29', '#7d9e62'], rock: ['#7cc043', '#55922b', '#c0ee86'], peach: ['#ff9d6b', '#ef6f52', '#ffd3a0'], banana: ['#ffd93b', '#f0b11d', '#fff2a0'] });
@@ -114,48 +115,52 @@ const LIST = [
   }],
   ['tacos', () => L(15) - 0.05, function theTacos(t, q) {
     const l = L(15), m = part(15);
-    camera(1.08 + 0.05 * q, 540, 880, () => { LOOK.set('chop', t); actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.12, mw: 1.35, loud: 1.35, bh: 0.9, ba: 0.35, smile: -0.6, lh: [-0.98, 0.70], rh: [0.98, 0.70] }], [m(0.6), { rot: -0.08 }]]); }, 6, t);
-    const k = snap(t - m(0.12)); G.save(); G.translate(820, 400); G.rotate(0.07); G.scale(k, k); box(-190, -170, 380, 340, 26, '#fff', LINE); box(-190, -170, 380, 90, 26, '#e8403a', LINE); say('TACOS', 0, -100, 72, '#fff'); G.beginPath(); G.arc(0, 90, 110, 3.14, 0); G.closePath(); G.fillStyle = '#ffc53d'; G.fill(); line(LINE - 2); for (let i = -3; i < 4; i++) { oval(i * 32, 10 + i * i * 7 - 34, 24, 22); G.fillStyle = i % 2 ? '#8fe04a' : '#ff5d53'; G.fill(); line(6); } G.beginPath(); G.arc(0, 100, 100, 3.14, 0); G.closePath(); G.fillStyle = '#ffd87a'; G.fill(); line(LINE - 2); G.restore();
+    camera(1.08 + 0.05 * q, 540, 880, () => { LOOK.set('chop', t); actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.12, mw: 1.35, loud: 1.35, bh: 0.9, ba: 0.35, smile: -0.6, lh: [-0.98, 0.70], rh: [1.22, 0.74], rg: 'fist' }], [m(0.6), { rot: -0.08 }]], { held: (_b, _l, [x, y]) => {
+    const k = snap(t - m(0.12)); G.save(); G.translate(x + 14, y - 150 * k); G.rotate(0.07); G.scale(k, k); box(-190, -170, 380, 340, 26, '#fff', LINE); box(-190, -170, 380, 90, 26, '#e8403a', LINE); say('TACOS', 0, -100, 72, '#fff'); G.beginPath(); G.arc(0, 90, 110, 3.14, 0); G.closePath(); G.fillStyle = '#ffc53d'; G.fill(); line(LINE - 2); for (let i = -3; i < 4; i++) { oval(i * 32, 10 + i * i * 7 - 34, 24, 22); G.fillStyle = i % 2 ? '#8fe04a' : '#ff5d53'; G.fill(); line(6); } G.beginPath(); G.arc(0, 100, 100, 3.14, 0); G.closePath(); G.fillStyle = '#ffd87a'; G.fill(); line(LINE - 2); G.restore(); } }); }, 6, t);
   }],
-  ['guy', () => over(15) + 0.14, function breathGuy(t, q, s) { // she stops. She turns. She has had an idea
-    const l = L(16); camera(1.22 + 0.10 * q, 540, 850, () => { LOOK.set('pip', t); actor('pip', t, [[s, { ...PIP, lid: 0.1, lx: -0.6, bh: 0.3 }], [s + 0.30, { lx: 0.9, lid: 0.45, br: 0.9, ba: -0.25, smile: 0.5 }], [l, { rot: 0.07, rh: [1.3, 0.62], rg: 'point' }]]); });
+  ['theChef', () => L(16) - 0.05, function theChef(t, q) { // and he is the one cooking
+    const l = L(16), m = part(16);
+    camera(1.14 + 0.05 * q, 540, 860, () => { LOOK.set('pip', t); actor('pip', t, [[l - 0.2, { ...PIP, rg: 'fist', rh: [1.25, 0.42] }], [l, { sq: 0.13, mw: 1.35, loud: 1.35, bh: 0.9, ba: 0.4, smile: -0.5, lh: [-0.42, 0.07], rh: [1.4, 0.66] }], [m(0.5), { rot: -0.07 }]], { held: (_b, _l, [x, y]) => ladle(x, y, 0.16 + 0.10 * Math.sin(t * 9), 0.95) }); });
   }],
-  ['bag', () => over(16) + 0.10, function getInTheBag(t, q, s) {
-    const l = L(17);
+  ['guy', () => over(16) + 0.14, function breathGuy(t, q, s) { // she stops. She turns. She has had an idea
+    const l = L(17); camera(1.22 + 0.10 * q, 540, 850, () => { LOOK.set('pip', t); actor('pip', t, [[s, { ...PIP, lid: 0.1, lx: -0.6, bh: 0.3 }], [s + 0.30, { lx: 0.9, lid: 0.45, br: 0.9, ba: -0.25, smile: 0.5 }], [l, { rot: 0.07, rh: [1.3, 0.62], rg: 'point' }]]); });
+  }],
+  ['bag', () => over(17) + 0.10, function getInTheBag(t, q, s) {
+    const l = L(18);
     camera(0.98 + 0.05 * q, 560, 900, () => { LOOK.set('navy', t); bagBack(730, 1290); bagFront(730, 1290, 520, false); const k = snap(t - s - 0.02); place(260, 1240, 0.92, () => actor('pip', t, [[s, { ...PIP, lx: 0.8, lid: 0.45, br: 0.8, ba: -0.2 }], [s + 0.12, { rh: [1.5, 0.55] }], [l, { lx: 0, rot: 0.05, rh: [1.62, 0.44], rg: 'point', smile: 0.2 }]])); say('POP', 760, 560, 130 * k * clamp((0.5 - (t - s)) * 6), '#fff', 'Lilita', 44); });
   }],
-  ['date', () => L(18) - 0.26, function isThisADate(t, q, s) {
-    const l = L(18);
-    camera(0.98 + 0.07 * q, 520, 870, () => { LOOK.set('lilac', t); bagBack(540, 1330); place(330, 1290, 0.80, () => actor('banana', t, [[s, { ...BAN, lx: 0.8, lid: 0.55 }], [l, { br: 0.9, rot: 0.05, lid: 0.45 }]])); place(770, 1290, 0.84, () => actor('rock', t, [[s, { ...PIP, lx: -0.7, lid: 0.3, smile: -0.3, lh: [-0.42, 0.2], rh: [0.42, 0.2] }], [over(18) - 0.1, { lid: 0.05, lx: 0, bh: 0.7 }]])); bagFront(540, 1350, 330); });
+  ['date', () => L(19) - 0.26, function isThisADate(t, q, s) {
+    const l = L(19);
+    camera(0.98 + 0.07 * q, 520, 870, () => { LOOK.set('lilac', t); bagBack(540, 1330); place(370, 1290, 0.80, () => actor('banana', t, [[s, { ...BAN, lx: 0.8, lid: 0.55, lh: [-0.6, 0.2], rh: [0.6, 0.2] }], [l, { br: 0.9, rot: 0.05, lid: 0.45 }]])); place(680, 1290, 0.76, () => actor('rock', t, [[s, { ...PIP, lx: -0.7, lid: 0.3, smile: -0.3, lh: [-0.42, 0.2], rh: [0.42, 0.2] }], [over(19) - 0.1, { lid: 0.05, lx: 0, bh: 0.7 }]])); bagFront(540, 1350, 330); });
   }],
-  ['hard', () => L(19) - 0.20, function hardToGetToKnow(t, q) {
-    const l = L(19); camera(0.92 + 0.06 * q, 500, 860, () => { inBag(t); breath(t, 420, 760, 420, -120, 5, 110); place(240, 1240, 0.94, () => actor('banana', t, [[l - 0.3, { ...BAN, lx: 0.9 }]])); place(760, 1230, 0.94, () => actor('rock', t, [[l - 0.3, { ...PIP, lx: 0.4, lid: 0.35, smile: -0.4, lh: [-0.42, 0.2], rh: [0.42, 0.2], lg: 'fist', rg: 'fist' }], [l, { lx: -0.6, rot: 0.06, ba: 0.3 }]])); });
+  ['hard', () => L(20) - 0.20, function hardToGetToKnow(t, q) {
+    const l = L(20); camera(0.92 + 0.06 * q, 500, 860, () => { inBag(t); breath(t, 420, 760, 420, -120, 5, 110); place(240, 1240, 0.94, () => actor('banana', t, [[l - 0.3, { ...BAN, lx: 0.9 }]])); place(760, 1230, 0.94, () => actor('rock', t, [[l - 0.3, { ...PIP, lx: 0.4, lid: 0.35, smile: -0.4, lh: [-0.42, 0.2], rh: [0.42, 0.2], lg: 'fist', rg: 'fist' }], [l, { lx: -0.6, rot: 0.06, ba: 0.3 }]])); });
   }],
-  ['breathe', () => L(20) - 0.08, function justBreathe(t, q) {
-    const l = L(20); camera(1.10 + 0.10 * q, 560, 810, () => { inBag(t); actor('banana', t, [[l - 0.3, { ...BAN, lx: 0.5 }], [l, { lid: 0.72, smile: 0.9, rot: 0.05 }]]); breath(t, 600, 800, 420, -60, 7, 170); for (let i = 0; i < 3; i++) heart(860 + 40 * Math.sin(t * 2 + i), 560 - i * 130 - 40 * (t - l), 34 + i * 6); });
+  ['breathe', () => L(21) - 0.08, function justBreathe(t, q) {
+    const l = L(21); camera(1.10 + 0.10 * q, 560, 810, () => { inBag(t); actor('banana', t, [[l - 0.3, { ...BAN, lx: 0.5 }], [l, { lid: 0.72, smile: 0.9, rot: 0.05 }]]); breath(t, 600, 800, 420, -60, 7, 170); for (let i = 0; i < 3; i++) heart(860 + 40 * Math.sin(t * 2 + i), 560 - i * 130 - 40 * (t - l), 34 + i * 6); });
   }],
-  ['days', () => over(20) + 0.10, function twoDays(t, q, s) { // outside the bag. It rustles. We do not ask
-    const d = t < s + 0.50 ? 1 : 2, w = 0.025 * Math.sin(t * 40) * (Math.sin(t * 7) > 0 ? 1 : 0.2);
-    camera(1.04 + 0.04 * q, 540, 880, () => { LOOK.set(d === 1 ? 'navy' : 'pip', t); G.save(); G.translate(620, 1290); G.rotate(w); G.translate(-620, -1290); bagBack(620, 1290); bagFront(620, 1290, 560); breath(t, 620, 730, 0, -330, 4, 90); G.restore(); place(170, 1330, 0.62, () => actor('pip', t, [[s, { ...PIP, lx: 0.9, lid: 0.3 }], [s + 0.5, { lid: 0, bh: 0.9, lx: 0.6 }]])); });
-    note([`day ${d}`], t, s + (d - 1) * 0.5, 300, 420);
+  ['days', () => over(21) + 0.10, function twoDays(t, q, s) { // outside the bag. It rustles. We do not ask
+    const half = (L(22) - 0.20 - s) / 2, d = t < s + half ? 1 : 2, w = 0.025 * Math.sin(t * 40) * (Math.sin(t * 7) > 0 ? 1 : 0.2);
+    camera(1.04 + 0.04 * q, 540, 880, () => { LOOK.set(d === 1 ? 'navy' : 'pip', t); G.save(); G.translate(620, 1290); G.rotate(w); G.translate(-620, -1290); bagBack(620, 1290); bagFront(620, 1290, 560); breath(t, 620, 730, 0, -330, 4, 90); G.restore(); place(170, 1330, 0.62, () => actor('pip', t, [[s, { ...PIP, lx: 0.9, lid: 0.3 }], [s + half, { lid: 0, bh: 0.9, lx: 0.6 }]])); });
+    note([`day ${d}`, 'the bag traps the gas'], t, s, 540, 330);
   }],
-  ['iamready', () => L(21) - 0.20, function imReady(t, q, s) {
-    const l = L(21), was = SKIN.rock; SKIN.rock = ['#4f7a35', '#35552a', '#8fbb62'];
+  ['iamready', () => L(22) - 0.20, function imReady(t, q, s) {
+    const l = L(22), was = SKIN.rock; SKIN.rock = ['#4f7a35', '#35552a', '#8fbb62'];
     camera(1.10 + 0.10 * q, 540, 870, () => { LOOK.set('lilac', t); rays(540, 860, t, '#c58bff', '#b374f5'); for (let i = 0; i < 5; i++) heart(120 + i * 210, 420 + 60 * Math.sin(t * 2 + i * 2), 30 + 8 * (i % 3)); actor('rock', t, [[s, { ...PIP, soft: 1, lid: 0.99, smile: 0.8, lh: [-0.5, 0.2], rh: [0.5, 0.2] }], [l, { lid: 0.35, br: 0.7, sq: 0.05, lh: [-1.3, 0.55], rh: [1.05, 0.12], rg: 'hip', rot: -0.06 }]], { soft: 1 }); }); SKIN.rock = was;
   }],
-  ['worked', () => L(22) - 0.05, function itWorked(t, q) {
-    const l = L(22), m = part(22); camera(1.10 + 0.05 * q, 540, 860, () => { LOOK.set('gold', t); rays(540, 860, t, '#ffc53d', '#ffb01f'); confetti(t, l); actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.15, mw: 1.35, loud: 1.4, smile: 1.1, bh: 1, lh: [-1.5, 1.05], rh: [1.5, 1.05] }], [m(0.6), { rot: 0.10 }]]); }, 6, t);
+  ['worked', () => L(23) - 0.05, function itWorked(t, q) {
+    const l = L(23), m = part(23); camera(1.10 + 0.05 * q, 540, 860, () => { LOOK.set('gold', t); rays(540, 860, t, '#ffc53d', '#ffb01f'); confetti(t, l); actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.15, mw: 1.35, loud: 1.4, smile: 1.1, bh: 1, lh: [-1.45, 0.74], rh: [1.45, 0.74] }], [m(0.6), { rot: 0.10 }]]); }, 6, t);
     note(["one test kitchen's result:", 'under 2 days'], t, l + 0.12, 540, 280);
   }],
-  ['change', () => L(23) - 0.12, function iChangePeople(t, q) {
-    const l = L(23); camera(1.16 + 0.07 * q, 570, 810, () => { LOOK.set('haze', t); breath(t, 660, 790, 480, -480, 5, 140); actor('banana', t, [[l - 0.3, { ...BAN }], [l, { lx: 0, br: 0.8, lh: [-1.2, 0.30], lg: 'hip' }]]); });
+  ['change', () => L(24) - 0.12, function iChangePeople(t, q) {
+    const l = L(24); camera(1.16 + 0.07 * q, 570, 810, () => { LOOK.set('haze', t); breath(t, 660, 790, 480, -480, 5, 140); actor('banana', t, [[l - 0.3, { ...BAN }], [l, { lx: 0, br: 0.8, lh: [-1.2, 0.30], lg: 'hip' }]]); });
   }],
-  ['growingup', () => L(24) - 0.30, function growingUp(t, q, s) { // and he turns to look at her
-    const l = L(24), x = mix(620, 420, q);
-    camera(0.88 + 0.10 * q, 530, 860, () => { LOOK.set('haze', t); place(800, 1210, 0.90, () => actor('banana', t, [[s, { ...BAN, lx: 0 }], [l, { lx: -0.9, rot: -0.07, lid: 0.45, br: 0.7 }]])); breath(t, 690, 740, -300, 60, 6, 130); puff(x, 720, 120, 0.9); place(230, 1210, 0.92, () => actor('pip', t, [[s, { ...PIP, lx: 0.8, smile: 0.6 }], [l + 0.4, { lid: 0, bh: 0.6, smile: 0 }], [over(24) - 0.35, { rot: -0.12, lx: 0.9, smile: -0.4, sq: -0.04 }]])); });
+  ['growingup', () => L(25) - 0.30, function growingUp(t, q, s) { // and he turns to look at her
+    const l = L(25), x = mix(620, 420, q);
+    camera(0.88 + 0.10 * q, 530, 860, () => { LOOK.set('haze', t); place(800, 1210, 0.90, () => actor('banana', t, [[s, { ...BAN, lx: 0 }], [l, { lx: -0.9, rot: -0.07, lid: 0.45, br: 0.7 }]])); breath(t, 690, 740, -300, 60, 6, 130); puff(x, 720, 120, 0.9); place(230, 1210, 0.92, () => actor('pip', t, [[s, { ...PIP, lx: 0.8, smile: 0.6 }], [l + 0.4, { lid: 0, bh: 0.6, smile: 0 }], [over(25) - 0.35, { rot: -0.12, lx: 0.9, smile: -0.4, sq: -0.04 }]])); });
   }],
-  ['no', () => L(25) - 0.12, function no(t, q, s) {
-    const l = L(25), e = over(25);
+  ['no', () => L(26) - 0.12, function no(t, q, s) {
+    const l = L(26), e = over(26);
     camera(1.20 + 0.12 * ease(t, s, e), 540, 850, () => { LOOK.set('pip', t); actor('pip', t, [[s - 0.2, { ...PIP, lid: 0.25, smile: -0.1, lh: [-0.95, 0.1], rh: [0.95, 0.1] }], [l - 0.03, { lid: 0.48, ba: -0.14, smile: -0.4 }], [e + 0.35, { lx: 0.9 }], [e + 0.85, { lx: 0, lid: 0.99, sq: -0.05 }], [e + 1.05, { lid: 0.50, sq: 0 }]]); const k = e + 0.45; if (t > k) puff(mix(1230, 900, ease(t, k, k + 0.9)), 560, 150, 0.92); });
   }],
 ];
