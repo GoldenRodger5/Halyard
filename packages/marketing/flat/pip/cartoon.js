@@ -14,11 +14,11 @@ window.LOOK = {
   rate: 24,
   set(name, t, q) {
     set = name;
-    const [a, b, d] = WALL[name], X = -400, Y = -400;
-    poly([[X, Y], [1500, Y], [1500, 2400], [X, 2400]], a);
+    const [a, b, d] = WALL[name], X = -400;
+    poly([[-800, -800], [1900, -800], [1900, 2400], [-800, 2400]], a); // far past the frame, for the widest shots
     // Slanted light, a window, a shelf: shapes, not things
-    poly([[-300, -300], [420, -300], [-60, 1200], [-300, 1200]], b);
-    poly([[900, -300], [1500, -300], [1500, 900], [560, 1200]], b);
+    poly([[-800, -800], [580, -800], [-60, 1200], [-800, 1200]], b);
+    poly([[1013, -800], [1900, -800], [1900, 780], [560, 1200]], b);
     if (name === 'chop') { // speed: everything points at the blade
       for (let i = 0; i < 26; i++) { const an = i / 26 * 6.283 + 0.1, w = 0.05 + 0.05 * rnd(i + Math.floor(t * 12)); poly([[700, 700], [700 + 2000 * Math.cos(an), 700 + 2000 * Math.sin(an)], [700 + 2000 * Math.cos(an + w), 700 + 2000 * Math.sin(an + w)]], i % 2 ? d : '#ffd84d'); }
     } else if (!PLAIN.includes(name)) {
@@ -121,9 +121,13 @@ window.LOOK = {
     for (let i = 0; i < 26; i++) { const a = -1.57 + (rnd(i) - 0.5) * 2.9, v = 700 + 1000 * rnd(i + 40), X = x + Math.cos(a) * v * q, Y = y + Math.sin(a) * v * q + 1700 * q * q, r = (13 + 22 * rnd(i + 80)) * clamp(1.25 - q); oval(X, Y, r * 0.8, r * 1.2, Math.atan2(Math.sin(a) * v + 3400 * q, Math.cos(a) * v) - 1.57); G.fillStyle = i % 3 ? '#7fdcff' : '#e9ffd0'; G.fill(); line(8); }
   },
   flash(q) { G.fillStyle = q < 0.04 ? '#fff' : INK; G.globalCompositeOperation = q < 0.04 ? 'source-over' : 'difference'; if (q < 0.04) { G.globalAlpha = 0.85; G.fillRect(0, 0, W, H); } G.globalAlpha = 1; G.globalCompositeOperation = 'source-over'; },
-  words(list, q) {
-    const pop = 1 + 0.14 * Math.exp(-16 * q) * Math.cos(20 * q); G.save(); G.translate(W / 2, 1470); G.rotate(-0.025); G.font = '118px Lilita'; G.textAlign = 'center'; G.lineJoin = 'round';
-    const txt = list.join(' ').toUpperCase(), wide = G.measureText(txt).width, k = Math.min(pop * Math.min(1, 940 / wide), 985 / wide); G.scale(k, k);
-    G.fillStyle = INK; G.strokeStyle = INK; G.lineWidth = 44; G.strokeText(txt, 8, 14); G.strokeText(txt, 0, 0); G.fillStyle = '#ffd84d'; G.fillText(txt, 0, 0); G.restore();
+  words(list, q) { // between x 90 and 890: past that the app crops them or lays its buttons over them
+    const pop = 1 + 0.14 * Math.exp(-16 * q) * Math.cos(20 * q); G.save(); G.translate(490, 1470); G.rotate(-0.025); G.font = '118px Lilita'; G.textAlign = 'center'; G.lineJoin = 'round';
+    const up = list.map((w) => w.toUpperCase()), wide = (l) => G.measureText(l.join(' ')).width;
+    let rows = [up]; // a long one goes on two lines instead of getting too small to read
+    if (up.length > 1 && wide(up) > 920) rows = up.slice(1).map((_, i) => [up.slice(0, i + 1), up.slice(i + 1)]).sort((x, y) => Math.max(...x.map(wide)) - Math.max(...y.map(wide)))[0];
+    const w = Math.max(...rows.map(wide)), k = Math.min(pop * Math.min(rows.length > 1 ? 0.86 : 1, 740 / w), 760 / w); G.scale(k, k); if (rows.length > 1) G.translate(0, 30);
+    const each = (f) => rows.forEach((r, i) => f(r.join(' '), (i - rows.length + 1) * 122));
+    G.fillStyle = INK; G.strokeStyle = INK; G.lineWidth = 44; each((r, y) => { G.strokeText(r, 8, y + 14); G.strokeText(r, 0, y); }); G.fillStyle = '#ffd84d'; each((r, y) => G.fillText(r, 0, y)); G.restore();
   },
 };

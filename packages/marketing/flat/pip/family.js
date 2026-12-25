@@ -116,7 +116,7 @@ const LIST = [
   ['twice', () => L(21) - 0.20, function andMe(t) {
     const l = L(21);
     camera(1.14, 540, 820, () => { LOOK.set('room', t); actor('wine', t, [[l - 0.3, { x: 540, y: 1200, lid: 0.45, ...HIP }], [l, { lid: 0.55, smile: 0.8, rh: [1.45, 0.45], rg: 'open', rot: 0.04 }], [part(21)(0.68), { lidB: 0.5, rot: -0.05 }]]); });
-    note(['big dinner', '+ wine = zzz'], t, l + 0.05, 540, 260);
+    note(['big dinner', '+ wine = zzz'], t, l + 0.05, 540, 296);
   }],
   ['special', () => L(22) - 0.60, function iWasSpecial(t, q, s) { // the quiet one
     const l = L(22), n = L(23), o = L(24);
