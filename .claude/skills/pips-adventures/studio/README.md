@@ -1,6 +1,8 @@
 # Pip's Adventures Mini Studio
 ## Showrunner mandate
 Create an original adult food-character sitcom that earns repeat viewers and naturally associates RecipeFix with practical kitchen fixes. Do not trade character identity for the flavor of another creator. Series canon and episodes remain in Halyard's series.json. This is a production manual and draft gate, not automatic permission to publish.
+## Revision 9 voice and script protocol
+Read [voice_and_script_revision9.md](voice_and_script_revision9.md); it supersedes the old provisional casting workflow. Owner-rejected voices are not canonical. Every new or changed cast actor must have a human approved scene and identity-continuity test across emotional extremes before the final mix. Record cast_lock and identity_review; release holds on either missing. Do not spend paid credits or post without approval.
 ## Writers' room
 1. Scout audience: record premise, hook, escalation, payoff and reason to share from public reference/own performance; never copy a script, character or audio. Review three distinct original premises. Choose the one a stranger would send a friend: recognizable conflict, actual stakes, one true food fix, visual consequence.
 2. Story editor: consult series.json for canon, one guest desire + one recurring arc step (or explicitly no change). Write a premise sentence and six to eight *changing* beats. Choose length from story; 45–65s narrative test, 25–40s fast gag only when complete. No padding. Include quiet beat, mistake/reversal and earned button.
