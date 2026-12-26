@@ -1,8 +1,8 @@
 {
- "about": "The one source for Pip's Adventures. The guide page is made from this file with `pip.py page`, so change it here and never on the page. Who speaks in which episode is read from the scripts, so it isn't kept here. Days were renumbered on December 24, 2026, when three new episodes went in as days 8 to 10.",
- "updated": "2026-12-24",
+ "about": "The one source for Pip's Adventures. The guide page is made from this file with `pip.py page`, so change it here and never on the page. Who speaks in which episode is read from the scripts, so it isn't kept here. Days were renumbered on December 24, 2026, when three new episodes went in as days 8 to 10. On December 26 Isaac requested the social-first pilot pivot; see social-first-pivot.md. Historical episode status remains unchanged.",
+ "updated": "2026-12-26",
  "promise": "An egg wants to be the chef in a kitchen where eggs get eaten.",
- "why_care": "Everybody has wanted a job from people who saw them as something else. Pip's whole life is that, with real danger, and every way out is a true thing about food.",
+ "why_care": "An egg wants a real job and a life in a kitchen that wants to eat eggs. Original relationship and workplace drama gives the food fact a reason to exist; entertainment first, science as a twist when it serves the story.",
  "seasons": [
   {
    "n": 1,
@@ -761,7 +761,7 @@
  "rules": [
   {
    "area": "Story",
-   "rule": "Pip wants something, something goes wrong, and one fact causes it or solves it. If the fact can be cut, start again.",
+   "rule": "Pip wants something and something goes wrong. The story must stand alone; when there is a food fact it causes the twist or solution, never a lecture.",
    "said": "does something and moves pip"
   },
   {
@@ -771,12 +771,12 @@
   },
   {
    "area": "Story",
-   "rule": "A stranger can answer: why would I care? Say the dream out loud once.",
+   "rule": "A stranger can answer why they care; Pip’s work/relationship stakes should be clear without repeated exposition.",
    "said": "why would someone care about this video and this series in general"
   },
   {
    "area": "Story",
-   "rule": "The last line starts the next episode.",
+   "rule": "End with a standalone payoff or cliffhanger. Optional recurring continuity, not mandatory exposition.",
    "said": ""
   },
   {
@@ -836,13 +836,23 @@
   },
   {
    "area": "Sound",
-   "rule": "Voices act: up, down, fast, slow, with pauses. Recorded music only, one song a film, and no plucked strings.",
+   "rule": "Acted dialogue first; distinct pace, interruption and reaction. No protected music or plucked strings; silence or original/licensed sound as appropriate.",
    "said": "narration is too monotone"
   },
   {
    "area": "Finish",
    "rule": "Isaac watches every film before it's queued. Nothing is posted without his yes.",
    "said": ""
+  },
+  {
+   "area": "Picture",
+   "rule": "Pilot a modern, dimensional 3D animated sitcom look, with thick silhouettes retained but expressive faces and motivated close-ups. Old flat cartoon is historical, not mandatory.",
+   "said": "2026-12-26: pivot early; make it competitive with highly viewed animated drama/food TikTok."
+  },
+  {
+   "area": "Pace",
+   "rule": "25–45 second initial experiment: conflict visible in first frame, no intro or logo. Measure before scaling.",
+   "said": "2026-12-26 social-first pivot."
   }
  ],
  "rests": {
@@ -1710,5 +1720,25 @@
     }
    ]
   }
- ]
+ ],
+ "creative_pivot": {
+  "date": "2026-12-26",
+  "status": "pilot awaiting Isaac review; no queue change",
+  "reference": "social-first-pivot.md",
+  "pilot": {
+   "day": 7,
+   "title": "He Won't Leave",
+   "duration_seconds": 34.5,
+   "visual": "Dimensional stylized 3D kitchen and expressive close-up acting; test only",
+   "status": "in production for review"
+  },
+  "next_episodes": "Days 8–22 creative treatments in social-first-pivot.md; remake one at a time and show Isaac; preserve published history and existing queue until replacement approved.",
+  "goals": [
+   "social-first adult-coded sitcom",
+   "fast cold open and natural interpersonal dialogue",
+   "expressive original dimensional characters and purposeful shots",
+   "one fact when it earns the twist, source-checked",
+   "test retention and share rate; no view guarantees"
+  ]
+ }
 }
