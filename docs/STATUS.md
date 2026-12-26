@@ -1,3 +1,7 @@
+## 2026-12-26 — Pip social-first creative pivot
+
+Isaac asked to pivot immediately after reviewing viral animated social drama and talking-food TikToks. Canonical series bible and studio skills updated on `feature/pip-social-first-pivot`. See `.claude/skills/pips-adventures/social-first-pivot.md` for benchmarks, new short-form 3D sitcom format, shot/dialogue rules, Day 7 pilot, and revised Day 8–22 treatments. Existing live episodes and Blotato queue unaffected; review individual replacements before queueing or publishing. Main/deployment untouched. No new paid tools authorized. Pilot is a review cut, not an approved replacement.
+
 ## December 12 — premium marketing closeout authorized
 
 [Execution contract](PREMIUM_MARKETING_CLOSEOUT_20261212.md): two bounded creative and engineering workstreams, actual media and visual lock, exact release qualification, distribution and second-brand proof; no production publication or migration authorized.
