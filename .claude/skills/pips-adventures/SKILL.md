@@ -5,7 +5,7 @@ description: Plan, write, draw, voice, check and package an episode of Pip's Adv
 
 # Pip's Adventures
 
-An egg wants to be the chef in a kitchen where eggs get eaten. **Revision 9 (December 26, 2026): lock voice identity and write specific relationship behavior first.** Revision 6's original approved bold 2D Pip cartoon remains the production default. Isaac preferred the original cartoon/animation over the projected-art 3D facial motion; improve adult-relatable conflicts, character arcs, banter, distinct acted voices, physical movement, and one verified useful food fix that drives the story. Read [social-first-pivot.md](social-first-pivot.md), specifically Revisions 8 and 6, before every new/revised episode. Prior Blender/AI experiments are optional R&D only; no new paid credits. Show Isaac each revised episode before queueing.
+An egg wants to be the chef in a kitchen where eggs get eaten. **Revision 10 (December 26, 2026): Version A is the preferred casting; Qwen local cast benchmark pending.** Revision 6's original approved bold 2D Pip cartoon remains the production default. Isaac preferred the original cartoon/animation over the projected-art 3D facial motion; improve adult-relatable conflicts, character arcs, banter, distinct acted voices, physical movement, and one verified useful food fix that drives the story. Read [social-first-pivot.md](social-first-pivot.md), specifically Revisions 8 and 6, before every new/revised episode. Prior Blender/AI experiments are optional R&D only; no new paid credits. Show Isaac each revised episode before queueing.
 
 | File here | What it's for |
 | --- | --- |
@@ -17,7 +17,9 @@ An egg wants to be the chef in a kitchen where eggs get eaten. **Revision 9 (Dec
 
 The owner is Isaac. **Breakfast** ("this was great") and **The Onion** ("perfect cartoon and story") are the bar. Copy how they work, not their jokes.
 
-## Studio production contract — Revisions 8–9
+## Studio production contract — Revisions 8–10
+
+Read [studio/revision10_review.md](studio/revision10_review.md) and [studio/qwen_cast_benchmark.md](studio/qwen_cast_benchmark.md). Version A preferred by Isaac; full cast lock and human voice continuity still pending. Partial-audio cut is review-only: do not post, do not bypass blocked voice generation. Qwen comparison is independent neutral audition and waits for authorized Mac online.
 
 **Revision 9 voice lock:** Read [studio/voice_and_script_revision9.md](studio/voice_and_script_revision9.md). Owner rejected v8 due to Avocado's changing voice. Before full animation, run same-scene level-matched actor comparisons, have Isaac listen, record the approved model/reference/preset and settings, compare the same actor across casual, defensive and vulnerable lines, and HOLD publication if identity drift remains. Script specificity and character behavior matter more than cheap joke density; one food fix drives the plot. Retain original art and no paid spend.
 
