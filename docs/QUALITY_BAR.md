@@ -19,6 +19,10 @@ Copy how they work. Their jokes, poses and songs are used up.
 
 Isaac wants to pivot early to compete with contemporary animated relationship/social-drama and talking-food TikToks. The old bold cartoon no longer determines the visual direction. Review one new 25–45s pilot with dimensional faces, acted conflict, natural dialogue, tighter shots, and a shared payoff. No guarantee of millions. See `.claude/skills/pips-adventures/social-first-pivot.md` for the benchmark notes, slate and approval gates.
 
+## December 26 — Revision 4: comedy for RecipeFix
+
+Isaac rejected the v3 pilot as boring and weak visually, and wants the cooking fact back. Each new short must unite one useful, sourced food fix and relatable funny drama, with a physical payoff. RecipeFix is why the show exists. A great-looking original styleframe does not approve motion; test realistic textured material, emotionally motivated facial/physical acting and a sharp compact hook in a real 4–6 second motion proof before costly full renders. Do not repeat a rejected animation method by default. See the controlling Revision 4 in the Pip skill.
+
 ## What he sends back
 
 | He said | Do this |
