@@ -1,4 +1,6 @@
 # Pip's Adventures Mini Studio
+
+**Studio v2 (2026-12-26):** [Executable production ledger and workflow](studio_contract.md), [34-repo creative tool audit](creative_tool_audit.md). The local neutral Qwen benchmark is technically complete; actual casting and exact export human review still required. For new drafts, use studio.py in addition to existing canon and checks; the older sections below are historical context. No queued posts, production voices, or canonical arcs change automatically.
 ## Showrunner mandate
 Create an original adult food-character sitcom that earns repeat viewers and naturally associates RecipeFix with practical kitchen fixes. Do not trade character identity for the flavor of another creator. Series canon and episodes remain in Halyard's series.json. This is a production manual and draft gate, not automatic permission to publish.
 ## Revision 10 cast review

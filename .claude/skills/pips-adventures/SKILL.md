@@ -5,6 +5,8 @@ description: Plan, write, draw, voice, check and package an episode of Pip's Adv
 
 # Pip's Adventures
 
+**Current studio v2 (December 26):** Start with [studio/studio_contract.md](studio/studio_contract.md), then the [creative tool audit](studio/creative_tool_audit.md). Original 2D cartoon is the default; prior 3D and AI motion tests are optional. Neutral Qwen benchmark technically completed; Version A preference does not lock cast. No automatic publication or spending. This current contract supersedes conflicting historical revision headers below.
+
 An egg wants to be the chef in a kitchen where eggs get eaten. **Revision 10 (December 26, 2026): Version A is the preferred casting; Qwen local cast benchmark pending.** Revision 6's original approved bold 2D Pip cartoon remains the production default. Isaac preferred the original cartoon/animation over the projected-art 3D facial motion; improve adult-relatable conflicts, character arcs, banter, distinct acted voices, physical movement, and one verified useful food fix that drives the story. Read [social-first-pivot.md](social-first-pivot.md), specifically Revisions 8 and 6, before every new/revised episode. Prior Blender/AI experiments are optional R&D only; no new paid credits. Show Isaac each revised episode before queueing.
 
 | File here | What it's for |
