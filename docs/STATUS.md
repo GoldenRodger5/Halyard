@@ -1,3 +1,7 @@
+## 2026-12-26 — Pip R14 two-a-day studio and local creative lab
+
+Two private full video review candidates (25s and 37s), eight remaining script drafts, ten staggered ET proposals for Dec 26–30, structural slate validator and pinned HyperFrames local smoke test with six optional pinned sparse source references. No external paid credits, voice replacement, canonical edits, queued changes or publishing. Exact final audio and owner review required. See .claude/skills/pips-adventures/studio/revision14_two_per_day.md.
+
 ## 2026-12-26 — Pip Studio v2 / creative tooling research
 
 Added a private-draft review ledger and CLI (story, source-backed fact, casting, storyboard, motion, audio, export, independent, owner), draft/export hashes, deterministic seek-safe motion primitives and CI checks. Nine linked workflow references and 34 unique repository candidates audited with license metadata and adoption lanes. No third-party code imported, model downloads, queued-post changes, canonical cast replacement or publication. Original 2D style remains default. Local neutral Qwen technical benchmark complete, voice listening and cast lock still hold. New episode is a private draft only. Read .claude/skills/pips-adventures/studio/studio_contract.md.

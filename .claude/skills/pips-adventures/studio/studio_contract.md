@@ -30,3 +30,7 @@ Fill premise, builder, share reason, canonical cast ids, 4–10 beats (want and 
 
 ## Creative tools
 Read [creative_tool_audit.md](creative_tool_audit.md) and [tool_registry.json](tool_registry.json). Use existing tools first. New engines run only in isolated labs with pinned versions, provenance, storage and license checks. Do not install a swarm of external skills. Separate reusable motion principles from copied or unlicensed footage, art, voices, code and UI. For cross-product UI review use the existing Product UI Director core, not a competing director.
+
+## Two videos per day
+
+Use batch_slate.py to validate staggered private proposals, then independently review each exact export and request owner release approval. Scripts are not rendered masters; the studio gate is unchanged. Tool lab installs are isolated and version-pinned, reference code is not enabled just by inspecting it.

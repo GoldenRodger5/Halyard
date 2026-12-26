@@ -26,3 +26,7 @@ Showrunner owns canon and decision; story producer records premises; writer prop
 - episode_manifest.json: sample instance, exact creative decisions, reviewed statuses, and metrics placeholders; copy for each episode.
 - check_episode.py: verifies structural gate only, not comedic quality. Refuses publish eligibility unless human playback, independent review and owner approval are explicit. No publishing tool is invoked.
 - flat/ and audio/: portable renderer source + mixed timing for first studio pilot.
+
+## R14 two-a-day planning
+
+See [two-per-day studio](revision14_two_per_day.md), [creative lab setup](creative_lab_setup.md), and run `python3 batch_slate.py PRIVATE_SLATE.json --canon ../series.json` only on a private slate. No publisher side effects.

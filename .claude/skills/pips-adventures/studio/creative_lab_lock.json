@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "minimum_free_gib": {"system": 30, "workspace": 50},
+  "hyperframes": {
+    "version": "0.10.75", "license": "Apache-2.0",
+    "package_lock_sha256": "c5255073e27b7316d2717a02f20189d639deb23b8dce3bac003c108987ed86a2",
+    "lane": "installed_render_smoke",
+    "proof": {"duration_s": 6, "width": 720, "height": 1280, "fps": 24, "frames": 144}
+  },
+  "reference_sources": [
+    {"name":"effectcraft","repository":"storytold/effectcraft","commit":"4d57c38aa7eb10e184dc8c2d9525de24b168fdca","license":"MIT OR Apache-2.0","lane":"source_reference_only"},
+    {"name":"shader-skills","repository":"gokayfem/shader-skills","commit":"6b5b79a60355a65126fede68501b22306bfc43be","license":"MIT","lane":"source_reference_only"},
+    {"name":"papercraft","repository":"xikhar/papercraft","commit":"d47993ebd53cb26e9ea9ad8af4a145ef8bfe033b","license":"MIT","lane":"source_reference_only"},
+    {"name":"world-taste","repository":"StarKnightt/world-taste","commit":"d135c01a4473f4c97d7e41be03204b9cba41eed0","license":"MIT","lane":"source_reference_only"},
+    {"name":"design-dna","repository":"zanwei/design-dna","commit":"593e39bc9e3652734653bd75544a333d7d43615e","license":"MIT","lane":"source_reference_only"},
+    {"name":"anatomy","repository":"wheresryan22/anatomy","commit":"1482e8469b0a9e0d8cc18ea2740a01423d29ae80","license":"MIT","lane":"source_reference_only"}
+  ]
+}
