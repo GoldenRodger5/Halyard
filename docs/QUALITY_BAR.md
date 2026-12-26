@@ -2,6 +2,10 @@
 
 What Isaac approved, what he sent back, and what a film or post needs before he sees it. The skills say how. This says how good. Newer words from him win: add them here and in the skill.
 
+## Latest owner decision — return to the actual posted show (December 26)
+
+**Owner reset (December 26, 2026; supersedes all prior pivots):** Isaac rejected the R14 cuts and prefers the actual originally posted Pip's Adventures films, voices and acting. Restore the episode-specific original 2D bold-cartoon workflow in `packages/marketing/flat/pip/` (Onion and Breakfast are approved benchmarks, not the experimental generic scene), original cast designs, expressive body poses and comic camera/shot staging. Restore `scene3d/perform.py` with original fictional Chatterbox 0.1.7 references and pinned model as documented in `docs/PIP_VOICES.md`; Qwen, new recasts, generic rig redesign and dimensional tests are R&D only. A new take needs listening/word/identity QA; no routing blocked speech through another provider. Change writing, not the show's identity: more adult relationship, coworker, family and money conflicts, with organic banter, pauses, character goals and one verified cooking fix visually integral to the plot. Preserve original season continuity and running jokes. Let the story earn the duration; original episodes run approximately 55–92 seconds, not a mandatory short-form cap. The two-per-day goal is a production target, never permission to release incomplete films. Preserve the verified original queue; only add/replace exact owner-approved exports in separate release action. See [original-style reset](../.claude/skills/pips-adventures/studio/original-style-reset.md).
+
 ## What he approved
 
 | Work | His words | Where it is |

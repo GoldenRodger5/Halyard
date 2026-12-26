@@ -1,3 +1,7 @@
+## 2026-12-26 — Owner reset: original posted Pip, writing-first
+
+Isaac rejected the R14 exports and asked to resume the genuinely posted original Pip films, with original voices/acting and more adult themes. Restore episode-specific original 2D drawings and the documented pinned Chatterbox pipeline. Original model dependencies and pinned weights restored in an isolated external-drive lab; this is not approval of any new voice take. Verified nine original queued episodes Dec 27–Jan 2; five additional proposed slots would reach two/day. No queued edits, publication, paid credits or automatic cast change. Private writing slate remains a proposal until finished and reviewed. See .claude/skills/pips-adventures/studio/original-style-reset.md.
+
 ## 2026-12-26 — Pip R14 two-a-day studio and local creative lab
 
 Two private full video review candidates (25s and 37s), eight remaining script drafts, ten staggered ET proposals for Dec 26–30, structural slate validator and pinned HyperFrames local smoke test with six optional pinned sparse source references. No external paid credits, voice replacement, canonical edits, queued changes or publishing. Exact final audio and owner review required. See .claude/skills/pips-adventures/studio/revision14_two_per_day.md.
