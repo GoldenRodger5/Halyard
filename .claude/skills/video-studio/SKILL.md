@@ -5,7 +5,7 @@ description: Start here to make any video - an animation, a Pip episode, an app 
 
 # Video studio
 
-**Pip-specific override, December 26:** read `../pips-adventures/social-first-pivot.md`. The current experiment is an original, expressive, modern dimensional relationship/workplace sitcom, not the legacy mandatory bold cartoon. 25–45 seconds, adult-coded conflict, readable captions, no intro, pilot review before queueing.
+**Pip-specific override, December 26:** read `../pips-adventures/social-first-pivot.md`. Revision 4: original funny adult food/relationship comedy that promotes RecipeFix by integrating exactly one verified actionable cooking fact or fix per episode. 18–30s fast-comedy test; food-photographic cinematic styleframes, real character motion proof and voice approval prior to any full render/queue. Do not confuse Product UI Director art-directing/critique with video animation or repeat rejected methods.
 
 One way in for every kind of video. It decides which method to use, says what "done" means, and holds the checks. The method itself is in the skill it sends you to.
 
