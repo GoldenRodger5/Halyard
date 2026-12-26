@@ -27,7 +27,9 @@
     "visual_review": "pending",
     "technical_qc": "pending",
     "human_voice_review": "pending",
-    "owner_approval": "pending"
+    "owner_approval": "pending",
+    "cast_lock": "pending",
+    "identity_review": "pending"
   },
   "analytics": {
     "state": "not_published",
@@ -39,5 +41,14 @@
     "hypothesis": "TBD"
   },
   "caption": "TBD",
-  "queue": "unchanged"
+  "queue": "unchanged",
+  "voice_lock": {
+    "status": "pending",
+    "provider": null,
+    "model": null,
+    "actors": {},
+    "owner_audition": null,
+    "reference_hashes": {},
+    "emotional_range_check": "pending"
+  }
 }
