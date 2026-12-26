@@ -5,7 +5,7 @@ description: Plan, write, draw, voice, check and package an episode of Pip's Adv
 
 # Pip's Adventures
 
-An egg wants to be the chef in a kitchen where eggs get eaten. As of December 26, 2026, pilot a social-first adult workplace/relationship sitcom: 25–45 seconds initially, expressive, dimensional cinematic animation. **Read [social-first-pivot.md](social-first-pivot.md) before every new or revised episode.** The old 70-second bold cartoon is historical, not the required style. Isaac reviews each replacement before queueing.
+An egg wants to be the chef in a kitchen where eggs get eaten. As of December 26, 2026, pilot a social-first adult workplace/relationship sitcom: 25–45 seconds initially, expressive, cinematic animation; test 2D versus 3D rather than assuming the winner. **Read [social-first-pivot.md](social-first-pivot.md) before every new or revised episode.** The old 70-second bold cartoon is historical, not the required style. Isaac reviews each replacement before queueing.
 
 | File here | What it's for |
 | --- | --- |
@@ -56,6 +56,12 @@ Look at every still at full size at least once. Expect three rounds. **Go throug
 **8. Write down what happened.** If somebody took a step, make sure `arcs` says so with the day, and that their `next` step still follows. Update the record in `series.json`: how it really ends, its double meanings and jokes, and `status`. Add new characters to `cast`, days to `running_jokes`, and anything left open to `threads`. Then make the guide page again (last section).
 
 **Isaac watches every film before it is posted or queued. Never post, queue or spend anything without his yes.** Say plainly that nobody has listened to it, only a speech checker.
+
+
+### Owner feedback — Dec 26, revision 2
+Isaac rejected the weak lines/banter, flat and weird vocal delivery, odd speed, generic set and the assumption 3D is automatically better. **Story and performance must be solved first.** Before any new animation: write natural, specific adult-social conflict and escalation; read each line for subtext, interruption, silence, eye contact, emotional status change and payoff. Record cast with distinct voices and scene-specific emphasis, pace, pitch and pauses; avoid uniform line loudness and cadence. Keep separate stems and actual word timings, use audio to drive facial and body acting, and inspect/audition the exact mixed film. If a listener cannot audition, mark voice quality unverified rather than ready. 
+
+For this pilot compare **the same exact story, voices, duration and dialogue timing in 2D and 3D**, then use Isaac's feedback and real retention/shares to choose. 2D must have an authored spatial kitchen and expressive character animation; 3D must have convincing material depth, coherent set, lighting, facial acting and a clean render. No purple void, jittery five-frame-per-second cut or noisy sample-starved clay proof. Use Halyard's existing rigs, cinematic coverage and props. Do not copy any reference's design, dialogue or soundtrack. Full mobile readability and reactions are required in either format. Keep the queue untouched until the owner explicitly approves one cut.
 
 ## Writing rules
 
