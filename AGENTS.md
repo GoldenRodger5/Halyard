@@ -45,3 +45,5 @@ Codex may show you only the names of the skills, so here is what they are for. O
 - Nothing is posted, published, merged to `main` or paid for without the owner's yes. Merging to `main` deploys the live web app.
 - `docs/AGENTS.md` is about Halyard's own runtime agents. It is not instructions for you.
 - Where a skill says "a new agent", start a separate run that has not seen your work, such as `codex exec`.
+
+> **Current migration (Dec 26, 2026):** Read [CODEX_HANDOFF_2026-12-26.md](CODEX_HANDOFF_2026-12-26.md) before resuming. It records the current worktree and interrupted tasks; preserve the existing engineering and release rules.

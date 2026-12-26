@@ -278,3 +278,5 @@ Landmines learned the hard way. Each one cost real time.
   only in CSS comments until §381.
 
 Keep them tight: living summaries, not logs. Prune what is stale. Reference code by path rather than pasting it. Capture the *why*, never what the code already says.
+
+> **Current migration (Dec 26, 2026):** Read [CODEX_HANDOFF_2026-12-26.md](CODEX_HANDOFF_2026-12-26.md) before resuming. It records the current worktree and interrupted tasks; preserve the existing engineering and release rules.
