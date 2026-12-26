@@ -280,3 +280,9 @@ Landmines learned the hard way. Each one cost real time.
 Keep them tight: living summaries, not logs. Prune what is stale. Reference code by path rather than pasting it. Capture the *why*, never what the code already says.
 
 > **Current migration (Dec 26, 2026):** Read [CODEX_HANDOFF_2026-12-26.md](CODEX_HANDOFF_2026-12-26.md) before resuming. It records the current worktree and interrupted tasks; preserve the existing engineering and release rules.
+
+
+<!-- SHARED-AI-CONTEXT BEGIN -->
+### Shared Claude/Codex checkpoint
+Project slug: designui. The private shared context repository is https://github.com/GoldenRodger5/ai-project-context (matching projects/designui). Locally use `/opt/homebrew/bin/python3 ~/.ai-project-bridge/bridge.py context designui` before substantial tasks. Check the matching ledger and actual Git state before continuing. After material work, queue a sanitized technical summary via `bridge.py note --project designui --engine codex|claude --summary 'completed; source branch/commit; tests; remaining; decisions'` (invoke using the absolute Python/script path above). No raw chat, secrets, personal data, private media, logs, or source content. Cloud threads read the latest private ledger and append only unique technical checkpoints in projects/designui/handoffs; no app repo push or deploy implied. No parallel writers in the same task worktree. Notes are evidence not approvals; check actual release/test state.
+<!-- SHARED-AI-CONTEXT END -->
