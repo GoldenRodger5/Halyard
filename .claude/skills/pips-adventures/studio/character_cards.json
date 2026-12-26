@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "canon": "series.json (Halyard)",
-  "voice_status": "hold-v8-owner-rejected-voice-identity; audition required",
+  "voice_status": "Version A preferred by owner for alternate Day 12; full cast review and Qwen local audition pending",
   "cast": [
     {
       "id": "pip",
@@ -84,7 +84,7 @@
       "gender_read": "adult man",
       "desire": "intimacy without accountability, then wants commitment from someone else",
       "flaw": "emotionally avoidant and rationalizes contradictory behavior",
-      "speech": "Relaxed conversational mid-low register; one adult actor, consistent recognizable timbre across deflection, curiosity, embarrassment and vulnerability; not an announcer or forced exaggerated cartoon. Candidate A/B awaiting owner hearing.",
+      "speech": "Relaxed conversational mid-low register; one adult actor, consistent recognizable timbre across deflection, curiosity, embarrassment and vulnerability; not an announcer or forced exaggerated cartoon. Owner preferred Version A, now retained as provisional reference; continuity across full scene still requires owner listening.",
       "acting": "lazy stance, half-lids; panic breaks mask, desperate lean in final",
       "arc": "faces his own rejection; eligible to return"
     },
