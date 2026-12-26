@@ -9,7 +9,7 @@ This is how Pip was made, written so it works for a different character, world a
 
 ## 0. Pick the style
 
-**Pip's Adventures is always the bold cartoon** (the owner's pick, December 23, 2026). Every other show may use any of these, and two shows for the same owner should not look alike. If the owner has not said, show the same ten seconds in two or three styles before building a whole film.
+**Pip's Adventures is now piloting a social-first dimensional animated sitcom** (owner request December 26, 2026); see `../pips-adventures/social-first-pivot.md`. Bold cartoon was the December 23 approved historical baseline, not an ongoing mandate. Every other show may use any of these, and two shows for the same owner should not look alike. If the owner has not said, show the same ten seconds in two or three styles before building a whole film.
 
 | Style | Good for | Watch out | How to draw it |
 |---|---|---|---|
@@ -32,7 +32,7 @@ PLATES=DIR node flat/pip/shoot.mjs onion-opening cartoon flat/pip/onion-opening.
 
 **Shake only on a big hit.** One short, small knock, gone in about a third of a second, a few times a film. `camera()` ignores a shake under 8 for this reason. The owner enjoyed the series and still found it "too long and too much", so do not raise it to add energy: use a pose, a cut or a face.
 
-**Balance the script.** A film has to do four jobs: people get to know Pip and the cast, something is at stake, it is funny, and one fact comes out of the characters' problem. The audience is adults and late teens. No look, costume or line may read as a joke about race, including skin-like colors on characters from different countries.
+**Balance the script.** A film has to make the viewer care: people get to know Pip and the cast, something is at stake, it is funny, and a food fact comes out of the characters’ problem when it earns its place. No forced lecture. The audience is adults and late teens. No look, costume or line may read as a joke about race, including skin-like colors on characters from different countries.
 
 One command makes the film, from `packages/marketing`:
 
