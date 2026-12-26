@@ -5,7 +5,7 @@ description: Plan, write, draw, voice, check and package an episode of Pip's Adv
 
 # Pip's Adventures
 
-An egg wants to be the chef in a kitchen where eggs get eaten. **Revision 6 (December 26, 2026): restore the original approved bold 2D Pip cartoon as production default.** Isaac preferred the original cartoon/animation over the projected-art 3D facial motion; improve adult-relatable conflicts, character arcs, banter, distinct acted voices, physical movement, and one verified useful food fix that drives the story. Read [social-first-pivot.md](social-first-pivot.md), specifically Revision 6, before every new/revised episode. Prior Blender/AI experiments are optional R&D only; no new paid credits. Show Isaac each revised episode before queueing.
+An egg wants to be the chef in a kitchen where eggs get eaten. **Revision 8 (December 26, 2026): build an adult food-character mini studio.** Revision 6's original approved bold 2D Pip cartoon remains the production default. Isaac preferred the original cartoon/animation over the projected-art 3D facial motion; improve adult-relatable conflicts, character arcs, banter, distinct acted voices, physical movement, and one verified useful food fix that drives the story. Read [social-first-pivot.md](social-first-pivot.md), specifically Revisions 8 and 6, before every new/revised episode. Prior Blender/AI experiments are optional R&D only; no new paid credits. Show Isaac each revised episode before queueing.
 
 | File here | What it's for |
 | --- | --- |
@@ -16,6 +16,10 @@ An egg wants to be the chef in a kitchen where eggs get eaten. **Revision 6 (Dec
 | `example-breakfast.md` | One approved episode taken apart, line by line. Read it before you write |
 
 The owner is Isaac. **Breakfast** ("this was great") and **The Onion** ("perfect cartoon and story") are the bar. Copy how they work, not their jokes.
+
+## Studio production contract — Revision 8
+
+Read [studio/README.md](studio/README.md), [studio/character_cards.json](studio/character_cards.json) and [studio/writers_room_prompts.md](studio/writers_room_prompts.md) before writing. Copy `studio/episode_template.json` for each new episode; record the writers room, fact source, voice audition, beat and shot blocking, independent export critique, and hold/approval statuses. Run `python3 studio/check_episode.py <episode manifest>` (structural check only). Adult narrative episodes target 45–65 seconds only if each beat changes the story; shorter gags can be complete in 25–40 seconds. This supersedes old timing targets. Canon remains `series.json`; cast cards are intended age/read/personality, not retroactive canon or permanent voices before owner audition. Retention and share/follow metrics at equal post age go in `studio/metrics_template.csv`. No auto-publish or paid spend; owner explicitly approves each exact cut.
 
 ## The order of work
 
