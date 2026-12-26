@@ -1,6 +1,6 @@
 # Pip’s Adventures — social-first creative pivot (2026-12-26)
 
-**Status:** Isaac approved exploring an immediate pivot. One new Day 7 pilot for his review; the existing published episodes and Blotato queue remain intact until he accepts replacements. The current season/cast/story history is maintained in `series.json`; the old drawings and voice recordings are archived, not discarded. This document changes production rules going forward, not the historical approvals. No guaranteed virality.
+**Status:** Revision 6 below is controlling. One original-style alternate Day 12 pilot for review; the existing published episodes and Blotato queue remain intact until he accepts replacements. The current season/cast/story history is maintained in `series.json`; the old drawings and voice recordings are archived, not discarded. This document changes production rules going forward, not the historical approvals. No guaranteed virality.
 
 ## Revision 6 — active direction: original cartoon, story-first (December 26, 2026)
 
@@ -21,7 +21,10 @@ Observed public profile snapshot: Pip's six published clips had 124, 183, 134, 1
 - The food clips make the object and the surprise instantly legible, then show a tangible payoff.
 - Pip’s existing wide, very flat 2D compositions and long exposition make the audience work to understand what happened. More hashtags or new posting times alone cannot fix this. Test a stronger product before increasing volume.
 
-## Revision 5 — historical (superseded by Revision 6)\nIsaac approved the visual direction of the four-second proof but wants to avoid paying for additional Higgsfield credits. Use [AI-assisted Blender pipeline](ai-assisted-blender.md): one-time reference-led 3D assets and PBR materials, custom expressive face/prop rigs, recorded dialogue before shot animation, and a real 4–6s full-3D acting benchmark. A complete 2.5D projected-art animatic may lock timing but is not a production-quality animation pass. No paid GPU, external generation, queue edits or publishing without approval. Revision 4's original comedy and one food fix remain controlling.\n\n## Revision 4 — return to RecipeFix's brand purpose
+## Revision 5 — historical (superseded by Revision 6)
+Isaac approved the visual direction of the four-second proof but wants to avoid paying for additional Higgsfield credits. Use [AI-assisted Blender pipeline](ai-assisted-blender.md): one-time reference-led 3D assets and PBR materials, custom expressive face/prop rigs, recorded dialogue before shot animation, and a real 4–6s full-3D acting benchmark. A complete 2.5D projected-art animatic may lock timing but is not a production-quality animation pass. No paid GPU, external generation, queue edits or publishing without approval. Revision 4's original comedy and one food fix remain controlling.
+
+## Revision 4 — historical visual direction; food fact remains required
 
 Isaac rejected v3 as boring, visually weak, and disconnected from RecipeFix. **The format is funny relatable adult food drama with exactly one verified actionable cooking fact or recipe fix per episode.** This supersedes v3's optional food fact. The food problem must spark or resolve the human/social conflict, not become a generic lesson. Show the fix happening in a real kitchen, then a funny behavior/reaction payoff; the fact cannot be an unrelated voiceover. Pip is the competent friend/cook who handles the chaos; standalone episodes need not require season lore. Aim for 18–30s while testing faster banter. First frame physical mistake/argument; rapid escalation; visual food transformation; punchline in action, hard cut or brief reaction; relevant caption with RecipeFix as the source of more fixes, occasional gentle brand mention not a forced in-video ad. Track shares/retention and profile/app-link actions, not views alone.
 
