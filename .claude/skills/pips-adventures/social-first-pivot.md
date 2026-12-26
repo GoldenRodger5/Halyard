@@ -1,6 +1,9 @@
 # Pip’s Adventures — social-first creative pivot (2026-12-26)
 
-**Status:** Revision 8 governs the mini studio and story length; Revisions 7 and 6 remain performance and visual identity foundations. One original-style alternate Day 12 pilot for review; the existing published episodes and Blotato queue remain intact until he accepts replacements. The current season/cast/story history is maintained in `series.json`; the old drawings and voice recordings are archived, not discarded. This document changes production rules going forward, not the historical approvals. No guaranteed virality.
+**Status:** Revision 9 governs the voice gate and script; Revision 8 governs the mini studio and story length; Revisions 7 and 6 remain performance and visual identity foundations. One original-style alternate Day 12 pilot for review; the existing published episodes and Blotato queue remain intact until he accepts replacements. The current season/cast/story history is maintained in `series.json`; the old drawings and voice recordings are archived, not discarded. This document changes production rules going forward, not the historical approvals. No guaranteed virality.
+
+## Revision 9 — voice first and behavioral comedy
+See [studio/voice_and_script_revision9.md](studio/voice_and_script_revision9.md). Isaac rejected v8 voice continuity. Two short equal-scene audition candidates precede the full episode; owner hearing and voice identity gate required. Rewrote the middle to show Avocado actively making room for Banana whereas he refused Pearl even a drawer; Pearl chooses her own apartment; retain the label callback and one fact. No queue changes or new spend.
 
 ## Revision 8 — writers' room and performance-led sitcom (December 26, 2026)
 
