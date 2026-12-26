@@ -23,7 +23,7 @@ Isaac wants to pivot early to compete with contemporary animated relationship/so
 
 Isaac rejected the v3 pilot as boring and weak visually, and wants the cooking fact back. Each new short must unite one useful, sourced food fix and relatable funny drama, with a physical payoff. RecipeFix is why the show exists. A great-looking original styleframe does not approve motion; test realistic textured material, emotionally motivated facial/physical acting and a sharp compact hook in a real 4–6 second motion proof before costly full renders. Do not repeat a rejected animation method by default. See the controlling Revision 4 in the Pip skill.
 
-## What he sends back
+## December 26 — Revision 5: reusable cinematic food rigs\nOwner liked the visual quality of the 4.24s motion proof but wants to avoid buying more Higgsfield credits. The primary route is AI-assisted asset/reference development and reusable true Blender 3D rigs with PBR materials, gaze/visemes, physically credible prop actions, motivated shots and separate acted voices. A camera move across a still, texture projection or amplitude-based warp is only an animatic; not character-animation approval. See `.claude/skills/pips-adventures/ai-assisted-blender.md`.\n\n## What he sends back
 
 | He said | Do this |
 |---|---|
