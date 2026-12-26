@@ -5,7 +5,7 @@ description: Plan, write, draw, voice, check and package an episode of Pip's Adv
 
 # Pip's Adventures
 
-An egg wants to be the chef in a kitchen where eggs get eaten. As of December 26, 2026, pilot a social-first adult workplace/relationship sitcom: 18–30 seconds as the current fast-comedy test, expressive, cinematic animation; test 2D versus 3D rather than assuming the winner. **Read [social-first-pivot.md](social-first-pivot.md), including Revision 4, before every new or revised episode.** The old 70-second bold cartoon is historical, not the required style. Isaac reviews each replacement before queueing.
+An egg wants to be the chef in a kitchen where eggs get eaten. As of December 26, 2026, pilot a social-first adult workplace/relationship sitcom: 18–30 seconds as the current fast-comedy test, expressive, cinematic animation; test 2D versus 3D rather than assuming the winner. **Read [social-first-pivot.md](social-first-pivot.md), including Revision 4, before every new or revised episode.** The old 70-second bold cartoon is historical, not the required style. Isaac reviews each replacement before queueing. **Revision 5:** owner liked the cinematic motion proof but wants no further Higgsfield credits. Read [AI-assisted Blender pipeline](ai-assisted-blender.md) for the reference-led reusable 3D asset, rigging and filmed performance plan. Image-projected animatics test pacing only; do not mistake them for fully rigged animation.
 
 | File here | What it's for |
 | --- | --- |
