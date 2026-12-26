@@ -5,7 +5,7 @@ description: Plan, write, draw, voice, check and package an episode of Pip's Adv
 
 # Pip's Adventures
 
-An egg wants to be the chef in a kitchen where eggs get eaten. One film a day, about 70 seconds, always the bold cartoon.
+An egg wants to be the chef in a kitchen where eggs get eaten. As of December 26, 2026, pilot a social-first adult workplace/relationship sitcom: 25–45 seconds initially, expressive, dimensional cinematic animation. **Read [social-first-pivot.md](social-first-pivot.md) before every new or revised episode.** The old 70-second bold cartoon is historical, not the required style. Isaac reviews each replacement before queueing.
 
 | File here | What it's for |
 | --- | --- |
@@ -26,7 +26,7 @@ Films are in `packages/marketing`: pictures in `flat/pip/`, words and sound in `
 **2. Answer the questions, before any line.** `python3 $PIP new 22 forty "Dinner for Forty" --guest pot` starts the files. Then fill in the new record in `series.json`:
 
 - What does Pip want? What goes wrong? What turns it?
-- What is the one fact, and why is it true? Open the source now and quote it in `facts/pip-NAME.md`. If the fact can be cut and the story still works, start again.
+- What is the one fact, and why is it true? Open the source now and quote it in `facts/pip-NAME.md`. If a fact is present, it should make the twist work; a pure relationship/workplace story can instead advance the cast.
 - Where does it leave Pip: nearer to being the chef, or further away?
 - What sad or vain thing does the guest want? The guest carries the middle.
 - Two double meanings, each true both ways.
@@ -36,9 +36,9 @@ Films are in `packages/marketing`: pictures in `flat/pip/`, words and sound in `
 
 Then say in one sentence why a stranger would send it to a friend. If you can't, change the story, not the jokes.
 
-**3. Write 28 to 35 lines** in `toon_NAME.lines.json`. Rules below. Read them aloud. Thirty-two lines with calm gaps come out near 75 seconds, so cut a line for every 2.3 seconds over. Then run `python3 $PIP check NAME`: only the drawing, the song and the leftovers of the starter film may still be on its list.
+**3. Write the shortest complete story (roughly 10–18 short lines for the 25–45 second pilot)** in `toon_NAME.lines.json`. Rules below. Read them aloud. Write to the conflict and payoff, not a line count or minute target. Then run `python3 $PIP check NAME`: only the drawing, the song and the leftovers of the starter film may still be on its list.
 
-**4. Pick the song, then draw it silent.** `python3 $PIP status` lists the free songs, `$P $PIP song ID` brings one in. Voices are slow and pictures are quick, so get the pictures right before recording. `check NAME` is clean at the end of this step.
+**4. Design the look and shots, then draw/render it silent.** No music required. The dimensional pilot may use a separate local renderer; retain the production checks and disclose any unsupported checks. Existing drawn workflow is available for archival episodes. `python3 $PIP status` lists the free songs, `$P $PIP song ID` brings one in. Voices are slow and pictures are quick, so get the pictures right before recording. `check NAME` is clean at the end of this step.
 
 ```
 $P flat/pip/make.py NAME toon_NAME OUT --draft --stills 1,4,8,12,16,20,24,30     one picture a scene, on one sheet
@@ -59,14 +59,14 @@ Look at every still at full size at least once. Expect three rounds. **Go throug
 
 ## Writing rules
 
-- **The first line is the whole problem**, said by somebody alarmed. No hello, no title. A stranger knows by second three who wants what.
+- **The first image and first line are the whole problem**, said by somebody alarmed. No hello, no title. A stranger knows by second three who wants what.
 - **Most lines are under seven words.** Everybody wants something. The reply is shorter than the set-up and changes its meaning.
 - **One fact, once, with its why**, in words you could repeat at dinner, then half a second of room, then a joke made from it. "Sugar and dried fruit, hardly any water" / "It's a desert in there!"
-- **The dream is said out loud once**: "I could be the chef." / "Honey. You're the egg."
+- **The dream is made legible where relevant, not recited every episode**: "I could be the chef." / "Honey. You're the egg."
 - **One quiet, true moment** in the middle of the noise: "Everyone I meet tries to eat me." / "Yeah. Me too."
 - **It costs something.** Pip can lose, be wrong or be embarrassed. Never killed, and always a narrow escape.
 - **Double meanings** are the owner's favorite joke: dating, aging, jobs, roommates. For adults and late teens, never crude, and nothing that could be read as a joke about race, in words, colors or costume.
-- **Endings.** Pip's next problem walks in, and Pip answers it with a line only this story could end on. "Absolutely not." is kept for when it fits very well (the owner, December 24): a plain yes-or-no offer that Pip really would refuse, such as Garlic's "You up?" or ketchup on steak, and never twice in five episodes. Otherwise use something from this film: its fact ("Checkout was two hours ago." after the two-hour rule), an earlier joke ("I'll keep the ribbon."), a bad lie ("Cousin? What cousin?"), or hope with a crack in it ("As the chef! Right?"). Two to seven words, dry or panicked, and not the shape of a line used lately: no run of "Not without...". Give the last scene its own pose too, not always the half-shut stare.
+- **Endings.** Pip's next problem may walk in, or the story resolves with a payoff; Pip answers it with a line only this story could end on. "Absolutely not." is kept for when it fits very well (the owner, December 24): a plain yes-or-no offer that Pip really would refuse, such as Garlic's "You up?" or ketchup on steak, and never twice in five episodes. Otherwise use something from this film: its fact ("Checkout was two hours ago." after the two-hour rule), an earlier joke ("I'll keep the ribbon."), a bad lie ("Cousin? What cousin?"), or hope with a crack in it ("As the chef! Right?"). Two to seven words, dry or panicked, and not the shape of a line used lately: no run of "Not without...". Give the last scene its own pose too, not always the half-shut stare.
 - Name eggs and germs. Other foods go by their food. Pip is never he or she. "Honey" is only Milk's. The narrator doesn't exist.
 
 ## The others grow too
