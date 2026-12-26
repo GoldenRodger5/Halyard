@@ -13,7 +13,7 @@ for s in episode['shots']:
     assert all(k in s and s[k] for k in ['name','intent','blocking','listener','camera'])
 print('Structural episode checks passed.')
 g=episode['gates']
-required=['script_review','fact_review','visual_review','technical_qc','human_voice_review','owner_approval']
+required=['script_review','fact_review','visual_review','technical_qc','cast_lock','identity_review','human_voice_review','owner_approval']
 missing=[k for k in required if g.get(k)!='pass']
 if missing: print('PUBLICATION HOLD:',', '.join(missing))
 else: print('Required recorded gates pass; publishing remains a separate owner-authorized action.')
