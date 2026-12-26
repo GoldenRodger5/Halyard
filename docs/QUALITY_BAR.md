@@ -10,10 +10,14 @@ What Isaac approved, what he sent back, and what a film or post needs before he 
 | Breakfast | "this was great" | `packages/marketing/flat/pip/breakfast.js` |
 | Q leaves U, in paper, ink and clay | "wow amazing quality" | `packages/marketing/flat/README.md` |
 | Felt and quick cartoon tests | "haha looks great" | `scene3d/butter_felt.py`, `flat/fridge_doodle.js` |
-| The Pan, 3D cartoon | "incredible". Special films only: the daily series stays drawn | `packages/marketing/toon3d/` |
+| The Pan, 3D cartoon | "incredible". Historical rule; superseded by Dec 26 dimensional pilot | `packages/marketing/toon3d/` |
 | An app's screens on a lit 3D phone | "sick". Only when it lifts the video | `mk app-phone` |
 
 Copy how they work. Their jokes, poses and songs are used up.
+
+## December 26 — Pip pivot
+
+Isaac wants to pivot early to compete with contemporary animated relationship/social-drama and talking-food TikToks. The old bold cartoon no longer determines the visual direction. Review one new 25–45s pilot with dimensional faces, acted conflict, natural dialogue, tighter shots, and a shared payoff. No guarantee of millions. See `.claude/skills/pips-adventures/social-first-pivot.md` for the benchmark notes, slate and approval gates.
 
 ## What he sends back
 
