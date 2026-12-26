@@ -1,6 +1,9 @@
 # Pip's Adventures Mini Studio
 ## Showrunner mandate
 Create an original adult food-character sitcom that earns repeat viewers and naturally associates RecipeFix with practical kitchen fixes. Do not trade character identity for the flavor of another creator. Series canon and episodes remain in Halyard's series.json. This is a production manual and draft gate, not automatic permission to publish.
+## Revision 10 cast review
+Isaac prefers Version A, but the full cast is not approved. See [revision10_review.md](revision10_review.md) and [qwen_cast_benchmark.md](qwen_cast_benchmark.md) for offline Mac benchmark and pending full voice gate. Do not use another engine to bypass a blocked take. The full revised visual story has an explicit partial-audio status, not permission to post.
+
 ## Revision 9 voice and script protocol
 Read [voice_and_script_revision9.md](voice_and_script_revision9.md); it supersedes the old provisional casting workflow. Owner-rejected voices are not canonical. Every new or changed cast actor must have a human approved scene and identity-continuity test across emotional extremes before the final mix. Record cast_lock and identity_review; release holds on either missing. Do not spend paid credits or post without approval.
 ## Writers' room
