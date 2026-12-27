@@ -126,7 +126,8 @@ export function buildTarget(
       target.isYourBrand =
         options.commercialContent === true ? options.brandOrganic : false;
       target.isAiGenerated = item.requiresAiLabel ?? false;
-      if (item.format === 'carousel') target.autoAddMusic = true;
+      // Final photo review covers silence too; the provider must not append external music.
+      if (item.format === 'carousel') target.autoAddMusic = false;
       if (item.title) target.title = item.title.slice(0, 90);
       break;
     }

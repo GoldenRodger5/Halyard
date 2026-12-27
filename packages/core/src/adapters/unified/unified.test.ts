@@ -390,6 +390,25 @@ describe('UnifiedAdapter.publish', () => {
     };
   };
 
+  it('keeps native-photo carousels silent in the actual outgoing payload', async () => {
+    const { adapter, calls } = adapterFor('tiktok', verifiedFor('tiktok'), () => json({ postSubmissionId: 'photo-submission' }));
+    const pictures = [jpegAsset({ id: 'slide-1', height: 1920 }), jpegAsset({ id: 'slide-2', publicUrl: 'https://storage.example.com/public/second.jpg', height: 1920 })];
+    await adapter.publish(item({ platform: 'tiktok', format: 'carousel', tiktokOptions: tiktokChoice() }), pictures, account({ platform: 'tiktok' }));
+    const post = calls[0]!.body.post as { target: Record<string, unknown>; content: { mediaUrls: string[] } };
+    expect(post.target.autoAddMusic).toBe(false);
+    expect(post.content.mediaUrls).toEqual(pictures.map((picture) => picture.publicUrl));
+    expect(calls).toHaveLength(1);
+  });
+
+  it('preserves the authorized video asset without adding a platform music request', async () => {
+    const { adapter, calls } = adapterFor('tiktok', verifiedFor('tiktok'), () => json({ postSubmissionId: 'video-submission' }));
+    const video = reelAsset();
+    await adapter.publish(item({ platform: 'tiktok', format: 'video', tiktokOptions: tiktokChoice() }), [video], account({ platform: 'tiktok' }));
+    const post = calls[0]!.body.post as { target: Record<string, unknown>; content: { mediaUrls: string[] } };
+    expect(post.target.autoAddMusic).toBeUndefined();
+    expect(post.content.mediaUrls).toEqual([video.publicUrl]);
+  });
+
   it('refuses to carry a real post on an unverified transport', async () => {
     const { adapter, calls } = adapterFor('tiktok', unverified('blotato', ['tiktok']), () =>
       json({ id: 'should-never-be-called' }),
