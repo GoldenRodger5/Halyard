@@ -10,6 +10,13 @@ window.slide = (i, g, s) => {
   const dark = d.material === 'tiles';
   const bg = dark ? ink : paper, fg = dark ? paper : ink;
   g.fillStyle = bg; g.fillRect(0, 0, s.W, s.H);
+  const world = window.PICS.world;
+  if (world) {
+    const imageHeight = s.W * world.height / world.width;
+    g.drawImage(world, 0, s.H - imageHeight, s.W, imageHeight);
+    // A quiet product rail leaves the useful answer unobstructed.
+    g.fillStyle = bg; g.fillRect(x - 12, y1 - 190, w + 24, 190);
+  }
   // Each material has its own object and composition, rather than a brand-colour swap.
   if (d.material === 'receipt') {
     g.fillStyle = ink; g.fillRect(0, 0, 24, s.H);
@@ -32,7 +39,7 @@ window.slide = (i, g, s) => {
     if (dark) {
       g.fillStyle = paper; g.fillRect(x + 8, yy - 8, w - 16, row - 12);
       text(line, x + 34, yy + 8, w - 68, row - 40, 68, { color: ink, weight: 700, align: 'center' });
-    } else text(line, x + 18, yy, w - 36, row - 16, 72, { font: d.material === 'paper' ? 'KitAccent' : 'KitText', weight: 600 });
+    } else text(line, x + 18, yy, w - 36, row - 16, 72, { font: d.material === 'paper' ? (window.POST.fonts.RedPen ? 'RedPen' : 'KitAccent') : 'KitText', weight: 600, color: d.material === 'paper' && i ? (k?.mark ?? ink) : fg });
   });
   if (i) {
     text(d.useful, x, y1 - 310, w, 86, 42);
