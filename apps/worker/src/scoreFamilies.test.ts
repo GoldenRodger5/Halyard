@@ -56,11 +56,12 @@ async function post(productId: string, snapshots: Snapshot[], publishedAt = new 
      values ($1,$2,'instagram',$3,'direct',$4) returning id`,
     [item.rows[0]!.id, accountId, `p-${item.rows[0]!.id}`, publishedAt],
   );
+  await pool.query(`update publications set outcome = 'published' where id = $1`, [pub.rows[0]!.id]);
   for (const s of snapshots) {
     await pool.query(
-      `insert into post_metrics (publication_id, window_hours, impressions, saves, link_clicks)
-       values ($1,$2,$3,$4,$5)`,
-      [pub.rows[0]!.id, s.window, s.impressions ?? null, s.saves ?? null, s.linkClicks ?? null],
+      `insert into post_metrics (publication_id, window_hours, impressions, saves, link_clicks, collected_at, metric_reasons)
+       values ($1,$2,$3,$4,$5,$6,'{"_observation":"measured"}')`,
+      [pub.rows[0]!.id, s.window, s.impressions ?? null, s.saves ?? null, s.linkClicks ?? null, new Date(publishedAt.getTime() + s.window * HOUR)],
     );
   }
   return { itemId: item.rows[0]!.id, publicationId: pub.rows[0]!.id };
@@ -176,7 +177,7 @@ d('family scores are computed per product, per window, per family', () => {
 });
 
 d('acquisition reads sessions attributed to the post, as of the window', () => {
-  it('uses the attribution row collected within the window, not a later one', async () => {
+  it('holds legacy attribution even when its local collection time falls near the window', async () => {
     const publishedAt = new Date('2026-11-01T00:00:00Z');
     const inside = await post('brand_a', [{ window: 72, impressions: 2000, linkClicks: 4 }], publishedAt);
     const outside = await post('brand_a', [{ window: 72, impressions: 2000, linkClicks: 4 }], publishedAt);
@@ -192,9 +193,28 @@ d('acquisition reads sessions attributed to the post, as of the window', () => {
 
     await HANDLERS.score_performance!(job, testContext({ pool }));
 
-    expect((await scores(inside.itemId, 'acquisition', 72)).metrics_measured).toEqual(['linkClicks', 'sessions']);
+    expect((await scores(inside.itemId, 'acquisition', 72)).metrics_measured).toEqual(['linkClicks']);
     const without = await scores(outside.itemId, 'acquisition', 72);
     expect(without.metrics_measured).toEqual(['linkClicks']);
     expect(without.metrics_missing.sessions).toBe('not_reported');
   });
+});
+
+
+d('untrusted observations and comparable cohorts', () => {
+ it('does not score stale or legacy snapshots', async () => {
+   const stale = await post('brand_a', [{ window:72, impressions:9000 }]);
+   const legacy = await post('brand_a', [{ window:72, impressions:100 }]);
+   await pool.query(`update post_metrics set collected_at=collected_at + interval '24 hours' where publication_id=$1`,[stale.publicationId]);
+   await pool.query(`update post_metrics set metric_reasons='{}' where publication_id=$1`,[legacy.publicationId]);
+   await HANDLERS.score_performance!(job,testContext({pool}));
+   expect(await scores(stale.itemId,'attention',72)).toBeUndefined(); expect(await scores(legacy.itemId,'attention',72)).toBeUndefined();
+ });
+ it('separates carousel and video cohorts within one brand', async () => {
+   const video = await post('brand_a', [{window:72,impressions:100}]);
+   const carousel = await post('brand_a', [{window:72,impressions:9000}]);
+   await pool.query(`update content_items set format='carousel' where id=$1`,[carousel.itemId]);
+   await HANDLERS.score_performance!(job,testContext({pool}));
+   expect((await scores(video.itemId,'attention',72)).score).toBe(0.5); expect((await scores(carousel.itemId,'attention',72)).score).toBe(0.5);
+ });
 });

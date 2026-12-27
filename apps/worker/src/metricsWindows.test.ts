@@ -1,3 +1,4 @@
+import { getSocialObservationReport } from '../../web/src/lib/socialObservations.js';
 /**
  * Post-publication measurement, against a real Postgres and a scripted provider.
  *
@@ -22,8 +23,10 @@ const available = await databaseAvailable();
 const d = available ? describe : describe.skip;
 
 let pool: pg.Pool;
+vi.mock('../../web/src/lib/db', () => ({ query: async (text: string, values: unknown[]) => (await pool.query(text, values)).rows }));
 let unifiedAccountId: string;
 let directAccountId: string;
+const FIXTURE_PUBLISHED = new Date('2026-12-01T00:00:00Z');
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -40,7 +43,10 @@ function scriptProvider(respond: (url: string) => Response): FetchLog {
     vi.fn(async (input: string | URL | Request) => {
       const url = String(input);
       log.urls.push(url);
-      return respond(url);
+      const response = respond(url);
+      const body = await response.json() as Record<string, unknown>;
+      if (body.metrics && !body.history) body.history = [1, 6, 24, 72, 168].map((h) => ({ fetchedAt: new Date(FIXTURE_PUBLISHED.getTime() + h * 3600000).toISOString(), metrics: body.metrics }));
+      return json(body, response.status);
     }),
   );
   return log;
@@ -77,7 +83,7 @@ async function publicationOn(
   accountId: string,
   platform: 'instagram' | 'x',
   postId: string,
-  publishedAt = new Date(),
+  publishedAt = FIXTURE_PUBLISHED,
 ): Promise<string> {
   const item = await pool.query<{ id: string }>(
     `insert into content_items (product_id, account_id, platform, persona, format, category, body, status, published_at)
@@ -89,6 +95,7 @@ async function publicationOn(
      values ($1, $2, $3, 'direct', $4, $5) returning id`,
     [item.rows[0]!.id, accountId, platform, postId, publishedAt],
   );
+  await pool.query(`update publications set outcome = 'published', raw_response = $2, permalink = $3 where id = $1`, [pub.rows[0]!.id, { halyardPublishedPost: { id: `published-${postId}`, publishedAt: publishedAt.toISOString(), providerAccountId: 'prov-1', platform } }, 'https://instagram.com/p/actual123']);
   return pub.rows[0]!.id;
 }
 
@@ -152,7 +159,7 @@ afterEach(() => {
 });
 
 d('a unified publication is read through the unified adapter', () => {
-  it('asks the provider for the submission and stores the snapshot, with no platform token on the account', async () => {
+  it('asks the provider for the published-post ID and stores the source-window snapshot, with no platform token on the account', async () => {
     const pub = await publicationOn(unifiedAccountId, 'instagram', 'sub-123');
     const log = scriptProvider(() =>
       json({ metrics: { impressionsCount: 1200, likesCount: 44, savesCount: 17 } }),
@@ -161,7 +168,7 @@ d('a unified publication is read through the unified adapter', () => {
     await HANDLERS.collect_metrics!(jobFor(pub, 24), testContext({ pool }));
 
     // The old handler returned here, silently, because the account has no token.
-    expect(log.urls).toEqual(['https://backend.blotato.com/v2/posts/sub-123/analytics']);
+    expect(log.urls).toEqual(['https://backend.blotato.com/v2/posts/published-sub-123/analytics']);
     const rows = await metricRows(pub);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ window_hours: 24, source: 'unified', impressions: 1200, likes: 44, saves: 17 });
@@ -379,7 +386,7 @@ d('every window is scheduled up front', () => {
       [item.rows[0]!.id, unifiedAccountId, JSON.stringify({ halyardDelivery: { mode: 'public' } })],
     );
     const publicationId = pub.rows[0]!.id;
-    scriptProvider(() => json({ status: 'published', publicUrl: 'https://instagram.com/p/abc' }));
+    scriptProvider((url) => url.includes('/posts?') ? json({ items: [{ id: 'provider-published-400', platform: 'instagram', postTime: FIXTURE_PUBLISHED.toISOString(), account: { id: 'prov-1' }, state: { type: 'published', postUrl: 'https://instagram.com/p/actual400' } }] }) : json({ status: 'published', publicUrl: 'https://instagram.com/p/actual400' }));
     const ctx = testContext({ pool });
 
     await reconcileDeliveryHandler(
@@ -406,4 +413,57 @@ d('every window is scheduled up front', () => {
     );
     expect(cap.rows).toEqual([{ method: 'live_api', publish: 'yes' }]);
   });
+});
+
+
+d('source provenance repair and stale collection', () => {
+  it('repairs an unknown legacy all-null row only from a measured source snapshot and preserves prior evidence', async () => {
+    const pub = await publicationOn(unifiedAccountId, 'instagram', 'legacy-1');
+    await pool.query(`insert into post_metrics(publication_id, window_hours, raw) values ($1,24,'{"legacy":"evidence"}')`, [pub]);
+    scriptProvider(() => json({ metrics: { impressionsCount: '0', likesCount: '2' } }));
+    await HANDLERS.collect_metrics!(jobFor(pub,24), testContext({ pool }));
+    const { rows } = await pool.query('select impressions, metric_reasons, raw from post_metrics where publication_id=$1',[pub]);
+    expect(rows[0].impressions).toBe(0); expect(rows[0].metric_reasons._observation).toBe('measured');
+    expect(rows[0].raw._halyardPreviousObservation.raw).toEqual({ legacy: 'evidence' });
+  });
+  it('holds an unknown legacy row when the provider returns no source timestamp', async () => {
+    const pub = await publicationOn(unifiedAccountId, 'instagram', 'legacy-2');
+    await pool.query(`insert into post_metrics(publication_id, window_hours, impressions) values ($1,24,11)`, [pub]);
+    scriptProvider(() => json({ metrics: { impressionsCount: '99' }, history: [] }));
+    await HANDLERS.collect_metrics!(jobFor(pub,24), testContext({ pool }));
+    expect((await metricRows(pub))[0]!.impressions).toBe(11);
+  });
+  it('keeps a stale snapshot explicitly outside comparable scoring', async () => {
+    const pub = await publicationOn(unifiedAccountId, 'instagram', 'stale-1');
+    scriptProvider(() => json({ metrics: { impressionsCount: '99' }, lastFetchedAt: '2026-12-04T00:00:00Z', history: [] }));
+    await HANDLERS.collect_metrics!(jobFor(pub,24), testContext({ pool }));
+    expect((await metricRows(pub))[0]!.metric_reasons._observation).toBe('stale');
+  });
+  it('preserves a source-verified publication time when delivery is reconciled again', async () => {
+    const pub = await publicationOn(unifiedAccountId, 'instagram', 'duplicate-delivery');
+    const log = scriptProvider(() => json({ status: 'published' }));
+    const ctx = testContext({ pool });
+    await reconcileDeliveryHandler(jobFor(pub),ctx);
+    expect(log.urls).toEqual([]); expect(ctx.enqueued).toEqual([]);
+    const { rows } = await pool.query('select published_at from publications where id=$1',[pub]);
+    expect(rows[0].published_at.toISOString()).toBe(FIXTURE_PUBLISHED.toISOString());
+  });
+});
+
+
+d('Numbers reads the real existing schema and source-bound snapshots', () => {
+ it('shows measured-zero reach and an unavailable destination cohort from real SQL rows', async () => {
+   const pub=await publicationOn(unifiedAccountId,'instagram','numbers-zero');
+   scriptProvider(()=>json({metrics:{impressionsCount:'0',likesCount:'0'}}));
+   await HANDLERS.collect_metrics!(jobFor(pub,24),testContext({pool}));
+   const report=await getSocialObservationReport('recipefix',24);
+   expect(report.cohorts[0]!.families.reach!.impressions!.value).toBe(0);
+   expect(report.cohorts[0]!.families.activation!.activatedUsers!.coverage.unavailable).toBe(1);
+   expect(report.publications[0]!.provenance.providerPublishedPostId).toBe('published-numbers-zero');
+ });
+ it('does not expose another brand’s rows',async()=>{
+   await publicationOn(unifiedAccountId,'instagram','only-recipefix');
+   const report=await getSocialObservationReport('foreign-brand',24);
+   expect(report.publications).toEqual([]);expect(report.cohorts).toEqual([]);
+ });
 });

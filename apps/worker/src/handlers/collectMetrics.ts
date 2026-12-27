@@ -21,6 +21,8 @@ import {
   adapterForAccount,
   getAdapter,
   recordSnapshot,
+  inObservationWindow,
+  validInstant,
   type MetricSnapshot,
   type PlatformAdapter,
   type PlatformId,
@@ -38,8 +40,10 @@ interface PublicationRow {
   platform: PlatformId;
   platform_post_id: string | null;
   published_at: string | null;
+  permalink: string | null;
   outcome: string | null;
   submission_id: string | null;
+  provider_published_post_id: string | null;
   transport: 'direct' | 'unified';
   provider_account_id: string | null;
   handle: string;
@@ -98,9 +102,10 @@ export const collectMetricsHandler: JobHandler = async (job, ctx) => {
   }
 
   const { rows } = await ctx.pool.query<PublicationRow>(
-    `select p.id, p.account_id, p.platform, p.platform_post_id, p.published_at,
+    `select p.id, p.account_id, p.platform, p.platform_post_id, p.published_at, p.permalink,
             -- The typed column; a row written before it falls back to the legacy raw_response field.
             coalesce(p.outcome, p.raw_response->>'outcome') as outcome, p.submission_id,
+            case when p.raw_response->'halyardPublishedPost'->>'providerAccountId' = sa.provider_account_id and p.raw_response->'halyardPublishedPost'->>'platform' = sa.platform then p.raw_response->'halyardPublishedPost'->>'id' else null end as provider_published_post_id,
             sa.transport, sa.provider_account_id, sa.handle
        from publications p
        join social_accounts sa on sa.id = p.account_id
@@ -125,6 +130,8 @@ export const collectMetricsHandler: JobHandler = async (job, ctx) => {
     job.payload.windowHours,
     publication.published_at ? new Date(publication.published_at) : null,
   );
+  const publicationDate = publication.published_at ? new Date(publication.published_at) : null;
+  const publishedAt = publicationDate && Number.isFinite(publicationDate.getTime()) ? publicationDate.toISOString() : null;
 
   let adapter: PlatformAdapter;
   let account: PublishAccount;
@@ -190,8 +197,13 @@ export const collectMetricsHandler: JobHandler = async (job, ctx) => {
     // The unified provider keys analytics on its own submission id when it issued one; a post that was
     // reconciled by hand has none, and its real post id is used (which the provider may refuse: recorded
     // unavailable below, never zero).
-    const analyticsId = publication.transport === 'unified' ? (publication.submission_id ?? publication.platform_post_id) : publication.platform_post_id;
-    snapshot = await adapter.collectMetrics({ platformPostId: analyticsId }, account);
+    const analyticsId = publication.platform_post_id;
+    const observationTarget = publishedAt
+      ? new Date(Date.parse(publishedAt) + windowHours * 3_600_000).toISOString() : undefined;
+    snapshot = await adapter.collectMetrics({ platformPostId: analyticsId, observationTarget,
+      permalink: publication.permalink,
+      ...(publication.provider_published_post_id ? { providerPublishedPostId: publication.provider_published_post_id } : {}),
+    }, account);
   } catch (err) {
     // The provider's answer, not a delay: retrying on a schedule will not change it.
     if (err instanceof PublishError && (err.kind === 'permanent' || err.kind === 'auth')) {
@@ -202,12 +214,30 @@ export const collectMetricsHandler: JobHandler = async (job, ctx) => {
   }
 
   const { values, reasons } = recordSnapshot(snapshot);
+  const retrievedAt = new Date().toISOString();
+  // Direct adapters query the live platform now. Unified analytics are a cached source:
+  // downloading them now must never relabel yesterday's provider snapshot as today's.
+  const observedAt = snapshot.observedAt ?? (publication.transport === 'direct' ? retrievedAt : undefined);
+  const comparable = Boolean(observedAt && publishedAt && inObservationWindow(publishedAt, windowHours, observedAt) && Date.parse(observedAt) <= Date.parse(retrievedAt) + 60_000);
+  reasons._observation = observedAt && validInstant(observedAt) ? (comparable ? 'measured' : 'stale') : 'unavailable';
+  reasons._observation_reason = observedAt ? (comparable ? 'within_declared_window' : 'outside_comparable_observation_window') : 'source_observation_time_unknown';
+  reasons._observed_at = observedAt ?? '';
+  reasons._retrieved_at = retrievedAt;
+  reasons._time_basis = publication.transport === 'direct' && !snapshot.observedAt ? 'direct_live_query' : 'provider_timestamp';
   const columns = Object.values(METRIC_COLUMNS);
   await ctx.pool.query(
     `insert into post_metrics (publication_id, window_hours, source, metric_reasons, raw, purge_after,
-                               ${columns.join(', ')})
-     values ($1,$2,$3,$4,$5,$6, ${columns.map((_, i) => `$${i + 7}`).join(', ')})
-     on conflict (publication_id, window_hours) where window_hours is not null do nothing`,
+                               collected_at, ${columns.join(', ')})
+     values ($1,$2,$3,$4,$5,$6,$7, ${columns.map((_, i) => `$${i + 8}`).join(', ')})
+     on conflict (publication_id, window_hours) where window_hours is not null do update
+       set collected_at = excluded.collected_at, metric_reasons = excluded.metric_reasons,
+           raw = case when post_metrics.metric_reasons->>'_observation' is null
+             then coalesce(excluded.raw, '{}'::jsonb) || jsonb_build_object('_halyardPreviousObservation', jsonb_build_object('collectedAt', post_metrics.collected_at, 'values', to_jsonb(post_metrics) - 'raw', 'raw', post_metrics.raw))
+             else excluded.raw end,
+           source = excluded.source, purge_after = excluded.purge_after,
+           ${columns.map((column) => `${column} = excluded.${column}`).join(', ')}
+       where coalesce(post_metrics.metric_reasons->>'_observation', 'unknown') <> 'measured'
+         and excluded.metric_reasons->>'_observation' = 'measured'`,
     [
       publicationId,
       windowHours,
@@ -215,12 +245,14 @@ export const collectMetricsHandler: JobHandler = async (job, ctx) => {
       reasons,
       snapshot.raw ?? null,
       snapshot.purgeAfter ?? null,
+      observedAt && validInstant(observedAt) ? observedAt : retrievedAt,
       ...columns.map((c) => values[c]),
     ],
   );
   // A window that has now been read is no longer unavailable.
-  await ctx.pool.query(
-    'delete from post_metric_unavailable where publication_id = $1 and window_hours = $2',
-    [publicationId, windowHours],
-  );
+  if (comparable) await ctx.pool.query(
+      'delete from post_metric_unavailable where publication_id = $1 and window_hours = $2',
+      [publicationId, windowHours],
+    );
+  if (!comparable) ctx.log('source snapshot retained outside comparable scoring', { publicationId, windowHours, observedAt: observedAt ?? null, retrievedAt, state: reasons._observation });
 };

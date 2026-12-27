@@ -20,6 +20,8 @@ import type { HandlerContext } from '../poller.js';
 interface SnapshotRow {
   content_item_id: string;
   product_id: string;
+  platform: string;
+  format: string;
   impressions: number | null;
   reach: number | null;
   video_views: number | null;
@@ -40,35 +42,34 @@ export async function scoreFamilyPerformance(
 
   for (const windowHours of REPORT_WINDOWS_HOURS) {
     const { rows } = await ctx.pool.query<SnapshotRow>(
-      `select ci.id as content_item_id, ci.product_id,
+      `select ci.id as content_item_id, ci.product_id, p.platform, ci.format,
               m.impressions, m.reach, m.video_views, m.watch_time_seconds,
               m.saves, m.shares, m.follows, m.comments, m.link_clicks, m.profile_visits,
-              a.sessions
+              null::integer as sessions
          from post_metrics m
          join publications p on p.id = m.publication_id
          join content_items ci on ci.id = p.content_item_id
-         left join lateral (
-           /* Sessions attributed to THIS post's own UTM, as of the end of the
-              window (plus a grace for the daily collection). A later row would
-              describe a different age than the snapshot beside it. */
-           select at.sessions
-             from attribution at
-            where at.content_item_id = ci.id
-              and at.collected_at <= coalesce(p.published_at, ci.published_at)
-                                     + make_interval(hours => $1::int + 12)
-            order by at.collected_at desc
-            limit 1
-         ) a on true
-        where m.window_hours = $1 and ci.status = 'published'`,
+         join social_accounts sa on sa.id = p.account_id and sa.product_id = ci.product_id
+        where m.window_hours = $1 and ci.status = 'published'
+          and p.outcome = 'published' and p.platform_post_id is not null
+          and m.metric_reasons->>'_observation' = 'measured'
+          and p.published_at is not null
+          and abs(extract(epoch from (m.collected_at - p.published_at)) / 3600 - $1) <= 1
+          and (sa.transport = 'direct' or p.raw_response->'halyardPublishedPost'->>'publishedAt' is not null)
+          /* Content-level destination cohorts cannot be silently split across
+             publications; legacy attribution has no source/window provenance. */
+          and (select count(*) from publications duplicate where duplicate.content_item_id = ci.id and duplicate.outcome = 'published') = 1`,
       [windowHours],
     );
 
     const byProduct = new Map<string, SnapshotRow[]>();
     for (const row of rows) {
-      byProduct.set(row.product_id, [...(byProduct.get(row.product_id) ?? []), row]);
+      const cohort = `${row.product_id}|${row.platform}|${row.format}`;
+      byProduct.set(cohort, [...(byProduct.get(cohort) ?? []), row]);
     }
 
-    for (const [productId, productRows] of byProduct) {
+    for (const productRows of byProduct.values()) {
+      const productId = productRows[0]!.product_id;
       const inputs: FamilyInput[] = productRows.map((r) => ({
         contentItemId: r.content_item_id,
         metrics: {

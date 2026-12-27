@@ -184,17 +184,23 @@ const collectAttribution: JobHandler = async (_job, ctx) => {
   const host = process.env.POSTHOG_HOST;
   const apiKey = process.env.POSTHOG_PROJECT_API_KEY;
   const projectId = process.env.POSTHOG_PROJECT_ID;
+  const productId = process.env.POSTHOG_PRODUCT_ID;
 
   const stamped = await ctx.pool.query<{ count: string }>(
-    `select count(*) from content_items where final_link_url is not null and status = 'published'`,
+    `select count(*) from content_items where final_link_url is not null and status = 'published' and product_id = $1`,
+    [productId ?? null],
   );
 
-  if (!host || !apiKey || !projectId) {
+  // This event vocabulary belongs to RecipeFix. Other products require their own
+  // verified event mapping; a shared project/key must never cross brand boundaries.
+  const scope = productId ? await ctx.pool.query<{ id: string }>(`select id from products where id = $1`, [productId]) : null;
+  if (!host || !apiKey || !projectId || scope?.rows[0]?.id !== 'recipefix') {
     ctx.log('attribution skipped', {
       reason: attributionReadiness({
         postsWithStampedLinks: Number(stamped.rows[0]?.count ?? 0),
         attributionRowsSeen: 0,
-        postHogConfigured: false,
+        postHogConfigured: Boolean(host && apiKey && projectId),
+        productMapping: !productId || !scope?.rows[0] ? 'unverified' : scope.rows[0].id === 'recipefix' ? 'recipefix' : 'unsupported',
       }).message,
     });
     return;
@@ -208,7 +214,7 @@ const collectAttribution: JobHandler = async (_job, ctx) => {
       `insert into attribution (content_item_id, sessions, signups, activated_users,
                                 adaptations, saves, cook_starts, paid_conversions)
        select $1,$2,$3,$4,$5,$6,$7,$8
-        where exists (select 1 from content_items where id = $1)`,
+        where exists (select 1 from content_items where id = $1 and product_id = $9)`,
       [
         row.contentItemId,
         row.sessions,
@@ -218,6 +224,7 @@ const collectAttribution: JobHandler = async (_job, ctx) => {
         row.saves,
         row.cookStarts,
         row.paidConversions,
+        productId,
       ],
     );
   }

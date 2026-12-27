@@ -68,13 +68,13 @@ describe('UTM stamping — v1 §9', () => {
 
   it('versions the activation definition with the code', () => {
     expect(ACTIVATION_DEFINITION).toContain('Cook Mode');
-    expect(buildAttributionQuery('2026-08-01')).toContain('$initial_utm_content');
+    expect(buildAttributionQuery('2026-08-01T00:00:00Z')).toContain('first_utm_content');
   });
 
   it('parses a PostHog result set', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(
       new Response(
-        JSON.stringify({ results: [['item-1', 120, 14, 9, 6, 4, 1]] }),
+        JSON.stringify({ results: [['11111111-1111-4111-8111-111111111111', 120, 14, 9, 6, 4, null, 3]] }),
         { status: 200, headers: { 'content-type': 'application/json' } },
       ),
     );
@@ -82,8 +82,9 @@ describe('UTM stamping — v1 §9', () => {
       { host: 'https://us.i.posthog.com', projectId: '1', apiKey: 'k', fetchImpl },
       '2026-08-01T00:00:00Z',
     );
-    expect(rows[0]).toMatchObject({ contentItemId: 'item-1', sessions: 120, signups: 14 });
-    expect(rows[0]?.activatedUsers).toBe(9);
+    expect(rows[0]).toMatchObject({ contentItemId: '11111111-1111-4111-8111-111111111111', sessions: 120, signups: 14 });
+    expect(rows[0]?.activatedUsers).toBe(3);
+    expect(rows[0]?.paidConversions).toBeNull();
   });
 });
 

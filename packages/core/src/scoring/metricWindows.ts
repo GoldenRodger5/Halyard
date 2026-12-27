@@ -19,6 +19,7 @@
  * could not be read is recorded as unavailable with a reason, never skipped.
  */
 import type { MetricSnapshot } from '../adapters/types.js';
+import { metricNumber } from './observations.js';
 
 /** Every poll, in hours after publication. */
 export const METRIC_WINDOWS_HOURS = [1, 6, 24, 72, 168] as const;
@@ -98,8 +99,8 @@ export function recordSnapshot(snapshot: MetricSnapshot): SnapshotRecord {
   for (const [metric, column] of Object.entries(METRIC_COLUMNS) as Array<
     [SnapshotMetric, (typeof METRIC_COLUMNS)[SnapshotMetric]]
   >) {
-    const value = snapshot[metric];
-    if (typeof value === 'number' && Number.isFinite(value)) {
+    const value = metricNumber(snapshot[metric]);
+    if (value !== undefined) {
       values[column] = value;
     } else {
       values[column] = null;

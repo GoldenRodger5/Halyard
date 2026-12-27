@@ -1,3 +1,5 @@
+import { checkTwoSlide, type TwoSlideContent } from './twoSlide.js';
+import { checkExperiment, type SocialExperiment } from '@halyard/core';
 /**
  * A still post for every place it goes: a carousel, one picture, or only words.
  *
@@ -37,6 +39,9 @@ export const PLACES: Record<Place, Shape> = {
 
 export interface PostScript {
   id: string;
+  template?: 'two-slide';
+  content?: TwoSlideContent;
+  experiment?: SocialExperiment;
   /** The app's kit, or leave it out for a show like Pip that has none. */
   kit?: string;
   /** The drawing: a script beside this file, or in packages/marketing/flat. Leave it out for a post that is only words. */
@@ -69,6 +74,12 @@ export function checkPost(post: PostScript, slides: Slide[], kit?: AppKit): Find
   const out: Finding[] = [];
   const hold = (ok: boolean, what: string, says: string, level: 'FAIL' | 'WARN' = 'WARN') => out.push({ level: ok ? 'pass' : level, what, says });
   const places = Object.keys(post.places) as Place[];
+  if (post.template === 'two-slide') {
+    for (const problem of checkTwoSlide(post.content, kit?.url)) hold(false, 'two-slide.content', problem, 'FAIL');
+    if (!post.experiment) hold(false, 'two-slide.experiment', 'explicit experiment provenance is required for the new workflow', 'FAIL');
+    else if (kit) for (const problem of checkExperiment(post.experiment, new Date().toISOString(), kit.id, kit.url)) hold(false, 'two-slide.experiment', problem, 'FAIL');
+    if (post.experiment && post.content?.connection.destination !== post.experiment.productDestination) hold(false, 'two-slide.destination', 'rendered product connection differs from experiment destination', 'FAIL');
+  }
 
   for (const place of places) {
     const shape = PLACES[place], mine = slides.filter((s) => s.place === place), narrow = shape.W / 1080;
@@ -91,7 +102,8 @@ export function checkPost(post: PostScript, slides: Slide[], kit?: AppKit): Find
     const long = mine.filter((s) => count(s.words) > (mine.length > 1 && s.index === mine[0]!.index ? first : most));
     hold(!long.length, `${place}.too many words`, long.length ? long.map((s) => `slide ${s.index + 1} has ${count(s.words)}`).join(', ') + ` (want ${first} on the first, ${most} after)` : `${mine.map((s) => count(s.words)).join(', ')} words a slide`);
     hold(mine.length <= shape.slides, `${place}.slides`, `${mine.length} slides (${place} takes ${shape.slides})`, 'FAIL');
-    if (mine.length > 1) hold(mine.length >= 4 && mine.length <= 10, `${place}.length`, `${mine.length} slides (viral ones mostly run 6 to 8)`);
+    if (post.template === 'two-slide') hold(mine.length === 2, `${place}.two-slide length`, 'one original prompt and one useful reveal', 'FAIL');
+    else if (mine.length > 1) hold(mine.length >= 4 && mine.length <= 10, `${place}.length`, `${mine.length} slides (viral ones mostly run 6 to 8)`);
     const same = mine.slice(1).filter((s, i) => { const a = mine[i]!.thumb; return s.thumb.reduce((n, v, k) => n + Math.abs(v - a[k]!), 0) / a.length < 5; });
     hold(!same.length, `${place}.reason to swipe`, same.length ? `slide ${same.map((s) => s.index + 1).join(', ')} looks like the one before` : 'every swipe changes the picture');
     if (kit) hold(!mine[0]!.words.some((w) => !w.prop && w.text.toLowerCase().includes(kit.name.toLowerCase())) || mine.length === 1, `${place}.advert`, `the first slide ${mine.length === 1 ? 'is the only one' : `does not lead with ${kit.name}`}`);
@@ -102,7 +114,7 @@ export function checkPost(post: PostScript, slides: Slide[], kit?: AppKit): Find
     const own = ['KitDisplay', 'KitText', 'KitAccent', ...Object.keys(kit.post?.fonts ?? {})];
     hold(faces.some((f) => own.includes(f)), 'look.fonts', faces.some((f) => own.includes(f)) ? `${kit.name}'s own fonts` : `only ${faces.join(', ')}. None of ${kit.name}'s fonts is on it`);
   }
-  if (post.page) {
+  if (post.page || post.template) {
     const n = Math.max(0, ...slides.map((s) => s.index + 1));
     hold((post.alt ?? []).filter((a) => a.trim().length > 15).length >= n, 'words.alt', `${post.alt?.length ?? 0} descriptions for ${n} slides, for people who cannot see them`, 'FAIL');
   }
@@ -189,8 +201,9 @@ export async function makePost(file: string, outDir: string, only?: Place[]): Pr
   for (const p of places) if (!PLACES[p]) throw new Error(`"${p}" is not a place we post. One of ${Object.keys(PLACES).join(', ')}`);
   mkdirSync(outDir, { recursive: true });
   const files: string[] = [], slides: Slide[] = [];
-  if (post.page) {
-    const page = [path.resolve(here, post.page), path.join(FLAT, post.page)].find((f) => existsSync(f));
+  if (post.page || post.template) {
+    const pageName = post.template === 'two-slide' ? 'two_slide.js' : post.page!;
+    const page = [path.resolve(here, pageName), path.join(FLAT, pageName)].find((f) => existsSync(f));
     if (!page) throw new Error(`no ${post.page} beside the post or in flat/`);
     const images = Object.fromEntries(Object.entries(post.images ?? {}).map(([name, from]) => {
       const f = from.startsWith('kit:') ? kit?.images[from.slice(4)] && inRepo(kit, kit.images[from.slice(4)]!.file) : from.startsWith('logo:') ? kit && inRepo(kit, kit.logo[from.slice(5) as 'onDark' | 'onLight']) : path.resolve(here, from);
@@ -205,7 +218,7 @@ export async function makePost(file: string, outDir: string, only?: Place[]): Pr
       const tab = await browser.newPage();
       const broken: Error[] = [];
       tab.on('pageerror', (e) => broken.push(e));
-      await tab.addInitScript((p) => { window.POST = p; }, { fonts, images, world, look: post.look ?? null, page: url(page), kit: kit?.look ?? null, name: kit?.name ?? null });
+      await tab.addInitScript((p) => { window.POST = p; }, { fonts, images, world, look: post.look ?? null, page: url(page), kit: kit?.look ?? null, name: kit?.name ?? null, content: post.content ?? null });
       await tab.goto(url(path.join(FLAT, 'post.html')));
       await tab.evaluate(() => window.ready);
       if (broken[0]) throw broken[0];

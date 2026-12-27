@@ -638,7 +638,7 @@ describe('UnifiedAdapter.collectMetrics', () => {
         },
       }),
     );
-    const snapshot = await adapter.collectMetrics({ platformPostId: 'post-1' }, account());
+    const snapshot = await adapter.collectMetrics({ platformPostId: 'post-1', providerPublishedPostId: 'published-1' }, account());
 
     expect(snapshot.impressions).toBe(1200);
     expect(snapshot.likes).toBe(44);
@@ -650,7 +650,7 @@ describe('UnifiedAdapter.collectMetrics', () => {
 
   it('leaves a genuinely absent metric undefined rather than zero', async () => {
     const adapter = build(() => json({ metrics: { impressionsCount: 1200, likesCount: 44 } }));
-    const snapshot = await adapter.collectMetrics({ platformPostId: 'post-1' }, account());
+    const snapshot = await adapter.collectMetrics({ platformPostId: 'post-1', providerPublishedPostId: 'published-1' }, account());
 
     // A save that was never reported is not a save that never happened, and a
     // zero here would understate every post on this transport.
@@ -659,17 +659,17 @@ describe('UnifiedAdapter.collectMetrics', () => {
     expect(snapshot.follows).toBeUndefined();
   });
 
-  it('converts watch time from the milliseconds the API reports', async () => {
-    const adapter = build(() => json({ metrics: { watchTimeMsAvg: 12_400 } }));
-    const snapshot = await adapter.collectMetrics({ platformPostId: 'post-1' }, account());
-    expect(snapshot.watchTimeSeconds).toBe(12);
+  it('converts aggregate watch time from milliseconds, not average watch time', async () => {
+    const adapter = build(() => json({ metrics: { viewTimeMsSum: 12_400, watchTimeMsAvg: 99_000 } }));
+    const snapshot = await adapter.collectMetrics({ platformPostId: 'post-1', providerPublishedPostId: 'published-1' }, account());
+    expect(snapshot.watchTimeSeconds).toBe(12.4);
   });
 
   it('accepts the platform-specific aliases the provider returns', async () => {
     const adapter = build(() =>
       json({ metrics: { repliesCount: 7, twitterRetweetsCount: 5, playsCount: 300 } }),
     );
-    const snapshot = await adapter.collectMetrics({ platformPostId: 'post-1' }, account());
+    const snapshot = await adapter.collectMetrics({ platformPostId: 'post-1', providerPublishedPostId: 'published-1' }, account());
     expect(snapshot.comments).toBe(7);
     expect(snapshot.shares).toBe(5);
     expect(snapshot.videoViews).toBe(300);
@@ -684,8 +684,21 @@ describe('UnifiedAdapter.collectMetrics', () => {
         ],
       }),
     );
-    const snapshot = await adapter.collectMetrics({ platformPostId: 'post-1' }, account());
+    const snapshot = await adapter.collectMetrics({ platformPostId: 'post-1', providerPublishedPostId: 'published-1' }, account());
     expect(snapshot.likes).toBe(9);
+  });
+
+  it('does not borrow an old history timestamp for current cumulative metrics', async () => {
+    const adapter = build(() => json({ metrics: { viewsCount: '900' }, history: [{ fetchedAt: '2026-08-09T00:00:00Z', metrics: { viewsCount: '10' } }] }));
+    const snapshot = await adapter.collectMetrics({ platformPostId: 'platform-id', providerPublishedPostId: 'published-id' }, account());
+    expect(snapshot.videoViews).toBe(900);
+    expect(snapshot.observedAt).toBeUndefined();
+  });
+
+  it('selects counts and time from the same historical observation for the requested window', async () => {
+    const adapter = build(() => json({ metrics: { viewsCount: '900' }, lastFetchedAt: '2026-08-12T00:00:00Z', history: [{ fetchedAt: '2026-08-09T00:00:00Z', metrics: { viewsCount: '0' } }, { fetchedAt: '2026-08-12T00:00:00Z', metrics: { viewsCount: '900' } }] }));
+    const snapshot = await adapter.collectMetrics({ platformPostId: 'platform-id', providerPublishedPostId: 'published-id', observationTarget: '2026-08-09T00:00:00Z' }, account());
+    expect(snapshot.videoViews).toBe(0); expect(snapshot.observedAt).toBe('2026-08-09T00:00:00Z');
   });
 
   it('treats a collection error as permanent, because retrying will not fix it', async () => {
@@ -693,13 +706,13 @@ describe('UnifiedAdapter.collectMetrics', () => {
       json({ metrics: null, lastError: 'The account revoked access to insights.' }),
     );
     await expect(
-      adapter.collectMetrics({ platformPostId: 'post-1' }, account()),
+      adapter.collectMetrics({ platformPostId: 'post-1', providerPublishedPostId: 'published-1' }, account()),
     ).rejects.toMatchObject({ kind: 'permanent' });
   });
 
   it('treats an absent snapshot as transient, because their analytics lag', async () => {
     const adapter = build(() => json({}));
-    await expect(adapter.collectMetrics({ platformPostId: 'post-1' }, account())).rejects.toMatchObject(
+    await expect(adapter.collectMetrics({ platformPostId: 'post-1', providerPublishedPostId: 'published-1' }, account())).rejects.toMatchObject(
       { kind: 'transient' },
     );
   });

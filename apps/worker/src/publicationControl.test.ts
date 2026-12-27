@@ -168,6 +168,18 @@ d('A: operator reconciliation of an unknown outcome', () => {
     expect(audit.metrics).toEqual({ enqueued: true, scheduled: [72, 168], unavailable: [1, 6, 24], reasons: [] });
   });
 
+  it('replaces a legacy guessed publication time with verified evidence and retains the old value', async () => {
+    const { publicationId } = await unknownOutcome();
+    const claimedAt = new Date((await publicationRow(publicationId)).created_at);
+    const guessed = new Date(claimedAt.getTime() + 2000);
+    const verified = new Date(claimedAt.getTime() + 60000);
+    await pool.query('update publications set published_at=$2 where id=$1',[publicationId,guessed]);
+    await reconcilePublication(pool,{publicationId,decision:'published',authority:CLI,now:new Date(claimedAt.getTime()+120000),evidence:{permalink:'https://x.com/brand/status/1850000000000000001',publishedAt:verified.toISOString()}});
+    const row=await publicationRow(publicationId);
+    expect(new Date(row.published_at).toISOString()).toBe(verified.toISOString());
+    expect(row.raw_response.priorPublicationTime).toBe(guessed.toISOString());
+  });
+
   it('the same dedupe key a queued job already holds is not enqueued twice', async () => {
     const { publicationId } = await unknownOutcome();
     const claimedAt = new Date((await publicationRow(publicationId)).created_at);
