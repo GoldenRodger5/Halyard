@@ -851,7 +851,7 @@
   },
   {
    "area": "Pace",
-   "rule": "25–45 second initial experiment: conflict visible in first frame, no intro or logo. Measure before scaling.",
+   "rule": "Test 25–45s standalone social comedy; a compelling longer character arc may earn 45–70s. Conflict visible in first frame, no intro/logo. Measure before scaling.",
    "said": "2026-12-26 social-first pivot."
   },
   {
@@ -1728,16 +1728,18 @@
  ],
  "creative_pivot": {
   "date": "2026-12-27",
-  "status": "Current three bold 2D voice/motion proofs approved; full review cuts require natural-dialogue, fact and continuity review. No publication or queue change authorized.",
+  "status": "Production stopped at owner weekly-limit request. Approved exact 2D voice/motion proofs retained; three quantity-led full cuts superseded. Resume one compelling genuine whole-recipe transformation, no publication or paid calls.",
   "reference": "SKILL.md",
   "visual": "Original bold 2D cartoon and established cast; preserve selected actors and performance method.",
   "goals": [
+   "One interesting full real RecipeFix recipe transformation, such as4to7servings plus gluten-free and higher-protein requirements; actual changed ingredients and method, not arithmetic-only inserts",
    "Believable adult workplace/relationship wants and consequences",
    "Natural banter and behavior, no forced joke or slogan exchanges",
    "One useful sourced food fix demonstrated through story action",
    "Respect actual queued cuts and canon without assuming unseen arc resolutions",
    "Exact full-film review and owner approval; no paid calls or automatic publication"
-  ]
+  ],
+  "resume": "docs/CODEX_STOPPING_HANDOFF_2026-12-27.md"
  },
  "creative_pivot_history": [
   {
@@ -1758,6 +1760,26 @@
     "expressive original dimensional characters and purposeful shots",
     "one fact when it earns the twist, source-checked",
     "test retention and share rate; no view guarantees"
+   ]
+  },
+  {
+   "date": "2026-12-26",
+   "status": "revision 6 active; original bold cartoon; alternate Day 12 test pending Isaac approval, no queue change",
+   "reference": "social-first-pivot.md",
+   "pilot": {
+    "day": 12,
+    "title": "What Are We?",
+    "duration_seconds": 30.25,
+    "visual": "Original Halyard 2D bold cartoon, canonical cast/art/fonts, real articulated poses and prop action",
+    "status": "review-only alternate treatment; preserve existing queued original"
+   },
+   "next_episodes": "Rework one story at a time only after approval; keep existing queue and canon until authorized. Use varied adult social conflicts; one verified plot-integrated food fix.",
+   "goals": [
+    "original bold cartoon visual identity",
+    "adult-relatable social conflict and recurring character arcs",
+    "natural distinct acted dialogue and full-body physical comic acting",
+    "one verified food fact serving story",
+    "measure retention, shares, profile discovery; no guarantees"
    ]
   }
  ]

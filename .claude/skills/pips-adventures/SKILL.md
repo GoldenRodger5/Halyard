@@ -9,6 +9,8 @@ An egg wants to be the chef in a kitchen where eggs get eaten. The current produ
 
 ## December 27 — approved performance, natural writing and actual continuity
 
+**Latest owner correction / stopping checkpoint:** the simple egg-count and quantity-calculator treatments are superseded review roughs. Isaac found that product story too slight. Resume with one compelling episode in which Pip uses the real RecipeFix workflow to adapt an entire recipe, for example four servings to seven with gluten-free and higher-protein requirements. Show the original recipe, the actual combined request, changed ingredients and instructions, and how that result resolves a believable character problem. Do not fabricate an app result, nutrition number, physical cooked result or a feature not demonstrated; find qualifying existing source evidence before recording new proof. No new paid inference is authorized. Keep the approved cast/motion, but do not finish more derivatives of the superseded stories. An independent reviewer must assess whether the opening, progression and payoff are interesting enough to keep watching, not merely whether the arithmetic is correct. Ask Isaac to review the actual new rough before expanding a batch. Production stopped at his weekly-limit request; read `docs/CODEX_STOPPING_HANDOFF_2026-12-27.md` on resume.
+
 Isaac approved the current three motion/voice proofs and asked that the full episodes earn their comedy and drama through believable adult issues and the existing characters. That approval covers those selected performances, not every voice, new full-film bytes or publication. Keep the approved actors, references and visual method; review new full mixes for delivery and identity continuity.
 
 - Start with what each character wants from the other, what is inconvenient or vulnerable, and a concrete kitchen job. Let a plain reply, an interruption, a held look or a small action carry a beat. Cut a line that exists only to land a clever joke; avoid slogan exchanges, forced puns and a punchline after every setup.
@@ -16,6 +18,8 @@ Isaac approved the current three motion/voice proofs and asked that the full epi
 - Make the sourced food fix change what somebody does and how the conflict ends. Show it happening. A fact card appended to a teaser does not establish that a full story or character arc was demonstrated.
 - Read `series.json`, the accepted examples and the actual queued media before writing. Distinguish intended canon, a full local episode, a shorter queued teaser and actual publication state. Filename numbers and old ledger statuses are not proof of episode identity or what the audience has seen. Avoid reusing the same premise, fact, catchphrase or payoff; a deliberate format comparison must be labelled and remain unassigned until approved.
 - Record exact proof approvals and media hashes privately. New full cuts, companions and revised placements still need their own review. Preserve already-approved appointments and all published history.
+
+Studio tooling: read [the studio contract](studio/studio_contract.md) and [creative tool audit](studio/creative_tool_audit.md). Their export, independent and human-review gates remain; the exact December 27 proof approval above supersedes older pending-cast notes only for those approved actors.
 
 | File here | What it's for |
 | --- | --- |
@@ -26,6 +30,16 @@ Isaac approved the current three motion/voice proofs and asked that the full epi
 | `example-breakfast.md` | One approved episode taken apart, line by line. Read it before you write |
 
 The owner is Isaac. **Breakfast** ("this was great") and **The Onion** ("perfect cartoon and story") are the bar. Copy how they work, not their jokes.
+
+## Studio production contract — Revisions 8–10
+
+Read [studio/revision10_review.md](studio/revision10_review.md) and [studio/qwen_cast_benchmark.md](studio/qwen_cast_benchmark.md). Version A preferred by Isaac; full cast lock and human voice continuity still pending. Partial-audio cut is review-only: do not post, do not bypass blocked voice generation. Qwen comparison is independent neutral audition and waits for authorized Mac online.
+
+**Revision 9 voice lock:** Read [studio/voice_and_script_revision9.md](studio/voice_and_script_revision9.md). Owner rejected v8 due to Avocado's changing voice. Before full animation, run same-scene level-matched actor comparisons, have Isaac listen, record the approved model/reference/preset and settings, compare the same actor across casual, defensive and vulnerable lines, and HOLD publication if identity drift remains. Script specificity and character behavior matter more than cheap joke density; one food fix drives the plot. Retain original art and no paid spend.
+
+
+
+Read [studio/README.md](studio/README.md), [studio/character_cards.json](studio/character_cards.json) and [studio/writers_room_prompts.md](studio/writers_room_prompts.md) before writing. Copy `studio/episode_template.json` for each new episode; record the writers room, fact source, voice audition, beat and shot blocking, independent export critique, and hold/approval statuses. Run `python3 studio/check_episode.py <episode manifest>` (structural check only). Adult narrative episodes target 45–65 seconds only if each beat changes the story; shorter gags can be complete in 25–40 seconds. This supersedes old timing targets. Canon remains `series.json`; cast cards are intended age/read/personality, not retroactive canon or permanent voices before owner audition. Retention and share/follow metrics at equal post age go in `studio/metrics_template.csv`. No auto-publish or paid spend; owner explicitly approves each exact cut.
 
 ## The order of work
 
@@ -71,7 +85,7 @@ Look at every still at full size at least once. Expect three rounds. **Go throug
 ### Owner feedback — Dec 26, revision 2
 Isaac rejected the weak lines/banter, flat and weird vocal delivery, odd speed, generic set and the assumption 3D is automatically better. **Story and performance must be solved first.** Before any new animation: write natural, specific adult-social conflict and escalation; read each line for subtext, interruption, silence, eye contact, emotional status change and payoff. Record cast with distinct voices and scene-specific emphasis, pace, pitch and pauses; avoid uniform line loudness and cadence. Keep separate stems and actual word timings, use audio to drive facial and body acting, and inspect/audition the exact mixed film. If a listener cannot audition, mark voice quality unverified rather than ready. 
 
-For this pilot compare **the same exact story, voices, duration and dialogue timing in 2D and 3D**, then use Isaac's feedback and real retention/shares to choose. 2D must have an authored spatial kitchen and expressive character animation; 3D must have convincing material depth, coherent set, lighting, facial acting and a clean render. No purple void, jittery five-frame-per-second cut or noisy sample-starved clay proof. Use Halyard's existing rigs, cinematic coverage and props. Do not copy any reference's design, dialogue or soundtrack. Full mobile readability and reactions are required in either format. Keep the queue untouched until the owner explicitly approves one cut.
+Historical Revision 2 experiment (superseded by Revision 6): compare **the same exact story, voices, duration and dialogue timing in 2D and 3D**, then use Isaac's feedback and real retention/shares to choose. 2D must have an authored spatial kitchen and expressive character animation; 3D must have convincing material depth, coherent set, lighting, facial acting and a clean render. No purple void, jittery five-frame-per-second cut or noisy sample-starved clay proof. Use Halyard's existing rigs, cinematic coverage and props. Do not copy any reference's design, dialogue or soundtrack. Full mobile readability and reactions are required in either format. Keep the queue untouched until the owner explicitly approves one cut.
 
 
 ### Historical owner feedback — Dec 26, revision 3 (superseded on fact and picture direction): abandon the old Pip anchor

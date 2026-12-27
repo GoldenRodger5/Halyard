@@ -9,6 +9,8 @@ description: Start here to make any video - an animation, a Pip episode, an app 
 
 **Pip-specific override, December 27:** read `../pips-adventures/SKILL.md` and current `series.json` before the historical pivot notes. The original bold 2D cast is the selected production direction; Isaac approved the current three voice/motion proofs. Continue those performances into full review cuts with natural adult conflict and banter, established relationships and one verified food fix demonstrated through action. Do not reset the look, recast or impose joke quotas. Review actual queued movies to avoid reusing their premises/payoffs or treating a teaser as a full canon resolution. New full cuts and publication retain separate exact approval gates. Product UI Director art direction is not the animation engine.
 
+Pip studio tooling and exact-export review: [studio contract](../pips-adventures/studio/studio_contract.md) and [creative tool audit](../pips-adventures/studio/creative_tool_audit.md). Preserve the selected cast, existing engines and source-bound review evidence.
+
 One way in for every kind of video. It decides which method to use, says what "done" means, and holds the checks. The method itself is in the skill it sends you to.
 
 First time on a machine: `packages/marketing/scene3d/setup.sh`. It installs Blender's Python, the voices and the listener, then proves them with one line and one frame. Add `--acting` for characters that act (another 3 GB). For the TypeScript commands: `pnpm install`. Run the Python scripts from `packages/marketing/scene3d` with `.venv/bin/python`.

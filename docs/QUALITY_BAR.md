@@ -4,6 +4,8 @@ What Isaac approved, what he sent back, and what a film or post needs before he 
 
 ## December 27 — Pip's selected cast, natural writing and real continuity
 
+**Latest correction:** simple egg-count/scaling arithmetic is insufficient entertainment and product proof. Build a full, interesting character story around a genuine whole-recipe transformation, such as four to seven servings plus gluten-free and higher-protein requirements, including actual changed ingredients and cooking instructions. Review whether someone would keep watching, then show Isaac the real rough before scaling production. The three current quantity-led full cuts are superseded drafts; their technical completion is not creative acceptance. Preserve the selected voices/motion and do not invent app output or nutrition claims.
+
 Isaac approved the three current original bold-2D voice/motion proofs, and asked for natural banter, comedy and drama grounded in real adult issues and the established characters. Keep Pip's chef ambition and relationships intact. Let behavior, interruptions, a held look and a plain reply earn the humor; do not force clever lines, puns or a joke after every setup. One verified food fact must change the actual cooking action. Read actual queued films alongside the story bible, and preserve reserved character payoffs. Proof approval permits these full review cuts, not automatic approval of their new bytes or public placements. This direction supersedes the dimensional experiments recorded below.
 
 ## December 27 — show the product doing the useful job

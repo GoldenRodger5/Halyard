@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "canon": "series.json (Halyard)",
+  "voice_status": "Version A preferred by owner for alternate Day 12; full cast review and Qwen local audition pending",
+  "cast": [
+    {
+      "id": "pip",
+      "role": "lead",
+      "appearance": "Orange egg, red bandana, original shoes/gloves",
+      "age_read": "early to mid 20s",
+      "gender_read": "masculine youthful voice; no gendered narrative pronouns",
+      "desire": "prove an egg can become chef",
+      "flaw": "tries to fix everything, including other people's relationships",
+      "speech": "quick sincere, speaks plainly; when anxious: words rush then one dry decisive verdict",
+      "acting": "lean in and examine, eyebrows then physical business, silent recalculation",
+      "arc": "earn respect as chef, not savior"
+    },
+    {
+      "id": "pearl",
+      "role": "regular",
+      "appearance": "White egg with pearls, lashes",
+      "age_read": "late 20s",
+      "gender_read": "adult woman",
+      "desire": "respect and reciprocity without appearing vulnerable",
+      "flaw": "uses sarcasm as armor; fixes partners until she chooses herself",
+      "speech": "direct, specific evidence, sharp question, lower and quieter when hurt",
+      "acting": "chin up, skeptical eyes, deliberate prop gestures, still when hurt; walk out rather than lecture",
+      "arc": "sets boundaries instead of managing everyone"
+    },
+    {
+      "id": "bruno",
+      "role": "regular",
+      "appearance": "Brown egg with white dipped end",
+      "age_read": "early 20s",
+      "gender_read": "young masculine adult",
+      "desire": "belong, stay safe, help Pip",
+      "flaw": "panics first and confuses rumor with fact",
+      "speech": "breathless but not babyish, rapid questions, stumbles into brave clarity",
+      "acting": "wide eyes, foot hesitation, then acts despite fear",
+      "arc": "from needing rescue to second in command"
+    },
+    {
+      "id": "milk",
+      "role": "regular",
+      "appearance": "Blue-band carton",
+      "age_read": "40s to 50s",
+      "gender_read": "mature adult woman",
+      "desire": "peace, respect, her own life",
+      "flaw": "tired of being everyone’s therapist",
+      "speech": "warm low register, dry wise remarks, few words; only Milk says Honey",
+      "acting": "restrained eyes, pause then precise gesture",
+      "arc": "chooses own future"
+    },
+    {
+      "id": "onion",
+      "role": "regular",
+      "appearance": "Red onion, heavy eyelids",
+      "age_read": "late 20s to early 30s",
+      "gender_read": "masculine adult",
+      "desire": "earn Pip back",
+      "flaw": "believes apologies are proof of change",
+      "speech": "smooth, vulnerable under pressure",
+      "acting": "restrained gestures, avoids eye contact when guilty",
+      "arc": "demonstrate change with action"
+    },
+    {
+      "id": "garlic",
+      "role": "regular",
+      "appearance": "White bulb, pink cheeks",
+      "age_read": "mid 20s",
+      "gender_read": "adult masculine",
+      "desire": "closeness at any cost",
+      "flaw": "overstays, assumes invitations",
+      "speech": "warm, soft, then impulsive",
+      "acting": "leans close, overconfident smiles",
+      "arc": "learn boundaries"
+    },
+    {
+      "id": "avocado",
+      "canon_id": "rock",
+      "role": "guest",
+      "appearance": "Green, hard avocado, darkens as ripens",
+      "age_read": "late 20s to mid 30s",
+      "gender_read": "adult man",
+      "desire": "intimacy without accountability, then wants commitment from someone else",
+      "flaw": "emotionally avoidant and rationalizes contradictory behavior",
+      "speech": "Relaxed conversational mid-low register; one adult actor, consistent recognizable timbre across deflection, curiosity, embarrassment and vulnerability; not an announcer or forced exaggerated cartoon. Owner preferred Version A, now retained as provisional reference; continuity across full scene still requires owner listening.",
+      "acting": "lazy stance, half-lids; panic breaks mask, desperate lean in final",
+      "arc": "faces his own rejection; eligible to return"
+    },
+    {
+      "id": "banana",
+      "canon_id": "banana",
+      "role": "guest",
+      "appearance": "Yellow banana with freckles, original lidded eyes",
+      "age_read": "early 30s",
+      "gender_read": "adult man",
+      "desire": "relaxed closeness without promises",
+      "flaw": "careless honesty",
+      "speech": "dry midrange tenor, easy and unhurried; joke landed without emphasis",
+      "acting": "loose posture, sideways look, slow blink",
+      "arc": "acts as catalyst literally and socially"
+    }
+  ]
+}
