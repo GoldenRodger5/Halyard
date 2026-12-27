@@ -228,3 +228,23 @@ d('derived scores cannot outlive trusted observations', () => {
    await HANDLERS.score_performance!(job,testContext({pool}));expect(await scores(p.itemId,'attention',72)).toBeUndefined();
  });
 });
+
+
+d('unified family scores require the same account, platform and source publication time', () => {
+ it.each([
+   ['foreign account', { providerAccountId: 'foreign-provider' }],
+   ['foreign platform', { platform: 'tiktok' }],
+   ['wrong publication instant', { publishedAt: '2026-11-02T00:00:00Z' }],
+   ['timezone-less source time', { publishedAt: '2026-11-01T00:00:00' }],
+ ])('excludes %s proof and removes an obsolete derived score', async (_label, mismatch) => {
+   const p=await post('brand_a',[{window:72,impressions:100}]);
+   await pool.query(`update social_accounts set transport='unified',provider_account_id='own-provider' where id=(select account_id from publications where id=$1)`,[p.publicationId]);
+   const proof={id:'provider-published',providerAccountId:'own-provider',platform:'instagram',publishedAt:'2026-11-01T00:00:00Z'};
+   await pool.query('update publications set raw_response=$2 where id=$1',[p.publicationId,{halyardPublishedPost:proof}]);
+   await HANDLERS.score_performance!(job,testContext({pool}));
+   expect(await scores(p.itemId,'attention',72)).toBeDefined();
+   await pool.query('update publications set raw_response=$2 where id=$1',[p.publicationId,{halyardPublishedPost:{...proof,...mismatch}}]);
+   await HANDLERS.score_performance!(job,testContext({pool}));
+   expect(await scores(p.itemId,'attention',72)).toBeUndefined();
+ });
+});

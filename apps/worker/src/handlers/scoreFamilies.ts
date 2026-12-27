@@ -14,7 +14,7 @@
  * `post_metrics` row for that window). A window recorded as unavailable has no
  * such row, so the post is simply not in that window's cohort: absent, not zero.
  */
-import { REPORT_WINDOWS_HOURS, scoreFamilies, METRIC_FAMILIES, type FamilyInput } from '@halyard/core';
+import { REPORT_WINDOWS_HOURS, scoreFamilies, METRIC_FAMILIES, validInstant, type FamilyInput } from '@halyard/core';
 import type { HandlerContext } from '../poller.js';
 
 interface SnapshotRow {
@@ -22,6 +22,9 @@ interface SnapshotRow {
   product_id: string;
   platform: string;
   format: string;
+  transport: string;
+  published_at: Date | string;
+  source_published_at: string | null;
   impressions: number | null;
   reach: number | null;
   video_views: number | null;
@@ -41,8 +44,9 @@ export async function scoreFamilyPerformance(
   let scored = 0;
 
   for (const windowHours of REPORT_WINDOWS_HOURS) {
-    const { rows } = await ctx.pool.query<SnapshotRow>(
-      `select ci.id as content_item_id, ci.product_id, p.platform, ci.format,
+    const { rows: candidates } = await ctx.pool.query<SnapshotRow>(
+      `select ci.id as content_item_id, ci.product_id, p.platform, ci.format, sa.transport, p.published_at,
+              p.raw_response->'halyardPublishedPost'->>'publishedAt' as source_published_at,
               m.impressions, m.reach, m.video_views, m.watch_time_seconds,
               m.saves, m.shares, m.follows, m.comments, m.link_clicks, m.profile_visits,
               null::integer as sessions
@@ -55,12 +59,21 @@ export async function scoreFamilyPerformance(
           and m.metric_reasons->>'_observation' = 'measured'
           and p.published_at is not null
           and abs(extract(epoch from (m.collected_at - p.published_at)) / 3600 - $1) <= 1
-          and (sa.transport = 'direct' or p.raw_response->'halyardPublishedPost'->>'publishedAt' is not null)
+          and m.collected_at <= now() + interval '1 minute'
+          and (sa.transport = 'direct' or (sa.transport = 'unified'
+               and p.raw_response->'halyardPublishedPost'->>'id' is not null
+               and p.raw_response->'halyardPublishedPost'->>'providerAccountId' = sa.provider_account_id
+               and p.raw_response->'halyardPublishedPost'->>'platform' = sa.platform))
           /* Content-level destination cohorts cannot be silently split across
              publications; legacy attribution has no source/window provenance. */
           and (select count(*) from publications duplicate where duplicate.content_item_id = ci.id and duplicate.outcome = 'published') = 1`,
       [windowHours],
     );
+
+    // Validate source time without casting untrusted JSON in SQL. The source
+    // must name the same publication instant, not merely contain a date string.
+    const rows = candidates.filter((row) => row.transport === 'direct' ||
+      (validInstant(row.source_published_at) && Date.parse(row.source_published_at) === new Date(row.published_at).getTime()));
 
     // Derived scores whose source/window has become untrusted must not survive
     // merely because the new cohort excludes them. Raw evidence is preserved.
