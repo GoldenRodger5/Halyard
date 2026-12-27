@@ -16,7 +16,9 @@ export type ReportMetric = (typeof REPORT_METRICS)[keyof typeof REPORT_METRICS][
 export interface SocialPublicationEvidence {
   publicationId: string;
   brand: string;
-  contentItemId: string;
+  /** Verified local Halyard UUID, never an external provider correlation label. */
+  localContentItemId: string | null;
+  externalCorrelationKey: string | null;
   placementId: string | null;
   experimentId: string | null;
   platform: string;
@@ -62,6 +64,7 @@ export function reconcileSocialPublications(brand: string, evidence: SocialPubli
     if (publication.brand !== brand) { issues.push(`foreign_brand:${publication.publicationId}`); continue; }
     if (!PUBLICATION_STATES.includes(publication.state)) { issues.push(`unknown_state:${publication.publicationId}`); continue; }
     if (!publication.publicationId || !publication.provenance.source || !publication.provenance.sourceRef || !validInstant(publication.provenance.collectedAt)) { issues.push(`invalid_evidence_identity_or_time:${publication.publicationId}`); continue; }
+    if (publication.localContentItemId !== null && !/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(publication.localContentItemId)) { issues.push(`invalid_local_content_uuid:${publication.publicationId}`); continue; }
     const group = identities.get(publication.publicationId) ?? [];
     group.push(publication);
     identities.set(publication.publicationId, group);
@@ -78,7 +81,7 @@ export function reconcileSocialPublications(brand: string, evidence: SocialPubli
     duplicates += rows.length - 1;
     const ordered = [...rows].sort((a, b) => Date.parse(b.provenance.collectedAt) - Date.parse(a.provenance.collectedAt));
     const publication = ordered.find(proven) ?? ordered[0]!;
-    const conflicting = (['contentItemId', 'placementId', 'experimentId', 'platform', 'accountScope', 'format'] as const).some((field) => new Set(rows.map((p) => p[field]).filter(Boolean)).size > 1)
+    const conflicting = (['localContentItemId', 'externalCorrelationKey', 'placementId', 'experimentId', 'platform', 'accountScope', 'format'] as const).some((field) => new Set(rows.map((p) => p[field]).filter(Boolean)).size > 1)
       || new Set(rows.filter(proven).map((p) => `${p.platform}|${p.accountScope}|${p.platformPostId}|${Date.parse(p.publishedAt!)}`)).size > 1;
     if (conflicting || (publication.state === 'published' && !proven(publication))) {
       issues.push(`${conflicting ? 'conflicting_publication_identity' : 'unverified_publication'}:${publication.publicationId}`);
@@ -110,11 +113,12 @@ export function buildSocialReport(input: SocialReportInput) {
   if (input.sourceCommit !== null && !/^[a-f0-9]{40}$/.test(input.sourceCommit)) throw new Error('sourceCommit must be an exact commit or null');
   const reconciled = reconcileSocialPublications(input.brand, input.publications, input.windowHours);
   const contentUses = new Map<string, number>();
-  for (const p of reconciled.publications.filter((p) => p.state === 'published')) contentUses.set(p.contentItemId, (contentUses.get(p.contentItemId) ?? 0) + 1);
+  for (const p of reconciled.publications.filter((p) => p.state === 'published' && p.localContentItemId)) contentUses.set(p.localContentItemId!, (contentUses.get(p.localContentItemId!) ?? 0) + 1);
   for (const publication of reconciled.publications) {
     publication.metrics = Object.fromEntries(Object.entries(publication.metrics).map(([metric, observation]) => {
       if (!observation) return [metric, observation];
-      const sharedAttribution = ['sessions', 'signups', 'activatedUsers', 'returningUsers'].includes(metric) && (contentUses.get(publication.contentItemId) ?? 0) > 1;
+      const sharedAttribution = ['sessions', 'signups', 'activatedUsers', 'returningUsers'].includes(metric) && (contentUses.get(publication.localContentItemId ?? '') ?? 0) > 1;
+      if (['sessions', 'signups', 'activatedUsers', 'returningUsers'].includes(metric) && !publication.localContentItemId) return [metric, { ...observation, state: 'unavailable', value: null, reason: 'verified_local_content_join_unavailable' }];
       if (sharedAttribution) return [metric, { ...observation, state: 'unavailable', value: null, reason: 'content_attribution_cannot_be_split_between_publications' }];
       if (observation.state !== 'measured') return [metric, { ...observation, value: null }];
       return [metric, observeMetric({ ...observation, publishedAt: publication.publishedAt, windowHours: input.windowHours })];

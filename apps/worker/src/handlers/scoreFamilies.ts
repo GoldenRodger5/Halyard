@@ -62,6 +62,14 @@ export async function scoreFamilyPerformance(
       [windowHours],
     );
 
+    // Derived scores whose source/window has become untrusted must not survive
+    // merely because the new cohort excludes them. Raw evidence is preserved.
+    await ctx.pool.query(
+      `delete from performance_family_scores where window_hours = $1
+        and not (content_item_id = any($2::uuid[]))`,
+      [windowHours, rows.map((row) => row.content_item_id)],
+    );
+
     const byProduct = new Map<string, SnapshotRow[]>();
     for (const row of rows) {
       const cohort = `${row.product_id}|${row.platform}|${row.format}`;
@@ -91,6 +99,7 @@ export async function scoreFamilyPerformance(
       for (const family of METRIC_FAMILIES) {
         const result = results[family];
         if (result.excluded.length > 0) {
+          await ctx.pool.query(`delete from performance_family_scores where window_hours = $1 and family = $2 and content_item_id = any($3::uuid[])`, [windowHours, family, result.excluded]);
           ctx.log('family scoring excluded posts with none of the family metrics', {
             productId,
             family,

@@ -218,3 +218,13 @@ d('untrusted observations and comparable cohorts', () => {
    expect((await scores(video.itemId,'attention',72)).score).toBe(0.5); expect((await scores(carousel.itemId,'attention',72)).score).toBe(0.5);
  });
 });
+
+
+d('derived scores cannot outlive trusted observations', () => {
+ it('removes a formerly computed score when its source is no longer verified',async()=>{
+   const p=await post('brand_a',[{window:72,impressions:100}]);
+   await HANDLERS.score_performance!(job,testContext({pool}));expect(await scores(p.itemId,'attention',72)).toBeDefined();
+   await pool.query(`update post_metrics set metric_reasons='{}' where publication_id=$1`,[p.publicationId]);
+   await HANDLERS.score_performance!(job,testContext({pool}));expect(await scores(p.itemId,'attention',72)).toBeUndefined();
+ });
+});

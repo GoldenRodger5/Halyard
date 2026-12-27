@@ -3,7 +3,7 @@ const query = vi.hoisted(() => vi.fn());
 vi.mock('./db',()=>({query}));
 import { getSocialObservationReport } from './socialObservations.js';
 const publishedAt='2026-12-01T00:00:00Z';
-const row={id:'publication',content_item_id:'content',experiment_id:'experiment',format:'carousel',status:'published',platform_post_id:'public-post',permalink:'https://example.com/post',published_at:publishedAt,outcome:'published',raw_response:{halyardPublishedPost:{id:'provider-published',publishedAt,providerAccountId:'provider-own',platform:'instagram'}},submission_id:'submission',scheduled_at:null,platform:'instagram',account_scope:'account-own',provider_account_id:'provider-own',transport:'unified'};
+const row={id:'publication',content_item_id:'11111111-1111-4111-8111-111111111111',experiment_id:'experiment',format:'carousel',status:'published',platform_post_id:'public-post',permalink:'https://example.com/post',published_at:publishedAt,outcome:'published',raw_response:{halyardPublishedPost:{id:'provider-published',publishedAt,providerAccountId:'provider-own',platform:'instagram'}},submission_id:'submission',scheduled_at:null,platform:'instagram',account_scope:'account-own',provider_account_id:'provider-own',transport:'unified'};
 describe('Numbers per-metric read model',()=>{
  it('keeps zero reach separate from absent destination activation',async()=>{
   query.mockResolvedValueOnce([row]).mockResolvedValueOnce([{publication_id:'publication',impressions:'0',collected_at:'2026-12-02T00:00:00Z',metric_reasons:{_observation:'measured',_retrieved_at:'2026-12-02T00:00:00Z'}}]).mockResolvedValueOnce([]);
