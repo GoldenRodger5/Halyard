@@ -45,5 +45,5 @@ window.slide = (i, g, s) => {
     text(d.useful, x, y1 - 310, w, 86, 42);
     text(d.connection.label, x, y1 - 164, w, 62, 40, { weight: 700 });
     text(d.connection.action, x, y1 - 96, w, 86, 36);
-  } else text('Swipe for the answer →', x, y1 - 110, w, 72, 40);
+  }
 };
