@@ -82,7 +82,7 @@ describe('direct TikTok settlement', () => {
     expect(adapter.fetchDeliveryStatus).toHaveBeenCalledWith('v_pub_url~receipt', expect.objectContaining({ platform: 'tiktok' }));
     expect(callWith(calls, `set status = 'awaiting_manual_publish'`)?.params).toEqual([ITEM]);
     expect(callWith(calls, `set status = 'published'`)).toBeUndefined();
-    expect(callWith(calls, 'platform_post_id = case when')).toBeUndefined();
+    expect(callWith(calls, 'platform_post_id = $5')).toBeUndefined();
     expect(callWith(calls, 'publish_settled_not_public')?.params[0]).toBe(ITEM);
     expect(ctx.enqueued).toEqual([]);
   });
@@ -96,7 +96,7 @@ describe('direct TikTok settlement', () => {
 
     expect(callWith(calls, `set status = 'awaiting_manual_publish'`)?.params).toEqual([ITEM]);
     expect(callWith(calls, `set status = 'published'`)).toBeUndefined();
-    expect(callWith(calls, 'platform_post_id = case when')).toBeUndefined();
+    expect(callWith(calls, 'platform_post_id = $5')).toBeUndefined();
     expect(ctx.enqueued).toEqual([]);
   });
 
@@ -112,12 +112,12 @@ describe('direct TikTok settlement', () => {
 
     await reconcileDeliveryHandler(job(), ctx);
 
-    const stored = callWith(calls, 'platform_post_id = case when');
+    const stored = callWith(calls, 'platform_post_id = $5');
     expect(stored?.params[0]).toBe(PUBLICATION);
     expect(stored?.params[1]).toBe('https://www.tiktok.com/@halyard_test/video/7300000000000000001');
     expect(stored?.params[3]).toBe(true);
     expect(stored?.params[4]).toBe('7300000000000000001');
-    expect(callWith(calls, `set status = 'published'`)?.params).toEqual([ITEM]);
+    expect(callWith(calls, `set status = 'published'`)?.params).toEqual([ITEM, null, true]);
     // One collect_metrics job per measurement window (1, 6, 24, 72 and 168 hours), then the comments pass.
     expect(ctx.enqueued.map((e) => e.kind)).toEqual(['collect_metrics', 'collect_metrics', 'collect_metrics', 'collect_metrics', 'collect_metrics', 'collect_comments']);
     expect(ctx.enqueued.every((e) => e.payload.publicationId === PUBLICATION)).toBe(true);
@@ -130,12 +130,12 @@ describe('direct TikTok settlement', () => {
 
     await reconcileDeliveryHandler(job(), ctx);
 
-    const stored = callWith(calls, 'platform_post_id = case when');
+    const stored = callWith(calls, 'platform_post_id = $5');
     expect(stored?.params[3]).toBe(true);
     expect(stored?.params[4]).toBeNull();
     // The receipt is kept where it belongs: in raw_response, never as a post id.
     expect(stored?.params[2]).toEqual({ receipt: 'v_pub_url~receipt', provider: { status: 'PUBLISH_COMPLETE' } });
-    expect(callWith(calls, `set status = 'published'`)?.params).toEqual([ITEM]);
+    expect(callWith(calls, `set status = 'published'`)?.params).toEqual([ITEM, null, true]);
     expect(ctx.enqueued).toEqual([]);
   });
 });
