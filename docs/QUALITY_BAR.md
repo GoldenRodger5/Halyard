@@ -2,6 +2,12 @@
 
 What Isaac approved, what he sent back, and what a film or post needs before he sees it. The skills say how. This says how good. Newer words from him win: add them here and in the skill.
 
+## December 27 — show the product doing the useful job
+
+Isaac rejected generic ingredient slideshows that do not demonstrate Pantry's value. The short demo needs a relatable opening, real multiple-item selection, actual matched meal and missing-ingredient check, a coherent plan/shop-the-gaps result, a payoff and clear download CTA with real narration. Wordcrag starts with an actual game challenge, readable accumulating rules, suspenseful supported reveal, real recovery where used and a Daily CTA. Prefer existing trailer/demo/gameplay assets; only the owning brand lead fills a verified footage gap. See [the reusable direction and QA rubric](PRODUCT_LED_VERTICAL_QA.md).
+
+Visible product action and supported result are qualification gates for a product demo. Generic trivia, decorative motion, readable cards, technical playback or a high aesthetic score cannot replace them. Native photo stories remain valid when the swipes carry genuine product-specific value; they do not replace a requested narrated walkthrough. Full listening, real native-overlay review and exact rough/final/placement approvals remain distinct. Update the current strategy and rubric, preserve approved appointments, and do not create duplicate productions or another publisher.
+
 ## What he approved
 
 | Work | His words | Where it is |

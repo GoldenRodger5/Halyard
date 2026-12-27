@@ -7,6 +7,8 @@ description: Write and run an audience plan for one app: who it is for, what to 
 
 A plan that would work for another app is not a plan. Start from the app's kit and its mechanic. If there is no kit, use `app-brand` first.
 
+**December 27 — product value and production ownership:** apply `docs/PRODUCT_LED_VERTICAL_QA.md` to the existing brand strategy/rubric. Generic food or ingredient trivia with an unrelated endcard does not qualify as a product demo. Record the visible action/result, first useful action and exact footage gap; reuse the owning lead's assets instead of opening another production or publishing lane. New direction does not approve new placements or changes beyond an exact owner-approved edit. Keep native-photo stories, narrated real-UI demos and short interactive videos distinct in the experiment record.
+
 ## 1. Find out how apps like this grew
 
 Search for three small apps of the same kind and how each found its first real audience. Open the pages. Keep the link for every number. Then look at what this kind of app posts now, and note what they all do the same.

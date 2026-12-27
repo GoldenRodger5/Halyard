@@ -5,6 +5,8 @@ description: Start here to make any video - an animation, a Pip episode, an app 
 
 # Video studio
 
+**December 27 — product-led short demos:** read `docs/PRODUCT_LED_VERTICAL_QA.md` for the controlling Pantry/Wordcrag edit and review contract. Generic ingredient slideshows without visible product action and result do not fulfill a product demo. Reuse existing brand-lead clips and authorized narration first; keep real-UI proof, readable native layouts, complete listening and exact approvals distinct. The brand lead owns production and publishing; shared studio direction creates no duplicate render or slot. This supplements, rather than resets, current campaigns and does not alter canonical Pip direction.
+
 **Pip-specific override, December 26:** read `../pips-adventures/social-first-pivot.md`. Revision 4: original funny adult food/relationship comedy that promotes RecipeFix by integrating exactly one verified actionable cooking fact or fix per episode. 18–30s fast-comedy test; food-photographic cinematic styleframes, real character motion proof and voice approval prior to any full render/queue. Do not confuse Product UI Director art-directing/critique with video animation or repeat rejected methods.
 
 One way in for every kind of video. It decides which method to use, says what "done" means, and holds the checks. The method itself is in the skill it sends you to.

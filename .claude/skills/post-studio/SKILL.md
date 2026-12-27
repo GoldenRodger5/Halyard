@@ -5,6 +5,8 @@ description: Make still posts for any app or show - carousels, photo posts, sing
 
 # Post studio
 
+**December 27 — product-led photo stories:** native photos remain a first-class format, but generic ingredient cards without demonstrated product value fail the Pantry product-demo brief. Each swipe advances a useful decision, real result or product-specific story; an appended app endcard cannot supply missing proof. Read `docs/PRODUCT_LED_VERTICAL_QA.md` and reuse the brand lead's existing sources. Showing the real app early is valid when it carries the mechanic, rather than a logo-only introduction. A photo story does not substitute for the specifically requested narrated real-UI video or acquire publication approval.
+
 A still post gets the same care as a film: one idea, a look of its own, checks, and a stranger's eyes before the owner's.
 
 ## 1. What to make
