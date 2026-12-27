@@ -12,7 +12,24 @@ function Measurements({ cohort, hours }: { cohort: SocialReport['cohorts'][numbe
   return (
     <Sheet>
       <Label>{cohort.platform} · {cohort.format} · {hours}h ±1h</Label>
-      <div className="overflow-x-auto">
+      <div className="space-y-3 md:hidden">
+        {Object.entries(cohort.families).flatMap(([family, metrics]) =>
+          Object.entries(metrics).map(([metric, summary]) => (
+            <section key={metric} aria-label={`${label(metric)} evidence`} className="rounded-md border border-rule2 p-3">
+              <p className="text-xs text-quiet">{label(family)}</p>
+              <h3 className="font-semibold">{label(metric)}</h3>
+              <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
+                <div className="col-span-2"><dt>Measured sum</dt><dd className="font-data text-xl">{summary.value === null ? '—' : summary.value.toLocaleString()}</dd></div>
+                <div><dt>Coverage</dt><dd className="font-data text-base">{summary.measured}/{summary.total}</dd></div>
+                <div><dt>Missing</dt><dd className="font-data">{summary.coverage.missing}</dd></div>
+                <div><dt>Unavailable</dt><dd className="font-data">{summary.coverage.unavailable}</dd></div>
+                <div><dt>Stale</dt><dd className="font-data">{summary.coverage.stale}</dd></div>
+              </dl>
+            </section>
+          )),
+        )}
+      </div>
+      <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[650px] text-sm">
           <thead>
             <tr>
@@ -59,10 +76,10 @@ export default async function Numbers({ searchParams }: { searchParams: Promise<
         <Label>Observation window</Label>
         <nav aria-label="Report brand and age" className="flex flex-wrap gap-3">
           {brands.map((b) => (
-            <Link key={b.id} href={`/numbers?brand=${encodeURIComponent(b.id)}&window=${hours}`} aria-current={brand === b.id ? 'page' : undefined} className="underline">{b.name}</Link>
+            <Link key={b.id} href={`/numbers?brand=${encodeURIComponent(b.id)}&window=${hours}`} aria-current={brand === b.id ? 'page' : undefined} className={`rounded border px-2 py-1 ${brand === b.id ? 'border-current font-semibold' : 'border-transparent underline'}`}>{b.name}</Link>
           ))}
           {[24, 72, 168].map((w) => (
-            <Link key={w} href={`/numbers?brand=${encodeURIComponent(brand ?? '')}&window=${w}`} aria-current={hours === w ? 'page' : undefined} className="underline">{w === 168 ? '7 days' : `${w} hours`}</Link>
+            <Link key={w} href={`/numbers?brand=${encodeURIComponent(brand ?? '')}&window=${w}`} aria-current={hours === w ? 'page' : undefined} className={`rounded border px-2 py-1 ${hours === w ? 'border-current font-semibold' : 'border-transparent underline'}`}>{w === 168 ? '7 days' : `${w} hours`}</Link>
           ))}
         </nav>
       </Sheet>
