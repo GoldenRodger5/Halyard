@@ -467,3 +467,24 @@ d('Numbers reads the real existing schema and source-bound snapshots', () => {
    expect(report.publications).toEqual([]);expect(report.cohorts).toEqual([]);
  });
 });
+
+
+d('a legacy guessed unified publication age cannot become measured', () => {
+ it.each([
+   ['missing proof', null],
+   ['foreign account', { providerAccountId: 'foreign-provider' }],
+   ['foreign platform', { platform: 'tiktok' }],
+   ['mismatched source time', { publishedAt: '2026-12-02T00:00:00Z' }],
+ ])('retains the raw readback but holds %s age as unavailable',async (_label, mismatch) => {
+   const pub=await publicationOn(unifiedAccountId,'instagram','unverified-age');
+   const proof={id:'published-unverified-age',providerAccountId:'prov-1',platform:'instagram',publishedAt:FIXTURE_PUBLISHED.toISOString()};
+   await pool.query('update publications set raw_response=$2 where id=$1',[pub,mismatch===null?{}:{halyardPublishedPost:{...proof,...mismatch}}]);
+   scriptProvider(url=>url.includes('/posts?')?json({items:[{id:'resolved-own-publication',platform:'instagram',postTime:FIXTURE_PUBLISHED.toISOString(),account:{id:'prov-1'},state:{type:'published',postUrl:'https://instagram.com/p/actual123'}}]}):json({metrics:{impressionsCount:'11'},lastFetchedAt:'2026-12-02T00:00:00Z',history:[]}));
+   await HANDLERS.collect_metrics!(jobFor(pub,24),testContext({pool}));
+   const {rows}=await pool.query('select impressions,metric_reasons,raw from post_metrics where publication_id=$1',[pub]);
+   expect(rows[0].impressions).toBe(11);expect(rows[0].raw.metrics.impressionsCount).toBe('11');
+   expect(rows[0].metric_reasons._observation).toBe('unavailable');
+   expect(rows[0].metric_reasons._observation_reason).toBe('publication_time_not_source_verified');
+   expect(rows[0].metric_reasons._publication_time_provenance).toBe('unverified');
+ });
+});

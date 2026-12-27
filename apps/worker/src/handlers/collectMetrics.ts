@@ -44,6 +44,7 @@ interface PublicationRow {
   outcome: string | null;
   submission_id: string | null;
   provider_published_post_id: string | null;
+  source_published_at: string | null;
   transport: 'direct' | 'unified';
   provider_account_id: string | null;
   handle: string;
@@ -106,6 +107,7 @@ export const collectMetricsHandler: JobHandler = async (job, ctx) => {
             -- The typed column; a row written before it falls back to the legacy raw_response field.
             coalesce(p.outcome, p.raw_response->>'outcome') as outcome, p.submission_id,
             case when p.raw_response->'halyardPublishedPost'->>'providerAccountId' = sa.provider_account_id and p.raw_response->'halyardPublishedPost'->>'platform' = sa.platform then p.raw_response->'halyardPublishedPost'->>'id' else null end as provider_published_post_id,
+            p.raw_response->'halyardPublishedPost'->>'publishedAt' as source_published_at,
             sa.transport, sa.provider_account_id, sa.handle
        from publications p
        join social_accounts sa on sa.id = p.account_id
@@ -192,13 +194,17 @@ export const collectMetricsHandler: JobHandler = async (job, ctx) => {
     return;
   }
 
+  const publicationTimeVerified = publication.transport !== 'unified' || Boolean(
+    publication.provider_published_post_id && validInstant(publication.source_published_at) && publishedAt &&
+    Date.parse(publication.source_published_at) === Date.parse(publishedAt),
+  );
   let snapshot: MetricSnapshot;
   try {
     // Direct adapters use the public platform post ID. The unified adapter separately needs an
     // account-bound provider published-post ID, or resolves the exact account/permalink readback.
     // A submission receipt is never an analytics identity; unresolved identity is unavailable, not zero.
     const analyticsId = publication.platform_post_id;
-    const observationTarget = publishedAt
+    const observationTarget = publishedAt && publicationTimeVerified
       ? new Date(Date.parse(publishedAt) + windowHours * 3_600_000).toISOString() : undefined;
     snapshot = await adapter.collectMetrics({ platformPostId: analyticsId, observationTarget,
       permalink: publication.permalink,
@@ -218,9 +224,10 @@ export const collectMetricsHandler: JobHandler = async (job, ctx) => {
   // Direct adapters query the live platform now. Unified analytics are a cached source:
   // downloading them now must never relabel yesterday's provider snapshot as today's.
   const observedAt = snapshot.observedAt ?? (publication.transport === 'direct' ? retrievedAt : undefined);
-  const comparable = Boolean(observedAt && publishedAt && inObservationWindow(publishedAt, windowHours, observedAt) && Date.parse(observedAt) <= Date.parse(retrievedAt) + 60_000);
-  reasons._observation = observedAt && validInstant(observedAt) ? (comparable ? 'measured' : 'stale') : 'unavailable';
-  reasons._observation_reason = observedAt ? (comparable ? 'within_declared_window' : 'outside_comparable_observation_window') : 'source_observation_time_unknown';
+  const comparable = Boolean(publicationTimeVerified && observedAt && publishedAt && inObservationWindow(publishedAt, windowHours, observedAt) && Date.parse(observedAt) <= Date.parse(retrievedAt) + 60_000);
+  reasons._publication_time_provenance = publicationTimeVerified ? 'verified' : 'unverified';
+  reasons._observation = !publicationTimeVerified ? 'unavailable' : observedAt && validInstant(observedAt) ? (comparable ? 'measured' : 'stale') : 'unavailable';
+  reasons._observation_reason = !publicationTimeVerified ? 'publication_time_not_source_verified' : observedAt ? (comparable ? 'within_declared_window' : 'outside_comparable_observation_window') : 'source_observation_time_unknown';
   reasons._observed_at = observedAt ?? '';
   reasons._retrieved_at = retrievedAt;
   reasons._time_basis = publication.transport === 'direct' && !snapshot.observedAt ? 'direct_live_query' : 'provider_timestamp';
