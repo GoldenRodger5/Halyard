@@ -194,9 +194,9 @@ export const collectMetricsHandler: JobHandler = async (job, ctx) => {
 
   let snapshot: MetricSnapshot;
   try {
-    // The unified provider keys analytics on its own submission id when it issued one; a post that was
-    // reconciled by hand has none, and its real post id is used (which the provider may refuse: recorded
-    // unavailable below, never zero).
+    // Direct adapters use the public platform post ID. The unified adapter separately needs an
+    // account-bound provider published-post ID, or resolves the exact account/permalink readback.
+    // A submission receipt is never an analytics identity; unresolved identity is unavailable, not zero.
     const analyticsId = publication.platform_post_id;
     const observationTarget = publishedAt
       ? new Date(Date.parse(publishedAt) + windowHours * 3_600_000).toISOString() : undefined;
