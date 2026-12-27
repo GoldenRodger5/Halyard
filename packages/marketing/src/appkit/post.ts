@@ -1,5 +1,5 @@
 import { checkTwoSlide, type TwoSlideContent } from './twoSlide.js';
-import { checkExperiment, type SocialExperiment } from '@halyard/core';
+import { checkExperiment, experimentPublicationHolds, type SocialExperiment } from '@halyard/core';
 /**
  * A still post for every place it goes: a carousel, one picture, or only words.
  *
@@ -8,6 +8,7 @@ import { checkExperiment, type SocialExperiment } from '@halyard/core';
  * each place's own shape, never stretched or cropped, and every word on it is
  * measured where it lands. `checkPost` then says what a phone would do to it.
  */
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -261,6 +262,24 @@ export async function makePost(file: string, outDir: string, only?: Place[]): Pr
     const mine: Look = { id: post.id, app: kit?.id ?? null, ...(await measure(files.filter((f) => path.basename(path.dirname(f)) === show))) };
     writeFileSync(path.join(outDir, 'look.json'), JSON.stringify(mine, (_k, v: unknown) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v)));
     findings.push(...checkLook(mine, kit ? await closestApps(path.resolve(here, post.kit!), mine.colours) : [], madeBefore(outDir)));
+  }
+  if (post.experiment) {
+    // This local evidence is a review request, never a signer or approval grant.
+    const media = files.map(file => { const bytes = readFileSync(file); return { file, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') }; });
+    const holds = experimentPublicationHolds(post.experiment, media.map(file => file.sha256));
+    const artifact = path.join(outDir, 'experiment-review.json');
+    writeFileSync(artifact, JSON.stringify({
+      schema: 'halyard-experiment-review/1', experimentId: post.experiment.id,
+      sourceSha256: createHash('sha256').update(readFileSync(file)).digest('hex'), media,
+      status: 'existing_signed_production_review_required', publicationApproved: false,
+      experimentHolds: holds, authority: {
+        existingContract: 'GeneratedProductionReview + ProductionReview + exact owner publication consent',
+        requiredStages: ['concept', 'storyboard', 'rendered_scene', 'final_media'],
+        finalScope: 'complete_static_or_text',
+        note: 'Import these exact ordered files into the existing draft review workflow. Its server-generated binding, authenticated review signature and separate exact owner consent remain required. This artifact cannot grant publication approval.',
+      },
+    }, null, 2) + '\n');
+    findings.push({ level: 'WARN', what: 'experiment.publication-review', says: `${artifact}: ${holds.length} experiment holds; existing signed four-stage review and exact owner publication consent remain required` });
   }
   const fresh = spawnSync('python3', [path.resolve(HERE, '../../trends.py')], { encoding: 'utf8' });
   findings.unshift({ level: fresh.status === 0 ? 'pass' : 'WARN', what: 'idea.trends', says: fresh.status === 0 ? 'the trend report is fresh' : 'the trend report is missing or old. Use the trend-scout skill first' });

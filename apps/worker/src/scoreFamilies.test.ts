@@ -102,7 +102,10 @@ d('family scores are computed per product, per window, per family', () => {
     const a2 = await post('brand_a', [{ window: 72, impressions: 3000 }]);
     const b1 = await post('brand_b', [{ window: 72, impressions: 10000 }]);
 
+    const appointments = (await pool.query('select id,eligible_for_repost_at,scheduled_at from content_items order by id')).rows;
     await HANDLERS.score_performance!(job, testContext({ pool }));
+    expect((await pool.query('select id,eligible_for_repost_at,scheduled_at from content_items order by id')).rows).toEqual(appointments);
+    expect((await pool.query('select * from performance_scores')).rows).toEqual([]);
 
     // Two posts: 1,000 ranks 0.25, 3,000 ranks 0.75. Brand B has one post, so 0.5.
     // Pooled, the three would score 0.1667 / 0.5 / 0.8333.

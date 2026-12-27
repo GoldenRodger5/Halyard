@@ -60,6 +60,7 @@ export async function scoreFamilyPerformance(
           and p.published_at is not null
           and abs(extract(epoch from (m.collected_at - p.published_at)) / 3600 - $1) <= 1
           and m.collected_at <= now() + interval '1 minute'
+          and (m.purge_after is null or m.purge_after >= now())
           and (sa.transport = 'direct' or (sa.transport = 'unified'
                and p.raw_response->'halyardPublishedPost'->>'id' is not null
                and p.raw_response->'halyardPublishedPost'->>'providerAccountId' = sa.provider_account_id
