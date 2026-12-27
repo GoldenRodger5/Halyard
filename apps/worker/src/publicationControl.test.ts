@@ -136,7 +136,8 @@ d('A: operator reconciliation of an unknown outcome', () => {
     expect(result.next).toMatchObject({ needsReconciliation: false, outcome: 'published', platformPostId: '1850000000000000001', itemStatus: 'published' });
     const row = await publicationRow(publicationId);
     expect(row).toMatchObject({ outcome: 'published', permalink: 'https://x.com/brand/status/1850000000000000001' });
-    expect(row.published_at).not.toBeNull();
+    expect(row.published_at).toBeNull(); // A verified permalink does not establish publication age.
+    expect(result.metrics).toMatchObject({ enqueued: false, reasons: ['publication_time_not_verified'] });
     expect(row.raw_response.idempotencyKey).toMatch(/^halyard:publish:/); // the claim's own record survives
     expect((await pool.query('select count(*)::int as n from publications where content_item_id = $1', [itemId])).rows[0].n).toBe(1);
     const [audit] = await auditFor(itemId, 'publication_reconciled');
