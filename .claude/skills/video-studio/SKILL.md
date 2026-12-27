@@ -5,6 +5,10 @@ description: Start here to make any video - an animation, a Pip episode, an app 
 
 # Video studio
 
+**Latest owner override (Dec 26):** Pip must return to the actual posted original 2D episodes and original Chatterbox cast performances. No R14, generic restaging, Qwen recast or automatic redesign. Read [original-style reset](../pips-adventures/studio/original-style-reset.md) and the current contract before work. Writing-first adult comedy, one fact, original episode-specific blocking.
+
+**Current Pip-specific studio v2 (December 26):** follow [the original-style, story-first contract](../pips-adventures/studio/studio_contract.md), including actual voice/owner review and exact export evidence. Do not follow the older revision-4 style/duration assumptions below for Pip. For other formats reference [the creative tool audit](../pips-adventures/studio/creative_tool_audit.md); start with existing Remotion/Three/Blender. New engines are isolated trials, not default dependencies.
+
 **Pip-specific override, December 26:** read `../pips-adventures/social-first-pivot.md`. Revision 4: original funny adult food/relationship comedy that promotes RecipeFix by integrating exactly one verified actionable cooking fact or fix per episode. 18–30s fast-comedy test; food-photographic cinematic styleframes, real character motion proof and voice approval prior to any full render/queue. Do not confuse Product UI Director art-directing/critique with video animation or repeat rejected methods.
 
 One way in for every kind of video. It decides which method to use, says what "done" means, and holds the checks. The method itself is in the skill it sends you to.

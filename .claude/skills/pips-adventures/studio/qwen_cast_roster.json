@@ -1,0 +1,315 @@
+{
+  "schema": 1,
+  "reference_text": "I thought we were leaving at seven, so I made sure everything was ready. Then I looked at the clock and realized we had an hour.",
+  "test_lines": [
+    "Okay, give me a second. I know exactly what happened.",
+    "Wait. You told them that?",
+    "Can we talk about this for a minute?"
+  ],
+  "silent": [
+    "hand"
+  ],
+  "cast": [
+    {
+      "id": "pip",
+      "name": "Pip",
+      "priority": "primary",
+      "design": "Young adult, bright natural mid-to-upper masculine register, quick, earnest with anxious catches; not babyish.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno",
+      "priority": "primary",
+      "design": "Young adult masculine British, breathless quick anxious; clearly distinct from Pip.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "priority": "primary",
+      "design": "Adult woman late twenties/early thirties, dry husky grounded, crisp and controlled, vulnerable under sarcasm; use Version A Pearl as comparison.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "milk",
+      "name": "Milk",
+      "priority": "primary",
+      "design": "Mature woman, warm lower register, calm and dry, natural speech.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "sal",
+      "name": "Sal",
+      "priority": "primary",
+      "design": "Cheerful adult masculine, loud gregarious party guest, clear, not villainous growl.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "onion",
+      "name": "Onion",
+      "priority": "primary",
+      "design": "Adult masculine British, smooth, understated and emotionally guarded.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "garlic",
+      "name": "Garlic",
+      "priority": "primary",
+      "design": "Adult masculine British, soft, warm and impulsive, lighter timbre than Onion.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "sack",
+      "name": "Flour",
+      "priority": "primary",
+      "design": "Adult masculine big resonant wounded coworker, emotionally expressive but not booming on every line.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "rock",
+      "name": "Avocado",
+      "priority": "primary",
+      "design": "Adult man relaxed mid-low conversational, light easy voice, same recognizable resonance under defensive then vulnerable delivery. Version A is preferred benchmark.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "banana",
+      "name": "Banana",
+      "priority": "primary",
+      "design": "Adult masculine easy-going dry midrange tenor distinct from Avocado, relaxed timing.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "bourbon",
+      "name": "Bourbon",
+      "priority": "guest",
+      "design": "Original fictional adult character. Low, smooth. Bottle with a moustache.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "nog",
+      "name": "Eggnog",
+      "priority": "guest",
+      "design": "Original fictional adult character. Breezy. Yellow carton, sunglasses, feather boa.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "butter",
+      "name": "Butter",
+      "priority": "guest",
+      "design": "Original fictional adult character. Slow. A stick on a dish, always melting.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "cake",
+      "name": "Fruitcake",
+      "priority": "guest",
+      "design": "Original fictional adult character. Old, British, tired. Iced cake in a vampire cape.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "turkey",
+      "name": "Turkey",
+      "priority": "guest",
+      "design": "Original fictional adult character. Smooth. Roast turkey who wants to be dangerous.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "nugget",
+      "name": "Chicken",
+      "priority": "guest",
+      "design": "Original fictional adult character. Small. A drumstick. One word: \"Hey.\". Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "plate",
+      "name": "Second Plate",
+      "priority": "guest",
+      "design": "Original fictional adult character. Warm, British. A loaded dinner plate.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "wine",
+      "name": "Wine",
+      "priority": "guest",
+      "design": "Original fictional adult character. Smooth. A bottle of red.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "sauce",
+      "name": "Applesauce",
+      "priority": "guest",
+      "design": "Original fictional adult character. Tired, dry. Jar with a red lid, tired eyes.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "pasta",
+      "name": "Spaghetti",
+      "priority": "guest",
+      "design": "Original fictional adult character. Cool, noncommittal. A bundle of spaghetti who avoids commitment.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "tomato",
+      "name": "Sauce",
+      "priority": "guest",
+      "design": "Original fictional adult character. Warm, hurt. Tomato sauce with a broken heart. She.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "corn",
+      "name": "Popcorn",
+      "priority": "guest",
+      "design": "Original fictional adult character. British, showbiz. A kernel who does this for a living.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "coffee",
+      "name": "Coffee",
+      "priority": "guest",
+      "design": "Original fictional adult character. Smooth, tired. A mug with steam for hair.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "gus",
+      "name": "Gus",
+      "priority": "guest",
+      "design": "Original fictional adult character. British gentleman. Old speckled egg, white moustache.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "peach",
+      "name": "Peach",
+      "priority": "guest",
+      "design": "Original fictional adult character. British. Peach who aged ten years in a second.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "chili",
+      "name": "Chili",
+      "priority": "guest",
+      "design": "Original fictional adult character. Low, pleased with himself. Red pepper, little flower.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "water",
+      "name": "Water",
+      "priority": "guest",
+      "design": "Original fictional adult character. Bright, useless. Glass with a striped straw.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "shishito",
+      "name": "Shishito",
+      "priority": "guest",
+      "design": "Original fictional adult character. Chill, nine times out of ten. Green pepper in headphones.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "pizza",
+      "name": "Pizza",
+      "priority": "guest",
+      "design": "Original fictional adult character. Hungover. A slice in a party hat.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "staph",
+      "name": "Staph",
+      "priority": "guest",
+      "design": "Original fictional adult character. Flat, smooth. Purple germ with a name tag.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "slice",
+      "name": "The good slice",
+      "priority": "guest",
+      "design": "Original fictional adult character. Smug. The slice that went home at eleven.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "yank",
+      "name": "Hank",
+      "priority": "guest",
+      "design": "Original fictional adult character. Loud American. White egg, stars and stripes cap.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "brit",
+      "name": "Nigel",
+      "priority": "guest",
+      "design": "Original fictional adult character. British, polite. Cream egg, bowler hat, monocle.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "bread",
+      "name": "Bread",
+      "priority": "guest",
+      "design": "Original fictional adult character. Vain. A slice in a towel turban.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "oldloaf",
+      "name": "Old Loaf",
+      "priority": "guest",
+      "design": "Original fictional adult character. Ancient. Green, bearded.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "steak",
+      "name": "Steak",
+      "priority": "guest",
+      "design": "Original fictional adult character. British, sweating. Raw steak, very nervous.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "burnt",
+      "name": "Well Done",
+      "priority": "guest",
+      "design": "Original fictional adult character. Very low. A black steak.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "cheddar",
+      "name": "Cheddar",
+      "priority": "guest",
+      "design": "Original fictional adult character. Worried. Orange block with one spot.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "brie",
+      "name": "Brie",
+      "priority": "guest",
+      "design": "Original fictional adult character. Grand, British. Sunglasses, red beads.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "bluecheese",
+      "name": "Blue Cheese",
+      "priority": "guest",
+      "design": "Original fictional adult character. Friendly. Covered in spots and proud.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "salt",
+      "name": "Salt",
+      "priority": "guest",
+      "design": "Original fictional adult character. Sorry for herself. A pile of salt.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "potato",
+      "name": "Potato",
+      "priority": "guest",
+      "design": "Original fictional adult character. Wise, no use. Potato who feels everything.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    },
+    {
+      "id": "pot",
+      "name": "The Big Pot",
+      "priority": "guest",
+      "design": "Original fictional adult character. Big, proud, slow. Red enamel stock pot, steaming, soup to the brim.. Natural conversational English, distinctive stable timbre, not a real-person imitation. Keep the same identity across emotional shifts.",
+      "baseline": "canonical authorized recording if available; otherwise audition marked baseline missing"
+    }
+  ]
+}

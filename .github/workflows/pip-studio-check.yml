@@ -1,0 +1,28 @@
+name: Pip studio review ledger
+on:
+  push:
+    paths:
+      - '.claude/skills/pips-adventures/studio/**'
+      - '.github/workflows/pip-studio-check.yml'
+  pull_request:
+    paths:
+      - '.claude/skills/pips-adventures/studio/**'
+      - '.github/workflows/pip-studio-check.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .claude/skills/pips-adventures/studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m unittest test_studio.py test_batch_slate.py
+      - run: node --test motion_primitives.test.mjs

@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "episode_id": "NEW",
+  "version": 1,
+  "title": "TBD",
+  "stage": "pitch",
+  "premise": "TBD",
+  "share_trigger": "TBD",
+  "arc": "TBD",
+  "duration_target_s": [
+    45,
+    65
+  ],
+  "planned_duration_s": 55.42,
+  "fact": {
+    "statement": "TBD",
+    "source": "TBD",
+    "verified_on": null
+  },
+  "beats": [],
+  "script": [],
+  "cast": {},
+  "shots": [],
+  "gates": {
+    "script_review": "pending",
+    "fact_review": "pending",
+    "visual_review": "pending",
+    "technical_qc": "pending",
+    "human_voice_review": "pending",
+    "owner_approval": "pending",
+    "cast_lock": "pending",
+    "identity_review": "pending"
+  },
+  "analytics": {
+    "state": "not_published",
+    "metrics": null,
+    "measure_after_hours": [
+      24,
+      72
+    ],
+    "hypothesis": "TBD"
+  },
+  "caption": "TBD",
+  "queue": "unchanged",
+  "voice_lock": {
+    "status": "pending",
+    "provider": null,
+    "model": null,
+    "actors": {},
+    "owner_audition": null,
+    "reference_hashes": {},
+    "emotional_range_check": "pending"
+  }
+}
