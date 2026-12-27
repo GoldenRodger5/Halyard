@@ -48,3 +48,9 @@ The existing `halyard-social-report/1` exchange is a local snapshot contract, no
 Retain source-linked audience/research gaps, human full listening, independent current-byte final-film review, native overlay/account acceptance and exact media/placement approvals. Existing appointments and published history remain intact. No public content changes follow from this checkpoint. Storage floors remain30GiB internal/50GiB T9 with the existing preflight/job wrappers; no bypass, new model install or automatic media deletion.
 
 On resume: refresh shared bridge and actual Git/provider state, read top STATUS and skills, confirm existing owners, then address the first missing whole-recipe evidence/story gate. Do not restart a general audit or launch another batch of arithmetic variants.
+
+## Verified remote consolidation and preserved follow-on branch
+
+The qualified social workflow and December26 continuation snapshot were pushed as `9095d0198033c23fc9a7eb234c333c711ace5a47` and merged to staging through PR184 at `d2b66fef2e535002bf1325fd255b502a8e6247cd`. Remote ancestry and exact content readback passed; production main stayed `d750421d`. The local task worktree was clean afterward.
+
+PR183 is still OPEN at `db4cbc64329a6b94b8d5db2e87a5f29c12a5f993`: it contains later follow-on creative-lab/batch-slate/HyperFrames package-lock and rollout-documentation changes beyond the December26 continuation snapshot. Those changes were not included in this bounded tested consolidation. Its branch/PR and other active worktrees are preserved, not deleted or falsely marked merged. On a future authorized consolidation, review that exact diff and its current tests/owner context before joining it; do not install its experimental dependencies by inference. PR177 is also unrelated preserved work, not part of this chat's qualified merge.
