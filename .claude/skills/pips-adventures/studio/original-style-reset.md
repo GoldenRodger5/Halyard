@@ -21,3 +21,11 @@ Nine original films Dec 27–Jan 2 and five vacant slots. Proposed second episod
 3. Author new episode-specific staging with the original rig/props/fonts, preserve style; block before final sound.
 4. Recover/use original Chatterbox references and documented model/settings. Isolated T9 lab, Python 3.11, chatterbox-tts 0.1.7, torch 2.6.0, pinned model revision 5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18; exact original fictional references, no creator cloning. Record actual takes, ASR, human listening, actor identity/mix and natural alternating beat. No blocked-dialogue workaround.
 5. Independent exact-export review and Isaac decision. Preserve original actual posted film quality; don't claim competitive quality based on structural tests alone. Two/day goal after approval, not a deadline that overrides quality.
+
+## Full source review / release gate
+
+- Restore recognizable acting poses, episode-specific props, close-ups, physical action, and held-object contact; avoid covering a speaking mouth with a held phone or prop. Verify props do not overlap actors' feet. Keep factual contrast labels high-contrast and on screen long enough to read.
+- When only scheduled metadata and source assets are accessible, render a clearly labeled silent source preview using the original dialogue/mouth envelopes/caption timing. Do not equate it with the published audio/video master. Verify duration against scheduler metadata and inspect cuts; do not bypass platform media access boundaries.
+- For food safety, distinguish quality/spoilage clues from evidence of safety. Neither smell nor flotation alone establishes safety; official storage and handling rules must support advice. Flag and correct existing problematic lines before approving masters.
+- Retain original visual identity and original fictional voice references. New 30–45s experiments and original 55–65s stories are competing tests, not hard mandates. Compare same-age retention, average watch time relative to duration, completion, shares and follows per 1,000 views. Do not interpret posting hours or hashtags as a guarantee of reach.
+- Blind-review the exact rendered film; fix staging defects in a new render, validate assets and decode, and report ASR/voice listening separately. Release remains owner-gated.
