@@ -5,7 +5,17 @@ description: Plan, write, draw, voice, check and package an episode of Pip's Adv
 
 # Pip's Adventures
 
-An egg wants to be the chef in a kitchen where eggs get eaten. As of December 26, 2026, pilot a social-first adult workplace/relationship sitcom: 18–30 seconds as the current fast-comedy test, expressive, cinematic animation; test 2D versus 3D rather than assuming the winner. **Read [social-first-pivot.md](social-first-pivot.md), including Revision 4, before every new or revised episode.** The old 70-second bold cartoon is historical, not the required style. Isaac reviews each replacement before queueing. **Revision 5:** owner liked the cinematic motion proof but wants no further Higgsfield credits. Read [AI-assisted Blender pipeline](ai-assisted-blender.md) for the reference-led reusable 3D asset, rigging and filmed performance plan. Image-projected animatics test pacing only; do not mistake them for fully rigged animation.
+An egg wants to be the chef in a kitchen where eggs get eaten. The current production direction is the original bold 2D cartoon and established cast, with adult workplace/relationship stories, expressive physical acting and one useful, verified food fix. Historical dimensional pilots below are optional research, not a reset of the selected look. Isaac reviews exact full cuts before queueing; no new spending or publication is implied.
+
+## December 27 — approved performance, natural writing and actual continuity
+
+Isaac approved the current three motion/voice proofs and asked that the full episodes earn their comedy and drama through believable adult issues and the existing characters. That approval covers those selected performances, not every voice, new full-film bytes or publication. Keep the approved actors, references and visual method; review new full mixes for delivery and identity continuity.
+
+- Start with what each character wants from the other, what is inconvenient or vulnerable, and a concrete kitchen job. Let a plain reply, an interruption, a held look or a small action carry a beat. Cut a line that exists only to land a clever joke; avoid slogan exchanges, forced puns and a punchline after every setup.
+- Keep Pip's chef ambition legible through work, competence, risk and consequences. Onion is the ex, Bruno the anxious loyal carton friend, and Flour the overlooked coworker who wants to be asked how he is. Do not replace them with generic joke-delivery roles or spend later-season emotional payoffs early.
+- Make the sourced food fix change what somebody does and how the conflict ends. Show it happening. A fact card appended to a teaser does not establish that a full story or character arc was demonstrated.
+- Read `series.json`, the accepted examples and the actual queued media before writing. Distinguish intended canon, a full local episode, a shorter queued teaser and actual publication state. Filename numbers and old ledger statuses are not proof of episode identity or what the audience has seen. Avoid reusing the same premise, fact, catchphrase or payoff; a deliberate format comparison must be labelled and remain unassigned until approved.
+- Record exact proof approvals and media hashes privately. New full cuts, companions and revised placements still need their own review. Preserve already-approved appointments and all published history.
 
 | File here | What it's for |
 | --- | --- |
@@ -29,7 +39,7 @@ Films are in `packages/marketing`: pictures in `flat/pip/`, words and sound in `
 - What is the one actionable cooking fact or fix, and why is it true? Open the source now and quote it in `facts/pip-NAME.md`. It must spark or resolve the twist in every new RecipeFix episode; show it.
 - Where does it leave Pip: nearer to being the chef, or further away?
 - What sad or vain thing does the guest want? The guest carries the middle.
-- Two double meanings, each true both ways.
+- Identify the food/social double meanings already true of this situation. Do not add artificial joke lines merely to fill the prompt; the meanings belong to the conflict and behavior.
 - Whose story moves, besides Pip's? At most one step for one of them, from `arcs` in `series.json`. Many episodes move nobody.
 - What does it end on? That is tomorrow's first line.
 - Does the plan make sense in its own calendar? (The dinner is ten days away, so why cook tonight?)
