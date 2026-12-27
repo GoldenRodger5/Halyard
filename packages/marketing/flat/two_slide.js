@@ -25,13 +25,15 @@ window.slide = (i, g, s) => {
   } else if (d.material === 'paper') {
     g.strokeStyle = '#b9ad9a'; g.lineWidth = 2;
     for (let row = y + 264; row < y1 - 350; row += 76) { g.beginPath(); g.moveTo(x, row); g.lineTo(x1, row); g.stroke(); }
-  } else {
-    g.fillStyle = '#243b35';
-    for (let col = 0; col < 7; col++) g.fillRect(x + col * w / 7, y + 222, w / 7 - 8, 9);
   }
   const text = (words, xx, yy, ww, hh, size, opts = {}) => type(g, words, { x: xx, y: yy, w: ww, h: hh, size, min: 34, font: window.POST.name ? 'KitText' : 'Arial', color: fg, ...opts });
   text(`${d.series}  ${i + 1}/2`, x, y, w, 66, 36, { weight: 600 });
-  text(i ? d.reveal : d.hook, x + 12, y + 92, w - 24, 170, 76, { font: window.POST.name ? 'KitDisplay' : 'Georgia', weight: 600 });
+  const headingBottom = text(i ? d.reveal : d.hook, x + 12, y + 92, w - 24, 170, 76, { font: window.POST.name ? 'KitDisplay' : 'Georgia', weight: 600 });
+  if (dark) {
+    // Wrapped headlines own their full measured height; decoration sits below.
+    g.fillStyle = '#243b35';
+    for (let col = 0; col < 7; col++) g.fillRect(x + col * w / 7, Math.max(y + 222, headingBottom + 16), w / 7 - 8, 9);
+  }
   const lines = i ? d.visual.answer : d.visual.prompt;
   const top = y + 340, span = h - 640, row = Math.min(130, span / lines.length);
   lines.forEach((line, n) => {
