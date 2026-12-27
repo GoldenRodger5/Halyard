@@ -71,7 +71,7 @@ export function checkExperiment(experiment: SocialExperiment, now: string, expec
 
 export function experimentPublicationHolds(experiment: SocialExperiment, actualMediaSha256: readonly string[]): string[] {
   const holds: string[] = [];
-  const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && [...a].sort().every((hash, i) => hash === [...b].sort()[i]);
+  const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((hash, i) => hash === b[i]);
   if (!actualMediaSha256.length || actualMediaSha256.some((hash) => !/^[a-f0-9]{64}$/.test(hash))) holds.push('actual final media hashes required');
   if (!same(experiment.review.finalMediaSha256, actualMediaSha256)) holds.push('declared final media hashes do not match current bytes');
   if (!same(experiment.review.reviewedMediaSha256, actualMediaSha256)) holds.push('human review is missing or stale for current bytes');

@@ -205,6 +205,19 @@ d('acquisition reads sessions attributed to the post, as of the window', () => {
 
 
 d('untrusted observations and comparable cohorts', () => {
+ it('keeps a verified measured zero and excludes expired retained evidence without changing appointments', async () => {
+   const zero = await post('brand_a', [{window:24,impressions:0}]);
+   const expired = await post('brand_a', [{window:24,impressions:900000}]);
+   await pool.query(`update post_metrics set purge_after=now()-interval '1 minute' where publication_id=$1`,[expired.publicationId]);
+   const appointments = (await pool.query('select id,eligible_for_repost_at,scheduled_at from content_items order by id')).rows;
+   await HANDLERS.score_performance!(job,testContext({pool}));
+   expect((await scores(zero.itemId,'attention',24)).metrics_measured).toContain('impressions');
+   expect((await scores(zero.itemId,'attention',24)).score).toBe(0.5);
+   expect(await scores(expired.itemId,'attention',24)).toBeUndefined();
+   expect((await pool.query('select * from post_metrics where publication_id=$1',[expired.publicationId])).rows).toEqual([]);
+   expect((await pool.query('select * from performance_scores')).rows).toEqual([]);
+   expect((await pool.query('select id,eligible_for_repost_at,scheduled_at from content_items order by id')).rows).toEqual(appointments);
+ });
  it('does not score stale or legacy snapshots', async () => {
    const stale = await post('brand_a', [{ window:72, impressions:9000 }]);
    const legacy = await post('brand_a', [{ window:72, impressions:100 }]);
