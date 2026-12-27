@@ -14,7 +14,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createIsolatedPool, databaseAvailable } from '../../../packages/db/src/__tests__/testDb.js';
 import { HANDLERS } from './handlers/index.js';
 import { testContext } from './testContext.js';
-import type { HandlerContext, Job } from './poller.js';
+import type { Job } from './poller.js';
 
 process.env.TOKEN_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString('base64');
 
@@ -292,178 +292,23 @@ d('an archived item is not publishable', () => {
   });
 });
 
-/**
- * Scoring, which is where an unmeasured post most easily becomes a measured one.
- *
- * `scorePerformance` joins `content_items` to `post_metrics` with a `left join
- * lateral`, so a published post that has never been collected arrives with
- * every metric null. It read those as `Number(x ?? 0)` and scored them, which
- * is the same "a collection job running ≠ metrics collected" error the rest of
- * this file exists to prevent — reached from the other side.
- */
-d('a score is a claim, so it needs a measurement', () => {
+/** The operational handler leaves historical blends and all appointments intact. */
+d('retired blend cannot change scoring or repost appointments', () => {
   const job = { id: 'j-score', kind: 'score_performance', payload: {} } as unknown as Job;
-  const logs: Array<{ message: string; detail?: Record<string, unknown> }> = [];
-
-  function ctx(): HandlerContext {
-    return testContext({
-      pool,
-      log: (message, detail) => logs.push({ message, detail }),
-    });
-  }
-
-  beforeEach(async () => {
-    logs.length = 0;
-    await pool.query('delete from performance_scores');
-  });
-
-  it('writes no score for a published post that was never collected', async () => {
-    const i = await item('published');
-    await publication(i, 'post-uncollected');
-
-    await HANDLERS.score_performance!(job, ctx());
-
-    const { rows } = await pool.query('select content_item_id from performance_scores');
-    expect(rows).toHaveLength(0);
-  });
-
-  it('says how many it refused to score, so an empty table is explicable', async () => {
-    // "Nothing published" and "published but never collected" look identical in
-    // an empty scores table, and only one of them is a broken collector.
-    const i = await item('published');
-    await publication(i, 'post-uncollected-2');
-
-    await HANDLERS.score_performance!(job, ctx());
-
-    const skipped = logs.find((l) => l.message === 'scoring skipped unmeasured posts');
-    expect(skipped).toBeDefined();
-    expect(skipped!.detail!.skipped).toBe(1);
-  });
-
-  it('does not let an uncollected post move the score of a collected one', async () => {
-    /**
-     * The assertion that matters. Percentiles are computed over the cohort, so
-     * a fabricated zero at the bottom lifts every real post above it — one
-     * uncollected post silently inflating every genuine score in the run.
-     */
-    const measured = await item('published');
-    const p = await publication(measured, 'post-measured');
-    await pool.query(
-      'insert into post_metrics (publication_id, impressions, likes) values ($1, 5000, 100)',
-      [p],
-    );
-
-    await HANDLERS.score_performance!(job, ctx());
-    const { rows: alone } = await pool.query<{ score: string }>(
-      'select score from performance_scores where content_item_id = $1',
-      [measured],
-    );
-
-    const ghost = await item('published');
-    await publication(ghost, 'post-ghost');
-    await pool.query('delete from performance_scores');
-    await HANDLERS.score_performance!(job, ctx());
-
-    const { rows: withGhost } = await pool.query<{ score: string }>(
-      'select score from performance_scores where content_item_id = $1',
-      [measured],
-    );
-    expect(withGhost[0]!.score).toBe(alone[0]!.score);
-    // And the ghost still has no score of its own.
-    const { rows: all } = await pool.query('select content_item_id from performance_scores');
-    expect(all).toHaveLength(1);
-  });
-
-  it('still scores a measured zero, which is a real observation', async () => {
-    const i = await item('published');
-    const p = await publication(i, 'post-flop');
-    await pool.query(
-      'insert into post_metrics (publication_id, impressions, likes) values ($1, 0, 0)',
-      [p],
-    );
-
-    await HANDLERS.score_performance!(job, ctx());
-
-    const { rows } = await pool.query<{ low_confidence: boolean }>(
-      'select low_confidence from performance_scores where content_item_id = $1',
-      [i],
-    );
-    expect(rows).toHaveLength(1);
-    expect(rows[0]!.low_confidence).toBe(true);
-  });
-});
-
-/**
- * The learning edge, end to end: what `score_performance` actually persists.
- *
- * §86 wired `performance_scores.conversion_score` into idea scoring. §106 found
- * that with no attribution the stored value was `0.5` — a percentile computed
- * over nothing — which the learning edge would have averaged as though it were
- * evidence. This asserts the column itself, not the in-memory score.
- */
-d('conversion score reaches the database honestly', () => {
-  const job = { id: 'j-conv', kind: 'score_performance', payload: {} } as unknown as Job;
-
-  function ctx(): HandlerContext {
-    return testContext({ pool });
-  }
-
-  beforeEach(async () => {
-    if (!available) return;
-    await pool.query('delete from performance_scores');
-    await pool.query('delete from attribution');
-  });
-
-  it('stores null when nothing has attribution', async () => {
-    const i = await item('published');
-    const p = await publication(i, 'post-conv-1');
-    await pool.query('insert into post_metrics (publication_id, impressions, likes) values ($1, 5000, 100)', [p]);
-
-    await HANDLERS.score_performance!(job, ctx());
-
-    const { rows } = await pool.query<{ conversion_score: string | null; score: string }>(
-      'select conversion_score, score from performance_scores where content_item_id = $1',
-      [i],
-    );
-    expect(rows).toHaveLength(1);
-    // Scored on reach and engagement; conversion is genuinely unmeasured.
-    expect(rows[0]!.conversion_score).toBeNull();
-    expect(Number(rows[0]!.score)).toBeGreaterThan(0);
-  });
-
-  it('stores a real percentile once any post has attribution', async () => {
-    /**
-     * The case that made the null worth having: with attribution present the
-     * cohort can be ranked, so a zero becomes a *measured* zero rather than a
-     * synthetic middle — and §86's average is then meaningful.
-     */
-    const converted = await item('published');
-    const flat = await item('published');
-    for (const [id, postId, activated] of [
-      [converted, 'post-conv-2', 5],
-      [flat, 'post-conv-3', 0],
-    ] as const) {
-      const p = await publication(id, postId);
-      await pool.query(
-        'insert into post_metrics (publication_id, impressions, likes) values ($1, 1000, 10)',
-        [p],
-      );
-      await pool.query(
-        'insert into attribution (content_item_id, activated_users) values ($1, $2)',
-        [id, activated],
-      );
+  it('holds unknown, stale and unavailable evidence without manufacturing scores or cooldowns', async () => {
+    const ids = [];
+    for (const state of ['legacy', 'stale', 'unavailable']) {
+      const id = await item('published'); ids.push(id);
+      const pub = await publication(id, `held-${state}`);
+      await pool.query(`update content_items set eligible_for_repost_at = '2027-04-01T00:00:00Z', scheduled_at = '2027-01-10T11:00:00Z' where id = $1`, [id]);
+      await pool.query(`insert into post_metrics(publication_id,window_hours,impressions,metric_reasons) values ($1,24,999999,$2)`, [pub, JSON.stringify(state === 'legacy' ? {} : {_observation: state})]);
     }
-
-    await HANDLERS.score_performance!(job, ctx());
-
-    const { rows } = await pool.query<{ content_item_id: string; conversion_score: string | null }>(
-      'select content_item_id, conversion_score from performance_scores',
-    );
-    expect(rows).toHaveLength(2);
-    for (const row of rows) expect(row.conversion_score).not.toBeNull();
-
-    const win = rows.find((r) => r.content_item_id === converted)!;
-    const lose = rows.find((r) => r.content_item_id === flat)!;
-    expect(Number(win.conversion_score)).toBeGreaterThan(Number(lose.conversion_score));
+    await pool.query(`insert into performance_scores(content_item_id,score,reach_score,engagement_score,conversion_score,low_confidence,notes) values ($1,0.8,0.8,0.8,null,true,'historical')`, [ids[0]]);
+    const before = (await pool.query('select id,eligible_for_repost_at,scheduled_at from content_items order by id')).rows;
+    const historical = (await pool.query('select * from performance_scores')).rows;
+    await HANDLERS.score_performance!(job, testContext({pool}));
+    expect((await pool.query('select id,eligible_for_repost_at,scheduled_at from content_items order by id')).rows).toEqual(before);
+    expect((await pool.query('select * from performance_scores')).rows).toEqual(historical);
+    expect((await pool.query('select * from performance_family_scores')).rows).toEqual([]);
   });
 });

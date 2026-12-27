@@ -1,3 +1,4 @@
+import { checkExperiment, type SocialExperiment } from '@halyard/core';
 /**
  * An app's marketing plan: who it is for, where they are, what to post, and
  * what the results say to do next.
@@ -45,6 +46,8 @@ export interface Piece {
   pillar: string;
   form: Form;
   ready: boolean;
+  /** New proposals retain source-linked experiment provenance in existing piece records. */
+  experiment?: SocialExperiment;
   /** The first thing a stranger sees or hears. */
   hook: string;
   /** Kit features the piece shows or claims. */
@@ -94,6 +97,10 @@ export function checkStrategy(s: AppStrategy, kit: AppKit, humanProblems: (texts
   const features = new Set(kit.features.map((f) => f.id));
   const channels = new Map(s.channels.map((c) => [c.platform, c]));
   for (const p of s.pieces) {
+    if (p.experiment) {
+      bad.push(...checkExperiment(p.experiment, new Date().toISOString(), kit.id, kit.url).map((v) => `${p.id}: ${v}`));
+      if (p.experiment.format !== p.form) bad.push(`${p.id}: experiment format differs from piece`);
+    }
     if (!pillars.has(p.pillar)) bad.push(`${p.id} belongs to no pillar`);
     for (const f of p.features) if (!features.has(f)) bad.push(`${p.id} claims ${f}, which the ${kit.name} kit does not hold`);
     if (p.ready && !Object.keys(p.posts).length) bad.push(`${p.id} is ready but has no words to post with`);
@@ -173,6 +180,7 @@ export interface Result {
   piece: string;
   platform: PlatformId;
   hoursUp: number;
+  observationState?: 'measured' | 'missing' | 'unavailable' | 'stale';
   views: number | null;
   /** Share who reached the end, 0 to 1. */
   finished?: number | null;
@@ -218,13 +226,15 @@ const middle = (xs: number[]) => {
  */
 export function readResults(s: AppStrategy, results: Result[]): Verdict[] {
   const scored: Array<{ pillar: string; score: number }> = [];
-  for (const platform of new Set(results.map((r) => r.platform))) {
+  const cohorts = [...new Set(results.map((r) => `${r.platform}|${s.pieces.find((p) => p.id === r.piece)?.form ?? 'unknown'}`))];
+  for (const cohort of cohorts) {
+    const [platform, form] = cohort.split('|') as [PlatformId, Form];
     const rate = RATE[PLATFORM_STRATEGIES[platform].primarySignal];
     const usable = results.flatMap((r) => {
       const pillar = s.pieces.find((p) => p.id === r.piece)?.pillar;
       if (!pillar) throw new Error(`results for ${r.piece}, which is not in the plan`);
       const v = rate.of(r);
-      return r.platform === platform && r.hoursUp >= SETTLED_HOURS && (r.views ?? 0) >= ENOUGH_VIEWS && v !== null ? [{ pillar, v }] : [];
+      return r.platform === platform && s.pieces.find((p) => p.id === r.piece)?.form === form && (!r.observationState || r.observationState === 'measured') && Math.abs(r.hoursUp - SETTLED_HOURS) <= 1 && (r.views ?? 0) >= ENOUGH_VIEWS && v !== null ? [{ pillar, v }] : [];
     });
     if (usable.length < ENOUGH_POSTS) continue;
     const usual = middle(usable.map((u) => u.v));

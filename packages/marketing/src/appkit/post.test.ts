@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -76,10 +77,18 @@ describe('makePost', () => {
   it('draws the same slide again in the shape of each place', async () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'post-'));
     writeFileSync(path.join(dir, 'p.js'), "window.COUNT=1;window.slide=(i,g,s)=>{g.fillStyle='#143';g.fillRect(0,0,s.W,s.H);type(g,'Hello *there*',{x:s.box.x0,y:s.box.y0,w:s.box.x1-s.box.x0,color:'#fff',hot:'#fd3'})}");
-    writeFileSync(path.join(dir, 'p.json'), JSON.stringify(post({ places: { x: { text: 'hello' }, instagram: { text: 'Hello there.' } } })));
+    writeFileSync(path.join(dir, 'p.json'), JSON.stringify(post({ experiment: { id: 'test-experiment', brand: 'alpha', hypothesis: 'A useful answer supports a first trial.', audience: 'Readers', series: 'One question', topic: 'Greeting', format: 'carousel', variant: 'baseline', productDestination: 'https://example.test/tool', intendedFirstUsefulAction: { description: 'Try one task', event: null, instrumentation: 'unavailable' }, research: [], researchMaxAgeDays: 30, controls: {}, observationWindowsHours: [24,72,168], review: { finalMediaSha256: [], reviewedMediaSha256: [], humanVisual: false, fullPlayback: null, listening: null, ownerApproved: false } }, places: { x: { text: 'hello' }, instagram: { text: 'Hello there.' } } })));
     const { files, findings } = await makePost(path.join(dir, 'p.json'), path.join(dir, 'out'));
     const sizes = await Promise.all(files.map(async (f) => { const { width, height } = await sharp(readFileSync(f)).metadata(); return `${width}x${height}`; }));
     expect(sizes.sort()).toEqual(['1080x1350', '1200x900']);
     expect(findings.filter((f) => f.level === 'FAIL')).toEqual([]);
+    const review = JSON.parse(readFileSync(path.join(dir, 'out', 'experiment-review.json'), 'utf8'));
+    expect(review.media.map((m: {sha256: string}) => m.sha256)).toEqual(files.map(f => createHash('sha256').update(readFileSync(f)).digest('hex')));
+    expect(review.sourceSha256).toBe(createHash('sha256').update(readFileSync(path.join(dir, 'p.json'))).digest('hex'));
+    expect(review.publicationApproved).toBe(false);
+    expect(review.status).toBe('existing_signed_production_review_required');
+    expect(review.experimentHolds).toContain('human review is missing or stale for current bytes');
+    expect(findings.some(f => f.what === 'experiment.publication-review')).toBe(true);
+
   }, 60_000);
 });

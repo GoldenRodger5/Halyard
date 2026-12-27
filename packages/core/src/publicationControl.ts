@@ -1,3 +1,4 @@
+import { validInstant } from './scoring/observations.js';
 /**
  * Operator control over a publication AFTER the worker has claimed it.
  *
@@ -357,6 +358,7 @@ export async function reconcilePublication(db: ControlDb, input: ReconcileInput)
       }
       let verifiedPublishedAt: Date | null = null;
       if (evidence.publishedAt) {
+        if (!validInstant(evidence.publishedAt)) throw new PublicationControlRefused('evidence_invalid', 'publishedAt requires an explicit timezone.');
         const t = Date.parse(evidence.publishedAt);
         const claimed = new Date(found.created_at).getTime();
         if (t < claimed - 120_000 || t > nowDate.getTime() + 120_000) {
@@ -369,18 +371,18 @@ export async function reconcilePublication(db: ControlDb, input: ReconcileInput)
         await c.query(
           `update publications
               set platform_post_id = coalesce($2, platform_post_id), permalink = coalesce($3, permalink),
-                  published_at = coalesce(published_at, $4::timestamptz), needs_reconciliation = false,
+                  published_at = case when $6::boolean then $4::timestamptz else published_at end, needs_reconciliation = false,
                   outcome = 'published',
                   raw_response = coalesce(raw_response, '{}'::jsonb) || $5::jsonb
             where id = $1`,
           [found.id, postId, evidence.permalink ?? null, publishedAt,
-            JSON.stringify({ outcome: 'published', reconciliation: note })],
+            JSON.stringify({ outcome: 'published', reconciliation: note, ...(verifiedPublishedAt && found.published_at ? { priorPublicationTime: iso(found.published_at) } : {}) }), Boolean(verifiedPublishedAt)],
         );
       } catch (error) {
         if ((error as { code?: string }).code === '23505') throw new PublicationControlRefused('post_id_in_use', 'That platform post id is already recorded on another publication for this account.');
         throw error;
       }
-      await c.query(`update content_items set status = 'published', published_at = coalesce(published_at, $2::timestamptz) where id = $1`, [found.content_item_id, publishedAt]);
+      await c.query(`update content_items set status = 'published', published_at = case when $3::boolean then $2::timestamptz else published_at end where id = $1`, [found.content_item_id, publishedAt, Boolean(verifiedPublishedAt)]);
 
       const reasons: string[] = [];
       if (!postId || !linkVerified) reasons.push('post_id_not_verified_by_permalink');

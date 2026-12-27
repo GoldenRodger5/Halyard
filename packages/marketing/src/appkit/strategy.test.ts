@@ -65,13 +65,18 @@ describe('the calendar', () => {
 });
 
 describe('reading results', () => {
-  const post = (id: string, finished: number | null, over: Partial<Result> = {}): Result => ({ piece: id, platform: 'tiktok', hoursUp: 96, views: 500, finished, ...over });
+  const post = (id: string, finished: number | null, over: Partial<Result> = {}): Result => ({ piece: id, platform: 'tiktok', hoursUp: 72, views: 500, finished, ...over });
 
   it('doubles what beats the account itself and stops what does not', () => {
     const s = plan({ pieces: [...['a', 'b', 'c'].map((x) => piece(x, 'dares')), ...['e', 'f', 'g'].map((x) => piece(x, 'past')), ...['h', 'i', 'j'].map((x) => piece(x, 'proof'))] });
     const verdicts = readResults(s, [...['a', 'b', 'c'].map((x) => post(x, 0.6)), ...['e', 'f', 'g'].map((x) => post(x, 0.3)), ...['h', 'i', 'j'].map((x) => post(x, 0.1))]);
     expect(verdicts.map((v) => v.say)).toEqual(['double', 'keep', 'stop']);
     expect(adjust(s, verdicts).pillars.map((p) => p.share)).toEqual([77, 23, 0]);
+  });
+
+  it('does not mix later-age snapshots into the 72h cohort', () => {
+    const s=plan();const verdicts=readResults(s,[post('d1',0.9,{hoursUp:168}),post('d2',0.8,{hoursUp:168}),post('p1',0.7,{hoursUp:168})]);
+    expect(verdicts.every(v=>v.say==='too early')).toBe(true);
   });
 
   it('does not decide from young posts, tiny posts or numbers nobody wrote down', () => {

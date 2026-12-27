@@ -37,7 +37,9 @@ A post is good when the format does what the app does:
 | knows what is in the fridge | the fridge empties as you swipe, in the order to eat it |
 | rewrites a recipe | a red pen strikes only the lines that change |
 
-Reject an idea if another app's logo would fit on it, if slide one does not ask or promise something, if swiping only reveals the next bullet, or if the app is named before the last slide.
+Reject an idea if another app's logo would fit on it, if slide one does not ask or promise something, or if swiping only reveals the next bullet. A real product demo may show and name the app immediately when its actual mechanic is the hook; a logo-only opening is not that mechanic.
+
+**December 27 — short product demos:** use `docs/PRODUCT_LED_VERTICAL_QA.md`. Begin with a relatable dilemma or actual game decision, show real actions and supported results, then one useful CTA. Reuse existing footage before requesting the exact missing action from the brand lead. Pantry ingredient trivia without real ingredient-to-meal value is rejected. Wordcrag rules, reveal and recovery must use actual game proof or clearly labelled engine-validated examples. Review narration and native overlays on the exact edit. Older long-form duration examples below are not requirements for this shorter brief.
 
 Layouts in `video/app/AppSlides.tsx`: `climb`, `shelf`, `paper`, `poster`, `close`. When an app's mechanic fits none of them, add a layout. Do not bend the app to a layout.
 

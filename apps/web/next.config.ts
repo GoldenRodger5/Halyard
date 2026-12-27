@@ -1,7 +1,10 @@
 import type { NextConfig } from 'next';
 const isolatedDist=process.env.HALYARD_NEXT_DIST_DIR;
 if(isolatedDist&&!/^\.next-[a-z0-9-]+$/.test(isolatedDist))throw new Error('HALYARD_NEXT_DIST_DIR must be a bounded project-local .next-* output name.');
+const isolatedTsconfig=process.env.HALYARD_NEXT_TSCONFIG_PATH;
+if(isolatedTsconfig&&(!isolatedDist||isolatedTsconfig!==`${isolatedDist}.tsconfig.json`))throw new Error('HALYARD_NEXT_TSCONFIG_PATH must match the bounded isolated output name.');
 const config: NextConfig = {
+  ...(isolatedTsconfig?{typescript:{tsconfigPath:isolatedTsconfig}}:{}),
   ...(isolatedDist?{distDir:isolatedDist,experimental:{cpus:1}}:{}),
   reactStrictMode: true,
   // Workspace packages ship TypeScript source rather than a build step, so Next

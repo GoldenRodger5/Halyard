@@ -1,3 +1,4 @@
+import { validatePermalink } from '../../publicationPermalink.js';
 /**
  * The unified transport. Milestone 49.
  *
@@ -31,6 +32,7 @@
  * never been verified. Unknown is not permission.
  */
 import { publicationDigest } from '../../publicationApproval.js';
+import { metricNumber, validInstant } from '../../scoring/observations.js';
 import { PreflightRejection, preflightPublish, tiktokDeliveryMode, youtubePrivacyFor } from '../preflight.js';
 import {
   PublishError,
@@ -54,6 +56,7 @@ import {
   type TokenSet,
 } from '../types.js';
 import { canPublish, type ProviderCapabilities, type ScoredMetric } from './capabilities.js';
+import { matchUnifiedPublishedPost, type UnifiedPostReadback } from './publishedReadback.js';
 
 const API = 'https://backend.blotato.com/v2';
 
@@ -123,7 +126,8 @@ export function buildTarget(
       target.isYourBrand =
         options.commercialContent === true ? options.brandOrganic : false;
       target.isAiGenerated = item.requiresAiLabel ?? false;
-      if (item.format === 'carousel') target.autoAddMusic = true;
+      // Final photo review covers silence too; the provider must not append external music.
+      if (item.format === 'carousel') target.autoAddMusic = false;
       if (item.title) target.title = item.title.slice(0, 90);
       break;
     }
@@ -432,7 +436,7 @@ export class UnifiedAdapter implements PlatformAdapter {
     };
   }
 
-  async fetchDeliveryStatus(submissionId: string, _account: PublishAccount): Promise<DeliveryStatus> {
+  async fetchDeliveryStatus(submissionId: string, account: PublishAccount): Promise<DeliveryStatus> {
     const response = (await this.get(`/posts/${encodeURIComponent(submissionId)}`)) as {
       status?: string;
       publicUrl?: string | null;
@@ -447,7 +451,17 @@ export class UnifiedAdapter implements PlatformAdapter {
     const platformPostId = response.platformPostId ?? response.postId ?? null;
 
     if (rawStatus === 'published') {
-      return { state: 'published', publicUrl, platformPostId, raw: response };
+      let actual: UnifiedPostReadback | null = null;
+      try { actual = publicUrl ? await this.findPublishedPost(publicUrl, account) : null; }
+      catch { /* Publication status remains true; failed readback is an explicit metadata gap. */ }
+      let publicPostId = platformPostId;
+      if (!publicPostId && actual && publicUrl) {
+        try { publicPostId = validatePermalink({ platform: this.platform, permalink: publicUrl, handle: account.handle }).postId; } catch { /* Unknown URL shapes remain an identity gap. */ }
+      }
+      return { state: 'published', publicUrl, platformPostId: publicPostId,
+        ...(actual ? { providerPublishedPostId: actual.id, publishedAt: actual.postTime } : {}),
+        raw: { ...response, ...(actual ? { halyardPublishedPost: { id: actual.id, publishedAt: actual.postTime, providerAccountId: actual.account!.id, platform: this.platform, permalink: actual.state.postUrl } } : { halyardPublishedPostGap: 'No unique exact-account/permalink published readback; metrics need reconciliation.' }) },
+      };
     }
     if (rawStatus === 'failed') {
       return {
@@ -506,18 +520,29 @@ export class UnifiedAdapter implements PlatformAdapter {
    * engaged" and the only one of the two that should change strategy.
    */
   async collectMetrics(
-    publication: { platformPostId: string },
-    _account: PublishAccount,
+    publication: { platformPostId: string; observationTarget?: string; permalink?: string | null; providerPublishedPostId?: string },
+    account: PublishAccount,
   ): Promise<MetricSnapshot> {
-    const response = (await this.get(`/posts/${publication.platformPostId}/analytics`)) as {
-      metrics?: Record<string, number | null> | null;
-      history?: Array<{ fetchedAt: string; metrics: Record<string, number | null> }>;
+    const providerId = publication.providerPublishedPostId ?? (publication.permalink ? (await this.findPublishedPost(publication.permalink, account))?.id : undefined);
+    if (!providerId) throw new PublishError('A verified provider published-post ID is required for analytics. Submission and platform IDs are not interchangeable; reconcile the exact account and public permalink.', 'permanent');
+    const response = (await this.get(`/posts/${encodeURIComponent(providerId)}/analytics`)) as {
+      metrics?: Record<string, number | string | null> | null;
+      history?: Array<{ fetchedAt: string; metrics: Record<string, number | string | null> }>;
       lastFetchedAt?: string | null;
       lastError?: string | null;
     };
 
-    const metrics =
-      response.metrics ?? response.history?.[response.history.length - 1]?.metrics ?? null;
+    const history = (response.history ?? []).filter((snapshot) => validInstant(snapshot.fetchedAt));
+    const target = publication.observationTarget;
+    history.sort((a, b) => target && validInstant(target)
+      ? Math.abs(Date.parse(a.fetchedAt) - Date.parse(target)) - Math.abs(Date.parse(b.fetchedAt) - Date.parse(target))
+      : Date.parse(b.fetchedAt) - Date.parse(a.fetchedAt));
+    // A historical window uses the source snapshot nearest its target, not today's cumulative total.
+    const selected = target && history.length ? history[0] : undefined;
+    const metrics = selected?.metrics ?? response.metrics ?? history[0]?.metrics ?? null;
+    const observedAt = selected?.fetchedAt ?? (response.metrics
+      ? (validInstant(response.lastFetchedAt) ? response.lastFetchedAt : undefined)
+      : history[0]?.fetchedAt);
 
     if (!metrics) {
       if (response.lastError) {
@@ -536,12 +561,12 @@ export class UnifiedAdapter implements PlatformAdapter {
       );
     }
 
-    const num = (value: number | null | undefined): number | undefined =>
-      typeof value === 'number' ? value : undefined;
-
-    const watchMs = num(metrics.watchTimeMsAvg) ?? num(metrics.viewTimeMsSum);
+    const num = metricNumber;
+    // An average is not a total. Do not rank average watch time beside summed watch time.
+    const watchMs = num(metrics.viewTimeMsSum);
 
     return {
+      ...(observedAt ? { observedAt } : {}),
       impressions: num(metrics.impressionsCount),
       reach: num(metrics.reachCount),
       likes: num(metrics.likesCount),
@@ -553,7 +578,7 @@ export class UnifiedAdapter implements PlatformAdapter {
       // Pinterest post was worth.
       saves: num(metrics.savesCount),
       videoViews: num(metrics.viewsCount ?? metrics.playsCount),
-      watchTimeSeconds: watchMs === undefined ? undefined : Math.round(watchMs / 1000),
+      watchTimeSeconds: watchMs === undefined ? undefined : watchMs / 1000,
       profileVisits: num(metrics.profileVisitsCount ?? metrics.profileActivityCount),
       linkClicks: num(metrics.clicksCount),
       follows: num(metrics.followsCount),
@@ -562,6 +587,22 @@ export class UnifiedAdapter implements PlatformAdapter {
   }
 
   // ── internals ────────────────────────────────────────────────────────────
+
+  private async findPublishedPost(permalink: string, account: PublishAccount): Promise<UnifiedPostReadback | null> {
+    const providerAccountId = String(account.meta?.providerAccountId ?? '');
+    if (!providerAccountId) return null;
+    const rows: UnifiedPostReadback[] = [];
+    let cursor: string | undefined;
+    for (let page = 0; page < 4; page += 1) {
+      const params = new URLSearchParams({ status: 'published', platform: TARGET_TYPE[this.platform], limit: '250', since: new Date(Date.now() - 8 * 86_400_000).toISOString(), until: new Date().toISOString() });
+      if (cursor) params.set('cursor', cursor);
+      const response = await this.get(`/posts?${params}`) as { items?: UnifiedPostReadback[]; cursor?: string };
+      rows.push(...(response.items ?? []));
+      cursor = response.cursor;
+      if (!cursor) return matchUnifiedPublishedPost(rows, { providerAccountId, platform: TARGET_TYPE[this.platform], permalink });
+    }
+    throw new PublishError('Published-post readback exceeded its bounded four-page window; operator reconciliation is required.', 'permanent');
+  }
 
   private headers(): Record<string, string> {
     return {

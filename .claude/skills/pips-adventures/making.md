@@ -1,5 +1,7 @@
 # Drawing, voices, timing, sound
 
+**Revision 6:** production default is again the original bold cartoon; follow these original drawing principles plus the active Revision 6 gate in [social-first-pivot.md](social-first-pivot.md). Build full-body blocking, prop contact, anticipations and listener acting before close-ups; do not substitute face-only animation for movement. Verify canonical voice by listening; temporary cast is review-only.
+
 Everything here was learned on the first 21 films. Paths are from `packages/marketing`.
 
 ## Read these before you draw

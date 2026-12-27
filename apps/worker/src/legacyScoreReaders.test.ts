@@ -1,9 +1,4 @@
-/**
- * Owner decision 2026-12-08 (item 8): nothing may READ the legacy blended `performance_scores`
- * table. It is still written (by the scoring handler) and still exists, so this is a scan of the
- * shipped source: every code line that names the table must be the one INSERT, and the scan must
- * have looked at real files. Comments are stripped first, so a comment cannot satisfy or trip it.
- */
+/** The historical global blend is retained as history, never read or written by shipped consumers. */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,8 +28,10 @@ describe('legacy performance_scores readers', () => {
     expect(files.some((f) => f.endsWith(path.join('handlers', 'newsletter.ts')))).toBe(true);
   });
 
-  it('the only code that names the table is the scoring handler\'s one INSERT', () => {
-    expect(hits).toEqual([{ file: path.join('apps', 'worker', 'src', 'handlers', 'index.ts'), line: expect.stringMatching(/^`insert into performance_scores/) }]);
+  it('no shipped consumer reads or writes the legacy table', () => {
+    expect(hits).toEqual([]);
+    const active = files.filter(f => !f.endsWith(path.join('scoring', 'performance.ts')));
+    expect(active.filter(f => /\b(?:scorePosts|repostEligibleAt)\s*\(/.test(stripComments(readFileSync(f, 'utf8'))))).toEqual([]);
   });
 
   it('each switched reader names the family table it now reads', () => {
