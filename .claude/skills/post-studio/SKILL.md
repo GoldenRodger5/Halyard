@@ -98,3 +98,9 @@ Last, the fresh reviewer: give `packet` and nothing else to somebody who has not
 - No emoji rows, no "Did you know", no "Here's the thing".
 
 Finish as in `video-studio` section 6: attach the sheets, say what the checks and the reviewer found. Nothing is posted without the owner's yes.
+
+## Source-linked experiment pilot
+
+For the bounded two-slide experiment workflow and honest observation exchange, read `docs/SOCIAL_EXPERIMENT_WORKFLOW.md`. Use current dated primary audience questions and distinguish a niche reference's structure from verified outcomes. Keep product copy and kits private. Existing `app-post` renders original native-photo JPEG candidates with a separate useful answer and unobstructive product connection; its `experiment-review.json` records actual ordered media hashes and review holds, never publication authority. Preserve existing signed four-stage review, human review and exact owner consent. Use `app-results` to report source-pinned per-brand/window reach, engagement, acquisition, activation and retention with separate missing/unavailable/stale/measured-zero coverage. Scheduled slots are operations, not acquisition. No global view cutoff, guessed cohorts or queue changes.
+
+Actual carousel QA: never leave an empty product/caption rail on a cover. Place decorative rules after the measured headline height, including TikTok wraps; typography metrics alone can miss a thin rule crossing letters. Inspect original exports for every platform. Keep notebook rules clear of qualifiers. Label dates by their meaning (for example frozen versus cooked) separately from food state; an illustrative date is not a storage-duration or safety claim. Independent readability fixes do not raise a draft above the creative rubric automatically.

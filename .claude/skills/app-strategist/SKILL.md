@@ -47,3 +47,7 @@ Write what each platform shows into `results.json` (`Result` in the same file). 
 5. A sceptic: which claim has no evidence, and does the plan admit it?
 
 Nothing is posted from here. The owner approves the accounts and the posts.
+
+## Source-linked experiment pilot
+
+For the bounded two-slide experiment workflow and honest observation exchange, read `docs/SOCIAL_EXPERIMENT_WORKFLOW.md`. Use current dated primary audience questions and distinguish a niche reference's structure from verified outcomes. Keep product copy and kits private. Existing `app-post` renders original native-photo JPEG candidates with a separate useful answer and unobstructive product connection; its `experiment-review.json` records actual ordered media hashes and review holds, never publication authority. Preserve existing signed four-stage review, human review and exact owner consent. Use `app-results` to report source-pinned per-brand/window reach, engagement, acquisition, activation and retention with separate missing/unavailable/stale/measured-zero coverage. Scheduled slots are operations, not acquisition. No global view cutoff, guessed cohorts or queue changes.
