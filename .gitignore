@@ -73,3 +73,4 @@ __pycache__/
 packages/marketing/scene3d/.venv/
 packages/marketing/scene3d/.venv-acting
 packages/marketing/flat/*.mouth.json
+packages/marketing/toycast/*.mouth.json

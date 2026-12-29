@@ -10,4 +10,5 @@ when: every film
 - A camera does one long thing a shot. No whip at every cut, no shake to fake energy.
 - Cut on movement, or on a word. Never on a silence nobody planned.
 - Frame wide enough that hands, wings and tails stay in, except when passing the lens is the point.
+- Anybody with a face: `acting.md`.
 - Something moves in every second, even when it is only an eye.

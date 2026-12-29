@@ -44,8 +44,14 @@ for d in (out, voice):
     os.makedirs(d, exist_ok=True)
 
 
-def run(*cmd, ok=(0,)):
-    code = subprocess.run([str(c) for c in cmd], cwd=STUDIO).returncode
+def run(*cmd, ok=(0,), log=None):
+    """`log` keeps a noisy program's stderr in a file. Whoever reads this pays for every line, so it is shown only when it matters."""
+    with open(log or os.devnull, 'w') as f:
+        code = subprocess.run([str(c) for c in cmd], cwd=STUDIO, stderr=f if log else None).returncode
+    # A Python crash also ends with 1, the same as a check that failed
+    if log and (code not in ok or 'Traceback (most recent call last)' in open(log).read()):
+        print(open(log).read()[-3000:], file=sys.stderr)
+        code = code if code not in ok else 'crash'
     if code not in ok:
         sys.exit(f'stopped: {os.path.basename(str(cmd[1]))} failed')
     return code
@@ -67,7 +73,7 @@ if missing:
     acting = os.path.join(STUDIO, '.venv-acting', 'bin', 'python')
     if not os.path.exists(acting):
         sys.exit('no acting voices here yet: scene3d/setup.sh --acting')
-    run(acting, 'perform.py', o.episode, voice, '--only', ','.join(map(str, missing)))
+    run(acting, 'perform.py', o.episode, voice, '--only', ','.join(map(str, missing)), log=os.path.join(out, 'acting.log'))
 
 # The lips always come from the voices in use, by the same sum as perform.py
 lips = []
@@ -109,7 +115,12 @@ gain = -14 - float(re.findall(r'I:\s+(-?[\d.]+) LUFS', heard)[-1])
 run('ffmpeg', '-v', 'error', '-y', '-framerate', 24, '-i', os.path.join(frames, '%05d.jpg'), '-i', sound,
     '-af', f'volume={gain:.2f}dB,alimiter=limit=0.84:level=false', '-ar', 48000,
     '-c:v', 'libx264', '-crf', 18, '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', film)
+# How loud each line lands in the finished mix, so nobody has to print a loudness meter to find a weak one
+x, rate = sf.read(sound)
+said = json.load(open(timing))['lines']
+level = [x[int(n['at'] * rate):int((n['at'] + len(n['m']) / 24) * rate)] for n in said]
+print('loudness by line, dB:', ', '.join(f"{i} {n['who']} {20 * np.log10(np.sqrt((v ** 2).mean()) + 1e-9) + gain:.0f}" for i, (n, v) in enumerate(zip(said, level))))
 code = run(sys.executable, 'check_film.py', o.episode, voice, '--show', o.show, '--film', film, '--music', sound + '.music.wav',
-           '--packet', os.path.join(out, 'packet'), '--ears', os.path.join(MODELS, 'sherpa-onnx-whisper-base.en'), ok=(0, 1))
+           '--packet', os.path.join(out, 'packet'), '--ears', os.path.join(MODELS, 'sherpa-onnx-whisper-base.en'), ok=(0, 1), log=os.path.join(out, 'check.log'))
 print(film)
 sys.exit(code)

@@ -1,0 +1,6 @@
+[
+ {"who": "mug", "say": "You said *five* minutes!", "heat": 0.9, "wpm": 210, "db": 3},
+ {"who": "teabag", "say": "And how long has it been?", "heat": 0.4, "wpm": 170, "db": -3},
+ {"who": "mug", "say": "It's *Thursday*!", "heat": 1.0, "wpm": 190, "db": 4},
+ {"who": "teabag", "say": "I'm getting *stronger*.", "heat": 0.35, "wpm": 120, "db": -4}
+]
