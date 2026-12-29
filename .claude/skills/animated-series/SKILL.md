@@ -28,6 +28,8 @@ Drawn styles share one performance. `rig.js` holds bodies, poses and lips, a sce
 PLATES=DIR node flat/pip/shoot.mjs onion-opening cartoon flat/pip/onion-opening.json OUT [--at 1.2,4.9]
 ```
 
+**Read `packages/marketing/flat/pip/CARD.md` first**: every tool on one page and a small film to copy. Don't read `rig.js`, `cartoon.js` or an older film to learn them.
+
 **A whole drawn film** is a scene file, `flat/pip/NAME.js`, with `scene3d/toon_NAME.lines.json` and `toon_NAME.py` (words, song, sounds). `flat/pip/props.js` has the regulars, shapes, notes and the fridge, and loads by itself when a scene file names it. **For Pip, use the `pips-adventures` skill: it starts the files for you.** The Onion is written out longer in `onion.js`. Poses hang off lines (`L(4)`).
 
 **Shake only on a big hit.** One short, small knock, gone in about a third of a second, a few times a film. `camera()` ignores a shake under 8 for this reason. The owner enjoyed the series and still found it "too long and too much", so do not raise it to add energy: use a pose, a cut or a face.
