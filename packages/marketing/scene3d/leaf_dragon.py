@@ -299,7 +299,7 @@ def sky(air):
     disc = ball((5, -140, 17.5), (18.0, 0.2, 18.0), s, g, 64)
     disc.visible_shadow = False
     # Tufts torn loose where they break through, and dragged after them
-    k = 26
+    k = 12  # few, and soon gone: more of them, or longer, and they look like animals sitting on the clouds
     tufts = [link(bpy.data.objects.new('tuft', loose[i % 4]), g) for i in range(k)]
     a0 = rng.uniform(0, math.tau, (k, 3))
     r0, s0, lag = rng.uniform(0.6, 3.6, k), rng.uniform(0.10, 0.42, k), rng.uniform(0, 1, k)
@@ -313,7 +313,7 @@ def sky(air):
                 continue
             up = 3.4 * (1 - math.exp(-1.7 * q)) - 0.9 * q * q
             o.location = (at[0] + r0[i] * math.cos(a0[i, 0]) * (1 + 0.6 * q), at[1] + 1.5 + r0[i] * math.sin(a0[i, 0]) * (1 + 0.6 * q) - 2.6 * (1 - math.exp(-q)), at[2] + up * (0.4 + 0.8 * lag[i]))
-            o.scale = tuple(s0[i] * max(0.0, 1 - 0.32 * q) * np.array([2.0, 1.6, 1.6]))
+            o.scale = tuple(s0[i] * max(0.0, 1 - 0.85 * q) * np.array([2.0, 1.6, 1.6]))
             o.rotation_euler = tuple(a0[i] + q * np.array([1.2, 0.8, 1.5]))
     return g, tear
 
