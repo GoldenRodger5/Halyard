@@ -33,6 +33,16 @@ node shoot.mjs FRAMES --film NAME --timing OUT/T.json --samples 8 --fine 0.7 --p
 ffmpeg -framerate 24 -i FRAMES/%05d.jpg -i OUT/mix.wav -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest NAME.mp4
 ```
 
+**The human voices (since December 29, 2026).** Isaac heard the old ones as robotic and cutting out. New films use
+`../scene3d/setup.sh --human` and `.venv-human/bin/python perform.py` in place of `.venv-acting`; the rest is the same.
+- Hers is `narr_human`, Dolores is `dolores_human`. A new person: `.venv-human/bin/python human.py WHO "who, how old, how they talk, their mood" "about 35 words in the mood of the film"`
+  makes three; keep the liveliest as `voices/WHO.wav` with exactly those words in `voices/WHO.txt`. No line in `cast.json` is needed.
+  A flat ten seconds gives a flat film. The part before the `_` is the name the film's `lips` knows.
+- Lines that follow each other are said in one breath. Never fill a pause or stretch a voice to hit a time: use `gap`, or let the picture wait.
+- Give every line a `room`, and `sound.py` keeps that room going under all of them.
+- `hear.py` still needs `.venv-acting` or `.venv-human`; `sound.py` runs in `.venv`.
+
+
 ## Calling it, without reading the source
 
 ```js
