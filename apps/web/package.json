@@ -10,6 +10,7 @@
     "lint": "next lint --max-warnings=0"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "@halyard/core": "workspace:*",
     "@halyard/db": "workspace:*",
     "@halyard/render": "workspace:*",

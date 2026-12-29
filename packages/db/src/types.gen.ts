@@ -1350,6 +1350,195 @@ export interface CreativeBriefsUpdate {
   quality_bar?: Json;
 }
 
+export interface CreatorChatsRow {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreatorChatsInsert {
+  id?: string;
+  title?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface CreatorChatsUpdate {
+  id?: string;
+  title?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface CreatorMakerRow {
+  id: boolean;
+  url: string | null;
+  sealed_token: string | null;
+  set_at: string | null;
+  pause_until: string | null;
+}
+
+export interface CreatorMakerInsert {
+  id?: boolean;
+  url?: string | null;
+  sealed_token?: string | null;
+  set_at?: string | null;
+  pause_until?: string | null;
+}
+
+export interface CreatorMakerUpdate {
+  id?: boolean;
+  url?: string | null;
+  sealed_token?: string | null;
+  set_at?: string | null;
+  pause_until?: string | null;
+}
+
+export interface CreatorMessagesRow {
+  id: number;
+  chat_id: string;
+  role: 'user' | 'assistant';
+  body: string;
+  plan: Json | null;
+  created_at: string;
+}
+
+export interface CreatorMessagesInsert {
+  id: number;
+  chat_id: string;
+  role: 'user' | 'assistant';
+  body: string;
+  plan?: Json | null;
+  created_at?: string;
+}
+
+export interface CreatorMessagesUpdate {
+  id?: number;
+  chat_id?: string;
+  role?: 'user' | 'assistant';
+  body?: string;
+  plan?: Json | null;
+  created_at?: string;
+}
+
+export interface CreatorPiecesRow {
+  id: string;
+  title: string;
+  chat_id: string | null;
+  created_at: string;
+  hidden_at: string | null;
+}
+
+export interface CreatorPiecesInsert {
+  id?: string;
+  title: string;
+  chat_id?: string | null;
+  created_at?: string;
+  hidden_at?: string | null;
+}
+
+export interface CreatorPiecesUpdate {
+  id?: string;
+  title?: string;
+  chat_id?: string | null;
+  created_at?: string;
+  hidden_at?: string | null;
+}
+
+export interface CreatorSavedRow {
+  id: string;
+  kind: 'template' | 'prompt' | 'style' | 'character' | 'idea';
+  name: string;
+  body: Json;
+  created_at: string;
+}
+
+export interface CreatorSavedInsert {
+  id?: string;
+  kind: 'template' | 'prompt' | 'style' | 'character' | 'idea';
+  name: string;
+  body: Json;
+  created_at?: string;
+}
+
+export interface CreatorSavedUpdate {
+  id?: string;
+  kind?: 'template' | 'prompt' | 'style' | 'character' | 'idea';
+  name?: string;
+  body?: Json;
+  created_at?: string;
+}
+
+export interface CreatorVersionsRow {
+  id: string;
+  piece_id: string;
+  n: number;
+  request: Json;
+  state: 'waiting' | 'sending' | 'working' | 'question' | 'done' | 'failed' | 'quiet' | 'stopped';
+  status: Json | null;
+  plan: Json | null;
+  look_card: Json | null;
+  pictures: Json;
+  answer: Json | null;
+  result: Json | null;
+  problem: string | null;
+  has_work: boolean;
+  token_hash: string | null;
+  session_url: string | null;
+  queued_at: string;
+  sent_at: string | null;
+  heard_at: string | null;
+  finished_at: string | null;
+  posted_at: string | null;
+}
+
+export interface CreatorVersionsInsert {
+  id?: string;
+  piece_id: string;
+  n: number;
+  request: Json;
+  state?: 'waiting' | 'sending' | 'working' | 'question' | 'done' | 'failed' | 'quiet' | 'stopped';
+  status?: Json | null;
+  plan?: Json | null;
+  look_card?: Json | null;
+  pictures?: Json;
+  answer?: Json | null;
+  result?: Json | null;
+  problem?: string | null;
+  has_work?: boolean;
+  token_hash?: string | null;
+  session_url?: string | null;
+  queued_at?: string;
+  sent_at?: string | null;
+  heard_at?: string | null;
+  finished_at?: string | null;
+  posted_at?: string | null;
+}
+
+export interface CreatorVersionsUpdate {
+  id?: string;
+  piece_id?: string;
+  n?: number;
+  request?: Json;
+  state?: 'waiting' | 'sending' | 'working' | 'question' | 'done' | 'failed' | 'quiet' | 'stopped';
+  status?: Json | null;
+  plan?: Json | null;
+  look_card?: Json | null;
+  pictures?: Json;
+  answer?: Json | null;
+  result?: Json | null;
+  problem?: string | null;
+  has_work?: boolean;
+  token_hash?: string | null;
+  session_url?: string | null;
+  queued_at?: string;
+  sent_at?: string | null;
+  heard_at?: string | null;
+  finished_at?: string | null;
+  posted_at?: string | null;
+}
+
 export interface DesiredHandlesRow {
   product_id: string;
   platform: string;
@@ -7541,6 +7730,12 @@ export interface Database {
     content_items: { Row: ContentItemsRow; Insert: ContentItemsInsert; Update: ContentItemsUpdate; Relationships: [] };
     content_iterations: { Row: ContentIterationsRow; Insert: ContentIterationsInsert; Update: ContentIterationsUpdate; Relationships: [] };
     creative_briefs: { Row: CreativeBriefsRow; Insert: CreativeBriefsInsert; Update: CreativeBriefsUpdate; Relationships: [] };
+    creator_chats: { Row: CreatorChatsRow; Insert: CreatorChatsInsert; Update: CreatorChatsUpdate; Relationships: [] };
+    creator_maker: { Row: CreatorMakerRow; Insert: CreatorMakerInsert; Update: CreatorMakerUpdate; Relationships: [] };
+    creator_messages: { Row: CreatorMessagesRow; Insert: CreatorMessagesInsert; Update: CreatorMessagesUpdate; Relationships: [] };
+    creator_pieces: { Row: CreatorPiecesRow; Insert: CreatorPiecesInsert; Update: CreatorPiecesUpdate; Relationships: [] };
+    creator_saved: { Row: CreatorSavedRow; Insert: CreatorSavedInsert; Update: CreatorSavedUpdate; Relationships: [] };
+    creator_versions: { Row: CreatorVersionsRow; Insert: CreatorVersionsInsert; Update: CreatorVersionsUpdate; Relationships: [] };
     desired_handles: { Row: DesiredHandlesRow; Insert: DesiredHandlesInsert; Update: DesiredHandlesUpdate; Relationships: [] };
     feature_claims: { Row: FeatureClaimsRow; Insert: FeatureClaimsInsert; Update: FeatureClaimsUpdate; Relationships: [] };
     finds: { Row: FindsRow; Insert: FindsInsert; Update: FindsUpdate; Relationships: [] };

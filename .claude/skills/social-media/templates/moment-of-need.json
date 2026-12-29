@@ -1,0 +1,26 @@
+{
+ "id": "moment-of-need",
+ "name": "The moment somebody needs it",
+ "kind": "demo",
+ "look": "app-recording",
+ "platforms": [
+  "tiktok",
+  "instagram",
+  "youtube"
+ ],
+ "seconds": 25,
+ "words": "Open on {moment}. The real app does {one_thing}. End on the result in the person's hand, not on the logo.",
+ "blanks": [
+  {
+   "id": "moment",
+   "ask": "When does somebody need this app?",
+   "example": "A guest says at the door that they do not eat eggs"
+  },
+  {
+   "id": "one_thing",
+   "ask": "Which one feature, start to finish?",
+   "example": "rewrites the cake without eggs"
+  }
+ ],
+ "why": "A demo is a small story whose turn is a tap."
+}

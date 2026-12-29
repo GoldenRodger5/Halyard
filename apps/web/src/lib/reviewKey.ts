@@ -1,7 +1,7 @@
 /**
  * The access key for the post review room. docs/POST_REVIEW_ROOM.md.
  *
- * It opens `/posts` and its marks, nothing else: every other page and action asks `requireOperator`,
+ * It opens the social media site (`/make`, `/chat`, `/library`, `/posts`), nothing else: every other page and action asks `requireOperator`,
  * which knows nothing of this key. Only hashes are stored, so neither the key nor a device's sign-in
  * can be read back out of the database.
  */

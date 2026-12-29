@@ -17,7 +17,7 @@ export function KeyPanel({ title, children }: { title: string; children: React.R
 export function KeyGate({ ready }: { ready: boolean }) {
   return (
     <KeyPanel title="Social media">
-      <p className="mt-3 leading-relaxed text-dmut">Every post for your four apps: what is coming up, what went out, and how it did.</p>
+      <p className="mt-3 leading-relaxed text-dmut">Make posts for your apps, and see every one: what is coming up, what went out, and how it did.</p>
       {ready ? <KeyForm label="Your access key" button="Open" />
         : <p className="mt-6 leading-relaxed text-dink">This page has no key yet. Open the setup link from your chat with Claude to choose one.</p>}
     </KeyPanel>
