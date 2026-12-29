@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   if (!(await getReviewer())) return new NextResponse('Not signed in.', { status: 401 });
   const parts = (await params).path;
-  if (!['versions', 'uploads'].includes(parts[0] ?? '') || parts.some((p) => p.startsWith('.') || p.includes('/'))) return new NextResponse('Not found.', { status: 404 });
+  if (!['versions', 'uploads', 'looks'].includes(parts[0] ?? '') || parts.some((p) => p.startsWith('.') || p.includes('/'))) return new NextResponse('Not found.', { status: 404 });
   const path = parts.join('/');
   const link = (await readLinks([path])).get(path);
   if (!link) return new NextResponse('Not found.', { status: 404 });

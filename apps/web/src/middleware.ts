@@ -12,8 +12,8 @@ export function middleware(request: NextRequest) {
     // The social media site: its page is its home, and none of the studio's rooms or sign-in are there.
     if (elsewhere(request.nextUrl.pathname)) return NextResponse.redirect(new URL('/', request.url));
     if (request.nextUrl.pathname === '/') {
-      headers.set('x-halyard-pathname', '/posts');
-      return NextResponse.rewrite(new URL('/posts', request.url), { request: { headers } });
+      headers.set('x-halyard-pathname', '/make');
+      return NextResponse.rewrite(new URL('/make', request.url), { request: { headers } });
     }
   }
   headers.set('x-halyard-pathname', request.nextUrl.pathname);

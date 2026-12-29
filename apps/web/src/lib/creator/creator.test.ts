@@ -6,6 +6,8 @@ let db: pg.Pool;
 vi.mock('server-only', () => ({}));
 vi.mock('../db', () => { const query = async (sql: string, p: unknown[] = []) => (await db.query(sql, p)).rows; return { query, one: async (s: string, p: unknown[] = []) => (await query(s, p))[0] ?? null }; });
 
+import { STARTERS } from './catalog';
+import { drawingUrl, planSchema, planToDraft } from './chatShapes';
 import { draftSchema, EMPTY_DRAFT, resultSchema, toRequest, type Draft } from './contract';
 import { AT_ONCE, connectMaker, finish, handover, hear, jobFor, sendNext } from './maker';
 import * as store from './store';
@@ -18,10 +20,20 @@ describe('what the maker is asked for', () => {
     const r = toRequest(draftSchema.parse(draft({ kind: 'other', kindWords: 'a weather report for my fridge', lookWords: 'candle-lit paper theatre' })), 'p', 1);
     expect(r).toMatchObject({ kind: 'a weather report for my fridge', look: 'candle-lit paper theatre', look_words: null, spend_limit: 0, stop_after: 'rough' });
     expect(toRequest(draftSchema.parse(draft({ look: 'felt', lookWords: 'at night', see: 'look' })), 'p', 1)).toMatchObject({ look: 'felt', look_words: 'at night', new_look: true, stop_after: 'look' });
+    // A look or kind only this page knows travels as a description; one the skill knows travels as its id.
+    expect(toRequest(draftSchema.parse(draft({ look: 'watercolor', lookWords: 'in the rain', kind: 'carousel' })), 'p', 1)).toMatchObject({ look: 'Watercolor storybook: Paint that spreads as you watch. in the rain', kind: 'carousel', platforms: ['tiktok', 'instagram-carousel', 'youtube'] });
   });
   it('refuses paths that climb out of the folder, and never lets a price in', () => {
-    for (const bad of ['../x.png', '/etc/x', 'a/../b.png', '.env', 'a/.git/x']) expect(resultSchema.safeParse({ files: [{ path: bad }] }).success, bad).toBe(false);
+    for (const bad of ['../x.png', '/etc/x', 'a/../b.png', '.env', 'a/.git/x']) expect(resultSchema.safeParse({ files: [{ platform: 'x', path: bad }] }).success, bad).toBe(false);
     expect(toRequest(draftSchema.parse({ ...draft(), spend_limit: 50 }), 'p', 1).spend_limit).toBe(0);
+  });
+  it('makes a request out of a plan the chat invented, and out of every starting point', () => {
+    const plan = planSchema.parse({ title: 'The sail thief', app: null, platforms: ['tiktok', 'myspace'], kind: 'opera for two spoons', seconds: 500, look: 'made-up-look', style: 'Stitched canvas at dawn', words: 'A kid steals a sail', scenes: [{ shows: 'The sail opens', drawing: '<svg/>' }] });
+    const d = draftSchema.parse(planToDraft(plan));
+    expect(d).toMatchObject({ title: 'The sail thief', kind: 'other', kindWords: 'opera for two spoons', platforms: ['tiktok'], seconds: 180, look: null, lookWords: 'Stitched canvas at dawn' });
+    expect(d.scenes[0]).not.toHaveProperty('drawing');
+    expect(drawingUrl('<img src=x onerror=1>')).toBeNull();
+    for (const s of STARTERS) expect(draftSchema.safeParse({ ...EMPTY_DRAFT, ...s.draft }).success, s.id).toBe(true);
   });
 });
 
@@ -98,7 +110,7 @@ describe.skipIf(!(await databaseAvailable()))('the making line', () => {
     expect(await jobFor(vb.id, tokenOf(i))).toBeNull();
     expect(await jobFor(va.id, null)).toBeNull();
     expect((await jobFor(va.id, tokenOf(i)))!.id).toBe(va.id);
-    const result = resultSchema.parse({ title: 'The offended pan', files: [{ path: 'films/a.mp4', platform: 'tiktok' }], captions: { tiktok: 'Hi' } });
+    const result = resultSchema.parse({ title: 'The offended pan', files: [{ path: 'films/a.mp4', platform: 'tiktok', caption: 'Hi' }] });
     expect(await finish(va.id, result, false)).toEqual({ missing: ['films/a.mp4'], saved: false });
     stored.add(`versions/${va.id}/films/a.mp4`);
     expect(await finish(va.id, result, true)).toEqual({ missing: [], saved: true });
@@ -117,7 +129,7 @@ describe.skipIf(!(await databaseAvailable()))('the making line', () => {
     expect(await store.answer(v.id, 'The big one')).toBe(true);
     await sendNext('https://s');
     const job = (await jobFor(v.id, tokenOf(1)))!;
-    expect(await handover(job)).toMatchObject({ answer: { text: 'The big one' }, resume: true, work: expect.stringContaining('work.tgz'), files: [{ path: 'files/ab-cat.jpg', url: expect.any(String) }] });
+    expect(await handover(job)).toMatchObject({ answer: { text: 'The big one' }, resume: true, from: 'v1', work: expect.stringContaining('work.tgz'), files: [{ path: 'files/ab-cat.jpg', url: expect.any(String) }] });
     expect(JSON.stringify((await handover(job)).request)).not.toContain('uploads');
   });
 

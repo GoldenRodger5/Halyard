@@ -62,7 +62,7 @@ export async function newPiece(input: unknown, chatId: string | null = null): Pr
   if (!d.success) return { problem: d.error.issues[0]!.message };
   if (d.data.kind === 'other' && !d.data.kindWords) return { problem: 'Say what kind of post it is.' };
   if (d.data.see === 'look' && !d.data.look && !d.data.lookWords && !d.data.lookFiles.length) return { problem: 'Describe the style you want to see first.' };
-  const [piece] = await query<{ id: string }>('insert into creator_pieces (title, chat_id) values ($1, $2) returning id', [firstWords(d.data.words), chatId]);
+  const [piece] = await query<{ id: string }>('insert into creator_pieces (title, chat_id) values ($1, $2) returning id', [d.data.title || firstWords(d.data.words), chatId]);
   try { await add(piece!.id, d.data, {}); } catch (err) { await query('delete from creator_pieces where id = $1', [piece!.id]); throw err; }
   return { id: piece!.id };
 }
@@ -107,7 +107,7 @@ export async function toPosts(v: Version, title: string, platform: string, at: s
   if (!account) return 'no account';
   const key = `creator:${v.id}:${platform}`;
   const [row] = await query<{ n: number }>('select publishing_enqueue($1::jsonb) as n', [JSON.stringify([{
-    key, accountId: account.id, caption: text.caption, title: text.title ?? title, mediaUrls: urls, plannedAt: at, category: kindOf(v.request.draft.kind).name, pinComment: text.comment, assetId: v.id,
+    key, accountId: account.id, caption: text.caption, title: text.title ?? title, mediaUrls: urls, plannedAt: at, category: v.request.draft.kindWords || kindOf(v.request.draft.kind).name, pinComment: text.comment, assetId: v.id,
   }])]);
   if (!row!.n) return 'already sent';
   await query(`select publishing_annotate(jsonb_build_array(jsonb_build_object('id', id, 'approval', 'pending'))) from publishing_placements where placement_key = $1`, [key]);

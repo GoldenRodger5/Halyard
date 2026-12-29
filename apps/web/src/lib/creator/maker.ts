@@ -66,7 +66,7 @@ async function fire(id: string, maker: { url: string; sealed_token: Buffer }, jo
     const after = Number(res.headers.get('retry-after'));
     await query('update creator_maker set pause_until = now() + make_interval(secs => $1)', [Math.min(Math.max(after || 60, 30), 6 * 3600)]);
     await query(`update creator_versions set state = 'waiting', token_hash = null, problem = $2 where id = $1 and state = 'sending'`,
-      [id, res.status === 429 ? 'Claude is at its limit for now. This starts by itself later.' : 'Claude is busy. This starts by itself soon.']);
+      [id, res.status === 429 ? 'Claude is at its limit for now. Your place is kept. Open this page later and it starts.' : 'Claude is busy. Keep this page open, or come back, and it starts.']);
     return false;
   }
   await query(`update creator_versions set state = 'failed', token_hash = null, finished_at = now(), problem = $2 where id = $1 and state = 'sending'`,
@@ -85,16 +85,16 @@ export async function jobFor(id: string, authorization: string | null): Promise<
 
 /** What the maker downloads first. An earlier version's folder comes along, so a change does not start from nothing. */
 export async function handover(job: Job) {
-  const from = job.has_work ? job.id : (await one<{ id: string }>(
-    'select id from creator_versions where piece_id = $1 and n < $2 and has_work order by n desc limit 1', [job.piece_id, job.n]))?.id;
+  const from = job.has_work ? job : await one<{ id: string; n: number }>(
+    'select id, n from creator_versions where piece_id = $1 and n < $2 and has_work order by n desc limit 1', [job.piece_id, job.n]);
   const uploads = job.request.uploads ?? [];
   const kit = job.request.app ? `kits/${job.request.app}.tgz` : null;
-  const work = from ? `versions/${from}/work.tgz` : null;
+  const work = from ? `versions/${from.id}/work.tgz` : null;
   const links = await readLinks([...uploads.map((f) => `uploads/${f}`), ...(kit ? [kit] : []), ...(work ? [work] : [])], 6 * 3600);
   const request: Record<string, unknown> = { ...job.request };
   delete request.draft; delete request.uploads;
   return {
-    state: job.state, request, answer: job.answer, kit: (kit && links.get(kit)) ?? null, work: (work && links.get(work)) ?? null, resume: job.has_work,
+    state: job.state, request, answer: job.answer, kit: (kit && links.get(kit)) ?? null, work: (work && links.get(work)) ?? null, resume: job.has_work, from: from ? `v${from.n}` : null,
     files: uploads.map((f) => ({ path: `files/${f.split('/').at(-1)}`, url: links.get(`uploads/${f}`) ?? null })),
   };
 }
@@ -119,9 +119,9 @@ export async function hear(id: string, report: { status?: MakerStatus; plan?: Ma
 
 /** The finished piece. Every file it names must have arrived. Returns the missing ones. */
 export async function finish(id: string, result: MakerResult, hasWork: boolean): Promise<{ missing: string[]; saved: boolean }> {
-  const at = (p: string) => `versions/${id}/${p}`;
-  const there = await readLinks(result.files.map((f) => at(f.path)), 60);
-  const missing = result.files.filter((f) => !there.has(at(f.path))).map((f) => f.path);
+  const at = (p: string) => `versions/${id}/${p}`, names = [...new Set(result.files.flatMap((f) => [f.path, f.cover, ...f.slides].filter((p) => p != null)))];
+  const there = await readLinks(names.map(at), 60);
+  const missing = names.filter((p) => !there.has(at(p)));
   if (missing.length) return { missing, saved: false };
   const rows = await query(
     `with done as (update creator_versions set state = 'done', result = $2, has_work = has_work or $3, heard_at = now(), finished_at = now(), problem = null, token_hash = null

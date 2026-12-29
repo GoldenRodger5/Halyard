@@ -12,7 +12,7 @@
 .room :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px }
 .room a { color: var(--brass) }
 .room h1, .room h2 { font-weight: 700; font-family: var(--disp); margin: 0; line-height: 1.1 }
-.room { height: 100dvh; overflow: hidden; display: grid; grid-template: auto auto minmax(0,1fr)/minmax(300px,380px) minmax(320px,1fr) minmax(320px,420px) }
+.room { height: calc(100dvh - var(--top, 0px)); overflow: hidden; display: grid; grid-template: auto auto minmax(0,1fr)/minmax(300px,380px) minmax(320px,1fr) minmax(320px,420px) }
 .room header { grid-column: 1/-1; display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; padding: 12px 20px; background: var(--hull); border-bottom: 1px solid var(--hair) }
 .room h1 { font-size: 21px }
 .room .tabs { display: flex; gap: 4px; overflow-x: auto }
@@ -190,7 +190,7 @@
 }
 
 @media(max-width:760px) {
-  .room { height: auto; min-height: 100dvh; overflow: visible; display: block }
+  .room { height: auto; min-height: calc(100dvh - var(--top, 0px)); overflow: visible; display: block }
   .room header { padding: 10px 16px }
   .room .asof { margin: 0; width: 100% }
   .room .tabs { margin: 0 -16px; padding: 0 16px; width: calc(100% + 32px) }

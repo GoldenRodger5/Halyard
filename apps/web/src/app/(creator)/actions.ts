@@ -2,7 +2,7 @@
 
 import { headers } from 'next/headers';
 import { randomUUID } from 'node:crypto';
-import { filesFor, captionOf, RUNNING, SAVED_KINDS, type SavedKind } from '@/lib/creator/contract';
+import { mediaOf, PLATFORM_NAMES, rowFor, RUNNING, SAVED_KINDS, type Platform, type SavedKind } from '@/lib/creator/contract';
 import { connectMaker, sendNext } from '@/lib/creator/maker';
 import { publish, uploadLink } from '@/lib/creator/storage';
 import * as store from '@/lib/creator/store';
@@ -83,14 +83,14 @@ export async function sendToPosts(versionId: string, pieceId: string, at: string
   if (!piece || !v?.result || v.state !== 'done') return { done: [], problem: 'That one is not finished.' };
   if (!v.request.app) return { done: [], problem: 'It was made without an app, so it has no account to post from. Download it instead.' };
   if (Number.isNaN(when.getTime()) || when.getTime() < Date.now()) return { done: [], problem: 'Pick a time that is still ahead.' };
-  const done: string[] = [], not: string[] = [], links = new Map<string, string>();
+  const done: string[] = [], not: Platform[] = [], links = new Map<string, string>();
   for (const platform of v.request.platforms) {
-    const files = filesFor(v.result, platform);
-    for (const f of files) if (!links.has(f.path)) links.set(f.path, await publish(`versions/${v.id}/${f.path}`, `creator/${v.id}/${f.path}`));
-    const why = await store.toPosts(v, piece.title, platform, when.toISOString(), files.map((f) => links.get(f.path)!), captionOf(v.result, platform) ?? { caption: '' });
+    const row = rowFor(v.result, platform), files = mediaOf(row);
+    for (const f of files) if (!links.has(f)) links.set(f, await publish(`versions/${v.id}/${f}`, `creator/${v.id}/${f}`));
+    const why = await store.toPosts(v, piece.title, platform, when.toISOString(), files.map((f) => links.get(f)!), { title: row.title ?? undefined, caption: row.caption ?? row.text ?? '', comment: row.comment ?? undefined });
     (why === null ? done : not).push(platform);
   }
-  return { done, problem: not.length ? `Not added for ${not.join(', ')}: there is no account for it, or it was already sent.` : undefined };
+  return { done, problem: not.length ? `Not added for ${not.map((x) => PLATFORM_NAMES[x]).join(', ')}: there is no account for it, or it was already sent.` : undefined };
 }
 
 export async function connect(_: { problem?: string; done?: boolean }, form: FormData): Promise<{ problem?: string; done?: boolean }> {

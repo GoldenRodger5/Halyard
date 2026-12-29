@@ -10,7 +10,7 @@ Standard library only. The token opens this one job and is kept outside DIR, so 
 import argparse, io, json, mimetypes, os, pathlib, re, subprocess, sys, tarfile, time, urllib.error, urllib.request
 
 LIMIT = 48 * 1024 * 1024  # what the storage takes in one file
-SKIP = {'tmp', 'node_modules', '__pycache__', 'kit', '.git'}
+SKIP = {'tmp', 'node_modules', '__pycache__', '.git'}
 EVERY = 8
 
 
@@ -61,12 +61,15 @@ class Job:
             return None
 
     def send(self, paths):
-        """Uploads new or changed files. Returns nothing; raises if one cannot be sent."""
+        """Uploads new or changed files."""
         seen = self.me.setdefault('sent', {})
         new = [p for p in paths if (self.dir / p).is_file() and seen.get(p) != stamp(self.dir / p)]
         for i in range(0, len(new), 40):
             part = new[i:i + 40]
-            for p, url in self.api({'do': 'uploads', 'paths': part})['urls'].items():
+            links = self.api({'do': 'uploads', 'paths': part})
+            if links.get('stop'):
+                raise Closed('this job was called off')
+            for p, url in links['urls'].items():
                 f = self.dir / p
                 if f.stat().st_size > LIMIT:
                     raise SystemExit(f'{p} is {f.stat().st_size // 1048576} MB. The most is {LIMIT // 1048576} MB, so make it smaller.')
@@ -134,11 +137,12 @@ def start(a):
     if got['state'] == 'stopped':
         raise SystemExit('stop: this job was called off')
     if got['work']:
-        unpack(http('GET', got['work']), job.dir)
-        for old in ('status.json', 'answer.json', 'stop') + (() if got['resume'] else ('result.json',)):
+        # A question goes on in the same folder. A change starts a new one, with the version before it beside it.
+        unpack(http('GET', got['work']), job.dir if got['resume'] else job.dir.with_name(got['from']))
+        for old in ('status.json', 'answer.json', 'stop'):
             (job.dir / old).unlink(missing_ok=True)
     if got['kit']:
-        unpack(http('GET', got['kit']), job.dir / 'kit')
+        unpack(http('GET', got['kit']), job.dir.with_name('kits') / got['request']['app'])
     for f in got['files']:
         if f['url']:
             get(f['url'], job.dir / f['path'])
@@ -150,7 +154,7 @@ def start(a):
     job.report()
     log = open(job.keep.with_suffix('.log'), 'a')
     subprocess.Popen([sys.executable, os.path.abspath(__file__), 'watch', str(job.dir)], stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
-    print(f"ready: {job.dir}\nresume: {'yes' if got['resume'] else 'no'}\nkit: {'yes, in kit/' if got['kit'] else 'none'}")
+    print(f"ready: {job.dir}\nresume: {'yes' if got['resume'] else 'no'}\nbefore: {job.dir.with_name(got['from']) if got['work'] and not got['resume'] else 'none'}\nexport HALYARD_KITS={job.dir.with_name('kits')}{'' if got['kit'] else '   (no kit for this app)'}")
 
 
 def watch(a):
@@ -181,7 +185,7 @@ def finish(a):
         if not result:
             raise SystemExit('There is no result.json to send.')
         job.report()
-        job.send([f['path'] for f in result.get('files', [])])
+        job.send(sorted({p for f in result.get('files', []) for p in [f.get('path'), f.get('cover'), *f.get('slides', [])] if p}))
         saved = not job.api({'do': 'finish', 'result': result, 'hasWork': job.pack()}).get('stop')
     else:
         saved = job.report(work=job.pack())

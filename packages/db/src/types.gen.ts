@@ -1448,7 +1448,7 @@ export interface CreatorPiecesUpdate {
 
 export interface CreatorSavedRow {
   id: string;
-  kind: 'template' | 'prompt';
+  kind: 'template' | 'prompt' | 'style' | 'character' | 'idea';
   name: string;
   body: Json;
   created_at: string;
@@ -1456,7 +1456,7 @@ export interface CreatorSavedRow {
 
 export interface CreatorSavedInsert {
   id?: string;
-  kind: 'template' | 'prompt';
+  kind: 'template' | 'prompt' | 'style' | 'character' | 'idea';
   name: string;
   body: Json;
   created_at?: string;
@@ -1464,7 +1464,7 @@ export interface CreatorSavedInsert {
 
 export interface CreatorSavedUpdate {
   id?: string;
-  kind?: 'template' | 'prompt';
+  kind?: 'template' | 'prompt' | 'style' | 'character' | 'idea';
   name?: string;
   body?: Json;
   created_at?: string;
@@ -1478,6 +1478,7 @@ export interface CreatorVersionsRow {
   state: 'waiting' | 'sending' | 'working' | 'question' | 'done' | 'failed' | 'quiet' | 'stopped';
   status: Json | null;
   plan: Json | null;
+  look_card: Json | null;
   pictures: Json;
   answer: Json | null;
   result: Json | null;
@@ -1500,6 +1501,7 @@ export interface CreatorVersionsInsert {
   state?: 'waiting' | 'sending' | 'working' | 'question' | 'done' | 'failed' | 'quiet' | 'stopped';
   status?: Json | null;
   plan?: Json | null;
+  look_card?: Json | null;
   pictures?: Json;
   answer?: Json | null;
   result?: Json | null;
@@ -1522,6 +1524,7 @@ export interface CreatorVersionsUpdate {
   state?: 'waiting' | 'sending' | 'working' | 'question' | 'done' | 'failed' | 'quiet' | 'stopped';
   status?: Json | null;
   plan?: Json | null;
+  look_card?: Json | null;
   pictures?: Json;
   answer?: Json | null;
   result?: Json | null;

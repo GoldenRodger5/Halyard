@@ -3,7 +3,7 @@
  * Safe in the browser: shapes and words only.
  */
 import { z } from 'zod';
-import { isFilm, KINDS } from './catalog';
+import { isFilm, kindOf, KINDS, lookOf } from './catalog';
 
 export const PLATFORMS = ['tiktok', 'instagram', 'youtube', 'x'] as const;
 export type Platform = (typeof PLATFORMS)[number];
@@ -28,7 +28,7 @@ export const SEE = {
 } as const;
 export type SeeId = keyof typeof SEE;
 
-const path = z.string().min(1).max(200).regex(/^(?!.*(?:^|\/)\.)[\w][\w .\/-]*$/, 'Not a plain path.');
+const path = z.string().min(1).max(200).regex(/^(?!.*(?:^|\/)\.)[\w][\w ./-]*$/, 'Not a plain path.');
 const say = (max: number) => z.string().trim().max(max);
 
 const sceneSchema = z.object({ time: say(40).optional(), picture: path.optional(), says: say(600).optional(), shows: say(600).optional() });
@@ -54,25 +54,33 @@ export const draftSchema = z.object({
   characters: z.array(z.string().uuid()).max(6).default([]),
   scenes: z.array(sceneSchema).max(24).default([]),
   template: say(80).nullable().default(null),
+  title: say(80).default(''),
 });
 export type Draft = z.output<typeof draftSchema>;
 export const EMPTY_DRAFT: Draft = {
   app: null, platforms: ['tiktok', 'instagram', 'youtube'], kind: 'video', kindWords: '', seconds: 15, see: 'rough', look: null, lookWords: '', lookFiles: [],
-  words: '', files: [], characters: [], scenes: [], template: null,
+  words: '', files: [], characters: [], scenes: [], template: null, title: '',
 };
 
 /** request.json, as the skill reads it. `spend_limit` stays 0: nothing here can approve a price. */
 export interface MakerRequest {
-  id: string; version: number; app: string | null; platforms: string[]; kind: string; kind_words: string | null; words: string; seconds: number | null;
+  id: string; version: number; app: string | null; platforms: string[]; kind: string | null; kind_words: string | null; words: string; seconds: number | null;
   look: string | null; look_words: string | null; look_card: LookCard | null; new_look: boolean; look_pictures: string[]; files: string[]; characters: Array<{ name: string; words: string; picture: string | null }>; scenes: Scene[] | null;
   template: string | null; spend_limit: 0; stop_after: 'look' | 'plan' | 'rough' | null; parent: string | null; changes: string | null; redo: number[] | null; plan: unknown;
 }
+type Pick = { id?: string; words: string } | null;
+/** An id the skill knows, with any words as the change to it. Otherwise the words are the whole of it. */
+const inWords = <K extends 'look' | 'kind'>(key: K, pick: Pick, words: string) => ({
+  [key]: pick?.id ?? ([pick?.words, words].filter(Boolean).join('. ') || null), [`${key}_words`]: pick?.id ? words || null : null,
+}) as Record<K | `${K}_words`, string | null>;
 export const inFolder = (upload: string) => `files/${upload.split('/').at(-1)}`;
 export function toRequest(d: Draft, id: string, version: number, extra: Partial<MakerRequest> = {}): MakerRequest {
-  const picked = d.look?.startsWith('saved:') ? null : d.look;
+  const own = d.look?.startsWith('saved:'), l = own ? null : lookOf(d.look), k = d.kind === 'other' || d.kind === 'video' ? null : kindOf(d.kind);
+  // The skill has its own list. Anything else on ours is a description, so it travels as one.
+  const picked = l && { id: l.skill, words: `${l.name}: ${l.line}` }, kind = k && { id: k.skill, words: `${k.name}: ${k.line}` };
   return {
-    id, version, app: d.app, platforms: d.platforms, kind: d.kind === 'other' ? d.kindWords || 'video' : d.kind, kind_words: d.kind === 'other' ? null : d.kindWords || null, words: d.words, seconds: isFilm(d.kind) ? d.seconds : null,
-    look: picked ?? (d.look ? null : d.lookWords || null), look_words: d.look ? d.lookWords || null : null, look_card: null, new_look: d.see === 'look', look_pictures: d.lookFiles.map(inFolder), files: d.files.map(inFolder),
+    id, version, app: d.app, platforms: d.platforms.map((p) => (p === 'instagram' && !isFilm(d.kind) ? 'instagram-carousel' : p)), ...inWords('kind', kind, d.kindWords), words: d.words, seconds: isFilm(d.kind) ? d.seconds : null,
+    ...inWords('look', picked, d.lookWords), look_card: null, new_look: d.see === 'look', look_pictures: d.lookFiles.map(inFolder), files: d.files.map(inFolder),
     characters: [], scenes: d.scenes.length ? d.scenes : null, template: d.template, spend_limit: 0, stop_after: SEE[d.see].stop,
     parent: null, changes: null, redo: null, plan: null, ...extra,
   };
@@ -96,7 +104,7 @@ export const statusSchema = z.object({
   step: z.string().max(40).optional(),
   percent: z.number().min(0).max(100).optional(),
   says: say(1000).optional(),
-  question: z.object({ text: say(1000), options: z.array(say(200)).max(6).default([]) }).nullish(),
+  question: z.object({ text: say(1000), options: z.array(say(200)).max(6).default([]), suggested: z.number().int().nullish() }).nullish(),
 });
 export type MakerStatus = z.output<typeof statusSchema>;
 
@@ -111,12 +119,12 @@ export type MakerPlan = z.output<typeof planSchema>;
 
 export const resultSchema = z.object({
   title: say(120).optional(),
+  /** One row per place: a film, slides, or only words. */
   files: z.array(z.object({
-    path, platform: say(30).nullish(), type: z.enum(['video', 'image', 'text', 'cover']).optional(),
-    width: z.number().optional(), height: z.number().optional(), seconds: z.number().optional(),
-  })).max(80),
-  captions: z.record(z.string(), z.union([say(5000), z.object({ title: say(200).optional(), caption: say(5000), comment: say(2000).optional() })])).default({}),
-  checks: z.array(z.object({ name: say(200), result: z.enum(['pass', 'warn', 'fail']), says: say(1000).default('') })).max(60).default([]),
+    platform: say(30), path: path.nullish(), cover: path.nullish(), slides: z.array(path).max(35).nullish().transform((s) => s ?? []), text: say(30_000).nullish(),
+    title: say(200).nullish(), caption: say(5000).nullish(), comment: say(2000).nullish(), width: z.number().nullish(), height: z.number().nullish(), seconds: z.number().nullish(),
+  })).min(1).max(20),
+  checks: z.array(z.object({ name: say(200), result: z.enum(['pass', 'warn', 'fail']), says: say(1000).default(''), on: z.array(say(40)).optional() })).max(80).default([]),
   not_checked: z.array(say(600)).max(40).default([]),
   says: say(2000).optional(),
 });
@@ -144,12 +152,7 @@ export interface Saved { id: string; kind: SavedKind; name: string; body: SavedB
 /** The address of a stored file for the page. The route checks who is asking, then hands out a short-lived link. */
 export const fileUrl = (versionId: string, p: string, download = false) =>
   `/api/creator/file/versions/${versionId}/${p.split('/').map(encodeURIComponent).join('/')}${download ? '?download=1' : ''}`;
-export const captionOf = (r: MakerResult, platform: string) => {
-  const c = r.captions[platform] ?? r.captions.default ?? Object.values(r.captions)[0];
-  return c === undefined ? null : typeof c === 'string' ? { caption: c } : c;
-};
-export const filesFor = (r: MakerResult, platform: string) => {
-  const real = r.files.filter((f) => f.type !== 'cover' && f.type !== 'text');
-  const own = real.filter((f) => f.platform === platform);
-  return own.length ? own : real.filter((f) => !f.platform).length ? real.filter((f) => !f.platform) : real;
-};
+/** The skill counts an Instagram carousel as its own place; the page does not. */
+const placeOf = (p: string) => p.replace(/-carousel$/, '');
+export const rowFor = (r: MakerResult, platform: string) => r.files.find((f) => placeOf(f.platform) === platform) ?? r.files[0]!;
+export const mediaOf = (f: MakerResult['files'][number]) => (f.slides.length ? f.slides : f.path ? [f.path] : []);
