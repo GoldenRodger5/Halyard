@@ -22,7 +22,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PLAY, ACT = (os.path.join(HERE, '../scene3d', v, 'bin/python') for v in ('.venv', '.venv-acting'))
+PLAY, ACT, HUMAN = (os.path.join(HERE, '../scene3d', v, 'bin/python') for v in ('.venv', '.venv-acting', '.venv-human'))
 FPS, CORES = 24, os.cpu_count() or 4
 
 
@@ -41,7 +41,8 @@ def ready(o):
 def voices(o, lines):
     d = os.path.join(o.out, 'voice')
     os.makedirs(d, exist_ok=True)
-    key = lambda l: json.dumps([l.get(k) for k in ('who', 'say', 'heat', 'wpm', 'semis', 'then')])
+    key = lambda l: json.dumps([l.get(k) for k in ('who', 'say', 'heat', 'wpm', 'semis', 'then', 'alone')])
+    act = HUMAN if os.path.exists(os.path.join(HERE, '../scene3d/voices', lines[0]['who'] + '.txt')) else ACT  # see human.py
     book, wav = os.path.join(d, 'said.json'), lambda i: os.path.join(d, f'{i:02d}.wav')
     want, had = [key(l) for l in lines], json.load(open(book)) if os.path.exists(book) else None
     if had and had != want:
@@ -61,9 +62,9 @@ def voices(o, lines):
     if todo:
         if os.path.exists(os.path.join(d, 'heard.json')):
             os.remove(os.path.join(d, 'heard.json'))
-        log(o, 'acting', [ACT, 'perform.py', '../toycast/' + o.name, d, '--takes', str(o.takes), '--only', ','.join(map(str, todo))], cwd=os.path.join(HERE, '../scene3d'))
+        log(o, 'acting', [act, 'perform.py', '../toycast/' + o.name, d, '--takes', str(o.takes), '--only', ','.join(map(str, todo))], cwd=os.path.join(HERE, '../scene3d'))
     if not ready(o):
-        log(o, 'hear', [ACT, 'hear.py', d])
+        log(o, 'hear', [act, 'hear.py', d])
     heard, plain = json.load(open(os.path.join(d, 'heard.json'))), lambda s: re.sub(r"[^a-z' ]", '', s.lower().replace('-', ' ')).split()
     off = [f'{i}: wrote "{l["say"]}", heard "{" ".join(w for w, _ in heard.get(f"{i:02d}", []))}"' for i, l in enumerate(lines) if plain(l['say'].replace('*', '')) != plain(' '.join(w for w, _ in heard.get(f'{i:02d}', [])))]
     print(f'{len(lines)} lines recorded.' + (' Heard differently (often only a number or a name):\n  ' + '\n  '.join(off) if off else ' Every word heard as written.'))

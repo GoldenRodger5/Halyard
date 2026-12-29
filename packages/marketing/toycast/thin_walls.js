@@ -21,6 +21,12 @@ export function plant({ saucer = true, bare = false } = {}) {
   /** Leaves only breathe. The plant never nods, points or answers. */
   g.userData.sway = (t, k = 1) => leaves.forEach(([l, r, i]) => { l.rotation.x = r + Math.sin(t * 1.3 + i) * 0.018 * k; }); return g;
 }
+/** Since "The plant is half mine" (Dec 30) it lives in her good soup pot. Every later episode starts from flats(S, { soup: true }). */
+export function soupPot() {
+  const g = group(0, 0, 0); lathe([[0.002, 0], [0.19, 0.004], [0.205, 0.05], [0.205, 0.20], [0.212, 0.215]], vinyl('#d8443a', 0.3), 0, 0, 0, g); rod(0.195, 0.195, 0.02, vinyl('#3a241c', 1), 0, 0.195, 0, g);
+  for (const k of [-1, 1]) mesh(new THREE.TorusGeometry(0.050, 0.016, 10, 24), vinyl('#2a2028', 0.4), k * 0.225, 0.15, 0, g).castShadow = true;
+  const p = plant({ saucer: false, bare: true }); p.position.set(0, -0.045, 0); g.add(p); g.userData.sway = p.userData.sway; return g;
+}
 export const paper = (a, b, c, mark) => (x, w, h) => { x.fillStyle = a; x.fillRect(0, 0, w, h); for (let i = 0; i < 12; i++) { x.fillStyle = i % 2 ? b : a; x.fillRect(i * w / 12, 0, w / 12, h); } x.fillStyle = c; for (let i = 0; i < 12; i++) for (let j = 0; j < 9; j++) mark(x, (i + 0.5) * w / 12, (j + (i % 2 ? 0.75 : 0.25)) * h / 9, w / 46); };
 export const dot = (x, X, Y, r) => { x.beginPath(); x.arc(X, Y, r * 0.55, 0, 7); x.fill(); }, rose = (x, X, Y, r) => { for (let i = 0; i < 5; i++) { x.beginPath(); x.arc(X + Math.cos(i * 1.257) * r * 0.75, Y + Math.sin(i * 1.257) * r * 0.75, r * 0.6, 0, 7); x.fill(); } };
 export const boards = (a, b) => (x, w, h) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) { x.fillStyle = (i * 7 + j * 3) % 5 < 2 ? a : b; x.fillRect((j - (i % 2) / 2) * w / 2.4, i * h / 8, w, h / 8 - 3); } x.fillStyle = 'rgba(0,0,0,.25)'; for (let i = 0; i < 8; i++) x.fillRect(0, (i + 1) * h / 8 - 3, w, 3); };
@@ -33,7 +39,7 @@ const BOSS = { skin: '#d9a184', blush: '#cf6552', hair: shortHair('#4a4650', 0.0
 export const NICE = { skin: '#7d4a2f', blush: '#a8412f', hair: bob('#241a22'), brow: '#1e1418', top: '#e0a13a', lashes: 1, lid: '#c06a4a', lip: '#a8323f', iris: '#3a2418', earring: '#f0d9a0' };
 
 /** Two flats and the wall they share, open at the front like a doll's house. */
-export function flats(S) {
+export function flats(S, { soup = false } = {}) {
   const s = S.world({ back: '#17132b', key: '#ffd9a6', keyAt: [-3.0, 3.5, 4.4], keyPower: 3.3, sky: 0.7, fill: 0.30, rim: '#6d8cff', rimAt: [-3, 3.2, -0.6], rimPower: 1.6, room: 7 });
   const wallL = card(2.6, 2.6, paper('#5f7f7a', '#587772', '#7d9b92', dot), -1.37, 1.3, -1.1, s), wallR = card(2.6, 2.6, paper('#d58a94', '#cd7f8b', '#eab3b3', rose), 1.37, 1.3, -1.1, s);
   card(2.6, 2.2, boards('#8a5434', '#7c4a2d'), -1.37, 0, 0, s).rotation.x = -Math.PI / 2; card(2.6, 2.2, boards('#6f3f3a', '#653834'), 1.37, 0, 0, s).rotation.x = -Math.PI / 2;
@@ -52,7 +58,7 @@ export function flats(S) {
   const lampL = group(-1.2, 2.6, 0.1, s); rod(0.008, 0.008, 0.36, '#2a2028', 0, -0.18, 0, lampL); lathe([[0.03, 0], [0.09, -0.02], [0.2, -0.16]], vinyl('#e2574c', 0.4, { side: THREE.DoubleSide }), 0, -0.34, 0, lampL); ball(0.055, new THREE.MeshBasicMaterial({ color: '#fff0c4' }), 0, -0.49, 0, lampL).castShadow = false;
   const pl = new THREE.PointLight('#ffc27a', 1.35, 4.5, 1.6); pl.position.set(-1.2, 2.0, 0.5); s.add(pl);
   const stool = group(-0.34, 0, 0.1, s); rod(0.23, 0.23, 0.05, vinyl('#b9784a', 0.6), 0, 0.92, 0, stool); for (let i = 0; i < 3; i++) { const a = i * 2.09 + 0.5, l = rod(0.02, 0.026, 0.92, vinyl('#a56840', 0.6), Math.cos(a) * 0.14, 0.46, Math.sin(a) * 0.14, stool); l.rotation.set(Math.sin(a) * 0.09, 0, -Math.cos(a) * 0.09); }
-  const pot = plant(); pot.position.set(-0.34, 0.95, 0.1); s.add(pot);
+  const pot = soup ? soupPot() : plant(); pot.position.set(-0.34, 0.95, 0.1); s.add(pot);
   const pic = picture(s, 0.42, 0.52, (x, w, h) => { x.fillStyle = '#f7ecd8'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d0665a'; x.lineWidth = 10; x.setLineDash([16, 10]); x.strokeRect(26, 26, w - 52, h - 52); x.fillStyle = '#b8463f'; x.textAlign = 'center'; x.font = `${h * 0.155}px Hand`; ['HOME', 'SWEET', 'HOME'].forEach((q, i) => x.fillText(q, w / 2, h * (0.29 + i * 0.18))); x.fillStyle = '#3f7d5d'; for (const k of [0.28, 0.5, 0.72]) { x.beginPath(); x.ellipse(w * k, h * 0.82, w * 0.07, h * 0.03, k * 4, 0, 7); x.fill(); } }, -0.095, 1.78, -0.48, '#e9c27a'); pic.rotation.y = -Math.PI / 2;
   // Her neighbour's front room
   const chair = group(1.72, 0, -0.55, s); box(0.95, 0.42, 0.7, vinyl('#4f9a94', 0.9), 0, 0.30, 0, chair, 0.12); box(0.95, 0.95, 0.24, vinyl('#4f9a94', 0.9), 0, 0.72, -0.3, chair, 0.12); for (const k of [-1, 1]) box(0.2, 0.62, 0.72, vinyl('#468b86', 0.9), k * 0.46, 0.38, 0, chair, 0.09); card(0.4, 0.3, (x, w, h) => { x.fillStyle = '#fff6e6'; x.beginPath(); for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, r = i % 2 ? 0.47 : 0.42; x.lineTo(w / 2 + Math.cos(a) * w * r, h / 2 + Math.sin(a) * h * r); } x.fill(); x.fillStyle = '#4f9a94'; for (let i = 0; i < 10; i++) { x.beginPath(); x.arc(w / 2 + Math.cos(i * 0.628) * w * 0.3, h / 2 + Math.sin(i * 0.628) * h * 0.3, w * 0.035, 0, 7); x.fill(); } }, 0, 1.0, -0.175, chair).material.transparent = true;
