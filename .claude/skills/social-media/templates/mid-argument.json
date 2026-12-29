@@ -1,0 +1,31 @@
+{
+ "id": "mid-argument",
+ "name": "Two people, mid-argument",
+ "kind": "story",
+ "look": "quick-doodle",
+ "platforms": [
+  "tiktok",
+  "instagram",
+  "youtube"
+ ],
+ "seconds": 35,
+ "words": "{who} are already arguing about {object}. It is really about {truth}. One quiet beat with the music off, then a last line nobody expects.",
+ "blanks": [
+  {
+   "id": "who",
+   "ask": "Who is arguing?",
+   "example": "A divorced couple dividing the kitchen"
+  },
+  {
+   "id": "object",
+   "ask": "About which small thing?",
+   "example": "one good pan"
+  },
+  {
+   "id": "truth",
+   "ask": "What is it really about?",
+   "example": "who gets to feel at home"
+  }
+ ],
+ "why": "The object keeps it funny, the truth keeps people watching."
+}

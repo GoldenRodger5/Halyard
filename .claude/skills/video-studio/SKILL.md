@@ -1,9 +1,11 @@
 ---
 name: video-studio
-description: Start here to make any video - an animation, a Pip episode, an app demo, a trailer, a TikTok or Reel, a play-along - or to fix how one looks, sounds or lands. Picks the method, then runs the checks before the owner sees it.
+description: The film workshop behind social-media - how to draw, record, score, check and finish a video by each method, and how to fix how one looks, sounds or lands. For a new post from a plain request, start with social-media.
 ---
 
 # Video studio
+
+**A new post starts in `../social-media/SKILL.md`**, which holds the brief, the platforms, the shelf of looks and the rules for words. This is how films are made and checked once the idea is chosen. Where the two disagree, `social-media/instructions/` wins.
 
 **December 27 — product-led short demos:** read `docs/PRODUCT_LED_VERTICAL_QA.md` for the controlling Pantry/Wordcrag edit and review contract. Generic ingredient slideshows without visible product action and result do not fulfill a product demo. Reuse existing brand-lead clips and authorized narration first; keep real-UI proof, readable native layouts, complete listening and exact approvals distinct. The brand lead owns production and publishing; shared studio direction creates no duplicate render or slot. This supplements, rather than resets, current campaigns and does not alter canonical Pip direction.
 
@@ -30,7 +32,7 @@ First time on a machine: `packages/marketing/scene3d/setup.sh`. It installs Blen
 
 ### Pick the look
 
-Seven looks, truly different, not four finishes on the same models. Do not reach for glossy 3D because it was last.
+Seven looks with finished films behind them, truly different, not four finishes on the same models. Do not reach for glossy 3D because it was last. The whole shelf, with a stop-motion miniature look, is in `../social-media/catalog.json`, and a style that is on no shelf is made with `../social-media/instructions/new-look.md`.
 
 | Look | Feels like | Good for | Cost | Start from |
 |---|---|---|---|---|

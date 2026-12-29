@@ -2,6 +2,12 @@
 
 What Isaac approved, what he sent back, and what a film or post needs before he sees it. The skills say how. This says how good. Newer words from him win: add them here and in the skill.
 
+## December 29 — any style, not only ours; drama that sounds like people
+
+Isaac does not want to be locked into the templates we have been using: the studio should make many kinds of posts in almost any animation style, invented together in a chat. `social-media` is the way in, and `social-media/instructions/new-look.md` is how a style is invented.
+
+He approved a new kind of cartoon episode ("Great update the queue and continue"): it starts inside the trouble, two people answer each other, one quiet beat hurts, the joke comes out of the truth, and the app is only something they do. Not cringe, not AI, not trying too hard. He also liked a play-along, a kitchen tip in a new look and a food argument with a new narrator ("nice these look great"). The rules from those are in `social-media/instructions/script.md`, `game.md` and `voice.md`.
+
 ## December 27 — Pip's selected cast, natural writing and real continuity
 
 **Latest correction:** simple egg-count/scaling arithmetic is insufficient entertainment and product proof. Build a full, interesting character story around a genuine whole-recipe transformation, such as four to seven servings plus gluten-free and higher-protein requirements, including actual changed ingredients and cooking instructions. Review whether someone would keep watching, then show Isaac the real rough before scaling production. The three current quantity-led full cuts are superseded drafts; their technical completion is not creative acceptance. Preserve the selected voices/motion and do not invent app output or nutrition claims.

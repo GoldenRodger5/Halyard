@@ -1,3 +1,9 @@
+## 2026-12-29 — One skill for every post (staging)
+
+`.claude/skills/social-media` takes one plain sentence, any app, any platform and any style, and is now the way in; the older studio skills are its workshops. `catalog.json` (looks, kinds, platforms), `instructions/` and `templates/` are shared with the site, and `job.py` opens, checks and finishes a post's folder. §664 says why. New looks: `miniature` (stop motion, `scene3d/leaf_dragon.py`) and `shadow-puppets` (`flat/shadow.js`).
+
+Tested by an agent that had seen nothing else: one sentence in, a finished 25 s film out, and the twelve things it tripped on are fixed. Nobody has listened to either film. Left: judge two free tools that did not run (`tools.md`, last table), and put kits where a cloud session can find them (`HALYARD_KITS`).
+
 ## 2026-12-29 — Social media page with its own access key (live)
 
 `socialmedia.*` serves `/posts` alone, opened with one key instead of the studio's sign-in. `docs/POST_REVIEW_ROOM.md` says how it works, §663 why. Tested on a real Postgres and in a browser: the key opens the room and its marks, and every other page still refuses.

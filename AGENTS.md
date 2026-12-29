@@ -2,7 +2,7 @@
 
 Halyard is Isaac's marketing team: it learns an app from its real screens and features, then makes films, demos, cartoons, carousels and posts for it. Films made here by one agent should be as good as films made here by another. The skills, checks and examples exist so that they are.
 
-**Making or changing a video, animation, demo, carousel or post plan?** Use the `video-studio` skill first. It picks the method and holds the checks. The skills are in `.claude/skills/`; `.agents/skills` points at the same folder, so there is one copy. Edit it there.
+**Making or changing any post, video, animation, demo or carousel?** Use the `social-media` skill first. It takes one plain sentence, any app, any platform and any style, and sends you to the right workshop. The skills are in `.claude/skills/`; `.agents/skills` points at the same folder, so there is one copy. Edit it there.
 
 Your first ten minutes:
 
@@ -16,7 +16,8 @@ Codex may show you only the names of the skills, so here is what they are for. O
 | Job | Skill |
 |---|---|
 | What is trending, or "how do we go viral" | `trend-scout` |
-| Any video, or "make this one look or sound better" | `video-studio`, then the one it names |
+| **Any post, in any style, from a plain sentence**; brainstorming; a new look; saving a prompt | `social-media` |
+| How a film is drawn, recorded, scored, checked and finished | `video-studio` |
 | **Pip's Adventures**: the next episode, a fix, what happened before | `pips-adventures` |
 | Any other characters, a new world, a new style | `animated-series` |
 | Carousel, comic, picture post, or words for X and Threads | `post-studio` |
