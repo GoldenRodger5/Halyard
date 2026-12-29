@@ -6,7 +6,7 @@ import type { RoomData } from '@/app/posts/types';
 
 let db: pg.Pool;
 const signedIn = vi.hoisted(() => ({ is: true }));
-vi.mock('@/lib/auth', () => ({ requireOperator: async () => { if (!signedIn.is) throw new Error('UNAUTHENTICATED'); } }));
+vi.mock('@/lib/reviewKey', () => ({ requireReviewer: async () => { if (!signedIn.is) throw new Error('UNAUTHENTICATED'); } }));
 vi.mock('@/lib/db', () => ({ query: async (sql: string, params: unknown[] = []) => (await db.query(sql, params)).rows }));
 vi.mock('./db', () => ({ query: async (sql: string, params: unknown[] = []) => (await db.query(sql, params)).rows }));
 

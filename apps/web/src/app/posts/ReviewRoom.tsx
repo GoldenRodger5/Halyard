@@ -37,7 +37,7 @@ const listed = (posts: RoomPost[], v: View) => {
 };
 const onPhone = () => window.innerWidth <= 760;
 
-export function ReviewRoom({ data }: { data: RoomData }) {
+export function ReviewRoom({ data, operator }: { data: RoomData; operator: boolean }) {
   const [posts, setPosts] = useState(data.posts);
   const [view, setView] = useState<View>(START);
   const [currentId, setCurrentId] = useState(() => (data.posts.find((p) => isComing(p) && p.at > data.now) ?? data.posts.find(isComing) ?? data.posts[0])?.id ?? null);
@@ -110,7 +110,7 @@ export function ReviewRoom({ data }: { data: RoomData }) {
             </button>
           ))}
         </div>
-        <span className={s.asof}>{data.syncedAt ? `Queue read ${time.short(data.syncedAt)}, ${time.time(data.syncedAt)}` : 'Queue not read yet'}</span>
+        <span className={s.asof}>{data.syncedAt ? `Queue read ${time.short(data.syncedAt)}, ${time.time(data.syncedAt)}` : 'Queue not read yet'}{operator && <> · <a href="/posts/key">Access key</a></>}</span>
       </header>
       <Filters posts={posts} view={view} onChange={(v) => show(v, currentId)} />
       {insights ? <Insights posts={posts} hints={data.hints} brand={view.app} time={time} go={go} /> : (

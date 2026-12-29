@@ -1,4 +1,10 @@
-## 2026-12-29 — Post review room (staging, needs one migration)
+## 2026-12-29 — Access key for the review room (staging, needs one migration)
+
+`/posts` can be opened with one key instead of the studio's sign-in. `docs/POST_REVIEW_ROOM.md` says how it works, §663 why. Tested on a real Postgres and in a browser: the key opens the room and its marks, and every other page still refuses.
+
+**To release:** apply migration `20261229060000`, merge to `main`, then the operator sets the key at `/posts/key`. The worker does not change. Until a key is set, nothing looks different. Rollback: `docs/production/HALYARD_REVIEW_KEY_ROLLBACK_20261229.sql`.
+
+## 2026-12-29 — Post review room (live)
 
 `/posts` shows every queued and published post for the four brands, with filters by app, platform and type, a verdict and note for each post, the comment to paste and pin, a guess at first-day views and how earlier guesses did. It is what `socialmedia.isaacmineo.com` opens. It reads the publishing ledger below. `docs/POST_REVIEW_ROOM.md` is the manual. Tested against a real Postgres and in a browser with invented posts only; not yet run on the real queue.
 

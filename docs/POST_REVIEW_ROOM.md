@@ -1,6 +1,6 @@
 # Post review room
 
-`/posts`, and `/` on any host starting with `socialmedia.` (`apps/web/src/middleware.ts`). One operator, on the same sign-in as the studio.
+`/posts`, and `/` on any host starting with `socialmedia.` (`apps/web/src/middleware.ts`). Opened by the studio's sign-in or by its own access key.
 
 | Part | Where |
 |---|---|
@@ -8,7 +8,15 @@
 | Reads | `apps/web/src/lib/reviewRoom.ts`: the last 45 days and everything ahead, without cancelled posts or failures already dealt with |
 | Writes | `apps/web/src/app/posts/actions.ts`, only through `publishing_annotate` |
 | Guesses | `packages/core/src/publishing/forecast.ts`, written by `apps/worker/src/handlers/publishingForecast.ts` after each publishing check |
-| Tests | `reviewRoom.test.ts` (Postgres), `findings.test.ts`, `forecast.test.ts` |
+| Access key | `apps/web/src/lib/reviewKey.ts`, `keyActions.ts`, `/posts/key` |
+| Tests | `reviewRoom.test.ts` and `reviewKey.test.ts` (Postgres), `findings.test.ts`, `forecast.test.ts` |
+
+## Access key
+The operator sets one key at `/posts/key` after the studio's sign-in; the room's header links there. The key opens `/posts` and its marks and nothing else, because every other page and action asks `requireOperator`. New pages must do the same: `getReviewer` is for this room only.
+- Six characters or more. Only a salted scrypt hash is stored (`review_key`), and only a hash of each device's sign-in (`review_key_sessions`). A device stays signed in for 90 days.
+- After 30 wrong tries in a day, New York time and counting everyone, the key is paused until midnight. The account sign-in still works, and setting a new key ends the pause.
+- Changing or removing the key signs out every device that used it.
+- Without a key, or without the tables, the room falls back to `/signin`. At the room's own address `/signin` leads to the key; `/signin?account=1` is the account sign-in.
 
 ## What the marks do
 - **Looks good** approves the post. **Change this** stops a waiting post from being sent. A post already scheduled with the provider still goes out, and the page says so.
