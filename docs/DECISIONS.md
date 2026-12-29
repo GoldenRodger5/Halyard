@@ -14867,3 +14867,19 @@ A drawn look is now a file that stands on `cartoon.js` and changes only what mak
 The conversation that hands the job over still costs something: inside the project it loads 115,000 tokens, about 90 cents on Opus. So a film from the website lands near $2.90, and half needs a start outside the project.
 
 Rejected: a cheaper model for the film, fewer looks at the pictures, and a one-hour cache in the agent, which costs as much as the one lapse it would prevent.
+
+## §673 — The 3D style on one page, voices in batches, and only changed pictures drawn again
+
+Isaac's target of Dec 29 is about $1 and 15 minutes for a 3D film, with nothing lost. Measured on "Stuck in the elevator", a real episode of 48 seconds: writing and judging stills 10 minutes, voices 16, drawing about 18, the finishing pass 10, and 14 minutes nobody worked because a browser ran out of memory and the run stopped.
+
+**Money.** `toycast/CARD.md`, `easy.js` (rooms, furniture, moods, cameras by name) and `make.py` replace reading the tools' source and writing 22 KB of set-up by hand. The first stage of the elevator came to about $1.23, the second to about $0.70 (input measured, output estimated).
+
+**Voices.** `perform.py` spoke three takes of a line one after the other. Most of that time goes into fetching the network from memory, so the takes now run side by side, and on processors with AMX the two large networks run in half precision. Three takes of the same line: 48 seconds before, 21 after, same seeds, same model, same choice of the best. The noise is not sample for sample the same, so a line recorded again is a new take.
+
+**Drawing.** A small rough version of every picture is hashed, and a picture whose hash is known is copied instead of drawn. It finds changes by itself, also when a new line pushes the rest along. Browsers draw 120 pictures and are replaced, because four of them over a whole film ran out of 16 GB.
+
+Looked at and left: fewer triangles in small round things (no gain, the time is in the pixels and shadows), fewer light samples and lower resolution (both show), no shadows for some samples (shows).
+
+**Machine.** The same 20 pictures on an M4 Pro Mac took 0.08 to 0.23 seconds each, through Chrome and Metal, while another test ran on it; four cloud cores need 0.8 to 1. A whole film since: 2,087 pictures in 381 seconds, 0.18 a picture with three browsers, free, against an estimated 28 minutes or more on four cloud cores. The first try failed because the script borrowed packages from another checkout; it now keeps three small ones of its own. Isaac said the same day to always draw there: `docs/DRAW_ON_THE_MAC.md`, `on_mac.sh`. A rented GPU (about $0.60 to $1.10 an hour) would do the same for a few cents a film and is not approved.
+
+**A change, clocked:** four fixes to the finished elevator redrew 268 of 1,368 pictures, 9 minutes to a checked film against 24 for all of it.

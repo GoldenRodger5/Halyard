@@ -1178,8 +1178,8 @@
    ],
    "method": "html",
    "start_from": [
-    "packages/marketing/toycast/thin_walls.js",
-    "packages/marketing/toycast/README.md"
+    "packages/marketing/toycast/example_talk.js",
+    "packages/marketing/toycast/CARD.md"
    ],
    "quality": "tested",
    "limits": "Told stories with faces that act. Not for beauty shots or real food.",
@@ -1215,7 +1215,7 @@
    "method": "html",
    "start_from": [
     "packages/marketing/toycast/folded_story.js",
-    "packages/marketing/toycast/README.md"
+    "packages/marketing/toycast/CARD.md"
    ],
    "quality": "new",
    "limits": "Six silent seconds tested. No whole film yet.",
@@ -1251,7 +1251,7 @@
    "method": "html",
    "start_from": [
     "packages/marketing/toycast/block_duo.js",
-    "packages/marketing/toycast/README.md"
+    "packages/marketing/toycast/CARD.md"
    ],
    "quality": "new",
    "limits": "Six silent seconds tested. No whole film yet.",
@@ -1324,7 +1324,7 @@
    "method": "html",
    "start_from": [
     "packages/marketing/toycast/talking_food.js",
-    "packages/marketing/toycast/README.md"
+    "packages/marketing/toycast/CARD.md"
    ],
    "quality": "new",
    "limits": "A drawn relative. Photographic food with matching lips needs a paid video model.",
