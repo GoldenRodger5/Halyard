@@ -1,32 +1,242 @@
 [
- {"who": "pearl", "say": "They want somebody young and fresh.", "heat": 0.5, "wpm": 155, "db": 1.0, "gap": 0.0},
- {"who": "tyler", "say": "That's me. I got here this morning.", "heat": 0.7, "wpm": 175, "db": 2.0, "gap": 0.3},
- {"who": "dolores", "say": "I've been waiting two weeks for this.", "heat": 0.5, "wpm": 145, "db": 0.0, "gap": 0.35},
- {"who": "pip", "say": "It's one boiled egg. It has to be perfect.", "heat": 0.65, "wpm": 170, "db": 1.0, "gap": 0.35},
- {"who": "pip", "say": "I'm going with the new guy.", "heat": 0.6, "wpm": 160, "db": 1.0, "gap": 0.4},
- {"who": "dolores", "say": "I see. I'll get my coat.", "heat": 0.45, "wpm": 130, "db": -1.0, "gap": 0.55},
- {"who": "tyler", "say": "Is this a hot tub?!", "heat": 0.85, "wpm": 175, "db": 2.0, "gap": 0.6},
- {"who": "pip", "say": "Kind of. Don't move for ten minutes.", "heat": 0.6, "wpm": 165, "db": 0.0, "gap": 0.3},
- {"who": "tyler", "say": "This is the best job I've ever had.", "heat": 0.6, "wpm": 150, "db": 1.0, "gap": 0.35},
- {"who": "pip", "say": "Okay, buddy. Shell off.", "heat": 0.65, "wpm": 165, "db": 1.0, "gap": 0.7},
- {"who": "tyler", "say": "No, we're really close.", "heat": 0.6, "wpm": 165, "db": 1.0, "gap": 0.25},
- {"who": "pip", "say": "Just let go!", "heat": 1.0, "wpm": 180, "db": 3.0, "gap": 0.3},
- {"who": "tyler", "say": "I can't! I'm too attached!", "heat": 1.0, "wpm": 190, "db": 3.0, "gap": 0.12},
- {"who": "bruno", "say": "He's coming off in chunks!", "heat": 1.05, "wpm": 195, "db": 4.0, "gap": 0.3},
- {"who": "pip", "say": "Why is he like this?!", "heat": 0.95, "wpm": 185, "db": 3.0, "gap": 0.2},
- {"who": "dolores", "say": "He's fresh. The fresh ones cling.", "heat": 0.5, "wpm": 140, "db": 0.0, "gap": 0.55},
- {"who": "dolores", "say": "Boil your older eggs. They peel so much easier.", "heat": 0.5, "wpm": 145, "db": 1.0, "gap": 0.4},
- {"who": "pip", "say": "Some chef. I picked the wrong egg.", "heat": 0.5, "wpm": 140, "db": -1.0, "gap": 0.6},
- {"who": "dolores", "say": "Most people do.", "heat": 0.45, "wpm": 125, "db": -1.0, "gap": 0.5},
- {"who": "pip", "say": "Is it too late to ask you?", "heat": 0.5, "wpm": 145, "db": 0.0, "gap": 0.5},
- {"who": "dolores", "say": "I didn't go far.", "heat": 0.5, "wpm": 135, "db": 0.0, "gap": 0.45},
- {"who": "dolores", "say": "At my age, you learn to let go.", "heat": 0.5, "wpm": 130, "db": 0.0, "gap": 1.1},
- {"who": "bruno", "say": "It came off in one piece!", "heat": 1.0, "wpm": 190, "db": 3.0, "gap": 0.7},
- {"who": "pip", "say": "Are you scared?", "heat": 0.5, "wpm": 140, "db": -2.0, "gap": 0.6},
- {"who": "dolores", "say": "Sweetheart. I'm hard-boiled.", "heat": 0.5, "wpm": 130, "db": 0.0, "gap": 0.55},
- {"who": "pearl", "say": "She looks incredible.", "heat": 0.5, "wpm": 140, "db": 0.0, "gap": 0.9},
- {"who": "tyler", "say": "What about me?", "heat": 0.6, "wpm": 160, "db": 0.0, "gap": 0.45},
- {"who": "dolores", "say": "Give it a week, kid.", "heat": 0.5, "wpm": 145, "db": 0.0, "gap": 0.35},
- {"who": "pan", "say": "Don't even think about it.", "heat": 0.6, "wpm": 140, "db": 1.0, "gap": 0.9},
- {"who": "pip", "say": "I'm just washing up!", "heat": 0.8, "wpm": 170, "db": 2.0, "gap": 0.4}
+ {
+  "who": "pearl",
+  "say": "They want somebody young and fresh.",
+  "heat": 0.5,
+  "wpm": 155,
+  "db": 1.0,
+  "gap": 0.0
+ },
+ {
+  "who": "tyler",
+  "say": "That's me. I got here this morning.",
+  "heat": 0.7,
+  "wpm": 175,
+  "db": 2.0,
+  "gap": 0.3
+ },
+ {
+  "who": "dolores",
+  "say": "I've been waiting two weeks for this.",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 0.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "It's one boiled egg. It has to be perfect.",
+  "heat": 0.65,
+  "wpm": 170,
+  "db": 1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "I'm going with the new guy.",
+  "heat": 0.6,
+  "wpm": 160,
+  "db": 1.0,
+  "gap": 0.4
+ },
+ {
+  "who": "dolores",
+  "say": "I see. I'll get my coat.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -1.0,
+  "gap": 0.55
+ },
+ {
+  "who": "tyler",
+  "say": "Is this a hot tub?!",
+  "heat": 0.85,
+  "wpm": 175,
+  "db": 2.0,
+  "gap": 0.6
+ },
+ {
+  "who": "pip",
+  "say": "Kind of. Don't move for ten minutes.",
+  "heat": 0.6,
+  "wpm": 165,
+  "db": 0.0,
+  "gap": 0.3
+ },
+ {
+  "who": "tyler",
+  "say": "This is the best job I've ever had.",
+  "heat": 0.6,
+  "wpm": 150,
+  "db": 1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "Okay, buddy. Shell off.",
+  "heat": 0.65,
+  "wpm": 165,
+  "db": 1.0,
+  "gap": 0.7
+ },
+ {
+  "who": "tyler",
+  "say": "No, we're really close.",
+  "heat": 0.6,
+  "wpm": 165,
+  "db": 1.0,
+  "gap": 0.25
+ },
+ {
+  "who": "pip",
+  "say": "Just let go!",
+  "heat": 1.0,
+  "wpm": 180,
+  "db": 3.0,
+  "gap": 0.3
+ },
+ {
+  "who": "tyler",
+  "say": "I can't! I'm too attached!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 0.12
+ },
+ {
+  "who": "pip",
+  "say": "Why is he like this?!",
+  "heat": 0.95,
+  "wpm": 185,
+  "db": 3.0,
+  "gap": 0.2
+ },
+ {
+  "who": "dolores",
+  "say": "He's fresh. The fresh ones cling.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0.0,
+  "gap": 0.55
+ },
+ {
+  "who": "dolores",
+  "say": "Every week, a little air gets in. It loosens the shell.",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 1.0,
+  "gap": 0.45
+ },
+ {
+  "who": "dolores",
+  "say": "So boil your older eggs. They peel so much easier.",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "Some chef. I picked the wrong egg.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": -1.0,
+  "gap": 0.6
+ },
+ {
+  "who": "dolores",
+  "say": "Most people do.",
+  "heat": 0.45,
+  "wpm": 125,
+  "db": -1.0,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "Is it too late to ask you?",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 0.0,
+  "gap": 0.5
+ },
+ {
+  "who": "dolores",
+  "say": "I didn't go far.",
+  "heat": 0.5,
+  "wpm": 135,
+  "db": 0.0,
+  "gap": 0.45
+ },
+ {
+  "who": "dolores",
+  "say": "At my age, you learn to let go.",
+  "heat": 0.5,
+  "wpm": 130,
+  "db": 0.0,
+  "gap": 1.1
+ },
+ {
+  "who": "bruno",
+  "say": "It came off in one piece!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 0.7
+ },
+ {
+  "who": "pip",
+  "say": "Are you scared?",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": -2.0,
+  "gap": 0.6
+ },
+ {
+  "who": "dolores",
+  "say": "Sweetheart. I'm hard-boiled.",
+  "heat": 0.5,
+  "wpm": 130,
+  "db": 0.0,
+  "gap": 0.55
+ },
+ {
+  "who": "pearl",
+  "say": "She looks incredible.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0.0,
+  "gap": 0.9
+ },
+ {
+  "who": "tyler",
+  "say": "What about me?",
+  "heat": 0.6,
+  "wpm": 160,
+  "db": 0.0,
+  "gap": 0.45
+ },
+ {
+  "who": "dolores",
+  "say": "Give it a week, kid.",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 0.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pan",
+  "say": "Don't even think about it.",
+  "heat": 0.6,
+  "wpm": 140,
+  "db": 1.0,
+  "gap": 0.9
+ },
+ {
+  "who": "pip",
+  "say": "I'm just washing up!",
+  "heat": 0.8,
+  "wpm": 170,
+  "db": 2.0,
+  "gap": 0.4
+ }
 ]

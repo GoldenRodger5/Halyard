@@ -5,7 +5,7 @@
  */
 /* global LOOK, G, KIND, SKIN, WALL, PLAIN, INK, LINE, line, oval, poly, trace, actor, camera, clamp, ease, mix, rnd, snap, L, over, part, box, say, place, pin, wrap, crease, note, rays, PIP, HIP, FRONT */
 /* exported who, duo, near, shot, solo, STAND, apron, stoveTop, pancakes, pancake, cakeTin, oven, sinkFront, table, steam, soup, bubbles, lowPan, sheet, spot, tick, hot, cold, bandage */
-globalThis.LIGHTS = false;
+globalThis.LIGHTS = false; LIT.push('navy', 'rose');
 const flask = (v) => (v < 0.08 ? mix(0.86, 1, v / 0.08) : v < 0.70 ? 1 : v < 0.84 ? mix(1, 0.42, ease(v, 0.70, 0.84)) : 0.42);
 const lemonShape = (v) => Math.max(Math.sqrt(Math.max(0, 1 - ((v - 0.47) / 0.42) ** 2)), v > 0.8 ? 0.26 * Math.sqrt(Math.max(0, 1 - ((v - 0.86) / 0.14) ** 2)) : 0, v < 0.16 ? 0.24 * Math.sqrt(Math.max(0, 1 - ((v - 0.10) / 0.10) ** 2)) : 0);
 const lidded = (v) => (v < 0.06 ? mix(0.94, 1, v / 0.06) : 1);
