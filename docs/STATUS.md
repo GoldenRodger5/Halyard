@@ -1,6 +1,6 @@
 ## 2026-12-29 — Cheaper films, same films (staging)
 
-A drawn film is now made from one page, `packages/marketing/flat/pip/CARD.md`, and a small example to copy (`example.js`, `scene3d/example.py`), instead of from the tools' source. `fresh-viewer` is the reviewer who knows nothing. `make.py` prints how loud each line lands and keeps the recogniser's noise in `OUT/check.log`. §669 has the measured cost and the estimate. **Not yet done:** a real film made this way and measured; the example's two voices have not been recorded.
+A drawn film is now made from one page, `packages/marketing/flat/pip/CARD.md`, and a small example to copy (`example.js`, `scene3d/example.py`), instead of from the tools' source. `fresh-viewer` is the reviewer who knows nothing. `make.py` prints how loud each line lands and keeps the recogniser's noise in `OUT/check.log`. §669 has the measured cost and the estimate. The example was recorded, mixed and checked from start to finish. **Not yet done:** a real film made this way and measured.
 
 ## 2026-12-29 — The social media creator (staging, not live)
 

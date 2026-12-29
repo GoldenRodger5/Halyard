@@ -73,7 +73,7 @@ if missing:
     acting = os.path.join(STUDIO, '.venv-acting', 'bin', 'python')
     if not os.path.exists(acting):
         sys.exit('no acting voices here yet: scene3d/setup.sh --acting')
-    run(acting, 'perform.py', o.episode, voice, '--only', ','.join(map(str, missing)))
+    run(acting, 'perform.py', o.episode, voice, '--only', ','.join(map(str, missing)), log=os.path.join(out, 'acting.log'))
 
 # The lips always come from the voices in use, by the same sum as perform.py
 lips = []

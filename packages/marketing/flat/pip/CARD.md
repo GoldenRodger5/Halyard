@@ -26,7 +26,7 @@ One entry a line: `who` (a name in `voices/cast.json`), `say` (stars lean on a *
 
 A new voice: add `"name": ["am_puck", 1.1]` to `cast.json` (a Kokoro voice, a pitch, and `"tired"` or `"smooth"` if that is who they are), then
 `$P scene3d/voices/make_refs.py ~/.halyard-models/kokoro-v1.0.onnx ~/.halyard-models/voices-v1.0.bin name`.
-Again, only some lines, best of four: from `scene3d`, `.venv-acting/bin/python perform.py NAME OUT/voice --only 3,7 --takes 4`.
+Again, only some lines, best of four: from `scene3d`, `.venv-acting/bin/python perform.py NAME OUT/voice --only 3,7 --takes 4 2> /tmp/acting.log`.
 
 ## Time: `NAME.py`
 
