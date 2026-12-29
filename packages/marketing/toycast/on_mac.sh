@@ -21,13 +21,12 @@ for i in $(seq 60); do pgrep -x xcodebuild >/dev/null || break; [ "$i" = 1 ] && 
 start=$(date +%s) repo=$base/repo
 [ -d "$repo/.git" ] || git clone -q --depth 1 --filter=blob:none --no-checkout https://github.com/GoldenRodger5/Halyard.git "$repo" || fail "clone"
 cd "$repo" && git fetch -q --depth 1 origin "$branch" && git checkout -qf --detach FETCH_HEAD || fail "fetch $branch"
-at=packages/marketing/node_modules
-if [ ! -e "$at/playwright" ]; then
-  mods=$(cat "$base/node_modules.txt" 2>/dev/null)
-  [ -d "$mods/playwright" ] || mods=$(find /Volumes/T9 -maxdepth 7 -path "$base" -prune -o -path "*/$at" -prune -print 2>/dev/null | while read -r d; do [ -d "$d/playwright" ] && [ -d "$d/@remotion/bundler" ] && echo "$d" && break; done)
-  [ -d "$mods/playwright" ] || fail "no Halyard checkout with node_modules on T9"
-  echo "$mods" > "$base/node_modules.txt"; rm -f "$at"; ln -s "$mods" "$at"
+kit=$base/kit at=packages/marketing/node_modules                     # its own three small packages, so no other checkout matters
+if [ ! -d "$kit/node_modules/playwright" ] || [ ! -d "$kit/node_modules/three" ] || [ ! -d "$kit/node_modules/esbuild" ]; then
+  mkdir -p "$kit" && echo '{"private":true}' > "$kit/package.json"
+  (cd "$kit" && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-audit --no-fund --save-exact three@0.188.0 esbuild@0.25.0 playwright@1.56.1) > "$base/kit.log" 2>&1 || { tail -5 "$base/kit.log"; fail "npm install"; }
 fi
+[ -d "$at" ] && [ ! -L "$at" ] || { rm -f "$at"; ln -s "$kit/node_modules" "$at"; }; export THREE_MODULES=$kit/node_modules
 cd packages/marketing/toycast; [ -f "$name.js" ] && [ -f "$name.timing.json" ] || fail "$name.js or $name.timing.json is not on $branch"
 shots=$base/shots; rm -rf "$shots"; mkdir -p "$shots"
 for try in 1 2; do

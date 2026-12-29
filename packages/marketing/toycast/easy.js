@@ -3,7 +3,7 @@
  * written as a list. CARD.md explains it on one page. Everything here only fills in what stage.js, people.js and act.js do,
  * so a shot that needs more is still a plain function.
  */
-import { THREE, stage, vinyl, mesh, ball, box, rod, lathe, card, group, mix, ease, shake, rnd, tell } from './stage.js';
+import { THREE, stage, vinyl, mesh, ball, box, rod, pill, lathe, card, group, mix, ease, shake, rnd, tell } from './stage.js';
 import { person, bob, shortHair } from './people.js';
 import { plant, boards, flats, still } from './thin_walls.js';
 import { spots, sign, clock } from './next_door.js';
@@ -99,6 +99,18 @@ export const dial = (h, m) => (c, a, b) => { c.fillStyle = '#fff6e4'; c.fillRect
 /** Paper flags on a string, along a wall. */
 export const banner = (R, y, z, L = 'HAPPY BIRTHDAY') => { const p = R.s ?? R, col = ['#e2574c', '#f0b53f', '#4aa3a0', '#d977a0']; [...L].forEach((q, i) => { if (q === ' ') return; const u = i - (L.length - 1) / 2; card(0.17, 0.23, (c, a, b) => { c.fillStyle = col[i % 4]; c.fillRect(0, 0, a, b); c.fillStyle = '#fff6e4'; c.font = `${b * 0.75}px Cap`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(q, a / 2, b * 0.54); }, u * 0.185, y + 0.0045 * u * u, z, p).rotation.z = u * 0.012; }); };
 export function handset(color = '#d8332f') { const g = group(); g.scale.setScalar(1.5); const m = vinyl(color, 0.25); rod(0.032, 0.032, 0.24, m, 0, 0.0, 0, g); for (const k of [-1, 1]) ball(0.058, m, 0.03, k * 0.13, 0, g, 1, 0.8, 1); return held(g, 'side', { r: 0.048, up: 0 }); }
+/** The dog, as in "The plant is half mine": g.userData.act(t, { wag, yaw, pitch, trot }), g.userData.mouth to hang something in. */
+export function dogOf(parent) {
+  const g = group(0, 0, 0, parent), fur = vinyl('#d9a15c', 0.8), pale = vinyl('#f3dcb4', 0.8), ear = vinyl('#a8683a', 0.8); const b = pill(0.15, 0.26, fur, 0, 0.33, 0, g); b.rotation.x = Math.PI / 2; ball(0.13, pale, 0, 0.30, 0.10, g, 0.95, 0.9, 1.1); for (const x of [-0.085, 0.085]) for (const z of [-0.15, 0.17]) { pill(0.045, 0.14, fur, x, 0.13, z, g); ball(0.055, pale, x, 0.045, z + 0.02, g, 1, 0.7, 1.25); }
+  const h = group(0, 0.55, 0.24, g); ball(0.20, fur, 0, 0, 0, h, 1.05, 0.98, 0.95); ball(0.105, pale, 0, -0.065, 0.15, h, 1.1, 0.8, 1); ball(0.040, vinyl('#2a1a18', 0.25), 0, -0.02, 0.25, h, 1.2, 0.9, 0.8); const ears = [-1, 1].map((s) => { const e = group(s * 0.17, 0.10, 0, h); const q = ball(0.075, ear, s * 0.02, -0.10, 0.02, e, 0.6, 1.6, 0.9); q.rotation.z = s * 0.15; return e; });
+  for (const s of [-1, 1]) { ball(0.050, '#fffaf2', s * 0.078, 0.055, 0.145, h); ball(0.032, vinyl('#1a1014', 0.15), s * 0.080, 0.055, 0.170, h); ball(0.009, new THREE.MeshBasicMaterial({ color: '#fff' }), s * 0.080 - 0.01, 0.072, 0.198, h).castShadow = false; const w = pill(0.011, 0.045, ear, s * 0.08, 0.135, 0.165, h); w.rotation.z = Math.PI / 2 - s * 0.35; }
+  const tail = group(0, 0.42, -0.26, g); const q = pill(0.030, 0.16, fur, 0, 0.09, -0.04, tail); q.rotation.x = -0.5; const c = mesh2(g); void c;
+  /** wag 0..1, look: where the head turns [yaw, pitch], sad drops the ears. */
+  g.userData.act = (t, { wag = 0, yaw = 0, pitch = 0, trot = 0 } = {}) => { tail.rotation.z = Math.sin(t * 16) * 0.6 * wag; h.rotation.set(-pitch, yaw, Math.sin(t * 1.3) * 0.04, 'YXZ'); ears.forEach((e, i) => { e.rotation.z = (i ? 1 : -1) * (0.05 + 0.12 * trot * Math.abs(Math.sin(t * 9))); }); g.position.y = Math.abs(Math.sin(t * 9)) * 0.05 * trot; }; g.userData.head = undefined; g.userData.mouth = group(0, -0.13, 0.24, h); return g;
+}
+const mesh2 = (g) => { const c = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.020, 10, 36), vinyl('#c23a32', 0.5)); c.position.set(0, 0.42, 0.17); c.rotation.x = Math.PI / 2 - 0.55; g.add(c); const t = ball(0.028, vinyl('#e9b949', 0.25, { metalness: 0.6 }), 0, 0.36, 0.30, g); t.castShadow = false; return c; };
+/** The ring he never took out of his pocket, as in "Ex moved in upstairs". */
+export function ring(parent, k = 1) { const g = group(0, 0, 0, parent); g.scale.setScalar(k); mesh(new THREE.TorusGeometry(0.052, 0.013, 14, 44), vinyl('#f0bf4a', 0.2, { metalness: 0.55 }), 0, 0.055, 0, g); const s = mesh(new THREE.OctahedronGeometry(0.036), new THREE.MeshStandardMaterial({ color: '#d6f4ff', emissive: '#8fdcff', emissiveIntensity: 0.55, roughness: 0.05, metalness: 0.1 }), 0, 0.142, 0, g); s.rotation.y = 0.5; return g; }
 /** On a table at y 0.81. lit: burning candles, g.userData.fire to flicker or blow out. stub: burnt down. */
 export function cake(p, x, y, z, lit = true, stub = false) { const g = group(x, y, z, p); lathe([[0.002, 0], [0.24, 0], [0.24, 0.02]], vinyl('#f7efe0', 0.4), 0, 0, 0, g); rod(0.19, 0.19, 0.15, vinyl('#f4b8c4', 0.55), 0, 0.09, 0, g); rod(0.195, 0.195, 0.035, vinyl('#fff6ea', 0.5), 0, 0.17, 0, g); for (let i = 0; i < 9; i++) ball(0.026, vinyl('#d8332f', 0.3), Math.sin(i * 0.698) * 0.155, 0.20, Math.cos(i * 0.698) * 0.155, g); g.userData.fire = []; for (const k of [-0.07, 0, 0.07]) { const h = stub ? 0.035 + (k + 0.07) * 0.12 : 0.13; rod(0.011, 0.011, h, vinyl(k ? '#4aa3a0' : '#f0b53f', 0.4), k, 0.19 + h / 2, 0, g); if (lit) g.userData.fire.push(ball(0.017, new THREE.MeshBasicMaterial({ color: '#ffdc7a' }), k, 0.21 + h, 0, g, 0.8, 1.6, 0.8)); } if (lit) { const l = new THREE.PointLight('#ffb35a', 1.3, 2.2, 1.6); l.position.set(0, 0.42, 0.18); g.add(l); } return g; }
 /** A party hat. */
