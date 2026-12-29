@@ -13,17 +13,20 @@ import { publishing as P } from '@halyard/core';
 import type { HandlerContext, Job } from '../poller.js';
 import { insertPlacement, loadAccounts, loadControl, loadLimits, loadPlacements, patchPlacement, type Db } from './publishingStore.js';
 import { readMedia, type MediaReading } from './publishingMedia.js';
+import { writeForecasts } from './publishingForecast.js';
 
 const MEDIA_PER_RUN = 80;
 const PUBLIC_CHECKS_PER_RUN = 12;
 const TOP_UP_PER_RUN = 20;
 const PUBLIC_CHECK_TRIES = 6;
+const VIEWS_PER_RUN = 15;
 
 export interface SyncDeps {
   provider?: P.PublishingProvider;
   media?: (url: string, probe: boolean) => Promise<MediaReading>;
   publicCheck?: typeof P.checkPublicPost;
   publicList?: typeof P.readPublicAccount;
+  views?: typeof P.readYoutubeViews;
 }
 
 export async function syncPublishingHandler(_job: Job, ctx: HandlerContext, deps: SyncDeps = {}): Promise<void> {
@@ -38,6 +41,7 @@ export async function syncPublishingHandler(_job: Job, ctx: HandlerContext, deps
     if (!first) { await finish(ctx, run!.id, false, {}, 'a newer pass was applied first'); return; }
     await checkMedia(ctx, provider.id, deps.media ?? ((url, probe) => readMedia(url, { probe })));
     await checkPublic(ctx, deps.publicCheck ?? P.checkPublicPost);
+    await measureYoutube(ctx, deps.views ?? P.readYoutubeViews);
     const seen = await lookForFailures(ctx, provider.id, deps.publicList ?? P.readPublicAccount);
     // A post found on the public page is a fact like any other, and goes through the same door.
     const counts = seen.posts.length > 0 ? { ...first, foundPublic: seen.posts.length } : first;
@@ -46,6 +50,7 @@ export async function syncPublishingHandler(_job: Job, ctx: HandlerContext, deps
       for (const x of seen.posts) await insertPlacement(db, accounts.get(x.providerAccountId)!, x, { status: 'published', plannedAt: x.at, publishedAt: x.at, providerPostId: x.id, publicUrl: x.url, verification: 'provider_confirmed' });
     });
     const decided = await inTransaction(ctx, (db) => decide(db, provider.id, snap, seen.lists));
+    await writeForecasts(ctx.pool);
     for (const s of decided.submit) await ctx.enqueue('submit_publishing', s, { dedupeKey: `submit_publishing:${s.placementId}`, priority: 5 });
     await finish(ctx, run!.id, snap.complete, { ...counts, ...decided.counts }, snap.complete ? null : 'some pages could not be read');
     ctx.log('publishing sync', { complete: snap.complete, ...counts, ...decided.counts });
@@ -194,6 +199,20 @@ async function checkPublic(ctx: HandlerContext, check: typeof P.checkPublicPost)
          returning (select count(*)::int from publishing_events where placement_id = $1 and kind = 'public_absent') + (select ($2 = 'public_absent')::int from e) as absent`, [r.id, `public_${result}`, postId]);
       if (result === 'absent' && n!.absent >= 3) await patchPlacement(ctx.pool, r.id, { verification: 'not_visible' }, 'not_visible');
     }
+  }
+}
+
+/** The provider reports no YouTube views, so each live video's own page is read, about four times a day. */
+async function measureYoutube(ctx: HandlerContext, read: typeof P.readYoutubeViews): Promise<void> {
+  const { rows } = await ctx.pool.query<{ id: string; video: string }>(
+    `select p.id, p.platform_post_id as video from publishing_placements p left join lateral (select max(measured_at) as at from publishing_metrics m where m.placement_id = p.id and m.views is not null) m on true
+      where p.platform = 'youtube' and p.status = 'verified' and p.platform_post_id is not null and p.published_at > now() - interval '30 days' and (m.at is null or m.at < now() - interval '6 hours')
+      order by m.at nulls first, p.published_at desc limit $1`, [VIEWS_PER_RUN]);
+  for (const r of rows) {
+    const views = await read(r.video);
+    if (views === null) continue;
+    await ctx.pool.query('insert into publishing_metrics (placement_id, measured_at, views) values ($1, now(), $2) on conflict do nothing', [r.id, views]);
+    await ctx.pool.query(`update publishing_placements set analytics = 'collected', updated_at = now() where id = $1`, [r.id]);
   }
 }
 

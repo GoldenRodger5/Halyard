@@ -14769,3 +14769,17 @@ The owner asked for publishing that verifies and repairs itself across four bran
 
 **Unproven.** No live send has gone through this path. The public checks were proven from a cloud container, not yet from the worker's own address.
 
+
+## §662 — One place to look at every post, with a guess written down first
+
+The owner wanted to see, judge and learn from every queued and published post at one address. Chosen: a page in Halyard on its existing sign-in, reading the ledger of §661 and writing only through `publishing_annotate`. Rejected: a separate site, which would need its own sign-in and a second copy of the queue; and a room in the studio, whose rooms are about pieces Halyard made itself.
+
+**The guess is one likely number with a range, and it is frozen.** The first version gave a range alone, and where results were mixed it said "6 to 220"; the owner found that useless, rightly. Now posts like it (same account and type, similar length, recent) set the number, the account's other posts steady it where those are few, and the range is never wider than about three to one. A chance of taking off is said separately instead of stretching the range. The worker writes it while a post waits and never after it goes out, because a guess that can be revised afterwards teaches nothing.
+
+**A considered guess may replace it.** Any row whose `method` is not the worker's own is left alone, with a `reason` that the page shows. That is how a model that has read the post can adjust the number without Halyard paying for a call per post. A trained model was rejected: most types have one to three posts.
+
+**First-day views, not latest views,** decide what is working, so an old post does not beat a new one by being old. A type is said to lead only when it has half again the views of the next.
+
+**No undo to "unreviewed".** In the ledger that would mean "not approved" and quietly hold a post back.
+
+**Unproven.** On the 17 past posts it could be tried on, 8 landed inside the range and a typical guess was 1.5 times too high or too low. That is no more accurate than the wide version, only more useful. The search words, trends and ideas are rows in `publishing_hints` that someone has to add; nothing fills them by itself yet.

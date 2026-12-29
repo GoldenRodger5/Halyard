@@ -1,3 +1,9 @@
+## 2026-12-29 — Post review room (staging, needs one migration)
+
+`/posts` shows every queued and published post for the four brands, with filters by app, platform and type, a verdict and note for each post, the comment to paste and pin, a guess at first-day views and how earlier guesses did. It is what `socialmedia.isaacmineo.com` opens. It reads the publishing ledger below. `docs/POST_REVIEW_ROOM.md` is the manual. Tested against a real Postgres and in a browser with invented posts only; not yet run on the real queue.
+
+**To release:** apply migration `20261229050000`, redeploy the worker, merge to `main`. Rollback: `docs/production/HALYARD_PUBLISHING_FORECASTS_ROLLBACK_20261229.sql`. Without the migration the page says it is not connected yet, and the worker's publishing check fails, so apply the migration before the worker is redeployed.
+
 ## 2026-12-29 — Publishing ledger for all four brands (staging, sending off)
 
 Halyard can now read everything the brands have queued and posted in Blotato, check it, notice what goes wrong and recover failed posts without sending twice. `docs/PUBLISHING_OPERATIONS.md` is the manual and `docs/PUBLISHING_FEED.md` the contract for the Founder dashboard. Tested with synthetic failures against a real Postgres, and dry-run on a copy of the real queue and history. It starts in `observe`: it sends nothing until the mode is changed.
