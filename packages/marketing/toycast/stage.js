@@ -111,14 +111,21 @@ void main(){ vec3 c = full(texture2D(a, u).rgb) + texture2D(g, u).rgb * glow; ve
   };
   const move = (s, i) => { const { k, d, at, lamp } = s.userData, a = halton(i + 1, 2), b = halton(i + 1, 3), side = at.clone().cross(V(0, 1, 0)).normalize(), up = side.clone().cross(at).normalize(), q = Math.sqrt(a) * lamp, z = b * Math.PI * 2;
     k.position.copy(at).addScaledVector(side, Math.cos(z) * q).addScaledVector(up, Math.sin(z) * q); k.shadow.radius = 2.5 + i * 0.013; const u = halton(i + 1, 5), e = Math.acos(1 - 0.86 * u), f = halton(i + 1, 7) * Math.PI * 2, n = V(0, 0.62, 0.78), n1 = V(1, 0, 0), n2 = n.clone().cross(n1); d.position.copy(n).multiplyScalar(Math.cos(e)).addScaledVector(n1, Math.sin(e) * Math.cos(f)).addScaledVector(n2, Math.sin(e) * Math.sin(f)).multiplyScalar(7); d.position.y = Math.max(d.position.y, 0.8) + 1; d.shadow.radius = 5 + i * 0.017; };
+  /** No face fills the picture: a camera nearer than about 4.3 to a head it looks at is moved back along its own line. A push in still pushes, only from further away. */
+  const heads = new Map(), room = (s, eye, look, zoom) => {
+    if (!heads.has(s)) { const l = []; s.traverse((q) => { if (q.userData.head) l.push(q); }); heads.set(s, l); }
+    const e = V(...eye), to = V(...look).sub(e).normalize(), tan = Math.tan(zoom * Math.PI / 360); let near = 1e9;
+    for (const h of heads.get(s)) { let on = true; for (let q = h; q; q = q.parent) if (!q.visible) on = false; if (!on) continue; const p = h.getWorldPosition(V()).sub(e), z = p.dot(to); if (z < 0.4) continue; const side = p.addScaledVector(to, -z).length(); if (side < z * tan * 1.0) near = Math.min(near, z * tan / 0.2773 / (h.userData.head / 0.62)); }
+    if (near >= 4.75) return eye; const want = 4.25 + near * 0.105; return e.addScaledVector(to, (near - want) * 0.2773 / tan).toArray();
+  };
   const draw = (m, to) => { quad.material = m; r.setRenderTarget(to); r.render(flat, eye2); };
   let sample = 0, all = 1, bare = true; const S = { r, cam, world, samples, print: print.uniforms, shutter: 0.5, lens: 0.022,
     begin(n) { r.setRenderTarget(sum); r.setClearColor(0, 0); r.clear(); all = n; bare = false; },
     end() { const auto = r.autoClear; r.autoClear = false; blur.uniforms.a.value = sum.texture; blur.uniforms.cut.value = 0.72; blur.uniforms.d.value.set(2.2 / w * scale * 2, 0); draw(blur, small[0]); blur.uniforms.a.value = small[0].texture; blur.uniforms.cut.value = 0; blur.uniforms.d.value.set(0, 2.2 / h * scale * 2); draw(blur, small[1]); draw(print, null); r.autoClear = auto; bare = true; },
     sample(i) { sample = i; },
     /** eye and look are [x, y, z]; zoom is the vertical angle, small numbers are long lenses. What `look` points at is sharp; `lens` is how fast the rest goes soft. */
-    shoot(s, eye, look, zoom = 30, roll = 0, { lens = S.lens } = {}) {
-      if (now.mode === 'step') return; const alone = bare; if (alone) S.begin(samples);
+    shoot(s, eye, look, zoom = 30, roll = 0, { lens = S.lens, close = false } = {}) {
+      if (now.mode === 'step') return; if (!close) eye = room(s, eye, look, zoom); const alone = bare; if (alone) S.begin(samples);
       for (const i of alone ? Array(samples).keys() : [sample]) {
         const a = Math.sqrt(halton(i + 1, 3)) * lens, z = halton(i + 1, 2) * Math.PI * 2; cam.fov = zoom; cam.up.set(Math.sin(roll), Math.cos(roll), 0); cam.position.set(...eye); cam.lookAt(...look); cam.translateX(Math.cos(z) * a); cam.translateY(Math.sin(z) * a); cam.lookAt(...look);
         cam.setViewOffset(w, h, halton(i + 1, 2) - 0.5, halton(i + 1, 3) - 0.5, w, h); cam.updateProjectionMatrix(); move(s, i); r.autoClear = true; r.setRenderTarget(one); r.render(s, cam); add.uniforms.k.value = 1 / all; r.autoClear = false; draw(add, sum); r.autoClear = true;

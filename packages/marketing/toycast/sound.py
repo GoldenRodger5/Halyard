@@ -6,7 +6,7 @@ Reads NAME.lines.json and the recordings perform.py made. Writes OUT_DIR/T.json 
 OUT_DIR/mix.wav. Beside what perform.py reads, a line may have
 
     "gap"      silence before it, in seconds
-    "through"  "wall": heard from the next room
+    "through"  "wall": heard from the next room, "speaker": out of an intercom or a phone
     "room"     a recording from scene3d/real/fx that hums under this line, very low
     "fx"       [{"name": "clap", "word": 6, "plus": 0.4, "db": -4}]: a recording from scene3d/real/fx,
                `plus` seconds after that word starts (no word: after the line starts). The film finds the times in T.fx
@@ -26,7 +26,7 @@ REAL = os.path.join(HERE, '..', 'scene3d', 'real', 'fx')
 SR = 48000
 name, voices, out = sys.argv[1:4]
 os.makedirs(out, exist_ok=True)
-subprocess.run([sys.executable, os.path.join(HERE, '..', 'flat', 'timing.py'), '../toycast/' + name, voices, '--tail', '2.4'], check=True)
+subprocess.run([sys.executable, os.path.join(HERE, '..', 'flat', 'timing.py'), '../toycast/' + name, voices, '--tail', str(json.load(open(os.path.join(HERE, name + '.lines.json')))[-1].get('tail', 2.4))], check=True)
 made = os.path.join(HERE, name + '.timing.js')
 timing = json.loads(open(made).read().split('=', 1)[1].rstrip().rstrip(';'))
 os.remove(made)
@@ -69,6 +69,13 @@ def next_room(x):
     return y
 
 
+def small_speaker(x):
+    """An intercom: nothing low, nothing high, a little rough."""
+    f = np.fft.rfftfreq(len(x), 1 / SR) + 1e-3
+    y = np.fft.irfft(np.fft.rfft(x) / np.sqrt((1 + (f / 3200) ** 8) * (1 + (480 / f) ** 6)), len(x))
+    return np.tanh(3 * y / (np.abs(y).max() + 1e-9))
+
+
 def lip_shape(x):
     """0.6 for an oo, 1 for plain, 1.3 for an ee, 24 times a second: how much of the voice sits high (1.6 to 3.2 kHz) against low."""
     n, f = SR // 24, np.fft.rfftfreq(4096, 1 / SR)
@@ -89,6 +96,8 @@ for i, (n, l) in enumerate(zip(lines, timing['lines'])):
     l['shape'] = lip_shape(x if x.ndim == 1 else x.mean(1))
     if n.get('through') == 'wall':
         x = next_room(x)
+    elif n.get('through') == 'speaker':
+        x = small_speaker(x)
     loud = np.abs(x) > 0.02
     put(l['at'], x * 0.115 / (np.sqrt((x[loud] ** 2).mean()) + 1e-9), n.get('db', 0))
     for f in n.get('fx', []):

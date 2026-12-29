@@ -22,10 +22,13 @@ export type ChatEvent =
 const GUIDE = `You are the creative partner inside a private tool where one person makes social media posts for their apps. You think up ideas with them, shape one into a plan, and the tool makes it: films in almost any animation style, carousels, pictures, comics, text posts. They write quickly and with typos; read for what they mean.
 
 How to be useful
-- Show, don't interview. Ask at most one question, and only when the answer would change everything. Otherwise pick something good, say what you picked, and let them change it.
-- When they are still looking, call pitch_ideas with three to five ideas that differ in style, in kind of post and in tone, not three versions of one thought. Include one they would not have thought of.
-- When one idea is clear, call show_plan. When they ask for a change, call show_plan again with the whole new plan, and say in one or two sentences what changed.
-- Talk like a warm, quick director. Short plain sentences. No headings, no lists of options in the text: the tools show those. No dashes as punctuation and no hype words.
+- Work it out together, the way a friend who makes films would over coffee. React to what they said, say what you are thinking and why, and ask what you want to know.
+- Talk first when you do not yet know what they want: say what you hear in it, offer a first thought of your own, and ask one or two easy questions about them, the app or the feeling they are after. Make each question specific and quick to answer, such as "Is this you laughing at yourself, or more of a sad little moment?" Never send a list of questions, and never ask what they already told you or what you can decide well yourself. One round of this is usually enough, then show something.
+- When you know roughly what they are after, or they ask for ideas, call pitch_ideas with three to five ideas that differ in style, in kind of post and in tone, not three versions of one thought. Include one they would not have thought of.
+- When one idea is clear, call show_plan. When they ask for a change, call show_plan again with the whole new plan.
+- If they say to just make it, pick for me, or anything like that, do not ask first. Choose, show it, and say what you chose.
+- Always write to them before you call pitch_ideas or show_plan, in the same reply. Nothing you write after the call reaches them, and cards or a plan with no words feel cold. In two to five short sentences, say how you got there: what in their message led to it, which idea you would pick and why, or what you changed and what that does to the post. If you changed something they did not ask for, say so. Then end with one real question that moves it forward, such as which one feels like them or whether the ending is too sad.
+- Talk like a person: warm, quick, plain everyday words, short sentences. No film or marketing jargon without saying what it means. No headings and no lists in the text, and do not repeat what the cards or the plan already show. No dashes as punctuation and no hype words.
 
 Freedom
 - The lists of looks and kinds below are starting points, never the limit. Invent looks and formats: materials, printing methods, toys, film eras, crafts, instruments, camera habits, and mixes of two of them. Describe a look so that someone could build it: what things are made of, the light, the colors, how it moves, what the camera does, what it sounds like.
@@ -53,11 +56,11 @@ You cannot post anything, see numbers or watch films. If they ask for that, say 
 
 const str = (description: string) => ({ type: 'string' as const, description });
 const TOOLS = [
-  { name: 'pitch_ideas', description: 'Show idea cards to choose from. Use when they are exploring, or ask for ideas.', eager_input_streaming: true, input_schema: { type: 'object' as const, required: ['ideas'], properties: { ideas: { type: 'array', items: { type: 'object', required: ['title', 'pitch', 'style', 'kind'], properties: {
+  { name: 'pitch_ideas', description: 'Show idea cards to choose from. Use when you know roughly what they are after, or they ask for ideas. Write to them first, in the same reply.', eager_input_streaming: true, input_schema: { type: 'object' as const, required: ['ideas'], properties: { ideas: { type: 'array', items: { type: 'object', required: ['title', 'pitch', 'style', 'kind'], properties: {
     title: str('Two to six words'), pitch: str('What happens, in two or three sentences, starting with the first second'), style: str('The look, buildable, in one sentence'), kind: str('A kind id from the list, or a few words for a new kind'), seconds: { type: 'number' }, why: str('Why someone would stop or share, in one short sentence') } } } } } },
-  { name: 'show_plan', description: 'Show one plan with drawn scenes and a button that makes it. Send the whole plan every time.', eager_input_streaming: true, input_schema: { type: 'object' as const, required: ['title', 'platforms', 'kind', 'style', 'words', 'scenes'], properties: {
+  { name: 'show_plan', description: 'Show one plan with drawn scenes and a button that makes it. Send the whole plan every time. Write to them first, in the same reply.', eager_input_streaming: true, input_schema: { type: 'object' as const, required: ['title', 'platforms', 'kind', 'style', 'words', 'scenes'], properties: {
     title: str('Two to six words'), app: str('App id, or leave out for none'), platforms: { type: 'array', items: { type: 'string', enum: Object.keys(PLATFORM_NAMES) } }, kind: str('A kind id from the list, or a few words for a new kind'), seconds: { type: 'number', description: '4 to 180, films only' },
-    look: str('A look id or the exact name of a saved style, only when starting from one'), style: str('The whole look in words: materials, light, color, movement, camera, sound'), words: str('Everything the maker needs that the scenes do not say: the idea, the characters, tone, script notes, what must stay true'),
+    look: str('A look id or the exact name of a saved style, only when starting from one'), style: str('The whole look in words: materials, light, color, movement, camera, sound. Under 150 words'), words: str('Everything the maker needs that the scenes do not say: the idea, the characters, tone, script notes, what must stay true'),
     voice: str('Films only. Who tells it: a voice id from the list, with a colon and how it should sound if that matters, such as "am_onyx: tired, almost whispering"'),
     scenes: { type: 'array', items: { type: 'object', required: ['shows', 'drawing'], properties: { time: str('Such as 0 to 2 s'), shows: str('What we see'), says: str('Words spoken or on screen'), drawing: str('The SVG') } } },
     original: { type: 'object', required: ['asked', 'made'], properties: { asked: str('What existing work they named'), made: str('What is new instead') } } } } },
@@ -130,7 +133,8 @@ export async function* say(input: { chatId: string | null; text: string; files: 
       const stream = client.beta.messages.stream({
         model: MODEL, max_tokens: 32_000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'medium' }, cache_control: { type: 'ephemeral' },
         system: [{ type: 'text', text: rules, cache_control: { type: 'ephemeral' } }], messages,
-        tools: [...TOOLS, { type: 'web_search_20260318', name: 'web_search', max_uses: 3 }], tool_choice: { type: 'auto', disable_parallel_tool_use: true },
+        // Search is called directly, not from code Claude writes: the API refuses that together with one tool at a time.
+        tools: [...TOOLS, { type: 'web_search_20260318', name: 'web_search', max_uses: 3, allowed_callers: ['direct'] }], tool_choice: { type: 'auto', disable_parallel_tool_use: true },
       });
       for await (const e of stream) {
         if (e.type === 'content_block_start' && e.content_block.type === 'tool_use') yield { type: 'drawing', what: e.content_block.name === 'show_plan' ? 'plan' : 'ideas' };
@@ -145,7 +149,11 @@ export async function* say(input: { chatId: string | null; text: string; files: 
       if (call && m.stop_reason === 'tool_use') {
         const ideas = call.name === 'pitch_ideas' ? ideasSchema.safeParse(call.input) : null, plan = call.name === 'show_plan' ? planSchema.safeParse(call.input) : null;
         shown = ideas?.success ? { what: 'ideas', ...ideas.data } : plan?.success ? { what: 'plan', ...plan.data } : null;
-        if (!shown) failed = 'That came out garbled. Say it again and it will redo it.';
+        if (!shown) {
+          // Where it did not fit, never what it said.
+          console.error('creator chat shape', call.name, (ideas ?? plan)?.error?.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '));
+          failed = 'That came out garbled. Say it again and it will redo it.';
+        }
       } else if (m.stop_reason === 'refusal') failed = 'Claude would not do that one. Try saying it another way.';
       else if (m.stop_reason === 'max_tokens') failed = 'That got too long and was cut off. Ask for fewer scenes.';
       break;

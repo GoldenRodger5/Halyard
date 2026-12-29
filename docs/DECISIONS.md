@@ -14855,3 +14855,31 @@ Isaac, on the six styles: refine the motion and find the best practices for anim
 Motion is now fixed once, for everybody (`toycast/act.js`): a story says where to be, and the pass decides how a body gets there, in the order eyes, head, back, hands, hair. To keep every picture a function of the time alone, so that several processes can draw one film, the last second of a shot is played without rendering before each picture. Rejected: storing the state between pictures, which ties a film to one process and makes a single repaired picture differ from its neighbours.
 
 Light is fixed the same way (`stage` in `stage.js`): eight to twelve plain renders with the lamp, the sky, the lens and the clock a little moved, added up. That gives soft shadows, dark corners, focus and motion blur from the renderer we had. Rejected: a path tracer, 25 to 43 seconds a picture here, and screen-space effects, which are quicker and look it. The cost is a minute of film in about forty minutes instead of ten; `--samples 4 --scale 0.3` keeps looking quick.
+
+## §672 — Half the cost comes from starting empty, and a new look starts from a working one
+
+Isaac asked for half, "much cheaper but not at the expense of quality", and said that inventing a style is far too expensive ($13.95 measured for one). What was left after §669 was the conversation a film is made in: 115,000 tokens of project loaded before the first drawing, carried through every step. So a job now goes to `film-maker`, an agent with six tools and one page of instructions, and the conversation that opened the job only hands it over.
+
+Tried on the first film's own request, on Opus: 22 seconds, in PlantRant's colours, all checks passed, 27 steps instead of 36. This session could not load the new agent file, so the test ran in a general agent and its start had to be subtracted: about $2.40 a film with a reviewer and a round of fixes, against $4.79. One seven-minute wait let the cache lapse and cost 88 cents by itself, so no call may run longer than three minutes.
+
+A drawn look is now a file that stands on `cartoon.js` and changes only what makes it different, with surfaces from `finish.js`. `riso.js` (print) is twenty lines; `chalk.js` was invented from one sentence by the same agent for roughly $1.10, stopping at pictures as asked. Every existing scene works in both.
+
+The conversation that hands the job over still costs something: inside the project it loads 115,000 tokens, about 90 cents on Opus. So a film from the website lands near $2.90, and half needs a start outside the project.
+
+Rejected: a cheaper model for the film, fewer looks at the pictures, and a one-hour cache in the agent, which costs as much as the one lapse it would prevent.
+
+## §673 — The 3D style on one page, voices in batches, and only changed pictures drawn again
+
+Isaac's target of Dec 29 is about $1 and 15 minutes for a 3D film, with nothing lost. Measured on "Stuck in the elevator", a real episode of 48 seconds: writing and judging stills 10 minutes, voices 16, drawing about 18, the finishing pass 10, and 14 minutes nobody worked because a browser ran out of memory and the run stopped.
+
+**Money.** `toycast/CARD.md`, `easy.js` (rooms, furniture, moods, cameras by name) and `make.py` replace reading the tools' source and writing 22 KB of set-up by hand. The first stage of the elevator came to about $1.23, the second to about $0.70 (input measured, output estimated).
+
+**Voices.** `perform.py` spoke three takes of a line one after the other. Most of that time goes into fetching the network from memory, so the takes now run side by side, and on processors with AMX the two large networks run in half precision. Three takes of the same line: 48 seconds before, 21 after, same seeds, same model, same choice of the best. The noise is not sample for sample the same, so a line recorded again is a new take.
+
+**Drawing.** A small rough version of every picture is hashed, and a picture whose hash is known is copied instead of drawn. It finds changes by itself, also when a new line pushes the rest along. Browsers draw 120 pictures and are replaced, because four of them over a whole film ran out of 16 GB.
+
+Looked at and left: fewer triangles in small round things (no gain, the time is in the pixels and shadows), fewer light samples and lower resolution (both show), no shadows for some samples (shows).
+
+**Machine.** The same 20 pictures on an M4 Pro Mac took 0.08 to 0.23 seconds each, through Chrome and Metal, while another test ran on it; four cloud cores need 0.8 to 1. So a whole film would draw in about three minutes there instead of twenty, free. Isaac said the same day to always draw there: `docs/DRAW_ON_THE_MAC.md`, `on_mac.sh`. A rented GPU (about $0.60 to $1.10 an hour) would do the same for a few cents a film and is not approved.
+
+**A change, clocked:** four fixes to the finished elevator redrew 268 of 1,368 pictures, 9 minutes to a checked film against 24 for all of it.
