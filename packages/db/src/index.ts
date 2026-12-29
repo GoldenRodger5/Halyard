@@ -15,7 +15,7 @@ export * from './client.js';
  * unapplied migrations and code that will reference columns that do not exist;
  * ahead means a migration landed before the deploy, which is the safe order.
  */
-export const EXPECTED_SCHEMA_VERSION = '20261208170000';
+export const EXPECTED_SCHEMA_VERSION = '20261229050000';
 
 
 /*
@@ -156,6 +156,10 @@ export const JOB_KINDS = [
    * → objective/timing, persists the reasoning, then delegates to generate.
    */
   'plan_editorial',
+  /** Read the publishing provider, bring the ledger into line with it, and raise exceptions. */
+  'sync_publishing',
+  /** Send ONE claimed placement to the provider. The only ledger job that writes there. */
+  'submit_publishing',
 ] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 
@@ -245,6 +249,10 @@ export const JOB_POLICY: Record<
    * information — so hammering it would turn one honest unknown into five.
    */
   verify_provider_capability: { timeoutMs: 10 * 60_000, maxAttempts: 2, backoffSeconds: 900 },
+  // A handful of paged reads, then media probes capped per run. Safe to repeat.
+  sync_publishing: { timeoutMs: 10 * 60_000, maxAttempts: 2, backoffSeconds: 120 },
+  // One attempt. A second try is a new claim made after looking for the first, never a job retry.
+  submit_publishing: { timeoutMs: 2 * 60_000, maxAttempts: 1, backoffSeconds: 60 },
   score_performance: { timeoutMs: 5 * 60_000, maxAttempts: 2, backoffSeconds: 300 },
   cluster_rejections: { timeoutMs: 5 * 60_000, maxAttempts: 2, backoffSeconds: 600 },
   purge_logs: { timeoutMs: 10 * 60_000, maxAttempts: 2, backoffSeconds: 600 },

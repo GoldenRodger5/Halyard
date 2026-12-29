@@ -14759,6 +14759,31 @@ is the same picture. Rejected: drawing the whole films again, because the Eggnog
 
 **Unproven.** Checked by stills, a speech recogniser and a loudness meter. Nobody has listened, and the owner has not judged the new lines.
 
-## §661 — Films keep their words inside what TikTok leaves visible
+## §661 — One record of every post, and nothing sent twice
+
+The owner asked for publishing that verifies and repairs itself across four brands. Those posts are made outside Halyard and queued straight in Blotato, so `publications`, which needs a generated item, could not see them. Chosen: a separate ledger of placements (`publishing_*`), filled by reading the provider, with sending off until it is switched on. Rejected: widening `publications` (its approval and identity rules are right for generated items and would have to be weakened), adding the brands to `products` (that starts generation), and a Blotato upgrade (declined by the owner).
+
+**Look before sending again.** The first run on real history suggested reposting two failed Instagram posts. Both were already on the account, put up another way, and absent from the provider's list. Recovery now reads the account's public page first, and asks a person where there is none.
+
+**Fingerprint by content.** The store's etag changes with each multi-part upload, so 80% of the films had no usable one. Size plus the first and last 64 KB does.
+
+**Unproven.** No live send has gone through this path. The public checks were proven from a cloud container, not yet from the worker's own address.
+
+
+## §662 — One place to look at every post, with a guess written down first
+
+The owner wanted to see, judge and learn from every queued and published post at one address. Chosen: a page in Halyard on its existing sign-in, reading the ledger of §661 and writing only through `publishing_annotate`. Rejected: a separate site, which would need its own sign-in and a second copy of the queue; and a room in the studio, whose rooms are about pieces Halyard made itself.
+
+**The guess is one likely number with a range, and it is frozen.** The first version gave a range alone, and where results were mixed it said "6 to 220"; the owner found that useless, rightly. Now posts like it (same account and type, similar length, recent) set the number, the account's other posts steady it where those are few, and the range is never wider than about three to one. A chance of taking off is said separately instead of stretching the range. The worker writes it while a post waits and never after it goes out, because a guess that can be revised afterwards teaches nothing.
+
+**A considered guess may replace it.** Any row whose `method` is not the worker's own is left alone, with a `reason` that the page shows. That is how a model that has read the post can adjust the number without Halyard paying for a call per post. A trained model was rejected: most types have one to three posts.
+
+**First-day views, not latest views,** decide what is working, so an old post does not beat a new one by being old. A type is said to lead only when it has half again the views of the next.
+
+**No undo to "unreviewed".** In the ledger that would mean "not approved" and quietly hold a post back.
+
+**Unproven.** On the 17 past posts it could be tried on, 8 landed inside the range and a typical guess was 1.5 times too high or too low. That is no more accurate than the wide version, only more useful. The search words, trends and ideas are rows in `publishing_hints` that someone has to add; nothing fills them by itself yet.
+
+## §663 — Films keep their words inside what TikTok leaves visible
 
 The owner's screenshots showed titles under TikTok's search bar and lines running off the sides. Measured from them, in a 1080x1920 frame: 56 cropped off each side, the top 225 under the search bar, the right side past 908 under buttons from y 1015, everything below 1560 under the caption. Chosen: one rule for every upright film (video-studio skill) and one place in the Pip rig (`SAFE` in `flat/pip/rig.js`, and `words()` in `cartoon.js`), so the scenes need no edits and the timing and sound stay the same. Rejected: shrinking the finished film inside a border, which softens it and leaves bars; and moving things scene by scene.

@@ -1,3 +1,15 @@
+## 2026-12-29 — Post review room (staging, needs one migration)
+
+`/posts` shows every queued and published post for the four brands, with filters by app, platform and type, a verdict and note for each post, the comment to paste and pin, a guess at first-day views and how earlier guesses did. It is what `socialmedia.isaacmineo.com` opens. It reads the publishing ledger below. `docs/POST_REVIEW_ROOM.md` is the manual. Tested against a real Postgres and in a browser with invented posts only; not yet run on the real queue.
+
+**To release:** apply migration `20261229050000`, redeploy the worker, merge to `main`. Rollback: `docs/production/HALYARD_PUBLISHING_FORECASTS_ROLLBACK_20261229.sql`. Without the migration the page says it is not connected yet, and the worker's publishing check fails, so apply the migration before the worker is redeployed.
+
+## 2026-12-29 — Publishing ledger for all four brands (staging, sending off)
+
+Halyard can now read everything the brands have queued and posted in Blotato, check it, notice what goes wrong and recover failed posts without sending twice. `docs/PUBLISHING_OPERATIONS.md` is the manual and `docs/PUBLISHING_FEED.md` the contract for the Founder dashboard. Tested with synthetic failures against a real Postgres, and dry-run on a copy of the real queue and history. It starts in `observe`: it sends nothing until the mode is changed.
+
+**To release:** apply migration `20261229040000`, redeploy the worker, merge to `main`, then give each account its brand. Rollback: `docs/production/HALYARD_PUBLISHING_LEDGER_ROLLBACK_20261229.sql`.
+
 ## 2026-12-28 — Weak Pip episodes replaced through January 11
 
 Isaac asked for every Pip from today through January 11 to be reviewed and the weak ones replaced. All 22 were reviewed from scripts and frames. Banana, Chili, Fridge or Counter and The Steak came out: strong facts, but rows of jokes where nobody wants anything or changes. In: The Hot Tub (12), Nothing Sticks (13), Both Exes (17), Take It Slow (18), with The Bread moved to 19, and The Substitute (23), The Twins (24) and It's Fine (25) for January 9 to 11. `series.json` has the new order and keeps the four old ones under `shelved`. Drawings share `flat/pip/week.js`; every fact has its source in `scene3d/facts/pip-NAME.md`. Each film passed `check_film.py`, with pace and length left as warnings because the calm cut is the approved one. Nobody has listened to them, only speech checkers. No paid calls. No new Pips are planned for after January 11 until Isaac asks.
