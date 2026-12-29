@@ -1,0 +1,26 @@
+{
+ "id": "rant-on-a-bench",
+ "name": "A rant beside somebody who stares",
+ "kind": "joke",
+ "look": "stick-figures",
+ "platforms": [
+  "tiktok",
+  "instagram",
+  "youtube"
+ ],
+ "seconds": 40,
+ "words": "In {place}, one figure complains about {complaint} without stopping, with stumbles and repeats, and gets more and more official. The other only stares. The topic stays on screen the whole time.",
+ "blanks": [
+  {
+   "id": "place",
+   "ask": "Where are they sitting?",
+   "example": "a laundromat at night"
+  },
+  {
+   "id": "complaint",
+   "ask": "What is the complaint most people share?",
+   "example": "people who ask how you are and do not wait for the answer"
+  }
+ ],
+ "why": "One opinion most people share fills the comments."
+}

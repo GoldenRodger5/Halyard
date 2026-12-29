@@ -32,6 +32,8 @@ const LOOK_WORDS: Says<string> = [
   ['anime', /\banime\b/], ['noir', /\bink noir\b|\bfilm noir\b/], ['chalk', /\bchalkboard (style|animation)\b/], ['popup', /\bpop-?up book\b/], ['collage', /\b(magazine )?collage style\b|\bmagazine collage\b/],
   ['embroidery', /\bembroider(y|ed) (style|animation|look)\b/], ['knit', /\bknitted (world|style|look|animation)\b/], ['pixel', /\bpixel (art|game|style)\b/], ['glass', /\bstained[- ]glass (style|animation|look)\b/],
   ['lowpoly', /\blow[- ]?poly\b/], ['woodcut', /\bwoodcut\b/], ['vhs', /\bvhs\b/], ['puppet-film', /\bpuppet (feature )?film\b/], ['gloss', /\bglossy 3d\b/], ['blueprint', /\bblueprint style\b/],
+  ['toycast', /\b(toy|round) (people|characters?|cast)\b/], ['folded', /\bfolded[- ](3d|paper people)\b/], ['blockduo', /\bblock(y)? (duo|people|characters?|hosts?)\b/],
+  ['stick', /\bstick[- ](figures?|man|men|people)\b/], ['foodtalk', /\btalking (food|fruits?|vegetables?|onions?)\b/],
 ];
 const VOICE_WORDS: Says<string> = [
   ['none', /\b(no|without( a| any)?) (voice|voices|voice-?over|narration|talking|speech)\b/], ['cast', /\bno narrator\b|\bthey talk to each other\b|\bcharacters (do the )?talk(ing)?\b/],

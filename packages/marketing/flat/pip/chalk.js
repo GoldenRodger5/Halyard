@@ -85,7 +85,7 @@ Object.assign(LOOK, {
   ready() {
     for (const k in SKIN) SKIN[k] = SKIN[k].map((c, i) => press(c, [0.62, 0.38, 0.95][i], [1.12, 1.25, 0.8][i]));
     makeBoard();
-    if (typeof rays === 'function') rays = (x, y, t, a) => { for (let i = 0; i < 22; i++) { const an = i / 22 * 6.283 + 0.1 * rnd(i) + 0.07 * Math.floor(t * 4), r0 = 560 + 110 * rnd(i + 4), r1 = r0 + 260 + 420 * rnd(i + 9); G.beginPath(); G.moveTo(x + r0 * Math.cos(an), y + r0 * Math.sin(an)); G.lineTo(x + r1 * Math.cos(an), y + r1 * Math.sin(an)); line(i % 2 ? 26 : 12, press(a, 0.78, 1)); } }; // eslint-disable-line no-global-assign
+    if (typeof rays === 'function') rays = (x, y, t, a) => { for (let i = 0; i < 22; i++) { const an = i / 22 * 6.283 + 0.1 * rnd(i) + 0.07 * Math.floor(t * 4), r0 = 560 + 110 * rnd(i + 4), r1 = r0 + 260 + 420 * rnd(i + 9); G.beginPath(); G.moveTo(x + r0 * Math.cos(an), y + r0 * Math.sin(an)); G.lineTo(x + r1 * Math.cos(an), y + r1 * Math.sin(an)); line(i % 2 ? 26 : 12, press(a, 0.78, 1)); } };
   },
   before() { G.fillStyle = BLACK; G.fillRect(0, 0, W, H); },
   set(name) {

@@ -1,0 +1,31 @@
+{
+ "id": "told-by-a-friend",
+ "name": "A friend tells you what happened",
+ "kind": "story",
+ "look": "toy-cast",
+ "platforms": [
+  "tiktok",
+  "instagram",
+  "youtube"
+ ],
+ "seconds": 60,
+ "words": "One voice tells what happened, in the present tense, starting inside it: {start}. It gets worse one logical step at a time because of {trouble}. {object} keeps coming back, and the last line turns the first one around. A new picture for each phrase.",
+ "blanks": [
+  {
+   "id": "start",
+   "ask": "Where does it start?",
+   "example": "It's eleven at night and I'm telling my plant about my boss"
+  },
+  {
+   "id": "trouble",
+   "ask": "What makes it worse?",
+   "example": "the neighbour has heard everything since March"
+  },
+  {
+   "id": "object",
+   "ask": "Which thing keeps coming back?",
+   "example": "the wall"
+  }
+ ],
+ "why": "People like and send it because it is about somebody they know."
+}
