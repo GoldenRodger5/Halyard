@@ -14855,3 +14855,15 @@ Isaac, on the six styles: refine the motion and find the best practices for anim
 Motion is now fixed once, for everybody (`toycast/act.js`): a story says where to be, and the pass decides how a body gets there, in the order eyes, head, back, hands, hair. To keep every picture a function of the time alone, so that several processes can draw one film, the last second of a shot is played without rendering before each picture. Rejected: storing the state between pictures, which ties a film to one process and makes a single repaired picture differ from its neighbours.
 
 Light is fixed the same way (`stage` in `stage.js`): eight to twelve plain renders with the lamp, the sky, the lens and the clock a little moved, added up. That gives soft shadows, dark corners, focus and motion blur from the renderer we had. Rejected: a path tracer, 25 to 43 seconds a picture here, and screen-space effects, which are quicker and look it. The cost is a minute of film in about forty minutes instead of ten; `--samples 4 --scale 0.3` keeps looking quick.
+
+## §672 — Half the cost comes from starting empty, and a new look starts from a working one
+
+Isaac asked for half, "much cheaper but not at the expense of quality", and said that inventing a style is far too expensive ($13.95 measured for one). What was left after §669 was the conversation a film is made in: 115,000 tokens of project loaded before the first drawing, carried through every step. So a job now goes to `film-maker`, an agent with six tools and one page of instructions, and the conversation that opened the job only hands it over.
+
+Tried on the first film's own request, on Opus: 22 seconds, in PlantRant's colours, all checks passed, 27 steps instead of 36. This session could not load the new agent file, so the test ran in a general agent and its start had to be subtracted: about $2.40 a film with a reviewer and a round of fixes, against $4.79. One seven-minute wait let the cache lapse and cost 88 cents by itself, so no call may run longer than three minutes.
+
+A drawn look is now a file that stands on `cartoon.js` and changes only what makes it different, with surfaces from `finish.js`. `riso.js` (print) is twenty lines; `chalk.js` was invented from one sentence by the same agent for roughly $1.10, stopping at pictures as asked. Every existing scene works in both.
+
+The conversation that hands the job over still costs something: inside the project it loads 115,000 tokens, about 90 cents on Opus. So a film from the website lands near $2.90, and half needs a start outside the project.
+
+Rejected: a cheaper model for the film, fewer looks at the pictures, and a one-hour cache in the agent, which costs as much as the one lapse it would prevent.
