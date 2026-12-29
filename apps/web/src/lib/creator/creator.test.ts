@@ -8,7 +8,8 @@ vi.mock('../db', () => { const query = async (sql: string, p: unknown[] = []) =>
 
 import { STARTERS } from './catalog';
 import { drawingUrl, filesIn, planSchema, planToDraft, splitFiles, withFiles } from './chatShapes';
-import { draftSchema, EMPTY_DRAFT, planSchema as makerPlan, resultSchema, saidSeconds, toRequest, type Draft } from './contract';
+import { draftSchema, EMPTY_DRAFT, freshUrl, planSchema as makerPlan, resultSchema, toRequest, type Draft } from './contract';
+import { hear as listen, saidSeconds } from './hear';
 import { expected, minutesLeft, sayMinutes, type Took } from './timing';
 import { AT_ONCE, connectMaker, finish, handover, hear, jobFor, sendNext } from './maker';
 import * as store from './store';
@@ -138,7 +139,43 @@ describe.skipIf(!(await databaseAvailable()))('the making line', () => {
   });
 
   it('takes a length from the words', () => {
-    for (const [words, n] of [['Funny, about 20 seconds.', 20], ['make it 10-15 secodns, no, 10-15 seconds', 15], ['a 12s clip', 12], ['4 to 8 sec', 8], ['in 1 second', null], ['the 1930s', null], ['three jars, 9 of them', null]] as const) expect(saidSeconds(words), words).toBe(n);
+    for (const [words, n] of [['Funny, about 20 seconds.', 20], ['make it 10-15 secodns, no, 10-15 seconds', 15], ['a 12s clip', 12], ['4 to 8 sec', 8], ['in 1 second', null], ['at 5 seconds the boss calls', null], ['half a minute', 30], ['the 1930s', null], ['three jars, 9 of them', null]] as const) expect(saidSeconds(words), words).toBe(n);
+  });
+
+  it('gives a picture that was drawn again a new address', () => {
+    const at = (s: string, state: 'working' | 'question') => freshUrl({ id: 'a', state, heardAt: `2026-12-29T16:${s}Z` }, 'pictures/scene-5.jpg');
+    expect(at('58:22', 'question')).not.toBe(at('44:00', 'question'));
+    expect(at('44:07', 'working')).toBe(at('44:00', 'working'));
+  });
+
+  it('hears what a description says, and nothing it does not', () => {
+    const cases: Array<[string, object]> = [
+      ['A woman rehearses quitting her job to her plant. Every try gets braver, until her boss calls. Funny, bold cartoon, about 20 seconds.', { app: 'plantrant', guess: true, seconds: 20, look: 'bold' }],
+      ['a plat rant video for tiktok and insta', { app: 'plantrant', platforms: ['tiktok', 'instagram'] }],
+      ['like the RecipeFix one but for PlantRant', { app: 'plantrant' }],
+      ['RecipeFix and WordCrag argue', {}],
+      ['toy people in a flat', { look: 'toycast' }], ['folded paper people', { look: 'folded' }], ['a blocky duo', { look: 'blockduo' }], ['stick figures on a bench', { look: 'stick' }], ['a talking onion', { look: 'foodtalk' }],
+      ['not for RecipeFix, claymation, no narrator, show me the idea first', { look: 'clay', voice: 'cast', see: 'plan' }],
+      ['a carousel for Word Crag on X', { app: 'wordcrag', platforms: ['x'], kind: 'carousel' }],
+      ['She felt her knitted hat slip off her shorts next to the plant in a clay pot', {}],
+      ['A pan and an egg argue at breakfast, no app', { app: null }],
+    ];
+    for (const [words, out] of cases) expect(listen(words), words).toEqual(out);
+    expect(listen('in candle theatre', [{ id: 'saved:1', name: 'Candle theatre' }])).toEqual({ look: 'saved:1' });
+  });
+
+  it('never mixes words and choices in silence', () => {
+    const ask = (x: Partial<Draft>) => toRequest(draft(x), 'a', 1).words;
+    expect(ask({ app: 'recipefix', words: 'For PlantRant, 20 seconds', seconds: 15 })).toMatch(/picked by hand: the app \(RecipeFix\) and the length \(15 seconds\)/);
+    expect(ask({ app: 'plantrant', words: 'For PlantRant, 20 seconds', seconds: 20 })).not.toMatch(/by hand/);
+  });
+
+  it('goes by the words alone when asked, and a change can name the right app', async () => {
+    const id = await piece({ only: true, app: 'recipefix', look: 'clay', seconds: 15, voice: 'bf_emma', words: 'A quiet flight over PlantRant hills' }), v = await top(id);
+    expect(v.request).toMatchObject({ app: 'plantrant', look: null, seconds: null, kind: null, words: expect.stringMatching(/whole request/) });
+    await store.stop(v.id);
+    await store.nextVersion(id, { changes: 'This should be for WordCrag' });
+    expect((await top(id)).request).toMatchObject({ app: 'wordcrag' });
   });
 
   it('opens one job per token, and closes it when the piece is finished', async () => {

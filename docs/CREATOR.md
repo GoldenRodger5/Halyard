@@ -32,6 +32,8 @@ There is no worker in between. Every open page (`tick`) and every report from a 
 | Files | `storage.ts`: private bucket `creator`, read through signed links that `/api/creator/file/` hands out after the key check |
 | Tests | `creator.test.ts`, on a real Postgres |
 
+The sentence on Make follows the description (`hear.ts`). Picks by hand win and the page says when they differ from the words; `only` sends the words alone. The app must be said or picked (§668).
+
 ## States of a version
 `waiting` → `sending` → `working` → `done`, or `question` (an answer sends the same version on), `failed`, `quiet` (45 minutes without a word, 10 if it was never confirmed), `stopped`. A change is a new version with the earlier folder beside it. An unanswered send is never repeated by itself, because it may have started.
 

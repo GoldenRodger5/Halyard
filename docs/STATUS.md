@@ -1,6 +1,6 @@
 ## 2026-12-29 — Five more looks, and films that somebody tells (staging)
 
-The skill and the site now offer toy people, folded 3D people, a block duo, stick figures and talking food, with six saved prompts and one page on the scripts behind them (`instructions/told.md`). `packages/marketing/toycast/README.md` is the manual for the 3D ones, §668 the reasons. One whole film exists, "Thin walls"; the others have a few silent seconds each. Nobody has listened to it by ear. **Left:** Isaac's verdict, then samples of the new looks in the site's private `creator` bucket.
+The skill and the site now offer toy people, folded 3D people, a block duo, stick figures and talking food, with six saved prompts and one page on the scripts behind them (`instructions/told.md`). `packages/marketing/toycast/README.md` is the manual for the 3D ones, §669 the reasons. One whole film exists, "Thin walls"; the others have a few silent seconds each. Nobody has listened to it by ear. **Left:** Isaac's verdict, then samples of the new looks in the site's private `creator` bucket.
 
 ## 2026-12-29 — The social media creator (staging, not live)
 

@@ -14826,7 +14826,13 @@ The pages are separate from `catalog.json` because the site shows the catalog to
 
 Two free tools were tried here before being recommended: BiRefNet for cutting things out of photographs and HyperFrames for ready charts, maps and moving type. Image-to-3D and image-to-film models stay on the list to try, since this machine has no graphics chip.
 
-## §668 — Films that somebody tells, and a small 3D studio that runs in the browser
+## §668 — The words on Make lead, and the app is never remembered
+
+Isaac's first real film was typed as a PlantRant idea and came out for RecipeFix, because the sentence above the box still held the app from last time and nothing said so. Now the sentence follows the description while it is typed: app, length, places, kind, look, voice and first stop (`hear.ts`). A pick by hand stays, and when the words disagree with it the page says so and offers the words. "Use only my description" sends the words alone. The app is no longer remembered, and Create asks for it when neither the words nor a tap has said. Whatever still differs is said to the maker in the request, and "make it for PlantRant" in a change swaps the app and its kit.
+
+The catching is plain patterns in the browser, not a model: it is instant, free, and works before Chat has a key. It only acts on what is plainly said, and an app known only from its subject is marked as a guess. Rejected: guessing silently, and asking a question on every request.
+
+## §669 — Films that somebody tells, and a small 3D studio that runs in the browser
 
 Isaac sent six TikToks (narrated toy stories, a stick-figure rant, a stick presenter with a board, a blocky two-host explainer, talking food) and asked that Halyard be able to make those kinds. They were read frame by frame for how they are built, and what was learned went into the skill: `instructions/told.md` for the five script forms, five looks with a page each, six saved prompts, and the same choices on the site. Nothing of theirs is reused: no line, face, voice or sound.
 

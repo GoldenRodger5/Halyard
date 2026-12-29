@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { isFilm, kindOf, KINDS, lookOf, TELLERS, VOICES } from './catalog';
+import { hear } from './hear';
 
 export const PLATFORMS = ['tiktok', 'instagram', 'youtube', 'x'] as const;
 export type Platform = (typeof PLATFORMS)[number];
@@ -59,16 +60,24 @@ export const draftSchema = z.object({
   scenes: z.array(sceneSchema).max(24).default([]),
   template: say(80).nullable().default(null),
   title: say(80).default(''),
+  /** Go by `words` alone. */
+  only: z.boolean().default(false),
 });
 export type Draft = z.output<typeof draftSchema>;
 export const EMPTY_DRAFT: Draft = {
   app: null, platforms: ['tiktok', 'instagram', 'youtube'], kind: 'video', kindWords: '', seconds: 15, see: 'rough', look: null, lookWords: '', lookFiles: [],
-  words: '', files: [], characters: [], voice: 'auto', voiceWords: '', voiceFile: null, scenes: [], template: null, title: '',
+  words: '', files: [], characters: [], voice: 'auto', voiceWords: '', voiceFile: null, scenes: [], template: null, title: '', only: false,
 };
-/** A length said in the description, such as "about 20 seconds" or "10-15 sec". The longer one of two. */
-export function saidSeconds(words: string): number | null {
-  const m = /\b(\d{1,3})(?:\s*(?:-|–|to|or)\s*(\d{1,3}))?[\s-]*(?:s|secs?|seconds?)\b/i.exec(words), n = m ? Number(m[2] ?? m[1]) : 0;
-  return n >= 4 && n <= 180 ? n : null;
+/** "Only my words": every choice the words do not make themselves is left to the maker. */
+export function onlyWords(d: Draft): Draft {
+  const h = hear(d.words);
+  return { ...d, only: true, kind: h.kind ?? 'video', kindWords: '', app: h.app ?? null, seconds: h.seconds ?? null, platforms: h.platforms ?? d.platforms, look: h.look ?? null, lookWords: '', lookFiles: [], voice: h.voice ?? 'auto', voiceWords: '', voiceFile: null, template: null };
+}
+/** Said to the maker, so that words and choices are never mixed in silence. */
+function whoWins(d: Draft): string | null {
+  if (d.only) return 'These words are the whole request. Nothing else was chosen, so decide the length, the style and the voice from them.';
+  const h = hear(d.words), said = [h.app !== undefined && !h.guess && h.app !== d.app && `the app (${d.app ? APPS[d.app]!.name : 'no app'})`, isFilm(d.kind) && d.seconds && h.seconds && h.seconds !== d.seconds && `the length (${d.seconds} seconds)`].filter(Boolean);
+  return said.length ? `Where these words differ, the owner picked by hand: ${said.join(' and ')}.` : null;
 }
 export type Narration = Pick<Draft, 'voice' | 'voiceWords' | 'voiceFile'>;
 /** The choice of voice, said in words, so the skill needs no field of its own for it. Null when there is nothing to say. */
@@ -97,7 +106,7 @@ export function toRequest(d: Draft, id: string, version: number, extra: Partial<
   // The skill has its own list. Anything else on ours is a description, so it travels as one.
   const picked = l && { id: l.skill, words: `${l.name}: ${l.line}` }, kind = k && { id: k.skill, words: `${k.name}: ${k.line}` };
   return {
-    id, version, app: d.app, platforms: d.platforms.map((p) => (p === 'instagram' && !isFilm(d.kind) ? 'instagram-carousel' : p)), ...inWords('kind', kind, d.kindWords), words: [d.words, isFilm(d.kind) ? narration(d) : null].filter(Boolean).join('\n\n'), seconds: isFilm(d.kind) ? d.seconds : null,
+    id, version, app: d.app, platforms: d.platforms.map((p) => (p === 'instagram' && !isFilm(d.kind) ? 'instagram-carousel' : p)), ...inWords('kind', kind, d.kindWords), words: [d.words, whoWins(d), isFilm(d.kind) ? narration(d) : null].filter(Boolean).join('\n\n'), seconds: isFilm(d.kind) ? d.seconds : null,
     ...inWords('look', picked, d.lookWords), look_card: null, new_look: d.see === 'look', look_pictures: d.lookFiles.map(inFolder), files: filesOf(d).map(inFolder),
     characters: [], scenes: d.scenes.length ? d.scenes : null, template: d.template, spend_limit: 0, stop_after: SEE[d.see].stop,
     parent: null, changes: null, redo: null, plan: null, ...extra,
@@ -185,6 +194,11 @@ export interface Saved { id: string; kind: SavedKind; name: string; body: SavedB
 /** The address of a stored file for the page. The route checks who is asking, then hands out a short-lived link. */
 export const fileUrl = (versionId: string, p: string, download = false) =>
   `/api/creator/file/versions/${versionId}/${p.split('/').map(encodeURIComponent).join('/')}${download ? '?download=1' : ''}`;
+/** The same file name can be drawn again within one version, so the address changes with the last report. Every two minutes at most while it is being made. */
+export const freshUrl = (v: Pick<Version, 'id' | 'state' | 'heardAt'>, p: string) => {
+  const heard = v.heardAt ? Date.parse(v.heardAt) : 0;
+  return `${fileUrl(v.id, p)}?t=${v.state === 'working' ? Math.floor(heard / 120_000) : heard}`;
+};
 /** The skill counts an Instagram carousel as its own place; the page does not. */
 const placeOf = (p: string) => p.replace(/-carousel$/, '');
 export const rowFor = (r: MakerResult, platform: string) => r.files.find((f) => placeOf(f.platform) === platform) ?? r.files[0]!;
