@@ -46,6 +46,10 @@ export function house(F, c) {
 /** A telephone in a hand, its screen toward whoever holds it. `lit` is the screen's colour. */
 export function phone(parent, lit = '#cfe6ff', color = '#2b2740') { const g = group(0, 0.10, 0.05, parent); box(0.17, 0.32, 0.022, vinyl(color, 0.35), 0, 0, 0, g, 0.02); const p = card(0.15, 0.29, (x, w, h) => { x.fillStyle = lit; x.fillRect(0, 0, w, h); }, 0, 0, -0.0125, g, { glow: 1 }); p.rotation.y = Math.PI; box(0.05, 0.05, 0.008, vinyl('#4a4566', 0.4), -0.045, 0.115, 0.012, g, 0.01); return g; }
 
+/** Somebody's notebook, shut or open toward whoever holds it: the label looks at us, the page at them. For `take(side, notebook(...), 'edge', BOOK)`. */
+export const BOOK = { h: 0.38, t: 0.045 };
+export function notebook(label = 'Next door', color = '#6b3fa0', ink = '#3a2350') { const g = group(); box(0.30, 0.38, 0.045, vinyl(color, 0.6), 0, 0, 0, g, 0.015); card(0.22, 0.10, (x, w, h) => { x.fillStyle = '#fff6e6'; x.fillRect(0, 0, w, h); x.fillStyle = ink; x.font = `${h * 0.8}px Hand`; x.textAlign = 'center'; x.fillText(label, w / 2, h * 0.74, w * 0.9); }, 0, 0.08, 0.024, g, { px: 1600 }); card(0.27, 0.35, (x, w, h) => { x.fillStyle = '#fff8e8'; x.fillRect(0, 0, w, h); x.fillStyle = '#9a93b5'; for (let i = 0; i < 8; i++) x.fillRect(w * 0.12, h * (0.12 + i * 0.1), w * (0.5 + 0.25 * Math.abs(Math.sin(i * 2))), 5); }, 0, 0, -0.024, g).rotation.y = Math.PI; return g; }
+
 /** One big phone with a conversation on it. rows: { me, note: '11:02', text, small } from the top down; states lists how many rows each picture has and the line under the name. */
 export function chat(S, name, rows, states, back = ['#5f7f7a', '#587772', '#7d9b92']) {
   const s = S.world({ back: '#2a2140', key: '#ffe6c0', keyAt: [-1.5, 3, 3.5], keyPower: 2.2, fill: 0.4, rimPower: 0.8 }); card(4, 5, spots(...back), 0, 1, -0.5, s); const b = group(0, 1, 0, s); b.rotation.set(-0.08, 0, 0.03); box(1.30, 2.44, 0.09, vinyl('#2b2740', 0.35), 0, 0, -0.06, b, 0.10);

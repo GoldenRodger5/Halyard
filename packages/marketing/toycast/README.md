@@ -61,3 +61,18 @@ Learned by looking:
 - White specks on an edge come from gloss at a grazing angle. Only the soft part of skin wraps round the edge, and samples are squeezed before they are added.
 - A mechanical blink every 2.8 seconds and a sine wave for a head are seen at once as a machine. Both are gone.
 - Darts across a cut are fine; a pose that starts in the middle of a move is better than one that starts still.
+
+## Hands and camera
+
+Never hang a thing on `hold.l` or `hold.r` by hand. `take` and `carry` in `people.js` shut the hand round it, in every pose:
+
+```
+const book = dol.take('l', notebook('Next door'), 'edge', BOOK);          // edge, phone, side, under, wall: see WAYS in people.js
+const pot = her.carry(plant({ saucer: false }), { r: 0.158, up: 0.15 });  // both arms; `at: [0, 0.52, 0.44]` in a pose moves it
+kev.pose({ turn: -1.5, pull: { world: [0, 0.7, 0], r: 0.158, up: 0.15 } });  // two hands on something that stands elsewhere
+book.visible = false;                                                     // and the hand is free again
+```
+
+`hl` and `hr` still say where the hand is; `tipl` and `tipr` tilt hand and thing together; `high: 1` lets a book cover the mouth. After touching a hand: `node shoot.mjs OUT --film grips --at 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14`.
+
+`shoot` never lets a face fill the picture: a camera nearer than about 4.3 to a head is moved back along its own line. `{ close: true }` switches that off, for a thing and never for a face.
