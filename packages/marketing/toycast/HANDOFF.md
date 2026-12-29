@@ -1,16 +1,18 @@
 # Rant to a Plant: how to finish an episode
 
-State on December 29, 2026, 5:35 PM ET. `git log` on `claude/project-thread-ke20nd` (PR 218 into `staging`) says what came after.
+State on December 29, 2026, 6:45 PM ET. `git log` on `claude/project-thread-ke20nd` (PR 218 into `staging`) says what came after.
 
-| Goes out | Film (`NAME`) | Pictures | New voices | Left |
+| Goes out | Film (`NAME`) | New voices, timing, stills checked | Drawn on the Mac | Left |
 |---|---|---|---|---|
-| Dec 30 | `the_plant_is_half_mine` | approved, drawn to the old timing | recorded | redraw, finish, swap the queued posts before 5:30 PM ET (by-hand TikTok file by 3 PM) |
-| Dec 31 | `he_brought_his_ex` | stills looked at, not drawn | no | record, draw, finish by 4 PM ET |
-| Jan 1 | `the_wall_went_quiet` | stills looked at, not drawn | no | the same, by 3 PM ET (TikTok by hand) |
-| Jan 2 | `sent_it_to_my_boss` | not drawn | no | the same, by 4 PM ET |
-| Jan 3 | `ex_moved_in_upstairs` | not drawn | no | the same, by 3 PM ET (TikTok by hand) |
-| Jan 4 | the elevator film | branch `claude/project-thread-fkyev3` | no | the owner has to like it before it is queued |
-| Jan 5 | `the_walls_are_not_thin` | stills looked at, not drawn | no | the same, by 3 PM ET (TikTok by hand) |
+| Dec 30 | `the_plant_is_half_mine` | yes | yes, `halyard-draw/out/` | fetch, add sound, look, swap the queued posts before 5:30 PM ET (by-hand TikTok file by 3 PM) |
+| Dec 31 | `he_brought_his_ex` | yes | yes, `halyard-draw/out/` | fetch, add sound, look, cover, pass on by 4 PM ET |
+| Jan 1 | `the_wall_went_quiet` | yes | no | draw, then the same, by 3 PM ET (TikTok by hand) |
+| Jan 2 | `sent_it_to_my_boss` | yes | no | the same, by 4 PM ET |
+| Jan 3 | `ex_moved_in_upstairs` | yes | no | the same, by 3 PM ET (TikTok by hand) |
+| Jan 4 | the elevator film | branch `claude/project-thread-fkyev3` | there | the owner has to like it before it is queued |
+| Jan 5 | `the_walls_are_not_thin` | yes | no | the same, by 3 PM ET (TikTok by hand) |
+
+The finished sound of each film (`mix.wav`) is in `/mnt/project-files/app-posts/rant-to-a-plant/sound/NAME/` (Dec 30's is `half/`).
 
 Make nothing for after January 5 until the first numbers are in. The owner said yes to the pictures and scripts, and asked for smoother,
 slightly faster, less robotic speech before anything is queued. A film is ready to draw only when `toycast/NAME.timing.json` exists.
