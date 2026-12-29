@@ -1,0 +1,246 @@
+[
+ {
+  "who": "narr_toycast",
+  "say": "So it's eleven at night, and I'm telling my plant about my boss.",
+  "heat": 0.6,
+  "wpm": 195,
+  "gap": 0.05,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "narr_toycast",
+  "say": "And the wall goes,",
+  "heat": 0.55,
+  "wpm": 180,
+  "gap": 0.35,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dolores",
+  "say": "Quit.",
+  "heat": 0.5,
+  "wpm": 120,
+  "gap": 0.25,
+  "db": -1,
+  "show": "“Quit.”",
+  "through": "wall",
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "wood-knock",
+    "plus": -0.02,
+    "db": -9
+   }
+  ]
+ },
+ {
+  "who": "narr_toycast",
+  "say": "And I go, hello?",
+  "heat": 0.6,
+  "wpm": 170,
+  "gap": 0.75,
+  "db": 0,
+  "show": "And I go, “Hello?”",
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dolores",
+  "say": "Baby, it's been two years. Quit.",
+  "heat": 0.55,
+  "wpm": 150,
+  "gap": 0.4,
+  "db": -1,
+  "show": "“Baby, it's been two years. Quit.”",
+  "through": "wall",
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "wood-knock",
+    "plus": -0.02,
+    "db": -13
+   }
+  ]
+ },
+ {
+  "who": "narr_toycast",
+  "say": "It's Dolores, from next door. She is eighty-four.",
+  "heat": 0.55,
+  "wpm": 185,
+  "gap": 0.4,
+  "db": 0
+ },
+ {
+  "who": "narr_toycast",
+  "say": "She has been listening since March.",
+  "heat": 0.6,
+  "wpm": 170,
+  "gap": 0.25,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "narr_toycast",
+  "say": "So I go over there with a muffin, to apologize.",
+  "heat": 0.55,
+  "wpm": 190,
+  "gap": 0.6,
+  "db": 0,
+  "fx": [
+   {
+    "name": "knock",
+    "plus": -0.45,
+    "db": -8
+   }
+  ]
+ },
+ {
+  "who": "narr_toycast",
+  "say": "And she's got a notebook.",
+  "heat": 0.6,
+  "wpm": 165,
+  "gap": 0.3,
+  "db": 0
+ },
+ {
+  "who": "narr_toycast",
+  "say": "There are dates in it.",
+  "heat": 0.5,
+  "wpm": 150,
+  "gap": 0.4,
+  "db": 0
+ },
+ {
+  "who": "narr_toycast",
+  "say": "And she looks at me and goes,",
+  "heat": 0.55,
+  "wpm": 190,
+  "gap": 0.3,
+  "db": 0
+ },
+ {
+  "who": "dolores",
+  "say": "I never liked Kevin.",
+  "heat": 0.55,
+  "wpm": 140,
+  "gap": 0.15,
+  "db": 0,
+  "show": "“I never liked Kevin.”"
+ },
+ {
+  "who": "narr_toycast",
+  "say": "Dolores has never met Kevin.",
+  "heat": 0.55,
+  "wpm": 165,
+  "gap": 0.45,
+  "db": 0
+ },
+ {
+  "who": "narr_toycast",
+  "say": "So Friday, I quit.",
+  "heat": 0.6,
+  "wpm": 160,
+  "gap": 0.55,
+  "db": 0
+ },
+ {
+  "who": "narr_toycast",
+  "say": "And I go home, and I tell the plant. And the plant says nothing, because it's a plant.",
+  "heat": 0.6,
+  "wpm": 200,
+  "gap": 0.35,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "narr_toycast",
+  "say": "But through the wall, I hear clapping. Just one person. Really slow.",
+  "heat": 0.55,
+  "wpm": 165,
+  "gap": 0.45,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "clap",
+    "word": 6,
+    "plus": 0.95,
+    "db": -6.0
+   },
+   {
+    "name": "clap",
+    "word": 6,
+    "plus": 1.67,
+    "db": -6.5
+   },
+   {
+    "name": "clap",
+    "word": 6,
+    "plus": 2.39,
+    "db": -7.0
+   },
+   {
+    "name": "clap",
+    "word": 6,
+    "plus": 3.11,
+    "db": -7.5
+   },
+   {
+    "name": "clap",
+    "word": 6,
+    "plus": 3.83,
+    "db": -8.0
+   },
+   {
+    "name": "clap",
+    "word": 6,
+    "plus": 4.55,
+    "db": -8.5
+   },
+   {
+    "name": "clap",
+    "word": 6,
+    "plus": 5.27,
+    "db": -9.0
+   }
+  ]
+ },
+ {
+  "who": "narr_toycast",
+  "say": "Three weeks later, I get a new job. And my new boss is actually nice.",
+  "heat": 0.6,
+  "wpm": 190,
+  "gap": 3.1,
+  "db": 0
+ },
+ {
+  "who": "narr_toycast",
+  "say": "And it's late, so I'm whispering it to the plant.",
+  "heat": 0.45,
+  "wpm": 170,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "narr_toycast",
+  "say": "And the wall goes,",
+  "heat": 0.5,
+  "wpm": 165,
+  "gap": 0.35,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dolores",
+  "say": "Louder.",
+  "heat": 0.55,
+  "wpm": 110,
+  "gap": 0.6,
+  "db": -1,
+  "show": "“Louder.”",
+  "through": "wall",
+  "room": "fridge-hum"
+ }
+]

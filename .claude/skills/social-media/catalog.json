@@ -351,6 +351,7 @@
    "needs": [],
    "instructions": [
     "script",
+    "told",
     "opening",
     "voice",
     "picture",
@@ -382,6 +383,7 @@
    "needs": [],
    "instructions": [
     "script",
+    "told",
     "opening",
     "voice",
     "picture",
@@ -472,6 +474,7 @@
    "needs": [],
    "instructions": [
     "script",
+    "told",
     "opening",
     "voice",
     "facts"
@@ -502,6 +505,7 @@
    "needs": [],
    "instructions": [
     "script",
+    "told",
     "opening",
     "voice",
     "facts",
@@ -1144,6 +1148,188 @@
    "limits": "Drawn objects. Food that must look real needs a licensed photograph.",
    "sample": null,
    "minutes": 12
+  },
+  {
+   "id": "toy-cast",
+   "name": "Toy cast",
+   "feels_like": [
+    "funny",
+    "warm",
+    "real"
+   ],
+   "made_of": [
+    "round vinyl people",
+    "small lit rooms"
+   ],
+   "light": "One warm lamp from the side, a cool edge, shadows sharp where things touch.",
+   "colour": "Two flats for the room, one bright colour for each person.",
+   "line": "No line.",
+   "movement": "Eyes first, then head, then hands; hair and earrings arrive last.",
+   "camera": "A new picture for each phrase, always creeping.",
+   "sound": "One dry voice, a room, a few real sounds.",
+   "never": [
+    "everybody smiling",
+    "long shots of two people standing"
+   ],
+   "good_for": [
+    "story",
+    "joke",
+    "explain"
+   ],
+   "method": "html",
+   "start_from": [
+    "packages/marketing/toycast/thin_walls.js",
+    "packages/marketing/toycast/README.md"
+   ],
+   "quality": "tested",
+   "limits": "Told stories with faces that act. Not for beauty shots or real food.",
+   "sample": null,
+   "minutes": 90
+  },
+  {
+   "id": "folded-3d",
+   "name": "Folded 3D",
+   "feels_like": [
+    "funny",
+    "bold",
+    "warm"
+   ],
+   "made_of": [
+    "people folded from flat planes",
+    "boxes"
+   ],
+   "light": "Low sun, a teal shade, and the story's own lamp.",
+   "colour": "Teal, mustard and maroon.",
+   "line": "No line. The folds draw it.",
+   "movement": "Held poses, clear moves, slow lids.",
+   "camera": "A new picture for each phrase, often on an object.",
+   "sound": "One voice, very light bed.",
+   "never": [
+    "shine",
+    "tiny triangles"
+   ],
+   "good_for": [
+    "story",
+    "joke"
+   ],
+   "method": "html",
+   "start_from": [
+    "packages/marketing/toycast/folded_story.js",
+    "packages/marketing/toycast/README.md"
+   ],
+   "quality": "new",
+   "limits": "Six silent seconds tested. No whole film yet.",
+   "sample": null,
+   "minutes": 90
+  },
+  {
+   "id": "block-duo",
+   "name": "Block duo",
+   "feels_like": [
+    "playful",
+    "bold"
+   ],
+   "made_of": [
+    "jointed block people",
+    "a helper that is the app’s own thing"
+   ],
+   "light": "An open fridge or another lamp from the story, a warm edge behind.",
+   "colour": "Dark air, two bright hosts.",
+   "line": "No line.",
+   "movement": "Hops, stretches and lands; arms up once.",
+   "camera": "Cuts to every reaction, wide when something has grown.",
+   "sound": "Two voices, counted things landing.",
+   "never": [
+    "looking like the famous block game",
+    "cards full of text"
+   ],
+   "good_for": [
+    "explain",
+    "tip",
+    "demo"
+   ],
+   "method": "html",
+   "start_from": [
+    "packages/marketing/toycast/block_duo.js",
+    "packages/marketing/toycast/README.md"
+   ],
+   "quality": "new",
+   "limits": "Six silent seconds tested. No whole film yet.",
+   "sample": null,
+   "minutes": 90
+  },
+  {
+   "id": "stick-figures",
+   "name": "Stick figures",
+   "feels_like": [
+    "funny",
+    "playful",
+    "real"
+   ],
+   "made_of": [
+    "one thick outline",
+    "a finished room, or an empty board"
+   ],
+   "light": "A rant has real lamps and shadows. A board has a window's soft light.",
+   "colour": "White figures, one bright garment.",
+   "line": "Thick, the same width everywhere.",
+   "movement": "Backs bend, hands come late, a hat swings. The thing on the board does what its name says.",
+   "camera": "Rant: three framings. Board: never moves.",
+   "sound": "A dry voice. Light music only for the board.",
+   "never": [
+    "pretty figures",
+    "a listener who nods"
+   ],
+   "good_for": [
+    "joke",
+    "explain",
+    "tip"
+   ],
+   "method": "drawn",
+   "start_from": [
+    "packages/marketing/flat/stick_rant.js",
+    "packages/marketing/flat/stick_presenter.js"
+   ],
+   "quality": "new",
+   "limits": "A few silent seconds of each form tested. No whole film yet.",
+   "sample": null,
+   "minutes": 20
+  },
+  {
+   "id": "talking-food",
+   "name": "Talking food",
+   "feels_like": [
+    "funny",
+    "playful",
+    "bold"
+   ],
+   "made_of": [
+    "food with a face and arms",
+    "a kitchen out of focus"
+   ],
+   "light": "Morning sun through the edge of the skin; cold light when it is cold.",
+   "colour": "The food’s own colour, warm wood.",
+   "line": "No line.",
+   "movement": "Leans into the lens, small squash on loud words.",
+   "camera": "A new place when the advice names one.",
+   "sound": "The food’s own voice and the kitchen.",
+   "never": [
+    "tips without a source",
+    "garbled packets"
+   ],
+   "good_for": [
+    "tip",
+    "joke"
+   ],
+   "method": "html",
+   "start_from": [
+    "packages/marketing/toycast/talking_food.js",
+    "packages/marketing/toycast/README.md"
+   ],
+   "quality": "new",
+   "limits": "A drawn relative. Photographic food with matching lips needs a paid video model.",
+   "sample": null,
+   "minutes": 90
   }
  ]
 }

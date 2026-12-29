@@ -14839,3 +14839,19 @@ Isaac asked for the cost of a film to come down with nothing taken from its qual
 So: one page about the tools with a small film to copy (`flat/pip/CARD.md`), a reviewer that starts with nothing (`.claude/agents/fresh-viewer.md`, which also makes it a real stranger), a quiet `make.py`, and a longer cache when an API key pays, since recording outlasts the usual five minutes. Replaying the same film with these changes gives about $1.98. That is an estimate until a real film is made this way. The second film, a change to the first on Opus 5.6 (two new lines and a louder ending), was measured at $3.47, so a film with one round of changes costs more than the film alone.
 
 Rejected: a cheaper model, lower effort, fewer stills or skipping the reviewer. Each saves money by looking less carefully.
+
+## §670 — Films that somebody tells, and a small 3D studio that runs in the browser
+
+Isaac sent six TikToks (narrated toy stories, a stick-figure rant, a stick presenter with a board, a blocky two-host explainer, talking food) and asked that Halyard be able to make those kinds. They were read frame by frame for how they are built, and what was learned went into the skill: `instructions/told.md` for the five script forms, five looks with a page each, six saved prompts, and the same choices on the site. Nothing of theirs is reused: no line, face, voice or sound.
+
+The round and folded people are drawn with three.js in a headless browser (`packages/marketing/toycast/`), not Blender. A picture takes about a second without a graphics chip instead of 25 to 43, and this kind needs a new picture for every phrase, so being able to look again quickly matters more than perfect light. Rejected: Blender for the same look, because one minute would take most of a day; and filming the original videos' look with a paid model, which nobody has approved. Photographic talking food is therefore marked as out of reach for free, with a drawn relative on the shelf.
+
+Only `toy-cast` has a whole film behind it. The other four are marked `new` until one is made and judged.
+
+## §671 — An acting pass and an added-up picture, instead of better poses by hand
+
+Isaac, on the six styles: refine the motion and find the best practices for animation, lighting, shadows, movement and expression. The first versions had right poses and wrong bodies: everything arrived together, heads turned on a straight line, blinks came every 2.8 seconds, skin was plastic and shadows had one hard edge.
+
+Motion is now fixed once, for everybody (`toycast/act.js`): a story says where to be, and the pass decides how a body gets there, in the order eyes, head, back, hands, hair. To keep every picture a function of the time alone, so that several processes can draw one film, the last second of a shot is played without rendering before each picture. Rejected: storing the state between pictures, which ties a film to one process and makes a single repaired picture differ from its neighbours.
+
+Light is fixed the same way (`stage` in `stage.js`): eight to twelve plain renders with the lamp, the sky, the lens and the clock a little moved, added up. That gives soft shadows, dark corners, focus and motion blur from the renderer we had. Rejected: a path tracer, 25 to 43 seconds a picture here, and screen-space effects, which are quicker and look it. The cost is a minute of film in about forty minutes instead of ten; `--samples 4 --scale 0.3` keeps looking quick.

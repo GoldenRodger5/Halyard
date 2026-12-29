@@ -1,0 +1,31 @@
+{
+ "id": "doubter-and-helper",
+ "name": "One doubts, one shows",
+ "kind": "explainer",
+ "look": "block-duo",
+ "platforms": [
+  "tiktok",
+  "instagram",
+  "youtube"
+ ],
+ "seconds": 50,
+ "words": "A person has this problem: {problem}. {helper} answers in three numbered steps. The person objects before each step, the way the viewer would. The number {number} is counted out in real things behind them.",
+ "blanks": [
+  {
+   "id": "problem",
+   "ask": "What went wrong, with a number?",
+   "example": "I threw out half my fridge again"
+  },
+  {
+   "id": "helper",
+   "ask": "Who is the helper?",
+   "example": "a yellow basket on legs"
+  },
+  {
+   "id": "number",
+   "ask": "Which number do we see grow?",
+   "example": "forty dollars, one coin at a time"
+  }
+ ],
+ "why": "The doubter says what the viewer thinks, so they stay for the answer."
+}
