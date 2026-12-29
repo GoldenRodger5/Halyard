@@ -11,7 +11,8 @@ export interface RoomPost {
   title: string | null; caption: string; media: string[]; group: string | null; wide: boolean; seconds: number | null;
   category: string; pinComment: string | null; pinned: boolean; url: string | null; problem: string | null;
   verdict: Verdict; note: string;
-  views: number | null; likes: number | null; firstDay: number | null; measuredAt: string | null; forecast: RoomForecast | null;
+  /** `atLeast`: read from Instagram's public page, which shows fewer views than Instagram reports later. */
+  views: number | null; atLeast: boolean; likes: number | null; firstDay: number | null; measuredAt: string | null; forecast: RoomForecast | null;
 }
 
 export interface RoomHint {
