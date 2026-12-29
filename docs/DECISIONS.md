@@ -14879,3 +14879,7 @@ Isaac's target of Dec 29 is about $1 and 15 minutes for a 3D film, with nothing 
 **Drawing.** A small rough version of every picture is hashed, and a picture whose hash is known is copied instead of drawn. It finds changes by itself, also when a new line pushes the rest along. Browsers draw 120 pictures and are replaced, because four of them over a whole film ran out of 16 GB.
 
 Looked at and left: fewer triangles in small round things (no gain, the time is in the pixels and shadows), fewer light samples and lower resolution (both show), no shadows for some samples (shows).
+
+**Machine.** The same 20 pictures on an M4 Pro Mac took 0.08 to 0.23 seconds each, through Chrome and Metal, while another test ran on it; four cloud cores need 0.8 to 1. So a whole film would draw in about three minutes there instead of twenty, free. Not yet used for a whole film. A rented GPU (about $0.60 to $1.10 an hour) would do the same for a few cents a film and is not approved.
+
+**A change, clocked:** four fixes to the finished elevator redrew 268 of 1,368 pictures, 9 minutes to a checked film against 24 for all of it.

@@ -71,11 +71,11 @@ function hall(S) {
 function party(S) {
   const R = room(S, { hour: 'night', wall: ['spots', '#4f7d86', '#48747d', '#8fb7b4'], floor: ['boards', '#6b4538', '#5f3d32'], cast: { dol: DOL, her: HER, nu: NEW } });
   banner(R.s, 2.42, -1.0); redBox(R.s, 0.6, 2.95, -1.02).scale.setScalar(1.2); carpet(R, '#5c3a30'); keep(R); const t = table(R, 0, 0.5, { w: 2.1, d: 0.6, h: 0.72 }); R.cake = cake(t, 0.12, 0.76, 0.08, true, false); const p = plant(); p.scale.setScalar(0.62); p.position.set(-0.36, 0.76, 0.1); t.add(p); cone(p, 0.02, 0.93, 0.04, 1.5, '#e2574c'); const m = mug('#e9b949'); m.position.set(0.5, 0.76, 0.1); t.add(m);
-  R.reset.push((q) => { p.userData.sway(q); R.cake.userData.fire.forEach((f, i) => f.scale.set(0.8, 1.6 + 0.3 * Math.sin(q * 17 + i * 2), 0.8)); }); hold(R, 'dol', 'r', handset(), { turn: [0, 0, -0.25] }); return R;
+  R.reset.push((q) => { p.userData.sway(q); R.cake.userData.fire.forEach((f, i) => f.scale.set(0.8, 1.6 + 0.3 * Math.sin(q * 17 + i * 2), 0.8)); }); return R;
 }
 
 const A = { x: -0.98, z: 0.12 }, K = { x: 0, z: -0.12 }, N = { x: 0.98, z: 0.12 };              // where the three stand
-const TEA = { hr: [0.56, 1.36, 0.34], fr: 0.95, hl: [-0.24, 1.0, 0.36], fl: 0.9 };
+const TEA = { hr: [0.60, 1.40, 0.16], fr: 0.95, hl: [-0.24, 1.0, 0.36], fl: 0.9 };
 export const build = (canvas, scale, L) => film(canvas, scale, L, {
   rooms: { E: lift, G: dial, D: dolores, Y: then, B: birthday, H: hall, P: party }, voices: { dolores: 'dol' },
   shots: ({ at, end }) => { const c = (i, w = 0) => at(i, w) - 0.05; const jolt = (q) => ({ y: 0.09 * Math.exp(-q * 6) * Math.abs(Math.cos(q * 16)) }); return [
@@ -88,7 +88,7 @@ export const build = (canvas, scale, L) => film(canvas, scale, L, {
     [c(1, 3), 'G', (S, R, q) => S.shoot(R.s, [0, 1.42, mix(3.3, 2.9, ease(q, 0, 3))], [0, 1.36, -1], 34), {}, (q, t, R) => { R.hand.rotation.z = -(0.0 + 0.035 * Math.sin(q * 21) * Math.exp(-((q * 1.1) % 1) * 5)); }],
     [c(1, 6), 'E', ['face', 'kev', { side: 0.3, push: 0.04 }], { kev: ['guilty', K, { turn: -0.1, lookX: 0.3, lookY: 0.9, brow: 0.8, shut: 0, smile: 0.1, side: -0.5, pitch: -0.12, hl: [-0.08, 0.92, 0.36], hr: [0.08, 0.92, 0.36] }, (q) => ({ bob: 0.035 * Math.abs(Math.sin(q * 5)), roll: 0.05 * Math.sin(q * 5), lookX: q > 0.8 ? -0.9 : 0.3, lookY: q > 0.8 ? 0 : 0.9 }), end(1) + 0.1, { brow: 1 }] }],
     // 2 can I ask you something
-    [c(2), 'E', ['half', 'her kev nu', { side: 0.1, up: 0.1 }], { her: ['listens', A, BOX, { turn: 0.25, lookX: 0.2 }, at(2, 4), { lookX: 0.95, brow: 0.5 }], kev: ['doubt', K, { lookX: 0.8, yaw: 0.2 }], nu: ['listens', N, { turn: -0.2 }, (q) => ({ lean: 0.24 * go(q - 0.35), turn: -0.2 - 0.6 * go(q - 0.35), roll: -0.16 * go(q - 0.35), lookX: -0.9 })] }],
+    [c(2), 'E', ['half', 'her kev nu', { side: 0.1, up: 0.1 }], { her: ['listens', A, BOX, { turn: 0.25, lookX: 0.2 }, at(2, 4), { lookX: 0.95, brow: 0.5 }], kev: ['doubt', K, { lookX: 0.8, yaw: 0.2 }], nu: ['listens', N, { turn: -0.2 }, (q) => ({ lean: 0, x: 0.95, turn: -0.2 - 0.6 * go(q - 0.35), roll: -0.16 * go(q - 0.35), lookX: -0.9 })] }],
     [c(2, 7), 'E', ['face', 'nu', { side: -0.35 }], { nu: ['plead', N, { turn: -0.55, lookX: -0.4, smile: 0.35, brow: 0.8, hl: [-0.1, 1.0, 0.36], hr: [0.1, 1.0, 0.36] }], talks: ['nu', 2, 8] }],
     // 3 no
     [c(3), 'E', ['face', 'kev', { side: 0.15 }], { kev: ['shock', K, { lookX: 0.8, smile: -0.2, open: 0.05 }, at(3, 3), 'plead', { open: 0.2, brow: 0.9, lookX: -0.5, hl: [-0.24, 1.02, 0.36], hr: [0.24, 1.02, 0.36], fl: -1, fr: -1 }, (q, t) => ({ yaw: 0.28 * Math.sin((t - at(3, 3)) * 15) * Math.exp(-(t - at(3, 3)) * 1.2) })], talks: ['kev', 3, 3] }],
@@ -111,7 +111,7 @@ export const build = (canvas, scale, L) => film(canvas, scale, L, {
     // 9 all of it
     [c(9), 'E', ['half', 'her nu', { side: 0.15, up: 0.05 }], { her: ['tells', A, BOX, { x: -0.6, turn: 0.5, lookX: 0.8, frown: 0.3 }, (q) => ({ hl: [-0.42, 1.18 + 0.08 * Math.sin(q * 9), 0.3], fl: -0.7 })], nu: ['listens', N, { x: 0.6, turn: -0.5, lookX: -0.8, brow: 0.9 }], talks: 'her' }],
     [c(9, 4), 'B', (S, R, q) => S.shoot(R.s, [mix(0.5, 0.58, ease(q, 0, 2)), 1.65, mix(7.3, 6.9, ease(q, 0, 2))], [0.55, 1.38, -0.3], 31), { her: ['stare', { x: -0.12, z: -0.1, turn: 0.55, lookX: 0.9, shut: 0.45, calm: 0, hl: [-0.2, 0.9, 0.3], hr: [0.2, 0.9, 0.3] }], kev: ['sweet', { x: 1.26, z: -0.4, turn: -0.4, lookX: -0.6, smile: 0.9, open: 0.2, brow: 0.8, at: [0, 0.52, 0.42] }] }, (q, t, R) => R.late(0)],
-    [c(9, 9), 'B', (S, R, q) => S.shoot(R.s, [mix(-0.3, -0.22, ease(q, 0, 2)), 1.7, mix(6.3, 5.9, ease(q, 0, 2))], [-0.3, 1.42, 0], 30), { her: ['sad', { x: 0.05, z: -0.1, shut: 0.45, lookX: -0.9, lookY: 0.2, roll: 0.14, hl: [-0.2, 0.95, 0.3], hr: [0.2, 0.95, 0.3] }, at(9, 12), { lookX: 0, shut: 0.5, roll: 0 }] }, (q, t, R) => R.late(1)],
+    [c(9, 9), 'B', (S, R, q) => S.shoot(R.s, [mix(-0.3, -0.22, ease(q, 0, 2)), 1.7, mix(6.3, 5.9, ease(q, 0, 2))], [-0.3, 1.42, 0], 30), { her: ['sad', { x: 0.05, z: -0.1, shut: 0.45, lookX: -0.9, lookY: 0.2, roll: 0.14 }, at(9, 12), { lookX: 0, shut: 0.5, roll: 0 }] }, (q, t, R) => R.late(1)],
     // 10 the gym
     [c(10), 'E', ['half', 'kev nu', { side: 0.2, push: 0.1 }], { kev: ['guilty', K, { lookX: 0, smile: 0.35, brow: 1, calm: 0 }, at(10, 4), { lookX: 0.8 }], nu: ['stare', N, { calm: 0, brow: 0.2 }, (q) => ({ turn: -0.7 * ease(q, 0.1, 0.9), lookX: -0.9 * ease(q, 0, 0.5), frown: 0.6 * ease(q, 0.6, 1.0) })] }],
     [c(10, 5), 'E', ['face', 'nu', { side: -0.35, push: 0.1 }], { nu: ['angry', N, { turn: -0.5, lookX: -0.6, shut: 0.25, frown: 0.5, hl: [-0.3, 0.7, 0.12], hr: [0.3, 0.7, 0.12] }], talks: ['nu', 10, 8] }],
@@ -124,6 +124,6 @@ export const build = (canvas, scale, L) => film(canvas, scale, L, {
     [c(12), 'H', ['half', 'kev nu', { side: -0.2 }], { kev: ['shock', { x: 0.1, z: -0.85, turn: 0.4, lookX: 0.8, lean: -0.1 }], nu: ['stare', { x: 1.25, z: -0.1, turn: -0.55, lookX: -0.8, frown: 0.4, shut: 0.3 }, (q) => ({ hl: [-0.34, mix(0.8, 1.28, go(q)), 0.4], fl: -1 })] }],
     [c(12, 3), 'H', ['face', 'nu', { side: 0.35 }], { nu: ['angry', { x: 1.25, z: -0.1, turn: -0.4, lookX: -0.7, frown: 0.5, shut: 0.3, smile: 0.1, side: 0.6 }, (q) => ({ hr: [mix(0.3, 0.52, go(q - 0.1)), mix(0.8, 1.3, go(q - 0.1)), 0.1], fr: 0.4 })], talks: 'nu' }],
     [end(12) - 0.1, 'H', (S, R, q) => S.shoot(R.s, [1.86, 1.6, mix(5.0, 4.7, ease(q, 0, 1.6))], [1.86, 1.42, -0.8], 32), { kev: ['sad', { x: 1.36, z: -0.5, turn: 0.35, calm: 0, brow: 0.9, lookX: 0.9 }, (q) => ({ lookX: q > 0.8 ? 0 : 0.9, yaw: q > 0.8 ? -0.35 : 0.1, lookY: q > 0.8 ? 0.1 : 0.3 })] }],
-    [end(12) + 1.45, 'P', (S, R, q) => S.shoot(R.s, [0.2, 1.75, mix(7.6, 7.2, ease(q, 0, 2))], [0, 1.38, 0], 32), { dol: ['smug', { x: 0, z: -0.42, smile: 0.8, shut: 0.45 }, { hr: [0.42, 1.36, 0.3], fr: 0.95 }], her: ['laugh', { x: -0.86, z: 0.0, turn: 0.4, hl: [-0.2, 0.9, 0.3], hr: [0.2, 0.95, 0.3] }], nu: ['laugh', { x: 0.86, z: 0.0, turn: -0.4, hl: [-0.2, 0.95, 0.3], hr: [0.2, 0.9, 0.3] }] }],
+    [end(12) + 1.45, 'P', (S, R, q) => S.shoot(R.s, [0.2, 1.75, mix(7.6, 7.2, ease(q, 0, 2))], [0, 1.38, 0], 32), { dol: ['smug', { x: 0, z: -0.42, smile: 0.8, shut: 0.45 }], her: ['laugh', { x: -0.86, z: 0.0, turn: 0.4, hl: [-0.2, 0.9, 0.3], hr: [0.2, 0.95, 0.3] }], nu: ['laugh', { x: 0.86, z: 0.0, turn: -0.4, hl: [-0.2, 0.95, 0.3], hr: [0.2, 0.9, 0.3] }] }],
   ]; },
 });
