@@ -14855,3 +14855,11 @@ Isaac, on the six styles: refine the motion and find the best practices for anim
 Motion is now fixed once, for everybody (`toycast/act.js`): a story says where to be, and the pass decides how a body gets there, in the order eyes, head, back, hands, hair. To keep every picture a function of the time alone, so that several processes can draw one film, the last second of a shot is played without rendering before each picture. Rejected: storing the state between pictures, which ties a film to one process and makes a single repaired picture differ from its neighbours.
 
 Light is fixed the same way (`stage` in `stage.js`): eight to twelve plain renders with the lamp, the sky, the lens and the clock a little moved, added up. That gives soft shadows, dark corners, focus and motion blur from the renderer we had. Rejected: a path tracer, 25 to 43 seconds a picture here, and screen-space effects, which are quicker and look it. The cost is a minute of film in about forty minutes instead of ten; `--samples 4 --scale 0.3` keeps looking quick.
+
+## §672 — Cotton is a hundred thousand hairs nobody can see
+
+Isaac, on the second dragon: "its mostly the clouds that look bad", and be careful with texture. The clouds had 48,000 fibres thick enough to count, so they were wire by the lens and, out of focus, clay behind it.
+
+Clouds in `leaf_dragon.py` are now domes of two sizes of lump under 130,000 combed fibres far thinner than a pixel, with a cheaper set far away and a coarser one for torn tufts. Trunks carry the bark's relief in their shape, the wood goes on behind the ride, leaves reach the edge of the ground, scanned leaves are cleaned (`clean_leaf.py`), and the lamp beside the camera lights only the pair. A sky picture takes about 80 seconds instead of 45. Rejected: real volumes, which look like weather and not like a set, and would have cost minutes a picture; 360,000 fibres, which looked the same in motion at three times the time.
+
+The questions that would have caught it are one page for every look, `instructions/texture.md`, asked at full size before a long render.
