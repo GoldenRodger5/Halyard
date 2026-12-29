@@ -6,12 +6,14 @@ let db: pg.Pool;
 const visitor = vi.hoisted(() => ({ operator: false, jar: new Map<string, string>(), options: {} as Record<string, unknown> }));
 vi.mock('./auth', () => ({ getOperator: async () => (visitor.operator ? { id: 'x' } : null), requireOperator: async () => { if (!visitor.operator) throw new Error('Not authenticated.'); } }));
 vi.mock('./db', () => ({ query: async (sql: string, params: unknown[] = []) => (await db.query(sql, params)).rows }));
+vi.mock('next/navigation', () => ({ redirect: (to: string) => { throw new Error(`to ${to}`); } }));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: (n: string) => (visitor.jar.has(n) ? { value: visitor.jar.get(n) } : undefined), set: (n: string, v: string, o: Record<string, unknown>) => { visitor.jar.set(n, v); visitor.options = o; } }) }));
 
 import { saveKey, turnKeyOff } from '@/app/posts/keyActions';
 import { getReviewer, keyProblem, keySetAt, MAX_WRONG_TRIES, requireReviewer, setKey, tryKey } from './reviewKey';
 
-const form = (key: string) => { const f = new FormData(); f.set('key', key); return f; };
+const form = (key: string, link = '') => { const f = new FormData(); f.set('key', key); f.set('link', link); return f; };
+const makeLink = (code: string, days = 1) => db.query(`insert into review_key_setup values (encode(sha256($1::bytea), 'hex'), now() + make_interval(days => $2))`, [code, days]);
 
 describe('choosing a key', () => {
   it('refuses short and obvious keys', () => {
@@ -23,7 +25,7 @@ describe('choosing a key', () => {
 describe.skipIf(!(await databaseAvailable()))('the access key of the review room', () => {
   beforeAll(async () => { db = await createIsolatedPool('review_key', 4); });
   afterAll(async () => { await db?.end(); });
-  beforeEach(async () => { visitor.operator = false; visitor.jar.clear(); await db.query('delete from review_key_sessions; delete from review_key'); });
+  beforeEach(async () => { visitor.operator = false; visitor.jar.clear(); await db.query('delete from review_key_sessions; delete from review_key; delete from review_key_setup'); });
 
   it('opens nothing until a key is set, and only the operator can set or remove one', async () => {
     expect(await keySetAt()).toBeNull();
@@ -33,7 +35,7 @@ describe.skipIf(!(await databaseAvailable()))('the access key of the review room
     expect(await keySetAt()).toBeNull();
     visitor.operator = true;
     expect(await saveKey({}, form('short'))).toEqual({ problem: 'Use at least 6 characters.' });
-    expect(await saveKey({}, form('green pan 7'))).toEqual({ saved: true });
+    await expect(saveKey({}, form('green pan 7'))).rejects.toThrow('to /posts');
     expect(await keySetAt()).toBeInstanceOf(Date);
   });
 
@@ -46,6 +48,25 @@ describe.skipIf(!(await databaseAvailable()))('the access key of the review room
     expect(await getReviewer()).toBe('key');
     expect(visitor.options).toMatchObject({ httpOnly: true, sameSite: 'lax' });
     await expect(saveKey({}, form('another key'))).rejects.toThrow('Not authenticated');
+  });
+
+  it('lets a setup link choose the key once, with no account, and signs that device in', async () => {
+    await makeLink('code-1');
+    expect((await saveKey({}, form('green pan 7', 'guess'))).problem).toMatch('already used');
+    expect(await saveKey({}, form('short', 'code-1'))).toEqual({ problem: 'Use at least 6 characters.' });
+    expect(await keySetAt()).toBeNull();
+    await expect(saveKey({}, form('green pan 7', 'code-1'))).rejects.toThrow('to /posts');
+    expect(await getReviewer()).toBe('key');
+    expect((await saveKey({}, form('stolen key', 'code-1'))).problem).toMatch('already used');
+    expect(await getReviewer()).toBe('key');
+    expect(await tryKey('stolen key')).toBe('wrong');
+  });
+
+  it('refuses a link that has run out, and lets only one of two uses at once win', async () => {
+    await makeLink('late', -1);
+    expect((await saveKey({}, form('green pan 7', 'late'))).problem).toMatch('run out');
+    await makeLink('twice');
+    expect((await Promise.all([setKey('green pan 7', 'twice'), setKey('blue pan 9', 'twice')])).filter(Boolean)).toHaveLength(1);
   });
 
   it('stores neither the key nor the sign-in itself', async () => {

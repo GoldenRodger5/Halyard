@@ -1,7 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-
-/** The review room's own address. Anything else on that host behaves as it does everywhere. */
-const POSTS_HOST = /^socialmedia\./;
+import { elsewhere, POSTS_HOST } from './lib/postsAddress';
 
 /**
  * The layout needs the pathname to mark the active nav item, and a server
@@ -10,9 +8,13 @@ const POSTS_HOST = /^socialmedia\./;
  */
 export function middleware(request: NextRequest) {
   const headers = new Headers(request.headers);
-  if (request.nextUrl.pathname === '/' && POSTS_HOST.test(request.headers.get('host') ?? '')) {
-    headers.set('x-halyard-pathname', '/posts');
-    return NextResponse.rewrite(new URL('/posts', request.url), { request: { headers } });
+  if (POSTS_HOST.test(request.headers.get('host') ?? '')) {
+    // The social media site: its page is its home, and none of the studio's rooms or sign-in are there.
+    if (elsewhere(request.nextUrl.pathname)) return NextResponse.redirect(new URL('/', request.url));
+    if (request.nextUrl.pathname === '/') {
+      headers.set('x-halyard-pathname', '/posts');
+      return NextResponse.rewrite(new URL('/posts', request.url), { request: { headers } });
+    }
   }
   headers.set('x-halyard-pathname', request.nextUrl.pathname);
   return NextResponse.next({ request: { headers } });
