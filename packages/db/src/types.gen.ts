@@ -1781,7 +1781,7 @@ export interface JobEventsUpdate {
 
 export interface JobsRow {
   id: string;
-  kind: 'generate' | 'render' | 'tts' | 'capture' | 'publish' | 'collect_metrics' | 'collect_signals' | 'collect_comments' | 'collect_attribution' | 'refresh_tokens' | 'score_performance' | 'digest_email' | 'reconcile_schedule' | 'reconcile_delivery' | 'generate_external_visual' | 'mark_stale_assets' | 'collect_app_store' | 'detect_release' | 'collect_watch_terms' | 'draft_newsletter' | 'send_newsletter' | 'collect_reviews' | 'review_media' | 'verify_feature' | 'explore_product' | 'cluster_rejections' | 'purge_logs' | 'collect_product_evidence' | 'build_product_brain' | 'verify_provider_capability' | 'correct_content' | 'learn_from_performance' | 'build_account_intelligence' | 'generate_concepts' | 'plan_editorial';
+  kind: 'generate' | 'render' | 'tts' | 'capture' | 'publish' | 'collect_metrics' | 'collect_signals' | 'collect_comments' | 'collect_attribution' | 'refresh_tokens' | 'score_performance' | 'digest_email' | 'reconcile_schedule' | 'reconcile_delivery' | 'generate_external_visual' | 'mark_stale_assets' | 'collect_app_store' | 'detect_release' | 'collect_watch_terms' | 'draft_newsletter' | 'send_newsletter' | 'collect_reviews' | 'review_media' | 'verify_feature' | 'explore_product' | 'cluster_rejections' | 'purge_logs' | 'collect_product_evidence' | 'build_product_brain' | 'verify_provider_capability' | 'correct_content' | 'learn_from_performance' | 'build_account_intelligence' | 'generate_concepts' | 'plan_editorial' | 'sync_publishing' | 'submit_publishing';
   payload: Json;
   status: 'queued' | 'running' | 'done' | 'failed' | 'dead';
   priority: number;
@@ -1798,7 +1798,7 @@ export interface JobsRow {
 
 export interface JobsInsert {
   id?: string;
-  kind: 'generate' | 'render' | 'tts' | 'capture' | 'publish' | 'collect_metrics' | 'collect_signals' | 'collect_comments' | 'collect_attribution' | 'refresh_tokens' | 'score_performance' | 'digest_email' | 'reconcile_schedule' | 'reconcile_delivery' | 'generate_external_visual' | 'mark_stale_assets' | 'collect_app_store' | 'detect_release' | 'collect_watch_terms' | 'draft_newsletter' | 'send_newsletter' | 'collect_reviews' | 'review_media' | 'verify_feature' | 'explore_product' | 'cluster_rejections' | 'purge_logs' | 'collect_product_evidence' | 'build_product_brain' | 'verify_provider_capability' | 'correct_content' | 'learn_from_performance' | 'build_account_intelligence' | 'generate_concepts' | 'plan_editorial';
+  kind: 'generate' | 'render' | 'tts' | 'capture' | 'publish' | 'collect_metrics' | 'collect_signals' | 'collect_comments' | 'collect_attribution' | 'refresh_tokens' | 'score_performance' | 'digest_email' | 'reconcile_schedule' | 'reconcile_delivery' | 'generate_external_visual' | 'mark_stale_assets' | 'collect_app_store' | 'detect_release' | 'collect_watch_terms' | 'draft_newsletter' | 'send_newsletter' | 'collect_reviews' | 'review_media' | 'verify_feature' | 'explore_product' | 'cluster_rejections' | 'purge_logs' | 'collect_product_evidence' | 'build_product_brain' | 'verify_provider_capability' | 'correct_content' | 'learn_from_performance' | 'build_account_intelligence' | 'generate_concepts' | 'plan_editorial' | 'sync_publishing' | 'submit_publishing';
   payload?: Json;
   status?: 'queued' | 'running' | 'done' | 'failed' | 'dead';
   priority?: number;
@@ -1815,7 +1815,7 @@ export interface JobsInsert {
 
 export interface JobsUpdate {
   id?: string;
-  kind?: 'generate' | 'render' | 'tts' | 'capture' | 'publish' | 'collect_metrics' | 'collect_signals' | 'collect_comments' | 'collect_attribution' | 'refresh_tokens' | 'score_performance' | 'digest_email' | 'reconcile_schedule' | 'reconcile_delivery' | 'generate_external_visual' | 'mark_stale_assets' | 'collect_app_store' | 'detect_release' | 'collect_watch_terms' | 'draft_newsletter' | 'send_newsletter' | 'collect_reviews' | 'review_media' | 'verify_feature' | 'explore_product' | 'cluster_rejections' | 'purge_logs' | 'collect_product_evidence' | 'build_product_brain' | 'verify_provider_capability' | 'correct_content' | 'learn_from_performance' | 'build_account_intelligence' | 'generate_concepts' | 'plan_editorial';
+  kind?: 'generate' | 'render' | 'tts' | 'capture' | 'publish' | 'collect_metrics' | 'collect_signals' | 'collect_comments' | 'collect_attribution' | 'refresh_tokens' | 'score_performance' | 'digest_email' | 'reconcile_schedule' | 'reconcile_delivery' | 'generate_external_visual' | 'mark_stale_assets' | 'collect_app_store' | 'detect_release' | 'collect_watch_terms' | 'draft_newsletter' | 'send_newsletter' | 'collect_reviews' | 'review_media' | 'verify_feature' | 'explore_product' | 'cluster_rejections' | 'purge_logs' | 'collect_product_evidence' | 'build_product_brain' | 'verify_provider_capability' | 'correct_content' | 'learn_from_performance' | 'build_account_intelligence' | 'generate_concepts' | 'plan_editorial' | 'sync_publishing' | 'submit_publishing';
   payload?: Json;
   status?: 'queued' | 'running' | 'done' | 'failed' | 'dead';
   priority?: number;
@@ -5580,6 +5580,534 @@ export interface PublicationsUpdate {
   deleted_by?: string | null;
 }
 
+export interface PublishingAccountsRow {
+  id: string;
+  provider: string;
+  provider_account_id: string;
+  brand: string;
+  platform: string;
+  handle: string;
+  active: boolean;
+  expect_every_days: number;
+  health: 'healthy' | 'unknown' | 'needs_reconnect' | 'disconnected';
+  health_evidence: string | null;
+  health_checked_at: string | null;
+  last_published_at: string | null;
+  last_failed_at: string | null;
+  token_expires_at: string | null;
+  updated_at: string;
+}
+
+export interface PublishingAccountsInsert {
+  id: string;
+  provider: string;
+  provider_account_id: string;
+  brand?: string;
+  platform: string;
+  handle?: string;
+  active?: boolean;
+  expect_every_days?: number;
+  health?: 'healthy' | 'unknown' | 'needs_reconnect' | 'disconnected';
+  health_evidence?: string | null;
+  health_checked_at?: string | null;
+  last_published_at?: string | null;
+  last_failed_at?: string | null;
+  token_expires_at?: string | null;
+  updated_at?: string;
+}
+
+export interface PublishingAccountsUpdate {
+  id?: string;
+  provider?: string;
+  provider_account_id?: string;
+  brand?: string;
+  platform?: string;
+  handle?: string;
+  active?: boolean;
+  expect_every_days?: number;
+  health?: 'healthy' | 'unknown' | 'needs_reconnect' | 'disconnected';
+  health_evidence?: string | null;
+  health_checked_at?: string | null;
+  last_published_at?: string | null;
+  last_failed_at?: string | null;
+  token_expires_at?: string | null;
+  updated_at?: string;
+}
+
+export interface PublishingAttemptsRow {
+  id: string;
+  placement_id: string;
+  attempt_no: number;
+  reason: 'recovery' | 'queue';
+  scheduled_for: string;
+  state: 'claimed' | 'accepted' | 'ambiguous' | 'found' | 'refused' | 'not_created' | 'lost';
+  provider_submission_id: string | null;
+  error: string | null;
+  created_at: string;
+  settled_at: string | null;
+}
+
+export interface PublishingAttemptsInsert {
+  id?: string;
+  placement_id: string;
+  attempt_no: number;
+  reason: 'recovery' | 'queue';
+  scheduled_for: string;
+  state?: 'claimed' | 'accepted' | 'ambiguous' | 'found' | 'refused' | 'not_created' | 'lost';
+  provider_submission_id?: string | null;
+  error?: string | null;
+  created_at?: string;
+  settled_at?: string | null;
+}
+
+export interface PublishingAttemptsUpdate {
+  id?: string;
+  placement_id?: string;
+  attempt_no?: number;
+  reason?: 'recovery' | 'queue';
+  scheduled_for?: string;
+  state?: 'claimed' | 'accepted' | 'ambiguous' | 'found' | 'refused' | 'not_created' | 'lost';
+  provider_submission_id?: string | null;
+  error?: string | null;
+  created_at?: string;
+  settled_at?: string | null;
+}
+
+export interface PublishingControlRow {
+  id: boolean;
+  mode: 'observe' | 'recover' | 'manage';
+  timezone: string;
+  updated_at: string;
+  updated_by: string;
+}
+
+export interface PublishingControlInsert {
+  id?: boolean;
+  mode?: 'observe' | 'recover' | 'manage';
+  timezone?: string;
+  updated_at?: string;
+  updated_by?: string;
+}
+
+export interface PublishingControlUpdate {
+  id?: boolean;
+  mode?: 'observe' | 'recover' | 'manage';
+  timezone?: string;
+  updated_at?: string;
+  updated_by?: string;
+}
+
+export interface PublishingEventsRow {
+  id: number;
+  placement_id: string;
+  at: string;
+  kind: string;
+  from_status: string | null;
+  to_status: string | null;
+  detail: Json;
+}
+
+export interface PublishingEventsInsert {
+  id: number;
+  placement_id: string;
+  at?: string;
+  kind: string;
+  from_status?: string | null;
+  to_status?: string | null;
+  detail?: Json;
+}
+
+export interface PublishingEventsUpdate {
+  id?: number;
+  placement_id?: string;
+  at?: string;
+  kind?: string;
+  from_status?: string | null;
+  to_status?: string | null;
+  detail?: Json;
+}
+
+export interface PublishingFeedKeysRow {
+  name: string;
+  key_sha256: string;
+  created_at: string;
+  revoked_at: string | null;
+}
+
+export interface PublishingFeedKeysInsert {
+  name: string;
+  key_sha256: string;
+  created_at?: string;
+  revoked_at?: string | null;
+}
+
+export interface PublishingFeedKeysUpdate {
+  name?: string;
+  key_sha256?: string;
+  created_at?: string;
+  revoked_at?: string | null;
+}
+
+export interface PublishingIssuesRow {
+  id: string;
+  issue_key: string;
+  kind: string;
+  severity: 'act' | 'watch';
+  needs_person: boolean;
+  brand: string | null;
+  platform: string | null;
+  account_id: string | null;
+  placement_id: string | null;
+  title: string;
+  what_to_do: string;
+  opened_at: string;
+  last_seen_at: string;
+  notified_at: string | null;
+  resolved_at: string | null;
+}
+
+export interface PublishingIssuesInsert {
+  id?: string;
+  issue_key: string;
+  kind: string;
+  severity: 'act' | 'watch';
+  needs_person?: boolean;
+  brand?: string | null;
+  platform?: string | null;
+  account_id?: string | null;
+  placement_id?: string | null;
+  title: string;
+  what_to_do: string;
+  opened_at?: string;
+  last_seen_at?: string;
+  notified_at?: string | null;
+  resolved_at?: string | null;
+}
+
+export interface PublishingIssuesUpdate {
+  id?: string;
+  issue_key?: string;
+  kind?: string;
+  severity?: 'act' | 'watch';
+  needs_person?: boolean;
+  brand?: string | null;
+  platform?: string | null;
+  account_id?: string | null;
+  placement_id?: string | null;
+  title?: string;
+  what_to_do?: string;
+  opened_at?: string;
+  last_seen_at?: string;
+  notified_at?: string | null;
+  resolved_at?: string | null;
+}
+
+export interface PublishingMediaRow {
+  url: string;
+  fingerprint: string | null;
+  bytes: number | null;
+  media_type: string | null;
+  width: number | null;
+  height: number | null;
+  duration_s: number | null;
+  video_codec: string | null;
+  has_audio: boolean | null;
+  reachable: boolean | null;
+  error: string | null;
+  checked_at: string;
+  probed_at: string | null;
+}
+
+export interface PublishingMediaInsert {
+  url: string;
+  fingerprint?: string | null;
+  bytes?: number | null;
+  media_type?: string | null;
+  width?: number | null;
+  height?: number | null;
+  duration_s?: number | null;
+  video_codec?: string | null;
+  has_audio?: boolean | null;
+  reachable?: boolean | null;
+  error?: string | null;
+  checked_at?: string;
+  probed_at?: string | null;
+}
+
+export interface PublishingMediaUpdate {
+  url?: string;
+  fingerprint?: string | null;
+  bytes?: number | null;
+  media_type?: string | null;
+  width?: number | null;
+  height?: number | null;
+  duration_s?: number | null;
+  video_codec?: string | null;
+  has_audio?: boolean | null;
+  reachable?: boolean | null;
+  error?: string | null;
+  checked_at?: string;
+  probed_at?: string | null;
+}
+
+export interface PublishingMetricsRow {
+  placement_id: string;
+  measured_at: string;
+  views: number | null;
+  likes: number | null;
+  comments: number | null;
+  shares: number | null;
+  saves: number | null;
+  reach: number | null;
+  impressions: number | null;
+  watch_seconds: number | null;
+}
+
+export interface PublishingMetricsInsert {
+  placement_id: string;
+  measured_at: string;
+  views?: number | null;
+  likes?: number | null;
+  comments?: number | null;
+  shares?: number | null;
+  saves?: number | null;
+  reach?: number | null;
+  impressions?: number | null;
+  watch_seconds?: number | null;
+}
+
+export interface PublishingMetricsUpdate {
+  placement_id?: string;
+  measured_at?: string;
+  views?: number | null;
+  likes?: number | null;
+  comments?: number | null;
+  shares?: number | null;
+  saves?: number | null;
+  reach?: number | null;
+  impressions?: number | null;
+  watch_seconds?: number | null;
+}
+
+export interface PublishingPlacementsRow {
+  id: string;
+  placement_key: string;
+  brand: string;
+  campaign_id: string | null;
+  asset_id: string | null;
+  asset_version: number;
+  media_urls: Json;
+  media_fingerprint: string | null;
+  account_id: string;
+  platform: string;
+  title: string | null;
+  caption: string;
+  caption_sha256: string;
+  settings: Json;
+  category: string | null;
+  pin_comment: string | null;
+  pinned_at: string | null;
+  approval: 'approved' | 'needs_changes' | 'pending';
+  approval_note: string | null;
+  approval_at: string | null;
+  planned_at: string;
+  scheduled_at: string | null;
+  published_at: string | null;
+  provider: string;
+  provider_schedule_id: string | null;
+  provider_submission_id: string | null;
+  provider_post_id: string | null;
+  past_post_ids: string[];
+  platform_post_id: string | null;
+  public_url: string | null;
+  status: 'waiting' | 'scheduled' | 'submitted' | 'published' | 'verified' | 'failed' | 'cancelled';
+  status_reason: string | null;
+  failure_category: string | null;
+  failure_message: string | null;
+  retry_count: number;
+  next_action: string | null;
+  next_action_at: string | null;
+  resolution: 'recovered' | 'already_published' | 'replaced' | 'dropped' | null;
+  resolution_placement_id: string | null;
+  resolution_note: string | null;
+  validation: 'unchecked' | 'passed' | 'warning' | 'failed';
+  validation_findings: Json;
+  validated_at: string | null;
+  verification: 'none' | 'provider_confirmed' | 'public_confirmed' | 'not_visible';
+  verification_attempts: number;
+  verified_at: string | null;
+  analytics: 'none' | 'waiting' | 'collected' | 'unavailable';
+  origin: 'planned' | 'observed' | 'external';
+  missing_since: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PublishingPlacementsInsert {
+  id?: string;
+  placement_key: string;
+  brand: string;
+  campaign_id?: string | null;
+  asset_id?: string | null;
+  asset_version?: number;
+  media_urls?: Json;
+  media_fingerprint?: string | null;
+  account_id: string;
+  platform: string;
+  title?: string | null;
+  caption?: string;
+  caption_sha256: string;
+  settings?: Json;
+  category?: string | null;
+  pin_comment?: string | null;
+  pinned_at?: string | null;
+  approval?: 'approved' | 'needs_changes' | 'pending';
+  approval_note?: string | null;
+  approval_at?: string | null;
+  planned_at: string;
+  scheduled_at?: string | null;
+  published_at?: string | null;
+  provider: string;
+  provider_schedule_id?: string | null;
+  provider_submission_id?: string | null;
+  provider_post_id?: string | null;
+  past_post_ids?: string[];
+  platform_post_id?: string | null;
+  public_url?: string | null;
+  status?: 'waiting' | 'scheduled' | 'submitted' | 'published' | 'verified' | 'failed' | 'cancelled';
+  status_reason?: string | null;
+  failure_category?: string | null;
+  failure_message?: string | null;
+  retry_count?: number;
+  next_action?: string | null;
+  next_action_at?: string | null;
+  resolution?: 'recovered' | 'already_published' | 'replaced' | 'dropped' | null;
+  resolution_placement_id?: string | null;
+  resolution_note?: string | null;
+  validation?: 'unchecked' | 'passed' | 'warning' | 'failed';
+  validation_findings?: Json;
+  validated_at?: string | null;
+  verification?: 'none' | 'provider_confirmed' | 'public_confirmed' | 'not_visible';
+  verification_attempts?: number;
+  verified_at?: string | null;
+  analytics?: 'none' | 'waiting' | 'collected' | 'unavailable';
+  origin?: 'planned' | 'observed' | 'external';
+  missing_since?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface PublishingPlacementsUpdate {
+  id?: string;
+  placement_key?: string;
+  brand?: string;
+  campaign_id?: string | null;
+  asset_id?: string | null;
+  asset_version?: number;
+  media_urls?: Json;
+  media_fingerprint?: string | null;
+  account_id?: string;
+  platform?: string;
+  title?: string | null;
+  caption?: string;
+  caption_sha256?: string;
+  settings?: Json;
+  category?: string | null;
+  pin_comment?: string | null;
+  pinned_at?: string | null;
+  approval?: 'approved' | 'needs_changes' | 'pending';
+  approval_note?: string | null;
+  approval_at?: string | null;
+  planned_at?: string;
+  scheduled_at?: string | null;
+  published_at?: string | null;
+  provider?: string;
+  provider_schedule_id?: string | null;
+  provider_submission_id?: string | null;
+  provider_post_id?: string | null;
+  past_post_ids?: string[];
+  platform_post_id?: string | null;
+  public_url?: string | null;
+  status?: 'waiting' | 'scheduled' | 'submitted' | 'published' | 'verified' | 'failed' | 'cancelled';
+  status_reason?: string | null;
+  failure_category?: string | null;
+  failure_message?: string | null;
+  retry_count?: number;
+  next_action?: string | null;
+  next_action_at?: string | null;
+  resolution?: 'recovered' | 'already_published' | 'replaced' | 'dropped' | null;
+  resolution_placement_id?: string | null;
+  resolution_note?: string | null;
+  validation?: 'unchecked' | 'passed' | 'warning' | 'failed';
+  validation_findings?: Json;
+  validated_at?: string | null;
+  verification?: 'none' | 'provider_confirmed' | 'public_confirmed' | 'not_visible';
+  verification_attempts?: number;
+  verified_at?: string | null;
+  analytics?: 'none' | 'waiting' | 'collected' | 'unavailable';
+  origin?: 'planned' | 'observed' | 'external';
+  missing_since?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface PublishingProvidersRow {
+  id: string;
+  plan: string | null;
+  limits: Json;
+  status: 'active' | 'inactive' | 'unknown';
+  queued: number | null;
+  checked_at: string | null;
+  detail: string | null;
+}
+
+export interface PublishingProvidersInsert {
+  id: string;
+  plan?: string | null;
+  limits?: Json;
+  status?: 'active' | 'inactive' | 'unknown';
+  queued?: number | null;
+  checked_at?: string | null;
+  detail?: string | null;
+}
+
+export interface PublishingProvidersUpdate {
+  id?: string;
+  plan?: string | null;
+  limits?: Json;
+  status?: 'active' | 'inactive' | 'unknown';
+  queued?: number | null;
+  checked_at?: string | null;
+  detail?: string | null;
+}
+
+export interface PublishingSyncRunsRow {
+  id: number;
+  started_at: string;
+  finished_at: string | null;
+  complete: boolean;
+  counts: Json;
+  error: string | null;
+}
+
+export interface PublishingSyncRunsInsert {
+  id: number;
+  started_at?: string;
+  finished_at?: string | null;
+  complete?: boolean;
+  counts?: Json;
+  error?: string | null;
+}
+
+export interface PublishingSyncRunsUpdate {
+  id?: number;
+  started_at?: string;
+  finished_at?: string | null;
+  complete?: boolean;
+  counts?: Json;
+  error?: string | null;
+}
+
 export interface ReferencesSwipeRow {
   id: string;
   product_id: string | null;
@@ -6978,6 +7506,17 @@ export interface Database {
     provider_capabilities: { Row: ProviderCapabilitiesRow; Insert: ProviderCapabilitiesInsert; Update: ProviderCapabilitiesUpdate; Relationships: [] };
     publication_delete_attempts: { Row: PublicationDeleteAttemptsRow; Insert: PublicationDeleteAttemptsInsert; Update: PublicationDeleteAttemptsUpdate; Relationships: [] };
     publications: { Row: PublicationsRow; Insert: PublicationsInsert; Update: PublicationsUpdate; Relationships: [] };
+    publishing_accounts: { Row: PublishingAccountsRow; Insert: PublishingAccountsInsert; Update: PublishingAccountsUpdate; Relationships: [] };
+    publishing_attempts: { Row: PublishingAttemptsRow; Insert: PublishingAttemptsInsert; Update: PublishingAttemptsUpdate; Relationships: [] };
+    publishing_control: { Row: PublishingControlRow; Insert: PublishingControlInsert; Update: PublishingControlUpdate; Relationships: [] };
+    publishing_events: { Row: PublishingEventsRow; Insert: PublishingEventsInsert; Update: PublishingEventsUpdate; Relationships: [] };
+    publishing_feed_keys: { Row: PublishingFeedKeysRow; Insert: PublishingFeedKeysInsert; Update: PublishingFeedKeysUpdate; Relationships: [] };
+    publishing_issues: { Row: PublishingIssuesRow; Insert: PublishingIssuesInsert; Update: PublishingIssuesUpdate; Relationships: [] };
+    publishing_media: { Row: PublishingMediaRow; Insert: PublishingMediaInsert; Update: PublishingMediaUpdate; Relationships: [] };
+    publishing_metrics: { Row: PublishingMetricsRow; Insert: PublishingMetricsInsert; Update: PublishingMetricsUpdate; Relationships: [] };
+    publishing_placements: { Row: PublishingPlacementsRow; Insert: PublishingPlacementsInsert; Update: PublishingPlacementsUpdate; Relationships: [] };
+    publishing_providers: { Row: PublishingProvidersRow; Insert: PublishingProvidersInsert; Update: PublishingProvidersUpdate; Relationships: [] };
+    publishing_sync_runs: { Row: PublishingSyncRunsRow; Insert: PublishingSyncRunsInsert; Update: PublishingSyncRunsUpdate; Relationships: [] };
     references_swipe: { Row: ReferencesSwipeRow; Insert: ReferencesSwipeInsert; Update: ReferencesSwipeUpdate; Relationships: [] };
     rejection_clusters: { Row: RejectionClustersRow; Insert: RejectionClustersInsert; Update: RejectionClustersUpdate; Relationships: [] };
     renders: { Row: RendersRow; Insert: RendersInsert; Update: RendersUpdate; Relationships: [] };

@@ -19,6 +19,8 @@ import { scoreFamilyPerformance } from './scoreFamilies.js';
 import { renderHandler } from './render.js';
 import { generateHandler } from './generate.js';
 import { reconcileScheduleHandler } from './reconcile.js';
+import { syncPublishingHandler } from './publishingSync.js';
+import { submitPublishingHandler } from './publishingSubmit.js';
 import { reconcileDeliveryHandler } from './reconcileDelivery.js';
 import { generateExternalVisualHandler } from './externalVisual.js';
 import { captureHandler, markStaleAssetsHandler } from './capture.js';
@@ -332,6 +334,10 @@ export const HANDLERS: Partial<Record<JobKind, JobHandler>> = {
   cluster_rejections: clusterRejectionsHandler,
   digest_email: digestHandler,
   purge_logs: purgeLogsHandler,
+  /** Read the provider, line the ledger up with it, raise exceptions. Never writes there. */
+  sync_publishing: (job, ctx) => syncPublishingHandler(job, ctx),
+  /** Send one claimed placement. Off unless publishing_control.mode allows it. */
+  submit_publishing: (job, ctx) => submitPublishingHandler(job, ctx),
 };
 
 export type { Job, HandlerContext };
