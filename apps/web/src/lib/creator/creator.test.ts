@@ -12,6 +12,7 @@ import { draftSchema, EMPTY_DRAFT, freshUrl, planSchema as makerPlan, resultSche
 import { hear as listen, saidSeconds } from './hear';
 import { expected, minutesLeft, sayMinutes, type Took } from './timing';
 import { AT_ONCE, connectMaker, finish, handover, hear, jobFor, sendNext } from './maker';
+import { say } from './chat';
 import * as store from './store';
 
 const FIRE = 'https://api.anthropic.com/v1/claude_code/routines/trig_abc/fire';
@@ -93,6 +94,21 @@ describe.skipIf(!(await databaseAvailable()))('the making line', () => {
   const piece = async (x: Partial<Draft> = {}) => { const m = await store.newPiece(draft(x)); if (!('id' in m)) throw new Error(m.problem); return m.id; };
   const top = async (id: string) => (await store.readPiece(id))!.versions[0]!;
   const tokenOf = (i: number) => `Bearer ${/token: (\S+)/.exec(fires[i]!.text)![1]}`;
+
+  it('asks the chat for one tool at a time, with a search the API allows beside that', async () => {
+    const asked: Array<{ tools: Array<Record<string, unknown>>; tool_choice: unknown }> = [];
+    const usage = { input_tokens: 1, output_tokens: 1 }, content = [{ type: 'text', text: 'Hello.' }];
+    const stream = (body: (typeof asked)[number]) => {
+      asked.push(body);
+      return { async *[Symbol.asyncIterator]() { yield { type: 'content_block_delta', delta: { type: 'text_delta', text: 'Hello.' } }; }, finalMessage: async () => ({ usage, content, stop_reason: 'end_turn' }) };
+    };
+    const events: string[] = [];
+    for await (const e of say({ chatId: null, text: 'hi', files: [] }, { beta: { messages: { stream } } } as never)) events.push(e.type);
+    expect(events).toEqual(['chat', 'text', 'done']);
+    expect(asked[0]!.tool_choice).toEqual({ type: 'auto', disable_parallel_tool_use: true });
+    // Without `direct`, the newer search tools run from code, and the API answers 400 to every message.
+    expect(asked[0]!.tools.find((t) => t.name === 'web_search')).toMatchObject({ allowed_callers: ['direct'] });
+  });
 
   it('keeps work waiting until Claude is connected, and only to Anthropic', async () => {
     const id = await piece();

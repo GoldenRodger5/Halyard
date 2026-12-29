@@ -1,3 +1,7 @@
+## 2026-12-29 — The chat answers again (staging)
+
+Every message in `/chat` ended in "The answer broke off". The API refuses the newer web search, which runs from code by default, together with one tool at a time, and sent back a 400. Search is now called directly (`allowed_callers: ['direct']`). The old request failed and the new one worked against the real API, for ideas and for a search.
+
 ## 2026-12-29 — Five more looks, and films that somebody tells (staging)
 
 The skill and the site now offer toy people, folded 3D people, a block duo, stick figures and talking food, with six saved prompts and one page on the scripts behind them (`instructions/told.md`). `packages/marketing/toycast/README.md` is the manual for the 3D ones, §670 the reasons. One whole film exists, "Thin walls"; the others have a few silent seconds each. Nobody has listened to it by ear. The same day all six were refined after Isaac's note: an acting pass, soft lamps, skin and cloth, and new staging (§671); `instructions/acting.md` holds the rules and `toycast/look_over.py` finds faults. **Left:** Isaac's verdict, then samples of the new looks in the site's private `creator` bucket.
