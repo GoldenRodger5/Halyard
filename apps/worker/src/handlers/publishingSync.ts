@@ -13,6 +13,7 @@ import { publishing as P } from '@halyard/core';
 import type { HandlerContext, Job } from '../poller.js';
 import { insertPlacement, loadAccounts, loadControl, loadLimits, loadPlacements, patchPlacement, type Db } from './publishingStore.js';
 import { readMedia, type MediaReading } from './publishingMedia.js';
+import { writeForecasts } from './publishingForecast.js';
 
 const MEDIA_PER_RUN = 80;
 const PUBLIC_CHECKS_PER_RUN = 12;
@@ -46,6 +47,7 @@ export async function syncPublishingHandler(_job: Job, ctx: HandlerContext, deps
       for (const x of seen.posts) await insertPlacement(db, accounts.get(x.providerAccountId)!, x, { status: 'published', plannedAt: x.at, publishedAt: x.at, providerPostId: x.id, publicUrl: x.url, verification: 'provider_confirmed' });
     });
     const decided = await inTransaction(ctx, (db) => decide(db, provider.id, snap, seen.lists));
+    await writeForecasts(ctx.pool);
     for (const s of decided.submit) await ctx.enqueue('submit_publishing', s, { dedupeKey: `submit_publishing:${s.placementId}`, priority: 5 });
     await finish(ctx, run!.id, snap.complete, { ...counts, ...decided.counts }, snap.complete ? null : 'some pages could not be read');
     ctx.log('publishing sync', { complete: snap.complete, ...counts, ...decided.counts });

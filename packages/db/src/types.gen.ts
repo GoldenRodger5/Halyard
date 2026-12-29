@@ -5748,6 +5748,66 @@ export interface PublishingFeedKeysUpdate {
   revoked_at?: string | null;
 }
 
+export interface PublishingForecastsRow {
+  placement_id: string;
+  made_at: string;
+  likely: number;
+  low: number;
+  high: number;
+  basis: Json;
+  method: string;
+  reason: string | null;
+}
+
+export interface PublishingForecastsInsert {
+  placement_id: string;
+  made_at?: string;
+  likely: number;
+  low: number;
+  high: number;
+  basis?: Json;
+  method: string;
+  reason?: string | null;
+}
+
+export interface PublishingForecastsUpdate {
+  placement_id?: string;
+  made_at?: string;
+  likely?: number;
+  low?: number;
+  high?: number;
+  basis?: Json;
+  method?: string;
+  reason?: string | null;
+}
+
+export interface PublishingHintsRow {
+  id: string;
+  brand: string | null;
+  kind: 'word' | 'trend' | 'avoid' | 'idea';
+  body: Json;
+  until: string | null;
+  found_on: string;
+}
+
+export interface PublishingHintsInsert {
+  id: string;
+  brand?: string | null;
+  kind: 'word' | 'trend' | 'avoid' | 'idea';
+  body: Json;
+  until?: string | null;
+  found_on?: string;
+}
+
+export interface PublishingHintsUpdate {
+  id?: string;
+  brand?: string | null;
+  kind?: 'word' | 'trend' | 'avoid' | 'idea';
+  body?: Json;
+  until?: string | null;
+  found_on?: string;
+}
+
 export interface PublishingIssuesRow {
   id: string;
   issue_key: string;
@@ -7511,6 +7571,8 @@ export interface Database {
     publishing_control: { Row: PublishingControlRow; Insert: PublishingControlInsert; Update: PublishingControlUpdate; Relationships: [] };
     publishing_events: { Row: PublishingEventsRow; Insert: PublishingEventsInsert; Update: PublishingEventsUpdate; Relationships: [] };
     publishing_feed_keys: { Row: PublishingFeedKeysRow; Insert: PublishingFeedKeysInsert; Update: PublishingFeedKeysUpdate; Relationships: [] };
+    publishing_forecasts: { Row: PublishingForecastsRow; Insert: PublishingForecastsInsert; Update: PublishingForecastsUpdate; Relationships: [] };
+    publishing_hints: { Row: PublishingHintsRow; Insert: PublishingHintsInsert; Update: PublishingHintsUpdate; Relationships: [] };
     publishing_issues: { Row: PublishingIssuesRow; Insert: PublishingIssuesInsert; Update: PublishingIssuesUpdate; Relationships: [] };
     publishing_media: { Row: PublishingMediaRow; Insert: PublishingMediaInsert; Update: PublishingMediaUpdate; Relationships: [] };
     publishing_metrics: { Row: PublishingMetricsRow; Insert: PublishingMetricsInsert; Update: PublishingMetricsUpdate; Relationships: [] };

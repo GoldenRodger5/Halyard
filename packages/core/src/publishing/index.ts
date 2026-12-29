@@ -12,4 +12,5 @@ export * from './queueing.js';
 export * from './feed.js';
 export * from './blotatoLedger.js';
 export * from './publicCheck.js';
+export * from './forecast.js';
 export * from './publicList.js';
