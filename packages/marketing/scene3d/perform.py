@@ -168,7 +168,6 @@ def quicker(model):
     model.t3.tfmr.to(torch.bfloat16)
 
 
-@torch.inference_mode()
 class Chatter:
     def __init__(self):
         from chatterbox.tts import ChatterboxTTS
@@ -186,6 +185,7 @@ class Chatter:
             yield m.watermarker.apply_watermark(x, sample_rate=m.sr)
 
 
+@torch.inference_mode()
 def takes(model, text, heat, weight, seeds, limit=1000):
     """Several takes of a line side by side: reading the network from memory is what takes the time, and that is done once for all of them. Same model, same settings as model.generate."""
     from chatterbox.models.t3.modules.cond_enc import T3Cond

@@ -15,7 +15,10 @@ export const planSchema = z.object({
 });
 export type ChatIdeas = z.output<typeof ideasSchema>;
 export type ChatPlan = z.output<typeof planSchema>;
-export type Shown = ({ what: 'ideas' } & ChatIdeas) | ({ what: 'plan' } & ChatPlan);
+/** `failed` marks an answer that never came; its words say why. It is kept so whoever left finds out. */
+export type Shown = ({ what: 'ideas' } & ChatIdeas) | ({ what: 'plan' } & ChatPlan) | { what: 'failed' };
+/** An answer may take this long before it counts as lost. A little over what the server allows itself. */
+export const ANSWER_SECONDS = 330;
 export interface ChatMessage { id: number; role: 'user' | 'assistant'; body: string; shown: Shown | null }
 
 /** Files travel at the end of a message's words. */

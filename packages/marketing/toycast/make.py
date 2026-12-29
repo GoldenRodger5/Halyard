@@ -22,7 +22,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PLAY, ACT = (os.path.join(HERE, '../scene3d', v, 'bin/python') for v in ('.venv', '.venv-acting'))
+PLAY = os.path.join(HERE, '../scene3d', '.venv', 'bin/python')
 FPS, CORES = 24, os.cpu_count() or 4
 
 
