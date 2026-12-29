@@ -1,6 +1,6 @@
 # Toy cast
 
-People, boxes and food that act, drawn with three.js. About a second and a half a picture on four plain cores with four processes side by side, so a minute of film is ready in forty minutes instead of a night. Every picture depends on the time alone.
+People, boxes and food that act, drawn with three.js. About a picture a second on four plain cores, so a minute of film is drawn in twenty odd minutes. `make.py` draws in short runs side by side, so a machine that runs out of memory loses one run and not the film, and it draws only the pictures that a change touched. Every picture depends on the time alone.
 
 | File | What it is |
 |---|---|
@@ -90,3 +90,5 @@ book.visible = false;                                                     // and
 `hl` and `hr` still say where the hand is; `tipl` and `tipr` tilt hand and thing together; `high: 1` lets a book cover the mouth. After touching a hand: `node shoot.mjs OUT --film grips --at 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14`.
 
 `shoot` never lets a face fill the picture: a camera nearer than about 4.3 to a head is moved back along its own line. `{ close: true }` switches that off, for a thing and never for a face.
+
+**Start with `CARD.md`.** `easy.js` holds ready rooms, moods and a camera, `make.py` does voices, pictures, sound and checks in one command. This page is for what they do not cover.

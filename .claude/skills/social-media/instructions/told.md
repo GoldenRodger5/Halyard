@@ -17,6 +17,7 @@ Learned from six films, 32 to 79 seconds long, with 139 thousand to 2.3 million 
 - **Write it as speech.** "And she goes", "so I go over there". Read it aloud and keep the breaths. 140 to 150 words for a minute with its silences.
 - **The narrator does the voices** in a told story, or one other person has a voice of their own. No more.
 - **One picture for each phrase.** Write the picture beside the line. If the picture only repeats the words, draw the reaction, or the thing nobody mentions.
+- **A journey, not a scene.** Isaac on the first elevator film: flat, off in its pace, not a journey. It had one place, one fact and nothing to lose. Before drawing, write down: what she could lose, said in the first line; four or more turns, each one worse and caused by the one before; at least four places, or jumps in time (last night, minute two, minute eleven); one object that changes hands; the last line changes what the first one meant. Then let the story set the length: the told stories studied run 66 and 79 seconds.
 - **Leave holes.** After the strangest line, a second with nobody talking and one face.
 - **Captions:** one to three words, large, on the chest, about y 1285 to 1400. One colour for each speaker. Word for word as recorded.
 - **Sound:** the voice nearly alone. A room, the few real sounds of things in the picture, and silence before the last line. The board can carry light music.
