@@ -1,7 +1,7 @@
 /** The publishing rules, against synthetic accounts and the failure sentences the provider really sends. */
 import { describe, expect, it } from 'vitest';
 import {
-  BlotatoLedgerProvider, DAY, HOUR, MINUTE, accountHealth, checkPublicPost, classifyFailure, covers, findPublic, readPublicAccount, combineFingerprints, decodeCursor, detectIssues, encodeCursor, feedState,
+  BlotatoLedgerProvider, DAY, HOUR, MINUTE, accountHealth, checkPublicPost, classifyFailure, covers, findPublic, readPublicAccount, combineFingerprints, decodeCursor, detectIssues, youtubeViews, encodeCursor, feedState,
   fitsLimits, fromMetrics, isTiedToADay, iso, limitBreaches, localDate, localInstant, ms, nextValidWindow, pickForQueue, planRecovery, reconcile, sameContent, successRate,
   validatePlacement, validationState, type Placement, type ProviderLimits, type ProviderPost, type ProviderSnapshot, type PublishingAccount,
 } from './index.js';
@@ -287,6 +287,14 @@ it('calls a post absent only when the platform says so', async () => {
   expect((await check(200)).result).toBe('visible');
   expect((await check(404)).result).toBe('absent');
   expect((await check(429)).result).toBe('inconclusive');
+});
+
+it('takes a YouTube count only when it belongs to our video', () => {
+  const entry = (id: string, label: string) => `viewCountEntityKey":"${Buffer.from(`\u0012\u000b${id} `).toString('base64').replaceAll('=', '%3D')}","x":{"accessibilityText":"${label}"}`;
+  const page = [entry('otherotherx', '9,999 views'), entry('abcdefghijk', '1,234 views')].join('').replaceAll('"', '\\x22');
+  expect(youtubeViews(page, 'abcdefghijk')).toBe(1234);
+  expect(youtubeViews(entry('abcdefghijk', 'No views'), 'abcdefghijk')).toBe(0);
+  expect(youtubeViews(page, 'zzzzzzzzzzz')).toBeNull();
 });
 
 describe('the account’s own page', () => {
