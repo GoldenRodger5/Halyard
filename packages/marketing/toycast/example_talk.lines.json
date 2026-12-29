@@ -1,0 +1,5 @@
+[
+ {"who": "narr_toycast", "say": "So my landlord is in my kitchen, telling me the walls are not thin.", "heat": 0.6, "wpm": 190, "gap": 0.05, "room": "fridge-hum"},
+ {"who": "narr_toycast", "say": "And the wall goes,", "heat": 0.55, "wpm": 165, "gap": 0.4, "room": "fridge-hum"},
+ {"who": "dolores", "say": "Hello, Gary.", "show": "“Hello, Gary.”", "heat": 0.5, "wpm": 120, "gap": 0.5, "through": "wall", "room": "fridge-hum", "fx": [{"name": "wood-knock", "plus": -0.02, "db": -9}]}
+]

@@ -48,6 +48,7 @@ First time on a machine: `packages/marketing/scene3d/setup.sh`, and `--acting` f
 
 **Keep the bill down, never the film.** Whatever is read or printed is paid for again on every later step, so:
 
+- In a conversation that already holds other things, open the job and hand its folder to the `film-maker` agent (`.claude/agents/film-maker.md`). It starts empty, which is about half the cost. If it could not start the `fresh-viewer` itself, you do, and send it the answer. Pass the owner's later words on to the same agent. If you are that agent, go on. If it is not in your list of agents, do the job yourself by the rules in its file. If it answers `WAIT <file>`, wait for that file with one quiet command at a time (nine minutes each at most) and hand the folder to a new `film-maker`: machine time then costs nothing.
 - A drawn film: read `packages/marketing/flat/pip/CARD.md`, one page, and not the source of the tools. `grep` for what is missing.
 - Long output goes to a file; read the end, or the failures. Never print a loudness meter, a progress bar or a recogniser's log.
 - One sheet of stills, not a picture at a time. Write a scene file once, whole, then edit the lines that are wrong.

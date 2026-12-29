@@ -25,6 +25,6 @@
 - Fingers that never close. A held spoon needs a fist, a shock needs them spread.
 - The same face with another wig. Change the skin, lids, glasses, age and the way they stand.
 
-**With our tools.** Start from `toycast/thin_walls.js`, a whole film. `toycast/README.md` has the steps. About a second and a half a picture on four cores.
+**With our tools.** `toycast/CARD.md` is all of it on one page, `toycast/example_talk.js` eight seconds to copy. `thin_walls.js` is a whole film written the long way: look there for one thing, don't read it. About twenty minutes of drawing for a minute of film on four cores, half a minute of recording for a line; a change draws only the pictures it touches.
 
 **Read more.** [Stop motion and its makers](https://en.wikipedia.org/wiki/Stop_motion) · [Designer toys](https://en.wikipedia.org/wiki/Designer_toy)

@@ -35,7 +35,9 @@ import librosa
 import numpy as np
 import soundfile as sf
 import torch
-from chatterbox.tts import ChatterboxTTS
+import torch.nn.functional as F
+from chatterbox.models.t3.modules.cond_enc import T3Cond
+from chatterbox.tts import ChatterboxTTS, punc_norm
 from faster_whisper import WhisperModel
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -123,6 +125,52 @@ def mouth(x):
     return [round(float(v), 3) for v in np.clip(e / (np.percentile(e, 92) + 1e-9), 0, 1)]
 
 
+def quicker(model):
+    """The same voice in less time. The two big networks run in the half precision this processor multiplies in hardware, where it has it."""
+    if not (torch.backends.cpu.get_cpu_capability().startswith('AVX512') and torch.amp.is_autocast_available('cpu') and 'amx_bf16' in open('/proc/cpuinfo').read() if os.path.exists('/proc/cpuinfo') else False):
+        return
+    half = lambda v: v.to(torch.bfloat16) if torch.is_tensor(v) and v.is_floating_point() else v
+    net = model.s3gen.flow.decoder.estimator.to(torch.bfloat16)
+    was = net.forward
+    net.forward = lambda *a, **k: was(*map(half, a), **{n: half(v) for n, v in k.items()}).float()
+    model.t3.tfmr.to(torch.bfloat16)
+
+
+@torch.inference_mode()
+def takes(model, text, heat, weight, seeds, limit=1000):
+    """Several takes of a line side by side: reading the network from memory is what takes the time, and that is done once for all of them. Same model, same settings as model.generate."""
+    t3, n = model.t3, len(seeds)
+    if heat != model.conds.t3.emotion_adv[0, 0, 0]:
+        c = model.conds.t3
+        model.conds.t3 = T3Cond(speaker_emb=c.speaker_emb, cond_prompt_speech_tokens=c.cond_prompt_speech_tokens, emotion_adv=heat * torch.ones(1, 1, 1)).to(device='cpu')
+    ids = model.tokenizer.text_to_tokens(punc_norm(text)).repeat(2, 1)
+    ids = F.pad(F.pad(ids, (1, 0), value=t3.hp.start_text_token), (0, 1), value=t3.hp.stop_text_token).long()
+    start = torch.full((2, 1), t3.hp.start_speech_token, dtype=torch.long)
+    x, _ = t3.prepare_input_embeds(t3_cond=model.conds.t3, text_tokens=ids, speech_tokens=start, cfg_weight=weight)
+    x = torch.cat([x, (t3.speech_emb(start[:1]) + t3.speech_pos_emb.get_fixed_embedding(0)).expand(2, -1, -1)], 1).repeat_interleave(n, 0)
+    dice, said, done, past = [torch.Generator().manual_seed(s) for s in seeds], [[t3.hp.start_speech_token] for _ in seeds], [False] * n, None
+    for i in range(limit):
+        o = t3.tfmr(inputs_embeds=x.to(t3.tfmr.dtype), past_key_values=past, use_cache=True)
+        past, y = o.past_key_values, t3.speech_head(o.last_hidden_state[:, -1].to(t3.speech_head.weight.dtype)).float()
+        y = y[:n] + weight * (y[:n] - y[n:])
+        for k in range(n):
+            if done[k]:
+                said[k].append(t3.hp.stop_speech_token)
+                continue
+            q, seen = y[k], torch.tensor(sorted(set(said[k])))
+            q[seen] = torch.where(q[seen] < 0, q[seen] * 1.2, q[seen] / 1.2)
+            p = torch.softmax(q / 0.8, -1)
+            p = torch.where(p < 0.05 * p.max(), 0, p)
+            said[k].append(int(torch.multinomial(p / p.sum(), 1, generator=dice[k])))
+            done[k] = said[k][-1] == t3.hp.stop_speech_token
+        if all(done):
+            break
+        x = (t3.speech_emb(torch.tensor([[v[-1]] for v in said])) + t3.speech_pos_emb.get_fixed_embedding(i + 1)).repeat(2, 1, 1)
+    for v in said:
+        v = torch.tensor([q for q in v[1:] if q < 6561])
+        yield model.s3gen.inference(speech_tokens=v, ref_dict=model.conds.gen)[0].squeeze(0).numpy()
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument('episode')
@@ -135,6 +183,7 @@ def main():
     only = [int(v) for v in o.only.split(',')] if o.only else range(len(lines))
     model, ears = ChatterboxTTS.from_pretrained('cpu'), WhisperModel('small.en', device='cpu', compute_type='int8')
     model.DEC_COND_LEN = 5 * model.sr  # the decoder redraws the whole reference with every take: 5 s is enough voice, at half the wait
+    quicker(model)
     known = {}  # who -> what the model has learned of that voice, so it listens to each one once
     only = [i for i in only if not (i and lines[i - 1].get('then'))]
     for i in only:
@@ -147,9 +196,10 @@ def main():
             model.prepare_conditionals(os.path.join(HERE, 'voices', n['who'] + '.wav'))
             known[n['who']] = model.conds
         model.conds = known[n['who']]
-        for k in range(o.takes * 3):  # more tries, only for a line it keeps mumbling
-            torch.manual_seed(100 * i + k + 1)
-            x = model.generate(n['say'], exaggeration=heat, cfg_weight=max(0.25, 0.6 - 0.3 * heat))[0].numpy()
+        weight = max(0.25, 0.6 - 0.3 * heat)
+        many = (x for b in range(3) for x in takes(model, n['say'], heat, weight, [100 * i + b * o.takes + k + 1 for k in range(o.takes)]))
+        for k, x in enumerate(many):  # more tries, only for a line it keeps mumbling
+            x = model.watermarker.apply_watermark(x, sample_rate=model.sr)
             x = trimmed(x, model.sr)
             tmp = os.path.join(o.out, 'take.wav')
             sf.write(tmp, np.r_[np.zeros(model.sr // 4), x, np.zeros(model.sr // 4)], model.sr)

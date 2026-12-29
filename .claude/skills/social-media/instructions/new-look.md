@@ -6,10 +6,18 @@ when: `look` is in plain words, or `new_look` is true, or nothing in the catalog
 
 The catalog is a shelf, not a fence. Any material somebody can describe can become a look.
 
-0. **Find out how the real ones are made.** The nearest row in `looks/others.md`, then a web search and two or three pages by people who made such films, not lists of tips. Note four things with their links in the plan: how it is lit, what stands behind the subject, how it moves, what people get wrong.
+**Start from the nearest thing that works, and change what makes it different.** A look built from nothing has cost $14 to invent, mostly in rebuilding faces, hands and lips that already work. Go in this order, and stop at the first that gives the right material:
+
+- **A finish on the cartoon**, minutes: a file beside `flat/pip/cartoon.js` that changes the line, colours, room and surface. The bodies, acting, lips and every existing scene work in it at once. `flat/pip/riso.js` is one in twenty lines; the tools are in `finish.js`, and `flat/pip/CARD.md` ("A new look") says how. See it on a finished scene in seconds: `make.py example example OUT --look NAME --voices DIR --stills 0.9,3.6,5.6`. Print, chalk, pencil, blueprint, neon, newspaper, old film, wood cut, night vision, felt pen.
+- **Another drawn engine**, when the shapes themselves differ: the `drawn` rows in the table below.
+- **Blender**, only when real depth and light are the point. Start from the nearest file, one still at 360 wide and few samples, and settle light and material there. No animation until that still is right.
+
+**A picture before a film.** Three rounds of stills, then show the owner the best one (`job.py ask`) and wait, unless they asked for the whole film at once. Moving pictures in a look nobody has chosen are the expensive mistake.
+
+0. **Find out how the real ones are made.** The nearest row in `looks/others.md`. If it has no row, one web search and the best page or two by people who made such films, not lists of tips. Note four things with their links in the plan: how it is lit, what stands behind the subject, how it moves, what people get wrong.
 1. **Say it as materials.** "Sad robot in old Japan" becomes: rusted tin, wet paper screens, lantern light, brush-ink rain. Two or three materials, no adjectives about quality.
 2. **Say how it moves**, because that is what makes it a look: swaps, sags, bounces, smears, jerks, drips.
-3. **Pick the method by what must be true of it:**
+3. **If a finish is not enough, pick the method by what must be true of it:**
 
 | It needs | Method | Start from |
 |---|---|---|

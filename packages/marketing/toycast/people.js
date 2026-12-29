@@ -93,15 +93,41 @@ function arm(parent, side, sleeve, skin, thick, from = [0.235, 1.0, 0], o2 = {})
   const th = pill(0.029, 0.05, flesh, -side * 0.088, 0.055, 0.025, hand); th.rotation.z = side * 0.75;
   const root = V(side * from[0], from[1], from[2]);
   /** to: where the hand is, from the feet up. spin: turn of the hand round the forearm. curl: 0 a flat hand, 1 a fist, below 0 spread wide. moving: how fast the hand goes, so it trails its wrist. */
-  return (to, spin = 0, bend = 0, curl = 0.3, moving = null) => {
+  return (to, spin = 0, bend = 0, curl = 0.3, moving = null, grip = null) => {
     const goal = V(...to), d = goal.clone().sub(root), len = Math.min(d.length(), u + f - 0.004), dir = d.normalize(), wrist = root.clone().addScaledVector(dir, len);
     const a = (u * u - f * f + len * len) / (2 * len), h = Math.sqrt(Math.max(0, u * u - a * a)), pole = V(side * 0.9, -0.7, -0.35 + bend), off = pole.sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize(), elbow = root.clone().addScaledVector(dir, a).addScaledVector(off, h);
     between(up, root, elbow); between(fore, elbow, wrist); const fd = wrist.clone().sub(elbow).normalize(); cuff.position.copy(wrist).addScaledVector(fd, -0.03); cuff.quaternion.setFromUnitVectors(V(0, 0, 1), fd);
     fingers.forEach(([q, tip, k]) => { const c = clamp(curl + Math.abs(k) * 0.05); q.rotation.set(0.08 + c * 1.25, 0, -k * (0.10 + 0.16 * clamp(-curl) - 0.06 * c)); tip.rotation.x = 0.10 + c * 1.35; }); th.rotation.z = side * (0.75 - 0.35 * clamp(curl) + 0.35 * clamp(-curl)); th.rotation.x = 0.5 * clamp(curl);
-    const at = fd.clone(); if (moving) { const v = V(...moving).multiplyScalar(-0.16); v.clampLength(0, 0.62); at.add(v).normalize(); }
-    hand.position.copy(wrist); hand.quaternion.setFromUnitVectors(UP, at).multiply(new THREE.Quaternion().setFromAxisAngle(UP, spin)); return hand;
+    hand.position.copy(wrist); if (grip) { // a hand on a thing is turned by the thing, not by the arm
+      hand.quaternion.copy(grip.q); fingers.forEach(([q, tip, k]) => { q.rotation.set(grip.a, 0, -k * 0.05); tip.rotation.x = grip.b; }); th.rotation.set(grip.thumb ?? 0.55, 0, side * 0.45); return hand; }
+    th.rotation.y = 0; const at = fd.clone(); if (moving) { const v = V(...moving).multiplyScalar(-0.16); v.clampLength(0, 0.62); at.add(v).normalize(); }
+    hand.quaternion.setFromUnitVectors(UP, at).multiply(new THREE.Quaternion().setFromAxisAngle(UP, spin)); return hand;
   };
 }
+
+// ── Holding things ────────────────────────────────────────────────────────
+/** Where a hand touches what it holds, in the hand: just below the fingers, on the skin of the palm. */
+const PALM = V(0, 0.082, 0.058), REACH = 0.492;
+/** A hand whose fingers point along f and whose palm looks along p. */
+const turned = (f, p) => { const y = f.clone().normalize(), z = p.clone().addScaledVector(y, -p.dot(y)).normalize(), x = y.clone().cross(z); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); };
+/** How far the two finger joints bend so they lie on something round of radius r. */
+const wraps = new Map(), wrap = (r) => { const key = Math.round(r * 500); if (!wraps.has(key)) { const cy = PALM.y, cz = PALM.z + r, R = r + 0.022, off = (y, z) => Math.hypot(y - cy, z - cz) - R; let a = 0, b = 0; while (a < 1.9 && off(0.092 + 0.050 * Math.cos(a), 0.008 + 0.050 * Math.sin(a)) > 0.004) a += 0.02; const y = 0.092 + 0.036 * Math.cos(a), z = 0.008 + 0.036 * Math.sin(a); while (b < 1.7 && off(y + 0.050 * Math.cos(a + b), z + 0.050 * Math.sin(a + b)) > 0.002) b += 0.02; wraps.set(key, { a, b }); } return wraps.get(key); };
+/**
+ * The ways to hold something in one hand. Each gives the hand (f, p), the bend of the fingers and where the thing's own
+ * origin is, seen from the touch, in body directions (x its left to right, y up, z out of the chest). s is -1 for the left hand.
+ *   edge   a book, a clipboard, a letter: { h, t }, held by the middle of its lower edge, fingers up the front
+ *   phone  { h, t }: its back in the palm, the screen to whoever holds it
+ *   side   a mug, a bottle, a glass, a spoon, a pen: { r, up }: the hand round it, `up` from its origin to where it is held
+ *   under  a muffin, a plate: { }: on the open palm
+ *   wall   a glass against the plaster: { r, up }: lying in the palm, its mouth to the wall
+ */
+const WAYS = {
+  edge: (s, { h = 0.38, t = 0.045 }) => ({ f: V(0, 0, 1), p: V(0, 1, 0), a: 1.42, b: 0.20, at: V(0, h / 2, -0.013 - t / 2) }),
+  phone: (s, { h = 0.32, t = 0.024 }) => ({ f: V(-s * 0.12, 1, 0), p: V(0, 0, -1), a: 0.10, b: 0.22, at: V(0, h / 2 - 0.085, -t / 2) }),
+  side: (s, { r = 0.07, up = 0.1 }) => ({ f: V(0, 0, 1), p: V(-s, 0, 0), ...wrap(r), at: V(-s * r, -up, 0) }),
+  under: () => ({ f: V(0, 0.10, 1), p: V(0, 1, 0), a: 0.02, b: 0.16, at: V(0, 0, 0.0) }),
+  wall: (s, { r = 0.07, up = 0.1 }) => ({ f: V(0, 0, 1), p: V(0, 1, 0), ...wrap(r), at: V(-s * up, r, 0), turn: new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), -s * Math.PI / 2) }),
+};
 
 export const FOOD_REST = { hl: [-0.62, 0.22, 0.16], hr: [0.62, 0.22, 0.16] }, REST = { hl: [-0.36, 0.60, 0.10], hr: [0.36, 0.60, 0.10] };
 /**
@@ -134,14 +160,34 @@ export function person(look) {
   if (o.glasses) { const b = pill(0.012, 0.035, vinyl(o.glasses, 0.25), 0, 0.075, 0.475, head); b.rotation.z = Math.PI / 2; }
   const hair = o.hair?.(head); if (hair?.length) drops.push(...hair);
   const from = o.food ? [0.44, 0.50, 0.05] : undefined, armL = arm(body, -1, o.sleeve ?? o.top, o.skin, o.thick, from, o), armR = arm(body, 1, o.sleeve ?? o.top, o.skin, o.thick, from, o), hold = { l: null, r: null };
-  const self = { root, body, head, hold }; acted(self, { lookX: 0, lookY: 0, shut: 0.25, squint: 0, tilt: 0, brow: 0, frown: 0, open: 0, smile: 0.2, wide: 1, side: 0, yaw: 0, pitch: 0, roll: 0, lean: 0, turn: 0, bob: 0, bow: 0, lift: 0, cock: 0, fl: 0.3, fr: 0.3, sl: 0, sr: 0, ...(o.food ? FOOD_REST : REST) }, (e) => {
+  head.userData.head = o.food ? 0.5 : 0.62; const items = [], tip = new THREE.Quaternion(), eul = new THREE.Euler();
+  const self = { root, body, head, hold }; let two = null; acted(self, { lookX: 0, lookY: 0, shut: 0.25, squint: 0, tilt: 0, brow: 0, frown: 0, open: 0, smile: 0.2, wide: 1, side: 0, yaw: 0, pitch: 0, roll: 0, lean: 0, turn: 0, bob: 0, bow: 0, lift: 0, cock: 0, fl: 0.3, fr: 0.3, sl: 0, sr: 0, ...(o.food ? FOOD_REST : REST) }, (e) => {
     body.rotation.set(e.bow, o.food ? 0 : e.yaw * 0.10, -e.lean); body.scale.set(1 - e.bob * 0.4, 1 + e.bob, 1 - e.bob * 0.4); root.rotation.y = e.turn;
     head.rotation.set(-e.pitch, e.yaw, -e.roll, 'YXZ'); head.position.y = HY + e.lift; const give = clamp(e.open) * 0.030 + clamp(e.brow, -1, 1) * 0.010; head.scale.set(1 - give * 0.55, 1 + give, 1);
     eyes.forEach((f) => f(e)); say(e);
     brows.forEach((b, i) => { const s = i ? 1 : -1, y = 0.262 + e.brow * 0.062 - e.frown * 0.022 + (i ? e.cock ?? 0 : 0) * 0.05; b.position.copy(onFace(s * 0.168, y, 0.012)); b.rotation.set(-0.5, s * 0.30, s * (-e.brow * 0.10 + e.frown * 0.34 - 0.04)); });
-    hold.l = armL(e.hl, e.sl, e.bl, e.fl, e.vl); hold.r = armR(e.hr, e.sr, e.br, e.fr, e.vr);
+    const grips = [null, null];
+    if (e.grab) grips.splice(0, 2, ...e.grab.hands.map((h) => h.grip));
+    for (const it of items) if (it.obj.visible && !(e.grab)) { tip.setFromEuler(eul.set(...(e['tip' + it.side] ?? it.tip))); grips[it.side === 'l' ? 0 : 1] = { ...it.grip, q: tip.clone().multiply(it.grip.q) }; }
+    hold.l = armL(e.hl, e.sl, e.bl, e.fl, e.vl, grips[0]); hold.r = armR(e.hr, e.sr, e.br, e.fr, e.vr, grips[1]);
+    if (e.grab?.obj) { const [a, b] = e.grab.hands, m = V().addVectors(hold.l.position, hold.r.position).multiplyScalar(0.5), n = V().addVectors(a.wrist, b.wrist).multiplyScalar(0.5); e.grab.obj.position.copy(e.grab.at).add(m).sub(n); }
   });
-  self.soft.push(...drops); return self.pose({});
+  self.soft.push(...drops); self.pose({});
+  /**
+   * Put a thing in a hand and leave it there: `take('l', book, 'edge', { h: 0.38 })`. While it is visible the hand is shut round it; hidden, the hand is free.
+   * In a pose hl and hr still say where the hand is, and tipl or tipr [x, y, z] tilt hand and thing together.
+   */
+  self.take = (side, obj, way, size = {}) => { const s = side === 'l' ? -1 : 1, w = WAYS[way](s, size), q = turned(w.f, w.p), back = q.clone().invert(), spot = group(0, 0, 0, hold[side]); spot.position.copy(PALM).add(w.at.clone().applyQuaternion(back)); spot.quaternion.copy(back); if (w.turn) spot.quaternion.multiply(w.turn); obj.position.set(0, 0, 0); obj.rotation.set(0, 0, 0); obj.userData.held = true; spot.add(obj); items.push({ side, obj, top: way === 'edge' ? size.h ?? 0.38 : 0, tip: size.tip ?? [0, 0, 0], grip: { q, a: w.a, b: w.b, thumb: w.thumb } }); return obj; };
+  /** Two hands on something round, r wide where they hold it and `up` above its foot. a: 0.2 from both sides, 1 from behind it. Pulled closer if the arms are too short. */
+  const both = (at, { r = 0.13, up = 0.12, a = 0.22 }) => { const c = V(...at), hands = () => [-1, 1].map((s) => { const p = V(-s * Math.cos(a), 0, Math.sin(a)), g = turned(V(s * Math.sin(a), 0, Math.cos(a)), p); const touch = c.clone().add(V(0, up, 0)).addScaledVector(p, -r); return { wrist: touch.sub(PALM.clone().applyQuaternion(g)), grip: { q: g, ...wrap(r) } }; });
+    let h = hands(); for (let i = 0; i < 60 && h.some((q, k) => q.wrist.distanceTo(V((k ? 1 : -1) * 0.235, 1, 0)) > REACH); i++) { c.lerp(V(0, 0.80 - up, 0.34), 0.05); h = hands(); } return { at: c, hands: h }; };
+  /** A pot in both arms: `carry(pot, { r, up })`; then `at: [x, y, z]` in a pose is where its foot is, from the feet of whoever carries it. Hidden, both hands are free. */
+  self.carry = (obj, size = {}) => { body.add(obj); two = { obj, size }; return obj; };
+  const act = self.pose, rest0 = REST;
+  /** `pull: { world: [x, y, z], r, up, a }` is two hands on something that stands or is held elsewhere. */
+  self.pose = (p) => { let g = null; if (!p.high) for (const it of items) if (it.top && it.obj.visible) { const k = 'h' + it.side, h = p[k] ?? rest0[k]; p = { ...p, [k]: [h[0], Math.min(h[1], 1.10 - it.top), h[2]] }; } // a book never covers the mouth, unless the pose says high
+    if (p.pull) { const w = V(...p.pull.world).sub(root.position), t = -(p.turn ?? 0); g = both([w.x * Math.cos(t) + w.z * Math.sin(t), w.y, -w.x * Math.sin(t) + w.z * Math.cos(t)], { a: 0.8, ...p.pull }); } else if (two && two.obj.visible && two.obj.parent === body) g = { ...both(p.at ?? [0, 0.56, 0.42], two.size), obj: two.obj }; return act(g ? { ...p, grab: g, hl: g.hands[0].wrist.toArray(), hr: g.hands[1].wrist.toArray() } : p); };
+  return self;
 }
 
 // ── Hair and hats, each a function that dresses a head ────────────────────

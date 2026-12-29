@@ -62,6 +62,14 @@ The canvas is 1080 x 1920. Naming `props.js` in a comment loads it. `roll([[name
 
 People are not in the kit. Draw them with the same `LOOK.eye`, `LOOK.brow`, `LOOK.mouth`, `LOOK.hand` and `mouthOf(t, who)`, so they belong to the same world.
 
+## A new look
+
+A look file beside this one names `cartoon.js` and `finish.js` in a comment, and they load first. It changes only what makes it different; every scene then works with `--look NAME`. Copy `riso.js` (print, twenty lines) or read `chalk.js` (a blackboard, redrawn all the time) for a bigger one. What it can set: `INK`, `LINE`, `SKIN`, `WALL`, `LOOK.rate` (24 smooth, 12 or 8 in steps), and any part of `LOOK` (`set` the room, `body`, `eye`, `brow`, `mouth`, `limb`, `hand`, `words`). Keep the old part with `const drawn = { ...LOOK }` and call `drawn.set.call(LOOK, name, t, q)`. Hooks: `before(t)` under everything, `after(t)` over the picture and under the captions, `ready()` once when all files are in.
+
+`finish.js`: `grain(t, alpha, rate, coarse)`, `dots(colour, step, size, alpha)`, `hatch(colour, step, width, alpha)`, `edge(colour, alpha)`, `duotone(dark, light)`, `boil(t, px, rate)` a hand-drawn tremble, `misprint(dx, dy, alpha)`, `cover(fill, blend, alpha)`, `tile(name, size, draw)` for your own pattern, `repaint(([r, g, b]) => [r, g, b])` every colour at once.
+
+The character has to stay the brightest, clearest thing in the frame, and the eyes have to stay white.
+
 ## What goes wrong
 
 - A hand or prop lands on a neighbour's face. Leave 500 between two bodies, and look at a still from every pose, not every shot.
