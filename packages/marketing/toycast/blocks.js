@@ -1,5 +1,5 @@
 /** People and helpers built from boxes, for a two-character explainer: one asks, one shows. Same `.pose()` words as people.js. */
-import { clamp, mix, vinyl, box, group } from './stage.js';
+import { THREE, clamp, mix, vinyl, box, group } from './stage.js';
 import { acted } from './act.js';
 
 /** look: skin, hair, top, trousers, shoes. A square head with a square face, and hinged arms. */
@@ -20,6 +20,14 @@ export function blockPerson(look) {
     const o2 = clamp(e.open); hole.visible = teeth.visible = o2 > 0.05; hole.scale.y = mix(0.03, 0.15, o2); hole.position.y = -0.165 - o2 * 0.045; teeth.position.y = -0.165 - 0.012; lip.forEach((q, i) => { q.visible = o2 <= 0.05; q.position.y = -0.18 + (i === 1 ? 0 : e.smile * 0.035); q.rotation.z = (i - 1) * e.smile * 0.35; });
     [e.armL, e.armR].forEach(([f, out, el], i) => { arms[i].a.rotation.set(-f, 0, (i ? 1 : -1) * out); arms[i].f.rotation.x = -el; });
   });
+  /** Put hand i (0 left, 1 right) on a point of a thing, after pose(): the elbow bends to fit. Returns how far short the arm falls, which should be 0. */
+  self.grip = (i, thing, x, y, z) => {
+    const { a, f } = arms[i]; root.updateWorldMatrix(true, true); thing.updateWorldMatrix(true, false);
+    const p = body.worldToLocal(thing.localToWorld(new THREE.Vector3(x, y, z))).sub(a.position), far = p.length(), d = clamp(far, 0.12, 0.469), el = Math.acos(clamp((d * d - 0.24 * 0.24 - 0.23 * 0.23) / (2 * 0.24 * 0.23), -1, 1));
+    a.quaternion.setFromUnitVectors(new THREE.Vector3(0, -0.24 - 0.23 * Math.cos(el), 0.23 * Math.sin(el)).normalize(), p.normalize()); f.rotation.x = -el; return Math.max(0, far - d);
+  };
+  /** Fingers that close round a thing, drawn on the thing: a block on each side given, at x, reaching to the front at z. */
+  self.fingers = (thing, spots) => { const g = group(0, 0, 0, thing); for (const [x, y, z, w = 0.045, h = 0.12, dd = 0.16] of spots) box(w, h, dd, skin, x, y, z, g, 0.015); return g; };
   return self.pose({});
 }
 /** The one who knows: a box with legs, two eyes that are only lines, and stubs that wave. Make it the app's own thing. */

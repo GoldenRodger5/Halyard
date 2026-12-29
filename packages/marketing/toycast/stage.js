@@ -158,7 +158,7 @@ export function tell({ S, canvas, scale, T, lines, shots, before, over, look = {
   const flat = document.createElement('canvas'); flat.width = W * scale; flat.height = H * scale; const ctx = flat.getContext('2d');
   return { T, canvas, flat, starts: shots.map((q) => q[0]), draw(t) {
     const i = Math.max(0, shots.findLastIndex(([a]) => a <= t + 1e-6)); play(S, shots[i][0], t, (q, x) => { before?.(x); shots[i][1](q, x); });
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(canvas, 0, 0, flat.width, flat.height); ctx.scale(scale, scale); over?.(ctx, t); captions(ctx, lines, t, look);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(canvas, 0, 0, flat.width, flat.height); ctx.scale(scale, scale); over?.(ctx, t); if (!(t > look.until)) captions(ctx, lines, t, look); // until: from here a card stands where the words would
   } };
 }
 /** How open a mouth is at `t`: from how loud the recording is, or made up from the words before there is one. */
