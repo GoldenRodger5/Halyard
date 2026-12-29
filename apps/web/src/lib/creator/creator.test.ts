@@ -149,6 +149,8 @@ describe.skipIf(!(await databaseAvailable()))('the making line', () => {
     const result = resultSchema.parse({ title: 'The offended pan', files: [{ path: 'films/a.mp4', platform: 'tiktok', caption: 'Hi' }] });
     expect(await finish(va.id, result, false)).toEqual({ missing: ['films/a.mp4'], saved: false });
     stored.add(`versions/${va.id}/films/a.mp4`);
+    const seen = resultSchema.parse({ ...result, review: { beside: 'out/beside.mp4', notes: [{ who: 'owner', at: 7, says: 'The egg should blink', fixed: 'It blinks now', weight: 1 }] } });
+    expect(await finish(va.id, seen, true), 'the comparison has to arrive too').toEqual({ missing: ['out/beside.mp4'], saved: false });
     expect(await finish(va.id, result, true)).toEqual({ missing: [], saved: true });
     expect((await store.readPiece(a))!).toMatchObject({ title: 'The offended pan', versions: [{ state: 'done' }] });
     expect(await jobFor(va.id, tokenOf(i))).toBeNull();

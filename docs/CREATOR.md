@@ -71,3 +71,4 @@ Local Postgres with every migration, `HALYARD_DEV_UNAUTHENTICATED=1`, `TOKEN_ENC
 - **How long is left.** `lib/creator/timing.ts`. The median of finished versions like it, else the look's own minutes; corrected by the reported percentage and pace. The skill may send `minutes_left` in status.json, which then wins. Past every guess the page says so instead of inventing a number.
 - **Notes on a moment** are plain words, `At 0:07: …`, in the change or the answer.
 - **Saving on a phone** uses the share sheet, the only way into Photos. A film that does not load says so and asks for a fresh link; the error can come before the page is awake, so `Media` also looks after mounting.
+- **What was made better.** `review.json` from the skill travels inside `result.review`: each note, who said it, what was done, and `beside`, the old and new film next to each other. It is optional. The owner's notes reach the skill in `changes`, as above.

@@ -184,8 +184,10 @@ def finish(a):
         result = job.read('result.json')
         if not result:
             raise SystemExit('There is no result.json to send.')
+        if (review := job.read('review.json')) is not None:
+            result['review'] = review
         job.report()
-        job.send(sorted({p for f in result.get('files', []) for p in [f.get('path'), f.get('cover'), *f.get('slides', [])] if p}))
+        job.send(sorted({p for f in result.get('files', []) for p in [f.get('path'), f.get('cover'), *f.get('slides', [])] if p} | ({result['review']['beside']} if (result.get('review') or {}).get('beside') else set())))
         saved = not job.api({'do': 'finish', 'result': result, 'hasWork': job.pack()}).get('stop')
     else:
         saved = job.report(work=job.pack())

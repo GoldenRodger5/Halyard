@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { isFilm, KINDS, kindOf, lookOf, tellerName } from '@/lib/creator/catalog';
-import { mediaOf, PLATFORM_NAMES, rowFor, RUNNING, STEPS, type Narration, type Piece, type Platform, type Version } from '@/lib/creator/contract';
+import { mediaOf, PLATFORM_NAMES, rowFor, RUNNING, STEPS, WHO, type Narration, type Piece, type Platform, type Version } from '@/lib/creator/contract';
 import { expected, minutesLeft, sayMinutes, type Took } from '@/lib/creator/timing';
 import { change, create, forget, saveThing, sendToPosts, tell, tick } from './actions';
 import { Connect } from './Connect';
@@ -18,7 +18,7 @@ export function PieceView({ piece, ready, sends, past }: { past: Took[]; piece: 
   const [place, setPlace] = useState<Platform | null>(null), [page, setPage] = useState(0), [picture, setPicture] = useState<string | null>(null);
   const [text, setText] = useState(''), [redo, setRedo] = useState<number[]>([]), [problem, setProblem] = useState('');
   const [more, setMore] = useState<DOMRect | null>(null), [posting, setPosting] = useState(false), [posted, setPosted] = useState('');
-  const [voice, setVoice] = useState<Narration | null>(null), [voicing, setVoicing] = useState<DOMRect | null>(null), [lost, setLost] = useState(0);
+  const [voice, setVoice] = useState<Narration | null>(null), [voicing, setVoicing] = useState<DOMRect | null>(null), [lost, setLost] = useState(0), [comparing, setComparing] = useState(false);
   const film = useRef<HTMLVideoElement>(null), said = useRef<HTMLDivElement>(null);
   const [busy, go] = useTransition();
   const v = piece.versions.find((x) => x.n === n) ?? piece.versions[0]!, latest = v === piece.versions[0];
@@ -44,7 +44,8 @@ export function PieceView({ piece, ready, sends, past }: { past: Took[]; piece: 
   };
   const row = v.result ? rowFor(v.result, at) : null, media = row ? mediaOf(row) : [], shownPage = Math.min(page, Math.max(0, media.length - 1));
   const drawn = v.pictures.map((p) => fileUrl(v.id, p));
-  const big = media.length ? fileUrl(v.id, media[shownPage]!) : picture ?? (v.state === 'question' && r.stop_after === 'rough' ? [...drawn].reverse().find(isMovie) : null) ?? drawn.at(-1) ?? null;
+  const review = v.result?.review, beside = comparing && review?.beside ? fileUrl(v.id, review.beside) : null;
+  const big = beside ?? (media.length ? fileUrl(v.id, media[shownPage]!) : picture ?? (v.state === 'question' && r.stop_after === 'rough' ? [...drawn].reverse().find(isMovie) : null) ?? drawn.at(-1) ?? null);
   const cover = (x: Version) => { const f = x.result?.files[0], p = f?.cover ?? f?.slides[0] ?? x.pictures.at(-1); return p && !isMovie(p) ? fileUrl(x.id, p) : null; };
   const scenes = v.plan?.scenes?.length ? v.plan.scenes : r.scenes ?? [];
   const styleName = v.lookCard?.name ?? r.look_card?.name ?? lookOf(r.draft.look)?.name;
@@ -69,7 +70,7 @@ export function PieceView({ piece, ready, sends, past }: { past: Took[]; piece: 
         </div>}
         {problem && <p className="bad" role="alert">{problem}</p>}
         {piece.versions.length > 1 && <div><div className="lab"><h2>Versions</h2></div><div className="dark"><div className="vers">{piece.versions.map((x) => (
-          <button type="button" key={x.id} className="fr" aria-current={x === v} onClick={() => { setN(x.n); setPage(0); setPicture(null); }}>{cover(x) ? <img src={cover(x)!} alt="" /> : <span className="bare"><b>{x.n}</b></span>}<span>Version {x.n}</span><small>{x === v ? 'SHOWN' : ' '}</small></button>))}</div></div></div>}
+          <button type="button" key={x.id} className="fr" aria-current={x === v} onClick={() => { setN(x.n); setPage(0); setPicture(null); setComparing(false); }}>{cover(x) ? <img src={cover(x)!} alt="" /> : <span className="bare"><b>{x.n}</b></span>}<span>Version {x.n}</span><small>{x === v ? 'SHOWN' : ' '}</small></button>))}</div></div></div>}
 
         {v.plan?.original && <div className="note"><b>This is an original.</b> You named {v.plan.original.asked.replace(/\.$/, '')}. {v.plan.original.made}</div>}
 
@@ -103,6 +104,8 @@ export function PieceView({ piece, ready, sends, past }: { past: Took[]; piece: 
 
         {row?.caption && <Caption place={PLATFORM_NAMES[at]} title={row.title} text={row.caption} />}
         {row?.comment && <Caption place={null} title={null} text={row.comment} />}
+        {!!review?.notes.length && <div className="chk"><h2>What was made better</h2>
+          {review.notes.map((c, i) => <div key={i} data-r={c.fixed ? 'pass' : 'warn'}><b>{c.fixed ? '✓' : '!'}</b><span>{WHO[c.who] ?? c.who}{c.at != null && ` at ${Math.floor(c.at / 60)}:${String(Math.floor(c.at % 60)).padStart(2, '0')}`}: {c.says}{c.fixed && <><br />{c.fixed}</>}</span></div>)}</div>}
         {v.result && <div className="chk"><h2>Checked before you saw it</h2>
           {v.result.checks.map((c, i) => <div key={i} data-r={c.result}><b>{c.result === 'pass' ? '✓' : c.result === 'warn' ? '!' : '✕'}</b><span>{c.name}{c.says && `: ${c.says}`}</span></div>)}
           {v.result.not_checked.map((c) => <div key={c}><b>?</b><span>{c}</span></div>)}</div>}
@@ -115,8 +118,9 @@ export function PieceView({ piece, ready, sends, past }: { past: Took[]; piece: 
         <Phone>{big ? <Media src={big} film={film} sound={isMovie(big) && (media.length > 0 || v.state === 'question')} /> : row?.text ? <div className="textpost">{row.text}</div> : <div className="blankfilm"><b>{running ? 'Nothing drawn yet' : piece.title}</b><span>{running ? 'Pictures show up here as they are made.' : r.words.slice(0, 160)}</span></div>}</Phone>
         {media.length > 1 && <div className="dots">{media.map((m, i) => <button type="button" key={m} aria-label={`Page ${i + 1}`} aria-current={i === shownPage} onClick={() => setPage(i)} />)}</div>}
         {!media.length && drawn.length > 1 && <div className="strip">{drawn.slice(-8).map((p) => <button type="button" key={p} aria-label="Show this picture" aria-current={p === big} onClick={() => setPicture(p)}>{isMovie(p) ? <video src={p} muted playsInline /> : <img src={p} alt="" />}</button>)}</div>}
-        {big && isMovie(big) && latest && ['done', 'question'].includes(v.state) && <button type="button" className="go s l" onClick={note}>Say something about this moment</button>}
-        <p className="under">{row ? `Version ${v.n}${row.seconds ? `, ${Math.round(row.seconds)} seconds` : ''}${row.width ? `, ${row.width} × ${row.height}` : ''}${r.stop_after === 'rough' ? ', a rough' : ''}` : running ? 'If it is going the wrong way, stop it early.' : ''}</p>
+        {review?.beside && <button type="button" className="lnk" aria-pressed={comparing} onClick={() => setComparing(!comparing)}>{comparing ? 'Back to the film' : 'See old and new side by side'}</button>}
+        {big && !beside && isMovie(big) && latest && ['done', 'question'].includes(v.state) && <button type="button" className="go s l" onClick={note}>Say something about this moment</button>}
+        <p className="under">{beside ? 'The old one is on the left, the new one on the right. No sound.' : row ? `Version ${v.n}${row.seconds ? `, ${Math.round(row.seconds)} seconds` : ''}${row.width ? `, ${row.width} × ${row.height}` : ''}${r.stop_after === 'rough' ? ', a rough' : ''}` : running ? 'If it is going the wrong way, stop it early.' : ''}</p>
       </aside>
 
       {voicing && <Pop title="Who tells it?" at={voicing} close={() => setVoicing(null)}><VoicePick value={voice ?? { voice: r.draft.voice ?? 'auto', voiceWords: r.draft.voiceWords ?? '', voiceFile: r.draft.voiceFile ?? null }} set={setVoice} wrong={setProblem} />{problem && <p className="bad hint" role="alert">{problem}</p>}<button type="button" className="go s" onClick={() => setVoicing(null)}>Done</button></Pop>}

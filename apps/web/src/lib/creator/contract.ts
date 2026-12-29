@@ -137,6 +137,13 @@ export const planSchema = z.object({
 }).passthrough();
 export type MakerPlan = z.output<typeof planSchema>;
 
+/** review.json: what fresh eyes and the owner said, and what was done about each. `beside` is the old and the new film next to each other. */
+export const reviewSchema = z.object({
+  looked_at: say(40).nullish(), beside: path.nullish(),
+  notes: z.array(z.object({ who: say(40), at: z.number().min(0).nullish(), says: say(1000), fixed: say(1000).nullish() })).max(80).default([]),
+});
+export const WHO: Record<string, string> = { owner: 'You', animator: 'Animator', light: 'Light and camera', viewer: 'First-time viewer' };
+
 export const resultSchema = z.object({
   title: say(120).optional(),
   /** One row per place: a film, slides, or only words. */
@@ -147,6 +154,7 @@ export const resultSchema = z.object({
   checks: z.array(z.object({ name: say(200), result: z.enum(['pass', 'warn', 'fail']), says: say(1000).default(''), on: z.array(say(40)).optional() })).max(80).default([]),
   not_checked: z.array(say(600)).max(40).default([]),
   says: say(2000).optional(),
+  review: reviewSchema.nullish(),
 });
 export type MakerResult = z.output<typeof resultSchema>;
 export { path as pathSchema };
