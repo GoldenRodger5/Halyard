@@ -81,7 +81,7 @@
    "width": 1080,
    "height": 1920,
    "seconds": [
-    15,
+    10,
     70
    ],
    "keep_words": {
@@ -201,7 +201,7 @@
    "width": 1080,
    "height": 1920,
    "seconds": [
-    15,
+    10,
     60
    ],
    "keep_words": {
@@ -984,7 +984,8 @@
    "method": "blender",
    "start_from": [
     "packages/marketing/scene3d/leaf_dragon.py",
-    "packages/marketing/scene3d/miniature.py"
+    "packages/marketing/scene3d/miniature.py",
+    "packages/marketing/scene3d/leaf_dragon_sound.py"
    ],
    "quality": "new",
    "limits": "Bodies, wings, cloth and landscapes hold up. Faces are puppet simple and there is no spoken acting yet. No two-hour puppet studio detail: that needs sculpted models.",

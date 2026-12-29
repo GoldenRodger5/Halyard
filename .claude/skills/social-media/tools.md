@@ -28,7 +28,7 @@ One subject for all of them: a child on a leaf-winged dragon. Four processor cor
 
 | Tool | What happened | Verdict |
 |---|---|---|
-| Blender, our `miniature` look | 13 s at 720 by 1280, 8 to 28 s a picture. The camera, light and movement are ours to change | Use it for anything that moves |
+| Blender, our `miniature` look | 13 s at 720 by 1280 in 65 minutes, 8 to 28 s a picture. The camera, light and movement are ours to change | Use it for anything that moves |
 | FLUX.2 klein 4B through stable-diffusion.cpp | One 576 by 1024 picture in 25 minutes; about 8 GB of downloads. Bark, leaf, wool and light like a photographed puppet set, better surfaces than our models | Use it for one hero picture, a cover or a target to match. Label it as AI. Not yet in `setup.sh` |
 | ACE-Step 1.5 turbo through acestep.cpp | 45 s of music in about 10 minutes, any tempo asked for. Nobody has heard it yet | Promising for adventure and trailers. A person has to listen first |
 | Wan 2.2 5B, picture to film | Ran out of memory (it needs about 12 GB to itself) | Not judged yet |

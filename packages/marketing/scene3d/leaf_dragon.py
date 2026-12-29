@@ -673,7 +673,7 @@ def shot_faces(st, t):
     """Beside them: the rider laughing, one big eye rolling back to check."""
     st.light('forest')
     y = 20 - 9.5 * t
-    s = flying(t + 0.4, at=(0, y, 0.10 * math.sin(t * 6 + 1)), turn=(0.02, 0.10 * math.sin(t * 1.7), 0), look=(track(t, (0.7, 0.0), (1.2, 0.42, 'back'), (2.6, 0.42), (3.0, 0.1)), track(t, (0, -0.08), (1.2, 0.02)), 0.10 * math.sin(t * 2)), jaw=track(t, (1.3, 0.0), (1.7, 0.42), (2.6, 0.30)), gaze=(track(t, (0.6, 0), (0.85, 0.30), (2.7, 0.30), (2.9, 0)), 0), shut=max(blink(t, 0.62, 2.3), 0), flap=0.42)
+    s = flying(t + 0.4, at=(0, y, 0.10 * math.sin(t * 6 + 1)), turn=(0.02, 0.10 * math.sin(t * 1.7), 0), look=(track(t, (0.0, 0.30), (0.7, 0.30), (1.1, 0.42, 'back'), (2.6, 0.42), (3.0, 0.1)), track(t, (0, -0.08), (1.2, 0.02)), 0.10 * math.sin(t * 2)), jaw=track(t, (1.3, 0.0), (1.7, 0.42), (2.6, 0.30)), gaze=(track(t, (0.6, 0), (0.85, 0.30), (2.7, 0.30), (2.9, 0)), 0), shut=max(blink(t, 0.62, 2.3), 0), flap=0.42)
     st.dragon.pose(t, s, int(t * FPS) + 60)
     st.rider.pose(t, s, track(t, (0.2, 0.55), (1.1, 1.0), (2.2, 0.8)), 0, (-0.05 + 0.05 * math.sin(t * 8), 0.10 * math.sin(t * 3), track(t, (0, 0.30), (1.0, 0.55))))
     st.drift(t + 3)

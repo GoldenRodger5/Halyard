@@ -323,6 +323,55 @@
    "start": 0,
    "seconds": 6.5,
    "note": "Bubble wrap, standing in for popcorn: the library has no CC0 popcorn popping."
+  },
+  "cloth-flap": {
+   "freesound": 280205,
+   "title": "flapping cloth.wav",
+   "by": "memuse",
+   "start": 2.45,
+   "seconds": 0.7
+  },
+  "cloth-flap-2": {
+   "freesound": 280205,
+   "title": "flapping cloth.wav",
+   "by": "memuse",
+   "start": 7.0,
+   "seconds": 0.6
+  },
+  "cloth-flap-3": {
+   "freesound": 280205,
+   "title": "flapping cloth.wav",
+   "by": "memuse",
+   "start": 4.5,
+   "seconds": 0.7
+  },
+  "wind-gust": {
+   "freesound": 422859,
+   "title": "WindBlowing.wav",
+   "by": "ciaranm758",
+   "start": 2.6,
+   "seconds": 6.5
+  },
+  "winter-wind": {
+   "freesound": 400992,
+   "title": "Winter Winds",
+   "by": "UrsaDaBear",
+   "start": 1.0,
+   "seconds": 3.5
+  },
+  "leaves-rustle": {
+   "freesound": 390849,
+   "title": "RustlingLeaves01.wav",
+   "by": "nickyg11p",
+   "start": 0,
+   "seconds": 8.0
+  },
+  "leaf-pile": {
+   "freesound": 106130,
+   "title": "leafpilehit.wav",
+   "by": "j1987",
+   "start": 0.1,
+   "seconds": 0.6
   }
  },
  "music": {
