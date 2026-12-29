@@ -168,7 +168,7 @@ export function film(canvas, scale, L, { rooms, shots, voices = {}, over, look }
     const room = R[name]; if (!room) throw new Error('no such room: ' + name); room.reset.forEach((f) => f(t)); const n = line(t), said = n >= 0 && L.lines[n], talks = people.talks && [people.talks].flat();
     for (const w in room.who) room.who[w].root.visible = false;
     for (const w in people) { if (w === 'talks') continue; const p = room.who[w]; if (!p) throw new Error(`nobody called ${w} in ${name}`); const { x = 0, z = 0, y = 0, ...m } = pose(people[w], t, q); p.root.visible = true; p.root.position.set(x, y, z);
-      const mine = talks?.[0] === w ? C.say(talks[1] ?? n, t, talks[2] ?? 0) : said && voices[said.who] === w ? C.say(n, t) : null; p.pose({ ...m, bob: (m.bob ?? 0) + Math.sin(t * 2.4 + w.length) * 0.006, ...mine }); }
+      const mine = talks?.[0] === w ? C.say(talks[1] ?? n, t, talks[2] ?? 0) : said && (voices[said.who] ?? voices[said.who.split('_')[0]]) === w ? C.say(n, t) : null; p.pose({ ...m, bob: (m.bob ?? 0) + Math.sin(t * 2.4 + w.length) * 0.006, ...mine }); }
     if (extra) extra(q, t, room);
     if (typeof cam === 'function') cam(S, room, q, t); else aim(S, room, cam, q);
   }]) });

@@ -19,7 +19,7 @@ Shots hang on words (`at(3, 4)`), so pictures judged on made-up times still fit 
 
 ## Words
 
-`{"who", "say", "show", "heat", "wpm", "gap", "db", "through": "wall" or "speaker", "room": "fridge-hum", "fx": [{"name", "word", "plus", "db"}]}`. `show` is the caption when it differs (quotes: “Run.”). heat 0.5 told, 0.8 worked up; wpm 120 a dry answer, 160 to 190 telling; gap is the silence before. Voices: `narr_toycast` tells, `dolores` is 84; the others are in `../scene3d/voices/cast.json` (new one: a line there, then `make_refs.py`). `tail` on the last line is how long the film goes on after it (2.4). A line of one word records badly: give it a second one, or join it to the next. Sounds are the file names in `../scene3d/real/fx`.
+`{"who", "say", "show", "heat", "wpm", "gap", "db", "through": "wall" or "speaker", "room": "fridge-hum", "fx": [{"name", "word", "plus", "db"}]}`. `show` is the caption when it differs (quotes: “Run.”). heat 0.5 told, 0.8 worked up; wpm 120 a dry answer, 160 to 190 telling; gap is the silence before. Voices: `narr_human` tells, `dolores_human` is 84; a new one is made with `human.py`, see "The human voices" in README.md. Everybody in a film must be a `_human` voice, or nobody. `tail` on the last line is how long the film goes on after it (2.4). A line of one word records badly: give it a second one, or join it to the next. Sounds are the file names in `../scene3d/real/fx`.
 
 120 to 135 words make 45 to 55 seconds. How to tell it: `.claude/skills/social-media/instructions/told.md`.
 
