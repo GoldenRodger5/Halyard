@@ -9,9 +9,10 @@ function leaf(len, wide, color) {
   for (let i = 0; i < p.count; i++) { const u = p.getX(i) * 2, v = p.getY(i) + 0.5, w = Math.sin(Math.PI * v ** 0.8) ** 0.75 * wide; p.setXYZ(i, u * w, v * len, -0.35 * len * v * v + Math.abs(u) * w * 0.35 - 0.012 * Math.exp(-u * u * 60)); }
   g.computeVertexNormals(); return new THREE.Mesh(g, vinyl(color, 0.32, { side: THREE.DoubleSide }));
 }
-export function plant({ saucer = true } = {}) {
+export function plant({ saucer = true, bare = false } = {}) {
   const g = group(), top = group(0, 0.27, 0, g), leaves = [];
-  lathe([[0.002, 0], [0.12, 0.004], [0.15, 0.13], [0.172, 0.235]], vinyl('#c8663f', 0.75), 0, 0, 0, g); mesh(new THREE.TorusGeometry(0.172, 0.026, 14, 48), vinyl('#c8663f', 0.75), 0, 0.245, 0, g).rotation.x = Math.PI / 2; rod(0.16, 0.16, 0.02, vinyl('#3a241c', 1), 0, 0.235, 0, g); if (saucer) rod(0.2, 0.18, 0.025, vinyl('#efe3d0', 0.6), 0, 0, 0, g);
+  if (bare) { for (const [q, w, h] of [[0.12, 0, 0.20], [0.10, 0.03, 0.10], [0.06, -0.01, 0.04]]) ball(q, vinyl('#4a2f22', 1), w, h, 0, g, 1.05, 0.95, 1.05); for (let i = 0; i < 7; i++) { const w = pill(0.007, 0.10, vinyl('#c9a27a', 0.9), Math.cos(i * 2.4) * 0.05, 0.02, Math.sin(i * 2.4) * 0.05, g); w.rotation.set(Math.sin(i) * 0.4, 0, Math.cos(i) * 0.4); } }
+  else { lathe([[0.002, 0], [0.12, 0.004], [0.15, 0.13], [0.172, 0.235]], vinyl('#c8663f', 0.75), 0, 0, 0, g); mesh(new THREE.TorusGeometry(0.172, 0.026, 14, 48), vinyl('#c8663f', 0.75), 0, 0.245, 0, g).rotation.x = Math.PI / 2; rod(0.16, 0.16, 0.02, vinyl('#3a241c', 1), 0, 0.235, 0, g); } if (saucer) rod(0.2, 0.18, 0.025, vinyl('#efe3d0', 0.6), 0, 0, 0, g);
   for (let i = 0; i < 11; i++) {
     const a = i * 2.4, h = 0.13 + i * 0.045, out = 0.17 - i * 0.008, tip = V(Math.cos(a) * out, h + 0.05, Math.sin(a) * out), c = new THREE.QuadraticBezierCurve3(V(0, i * 0.02, 0), V(Math.cos(a) * out * 0.2, h * 0.9, Math.sin(a) * out * 0.2), tip);
     mesh(new THREE.TubeGeometry(c, 14, 0.0105, 8), vinyl('#4f8a4c', 0.5), 0, 0, 0, top);

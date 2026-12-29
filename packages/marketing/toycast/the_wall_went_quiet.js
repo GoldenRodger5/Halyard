@@ -2,7 +2,7 @@
 import { THREE, stage, vinyl, ball, box, rod, pill, lathe, card, group, clamp, mix, ease, go, shake, tell } from './stage.js';
 import { person } from './people.js';
 import { DOL, flats, hall, still } from './thin_walls.js';
-import { page, clock } from './next_door.js';
+import { page, notebook, BOOK, clock } from './next_door.js';
 
 /** White hair round the sides, nothing on top, and a moustache with opinions. */
 const retired = (h) => {
@@ -16,10 +16,10 @@ const WALTER = { skin: '#e2ae8c', blush: '#d9705c', hair: retired, brow: '#e6e0d
 export function build(canvas, scale, L) {
   const S = stage(canvas, scale), F = flats(S), D = hall(S), P = page(S, [['Tuesday', '#a83232', 0.125], ['Walter.', '#2f2a55', 0.125], ['Again.', '#2f2a55', 0.125]], '#3f8f68', ['#5f7f7a', '#587772', '#7d9b92']), { at, end, lips, say, idle, rant } = clock(L), T = L.T;
   const walter = person(WALTER), guest = person(WALTER); D.s.add(walter.root); F.s.add(guest.root);
-  const tumbler = group(0, 0.08, 0.06, F.her.hold.r); lathe([[0.062, 0], [0.066, 0.09], [0.078, 0.19]], new THREE.MeshPhysicalMaterial({ color: '#d8f2f4', roughness: 0.08, transparent: true, opacity: 0.42, side: THREE.DoubleSide }), 0, 0, 0, tumbler).castShadow = false;
-  const muffin = (parent) => { const g = group(0, 0.16, 0.02, parent); lathe([[0.002, 0], [0.07, 0.002], [0.095, 0.11]], vinyl('#e7dcc6', 0.8), 0, 0, 0, g); ball(0.115, vinyl('#b9773a', 0.75), 0, 0.115, 0, g, 1, 0.72, 1); for (let i = 0; i < 9; i++) { const a = i * 2.4, e = 0.35 + (i / 9) * 0.9; ball(0.015, vinyl('#3d3a7a', 0.4), Math.cos(a) * Math.sin(e) * 0.113, 0.115 + Math.cos(e) * 0.083, Math.sin(a) * Math.sin(e) * 0.113, g); } return g; }, his = muffin(walter.hold.l), late = muffin(guest.hold.r);
-  const note = group(0, 0.06, 0.06, F.her.hold.l); box(0.28, 0.36, 0.04, vinyl('#3f8f68', 0.6), 0, 0.12, 0, note, 0.015); card(0.2, 0.09, (x, w, h) => { x.fillStyle = '#fff6e6'; x.fillRect(0, 0, w, h); x.fillStyle = '#1f3a2c'; x.font = `${h * 0.8}px Hand`; x.textAlign = 'center'; x.fillText('Next door', w / 2, h * 0.74, w * 0.9); }, 0, 0.16, 0.022, note, { px: 1600 });
-  const pen = group(0, 0.09, 0.05, F.her.hold.r); pill(0.013, 0.20, vinyl('#e9a13b', 0.4), 0, 0, 0, pen); rod(0.013, 0.002, 0.04, '#2a1c18', 0, -0.13, 0, pen);
+  const tumbler = F.her.take('r', group(), 'wall', { r: 0.066, up: 0.09 }); lathe([[0.062, 0], [0.066, 0.09], [0.078, 0.19]], new THREE.MeshPhysicalMaterial({ color: '#d8f2f4', roughness: 0.08, transparent: true, opacity: 0.42, side: THREE.DoubleSide }), 0, 0, 0, tumbler).castShadow = false;
+  const muffin = (parent, side) => { const g = parent.take(side, group(), 'under'); lathe([[0.002, 0], [0.07, 0.002], [0.095, 0.11]], vinyl('#e7dcc6', 0.8), 0, 0, 0, g); ball(0.115, vinyl('#b9773a', 0.75), 0, 0.115, 0, g, 1, 0.72, 1); for (let i = 0; i < 9; i++) { const a = i * 2.4, e = 0.35 + (i / 9) * 0.9; ball(0.015, vinyl('#3d3a7a', 0.4), Math.cos(a) * Math.sin(e) * 0.113, 0.115 + Math.cos(e) * 0.083, Math.sin(a) * Math.sin(e) * 0.113, g); } return g; }, his = muffin(walter, 'l'), late = muffin(guest, 'r');
+  const note = F.her.take('l', notebook('Next door', '#3f8f68', '#1f3a2c'), 'edge', BOOK);
+  const pen = F.her.take('r', group(), 'side', { r: 0.014, up: 0 }); pill(0.013, 0.20, vinyl('#e9a13b', 0.4), 0, 0.03, 0, pen); rod(0.013, 0.002, 0.04, '#2a1c18', 0, -0.10, 0, pen);
   const home = (t) => { F.her.root.visible = true; F.dol.root.visible = guest.root.visible = tumbler.visible = note.visible = pen.visible = F.spoon.visible = false; F.glass.visible = true; F.pot.userData.sway(t); F.pic.rotation.z = 0; F.her.root.position.set(-1.02, 0, 0.12); F.her.root.position.y = 0; F.dol.root.position.set(0.80, 0, 0.18); };
   const toWall = (q, near) => [[mix(-2.5, -2.5 + near, ease(q, 0, 2.6)), 1.62, -0.05], [0, 1.60, -0.36], 36];
   const door = () => { D.dol.root.visible = false; D.hinge.rotation.y = -1.75; D.her.root.visible = walter.root.visible = true; D.muffin.visible = true; his.visible = false; walter.root.position.set(0.05, 0, -0.55); walter.root.position.y = 0; D.her.root.position.set(-0.62, 0, 1.15); };
