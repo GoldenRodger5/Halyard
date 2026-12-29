@@ -54,6 +54,14 @@ body:has(.cr:not(.beside)) { background: none }
   .say { font-size: clamp(27px, 3.15vw, 46px); line-height: 1.26; font-weight: 500; letter-spacing: -.025em; text-wrap: pretty }
   .blank { font-weight: 700; border-bottom: 3px solid var(--pick); line-height: 1.1; cursor: pointer }
   .blank:hover, .blank:focus-visible { color: var(--pick) }
+  .blank.heard { background: color-mix(in srgb, var(--pick) 16%, transparent); border-radius: 6px 6px 0 0; animation: caught .9s ease-out; box-decoration-break: clone; -webkit-box-decoration-break: clone }
+  @keyframes caught { from { background: color-mix(in srgb, var(--pick) 60%, transparent) } }
+  @media (prefers-reduced-motion: reduce) { .blank.heard { animation: none } }
+  .heardline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: -8px }
+  .heardline > .hint:first-child { flex: 1 1 260px }
+  .heardline .hint .lnk { margin-inline-start: 4px }
+  .only { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: 15px; cursor: pointer }
+  .only input { width: 20px; height: 20px; accent-color: var(--pick) }
   .words { border: 1.5px solid var(--ink); border-radius: 14px; padding: 16px 18px 10px }
   .words:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pick) 25%, transparent) }
   .words textarea { width: 100%; border: 0; background: none; resize: none; outline: 0; font-size: 19px; line-height: 1.45; min-height: 60px; max-height: 50dvh; field-sizing: content; display: block; padding: 0 }

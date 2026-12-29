@@ -1,7 +1,8 @@
 /** Reading and writing what was asked for, each version made of it, and what was saved. */
 import 'server-only';
 import { one, query } from '../db';
-import { draftSchema, filesOf, narration, savedBody, toRequest, type Draft, type MakerRequest, type Narration, type Piece, type Saved, type SavedBody, type SavedKind, type Version } from './contract';
+import { draftSchema, filesOf, narration, onlyWords, savedBody, toRequest, type Draft, type MakerRequest, type Narration, type Piece, type Saved, type SavedBody, type SavedKind, type Version } from './contract';
+import { namedApp } from './hear';
 import { kindOf } from './catalog';
 import type { Took } from './timing';
 
@@ -66,6 +67,7 @@ async function add(pieceId: string, draft: Draft, extra: Partial<MakerRequest>):
 export async function newPiece(input: unknown, chatId: string | null = null): Promise<{ id: string } | { problem: string }> {
   const d = draftSchema.safeParse(input);
   if (!d.success) return { problem: d.error.issues[0]!.message };
+  if (d.data.only) d.data = onlyWords(d.data);
   if (d.data.kind === 'other' && !d.data.kindWords) return { problem: 'Say what kind of post it is.' };
   if (d.data.see === 'look' && !d.data.look && !d.data.lookWords && !d.data.lookFiles.length) return { problem: 'Describe the style you want to see first.' };
   if (d.data.voice === 'mine' && !d.data.voiceFile) return { problem: 'Add your recording, or pick another voice.' };
@@ -81,7 +83,9 @@ export async function nextVersion(pieceId: string, change: { changes?: string; r
   if (!last) return { problem: 'That one is gone.' };
   if (['waiting', 'sending', 'working'].includes(last.state)) return { problem: 'It is still being made. Stop it first, or wait for it.' };
   const redo = change.redo?.filter((n) => Number.isInteger(n) && n > 0 && n < 60) ?? [];
-  const d = draftSchema.safeParse({ ...last.request.draft, ...(change.voice ?? {}), ...(change.scenes ? { scenes: change.scenes } : {}), see: change.see ?? 'final' });
+  // "Make it for PlantRant" changes the app itself, so the right kit comes along.
+  const app = /\bfor\b/i.test(change.changes ?? '') ? namedApp(change.changes!) : undefined;
+  const d = draftSchema.safeParse({ ...last.request.draft, ...(app ? { app } : {}), ...(change.voice ?? {}), ...(change.scenes ? { scenes: change.scenes } : {}), see: change.see ?? 'final' });
   if (!d.success) return { problem: d.error.issues[0]!.message };
   if (d.data.voice === 'mine' && !d.data.voiceFile) return { problem: 'Add your recording first.' };
   const told = change.voice ? narration(d.data) ?? 'Narration: pick whichever voice fits best.' : null;

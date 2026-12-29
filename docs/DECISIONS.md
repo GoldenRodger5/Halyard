@@ -14825,3 +14825,9 @@ Isaac approved the dragon's new direction, asked for the other shots the same wa
 The pages are separate from `catalog.json` because the site shows the catalog to a person choosing, while the pages are read by whoever makes the film, one at a time. Rejected: one long guide, which nobody reads to the end, and quoting numbers from marketing blogs as facts; where no real study was found the page says so.
 
 Two free tools were tried here before being recommended: BiRefNet for cutting things out of photographs and HyperFrames for ready charts, maps and moving type. Image-to-3D and image-to-film models stay on the list to try, since this machine has no graphics chip.
+
+## §668 — The words on Make lead, and the app is never remembered
+
+Isaac's first real film was typed as a PlantRant idea and came out for RecipeFix, because the sentence above the box still held the app from last time and nothing said so. Now the sentence follows the description while it is typed: app, length, places, kind, look, voice and first stop (`hear.ts`). A pick by hand stays, and when the words disagree with it the page says so and offers the words. "Use only my description" sends the words alone. The app is no longer remembered, and Create asks for it when neither the words nor a tap has said. Whatever still differs is said to the maker in the request, and "make it for PlantRant" in a change swaps the app and its kit.
+
+The catching is plain patterns in the browser, not a model: it is instant, free, and works before Chat has a key. It only acts on what is plainly said, and an app known only from its subject is marked as a guess. Rejected: guessing silently, and asking a question on every request.
