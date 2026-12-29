@@ -27,5 +27,7 @@ What we learned doing it (the leaf dragon, December 2026):
 - A tube with scales on it is not an animal. Give every muscle its own lump, melt them together, then lay the skin over (`packages/marketing/scene3d/sculpt.py`). Muscles swell when they pull.
 - Real things beat painted ones: scanned leaves and photographed bark (Poly Haven and ambientCG, CC0) made more difference than any setting.
 - A knitted jumper is made of stitches. Hundreds of small true pieces read as handmade, noise on a ball does not.
+- Look at full size before the long render. The clouds passed on the small sheet and were smooth clay at full size; loose fibres on top made them cotton, for ten more seconds a picture.
+- The last picture is the one people keep. Turn the subject so its best side meets the light, and hold it.
 - Few features on a face, moved a lot. Bead eyes, brows and a mouth beat modelled lips and eyelids.
 - Take the haze down before you think it is right, or it washes out.

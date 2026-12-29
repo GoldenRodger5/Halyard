@@ -183,6 +183,34 @@ def cloud(seed, voxel=0.036):
     return done
 
 
+def lint(me, seed, n=48000):
+    """Loose fibres all over a heap, lying mostly flat and curling up at the ends: what makes it cotton and not clay."""
+    rng, k = np.random.default_rng(seed), 6
+    tri = np.array([p.vertices[:3] for p in me.polygons])
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get('co', co)
+    a, b, c = (co.reshape(-1, 3)[tri[:, i]] for i in range(3))
+    nor = np.cross(b - a, c - a)
+    area = np.linalg.norm(nor, axis=1)
+    pick = rng.choice(len(tri), n, p=area / area.sum())
+    nor = nor[pick] / area[pick, None]
+    u, v = rng.random((2, n, 1))
+    at = a[pick] + (b - a)[pick] * u * 0.9 + (c - a)[pick] * v * 0.9
+    side = np.cross(nor, rng.normal(size=(n, 3)))
+    side /= np.linalg.norm(side, axis=1, keepdims=True)
+    turn = np.cross(nor, side)
+    long, curl, lift = rng.uniform(0.04, 0.17, (n, 1)), rng.normal(0, 1.9, (n, 1)), rng.uniform(0.05, 0.72, (n, 1)) ** 2
+    pts = np.empty((n, k, 3))
+    for i in range(k):
+        w = i / (k - 1)
+        pts[:, i] = at + long * (side * w * np.cos(curl * w) + turn * w * np.sin(curl * w) + nor * (lift * np.sin(w * 2.6) + 0.02))
+    h = bpy.data.hair_curves.new('lint')
+    h.add_curves([k] * n)
+    h.position_data.foreach_set('vector', pts.ravel().astype(np.float32))
+    h.attributes.new('radius', 'FLOAT', 'POINT').data.foreach_set('value', np.tile(np.linspace(0.0018, 0.0008, k), n).astype(np.float32))
+    return h
+
+
 def sky(air):
     """Above the clouds: heaps of cotton to the horizon, a real mountain range in plaster and stone, a paper sun."""
     A, rng = air.on, np.random.default_rng(5)
@@ -192,10 +220,15 @@ def sky(air):
     for me in kinds:
         me.materials.clear()
         me.materials.append(cotton)
+    fuzz = [lint(me, 40 + i) for i, me in enumerate(kinds)]
+    for h in fuzz:
+        h.materials.append(cotton)
 
     def put(x, y, z, k, tall=1.0):
-        o = link(bpy.data.objects.new('cotton', kinds[rng.integers(4)]), g)
-        o.location, o.scale, o.rotation_euler = (x, y, z), (k, k, k * tall), (0, 0, rng.uniform(0, math.tau))
+        i, spin = rng.integers(4), rng.uniform(0, math.tau)
+        for data in (kinds[i], fuzz[i]) if y > -80 else (kinds[i],):
+            o = link(bpy.data.objects.new('cotton', data), g)
+            o.location, o.scale, o.rotation_euler = (x, y, z), (k, k, k * tall), (0, 0, spin)
     for y in np.arange(22, -110, -3.4):  # a floor of cloud, thicker heaps further out, a valley where they fly
         far = max(0.0, -y / 110)
         for x in np.arange(-16 - 60 * far, 17 + 60 * far, 3.4 + 5 * far):
@@ -234,6 +267,8 @@ def sky(air):
     # Tufts torn loose where they break through, and dragged after them
     k = 26
     tufts = [link(bpy.data.objects.new('tuft', kinds[i % 4]), g) for i in range(k)]
+    for i, o in enumerate(tufts):
+        link(bpy.data.objects.new('tuft fuzz', fuzz[i % 4]), o)
     a0 = rng.uniform(0, math.tau, (k, 3))
     r0, s0, lag = rng.uniform(0.6, 3.6, k), rng.uniform(0.10, 0.42, k), rng.uniform(0, 1, k)
 
