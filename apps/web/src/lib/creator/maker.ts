@@ -3,7 +3,7 @@
  *
  * A finished request is one row. `sendNext` hands the oldest one to the owner's Claude scheduled task through its
  * API trigger; the session that starts gets only that version's id and a one-job token, and does the rest through
- * /api/creator/jobs/[id]. There is no worker in between: every page view and every report moves the line on.
+ * /api/creator/jobs/[id]. There is no worker in between: every page view, every report and a timer every ten minutes move the line on.
  */
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
@@ -66,7 +66,7 @@ async function fire(id: string, maker: { url: string; sealed_token: Buffer }, jo
     const after = Number(res.headers.get('retry-after'));
     await query('update creator_maker set pause_until = now() + make_interval(secs => $1)', [Math.min(Math.max(after || 60, 30), 6 * 3600)]);
     await query(`update creator_versions set state = 'waiting', token_hash = null, problem = $2 where id = $1 and state = 'sending'`,
-      [id, res.status === 429 ? 'Claude is at its limit for now. Your place is kept. Open this page later and it starts.' : 'Claude is busy. Keep this page open, or come back, and it starts.']);
+      [id, res.status === 429 ? 'Claude is at its limit for now. Your place is kept and it starts by itself.' : 'Claude is busy. It starts by itself in a few minutes.']);
     return false;
   }
   await query(`update creator_versions set state = 'failed', token_hash = null, finished_at = now(), problem = $2 where id = $1 and state = 'sending'`,

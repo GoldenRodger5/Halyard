@@ -4,9 +4,11 @@ import {
   safeEqual,
   tokenExpiryState,
 } from '@halyard/core';
+import { sendNext } from '@/lib/creator/maker';
 import { query } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
+const CREATOR_SITE = 'https://socialmedia.isaacmineo.com';
 
 /**
  * Cron entrypoints. Vercel Cron calls these; the worker owns anything that
@@ -27,6 +29,7 @@ const TASKS = [
   'collect_app_store',
   'mark_stale_assets',
   'verify_flows',
+  'creator_line',
 ] as const;
 
 type Task = (typeof TASKS)[number];
@@ -81,6 +84,11 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ta
     // above look like a working one.
     console.error('cron_ran audit insert failed', { task, error: String(err) });
   });
+
+  // The social media site's line also moves with nobody looking: work held back by a limit starts by itself.
+  if (task === 'creator_line') {
+    return NextResponse.json({ task, sent: await sendNext(CREATOR_SITE) });
+  }
 
   // Token refresh needs the client credentials, which live here rather than in
   // the worker's environment, so it is the one cron that does real work inline.
