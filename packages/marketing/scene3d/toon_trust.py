@@ -20,11 +20,11 @@ def cues(real):
     on, off = [t for t, _ in LINES], [t + len(m) / 24 for t, _, m in say.lines]
     song(0, on[2] - 0.1, -1)
     song(on[3], on[4] - 0.3, -2)
-    at(on[8] - 0.28, 'pops', 1, until=on[8])              # up he comes
+    at(on[8] - 0.28, 'pops', 9, until=on[8])              # up he comes
     song(on[8], on[9] - 0.1)
     at(off[11] + 0.55, 'splash', -2, until=on[12])        # one drop
     song(on[12], on[14] - 0.2, -2)
-    at(off[14] + 0.02, 'gasp', -5, until=on[15])
+    at(off[14] + 0.02, 'one-gasp', 0, skip=0.2, until=on[15])
     at(on[16] - 0.45, 'splash', 4, until=on[16])          # into the sink
     at(off[17] + 0.05, 'pour', -1, until=on[18] - 0.05)   # and nobody turns the tap off
     song(on[21], on[23] - 0.1, -3)
