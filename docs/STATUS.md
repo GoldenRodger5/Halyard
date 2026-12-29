@@ -1,3 +1,7 @@
+## 2026-12-29 — Toy-cast films cheaper and faster
+
+`packages/marketing/toycast/CARD.md` is the whole 3D style on one page, `make.py` records, draws and checks with one command and does again only what changed, and voices take less than half the time (§673). Whole films are drawn on Isaac's Mac (`docs/DRAW_ON_THE_MAC.md`): 87 seconds, 2,087 pictures, in 381 seconds. First film made this way: "Stuck in the elevator", whose first story he found flat and whose second waits for his verdict. **Not yet done:** smoother voices for the whole series, and the full time of a new episode from an empty folder has not been clocked with all of it in place.
+
 ## 2026-12-29 — The chat answers again (staging)
 
 Every message in `/chat` ended in "The answer broke off". The API refuses the newer web search, which runs from code by default, together with one tool at a time, and sent back a 400. Search is now called directly (`allowed_callers: ['direct']`). The old request failed and the new one worked against the real API, for ideas and for a search.
