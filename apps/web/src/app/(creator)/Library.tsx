@@ -6,7 +6,7 @@ import { kindOf, lookOf, STARTERS } from '@/lib/creator/catalog';
 import { PLATFORM_NAMES, type Piece, type Platform, type Saved, type SavedKind } from '@/lib/creator/contract';
 import { forget, saveThing, tick } from './actions';
 import { expected, minutesLeft, sayMinutes, type Took } from '@/lib/creator/timing';
-import { AddFiles, appOf, Files, fileUrl, isMovie } from './parts';
+import { AddFiles, appOf, Files, freshUrl, isMovie } from './parts';
 
 type Tab = 'made' | SavedKind;
 const TABS: Array<[Tab, string, string]> = [
@@ -19,7 +19,7 @@ const stateOf = (p: Piece) => { const v = p.versions[0]!; return v.state === 'do
 const kindName = (p: Piece) => { const d = p.versions[0]!.request.draft; return d.kind === 'other' ? d.kindWords : kindOf(d.kind).name; };
 const lookName = (p: Piece) => { const r = p.versions[0]!.request; return r.look_card?.name ?? lookOf(r.draft.look)?.name ?? (r.draft.lookWords ? 'Your own words' : 'Open'); };
 function cover(p: Piece): string | null {
-  for (const v of p.versions) { const f = v.result?.files[0], pic = f?.cover ?? f?.slides[0] ?? [...v.pictures].reverse().find((x) => !isMovie(x)); if (pic) return fileUrl(v.id, pic); }
+  for (const v of p.versions) { const f = v.result?.files[0], pic = f?.cover ?? f?.slides[0] ?? [...v.pictures].reverse().find((x) => !isMovie(x)); if (pic) return freshUrl(v, pic); }
   return null;
 }
 const count = (all: string[]) => [...all.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]).map(([x]) => x);

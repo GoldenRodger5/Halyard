@@ -8,7 +8,7 @@ vi.mock('../db', () => { const query = async (sql: string, p: unknown[] = []) =>
 
 import { STARTERS } from './catalog';
 import { drawingUrl, filesIn, planSchema, planToDraft, splitFiles, withFiles } from './chatShapes';
-import { draftSchema, EMPTY_DRAFT, planSchema as makerPlan, resultSchema, toRequest, type Draft } from './contract';
+import { draftSchema, EMPTY_DRAFT, freshUrl, planSchema as makerPlan, resultSchema, toRequest, type Draft } from './contract';
 import { hear as listen, saidSeconds } from './hear';
 import { expected, minutesLeft, sayMinutes, type Took } from './timing';
 import { AT_ONCE, connectMaker, finish, handover, hear, jobFor, sendNext } from './maker';
@@ -140,6 +140,12 @@ describe.skipIf(!(await databaseAvailable()))('the making line', () => {
 
   it('takes a length from the words', () => {
     for (const [words, n] of [['Funny, about 20 seconds.', 20], ['make it 10-15 secodns, no, 10-15 seconds', 15], ['a 12s clip', 12], ['4 to 8 sec', 8], ['in 1 second', null], ['at 5 seconds the boss calls', null], ['half a minute', 30], ['the 1930s', null], ['three jars, 9 of them', null]] as const) expect(saidSeconds(words), words).toBe(n);
+  });
+
+  it('gives a picture that was drawn again a new address', () => {
+    const at = (s: string, state: 'working' | 'question') => freshUrl({ id: 'a', state, heardAt: `2026-12-29T16:${s}Z` }, 'pictures/scene-5.jpg');
+    expect(at('58:22', 'question')).not.toBe(at('44:00', 'question'));
+    expect(at('44:07', 'working')).toBe(at('44:00', 'working'));
   });
 
   it('hears what a description says, and nothing it does not', () => {

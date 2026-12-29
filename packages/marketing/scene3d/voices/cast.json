@@ -292,5 +292,14 @@
   "am_onyx",
   1.0,
   "smooth"
+ ],
+ "mug": [
+  "am_fenrir",
+  1.08
+ ],
+ "teabag": [
+  "bf_alice",
+  0.92,
+  "smooth"
  ]
 }
