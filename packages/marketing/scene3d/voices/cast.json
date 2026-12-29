@@ -311,5 +311,20 @@
   "bf_alice",
   0.92,
   "smooth"
+ ],
+ "denise": [
+  "af_aoede",
+  0.98,
+  "story"
+ ],
+ "teddy": [
+  "am_puck",
+  1.03,
+  "tired"
+ ],
+ "ray": [
+  "am_michael",
+  0.9,
+  "tired"
  ]
 }

@@ -24,6 +24,6 @@
 - A board that shows words where it could show the thing.
 - Captions on top of a face. Rant: on the chest. Board: between the board and the head.
 
-**With our tools.** Rant: `flat/stick_rant.js`. Board: `flat/stick_presenter.js`. Opened with `film.html?stick&NAME&NAME.timing.js`. The quickest of all looks: a minute is drawn in a few minutes.
+**With our tools.** Rant: `flat/stick_rant.js`. Board: `flat/stick_presenter.js`. A whole film with a story, three voices, sound and a card to save: `flat/egg_order.js` with `flat/egg_order.sound.py`. Opened with `film.html?stick&NAME&NAME.timing.js`. The quickest of all looks: a minute is drawn in a few minutes.
 
 **Read more.** [Stick figure](https://en.wikipedia.org/wiki/Stick_figure) · [Whiteboard animation](https://en.wikipedia.org/wiki/Whiteboard_animation)

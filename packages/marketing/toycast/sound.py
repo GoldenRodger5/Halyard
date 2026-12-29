@@ -25,8 +25,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REAL = os.path.join(HERE, '..', 'scene3d', 'real', 'fx')
 SR = 48000
 name, voices, out = sys.argv[1:4]
+tail = sys.argv[4] if len(sys.argv) > 4 else '2.4'  # seconds after the last word
 os.makedirs(out, exist_ok=True)
-subprocess.run([sys.executable, os.path.join(HERE, '..', 'flat', 'timing.py'), '../toycast/' + name, voices, '--tail', '2.4'], check=True)
+subprocess.run([sys.executable, os.path.join(HERE, '..', 'flat', 'timing.py'), '../toycast/' + name, voices, '--tail', tail], check=True)
 made = os.path.join(HERE, name + '.timing.js')
 timing = json.loads(open(made).read().split('=', 1)[1].rstrip().rstrip(';'))
 os.remove(made)
@@ -53,8 +54,9 @@ def put(t, x, db=0.0):
 
 def real(which):
     x, sr = sf.read(os.path.join(REAL, which + '.wav'))
-    assert sr == SR, (which, sr)
     x = x if x.ndim == 1 else x.mean(1)
+    if sr != SR:
+        x = np.interp(np.arange(int(len(x) * SR / sr)) * sr / SR, np.arange(len(x)), x)
     return x / np.abs(x).max() * 0.5
 
 
