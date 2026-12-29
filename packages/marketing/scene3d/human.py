@@ -15,6 +15,8 @@ import sys
 
 import soundfile as sf
 import torch
+from huggingface_hub import snapshot_download
+from huggingface_hub.errors import LocalEntryNotFoundError
 from qwen_tts import Qwen3TTSModel
 
 torch.set_num_threads(os.cpu_count() or 4)
@@ -23,7 +25,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def load(kind):
-    return Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-' + kind, device_map='cpu', dtype=torch.bfloat16, attn_implementation='sdpa')
+    name = 'Qwen/Qwen3-TTS-12Hz-1.7B-' + kind
+    try:  # what is here already, without asking a server that answers 429 on a busy day
+        at = snapshot_download(name, local_files_only=True)
+    except LocalEntryNotFoundError:
+        at = snapshot_download(name, max_workers=2)
+    return Qwen3TTSModel.from_pretrained(at, device_map='cpu', dtype=torch.bfloat16, attn_implementation='sdpa')
 
 
 class Human:
