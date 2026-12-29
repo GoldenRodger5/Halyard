@@ -15,7 +15,7 @@
  {"who": "pip", "say": "Ingredients. Egg whites?!", "heat": 0.9, "wpm": 160, "db": 2.0, "gap": 0.35},
  {"who": "pip", "say": "You're an egg!", "heat": 1.05, "wpm": 180, "db": 4.0, "gap": 0.3},
  {"who": "sub", "say": "I'm mostly an egg.", "heat": 0.5, "wpm": 140, "db": -1.0, "gap": 0.4},
- {"who": "pip", "say": "She's allergic to you too! Stop the pan!", "heat": 1.05, "wpm": 200, "db": 4.0, "gap": 0.15},
+ {"who": "pip", "say": "She's allergic to you too! Stop the fork!", "heat": 1.05, "wpm": 200, "db": 4.0, "gap": 0.15},
  {"who": "milk", "say": "Most egg substitute is real egg white. Always read the label.", "heat": 0.5, "wpm": 155, "db": 1.0, "gap": 0.5},
  {"who": "sub", "say": "Nobody ever reads the back.", "heat": 0.45, "wpm": 130, "db": -2.0, "gap": 0.6},
  {"who": "pip", "say": "Clean pan! Somebody get Applesauce!", "heat": 1.0, "wpm": 190, "db": 3.0, "gap": 0.4},
