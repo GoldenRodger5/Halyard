@@ -1,0 +1,21 @@
+{
+ "id": "food-tells-you-off",
+ "name": "The food tells you off",
+ "kind": "tip",
+ "look": "talking-food",
+ "platforms": [
+  "tiktok",
+  "instagram",
+  "youtube"
+ ],
+ "seconds": 30,
+ "words": "{foods} each stand where the mistake happens and tell the viewer off in the first person, then give one tip that is true and has a source, then enjoy being right. One picture for each.",
+ "blanks": [
+  {
+   "id": "foods",
+   "ask": "Which three or four foods?",
+   "example": "an onion on the board, bread in the fridge, a tomato in the fridge, rice in the pot"
+  }
+ ],
+ "why": "Useful and rude is what people save and send."
+}

@@ -14825,3 +14825,11 @@ Isaac approved the dragon's new direction, asked for the other shots the same wa
 The pages are separate from `catalog.json` because the site shows the catalog to a person choosing, while the pages are read by whoever makes the film, one at a time. Rejected: one long guide, which nobody reads to the end, and quoting numbers from marketing blogs as facts; where no real study was found the page says so.
 
 Two free tools were tried here before being recommended: BiRefNet for cutting things out of photographs and HyperFrames for ready charts, maps and moving type. Image-to-3D and image-to-film models stay on the list to try, since this machine has no graphics chip.
+
+## §668 — Films that somebody tells, and a small 3D studio that runs in the browser
+
+Isaac sent six TikToks (narrated toy stories, a stick-figure rant, a stick presenter with a board, a blocky two-host explainer, talking food) and asked that Halyard be able to make those kinds. They were read frame by frame for how they are built, and what was learned went into the skill: `instructions/told.md` for the five script forms, five looks with a page each, six saved prompts, and the same choices on the site. Nothing of theirs is reused: no line, face, voice or sound.
+
+The round and folded people are drawn with three.js in a headless browser (`packages/marketing/toycast/`), not Blender. A picture takes about a second without a graphics chip instead of 25 to 43, and this kind needs a new picture for every phrase, so being able to look again quickly matters more than perfect light. Rejected: Blender for the same look, because one minute would take most of a day; and filming the original videos' look with a paid model, which nobody has approved. Photographic talking food is therefore marked as out of reach for free, with a drawn relative on the shelf.
+
+Only `toy-cast` has a whole film behind it. The other four are marked `new` until one is made and judged.

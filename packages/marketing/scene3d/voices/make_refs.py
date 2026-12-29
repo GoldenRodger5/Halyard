@@ -6,7 +6,7 @@ cast.json names a Kokoro voice and a pitch for each. A lively sample matters:
 Chatterbox copies the mood of the sample as well as the voice. Someone who is
 never worked up gets "tired" as a third entry, and a pitch of 1.0: a shifted
 sample of an angry man, asked to be weary, sounds wrong to everybody. "smooth"
-is for the ones who lean in.
+is for the ones who lean in, "story" for a narrator telling a friend what happened.
 """
 import json
 import os
@@ -27,7 +27,10 @@ TIRED = ["{range 1.1, pace 0.9}I was there. [0.4] You weren't there. You don't k
 SMOOTH = ["{range 1.3, pace 0.92}You're leaving. [0.3] *Already*? No, no. That's fine. I'm not upset.",
           "{range 1.3, pace 0.92}I never asked you to *stay*. I only said, it smells like me in here now.",
           "{range 1.3, pace 0.95}Look at me. [0.3] You *missed* me. Of course you did. Everybody does."]
-MOOD = {'tired': (0.95, TIRED), 'smooth': (0.98, SMOOTH)}
+STORY = ["{range 1.45, pace 1.1}So I'm standing in the kitchen, right? [0.2] And he looks at me, and he goes, [0.2] oh, I thought you *knew*.",
+         "{range 1.45, pace 1.1}And I'm like, [0.2] knew *what*? [0.3] And nobody says anything. [0.3] Nobody.",
+         "{range 1.35, pace 1.05}Anyway. [0.3] That was *Tuesday*. By Friday, the whole building had heard about it."]
+MOOD = {'story': (1.0, STORY), 'tired': (0.95, TIRED), 'smooth': (0.98, SMOOTH)}
 
 model, bank, *names = sys.argv[1:]
 cast = json.load(open(os.path.join(HERE, 'cast.json')))

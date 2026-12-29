@@ -1,0 +1,80 @@
+"""When every word is said, and everything that is heard, for a toy-cast story.
+
+    ../scene3d/.venv/bin/python sound.py thin_walls VOICE_DIR OUT_DIR
+
+Reads NAME.lines.json and the recordings perform.py made. Writes OUT_DIR/T.json for shoot.mjs and
+OUT_DIR/mix.wav. Beside what perform.py reads, a line may have
+
+    "gap"      silence before it, in seconds
+    "through"  "wall": heard from the next room
+    "room"     a recording from scene3d/real/fx that hums under this line, very low
+    "fx"       [{"name": "clap", "word": 6, "plus": 0.4, "db": -4}]: a recording from scene3d/real/fx,
+               `plus` seconds after that word starts (no word: after the line starts). The film finds the times in T.fx
+"""
+import json
+import os
+import subprocess
+import sys
+
+import numpy as np
+import soundfile as sf
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REAL = os.path.join(HERE, '..', 'scene3d', 'real', 'fx')
+SR = 48000
+name, voices, out = sys.argv[1:4]
+os.makedirs(out, exist_ok=True)
+subprocess.run([sys.executable, os.path.join(HERE, '..', 'flat', 'timing.py'), '../toycast/' + name, voices, '--tail', '2.4'], check=True)
+made = os.path.join(HERE, name + '.timing.js')
+timing = json.loads(open(made).read().split('=', 1)[1].rstrip().rstrip(';'))
+os.remove(made)
+lines, T = json.load(open(os.path.join(HERE, name + '.lines.json'))), timing['end']
+mix, fx = np.zeros(int(T * SR)), {}
+
+
+def put(t, x, db=0.0):
+    k = max(0, int(t * SR))
+    n = min(len(x), len(mix) - k)
+    if n > 0:
+        mix[k:k + n] += x[:n] * 10 ** (db / 20)
+
+
+def real(which):
+    x, sr = sf.read(os.path.join(REAL, which + '.wav'))
+    assert sr == SR, (which, sr)
+    x = x if x.ndim == 1 else x.mean(1)
+    return x / np.abs(x).max() * 0.5
+
+
+def next_room(x):
+    """Plaster takes the top off, and the empty kitchen gives a little back."""
+    x = np.r_[x, np.zeros(SR // 2)]
+    f = np.fft.rfftfreq(len(x), 1 / SR) + 1e-3
+    y = np.fft.irfft(np.fft.rfft(x) / np.sqrt((1 + (f / 1500) ** 6) * (1 + (170 / f) ** 4)), len(x))
+    for d, g in ((0.019, 0.42), (0.037, 0.30), (0.061, 0.20), (0.093, 0.12), (0.131, 0.07)):
+        k = int(d * SR)
+        y[k:] += g * y[:-k]
+    return y
+
+
+for i, (n, l) in enumerate(zip(lines, timing['lines'])):
+    x, _ = sf.read(os.path.join(voices, f'{i:02d}.wav'))
+    if n.get('through') == 'wall':
+        x = next_room(x)
+    loud = np.abs(x) > 0.02
+    put(l['at'], x * 0.115 / (np.sqrt((x[loud] ** 2).mean()) + 1e-9), n.get('db', 0))
+    for f in n.get('fx', []):
+        t = (l['words'][f['word']]['at'] if 'word' in f else l['at']) + f.get('plus', 0)
+        put(t, real(f['name']), f.get('db', 0))
+        fx.setdefault(f['name'], []).append(round(t, 3))
+    if n.get('room'):
+        a, b = max(0, l['at'] - n.get('gap', 0)), (timing['lines'][i + 1]['at'] if i + 1 < len(lines) else T)
+        bed = np.tile(real(n['room']), 40)[int(a * SR) % SR:][:int((b - a) * SR)]
+        ramp = min(len(bed) // 2, SR // 25)
+        bed[:ramp] *= np.linspace(0, 1, ramp)
+        bed[-ramp:] *= np.linspace(1, 0, ramp)
+        put(a, bed, -34)
+sf.write(os.path.join(out, 'raw.wav'), np.clip(mix, -1, 1), SR)
+subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', os.path.join(out, 'raw.wav'), '-af', 'acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120,loudnorm=I=-14:TP=-1.5:LRA=9', '-ar', str(SR), '-ac', '2', os.path.join(out, 'mix.wav')], check=True)
+json.dump(dict(T=T, lines=timing['lines'], fx=fx), open(os.path.join(out, 'T.json'), 'w'))
+print(f'{T:.1f} s, sounds: ' + ', '.join(f'{k} {v}' for k, v in fx.items()))

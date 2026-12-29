@@ -1,0 +1,26 @@
+{
+ "id": "every-one-explained",
+ "name": "Every one of them, in a minute",
+ "kind": "explainer",
+ "look": "stick-figures",
+ "platforms": [
+  "tiktok",
+  "instagram",
+  "youtube"
+ ],
+ "seconds": 60,
+ "words": "A small presenter explains every {things} in one minute. First the rule behind them: {rule}. Then each one, a new drawing for every phrase. At the end one hard case is solved with the rule, and a card shows them all to save.",
+ "blanks": [
+  {
+   "id": "things",
+   "ask": "Every what?",
+   "example": "way to order an egg"
+  },
+  {
+   "id": "rule",
+   "ask": "What is the rule behind them?",
+   "example": "two questions: was it flipped, and how runny is the yolk"
+  }
+ ],
+ "why": "A complete list is worth saving, and the rule makes people feel clever."
+}

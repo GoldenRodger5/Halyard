@@ -292,5 +292,15 @@
   "am_onyx",
   1.0,
   "smooth"
+ ],
+ "narr_toycast": [
+  "af_bella",
+  1.0,
+  "story"
+ ],
+ "dolores": [
+  "af_kore",
+  0.9,
+  "tired"
  ]
 }
