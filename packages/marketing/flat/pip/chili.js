@@ -118,7 +118,7 @@ const LIST = [
   }],
   ['nohoney', () => L(16) - 0.08, function noHoney(t, q) {
     const l = L(16), m = part(16); camera(1.14 + 0.05 * q, 540, 860, () => { LOOK.set('silk', t); actor('milk', t, [[l - 0.3, { ...MILK }], [l, { rot: -0.05, lid: 0.5, rh: [1.4, 0.4], rg: 'open' }], [m(0.5), { rot: 0.04, br: 0.7 }]]); });
-    note(['Penn State, 2019:', 'skim = whole'], t, m(0.45), 540, 270);
+    note(['Penn State, 2019:', 'skim = whole'], t, m(0.45), 540, 300);
   }],
   ['glug', () => over(16) + 0.06, function glug(t, q, s) { // the best two seconds of Pip's life
     const k = clamp((t - s - 0.25) / 0.9);

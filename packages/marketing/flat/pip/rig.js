@@ -153,11 +153,21 @@ function words(t) {
   const c = T.caps.find(([a, b]) => t >= a && t < b), left = c && CUT.some((k) => k <= t && k > c[0] + 0.25 && k > c[1] - 0.42); // said, and the picture has moved on
   if (c && !left) LOOK.words(c[2], t - c[0], t);
 }
+/**
+ * TikTok's safe area, measured on the owner's iPhone (Dec 24, 2026). The app crops 56 px off each side and covers the
+ * top 225 px (search bar), the right side past x 908 from y 1015 down (buttons), and everything under y 1560 (name, caption).
+ * So every shot is drawn a little smaller and lower, and the words sit between x 90 and 890.
+ */
+const SAFE = { k: 0.94, dy: 92 };
+const fill = G.fillRect.bind(G);
+G.fillRect = (x, y, w, h) => (x <= 0 && y <= 0 && x + w >= W && y + h >= H ? fill(x - 300, y - 300, w + 600, h + 600) : fill(x, y, w, h)); // a full wall still reaches the edges
 function frame(t) {
   const u = Math.floor(t * LOOK.rate + 1e-6) / LOOK.rate, i = CUT.findLastIndex((c) => t >= c - 1e-6), end = CUT[i + 1] ?? END;
   G.setTransform(1, 0, 0, 1, 0, 0); G.globalAlpha = 1; G.clearRect(0, 0, W, H);
+  G.save(); G.setTransform(SAFE.k, 0, 0, SAFE.k, (W * (1 - SAFE.k)) / 2, SAFE.dy);
   LOOK.before?.(t);
   SHOTS[i](Math.max(u, CUT[i]), (t - CUT[i]) / (end - CUT[i]));
   LOOK.after?.(t);
+  G.restore();
   words(t);
 }
