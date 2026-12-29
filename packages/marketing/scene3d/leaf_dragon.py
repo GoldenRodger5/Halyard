@@ -224,6 +224,23 @@ def lint(me, seed, n=130000, fat=1.4, far=1.0):
     return h
 
 
+def wisp(seed, n=15000):
+    """A pinch of cotton pulled off by the wind: only fibres, thick in the middle and nothing at the edge. A lump with fuzz looks like a shell."""
+    rng, k = np.random.default_rng(seed), 6
+    at = rng.normal(0, 1, (n, 3)) * (0.42, 0.17, 0.13)
+    at[:, 2] += 0.22 * np.sin(at[:, 0] * 3 + seed)
+    way = unit(np.stack([np.ones(n), 0.7 * np.cos(at[:, 0] * 4 + seed), 0.7 * np.cos(at[:, 0] * 3 + seed)], 1) + rng.normal(0, 0.45, (n, 3)))
+    side = unit(np.cross(way, rng.normal(size=(n, 3))))
+    long, curl = rng.uniform(0.15, 0.55, (n, 1)), rng.normal(0, 1.3, (n, 1))
+    w = np.linspace(-0.5, 0.5, k)[None, :, None]
+    pts = at[:, None] + long[:, None] * (way[:, None] * w + side[:, None] * curl[:, None] * w * w)
+    h = bpy.data.hair_curves.new('wisp')
+    h.add_curves([k] * n)
+    h.position_data.foreach_set('vector', pts.ravel().astype(np.float32))
+    h.attributes.new('radius', 'FLOAT', 'POINT').data.foreach_set('value', np.tile(0.0034 * (1 - (2 * w[0, :, 0]) ** 2) + 0.0004, n).astype(np.float32))
+    return h
+
+
 def sky(air):
     """Above the clouds: heaps of cotton to the horizon, a real mountain range in plaster and stone, a paper sun."""
     A, rng = air.on, np.random.default_rng(5)
@@ -236,13 +253,14 @@ def sky(air):
         me.materials.append(cotton)
     fuzz = [lint(me, 40 + i) for i, me in enumerate(kinds)]
     thin = [lint(me, 60 + i, 34000, 2.6) for i, me in enumerate(kinds)]  # far away a few thicker ones do the same work
-    loose = [lint(me, 80 + i, 60000, 5.0, 2.4) for i, me in enumerate(kinds)]  # small torn tufts: more fibre than lump
-    for h in fuzz + thin + loose:
+    loose = [wisp(80 + i) for i in range(4)]
+    fine = [lint(me, 90 + i, 420000, 0.42, 0.9) for i, me in enumerate(kinds)]  # beside the lens a fibre must be thinner still
+    for h in fuzz + thin + loose + fine:
         h.materials.append(cotton)
 
     def put(x, y, z, k, tall=1.0, tower=False):
         i, spin = rng.integers(4), rng.uniform(0, math.tau)
-        for data in (kinds[i], fuzz[i]) if y > -34 or tower else (kinds[i], thin[i]):
+        for data in (kinds[i], fine[i] if y > -4 and abs(x - 3) < 14 else fuzz[i] if y > -34 or tower else thin[i]):
             o = link(bpy.data.objects.new('cotton', data), g)
             o.location, o.scale, o.rotation_euler = (x, y, z), (k, k, k * tall), (0, 0, spin)
     for y in np.arange(22, -110, -3.4):  # a floor of cloud, thicker heaps further out, a valley where they fly
@@ -282,9 +300,7 @@ def sky(air):
     disc.visible_shadow = False
     # Tufts torn loose where they break through, and dragged after them
     k = 26
-    tufts = [link(bpy.data.objects.new('tuft', kinds[i % 4]), g) for i in range(k)]
-    for i, o in enumerate(tufts):
-        link(bpy.data.objects.new('tuft fuzz', loose[i % 4]), o)
+    tufts = [link(bpy.data.objects.new('tuft', loose[i % 4]), g) for i in range(k)]
     a0 = rng.uniform(0, math.tau, (k, 3))
     r0, s0, lag = rng.uniform(0.6, 3.6, k), rng.uniform(0.10, 0.42, k), rng.uniform(0, 1, k)
 
@@ -297,7 +313,7 @@ def sky(air):
                 continue
             up = 3.4 * (1 - math.exp(-1.7 * q)) - 0.9 * q * q
             o.location = (at[0] + r0[i] * math.cos(a0[i, 0]) * (1 + 0.6 * q), at[1] + 1.5 + r0[i] * math.sin(a0[i, 0]) * (1 + 0.6 * q) - 2.6 * (1 - math.exp(-q)), at[2] + up * (0.4 + 0.8 * lag[i]))
-            o.scale = (s0[i] * max(0.0, 1 - 0.32 * q),) * 3
+            o.scale = tuple(s0[i] * max(0.0, 1 - 0.32 * q) * np.array([2.0, 1.6, 1.6]))
             o.rotation_euler = tuple(a0[i] + q * np.array([1.2, 0.8, 1.5]))
     return g, tear
 
@@ -380,7 +396,8 @@ def shot_through(st, t):
     st.air.set((0.008, 0.020, 0.020), (0.035, 0.085, 0.080), (0.060, 0.120, 0.105), (0.78, 0.38, 0.10), (0.10, 1, 0.26), 8.0, 0.034, 0.96, 12)
     st.shine((-0.42, -0.62, -0.66), (0.3, 1, -0.25), (0.45, -0.85, -0.25), 6.0)
     st.sun.data.energy, st.fill.data.energy = 9.0, 0.8
-    st.bounce((2.4, max(y - 8.0, -17.0), 3.0), (x, y - 1.5, z + 0.5), 760)
+    under = track(t, (2.15, 0), (2.60, 1))  # the lamp slides in low as they pass over, or the belly is a black screen
+    st.bounce((lerp(2.4, 1.5, under), lerp(max(y - 8.0, -17.0), -13.0, under), lerp(3.0, 1.0, under)), (x, y - 1.5, z + 0.5), lerp(760, 420, under))
     shake = 0.05 * math.exp(-((t - 2.65) / 0.16) ** 2)  # the rush of it passing over
     return (0.25 + shake * math.sin(t * 90), -13.4, -0.55 + shake * math.cos(t * 77)), (x * 0.45, y, track(t, (0, 0.55), (2.2, 0.95), (3, 1.6))), 28, 6.0, max(3.0, y + 13.4 - 2.6)
 
