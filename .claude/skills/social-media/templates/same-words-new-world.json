@@ -1,0 +1,26 @@
+{
+ "id": "same-words-new-world",
+ "name": "Any subject, a look nobody has used",
+ "kind": "story",
+ "look": null,
+ "platforms": [
+  "tiktok",
+  "instagram",
+  "youtube"
+ ],
+ "seconds": 30,
+ "words": "{subject}, told as {material}. Show me the look first.",
+ "blanks": [
+  {
+   "id": "subject",
+   "ask": "What is it about?",
+   "example": "The last leaf on a tree refuses to let go"
+  },
+  {
+   "id": "material",
+   "ask": "Made of what?",
+   "example": "shadow puppets on wet paper, lit by one lantern"
+  }
+ ],
+ "why": "Starts from a material instead of a template."
+}

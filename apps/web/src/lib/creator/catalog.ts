@@ -11,12 +11,12 @@ export const MOODS: Record<Mood, string> = { funny: 'Funny', calm: 'Calm', drama
 
 const look = (id: string, name: string, made: Made, moods: Mood[], minutes: number, line: string, skill?: string, sample = false): Look => ({ id, name, made, moods, minutes, line, skill, sample });
 export const LOOKS: Look[] = [
-  look('quick', 'Quick cartoon', 'drawn', ['funny'], 10, 'Loose lines, fast jokes', 'quick-doodle', true),
+  look('quick', 'Quick cartoon', 'drawn', ['funny'], 30, 'Loose lines, fast jokes', 'quick-doodle', true),
   look('clay', 'Handmade clay', 'clay', ['funny', 'cozy'], 45, 'Thumbprints and all', 'clay', true),
   look('felt', 'Fuzzy felt', 'felt', ['cozy', 'calm'], 45, 'Stitched people in a wool world', 'felt', true),
-  look('bold', 'Bold cartoon', 'drawn', ['funny', 'dramatic'], 15, 'Thick shapes, big faces', 'bold-cartoon', true),
-  look('ink', '1930s ink', 'drawn', ['funny', 'strange'], 15, 'Rubber arms, film scratches', 'ink-1930s', true),
-  look('paper', 'Cut paper', 'paper', ['cozy', 'funny'], 15, 'Scissors, layers, real shadows', 'cut-paper', true),
+  look('bold', 'Bold cartoon', 'drawn', ['funny', 'dramatic'], 45, 'Thick shapes, big faces', 'bold-cartoon', true),
+  look('ink', '1930s ink', 'drawn', ['funny', 'strange'], 45, 'Rubber arms, film scratches', 'ink-1930s', true),
+  look('paper', 'Cut paper', 'paper', ['cozy', 'funny'], 45, 'Scissors, layers, real shadows', 'cut-paper', true),
   look('gloss', 'Glossy 3D', '3d', ['cozy', 'dramatic'], 240, 'Soft light, shiny things', 'glossy-3d', true),
   look('phone', 'App on a 3D phone', '3d', ['calm'], 20, 'Your real screens, slowly turning', 'phone-studio', true),
   look('demo', 'App demo', 'real', ['calm'], 30, 'One feature, shown properly', 'app-recording', true),
@@ -31,7 +31,7 @@ export const LOOKS: Look[] = [
   look('anime', 'Hand-drawn anime', 'drawn', ['dramatic', 'calm'], 60, 'Wind, clouds, one long look'),
   look('chalk', 'Chalkboard', 'drawn', ['calm', 'funny'], 25, 'Drawn and smudged in front of you'),
   look('pencil', 'Flipbook pencil', 'drawn', ['cozy', 'funny'], 25, 'A doodle in the corner of a page'),
-  look('shadow', 'Shadow puppets', 'paper', ['dramatic', 'calm'], 35, 'Black shapes, one lamp'),
+  look('shadow', 'Shadow puppets', 'paper', ['dramatic', 'calm'], 35, 'Black shapes, one lamp', 'shadow-puppets', true),
   look('popup', 'Pop-up book', 'paper', ['cozy', 'dramatic'], 60, 'Pages fold up into places'),
   look('collage', 'Magazine collage', 'paper', ['strange', 'funny'], 35, 'Old photos with new mouths'),
   look('embroidery', 'Embroidery', 'felt', ['calm', 'cozy'], 50, 'Drawn one stitch at a time'),

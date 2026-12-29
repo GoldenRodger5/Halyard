@@ -35,6 +35,8 @@ const NON_COLOUR = new Set([
   'inherit','auto','current','transparent','px','0','1','2','3','4','8',
   // `border-collapse` is a table model; `outline-offset-2` is a length.
   'collapse','separate','offset','offset-2','offset-4',
+  // The creator site's `shadow-puppets` is a look's id, not a class.
+  'puppets',
   /*
    * §393. `bg-` also prefixes a background's *size*, *position*, *repeat* and
    * *attachment*. `bg-cover` names how a picture fills its box, which is a

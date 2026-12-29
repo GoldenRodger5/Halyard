@@ -1,0 +1,19 @@
+{
+ "id": "comic",
+ "name": "A comic to send to one person",
+ "kind": "carousel",
+ "look": "quick-doodle",
+ "platforms": [
+  "instagram-carousel"
+ ],
+ "seconds": null,
+ "words": "Six drawings about {feeling}. The punchline alone on the last. Somebody should think of one friend and send it.",
+ "blanks": [
+  {
+   "id": "feeling",
+   "ask": "Which feeling do people hide?",
+   "example": "pretending you were not asleep when they phone"
+  }
+ ],
+ "why": "Sending beats liking."
+}

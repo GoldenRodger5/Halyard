@@ -14801,3 +14801,13 @@ The owner wanted one place to say what they want and get it: pick an app and a p
 **A send without an answer is not repeated.** The session may have started, and a second one would make the film twice. It waits, goes quiet, and the owner decides.
 
 **The page admits what does not work yet.** Approving a post on Posts does not send it while publishing only watches, so the page says that instead of implying it.
+
+## §665 — One skill for every post, and a shelf that is not a fence
+
+Isaac asked for the studio to become one skill that turns a plain sentence into a post for any app and platform, and said he did not want to be locked into our templates. So `social-media` is now the way in, and `video-studio`, `animated-series`, `app-brand`, `post-studio` and the rest are the workshops behind it. They were not merged into one long file: each is read only when its step comes, and the shared rules moved to short files (`instructions/`) that the site's chat loads too, so the site and an agent cannot drift apart.
+
+Looks and kinds are data (`catalog.json`) and only suggestions. A request can name a style in plain words; the skill writes a look card in the same shape as the shelf's, draws two test pictures and can stop there. Rejected: a longer fixed list of styles, because it is the same cage with more bars, and asking a paid model for styles by name, because that costs money and borrows other studios' names.
+
+One post is one folder of small files (`job.py`), so a session can stop with a question and a new one can go on. When a request names a famous film the result is an original made from its craft, and the plan says so first.
+
+The first look made this way is `miniature` (`scene3d/miniature.py`, sample `leaf_dragon.py`): stop motion with coloured air, real-looking materials and backlight, free, drawn on the processor.
