@@ -14864,4 +14864,6 @@ Tried on the first film's own request, on Opus: 22 seconds, in PlantRant's colou
 
 A drawn look is now a file that stands on `cartoon.js` and changes only what makes it different, with surfaces from `finish.js`. `riso.js` (print) is twenty lines; `chalk.js` was invented from one sentence by the same agent for roughly $1.10, stopping at pictures as asked. Every existing scene works in both.
 
+The conversation that hands the job over still costs something: inside the project it loads 115,000 tokens, about 90 cents on Opus. So a film from the website lands near $2.90, and half needs a start outside the project.
+
 Rejected: a cheaper model for the film, fewer looks at the pictures, and a one-hour cache in the agent, which costs as much as the one lapse it would prevent.
