@@ -2,7 +2,7 @@
 
 `/posts` shows every queued and published post for the four brands, with filters by app, platform and type, a verdict and note for each post, the comment to paste and pin, a guess at first-day views and how earlier guesses did. It is what `socialmedia.isaacmineo.com` opens. It reads the publishing ledger below. `docs/POST_REVIEW_ROOM.md` is the manual. Tested against a real Postgres and in a browser with invented posts only; not yet run on the real queue.
 
-**To release:** with the ledger, then apply migration `20261229050000`. Rollback: `docs/production/HALYARD_PUBLISHING_FORECASTS_ROLLBACK_20261229.sql`. Without the migration the page says it is not connected yet, and the worker's publishing check fails, so apply the migration before the worker is redeployed.
+**To release:** apply migration `20261229050000`, redeploy the worker, merge to `main`. Rollback: `docs/production/HALYARD_PUBLISHING_FORECASTS_ROLLBACK_20261229.sql`. Without the migration the page says it is not connected yet, and the worker's publishing check fails, so apply the migration before the worker is redeployed.
 
 ## 2026-12-29 — Publishing ledger for all four brands (staging, sending off)
 
