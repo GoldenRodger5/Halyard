@@ -20,7 +20,7 @@ Somebody says what they want in one sentence. You hand back something they would
 3. **Write `plan.json`**: `idea` (the sentence a stranger would repeat), `method`, `scenes` (`n`, `seconds`, `see`, `hear`, and later `picture`, a path such as `pictures/scene-2.jpg`), `time`, `cost`, `original` if it applies, `paid`. If `stop_after` is `plan`, ask and stop.
 4. **Words, then voices, then pictures.** Script, five readers, record, take the timing from the recording. Without speech: list the moments and their sounds.
 5. **Stills of every shot** into `pictures/` as soon as they exist. Beside the look's sample, name the weakest thing, fix it, again. If `stop_after` is `look`, ask and stop.
-6. **A rough of the whole film**, small. Fix the three worst things. If `stop_after` is `rough`, put it at `pictures/rough.mp4` (under 48 MB), ask and stop.
+6. **A rough of the whole film**, small. If anything in it is animated, review it as an animator, a lighting artist and a viewer (`instructions/review.md`), fix the three weakest things at the root, and keep the critique in `review.json`. If `stop_after` is `rough`, put it at `pictures/rough.mp4` (under 48 MB), ask and stop.
 7. **The final**, one file for each platform that needs its own, in `out/`. Cover, caption.
 8. **Check.** Write `result.json`, then `python3 $J finish DIR` and `python3 $J phone FILM pictures/phone.jpg --on tiktok`. Then somebody fresh (`instructions/checks.md`).
 9. **Hand it over** in three lines: what it is, what was checked and what was not, what you would try next.
@@ -55,6 +55,7 @@ First time on a machine: `packages/marketing/scene3d/setup.sh`, and `--acting` f
 | `answer.json` | the site | the choice they made |
 | `look.json` | you | the card of a look you invented |
 | `pictures/`, `out/`, `tmp/` | you | previews, finished files, scratch |
+| `review.json` | you, the site's notes box | the critique and every note of the owner, each with what was done about it |
 | `result.json` | you, then `finish` | `files` (`platform`, `path` or `slides` or `text`, `cover`, `caption`, `title`), `checks` (`name`, `result`, `says`), `not_checked`, `next` |
 
 A line in `words` or `changes` that starts with "Narration" is the owner's choice of who tells it, and binds: a named voice, nobody, the characters themselves, or their own recording in `files/`, used as it is with the pictures timed to it. A change can name a moment ("At 0:07: the egg should blink"): fix that moment.

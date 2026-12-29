@@ -24,13 +24,15 @@ Checked December 29, 2026. Prices and models change monthly: open the page again
 
 ## Tried here, December 29, 2026
 
+**Real things for free.** Poly Haven (bark, ground, light) and ambientCG (scanned leaves) are CC0 and need no account. Rebuilding the dragon with them, and with muscles under its skin (`sculpt.py`), beat every setting we had tried, at 19 s a picture.
+
 One subject for all of them: a child on a leaf-winged dragon. Four processor cores, no graphics chip, other work running beside it.
 
 | Tool | What happened | Verdict |
 |---|---|---|
-| Blender, our `miniature` look | 13 s at 720 by 1280, 8 to 28 s a picture. The camera, light and movement are ours to change | Use it for anything that moves |
+| Blender, our `miniature` look | 13 s at 720 by 1280 in 65 minutes, 8 to 28 s a picture. The camera, light and movement are ours to change | Use it for anything that moves |
 | FLUX.2 klein 4B through stable-diffusion.cpp | One 576 by 1024 picture in 25 minutes; about 8 GB of downloads. Bark, leaf, wool and light like a photographed puppet set, better surfaces than our models | Use it for one hero picture, a cover or a target to match. Label it as AI. Not yet in `setup.sh` |
 | ACE-Step 1.5 turbo through acestep.cpp | 45 s of music in about 10 minutes, any tempo asked for. Nobody has heard it yet | Promising for adventure and trailers. A person has to listen first |
-| Wan 2.2 5B, picture to film | Ran out of memory (it needs about 12 GB to itself) | Not judged yet |
-| VoxCPM2 voices | Did not start: its audio part needs an older PyTorch | Not judged yet |
+| Wan 2.2 5B, picture to film | 33 small pictures (384 by 672): 9 minutes to imagine them, then about 50 more to turn them into a film, on a machine without a graphics chip. Stopped there, so nobody has seen its movement | Not on this machine. Try it on the Mac, or not at all |
+| VoxCPM2 voices | Runs with PyTorch 2.6, 12 GB of memory, 40 to 60 s a line. A speaker is written in words ("a woman, hurt, trying not to shout"). Three lines against Kokoro: every word right, the angry line moved in pitch by 4.7 semitones against 3.3, but it put a stray word before one line | Worth it for characters nobody else has, with several takes and the word check. Kokoro stays for quick narration |
 | Shadow puppets, invented from two words by an agent that had never seen this studio | A 25 s film with three acted voices | The look is now on the shelf (`flat/shadow.js`) |

@@ -10,4 +10,5 @@ when: before the owner sees anything
 4. Look at stills at full size, and at the whole film as a sheet, once with the captions and once without.
 5. **Somebody fresh.** A new agent gets the film sheet, the heard words and four questions, nothing else: What happens? What is it for? Where would you stop watching? What looks wrong or made by a machine? What it cannot say back is a fault in the film. Fix the biggest three, and once more.
 6. Put it beside the approved film nearest to it (`docs/QUALITY_BAR.md`). Say honestly which is better and why.
-7. Write `not_checked`. Nobody listening is always on it.
+7. Every note in `review.json` has its `fixed`: what was done, or why not. For a new version, make `job.py beside OLD NEW out/beside.mp4`.
+8. Write `not_checked`. Nobody listening is always on it.
