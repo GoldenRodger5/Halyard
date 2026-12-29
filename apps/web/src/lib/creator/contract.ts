@@ -108,10 +108,15 @@ export const statusSchema = z.object({
 });
 export type MakerStatus = z.output<typeof statusSchema>;
 
+/** The skill counts scenes in seconds, with what we `see` and `hear`. The page shows them like every other scene. */
+const plannedScenes = z.array(sceneSchema.extend({ seconds: z.number().optional().catch(undefined), see: say(600).optional(), hear: say(600).optional() })).max(40).transform((all) => {
+  let at = 0;
+  return all.map(({ seconds, see, hear, ...s }) => { const from = at; at += seconds ?? 0; const n = (x: number) => Math.round(x * 10) / 10; return { ...s, time: s.time ?? (seconds ? `${n(from)} to ${n(at)} s` : undefined), shows: s.shows ?? see, says: s.says ?? hear }; });
+});
 export const planSchema = z.object({
   title: say(120).optional(),
   idea: say(2000).optional(),
-  scenes: z.array(sceneSchema).max(40).optional(),
+  scenes: plannedScenes.optional(),
   original: z.object({ asked: say(400), made: say(600), why: say(600).optional() }).nullish(),
   paid: z.array(z.object({ what: say(200), price: z.union([z.number(), say(60)]), why: say(400).optional() })).max(10).optional(),
 }).passthrough();

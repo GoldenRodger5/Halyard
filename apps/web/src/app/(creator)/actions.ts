@@ -93,9 +93,9 @@ export async function sendToPosts(versionId: string, pieceId: string, at: string
   return { done, problem: not.length ? `Not added for ${not.map((x) => PLATFORM_NAMES[x]).join(', ')}: there is no account for it, or it was already sent.` : undefined };
 }
 
-export async function connect(_: { problem?: string; done?: boolean }, form: FormData): Promise<{ problem?: string; done?: boolean }> {
+export async function connect(_: { problem?: string; done?: boolean }, formData: FormData): Promise<{ problem?: string; done?: boolean }> {
   await requireReviewer();
-  const problem = await connectMaker(String(form.get('url') ?? '').trim(), String(form.get('token') ?? '').trim());
+  const problem = await connectMaker(String(formData.get('url') ?? '').trim(), String(formData.get('token') ?? '').trim());
   if (problem) return { problem };
   await sendNext(await here());
   return { done: true };

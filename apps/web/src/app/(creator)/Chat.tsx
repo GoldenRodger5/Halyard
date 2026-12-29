@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import type { ChatEvent } from '@/lib/creator/chat';
-import { drawingUrl, planToDraft, type ChatMessage, type ChatPlan } from '@/lib/creator/chatShapes';
+import { drawingUrl, filesIn, planToDraft, splitFiles, withFiles, type ChatMessage, type ChatPlan } from '@/lib/creator/chatShapes';
 import { PLATFORM_NAMES, type Platform, type Saved } from '@/lib/creator/contract';
 import { create, saveThing } from './actions';
 import { AddFiles, appOf, Files, list, Phone, Pop } from './parts';
@@ -25,7 +25,7 @@ export function Chat({ id, start, chats, saved }: { id: string | null; start: Ch
     const said = words.trim();
     if (!said || live) return;
     setProblem(''); setText(''); setFiles([]);
-    const mine: ChatMessage = { id: -Date.now(), role: 'user', body: said, shown: null };
+    const mine: ChatMessage = { id: -Date.now(), role: 'user', body: withFiles(said, add), shown: null };
     setMessages((m) => [...m, mine]); setLive({ text: '', doing: 'Thinking' });
     let got = false, now = chatId;
     const back = (why: string) => { setProblem(why); if (!got) { setMessages((m) => m.filter((x) => x !== mine)); setText(said); setFiles(add); } };
@@ -64,7 +64,7 @@ export function Chat({ id, start, chats, saved }: { id: string | null; start: Ch
 
   const keep = async (kind: 'idea' | 'prompt', name: string, body: unknown) => { const x = await saveThing(kind, name, body); if ('problem' in x) setProblem(x.problem); else setKept((k) => [...k, name]); };
   const make = (p: ChatPlan, see: 'rough' | 'look' | 'final') => { setProblem(''); go(async () => {
-    try { const x = await create({ ...planToDraft(p, saved.filter((s) => s.kind === 'style')), see }, chatId); if ('problem' in x) setProblem(x.problem); else router.push(`/make/${x.id}`); } catch { setProblem('That did not go through. Try again.'); }
+    try { const x = await create({ ...planToDraft(p, saved.filter((s) => s.kind === 'style')), files: filesIn(messages), see }, chatId); if ('problem' in x) setProblem(x.problem); else router.push(`/make/${x.id}`); } catch { setProblem('That did not go through. Try again.'); }
   }); };
   const aim = (t: string) => { setText(t); box.current?.focus(); };
 
@@ -74,7 +74,7 @@ export function Chat({ id, start, chats, saved }: { id: string | null; start: Ch
         {(chats.length > 0 || messages.length > 0) && <div className="row chatbar">{chats.length > 0 && <button type="button" className="lnk" onClick={(e) => setOlder(e.currentTarget.getBoundingClientRect())}>Older chats</button>}{(chatId || messages.length > 0) && <a className="lnk" href="/chat">New chat</a>}</div>}
         <div className="talk" ref={talk}>
           {!messages.length && !live && <div className="hello"><h1 className="big">What do you feel like making?</h1><p>Say anything, half an idea is plenty. You get ideas back, then a drawn plan, and you change it together until it&apos;s right.</p><div className="starts">{STARTS.map((s) => <button type="button" key={s} onClick={() => void send(s)}>{s}</button>)}</div></div>}
-          {messages.map((m, i) => m.role === 'user' ? <div key={m.id} className="me">{m.body}</div> : (
+          {messages.map((m, i) => m.role === 'user' ? <Mine key={m.id} body={m.body} /> : (
             <div key={m.id} className="it">
               {m.body && m.body.split(/\n{2,}/).map((p, j) => <p key={j}>{p}</p>)}
               {m.shown?.what === 'ideas' && <ol className="ideas">{m.shown.ideas.map((x) => <li key={x.title}><h3>{x.title}</h3><p>{x.pitch}</p><p className="how">{x.style}</p>{x.why && <p className="how">{x.why}</p>}
@@ -101,6 +101,10 @@ export function Chat({ id, start, chats, saved }: { id: string | null; start: Ch
   );
 }
 
+function Mine({ body }: { body: string }) {
+  const { words, files } = splitFiles(body);
+  return <div className="me">{words}{files.length > 0 && <div className="files">{files.map((f) => /\.(jpe?g|png|webp|gif)$/i.test(f) ? <img key={f} src={`/api/creator/file/uploads/${f}`} alt={f.slice(9)} /> : <span key={f}>{f.slice(9)}</span>)}</div>}</div>;
+}
 function PlanCard({ p, last, busy, make, aim, kept, keep }: { p: ChatPlan; last: boolean; busy: boolean; make: (p: ChatPlan, see: 'rough' | 'look' | 'final') => void; aim: (t: string) => void; kept: string[]; keep: (kind: 'prompt', name: string, body: unknown) => Promise<void> }) {
   const where = p.platforms.map((x) => PLATFORM_NAMES[x as Platform] ?? x);
   return <div className="plan">

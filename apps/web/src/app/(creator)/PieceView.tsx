@@ -35,7 +35,7 @@ export function PieceView({ piece, ready, sends }: { piece: Piece; ready: boolea
 
   const row = v.result ? rowFor(v.result, at) : null, media = row ? mediaOf(row) : [], shownPage = Math.min(page, Math.max(0, media.length - 1));
   const drawn = v.pictures.map((p) => fileUrl(v.id, p));
-  const big = media.length ? fileUrl(v.id, media[shownPage]!) : picture ?? drawn.at(-1) ?? null;
+  const big = media.length ? fileUrl(v.id, media[shownPage]!) : picture ?? (v.state === 'question' && r.stop_after === 'rough' ? [...drawn].reverse().find(isMovie) : null) ?? drawn.at(-1) ?? null;
   const cover = (x: Version) => { const f = x.result?.files[0], p = f?.cover ?? f?.slides[0] ?? x.pictures.at(-1); return p && !isMovie(p) ? fileUrl(x.id, p) : null; };
   const scenes = v.plan?.scenes?.length ? v.plan.scenes : r.scenes ?? [];
   const styleName = v.lookCard?.name ?? r.look_card?.name ?? lookOf(r.draft.look)?.name;
@@ -102,7 +102,7 @@ export function PieceView({ piece, ready, sends }: { piece: Piece; ready: boolea
 
       <aside className={big || row ? 'stage' : 'stage late'}>
         {row && places.length > 1 && <PlatformTabs all={places} at={at} pick={(p) => { setPlace(p); setPage(0); }} />}
-        <Phone>{big ? <Media src={big} sound={isMovie(big) && media.length > 0} /> : row?.text ? <div className="textpost">{row.text}</div> : <div className="blankfilm"><b>{running ? 'Nothing drawn yet' : piece.title}</b><span>{running ? 'Pictures show up here as they are made.' : r.words.slice(0, 160)}</span></div>}</Phone>
+        <Phone>{big ? <Media src={big} sound={isMovie(big) && (media.length > 0 || v.state === 'question')} /> : row?.text ? <div className="textpost">{row.text}</div> : <div className="blankfilm"><b>{running ? 'Nothing drawn yet' : piece.title}</b><span>{running ? 'Pictures show up here as they are made.' : r.words.slice(0, 160)}</span></div>}</Phone>
         {media.length > 1 && <div className="dots">{media.map((m, i) => <button type="button" key={m} aria-label={`Page ${i + 1}`} aria-current={i === shownPage} onClick={() => setPage(i)} />)}</div>}
         {!media.length && drawn.length > 1 && <div className="strip">{drawn.slice(-8).map((p) => <button type="button" key={p} aria-label="Show this picture" aria-current={p === big} onClick={() => setPicture(p)}>{isMovie(p) ? <video src={p} muted playsInline /> : <img src={p} alt="" />}</button>)}</div>}
         <p className="under">{row ? `Version ${v.n}${row.seconds ? `, ${Math.round(row.seconds)} seconds` : ''}${row.width ? `, ${row.width} × ${row.height}` : ''}${r.stop_after === 'rough' ? ', a rough' : ''}` : running ? 'If it is going the wrong way, stop it early.' : ''}</p>

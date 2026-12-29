@@ -203,6 +203,7 @@ body:has(.cr:not(.beside)) { background: none }
   .starts button { min-height: 56px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 18px; font-weight: 500 }
   .starts button:hover { color: var(--pick) }
   .me { scroll-margin-top: 16px; align-self: flex-end; background: var(--sheet); border-radius: 18px 18px 4px 18px; padding: 12px 18px; max-width: 86%; white-space: pre-wrap; overflow-wrap: anywhere }
+  .me .files img { width: 90px; height: 120px }
   .it { width: 100%; overflow-wrap: anywhere }
   .it > p { white-space: pre-wrap }
   .it > p + p { margin-top: 10px }

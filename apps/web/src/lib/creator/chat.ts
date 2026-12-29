@@ -3,7 +3,7 @@ import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
 import { one, query } from '../db';
 import { KINDS, LOOKS } from './catalog';
-import { ideasSchema, planSchema, type ChatMessage, type Shown } from './chatShapes';
+import { filesIn, ideasSchema, planSchema, withFiles, type ChatMessage, type Shown } from './chatShapes';
 import { APPS, PLATFORM_NAMES } from './contract';
 import { readLinks } from './storage';
 import { firstWords, readSaved } from './store';
@@ -111,8 +111,9 @@ export async function* say(input: { chatId: string | null; text: string; files: 
   yield { type: 'chat', id: chatId };
   const past = (await readChat(chatId))?.messages.slice(-REMEMBERED) ?? [];
   while (past[0]?.role === 'assistant') past.shift();
-  const body = input.files.length ? `${input.text}\n\n[Added files: ${input.files.join(', ')}]` : input.text;
-  const pictures = input.files.filter((f) => /\.(jpe?g|png|webp|gif)$/i.test(f)).slice(0, 5);
+  const body = withFiles(input.text, input.files);
+  // Pictures from earlier in the talk come along, so "like the first one" still means something.
+  const pictures = [...new Set([...filesIn(past), ...input.files])].filter((f) => /\.(jpe?g|png|webp|gif)$/i.test(f)).slice(-5);
   const [rules, links] = await Promise.all([system(), readLinks(pictures.map((p) => `uploads/${p}`))]);
   const seen = past.at(-1)?.shown;
   const messages: Anthropic.Beta.BetaMessageParam[] = [...history(past), { role: 'user', content: [

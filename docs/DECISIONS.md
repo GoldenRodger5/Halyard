@@ -14791,3 +14791,13 @@ The owner wanted to open the review room on any device without an account sign-i
 **The limit is counted for everyone together.** A six-character key is safe only if nobody gets many tries, and an address is easy to change. The price is that a stranger can pause the key for a day; a new setup link ends the pause. A try is counted before it is checked, so a burst cannot slip past.
 
 **Amended the same day: it is its own site.** The owner does not use the studio's sign-in, and seeing it at the social media address read as "just Halyard". So that address now serves this page alone, and the first key comes from a one-time link instead of an account. Rejected: a key chosen for the owner and sent in chat, and letting the first visitor set it.
+
+## §664 — The website becomes the social media creator, and Claude's own sessions do the making
+
+The owner wanted one place to say what they want and get it: pick an app and a place, describe it, click; or talk it through. Chosen: four pages (Make, Chat, Library, Posts) at the social media address, and the owner's Claude plan as the maker, started through a scheduled task's API trigger. Rejected: rendering in the Halyard worker, because the good films come from an agent that draws, looks and corrects for an hour, not from a fixed pipeline; the Claude API for making, because it is billed by use while the plan already covers sessions; and a queue service, because one table with a claim function is enough for one person.
+
+**No list is a limit.** The owner asked not to be locked into the templates used so far. So the look and the kind of post are words first and pictures to pick from second, a new look can be tested on two pictures before anything is made, and one that works is saved as their own style.
+
+**A send without an answer is not repeated.** The session may have started, and a second one would make the film twice. It waits, goes quiet, and the owner decides.
+
+**The page admits what does not work yet.** Approving a post on Posts does not send it while publishing only watches, so the page says that instead of implying it.

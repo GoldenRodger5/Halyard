@@ -7,8 +7,8 @@ vi.mock('server-only', () => ({}));
 vi.mock('../db', () => { const query = async (sql: string, p: unknown[] = []) => (await db.query(sql, p)).rows; return { query, one: async (s: string, p: unknown[] = []) => (await query(s, p))[0] ?? null }; });
 
 import { STARTERS } from './catalog';
-import { drawingUrl, planSchema, planToDraft } from './chatShapes';
-import { draftSchema, EMPTY_DRAFT, resultSchema, toRequest, type Draft } from './contract';
+import { drawingUrl, filesIn, planSchema, planToDraft, splitFiles, withFiles } from './chatShapes';
+import { draftSchema, EMPTY_DRAFT, planSchema as makerPlan, resultSchema, toRequest, type Draft } from './contract';
 import { AT_ONCE, connectMaker, finish, handover, hear, jobFor, sendNext } from './maker';
 import * as store from './store';
 
@@ -23,6 +23,10 @@ describe('what the maker is asked for', () => {
     // A look or kind only this page knows travels as a description; one the skill knows travels as its id.
     expect(toRequest(draftSchema.parse(draft({ look: 'watercolor', lookWords: 'in the rain', kind: 'carousel' })), 'p', 1)).toMatchObject({ look: 'Watercolor storybook: Paint that spreads as you watch. in the rain', kind: 'carousel', platforms: ['tiktok', 'instagram-carousel', 'youtube'] });
   });
+  it('reads the plan the skill writes', () => {
+    expect(makerPlan.parse({ idea: 'x', cost: 'Nothing', scenes: [{ n: 1, seconds: 2.5, see: 'A door', hear: 'Knock' }, { n: 2, seconds: 3, see: 'Nobody' }] }).scenes)
+      .toEqual([{ time: '0 to 2.5 s', shows: 'A door', says: 'Knock' }, { time: '2.5 to 5.5 s', shows: 'Nobody' }]);
+  });
   it('refuses paths that climb out of the folder, and never lets a price in', () => {
     for (const bad of ['../x.png', '/etc/x', 'a/../b.png', '.env', 'a/.git/x']) expect(resultSchema.safeParse({ files: [{ platform: 'x', path: bad }] }).success, bad).toBe(false);
     expect(toRequest(draftSchema.parse({ ...draft(), spend_limit: 50 }), 'p', 1).spend_limit).toBe(0);
@@ -33,6 +37,9 @@ describe('what the maker is asked for', () => {
     expect(d).toMatchObject({ title: 'The sail thief', kind: 'other', kindWords: 'opera for two spoons', platforms: ['tiktok'], seconds: 180, look: null, lookWords: 'Stitched canvas at dawn' });
     expect(d.scenes[0]).not.toHaveProperty('drawing');
     expect(drawingUrl('<img src=x onerror=1>')).toBeNull();
+    const said = withFiles('Like this one', ['0a1b2c3d-moth.png', '0a1b2c3e-hat.jpg']);
+    expect(splitFiles(said)).toEqual({ words: 'Like this one', files: ['0a1b2c3d-moth.png', '0a1b2c3e-hat.jpg'] });
+    expect(filesIn([{ id: 1, role: 'user', body: said, shown: null }, { id: 2, role: 'user', body: 'ok', shown: null }])).toHaveLength(2);
     for (const s of STARTERS) expect(draftSchema.safeParse({ ...EMPTY_DRAFT, ...s.draft }).success, s.id).toBe(true);
   });
 });

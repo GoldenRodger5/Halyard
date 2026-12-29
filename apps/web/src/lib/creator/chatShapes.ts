@@ -18,6 +18,12 @@ export type ChatPlan = z.output<typeof planSchema>;
 export type Shown = ({ what: 'ideas' } & ChatIdeas) | ({ what: 'plan' } & ChatPlan);
 export interface ChatMessage { id: number; role: 'user' | 'assistant'; body: string; shown: Shown | null }
 
+/** Files travel at the end of a message's words. */
+const ADDED = /\n\n\[Added files: ([\w ./,-]+)\]$/;
+export const withFiles = (words: string, files: string[]) => (files.length ? `${words}\n\n[Added files: ${files.join(', ')}]` : words);
+export const splitFiles = (body: string) => ({ words: body.replace(ADDED, ''), files: ADDED.exec(body)?.[1]!.split(', ') ?? [] });
+export const filesIn = (messages: ChatMessage[]) => [...new Set(messages.flatMap((m) => (m.role === 'user' ? splitFiles(m.body).files : [])))].slice(-10);
+
 /** A plan from the chat as the same request the Make page sends. A kind or look it made up travels as words. */
 export function planToDraft(p: ChatPlan, saved: Array<{ id: string; name: string }> = []): Partial<Draft> {
   const kind = KINDS.find((k) => k.id === p.kind)?.id;
