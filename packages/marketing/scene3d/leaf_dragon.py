@@ -11,11 +11,10 @@ import os
 import bpy
 import numpy as np
 
-from felt import fuzz
-from kit import Tube, aim, ball, empty, lerp, track
+from kit import Tube, aim, ball, empty, lerp, link, track
 from knit_rider import Rider
 from leaf_animal import HERE, Dragon, bark
-from miniature import Air, Mesh, lamp, scatter, stuff, tile, unit, wool_cloud
+from miniature import Air, Mesh, lamp, scatter, stuff, tile, unit
 
 FPS = 24  # the camera and the bodies move on every picture, the fingerprints on every second one
 
@@ -133,47 +132,123 @@ def forest(air):
     return g, drift
 
 
+def noise(x, y, seed):
+    """Smooth value noise from 0 to 1 on a plane."""
+    r = np.random.default_rng(seed).random((256, 256))
+    i, j = np.floor(x).astype(int), np.floor(y).astype(int)
+    u, v = x - i, y - j
+    u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v)
+    at = lambda a, b: r[a % 256, b % 256]  # noqa: E731
+    return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v
+
+
+def cloud(seed, voxel=0.036):
+    """A heap of cotton: balls on balls on balls, melted together and teased. About 2 wide, flat below."""
+    rng = np.random.default_rng(seed)
+    parts, tops = [], [(np.array([rng.uniform(-0.75, 0.75), rng.uniform(-0.5, 0.5), 0.1 + 0.25 * k / 6]), rng.uniform(0.30, 0.50)) for k in range(7)]
+    parts += tops
+    for much, small in ((7, 0.52), (4, 0.50)):
+        new = []
+        for c, r in tops:
+            for _ in range(much):
+                d = unit(rng.normal(size=3) + (0, 0, 0.55))
+                new.append((c + d * r * 0.88, r * small * rng.uniform(0.75, 1.2)))
+        parts += new
+        tops = new
+    v, f = [], []
+    for c, r in parts:
+        k = len(v)
+        for q in range(7):
+            for j in range(10):
+                z, w = math.cos(math.pi * (q + 0.5) / 7), math.sin(math.pi * (q + 0.5) / 7)
+                v.append(tuple(c + r * np.array([w * math.cos(j / 10 * math.tau), w * math.sin(j / 10 * math.tau), z])))
+        for q in range(6):
+            for j in range(10):
+                f.append((k + q * 10 + j, k + q * 10 + 10 + j, k + q * 10 + 10 + (j + 1) % 10, k + q * 10 + (j + 1) % 10))
+        f += [tuple(k + j for j in range(10)), tuple(k + 69 - j for j in range(10))]
+    me = bpy.data.meshes.new('cotton')
+    me.from_pydata(v, [], f)
+    o = link(bpy.data.objects.new('cotton', me))
+    r = o.modifiers.new('r', 'REMESH')
+    r.mode, r.voxel_size, r.use_smooth_shade = 'VOXEL', voxel, True
+    m = o.modifiers.new('s', 'SMOOTH')
+    m.factor, m.iterations = 0.5, 1
+    for scale, much in ((0.30, 0.10), (0.11, 0.085), (0.04, 0.03)):
+        tx = bpy.data.textures.new('w', 'CLOUDS')
+        tx.noise_scale, tx.noise_depth = scale, 4
+        d = o.modifiers.new('d', 'DISPLACE')
+        d.texture, d.strength, d.mid_level = tx, much, 0.5
+    done = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(o)
+    return done
+
+
 def sky(air):
-    """Above the clouds: pulled wool to the horizon, card mountains, a paper sun."""
+    """Above the clouds: heaps of cotton to the horizon, a real mountain range in plaster and stone, a paper sun."""
     A, rng = air.on, np.random.default_rng(5)
     g = empty('sky')
-    w = A(stuff('cloudwool', (0.93, 0.88, 0.84), 1.0, (3.2, 1.0), 0.10, sheen=0.7))
-    parts = []
-    for i in range(46):
-        near = i < 22
-        x = rng.uniform(-13, 13) if near else rng.uniform(-60, 60)
-        y = rng.uniform(-34, 26) if near else rng.uniform(-105, -34)
-        k = rng.uniform(2.0, 3.6) if near else rng.uniform(5, 9)
-        parts += [fuzz(o, 1500, 0.30, i) if near else o for o in wool_cloud(rng, (x, y, -6.2 + rng.uniform(-0.7, 0.4)), (k * 1.6, k * 1.3, k * 0.62), w, 6 if near else 5)]
-    for o in parts:
-        o.parent = g
-    rock = A(stuff('rock', (0.13, 0.15, 0.20), 0.95, (1.2, 1.0), 0.45))
-    snow = A(stuff('snow', (0.80, 0.74, 0.74), 0.95, (2, 0.6), 0.15))
-    for i, (x, y, r, h) in enumerate([(-27, -72, 11, 25), (24, -86, 14, 33), (-6, -112, 17, 27), (46, -98, 15, 26), (-52, -96, 17, 31), (13, -60, 5, 11)]):
-        for m, k0, k1 in ((rock, 0, 1), (snow, 0.62, 1.012)):
-            v, f, ring, rows = [], [], 40, 26
-            for q in range(rows + 1):
-                u = k0 + (k1 - k0) * q / rows
-                for j in range(ring):
-                    a = j / ring * math.tau
-                    ridge = 1 + 0.22 * math.sin(a * 4 + i) + 0.12 * math.sin(a * 9 + 2 * i + u * 7) + 0.07 * math.sin(a * 17 + u * 19)
-                    jag = 0.03 if m is snow and q else 0
-                    rr = r * max(0.0, 1.012 - u) ** 1.12 * ridge * (1 + jag) + (0.05 if m is snow else 0)
-                    zz = u if not (m is snow and q == 0) else u + 0.07 * math.sin(a * 5 + i) + 0.05 * math.sin(a * 11)
-                    v.append((x + rr * math.cos(a), y + rr * math.sin(a), -9 + h * zz))
-            for q in range(rows):
-                for j in range(ring):
-                    f.append((q * ring + j, q * ring + (j + 1) % ring, (q + 1) * ring + (j + 1) % ring, (q + 1) * ring + j))
-            Mesh('peak', f, len(v), m, parent=g, smooth=False).set(v)
+    cotton = A(stuff('cotton', (0.92, 0.88, 0.86), 1.0, (26, 0.9), 0.06, sheen=0.5, thin=0.28))
+    kinds = [cloud(20 + i) for i in range(4)]
+    for me in kinds:
+        me.materials.clear()
+        me.materials.append(cotton)
+
+    def put(x, y, z, k, tall=1.0):
+        o = link(bpy.data.objects.new('cotton', kinds[rng.integers(4)]), g)
+        o.location, o.scale, o.rotation_euler = (x, y, z), (k, k, k * tall), (0, 0, rng.uniform(0, math.tau))
+    for y in np.arange(22, -110, -3.4):  # a floor of cloud, thicker heaps further out, a valley where they fly
+        far = max(0.0, -y / 110)
+        for x in np.arange(-16 - 60 * far, 17 + 60 * far, 3.4 + 5 * far):
+            x, yy = x + rng.uniform(-1, 1), y + rng.uniform(-1, 1)
+            side = min(1.0, abs(x) / 14)
+            put(x, yy, -7.4 + 1.6 * side * rng.random() + rng.uniform(-0.3, 0.3), rng.uniform(2.4, 3.4) * (1 + 1.5 * far), rng.uniform(0.55, 0.9))
+    bpy.ops.mesh.primitive_plane_add(size=260, location=(0, -40, -7.9))  # no hole in the floor
+    bpy.context.object.data.materials.append(cotton)
+    bpy.context.object.parent = g
+    for x, y, k in ((-13, -26, 6.5), (15, -34, 8), (-24, -48, 10), (27, -58, 11), (-9, -62, 6), (12, -16, 4.2), (-11, -6, 4.4)):  # towers
+        put(x, y, -6.2, k, 1.25)
+    # Mountains: one crumpled sheet, stone below and snow where it can lie
+    nx, ny = 260, 90
+    gx, gy = np.meshgrid(np.linspace(-95, 95, nx), np.linspace(-62, -128, ny), indexing='ij')
+    h, a, f0 = 0, 1.0, 0.052
+    for k in range(6):
+        w = 1 - np.abs(2 * noise(gx * f0 + 7 * k + 40, gy * f0 * 1.2 + 40, 60 + k) - 1)
+        h = h + a * w ** 1.7 * (1 if k == 0 else np.clip(h, 0, 1.2))
+        a, f0 = a * 0.42, f0 * 2.05
+    peaks = sum(q * np.exp(-((gx - x) / r) ** 2 - ((gy - y) / (r * 0.9)) ** 2) for x, y, r, q in ((-30, -80, 13, 1.0), (27, -92, 15, 1.25), (-60, -104, 18, 1.3), (62, -104, 18, 1.1), (-6, -118, 14, 0.75)))
+    z = -9 + 13.5 * h * peaks + 3.0 * h
+    dx, dy = np.gradient(z, 190 / (nx - 1), 66 / (ny - 1))
+    flat = 1 / np.sqrt(1 + dx ** 2 + dy ** 2)
+    snow = np.clip((z - 1.0 + 5 * (noise(gx * 0.5 + 30, gy * 0.5 + 140, 9) - 0.5)) / 4, 0, 1) * np.clip((flat - 0.26) * 6, 0, 1)
+    col = np.array([0.46, 0.40, 0.42]) * (1 - snow[..., None]) + np.array([2.3, 2.15, 2.15]) * snow[..., None]
+    grid = np.arange(nx * ny).reshape(nx, ny)
+    f = np.stack([grid[:-1, :-1], grid[:-1, 1:], grid[1:, 1:], grid[1:, :-1]], -1).reshape(-1, 4)
+    Mesh('range', f, nx * ny, A(bark('stone', (1, 1, 1), 'rock_face_03', bump=0.8, wash=0.7)), col.reshape(-1, 3), np.stack([gx.ravel() / 9 + gy.ravel() / 14, z.ravel() / 9], 1), g).set(np.stack([gx, gy, z], -1).reshape(-1, 3))
     # The sun: a disc of glowing paper
     s = bpy.data.materials.new('sun')
     s.use_nodes = True
-    s.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (1.0, 0.63, 0.30, 1)
-    s.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 2.6
-    s.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0, 0, 0, 1)
-    disc = ball((4, -128, 14.5), (11.5, 0.2, 11.5), s, g, 64)
+    b = s.node_tree.nodes['Principled BSDF']
+    b.inputs['Emission Color'].default_value, b.inputs['Emission Strength'].default_value, b.inputs['Base Color'].default_value = (1.0, 0.60, 0.26, 1), 1.5, (0, 0, 0, 1)
+    disc = ball((5, -140, 17.5), (18.0, 0.2, 18.0), s, g, 64)
     disc.visible_shadow = False
-    return g
+    # Tufts torn loose where they break through, and dragged after them
+    k = 26
+    tufts = [link(bpy.data.objects.new('tuft', kinds[i % 4]), g) for i in range(k)]
+    a0 = rng.uniform(0, math.tau, (k, 3))
+    r0, s0, lag = rng.uniform(0.6, 3.6, k), rng.uniform(0.10, 0.42, k), rng.uniform(0, 1, k)
+
+    def tear(t, at=None, burst=0.55):
+        """`burst` is when they come through the top; before and long after, the tufts are gone."""
+        for i, o in enumerate(tufts):
+            q = t - burst - 0.25 * lag[i]
+            if at is None or q < 0:
+                o.scale = (0, 0, 0)
+                continue
+            up = 3.4 * (1 - math.exp(-1.7 * q)) - 0.9 * q * q
+            o.location = (at[0] + r0[i] * math.cos(a0[i, 0]) * (1 + 0.6 * q), at[1] + 1.5 + r0[i] * math.sin(a0[i, 0]) * (1 + 0.6 * q) - 2.6 * (1 - math.exp(-q)), at[2] + up * (0.4 + 0.8 * lag[i]))
+            o.scale = (s0[i] * max(0.0, 1 - 0.32 * q),) * 3
+            o.rotation_euler = tuple(a0[i] + q * np.array([1.2, 0.8, 1.5]))
+    return g, tear
 
 
 class Stage:
@@ -182,7 +257,7 @@ class Stage:
         self.dragon = Dragon(self.air)
         self.rider = Rider(self.air, self.dragon)
         self.forest, self.drift = forest(self.air)
-        self.sky = sky(self.air)
+        self.sky, self.tear = sky(self.air)
         self.air.world()
         self.sun = lamp('SUN', 4, (1, 0.72, 0.42), size=0.06)
         self.fill = lamp('SUN', 0.6, (0.5, 0.7, 1.0), size=1.2)
@@ -234,18 +309,24 @@ def blink(t, *at):
 
 
 def shot_through(st, t):
-    """Out of the dark between the trunks, straight at us, tilting on edge to fit, and past."""
+    """Out of the dark between the trunks, straight at us, on edge to fit, a roar, and over our heads."""
     st.light('forest')
-    y = track(t, (0, 16), (2.0, -4.5), (3.0, -17, 'in'))
-    roll = track(t, (0, 0.0), (0.7, 0.55), (1.45, -0.62), (2.2, 0.10), (3, 0.2))
-    x = track(t, (0, -1.4), (0.8, 1.0), (1.6, -0.9), (2.5, 0.2))
-    s = flying(t, at=(x, y, 0.4 + 0.25 * math.sin(t * 6)), turn=(track(t, (0, 0.10), (2, -0.02), (3, -0.35)), roll, -0.35 * roll), look=(0.10 * roll, -0.10, -0.45 * roll), jaw=track(t, (1.8, 0), (2.2, 0.8), (3, 1)), shut=blink(t, 0.9), flap=0.58, bend=-0.5 * roll)
+    y = track(t, (0, 7.5), (1.75, -5.0), (2.35, -7.0), (3.0, -20, 'in'))
+    roll = track(t, (0, 0.0), (0.65, 0.62), (1.45, -0.66), (2.15, 0.08), (3, 0.0))
+    x = track(t, (0, -1.6), (0.8, 1.2), (1.6, -1.0), (2.5, 0.1))
+    z = track(t, (0, -0.2), (2.2, -0.35), (3.0, 1.7, 'in'))
+    roar = track(t, (1.55, 0.1), (2.0, 1.0, 'back'), (3, 0.9))
+    s = flying(t + 0.1, at=(x, y, z), turn=(track(t, (0, 0.05), (2.2, 0.06), (2.8, -0.12)), roll, -0.30 * roll), look=(0.10 * roll, -0.04 + 0.16 * roar, -0.45 * roll), jaw=roar, shut=blink(t, 0.7), cross=0.8,
+               flap=track(t, (0, 0.80), (0.6, 0.45), (1.5, 0.55), (2.0, 0.85)), fold=0.30 * abs(roll) / 0.6, bend=-0.6 * roll, reach=(track(t, (1.7, 0), (2.3, 0.8)),) * 2, perk=-0.3)
     st.dragon.pose(t, s, int(t * 12))
-    st.rider.pose(t, s, track(t, (1.7, 0.25), (2.1, 1)), look=(-0.10, -0.4 * roll, 0))
-    st.drift(t)
-    st.shine((-0.35, -0.80, -0.55), (0.3, 1, -0.25))
-    st.sun.data.energy, st.fill.data.energy = 13.0, 7.5  # against the light, so the faces need a card
-    return (0.25, -13.4, -0.35), (x * 0.45, y, 0.75 + 0.02 * t), 35, 5.0, max(3.0, y + 13.4 - 2.6)
+    st.rider.pose(t, s, joy=track(t, (0, -0.3), (1.7, 0.2), (2.1, 1)), brow=0.6, wide=0.5, look=(-0.10, -0.5 * roll, 0), lean=(0.20, -0.45 * roll))
+    st.drift(t, (x, y, z), s['beat'], (0.25, -13.4, -0.6))
+    st.air.set((0.008, 0.020, 0.020), (0.035, 0.085, 0.080), (0.060, 0.120, 0.105), (0.78, 0.38, 0.10), (0.10, 1, 0.26), 8.0, 0.034, 0.96, 12)
+    st.shine((-0.42, -0.62, -0.66), (0.3, 1, -0.25), (0.45, -0.85, -0.25), 6.0)
+    st.sun.data.energy, st.fill.data.energy = 9.0, 0.8
+    st.bounce((1.5, max(y - 5.2, -13.0), 1.4), (x, y - 1.5, z + 0.5), 420)
+    shake = 0.05 * math.exp(-((t - 2.65) / 0.16) ** 2)  # the rush of it passing over
+    return (0.25 + shake * math.sin(t * 90), -13.4, -0.55 + shake * math.cos(t * 77)), (x * 0.45, y, track(t, (0, 0.55), (2.2, 0.95), (3, 1.6))), 28, 6.0, max(3.0, y + 13.4 - 2.6)
 
 
 def shot_faces(st, t):
@@ -274,27 +355,40 @@ def shot_faces(st, t):
 
 
 def shot_climb(st, t):
-    """Behind and below as they burst up through the wool."""
+    """Up through the cotton with three hard pulls, tufts torn loose behind them, and the whole sky opens."""
     st.light('sky')
-    z = track(t, (0, -7.5), (1.15, 0.6, 'out'), (2.8, 2.6))
-    pitch = track(t, (0, -0.95), (1.2, -0.62), (2.8, -0.10))
-    s = flying(t * 1.12 + 0.2, at=(0.4 * math.sin(t), -2 - 4.0 * t, z), turn=(pitch, 0.16 * math.sin(t * 2.2), 0), look=(0, 0.3 * -pitch, 0), flap=0.78, lean=0.15)
+    z = track(t, (0, -9.5), (1.10, 0.2, 'out'), (2.8, 2.4))
+    y = -2 - 4.0 * t
+    pitch = track(t, (0, -0.95), (1.1, -0.66), (2.8, -0.06))
+    s = flying(t * 1.12 + 0.2, at=(0.4 * math.sin(t), y, z), turn=(pitch, track(t, (0, -0.10), (1.4, 0.20), (2.8, -0.06)), 0.14), look=(track(t, (1.6, 0), (2.4, 0.35)), 0.35 * -pitch, 0),
+               flap=track(t, (0, 0.92), (1.6, 0.85), (2.8, 0.55)), lean=0.15, jaw=track(t, (1.2, 0), (1.7, 0.5), (2.6, 0.2)), kick=track(t, (0, 0.5), (1.6, 0)))
     st.dragon.pose(t, s, int(t * 12) + 120)
-    st.rider.pose(t, s, 1, [track(t, (1.5, 0), (2.3, 1, 'back'))] * 2, (0.2, 0, 0))
-    st.shine((-0.25, 0.85, -0.30), (0.2, -1, -0.5))
-    return (track(t, (0, 2.6), (2.8, 3.6)), 7.6 - 4.0 * t, track(t, (0, -1.6), (2.8, 3.6))), (0.2, -4 - 4.0 * t, z + 0.3), 30, 7.0, 9.0
+    arms = track(t, (1.45, 0), (2.0, 1, 'back'))
+    st.rider.pose(t, s, joy=lerp(0.1, 1, track(t, (1.0, 0), (1.5, 1))), spread=(arms, arms), look=(0.15 - 0.30 * arms, 0, track(t, (1.5, 0), (2.2, 0.75))), brow=0.8, wide=0.5, lean=(0.35 * (1 - arms), 0))
+    st.tear(t, (0.3, -4.6, -5.0), 0.38)
+    st.shine((-0.30, 0.86, -0.26), (0.2, -1, -0.5), (0.55, 0.70, -0.15), 3.0)
+    st.sun.data.energy, st.fill.data.energy = 8.0, 1.1
+    st.bounce((4.4, y + 0.5, z + 3.0), (0.2, y - 0.8, z + 0.8), 240)
+    return (track(t, (0, 3.0), (2.8, 4.7)), 8.4 - 4.0 * t - track(t, (0, 0), (2.8, 1.6)), track(t, (0, -2.4), (2.8, 4.6))), (0.3, -3.0 - 4.0 * t, z + 0.55), 28, 7.0, 9.0
 
 
 def shot_free(st, t):
-    """Wide and quiet: across the paper sun, arms out."""
+    """Wide and quiet: they lean into a turn past us, arms out, and climb into the paper sun with the wings lit through."""
     st.light('sky')
     k = t / 3.8
-    yaw = lerp(1.25, 0.80, k)
-    s = flying(t, beat=track(t, (0, 0.4), (3.8, 12)), at=(lerp(-3.3, 2.3, k), lerp(-11.0, -15.0, k), track(t, (0, 2.6), (3.8, 5.2))), turn=(-0.10, track(t, (0, 0.05), (1.8, 0.30), (3.8, 0.16)), yaw), look=(0.10, 0.05, 0), flap=track(t, (0, 0.55), (1.7, 0.24), (3.8, 0.30)))
+    e = track(t, (0, 0), (3.8, 1))
+    yaw = lerp(1.30, 0.04, e)
+    at = (-4.2 + 4.75 * math.sin(e * 1.35) + 0.6 * k, -4.2 - 8.6 * k ** 1.25, track(t, (0, 2.1), (2.4, 3.5), (3.8, 4.35)))
+    s = flying(t, beat=track(t, (0, 0.2), (3.8, 12.2)), at=at, turn=(track(t, (0, -0.08), (2.0, -0.10), (3.5, -0.80)), track(t, (0, 0.10), (1.5, 0.42), (3.4, 0.0)), yaw), look=(track(t, (0, 0.05), (1.0, 0.22), (2.2, 0.0)), 0.03, 0), shut=track(t, (0.9, 0), (1.05, 0.8), (1.7, 0.8), (1.9, 0)), cross=0.0, perk=0.3,
+               flap=track(t, (0, 0.55), (1.7, 0.30), (3.8, 0.34)), jaw=0.18)
     st.dragon.pose(t, s, int(t * 12) + 180)
-    st.rider.pose(t, s, 1, [track(t, (0.2, 0), (0.9, 1, 'back'))] * 2, (0.25, 0, 0))
-    st.shine((-0.10, 0.90, -0.30), (0.4, -1, -0.45))
-    return (0.6, 3.4 - 0.9 * t, 3.6 + 0.3 * t), (1.2, -40, 6.2), 25, 9.0, 15.0 + 1.6 * t
+    arms = track(t, (0.35, 0), (1.05, 1, 'back'))
+    st.rider.pose(t, s, joy=1, spread=(arms, arms), look=(0.12 - 0.35 * arms, 0, track(t, (0, 0.8), (1.6, 0.6), (2.6, 0))), brow=0.7, shut=track(t, (0.9, 0), (1.1, 1), (2.3, 1), (2.5, 0)), lean=(-0.12 * arms, 0))
+    st.tear(t)
+    st.shine((-0.12, 0.90, -0.26), (0.4, -1, -0.45), (-0.6, 0.6, -0.2), 2.5)
+    st.sun.data.energy, st.fill.data.energy = 8.0, 1.0
+    st.bounce((at[0] + 3.0, at[1] + 5.0, at[2] + 2.0), (at[0], at[1], at[2] + 0.6), 300)
+    return (0.4, 4.6 - 0.8 * t, 3.3 + 0.3 * t), (lerp(at[0] * 0.75, 1.1, e), at[1] - 2, lerp(at[2] + 0.5, 5.3, e)), lerp(30, 27, e), 9.0, max(5.0, 4.6 - 0.8 * t - at[1])
 
 
 SHOTS = [(n, a, b, f) for (n, f), a, b in zip((('through', shot_through), ('faces', shot_faces), ('climb', shot_climb), ('free', shot_free)), CUTS, CUTS[1:])]

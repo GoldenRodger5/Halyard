@@ -23,8 +23,17 @@ def ease(t, a, b, x, y):
     return x + (y - x) * k * k * (3 - 2 * k)
 
 
+def pull(t):
+    return 6 * t - 0.35 * math.sin(6 * t)
+
+
 # How far through a wing beat each shot is, and how close the wings are to the lens (dB). Same numbers as the pictures
-BEATS = [(lambda t: 6 * t, lambda t: -15 + 13 * min(1, t / 2.6)), (lambda t: 6 * (t + 0.4), lambda t: -5), (lambda t: 6 * (1.12 * t + 0.2), lambda t: -4), (lambda t: float(ease(t, 0, 3.8, 0.4, 12)), lambda t: -11)]
+BEATS = [
+    (lambda t: pull(t + 0.1), lambda t: -15 + 13 * min(1, t / 2.6)),
+    (lambda t: pull(t + 0.35), lambda t: -5),
+    (lambda t: pull(1.12 * t + 0.2), lambda t: -4),
+    (lambda t: float(ease(t, 0, 3.8, 0.2, 12.2)), lambda t: -5 - 6 * min(1, t / 2.5)),
+]
 
 
 def strokes():
@@ -62,9 +71,13 @@ def main():
     at(0, 'wind-gust', -17, fade=0.4)
     at(6.0, 'wind-gust', -11, 0.9, fade=0.4)
     at(9.0, 'winter-wind', -20, 1.4, fade=0.8)
-    at(2.32, 'big-swish', -3, 1.6, fade=0.02)  # straight over our heads
-    at(2.55, 'leaf-pile', -8, 1.3)
-    at(6.35, 'big-swish', -4, 2.0)  # out through the wool
+    at(1.70, 'dragon-roar', -1, 1.25, fade=0.06, length=1.6)  # a paper tube, played as a throat
+    at(1.74, 'lion-call', -3, 1.35, fade=0.10, length=1.6)
+    at(2.50, 'big-swish', -3, 1.6, fade=0.02)  # straight over our heads
+    at(2.72, 'leaf-pile', -8, 1.3)
+    at(6.38, 'big-swish', -4, 2.0)  # out through the cotton
+    at(7.95, 'lion-call', -9, 1.6, 0.2, fade=0.15, length=1.7)  # the whole sky, and an answer to it
+    at(11.9, 'big-swish', -14, 2.2, fade=0.2)  # up into the sun
 
     song = load(music, 2)[int(start * SR):][:N]
     song = np.pad(song, ((0, N - len(song)), (0, 0)))

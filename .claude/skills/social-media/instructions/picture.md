@@ -4,6 +4,8 @@ when: anything drawn, modelled or photographed
 ---
 # Pictures
 
+The look's own page and what stands behind the subject: `background`.
+
 1. **Pick the material before the subject.** "Carved bark, dead leaves, wool" gives a look. "High quality, cinematic, detailed" gives nothing.
 2. **One light, from one place, at one time of day.** Then a weaker second one of another colour.
 3. **Three depths:** something close and dark, the subject, something far and pale.

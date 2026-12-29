@@ -19,7 +19,7 @@ Somebody says what they want in one sentence. You hand back something they would
 2. **Have three ideas, keep one.** Three that differ in kind. Drop any that another app could post, and any that looks like the app's last ten. Nothing named "famous film" is copied: make an original and say so.
 3. **Write `plan.json`**: `idea` (the sentence a stranger would repeat), `method`, `scenes` (`n`, `seconds`, `see`, `hear`, and later `picture`, a path such as `pictures/scene-2.jpg`), `time`, `cost`, `original` if it applies, `paid`. If `stop_after` is `plan`, ask and stop.
 4. **Words, then voices, then pictures.** Script, five readers, record, take the timing from the recording. Without speech: list the moments and their sounds.
-5. **Stills of every shot** into `pictures/` as soon as they exist. Beside the look's sample, name the weakest thing, fix it, again. If `stop_after` is `look`, ask and stop.
+5. **Read the look's page** in `looks/`: where the style comes from, its light, backgrounds, movement and usual mistakes. A style with no page: search the web for how the originals were made, first. Then **stills of every shot** into `pictures/` as soon as they exist. Beside the look's sample, name the weakest thing, fix it, again. If `stop_after` is `look`, ask and stop.
 6. **A rough of the whole film**, small. If anything in it is animated, review it as an animator, a lighting artist and a viewer (`instructions/review.md`), fix the three weakest things at the root, and keep the critique in `review.json`. If `stop_after` is `rough`, put it at `pictures/rough.mp4` (under 48 MB), ask and stop.
 7. **The final**, one file for each platform that needs its own, in `out/`. Cover, caption.
 8. **Check.** Write `result.json`, then `python3 $J finish DIR` and `python3 $J phone FILM pictures/phone.jpg --on tiktok`. Then somebody fresh (`instructions/checks.md`).
@@ -39,6 +39,7 @@ Say where you are as you go: `python3 $J status DIR film 60 "Drawing the second 
 | Pip | `pips-adventures`, whose rules win for Pip |
 | What is working this week, when the last report is over ten days old | `trend-scout` |
 | A month of posts instead of one; reading results | `app-strategist` |
+| How a style is made well, on the shelf or not | `looks/` here |
 | Which tool is best for a job, what is free, what costs what | `tools.md` here |
 
 Where an older skill disagrees with a file in `instructions/`, the file in `instructions/` wins.
@@ -75,4 +76,4 @@ Say this plainly when it matters, with the nearest thing that works:
 
 ## When the owner says something
 
-A verdict becomes a rule in the file it concerns, the same day, in words somebody else could follow. A look they approve becomes `proven`. A prompt they like goes to `templates/`, unless it holds something private; then it stays with the app's kit.
+A verdict becomes a rule in the file it concerns, the same day, in words somebody else could follow. A look they approve becomes `proven` and gets a page in `looks/`. A prompt they like goes to `templates/`, unless it holds something private; then it stays with the app's kit.
