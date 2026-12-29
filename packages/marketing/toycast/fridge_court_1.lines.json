@@ -201,7 +201,7 @@
  },
  {
   "who": "dana",
-  "say": "I already bought more.",
+  "say": "I already bought more milk.",
   "heat": 0.45,
   "wpm": 150,
   "gap": 1.75,
@@ -213,7 +213,7 @@
   "say": "So did I. Twice.",
   "heat": 0.5,
   "wpm": 140,
-  "gap": 0.6,
+  "gap": 0.2913,
   "db": 0,
   "room": "fridge-hum"
  },
