@@ -1,0 +1,14 @@
+[
+ {"who": "narr_toycast", "say": "So my landlord is in my kitchen, telling me the walls are not thin.", "heat": 0.55, "wpm": 190, "gap": 0.05, "db": 0, "room": "fridge-hum"},
+ {"who": "narr_toycast", "say": "He's knocking on them. He goes, solid. That is a solid wall.", "heat": 0.55, "wpm": 175, "gap": 0.4, "db": 0, "show": "He's knocking on them. He goes, “Solid. That is a solid wall.”", "room": "fridge-hum", "fx": [{"name": "knock", "word": 0, "plus": 0.2, "db": -12}]},
+ {"who": "narr_toycast", "say": "And the wall goes,", "heat": 0.55, "wpm": 165, "gap": 0.4, "db": 0, "room": "fridge-hum"},
+ {"who": "dolores", "say": "Hello, Gary.", "heat": 0.52, "wpm": 120, "gap": 0.5, "db": -1, "show": "“Hello, Gary.”", "through": "wall", "room": "fridge-hum"},
+ {"who": "narr_toycast", "say": "And he drops his clipboard.", "heat": 0.55, "wpm": 170, "gap": 0.5, "db": 0, "room": "fridge-hum", "fx": [{"name": "chop", "word": 3, "plus": 0.1, "db": -9}]},
+ {"who": "narr_toycast", "say": "He says the rent goes up two hundred dollars. For the quiet.", "heat": 0.55, "wpm": 170, "gap": 0.5, "db": 0, "room": "fridge-hum"},
+ {"who": "narr_toycast", "say": "And I hear a page turn. Through the wall.", "heat": 0.55, "wpm": 155, "gap": 0.7, "db": 0, "room": "fridge-hum", "fx": [{"name": "bag-rustle", "word": 0, "plus": -0.4, "db": -16}]},
+ {"who": "dolores", "say": "February third. Gary sat on the stairs and cried about Linda.", "heat": 0.52, "wpm": 145, "gap": 0.4, "db": -1, "show": "“February third. Gary sat on the stairs and cried about Linda.”", "through": "wall", "room": "fridge-hum"},
+ {"who": "narr_toycast", "say": "And Gary looks at the wall. And Gary sits down.", "heat": 0.55, "wpm": 150, "gap": 1.0, "db": 0, "room": "fridge-hum"},
+ {"who": "narr_toycast", "say": "So the rent stays the same.", "heat": 0.55, "wpm": 160, "gap": 0.6, "db": 0, "room": "fridge-hum"},
+ {"who": "narr_toycast", "say": "And Gary comes by on Thursdays now. He doesn't talk to me.", "heat": 0.55, "wpm": 175, "gap": 0.5, "db": 0, "room": "fridge-hum"},
+ {"who": "narr_toycast", "say": "He talks to the plant.", "heat": 0.55, "wpm": 145, "gap": 0.5, "db": 0, "room": "fridge-hum"}
+]
