@@ -50,6 +50,8 @@ export function detectIssues(ctx: IssueContext): Issue[] {
     const times = ctx.rows.filter((p) => p.accountId === a.id && (LIVE.includes(p.status) || QUEUED.includes(p.status) || p.status === 'waiting'))
       .map((p) => p.publishedAt ?? p.scheduledAt ?? p.plannedAt);
     const days = new Set(times.map((t) => localDate(t, ctx.timezone)));
+    // A failed post is reported by itself; the gap it leaves is the same news.
+    const broken = new Set(ctx.rows.filter((p) => p.accountId === a.id && p.status === 'failed' && !p.resolution).map((p) => localDate(p.scheduledAt ?? p.plannedAt, ctx.timezone)));
     const day = (n: number): string => localDate(iso(now + n * DAY), ctx.timezone);
     const last = [...days].sort().at(-1);
     if (!last || last < day(COVER_DAYS)) forAccount(a, { kind: 'content_running_out', severity: 'watch', needsPerson: false, title: `${where(a)} has posts only until ${last ?? 'now'}`, whatToDo: 'Plan more posts for this account.' });
@@ -57,7 +59,7 @@ export function detectIssues(ctx: IssueContext): Issue[] {
     for (let n = 1; n <= COVER_DAYS; n += 1) {
       if (!last || day(n) > last) break;
       const span = Array.from({ length: a.expectEveryDays }, (_, k) => day(n - k));
-      if (!span.some((d) => days.has(d))) forAccount(a, { kind: 'day_without_post', severity: 'act', needsPerson: false, title: `${where(a)} has nothing on ${day(n)}`, whatToDo: 'Move or add a post for that day.' }, `:${day(n)}`);
+      if (!span.some((d) => days.has(d) || broken.has(d))) forAccount(a, { kind: 'day_without_post', severity: 'act', needsPerson: false, title: `${where(a)} has nothing on ${day(n)}`, whatToDo: 'Move or add a post for that day.' }, `:${day(n)}`);
     }
   }
 
@@ -67,7 +69,7 @@ export function detectIssues(ctx: IssueContext): Issue[] {
     const at = ms(p.scheduledAt ?? p.plannedAt);
     if (p.status === 'failed' && !p.resolution) {
       const book = PLAYBOOK[p.failureCategory ?? 'unknown'];
-      forPost(p, { kind: 'post_failed', severity: 'act', needsPerson: book.needsPerson && p.failureCategory !== 'auth_expired', title: `${where(a)}: the post of ${when(p.plannedAt)} did not go out`, whatToDo: p.pendingAttemptFor ? 'It was sent again and is being checked.' : `${book.plain}${p.resolutionPlacementId ? ' The same post is queued again.' : ''}` });
+      forPost(p, { kind: 'post_failed', severity: 'act', needsPerson: book.needsPerson && p.failureCategory !== 'auth_expired', title: `${where(a)}: the post of ${when(p.plannedAt)} did not go out`, whatToDo: p.pendingAttemptFor ? 'It was sent again and is being checked.' : p.failureCategory === 'auth_expired' && a.health === 'healthy' ? 'The connection works again, so the post can be sent again.' : `${book.plain}${p.resolutionPlacementId ? ' The same post is queued again.' : ''}` });
     }
     if (p.status === 'submitted' && now - at > LOST_AFTER_MS) forPost(p, { kind: 'never_published', severity: 'act', needsPerson: true, title: `${where(a)}: the post of ${when(p.plannedAt)} left the queue and never appeared`, whatToDo: 'Look at the account before anyone sends it again.' });
     if (LIVE.includes(p.status) && p.publishedAt) {

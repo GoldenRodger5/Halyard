@@ -22,6 +22,7 @@ export const MISSING_CONFIRM_MS = 10 * MINUTE;
 /** Past this a post that left the queue without appearing is an exception, not a delay. */
 export const LOST_AFTER_MS = HOUR;
 
+const postCode = (url: string | null): string | null => /\/(?:p|reel|reels)\/([\w-]+)/.exec(url ?? '')?.[1] ?? null;
 const sameWords = (p: Placement, x: ProviderPost): boolean => captionSha256(p.caption) === captionSha256(x.caption);
 
 export function reconcile(ledger: Placement[], snap: ProviderSnapshot, accountKey: (providerAccountId: string) => string): ReconcileResult {
@@ -44,11 +45,14 @@ export function reconcile(ledger: Placement[], snap: ProviderSnapshot, accountKe
   for (const x of outcomes) {
     const accountId = accountKey(x.providerAccountId);
     if ([...rows.values()].some((p) => p.pastPostIds.includes(x.id))) continue;
-    const known = [...rows.values()].find((p) => p.providerPostId === x.id);
+    const known = [...rows.values()].find((p) => p.providerPostId === x.id)
+      // Seen on the public page first; the provider has now imported it under an id of its own.
+      ?? [...rows.values()].find((p) => p.providerPostId?.startsWith('public:') && postCode(p.publicUrl) !== null && postCode(p.publicUrl) === postCode(x.url));
     if (known) {
       taken.add(known.id);
       out.owner.set(x.id, known.id);
       if (x.kind === 'published' && !LIVE.includes(known.status)) put(known, publishedPatch(known, x), 'published', { note: 'the provider now reports it published' });
+      else if (known.providerPostId !== x.id) put(known, { providerPostId: x.id }, 'provider_id_found');
       else if (x.url && x.url !== known.publicUrl) put(known, { publicUrl: x.url }, 'url_found');
       continue;
     }

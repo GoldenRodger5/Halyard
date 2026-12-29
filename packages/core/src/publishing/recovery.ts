@@ -25,7 +25,11 @@ export interface RecoveryContext {
   limits: ProviderLimits;
   /** When this account last succeeded, whatever the post. */
   lastPublishedAt: string | null;
+  /** The account's public page was read, reaches back past the failure, and does not show the post. */
+  looked: boolean;
 }
+/** The post may have reached the platform, or a person may have posted it by hand meanwhile. */
+const NEEDS_A_LOOK = new Set(['auth_expired', 'temporary']);
 
 export function limitEvents(rows: Placement[]): LimitEvent[] {
   return rows.flatMap((p) => {
@@ -60,6 +64,8 @@ export function planRecovery(p: Placement, ctx: RecoveryContext): RecoveryPlan {
   if (ctx.account.health === 'needs_reconnect' || ctx.account.health === 'disconnected') return { action: 'wait', until: null, why: 'The account is not connected. The post is kept.' };
   if (ms(ctx.now) - failedAt > 14 * DAY) return { action: 'ask', why: 'The post is more than two weeks old.' };
 
+  if (!ctx.looked && NEEDS_A_LOOK.has(category)) return { action: 'ask', why: 'Look at the account first: it may already be up, and this system cannot see the account’s own list.' };
+
   const events = limitEvents(ctx.others);
   const candidate = { id: p.id, accountId: p.accountId, platform: p.platform };
   const original = localMinutes(p.plannedAt, ctx.timezone);
@@ -69,7 +75,7 @@ export function planRecovery(p: Placement, ctx: RecoveryContext): RecoveryPlan {
     // Close to its own slot the words still fit, so a short delay beats a new day.
     if (at - ms(p.plannedAt) < 6 * HOUR) {
       const slot = iso(at);
-      const clash = own.some((o) => [o.scheduledAt, o.publishedAt].some((t) => t && Math.abs(ms(t) - at) < HOUR));
+      const clash = own.some((o) => [o.pendingAttemptFor, o.scheduledAt, o.publishedAt].some((t) => t && Math.abs(ms(t) - at) < HOUR));
       if (!clash && nextValidWindow(candidate, events, ctx.limits, iso(at - 1), { timezone: ctx.timezone, preferred: [localMinutes(slot, ctx.timezone) + 1], minLeadMs: 0, spacingMs: HOUR, horizonDays: 0 })) return { action: 'repost', at: slot, why: `${book.plain} Trying again shortly.` };
     }
   }

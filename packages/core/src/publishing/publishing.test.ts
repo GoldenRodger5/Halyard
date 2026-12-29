@@ -1,7 +1,7 @@
 /** The publishing rules, against synthetic accounts and the failure sentences the provider really sends. */
 import { describe, expect, it } from 'vitest';
 import {
-  BlotatoLedgerProvider, DAY, HOUR, MINUTE, accountHealth, checkPublicPost, classifyFailure, combineFingerprints, decodeCursor, detectIssues, encodeCursor, feedState,
+  BlotatoLedgerProvider, DAY, HOUR, MINUTE, accountHealth, checkPublicPost, classifyFailure, covers, findPublic, readPublicAccount, combineFingerprints, decodeCursor, detectIssues, encodeCursor, feedState,
   fitsLimits, fromMetrics, isTiedToADay, iso, limitBreaches, localDate, localInstant, ms, nextValidWindow, pickForQueue, planRecovery, reconcile, sameContent, successRate,
   validatePlacement, validationState, type Placement, type ProviderLimits, type ProviderPost, type ProviderSnapshot, type PublishingAccount,
 } from './index.js';
@@ -145,8 +145,8 @@ describe('reconcile', () => {
 });
 
 describe('recovery', () => {
-  const plan = (p: Placement, others: Placement[] = [], o: { account?: PublishingAccount; lastPublishedAt?: string | null } = {}) =>
-    planRecovery(p, { now: NOW, timezone: TZ, account: o.account ?? account({ platform: p.platform }), others: [p, ...others], limits: LIMITS, lastPublishedAt: o.lastPublishedAt ?? null });
+  const plan = (p: Placement, others: Placement[] = [], o: { account?: PublishingAccount; lastPublishedAt?: string | null; looked?: boolean } = {}) =>
+    planRecovery(p, { now: NOW, timezone: TZ, account: o.account ?? account({ platform: p.platform }), others: [p, ...others], limits: LIMITS, lastPublishedAt: o.lastPublishedAt ?? null, looked: o.looked ?? true });
   it('never sends what is already up, or already queued again', () => {
     const p = failed();
     const hand = live(iso(ms(NOW) - HOUR), { mediaFingerprint: p.mediaFingerprint });
@@ -166,6 +166,10 @@ describe('recovery', () => {
     const r = plan(p, others, { account: account({ platform: 'tiktok' }) });
     if (r.action !== 'repost') throw new Error(r.why);
     expect(fitsLimits({ id: p.id, accountId: p.accountId, platform: 'tiktok', at: r.at }, others.map((o) => ({ id: o.id, accountId: o.accountId, platform: 'tiktok', at: o.scheduledAt! })), LIMITS)).toBe(true);
+  });
+  it('asks for a look when nobody has seen the account, unless the post cannot have got that far', () => {
+    expect(plan(failed(), [], { looked: false }).action).toBe('ask');
+    expect(plan(failed({ failureCategory: 'account_limit' }), [], { looked: false }).action).toBe('repost');
   });
   it('stops after its last try and asks', () => {
     expect(plan(failed({ retryCount: 2 })).action).toBe('repost');
@@ -283,4 +287,23 @@ it('calls a post absent only when the platform says so', async () => {
   expect((await check(200)).result).toBe('visible');
   expect((await check(404)).result).toBe('absent');
   expect((await check(429)).result).toBe('inconclusive');
+});
+
+describe('the account’s own page', () => {
+  const page = (media: Array<[string, string, string]>, count = 40) => (async () => new Response(`x{"contextJSON":${JSON.stringify(JSON.stringify({ context: { username: 'acme', posts_count: count, graphql_media: media.map(([shortcode, text, at]) => ({ shortcode_media: { shortcode, taken_at_timestamp: ms(at) / 1000, edge_media_to_caption: { edges: [{ node: { text } }] } } })) } }))}}`)) as unknown as typeof fetch;
+  const ig = { platform: 'instagram', handle: 'acme' };
+  it('finds a failed post that is up after all', async () => {
+    const p = failed({ caption: 'Half a batch.\n\nWhat stops you?' });
+    const list = await readPublicAccount(ig, page([['AAA', 'Another', NOW], ['BBB', 'Half a batch.\n\nWhat stops you? ', iso(ms(NOW) - HOUR)]]));
+    expect(findPublic(list, p)?.postId).toBe('BBB');
+    expect(findPublic(list, failed({ caption: 'Something else' }))).toBeUndefined();
+  });
+  it('says it has looked only when the list reaches back far enough', async () => {
+    const p = failed();
+    expect(covers(await readPublicAccount(ig, page([['A', 'x', NOW]])), p)).toBe(false);
+    expect(covers(await readPublicAccount(ig, page([['A', 'x', NOW], ['B', 'y', iso(ms(NOW) - DAY)]])), p)).toBe(true);
+    expect(covers(await readPublicAccount(ig, page([['A', 'x', NOW]], 1)), p)).toBe(true);
+    expect(await readPublicAccount(ig, (async () => new Response('log in')) as unknown as typeof fetch)).toBeNull();
+    expect(await readPublicAccount({ ...ig, platform: 'tiktok' }, page([]))).toBeNull();
+  });
 });

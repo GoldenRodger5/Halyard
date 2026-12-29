@@ -1,3 +1,9 @@
+## 2026-12-29 — Publishing ledger for all four brands (staging, sending off)
+
+Halyard can now read everything the brands have queued and posted in Blotato, check it, notice what goes wrong and recover failed posts without sending twice. `docs/PUBLISHING_OPERATIONS.md` is the manual and `docs/PUBLISHING_FEED.md` the contract for the Founder dashboard. Tested with synthetic failures against a real Postgres, and dry-run on a copy of the real queue and history. It starts in `observe`: it sends nothing until the mode is changed.
+
+**To release:** apply migration `20261229040000`, redeploy the worker, merge to `main`, then give each account its brand. Rollback: `docs/production/HALYARD_PUBLISHING_LEDGER_ROLLBACK_20261229.sql`.
+
 ## 2026-12-27 — Owner requested stop and consolidation; resume the whole-recipe story
 
 Stopped new production at Isaac's weekly-limit request. Read `docs/CODEX_STOPPING_HANDOFF_2026-12-27.md` before continuing. Latest creative direction supersedes the three quantity-led Pip cuts: keep the approved original-2D voices/motion, but make one entertaining, complete real RecipeFix recipe transformation (for example four to seven servings with gluten-free and higher-protein requirements). Actual full ingredients/method evidence, compelling story, independent watchability critique and owner rough review precede more batch production. No new paid inference, fabricated output or automatic publication. The completed queue audit and prior technical workflow qualification remain valid within their stated scopes.

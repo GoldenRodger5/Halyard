@@ -23,6 +23,7 @@ export interface SyncDeps {
   provider?: P.PublishingProvider;
   media?: (url: string, probe: boolean) => Promise<MediaReading>;
   publicCheck?: typeof P.checkPublicPost;
+  publicList?: typeof P.readPublicAccount;
 }
 
 export async function syncPublishingHandler(_job: Job, ctx: HandlerContext, deps: SyncDeps = {}): Promise<void> {
@@ -33,11 +34,18 @@ export async function syncPublishingHandler(_job: Job, ctx: HandlerContext, deps
   try {
     const now = Date.now();
     const snap = await provider.read({ since: P.iso(now - (run!.first ? 30 : 8) * P.DAY), until: P.iso(now + P.MINUTE) });
-    const counts = await inTransaction(ctx, (db) => apply(db, provider.id, snap, run!.started_at));
-    if (!counts) { await finish(ctx, run!.id, false, {}, 'a newer pass was applied first'); return; }
+    const first = await inTransaction(ctx, (db) => apply(db, provider.id, snap, run!.started_at));
+    if (!first) { await finish(ctx, run!.id, false, {}, 'a newer pass was applied first'); return; }
     await checkMedia(ctx, provider.id, deps.media ?? ((url, probe) => readMedia(url, { probe })));
     await checkPublic(ctx, deps.publicCheck ?? P.checkPublicPost);
-    const decided = await inTransaction(ctx, (db) => decide(db, provider.id, snap));
+    const seen = await lookForFailures(ctx, provider.id, deps.publicList ?? P.readPublicAccount);
+    // A post found on the public page is a fact like any other, and goes through the same door.
+    const counts = seen.posts.length > 0 ? { ...first, foundPublic: seen.posts.length } : first;
+    if (seen.posts.length > 0) await inTransaction(ctx, async (db) => {
+      const accounts = new Map((await loadAccounts(db, provider.id)).map((a) => [a.providerAccountId, a]));
+      for (const x of seen.posts) await insertPlacement(db, accounts.get(x.providerAccountId)!, x, { status: 'published', plannedAt: x.at, publishedAt: x.at, providerPostId: x.id, publicUrl: x.url, verification: 'provider_confirmed' });
+    });
+    const decided = await inTransaction(ctx, (db) => decide(db, provider.id, snap, seen.lists));
     for (const s of decided.submit) await ctx.enqueue('submit_publishing', s, { dedupeKey: `submit_publishing:${s.placementId}`, priority: 5 });
     await finish(ctx, run!.id, snap.complete, { ...counts, ...decided.counts }, snap.complete ? null : 'some pages could not be read');
     ctx.log('publishing sync', { complete: snap.complete, ...counts, ...decided.counts });
@@ -76,6 +84,8 @@ async function apply(db: Db, provider: string, snap: P.ProviderSnapshot, started
        on conflict (id) do update set handle = excluded.handle, updated_at = now() where publishing_accounts.handle is distinct from excluded.handle`,
       [`${provider}:${a.providerAccountId}`, provider, a.providerAccountId, a.platform, a.handle]);
   }
+  // Seen before anyone said whose account it is; the answer reaches back.
+  await db.query(`update publishing_placements p set brand = a.brand, updated_at = now() from publishing_accounts a where a.id = p.account_id and p.brand = 'unassigned' and a.brand <> 'unassigned'`);
   const accounts = new Map((await loadAccounts(db, provider)).map((a) => [a.id, a]));
   const key = (id: string): string => `${provider}:${id}`;
   const ledger = await loadPlacements(db, provider);
@@ -147,11 +157,11 @@ async function checkMedia(ctx: HandlerContext, provider: string, read: (url: str
        left join publishing_media m on m.url = u.url
       where p.provider = $1 and (p.status in ('waiting','scheduled','submitted') or (p.status = 'failed' and p.resolution is null) or p.published_at > now() - interval '30 days')
         and (m.url is null
-             or (m.reachable is distinct from true and m.checked_at < now() - interval '1 hour')
+             or ((m.reachable is distinct from true or m.fingerprint is null) and m.checked_at < now() - interval '1 hour')
              or (p.status = 'scheduled' and p.scheduled_at < now() + interval '1 day' and m.checked_at < now() - interval '12 hours'))
       group by u.url order by min(case when p.status in ('scheduled','waiting') then p.planned_at else p.planned_at + interval '1 year' end) limit $2`, [provider, MEDIA_PER_RUN]);
   const work = [...rows];
-  await Promise.all(Array.from({ length: 4 }, async () => {
+  await Promise.all(Array.from({ length: 6 }, async () => {
     for (let w = work.shift(); w; w = work.shift()) {
       const m = await read(w.url, w.probe);
       await ctx.pool.query(
@@ -187,10 +197,29 @@ async function checkPublic(ctx: HandlerContext, check: typeof P.checkPublicPost)
   }
 }
 
+/** Read the public page of each account with an open failure, and pick out the ones that are up after all. */
+async function lookForFailures(ctx: HandlerContext, provider: string, read: typeof P.readPublicAccount): Promise<{ lists: Map<string, P.PublicList | null>; posts: P.ProviderPost[] }> {
+  const failures = (await loadPlacements(ctx.pool, provider)).filter((p) => p.status === 'failed' && !p.resolution && !p.pendingAttemptFor && Date.now() - P.ms(p.plannedAt) < 14 * P.DAY);
+  const accounts = new Map((await loadAccounts(ctx.pool, provider)).map((a) => [a.id, a]));
+  const known = new Set((await ctx.pool.query<{ url: string }>('select public_url as url from publishing_placements where provider = $1 and public_url is not null', [provider])).rows.map((r) => r.url));
+  const lists = new Map<string, P.PublicList | null>();
+  const posts: P.ProviderPost[] = [];
+  for (const p of failures) {
+    const a = accounts.get(p.accountId);
+    if (!a) continue;
+    if (!lists.has(a.id)) lists.set(a.id, await read({ platform: a.platform, handle: a.handle }));
+    const up = P.findPublic(lists.get(a.id), p);
+    if (!up || known.has(up.url)) continue;
+    known.add(up.url);
+    posts.push({ kind: 'published', id: `public:${up.postId}`, providerAccountId: a.providerAccountId, platform: a.platform, caption: up.caption, title: null, mediaUrls: [], settings: null, at: up.at, url: up.url, error: null, external: true, metrics: null });
+  }
+  return { lists, posts };
+}
+
 export interface SubmitPayload extends Record<string, unknown> { placementId: string; reason: 'recovery' | 'queue'; at: string }
 
 /** Checks, plans and exceptions, over the ledger as it now stands. */
-async function decide(db: Db, provider: string, snap: P.ProviderSnapshot): Promise<{ submit: SubmitPayload[]; counts: Record<string, number> }> {
+async function decide(db: Db, provider: string, snap: P.ProviderSnapshot, lists: Map<string, P.PublicList | null>): Promise<{ submit: SubmitPayload[]; counts: Record<string, number> }> {
   const control = await loadControl(db, true);
   const limits = await loadLimits(db, provider);
   const accounts = await loadAccounts(db, provider);
@@ -218,11 +247,13 @@ async function decide(db: Db, provider: string, snap: P.ProviderSnapshot): Promi
   const lastBy = new Map(last.map((l) => [l.id, l.at?.toISOString() ?? null]));
   const submit: SubmitPayload[] = [];
   let asks = 0;
+  // Two failures planned in one pass must not be given the same hour.
+  const given = new Map<string, string>();
   for (const p of rows) {
     const account = byId.get(p.accountId);
     // Older than two weeks and never settled: history, not work.
     if (p.status !== 'failed' || p.resolution || !account || P.ms(now) - P.ms(p.plannedAt) > 14 * P.DAY) continue;
-    let plan = P.planRecovery(p, { now, timezone: control.timezone, account, others: rows, limits, lastPublishedAt: lastBy.get(p.accountId) ?? null });
+    let plan = P.planRecovery(p, { now, timezone: control.timezone, account, others: rows.map((r) => (given.has(r.id) ? { ...r, pendingAttemptFor: given.get(r.id)! } : r)), limits, lastPublishedAt: lastBy.get(p.accountId) ?? null, looked: P.covers(lists.get(p.accountId), p) });
     if (plan.action === 'repost') {
       const problem = blocking(p, plan.at, { now, account, media: media.facts, others: rows, limits, subscriptionActive: snap.subscription.active });
       if (problem) plan = { action: 'ask', why: problem };
@@ -230,6 +261,8 @@ async function decide(db: Db, provider: string, snap: P.ProviderSnapshot): Promi
     if (plan.action === 'resolve' && plan.resolution === 'already_published') {
       await patchPlacement(db, p.id, { resolution: 'already_published', resolutionPlacementId: plan.by }, 'resolved', { why: plan.why });
       await note(db, p.id, null, null);
+      // Its place in the feed changes too: it is now the post that made good a failure.
+      await db.query('update publishing_placements set updated_at = now() where id = $1', [plan.by]);
       p.resolution = 'already_published';
     } else if (plan.action === 'resolve') {
       // Replaced by a queued copy: stays open until that copy is live.
@@ -237,6 +270,7 @@ async function decide(db: Db, provider: string, snap: P.ProviderSnapshot): Promi
       p.resolutionPlacementId = plan.by;
       await note(db, p.id, plan.why, null);
     } else if (plan.action === 'repost') {
+      given.set(p.id, plan.at);
       await note(db, p.id, `${control.mode === 'observe' ? 'Suggested repost. ' : 'Will be reposted. '}${plan.why}`, plan.at);
       if (control.mode !== 'observe') submit.push({ placementId: p.id, reason: 'recovery', at: plan.at });
     } else {
@@ -255,7 +289,7 @@ async function decide(db: Db, provider: string, snap: P.ProviderSnapshot): Promi
     open = issues.length;
     for (const i of issues) await db.query(
       `insert into publishing_issues (issue_key, kind, severity, needs_person, brand, platform, account_id, placement_id, title, what_to_do) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-       on conflict (issue_key) where resolved_at is null do update set severity = excluded.severity, needs_person = excluded.needs_person, title = excluded.title, what_to_do = excluded.what_to_do, last_seen_at = now()`,
+       on conflict (issue_key) where resolved_at is null do update set severity = excluded.severity, brand = excluded.brand, needs_person = excluded.needs_person, title = excluded.title, what_to_do = excluded.what_to_do, last_seen_at = now()`,
       [i.key, i.kind, i.severity, i.needsPerson, i.brand, i.platform, i.accountId, i.placementId, i.title, i.whatToDo]);
     await db.query('update publishing_issues set resolved_at = now() where resolved_at is null and not (issue_key = any($1::text[]))', [issues.map((i) => i.key)]);
   }

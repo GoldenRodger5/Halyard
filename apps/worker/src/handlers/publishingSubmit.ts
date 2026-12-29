@@ -17,7 +17,7 @@ const MAX_LEDGER_AGE_MS = 40 * P.MINUTE;
 /** Enough time to be found in the queue, and for a person to stop it. */
 const MIN_LEAD_MS = 8 * P.MINUTE;
 
-export async function submitPublishingHandler(job: Job, ctx: HandlerContext, deps: { provider?: P.PublishingProvider } = {}): Promise<void> {
+export async function submitPublishingHandler(job: Job, ctx: HandlerContext, deps: { provider?: P.PublishingProvider; publicList?: typeof P.readPublicAccount } = {}): Promise<void> {
   const { placementId, reason, at } = job.payload as { placementId?: string; reason?: 'recovery' | 'queue'; at?: string };
   if (!placementId || !at || (reason !== 'recovery' && reason !== 'queue')) throw new Error('submit_publishing needs placementId, reason and at');
   const key = process.env.BLOTATO_API_KEY?.trim();
@@ -25,8 +25,15 @@ export async function submitPublishingHandler(job: Job, ctx: HandlerContext, dep
   if (!provider) throw new Error('BLOTATO_API_KEY is not set');
   const stop = (why: string): null => { ctx.log('publishing submit stood down', { placementId, why }); return null; };
 
+  // One last look at the account, outside the transaction because it is slow.
+  let list: P.PublicList | null = null;
+  if (reason === 'recovery') {
+    const { rows: [a] } = await ctx.pool.query<{ platform: string; handle: string }>('select a.platform, a.handle from publishing_placements p join publishing_accounts a on a.id = p.account_id where p.id = $1', [placementId]);
+    if (a) list = await (deps.publicList ?? P.readPublicAccount)(a);
+  }
+
   const client = await ctx.pool.connect();
-  let claim: { id: string; input: P.SubmitInput } | null = null;
+  let claim: { id: string; input: P.SubmitInput } | null;
   try {
     await client.query('begin');
     // One claim at a time across all workers, so two posts cannot each see room for one.
@@ -46,7 +53,8 @@ export async function submitPublishingHandler(job: Job, ctx: HandlerContext, dep
       let when = at;
       if (reason === 'recovery') {
         const { rows: [l] } = await client.query<{ at: Date | null }>('select last_published_at as at from publishing_accounts where id = $1', [p.accountId]);
-        const plan = P.planRecovery(p, { now, timezone: control.timezone, account, others: rows, limits, lastPublishedAt: l?.at?.toISOString() ?? null });
+        if (P.findPublic(list, p)) return stop('it is already on the account');
+        const plan = P.planRecovery(p, { now, timezone: control.timezone, account, others: rows, limits, lastPublishedAt: l?.at?.toISOString() ?? null, looked: P.covers(list, p) });
         if (plan.action !== 'repost') return stop(`the plan is now: ${plan.why}`);
         when = plan.at;
       }
