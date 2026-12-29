@@ -10,6 +10,7 @@ People, boxes and food that act, drawn with three.js. About a second and a half 
 | `blocks.js` | `blockPerson(look)`, and `helper()`, the box that knows |
 | `thin_walls.js` | a whole film in the vinyl finish: 23 shots, two voices |
 | `next_door.js` | what every Rant to a Plant episode shares: the two flats, the wall, notebook pages, phones, the clock |
+| `draw.sh`, `timing/` | draw finished films on the Mac (`bash draw.sh $PWD WORK_DIR NAME...`), from the recorded timing kept in `timing/` |
 | `the_plant_is_half_mine.js`, `he_brought_his_ex.js`, `the_wall_went_quiet.js`, `sent_it_to_my_boss.js`, `ex_moved_in_upstairs.js`, `the_walls_are_not_thin.js` | the episodes after it, each with its words in `NAME.lines.json` |
 | `grips.js` | every way to hold something, to look at after touching a hand |
 | `folded_story.js`, `block_duo.js`, `talking_food.js` | six silent seconds each, to start from |
