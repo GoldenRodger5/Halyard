@@ -63,6 +63,15 @@ describe.skipIf(!(await databaseAvailable()))('the post review room', () => {
     expect(p).toMatchObject({ firstDay: 100, views: 300, forecast: null });
   });
 
+  it('shows a public Instagram count as at least, and never as a first day', async () => {
+    const id = await post('ig', -30, { views: [[24, 44]] });
+    await db.query(`update publishing_placements set platform = 'instagram' where id = $1`, [id]);
+    expect(await find(id)).toMatchObject({ views: 44, atLeast: true, firstDay: null });
+    await db.query(`insert into publishing_metrics (placement_id, measured_at, views, reach) values ($1, now(), 132, 90)`, [id]);
+    expect(await find(id)).toMatchObject({ views: 132, atLeast: false, firstDay: 132 });
+    await db.query('delete from publishing_placements where id = $1', [id]);
+  });
+
   it('marks a guess worked out afterwards, and uses only what came before', async () => {
     const id = await post('unguessed', -48, { views: [[24, 1]] });
     const f = (await find(id)).forecast!;

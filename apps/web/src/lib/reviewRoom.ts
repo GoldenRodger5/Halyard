@@ -18,7 +18,7 @@ interface Row {
   category: string | null; pin_comment: string | null; pinned_at: Date | null; public_url: string | null;
   failure_message: string | null; next_action: string | null; approval: string; approval_note: string | null; approval_at: Date | null;
   width: number | null; height: number | null; duration_s: string | null;
-  views: number | null; likes: number | null; measured_at: Date | null; first_day: number | null;
+  views: number | null; at_least: boolean | null; likes: number | null; measured_at: Date | null; first_day: number | null;
   likely: number | null; low: number | null; high: number | null; basis: Partial<P.Forecast['basis']> | null; reason: string | null;
 }
 
@@ -32,14 +32,15 @@ export async function readRoom(): Promise<RoomData | { missing: true }> {
       `select r.id, r.brand, r.account_id, r.handle, r.platform, r.status, coalesce(r.published_at, r.scheduled_at, r.planned_at) as at, r.published_at,
               r.title, r.caption, r.media_urls, r.media_fingerprint, r.category, r.pin_comment, r.pinned_at, r.public_url,
               r.failure_message, r.next_action, r.approval, r.approval_note, r.approval_at, md.width, md.height, md.duration_s,
-              last.views, last.likes, last.measured_at, first.views as first_day, f.likely, f.low, f.high, f.basis, f.reason
+              last.views, last.at_least, last.likes, last.measured_at, first.views as first_day, f.likely, f.low, f.high, f.basis, f.reason
          from publishing_review r
          left join publishing_media md on md.url = r.media_urls->>0
          left join publishing_forecasts f on f.placement_id = r.id
-         left join lateral (select coalesce(m.views, m.impressions)::int as views, m.likes::int as likes, m.measured_at from publishing_metrics m
+         left join lateral (select coalesce(m.views, m.impressions)::int as views, m.likes::int as likes, m.measured_at, r.platform = 'instagram' and m.reach is null as at_least from publishing_metrics m
                              where m.placement_id = r.id and coalesce(m.views, m.impressions) is not null order by m.measured_at desc limit 1) last on true
          left join lateral (select coalesce(m.views, m.impressions)::int as views from publishing_metrics m
                              where m.placement_id = r.id and coalesce(m.views, m.impressions) is not null and m.measured_at >= r.published_at + make_interval(hours => $1)
+                               and not (r.platform = 'instagram' and m.reach is null)
                              order by m.measured_at limit 1) first on true
         where r.status <> 'cancelled' and r.brand <> 'unassigned' and not (r.status = 'failed' and r.resolution is not null)
           and coalesce(r.published_at, r.scheduled_at, r.planned_at) > now() - make_interval(days => $2)
@@ -77,7 +78,7 @@ function toPost(r: Row, measured: P.MeasuredPost[]): RoomPost {
     problem: status === 'failed' ? (r.next_action ?? r.failure_message ?? 'The provider gave no reason.') : null,
     // Posts start out approved, so only a dated verdict is one a person gave.
     verdict: r.approval_at === null || r.approval === 'pending' ? '' : r.approval === 'approved' ? 'good' : 'change', note: r.approval_note ?? '',
-    views: r.views, likes: r.likes, firstDay: r.first_day, measuredAt: r.measured_at?.toISOString() ?? null,
+    views: r.views, atLeast: r.at_least === true, likes: r.likes, firstDay: r.first_day, measuredAt: r.measured_at?.toISOString() ?? null,
     forecast: saved ? { ...saved, after: false } : late ? { ...late, reason: null, after: true } : null,
   };
 }
