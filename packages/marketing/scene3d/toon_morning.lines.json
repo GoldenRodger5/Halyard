@@ -1,19 +1,19 @@
 [
  {
   "who": "pizza",
-  "say": "What time is it?",
-  "heat": 0.4,
-  "wpm": 120,
-  "db": -2,
-  "gap": 0
+  "say": "Please don't tell anyone I slept here.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0,
+  "gap": 0.0
  },
  {
   "who": "pip",
-  "say": "You slept out here?!",
-  "heat": 1.0,
-  "wpm": 205,
-  "db": 3,
-  "gap": 0.1
+  "say": "You were out all night?!",
+  "heat": 0.85,
+  "wpm": 175,
+  "db": 2,
+  "gap": 0.35
  },
  {
   "who": "pizza",

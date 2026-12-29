@@ -467,14 +467,41 @@
    "artist": "Loyalty Freak Music",
    "licence": "CC0 1.0",
    "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/ROLLER_DISCO_DANCE_DANCE",
-   "licenceRead": "2026-12-22",
-   "film": "toon3d/loop, The Pan"
+   "licenceRead": "2026-12-22"
   },
   "beach": {
    "title": "Beach",
    "artist": "Loyalty Freak Music",
    "licence": "CC0 1.0",
    "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/MELODIES_WITH_A_BEAT",
+   "licenceRead": "2026-12-22"
+  },
+  "sweet-you": {
+   "title": "Sweet You",
+   "artist": "Loyalty Freak Music",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/MELODIES_WITH_A_BEAT",
+   "licenceRead": "2026-12-22"
+  },
+  "yippee": {
+   "title": "Yippee !",
+   "artist": "Loyalty Freak Music",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/POSITIVE_ATTITUDE_",
+   "licenceRead": "2026-12-22"
+  },
+  "swingin-richards": {
+   "title": "Swingin' Richards",
+   "artist": "HoliznaCC0",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/holiznacc0/orphaned-media",
+   "licenceRead": "2026-12-22"
+  },
+  "robot-gypsy-jazz": {
+   "title": "Robot Gypsy Jazz",
+   "artist": "John Bartmann",
+   "licence": "CC0 1.0",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/Public_Domain_Soundtrack_Music_Album_One",
    "licenceRead": "2026-12-22"
   }
  },

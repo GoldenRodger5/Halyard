@@ -63,7 +63,7 @@ const LIST = [
   ['baby', () => L(2) - 0.05, function heWasABaby(t, q) {
     const l = L(2), m = part(2);
     camera(0.92 + 0.05 * q, 590, 880, () => { LOOK.set('pip', t); place(840, 1200, 0.90, () => actor('grown', t, [[l - 0.2, { ...PIP, lid: 0.45, smile: -0.4, lx: -0.5 }]])); place(300, 1210, 0.98, () => actor('pip', t, [[l - 0.2, { ...PIP, lid: 0, lx: 0.8 }], [l, { sq: 0.13, mw: 1.35, loud: 1.35, bh: 0.9, smile: -0.4, rh: [1.6, 0.50], rg: 'point', lh: [-1.3, 0.95] }], [m(0.5), { rot: 0.09, lx: 0, lh: [-1.55, 1.0], rh: [1.5, 1.0], rg: 'open' }]])); }, 6, t);
-    note(['a baby', '10 seconds ago'], t, m(0.45), 790, 330);
+    note(['a baby', '10 seconds ago'], t, m(0.45), 725, 330);
   }],
   ['knees', () => L(3) - 0.10, function myKnees(t, q, s) {
     const l = L(3), old = t > s + 0.16 ? 1 : 0;
@@ -150,7 +150,7 @@ const LIST = [
   }],
   ['worked', () => L(23) - 0.05, function itWorked(t, q) {
     const l = L(23), m = part(23); camera(1.10 + 0.05 * q, 540, 860, () => { LOOK.set('gold', t); rays(540, 860, t, '#ffc53d', '#ffb01f'); confetti(t, l); actor('pip', t, [[l - 0.2, { ...PIP }], [l, { sq: 0.15, mw: 1.35, loud: 1.4, smile: 1.1, bh: 1, lh: [-1.45, 0.74], rh: [1.45, 0.74] }], [m(0.6), { rot: 0.10 }]]); }, 6, t);
-    note(["one test kitchen's result:", 'under 2 days'], t, l + 0.12, 540, 280);
+    note(["one test kitchen's result:", 'under 2 days'], t, l + 0.12, 540, 306);
   }],
   ['change', () => L(24) - 0.12, function iChangePeople(t, q) {
     const l = L(24); camera(1.16 + 0.07 * q, 570, 810, () => { LOOK.set('haze', t); breath(t, 660, 790, 480, -480, 5, 140); actor('banana', t, [[l - 0.3, { ...BAN }], [l, { lx: 0, br: 0.8, lh: [-1.2, 0.30], lg: 'hip' }]]); });

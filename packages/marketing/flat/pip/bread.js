@@ -113,7 +113,7 @@ const LIST = [
   ['stiff', () => L(12) - 0.05, function stiff(t, q) {
     const m = part(12), k = clamp(snap(t - m(0.42)), 0, 1.1);
     camera(1.0 + 0.05 * q, 540, 880, () => { if (t < m(0.42)) { LOOK.set('onion', t); rays(540, 860, t, '#ffc53d', '#ffb01f'); } else { LOOK.set('cold', t); } strands(t, k, m(0) - 1); if (t > m(0.42)) snow(t); }, 12 * Math.exp(-8 * Math.max(0, t - m(0.42))) * (t > m(0.42)), t);
-    if (t > m(0.42)) say('COLD', 540, 330, 200 * snap(t - m(0.42)), '#3aa8f0', 'Lilita', 56);
+    if (t > m(0.42)) say('COLD', 540, 356, 200 * snap(t - m(0.42)), '#3aa8f0', 'Lilita', 56);
   }],
   ['posture', () => L(13) - 0.12, function posture(t, q) {
     const l = L(13), m = part(13); lost = 0;

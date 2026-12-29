@@ -224,6 +224,42 @@
   "coffee": [
    "am_onyx",
    1.0
+  ],
+  "sub": [
+   "am_liam",
+   1.0
+  ],
+  "soda": [
+   "af_jessica",
+   1.05
+  ],
+  "powder": [
+   "am_eric",
+   1.08
+  ],
+  "butterm": [
+   "af_alloy",
+   0.98
+  ],
+  "lemon": [
+   "af_aoede",
+   1.05
+  ],
+  "tyler": [
+   "am_adam",
+   1.08
+  ],
+  "dolores": [
+   "bf_isabella",
+   0.93
+  ],
+  "pan": [
+   "bf_lily",
+   0.9
+  ],
+  "soap": [
+   "am_fenrir",
+   1.12
   ]
  },
  "music": "one finished CC0 song a film (TRACK), and recordings of real kitchen things",
@@ -235,6 +271,8 @@
   "nog": "in films made before December 24, 2026. Acted from a sample, not read",
   "pizza": "in films made before December 24, 2026. Acted from a sample, not read",
   "salt": "in films made before December 24, 2026. Acted from a sample, not read",
-  "sauce": "in films made before December 24, 2026. Acted from a sample, not read"
+  "sauce": "in films made before December 24, 2026. Acted from a sample, not read",
+  "soda": "in one film, December 28, 2026. Acted from a sample, not read",
+  "powder": "in one film, December 28, 2026. Acted from a sample, not read"
  }
 }

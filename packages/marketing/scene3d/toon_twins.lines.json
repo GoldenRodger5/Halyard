@@ -1,0 +1,226 @@
+[
+ {
+  "who": "sub",
+  "say": "They ordered a birthday cake. Is it supposed to be flat?",
+  "heat": 0.55,
+  "wpm": 170,
+  "db": 0,
+  "gap": 0.0
+ },
+ {
+  "who": "pip",
+  "say": "It's resting.",
+  "heat": 0.6,
+  "wpm": 160,
+  "db": 1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pearl",
+  "say": "Darling, it's a coaster.",
+  "heat": 0.45,
+  "wpm": 145,
+  "db": 0.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "The party's at four! What did I do wrong?",
+  "heat": 0.85,
+  "wpm": 180,
+  "db": 2,
+  "gap": 0.2
+ },
+ {
+  "who": "bruno",
+  "say": "Did you put in the baking powder?",
+  "heat": 0.8,
+  "wpm": 180,
+  "db": 2.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "Yes! The white stuff! Baking something!",
+  "heat": 0.95,
+  "wpm": 195,
+  "db": 3.0,
+  "gap": 0.12
+ },
+ {
+  "who": "soda",
+  "say": "Hi. That was me.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0.0,
+  "gap": 0.5
+ },
+ {
+  "who": "powder",
+  "say": "You wanted me. People always mix us up.",
+  "heat": 0.6,
+  "wpm": 170,
+  "db": 1.0,
+  "gap": 0.3
+ },
+ {
+  "who": "soda",
+  "say": "They always want my brother.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": -1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "What's the difference?!",
+  "heat": 0.95,
+  "wpm": 180,
+  "db": 3.0,
+  "gap": 0.3
+ },
+ {
+  "who": "powder",
+  "say": "I bring my own acid. I rise all by myself.",
+  "heat": 0.6,
+  "wpm": 165,
+  "db": 1.0,
+  "gap": 0.25
+ },
+ {
+  "who": "soda",
+  "say": "I can't get up without somebody sour.",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 0.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "Somebody sour. Who do we know who's sour?",
+  "heat": 0.6,
+  "wpm": 160,
+  "db": 1.0,
+  "gap": 0.4
+ },
+ {
+  "who": "pearl",
+  "say": "Why is everybody looking at me?",
+  "heat": 0.55,
+  "wpm": 160,
+  "db": 1.0,
+  "gap": 0.9
+ },
+ {
+  "who": "milk",
+  "say": "I could call my sister.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": -1.0,
+  "gap": 0.5
+ },
+ {
+  "who": "butterm",
+  "say": "You only call when you need something.",
+  "heat": 0.55,
+  "wpm": 150,
+  "db": 1.0,
+  "gap": 0.6
+ },
+ {
+  "who": "milk",
+  "say": "Hi, Buttermilk. You look good.",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 0.0,
+  "gap": 0.45
+ },
+ {
+  "who": "butterm",
+  "say": "I look like Mom.",
+  "heat": 0.5,
+  "wpm": 130,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "Baking soda needs something sour to rise. Like buttermilk!",
+  "heat": 0.7,
+  "wpm": 165,
+  "db": 2.0,
+  "gap": 0.45
+ },
+ {
+  "who": "soda",
+  "say": "Oh! Oh, I like her!",
+  "heat": 0.85,
+  "wpm": 165,
+  "db": 2.0,
+  "gap": 0.5
+ },
+ {
+  "who": "bruno",
+  "say": "It's rising! It's really rising!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 1.3
+ },
+ {
+  "who": "powder",
+  "say": "I do it alone. Every single day.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2.0,
+  "gap": 0.55
+ },
+ {
+  "who": "soda",
+  "say": "You never said you were lonely.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": -1,
+  "gap": 0.5
+ },
+ {
+  "who": "milk",
+  "say": "You could stay. There's cake.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": -1.0,
+  "gap": 0.55
+ },
+ {
+  "who": "butterm",
+  "say": "One slice. Then we talk about Mom.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0.0,
+  "gap": 0.45
+ },
+ {
+  "who": "pip",
+  "say": "Pearl! How is it?",
+  "heat": 0.85,
+  "wpm": 175,
+  "db": 2.0,
+  "gap": 0.55
+ },
+ {
+  "who": "pearl",
+  "say": "It's cake.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -1.0,
+  "gap": 0.8
+ },
+ {
+  "who": "pip",
+  "say": "It's cake? I'm the chef, and it's cake?",
+  "heat": 0.75,
+  "wpm": 165,
+  "db": 1.0,
+  "gap": 0.45
+ }
+]

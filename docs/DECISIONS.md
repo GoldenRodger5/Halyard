@@ -14783,3 +14783,7 @@ The owner wanted to see, judge and learn from every queued and published post at
 **No undo to "unreviewed".** In the ledger that would mean "not approved" and quietly hold a post back.
 
 **Unproven.** On the 17 past posts it could be tried on, 8 landed inside the range and a typical guess was 1.5 times too high or too low. That is no more accurate than the wide version, only more useful. The search words, trends and ideas are rows in `publishing_hints` that someone has to add; nothing fills them by itself yet.
+
+## §663 — Films keep their words inside what TikTok leaves visible
+
+The owner's screenshots showed titles under TikTok's search bar and lines running off the sides. Measured from them, in a 1080x1920 frame: 56 cropped off each side, the top 225 under the search bar, the right side past 908 under buttons from y 1015, everything below 1560 under the caption. Chosen: one rule for every upright film (video-studio skill) and one place in the Pip rig (`SAFE` in `flat/pip/rig.js`, and `words()` in `cartoon.js`), so the scenes need no edits and the timing and sound stay the same. Rejected: shrinking the finished film inside a border, which softens it and leaves bars; and moving things scene by scene.
