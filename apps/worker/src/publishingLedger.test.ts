@@ -57,6 +57,8 @@ let ctx: TestContext;
 let seen: P.PublicCheck;
 let page: P.PublicList | null;
 const publicList = async () => page;
+let asked: string[] = [];
+const views = async (id: string): Promise<number | null> => { asked.push(id); return id === '7' ? 41 : null; };
 beforeAll(async () => { if (available) pool = await createIsolatedPool('publishingledger', 8); }, 180_000);
 afterAll(async () => { if (available) await pool.end(); });
 beforeEach(async () => {
@@ -73,7 +75,7 @@ const mode = (m: P.PublishingMode) => pool.query('update publishing_control set 
 /** One pass; returns the sends it asked for. */
 async function sync(): Promise<Array<Record<string, unknown>>> {
   ctx = testContext({ pool });
-  await syncPublishingHandler({} as Job, ctx, { provider: world, media, publicCheck: async () => ({ result: seen, postId: '7' }), publicList });
+  await syncPublishingHandler({} as Job, ctx, { provider: world, media, publicCheck: async () => ({ result: seen, postId: '7' }), publicList, views });
   return ctx.enqueued.map((e) => e.payload);
 }
 const submit = (payload: Record<string, unknown>) => submitPublishingHandler({ payload } as unknown as Job, testContext({ pool }), { provider: world, publicList });
@@ -307,6 +309,18 @@ d('publishing ledger', () => {
     await sync(); await sync();
     expect((await pool.query('select views::int, likes::int, comments from publishing_metrics')).rows).toEqual([{ views: 12, likes: 0, comments: null }]);
     expect((await rows()).map((r) => r.analytics).sort()).toEqual(['collected', 'unavailable']);
+  });
+  it('reads a YouTube count from the page, once the video is seen there, and not again right away', async () => {
+    world.account('9', 'youtube');
+    world.add({ providerAccountId: '9', kind: 'published', at: iso(Date.now() - HOUR), url: 'https://www.youtube.com/watch?v=abcdefghijk', metrics: null });
+    asked = [];
+    await sync();
+    expect(asked).toEqual([]);
+    seen = 'visible';
+    await sync();
+    await sync();
+    expect(asked).toEqual(['7']);
+    expect((await pool.query('select views::int, likes from publishing_metrics')).rows).toEqual([{ views: 41, likes: null }]);
   });
 });
 

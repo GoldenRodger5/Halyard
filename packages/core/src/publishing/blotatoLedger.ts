@@ -94,7 +94,7 @@ export class BlotatoLedgerProvider implements PublishingProvider {
   private async get<T>(path: string): Promise<T> {
     const response = await this.fetchImpl(`${API}${path}`, { headers: this.headers(), signal: AbortSignal.timeout(TIMEOUT_MS) });
     // The path carries ids and dates only; the key is in a header and never in an error.
-    if (!response.ok) throw new Error(`Blotato GET ${path.split('?')[0]} answered ${response.status}`);
+    if (!response.ok) throw new Error(`Blotato GET ${path.split('?')[0]} answered ${response.status}${response.status === 403 ? ': the key belongs to an account without an active plan' : response.status === 401 ? ': the key is not valid' : ''}`);
     return await response.json() as T;
   }
   private headers(): Record<string, string> {

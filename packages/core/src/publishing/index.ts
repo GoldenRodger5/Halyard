@@ -13,3 +13,4 @@ export * from './feed.js';
 export * from './blotatoLedger.js';
 export * from './publicCheck.js';
 export * from './publicList.js';
+export * from './publicViews.js';
