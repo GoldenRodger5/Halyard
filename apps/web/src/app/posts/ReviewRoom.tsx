@@ -202,7 +202,7 @@ function List({ refList, posts, currentId, time, pick, empty, anyPin }: { refLis
                 <Thumb post={p} />
                 <span><small><img src={app(p.brand).icon} alt={app(p.brand).name} /><Icon name={p.platform} /><span>{time.time(p.at)}, {platformName(p.platform)}, {p.category}</span></small><p>{postName(p)}</p></span>
                 <span className={s.end}>
-                  {p.status === 'published' ? p.views !== null && <span className={s.num}><b>{count(p.views)}</b>{p.views === 1 ? 'view' : 'views'}</span>
+                  {p.status === 'published' ? p.views !== null && <span className={s.num}><b>{count(p.views)}{p.atLeast && '+'}</b>{p.views === 1 ? 'view' : 'views'}</span>
                     : isComing(p) && p.forecast && <span className={s.num}><b>~{count(p.forecast.likely)}</b>{range(p.forecast)}</span>}
                   <Mark post={p} />
                 </span>

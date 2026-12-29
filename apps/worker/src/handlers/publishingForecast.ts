@@ -13,6 +13,7 @@ export const FIRST_DAY_VIEWS = `
     from publishing_placements p join publishing_metrics m on m.placement_id = p.id left join publishing_media md on md.url = p.media_urls->>0
    where p.published_at is not null and coalesce(m.views, m.impressions) is not null
      and m.measured_at >= p.published_at + make_interval(hours => $1)
+     and not (p.platform = 'instagram' and m.reach is null)  -- the public page reads low, so it never stands for a first day
    order by p.id, m.measured_at`;
 
 export async function writeForecasts(db: Db): Promise<number> {
