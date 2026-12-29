@@ -30,7 +30,7 @@ export const HER = { skin: '#e3a27a', blush: '#e2604f', hair: messyBun('#7a3b22'
 export const DOL = { skin: '#a8683f', blush: '#b9493b', hair: rollers('#cfc9d6', '#ec7fa6'), glasses: '#2f8f8a', age: '#8a4f2e', lid: '#7fb4cf', lashes: 1, top: '#d3689a', brow: '#a79fae', trousers: '#d3689a', shoes: '#f5b7cf', earring: '#e9b949' };
 export const KEV = { skin: '#e0a080', blush: '#d96a55', hair: shortHair('#8f6a34', 0.12), brow: '#7a5726', top: '#8fa9c9', iris: '#4e7a8f', lid: '#d09070', browThick: 0.022 };
 const BOSS = { skin: '#d9a184', blush: '#cf6552', hair: shortHair('#4a4650', 0.02), brow: '#3a3640', top: '#5a6478', iris: '#3d4a55', lid: '#c98f70', browThick: 0.026, wear: (b) => { const c = box(0.15, 0.42, 0.03, '#f2efe8', 0, 0.86, 0.215, b, 0.01); c.rotation.x = -0.14; const t = box(0.055, 0.34, 0.03, '#b23a3a', 0, 0.85, 0.235, b, 0.01); t.rotation.x = -0.14; } };
-const NICE = { skin: '#7d4a2f', blush: '#a8412f', hair: bob('#241a22'), brow: '#1e1418', top: '#e0a13a', lashes: 1, lid: '#c06a4a', lip: '#a8323f', iris: '#3a2418', earring: '#f0d9a0' };
+export const NICE = { skin: '#7d4a2f', blush: '#a8412f', hair: bob('#241a22'), brow: '#1e1418', top: '#e0a13a', lashes: 1, lid: '#c06a4a', lip: '#a8323f', iris: '#3a2418', earring: '#f0d9a0' };
 
 /** Two flats and the wall they share, open at the front like a doll's house. */
 export function flats(S) {
