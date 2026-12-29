@@ -1,0 +1,14 @@
+[
+ {"who": "narr_toycast", "say": "So my ex's brother is getting married, and they invited the plant.", "heat": 0.55, "wpm": 185, "gap": 0.05, "db": 0},
+ {"who": "narr_toycast", "say": "Not me. The envelope says, the plant, plus one.", "heat": 0.55, "wpm": 170, "gap": 0.4, "db": 0, "show": "Not me. The envelope says, “The plant, plus one.”"},
+ {"who": "narr_toycast", "say": "And the wall goes,", "heat": 0.55, "wpm": 170, "gap": 0.35, "db": 0, "room": "fridge-hum"},
+ {"who": "dolores", "say": "What are we wearing?", "heat": 0.52, "wpm": 135, "gap": 0.3, "db": -1, "show": "“What are we wearing?”", "through": "wall", "room": "fridge-hum"},
+ {"who": "narr_toycast", "say": "So we go. And they put the plant at table nine. With his mother.", "heat": 0.55, "wpm": 175, "gap": 0.5, "db": 0},
+ {"who": "narr_toycast", "say": "And this plant knows what I said about his mother.", "heat": 0.55, "wpm": 165, "gap": 0.5, "db": 0},
+ {"who": "narr_toycast", "say": "And she's looking at it. She's had some wine. And she leans in.", "heat": 0.55, "wpm": 165, "gap": 0.7, "db": 0},
+ {"who": "narr_toycast", "say": "And she tells it everything. The hair. The job. The car he never gave back.", "heat": 0.55, "wpm": 170, "gap": 0.4, "db": 0},
+ {"who": "narr_toycast", "say": "And I'm sitting right there, and I'm nodding.", "heat": 0.55, "wpm": 165, "gap": 0.5, "db": 0},
+ {"who": "narr_toycast", "say": "It turns out, his mother and I have the same list.", "heat": 0.55, "wpm": 160, "gap": 0.7, "db": 0},
+ {"who": "narr_toycast", "say": "So she calls me on Sundays now. We never talk about Kevin.", "heat": 0.55, "wpm": 170, "gap": 0.7, "db": 0},
+ {"who": "narr_toycast", "say": "She asks how the plant is.", "heat": 0.55, "wpm": 150, "gap": 0.5, "db": 0}
+]

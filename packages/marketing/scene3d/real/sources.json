@@ -1,5 +1,5 @@
 {
- "note": "Real recordings, CC0 1.0. Those with a freesound number were taken from the FSD50K data set. Nothing here was made in code.",
+ "note": "Real recordings, CC0 1.0. Those with a freesound number were taken from the FSD50K data set. Only hum-next-door was made in code.",
  "sounds": {
   "clap": {
    "library": "VCSL, Idiophones/Struck Idiophones/Claps/SoloClap_vl3",
@@ -138,6 +138,12 @@
    "by": "Sajmund",
    "start": 0.0,
    "seconds": 1.05
+  },
+  "hum-next-door": {
+   "title": "A man humming through a wall, seven notes made up here",
+   "by": "Halyard, synthesised",
+   "licence": "ours",
+   "seconds": 4.38
   },
   "cricket": {
    "freesound": 400663,

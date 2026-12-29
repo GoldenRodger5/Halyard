@@ -22,7 +22,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PLAY, ACT = (os.path.join(HERE, '../scene3d', v, 'bin/python') for v in ('.venv', '.venv-acting'))
+PLAY = os.path.join(HERE, '../scene3d', '.venv', 'bin/python')
 FPS, CORES = 24, os.cpu_count() or 4
 
 
@@ -41,6 +41,8 @@ def ready(o):
 def voices(o, lines):
     d = os.path.join(o.out, 'voice')
     os.makedirs(d, exist_ok=True)
+    human = os.path.exists(os.path.join(HERE, '../scene3d/voices', lines[0]['who'] + '.txt'))  # a voice with its words beside it is one of human.py's
+    ACT = os.path.join(HERE, '../scene3d', '.venv-human' if human else '.venv-acting', 'bin/python')
     key = lambda l: json.dumps([l.get(k) for k in ('who', 'say', 'heat', 'wpm', 'semis', 'then')])
     book, wav = os.path.join(d, 'said.json'), lambda i: os.path.join(d, f'{i:02d}.wav')
     want, had = [key(l) for l in lines], json.load(open(book)) if os.path.exists(book) else None
