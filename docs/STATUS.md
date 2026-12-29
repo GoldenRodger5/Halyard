@@ -1,10 +1,24 @@
+## 2026-12-29 — The chat keeps going with the page closed
+
+An answer is finished and saved even if the phone is put away, and shows when you come back (§674). `/api/cron/creator_line` moves the making line every ten minutes. Tested in a browser with a pretend Claude: page closed, connection gone quiet, and nothing sent.
+
+## 2026-12-29 — Toy-cast films cheaper and faster
+
+`packages/marketing/toycast/CARD.md` is the whole 3D style on one page, `make.py` records, draws and checks with one command and does again only what changed, and voices take less than half the time (§673). Whole films are drawn on Isaac's Mac (`docs/DRAW_ON_THE_MAC.md`): 87 seconds, 2,087 pictures, in 381 seconds. First film made this way: "Stuck in the elevator", whose first story he found flat and whose second waits for his verdict. **Not yet done:** smoother voices for the whole series, and the full time of a new episode from an empty folder has not been clocked with all of it in place.
+
+## 2026-12-29 — The chat answers again (staging)
+
+Every message in `/chat` ended in "The answer broke off". The API refuses the newer web search, which runs from code by default, together with one tool at a time, and sent back a 400. Search is now called directly (`allowed_callers: ['direct']`). The old request failed and the new one worked against the real API, for ideas and for a search.
+
 ## 2026-12-29 — Five more looks, and films that somebody tells (staging)
 
 The skill and the site now offer toy people, folded 3D people, a block duo, stick figures and talking food, with six saved prompts and one page on the scripts behind them (`instructions/told.md`). `packages/marketing/toycast/README.md` is the manual for the 3D ones, §670 the reasons. One whole film exists, "Thin walls"; the others have a few silent seconds each. Nobody has listened to it by ear. The same day all six were refined after Isaac's note: an acting pass, soft lamps, skin and cloth, and new staging (§671); `instructions/acting.md` holds the rules and `toycast/look_over.py` finds faults. **Left:** Isaac's verdict, then samples of the new looks in the site's private `creator` bucket.
 
 ## 2026-12-29 — Cheaper films, same films (staging)
 
-A drawn film is now made from one page, `packages/marketing/flat/pip/CARD.md`, and a small example to copy (`example.js`, `scene3d/example.py`), instead of from the tools' source. `fresh-viewer` is the reviewer who knows nothing. `make.py` prints how loud each line lands and keeps the recogniser's noise in `OUT/check.log`. §669 has the measured cost and the estimate. The example was recorded, mixed and checked from start to finish. **Not yet done:** a real film made this way and measured.
+A drawn film is now made from one page, `packages/marketing/flat/pip/CARD.md`, and a small example to copy (`example.js`, `scene3d/example.py`), instead of from the tools' source. `fresh-viewer` is the reviewer who knows nothing. `make.py` prints how loud each line lands and keeps the recogniser's noise in `OUT/check.log`. §669 has the measured cost and the estimate. The example was recorded, mixed and checked from start to finish. Live since Dec 29, 1:04 PM ET (PR 214).
+
+**Second round, not live yet (§672):** jobs go to the `film-maker` agent, which starts empty, and a new drawn look is a small file on top of the cartoon (`riso.js`, `chalk.js`, tools in `finish.js`). Estimated at $2.40 a film, or $2.90 when started from the website inside the project, and about $1.10 a look, from two real runs. **Not yet done:** a run from the website with the agent file itself loaded.
 
 ## 2026-12-29 — The social media creator (staging, not live)
 

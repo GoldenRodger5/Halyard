@@ -12,6 +12,7 @@ import { draftSchema, EMPTY_DRAFT, freshUrl, planSchema as makerPlan, resultSche
 import { hear as listen, saidSeconds } from './hear';
 import { expected, minutesLeft, sayMinutes, type Took } from './timing';
 import { AT_ONCE, connectMaker, finish, handover, hear, jobFor, sendNext } from './maker';
+import { carryOn, readChat, say } from './chat';
 import * as store from './store';
 
 const FIRE = 'https://api.anthropic.com/v1/claude_code/routines/trig_abc/fire';
@@ -67,6 +68,8 @@ describe('what the maker is asked for', () => {
     expect(d).toMatchObject({ title: 'The sail thief', kind: 'other', kindWords: 'opera for two spoons', platforms: ['tiktok'], seconds: 180, look: null, lookWords: 'Stitched canvas at dawn' });
     expect(d.scenes[0]).not.toHaveProperty('drawing');
     expect(drawingUrl('<img src=x onerror=1>')).toBeNull();
+    const long = planSchema.parse({ ...plan, style: 'dawn light. '.repeat(150) });
+    expect(draftSchema.parse(planToDraft(long)).lookWords.length).toBeGreaterThan(1700);
     const said = withFiles('Like this one', ['0a1b2c3d-moth.png', '0a1b2c3e-hat.jpg']);
     expect(splitFiles(said)).toEqual({ words: 'Like this one', files: ['0a1b2c3d-moth.png', '0a1b2c3e-hat.jpg'] });
     expect(filesIn([{ id: 1, role: 'user', body: said, shown: null }, { id: 2, role: 'user', body: 'ok', shown: null }])).toHaveLength(2);
@@ -93,6 +96,59 @@ describe.skipIf(!(await databaseAvailable()))('the making line', () => {
   const piece = async (x: Partial<Draft> = {}) => { const m = await store.newPiece(draft(x)); if (!('id' in m)) throw new Error(m.problem); return m.id; };
   const top = async (id: string) => (await store.readPiece(id))!.versions[0]!;
   const tokenOf = (i: number) => `Bearer ${/token: (\S+)/.exec(fires[i]!.text)![1]}`;
+
+  it('asks the chat for one tool at a time, with a search the API allows beside that', async () => {
+    const asked: Array<{ tools: Array<Record<string, unknown>>; tool_choice: unknown }> = [];
+    const usage = { input_tokens: 1, output_tokens: 1 }, content = [{ type: 'text', text: 'Hello.' }];
+    const stream = (body: (typeof asked)[number]) => {
+      asked.push(body);
+      return { async *[Symbol.asyncIterator]() { yield { type: 'content_block_delta', delta: { type: 'text_delta', text: 'Hello.' } }; }, finalMessage: async () => ({ usage, content, stop_reason: 'end_turn' }) };
+    };
+    const events: string[] = [];
+    for await (const e of say({ chatId: null, text: 'hi', files: [] }, { beta: { messages: { stream } } } as never)) events.push(e.type);
+    expect(events).toEqual(['chat', 'text', 'done']);
+    expect(asked[0]!.tool_choice).toEqual({ type: 'auto', disable_parallel_tool_use: true });
+    // Without `direct`, the newer search tools run from code, and the API answers 400 to every message.
+    expect(asked[0]!.tools.find((t) => t.name === 'web_search')).toMatchObject({ allowed_callers: ['direct'] });
+  });
+
+  it('finishes and saves an answer after the page has gone, and shows the wait in the meantime', async () => {
+    const usage = { input_tokens: 1, output_tokens: 1 }, content = [{ type: 'text', text: 'Done.' }];
+    let finishUp!: () => void;
+    const held = new Promise<void>((r) => { finishUp = r; }), asked: Array<{ messages: unknown[] }> = [];
+    const stream = (body: (typeof asked)[number]) => {
+      asked.push(structuredClone({ messages: body.messages }));
+      return { async *[Symbol.asyncIterator]() { await held; yield { type: 'content_block_delta', delta: { type: 'text_delta', text: 'Done.' } }; }, finalMessage: async () => ({ usage, content, stop_reason: 'end_turn' }) };
+    };
+    const client = { beta: { messages: { stream } } } as never, chatId = '11111111-1111-4111-8111-111111111111';
+    const { stream: toPage, done } = carryOn(say({ chatId, text: 'draw it', files: [] }, client));
+    const page = toPage.getReader();
+    await page.read();
+    await page.cancel();
+    await vi.waitFor(async () => expect(await readChat(chatId)).toMatchObject({ waiting: true, messages: [{ role: 'user', body: 'draw it' }] }));
+    const twice: string[] = [];
+    for await (const e of say({ chatId, text: 'hello?', files: [] }, client)) twice.push(e.type);
+    expect(twice).toEqual(['error']);
+    finishUp();
+    await done;
+    expect(await readChat(chatId)).toMatchObject({ waiting: false, messages: [{ body: 'draw it' }, { role: 'assistant', body: 'Done.' }] });
+  });
+
+  it('keeps an answer that failed, with why, and leaves it out of what Claude reads next', async () => {
+    const usage = { input_tokens: 1, output_tokens: 1 };
+    let fail = true;
+    const asked: Array<Array<{ role: string }>> = [];
+    const stream = (body: { messages: Array<{ role: string }> }) => {
+      asked.push([...body.messages]);
+      return { async *[Symbol.asyncIterator]() { if (fail) throw new Error('boom'); yield { type: 'content_block_delta', delta: { type: 'text_delta', text: 'Here.' } }; }, finalMessage: async () => ({ usage, content: [], stop_reason: 'end_turn' }) };
+    };
+    const client = { beta: { messages: { stream } } } as never, chatId = '22222222-2222-4222-8222-222222222222';
+    for await (const e of say({ chatId, text: 'one', files: [] }, client)) void e;
+    expect((await readChat(chatId))!.messages[1]).toMatchObject({ role: 'assistant', shown: { what: 'failed' } });
+    fail = false;
+    for await (const e of say({ chatId, text: 'two', files: [] }, client)) void e;
+    expect(asked.at(-1)!.map((m) => m.role)).toEqual(['user']);
+  });
 
   it('keeps work waiting until Claude is connected, and only to Anthropic', async () => {
     const id = await piece();
