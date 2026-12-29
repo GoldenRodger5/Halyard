@@ -23,7 +23,7 @@ Object.assign(KIND, {
   pan: TALL,
   soap: { w: 175, h: 640, prof: flask, eye: 0.50, er: 60, gap: 62, mouth: 0.33 },
   sauce: { w: 235, h: 520, prof: (v) => (v < 0.06 ? mix(0.90, 1, v / 0.06) : v < 0.80 ? 1 : v < 0.88 ? mix(1, 0.80, (v - 0.80) / 0.08) : 0.80), eye: 0.60, er: 66, gap: 70, mouth: 0.40 },
-  salt: { w: 330, h: 470, prof: (v) => Math.sqrt(Math.max(0, 1 - v ** 1.7)) * (v < 0.05 ? 0.95 : 1), eye: 0.50, er: 72, gap: 76, mouth: 0.25 },
+  salt: { w: 330, h: 470, prof: (v) => Math.sqrt(Math.max(0, 1 - v ** 1.7)) * (v < 0.05 ? 0.95 : 1), eye: 0.55, er: 72, gap: 76, mouth: 0.32 },
   garlic: { w: 285, h: 560, prof: (v) => Math.max(v < 0.72 ? Math.sqrt(Math.max(0, 1 - ((v - 0.33) / 0.36) ** 2)) : 0, v > 0.60 ? mix(0.40, 0.15, ease(v, 0.60, 0.84)) : 0), eye: 0.425, er: 76, gap: 78, mouth: 0.185 },
 });
 Object.assign(SKIN, {
@@ -51,7 +51,7 @@ LOOK.over.powder = (b) => pin(b, 0, 1.0, () => { box(-230, -40, 460, 66, 20, '#3
 LOOK.inside.butterm = (b) => { wrap(b, -0.1, 0.20, '#c97b3a'); pin(b, 0, 0.055, () => say('BUTTERMILK', 0, 22, 66, '#fff')); };
 LOOK.over.butterm = (b) => { // reading glasses on a chain, and a very good scarf
   crease(b); pin(b, 0, b.k.eye, () => { for (const s of [-1, 1]) { G.beginPath(); G.moveTo(s * 10, -24); G.quadraticCurveTo(s * 84, -112, s * 176, -96); G.quadraticCurveTo(s * 184, 78, s * 78, 92); G.quadraticCurveTo(s * 6, 84, s * 10, -24); G.closePath(); line(15, '#8c2350'); } G.beginPath(); G.moveTo(-10, -20); G.lineTo(10, -20); line(15, '#8c2350'); });
-  wrap(b, 0.205, 0.275, '#e8325a'); pin(b, 0.45, 0.235, () => { G.beginPath(); G.moveTo(-20, 0); G.lineTo(-46, 118); G.lineTo(38, 104); G.lineTo(28, 0); G.closePath(); G.fillStyle = '#e8325a'; G.fill(); line(LINE - 2); });
+  wrap(b, 0.205, 0.275, '#e8325a'); pin(b, 0.45, 0.235, () => { for (const a of [-0.5, 0.5]) { G.save(); G.rotate(a); oval(0, -34, 26, 44); G.fillStyle = '#e8325a'; G.fill(); line(LINE - 2); G.restore(); } oval(0, 0, 26, 22); G.fillStyle = '#e8325a'; G.fill(); line(LINE - 2); });
 };
 LOOK.inside.lemon = (b) => { for (let i = 0; i < 18; i++) { const v = 0.18 + 0.62 * rnd(i + 4), [x, y] = b.at((rnd(i + 60) - 0.5) * 1.6 * lemonShape(v), v); oval(x, y, 7, 7); G.fillStyle = '#e0a60f'; G.fill(); } };
 LOOK.over.lemon = (b) => pin(b, 0.05, 0.985, () => { G.beginPath(); G.moveTo(0, 6); G.quadraticCurveTo(54, -96, 156, -62); G.quadraticCurveTo(112, 26, 0, 6); G.closePath(); G.fillStyle = '#2fae62'; G.fill(); line(LINE - 1); G.beginPath(); G.moveTo(10, 2); G.quadraticCurveTo(70, -40, 128, -50); line(7); });
