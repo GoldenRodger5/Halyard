@@ -2,7 +2,7 @@
 
 import { headers } from 'next/headers';
 import { randomUUID } from 'node:crypto';
-import { mediaOf, PLATFORM_NAMES, rowFor, RUNNING, SAVED_KINDS, type Platform, type SavedKind } from '@/lib/creator/contract';
+import { mediaOf, PLATFORM_NAMES, rowFor, RUNNING, SAVED_KINDS, type Narration, type Platform, type SavedKind } from '@/lib/creator/contract';
 import { connectMaker, sendNext } from '@/lib/creator/maker';
 import { publish, uploadLink } from '@/lib/creator/storage';
 import * as store from '@/lib/creator/store';
@@ -25,10 +25,10 @@ export async function create(draft: unknown, chatId: string | null = null): Prom
   return made;
 }
 
-export async function change(pieceId: string, what: { changes?: string; redo?: number[]; see?: 'rough' | 'plan' | 'final' }): Promise<Made> {
+export async function change(pieceId: string, what: { changes?: string; redo?: number[]; see?: 'rough' | 'plan' | 'final'; voice?: Narration }): Promise<Made> {
   await requireReviewer();
   if (!UUID.test(pieceId)) return { problem: 'That one is gone.' };
-  const made = await store.nextVersion(pieceId, { changes: what.changes === undefined ? undefined : String(what.changes), redo: what.redo, see: what.see });
+  const made = await store.nextVersion(pieceId, { changes: what.changes === undefined ? undefined : String(what.changes), redo: what.redo, see: what.see, voice: what.voice && { voice: what.voice.voice, voiceWords: what.voice.voiceWords, voiceFile: what.voice.voiceFile } });
   if ('id' in made) await sendNext(await here());
   return made;
 }

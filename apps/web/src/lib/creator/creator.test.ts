@@ -9,6 +9,7 @@ vi.mock('../db', () => { const query = async (sql: string, p: unknown[] = []) =>
 import { STARTERS } from './catalog';
 import { drawingUrl, filesIn, planSchema, planToDraft, splitFiles, withFiles } from './chatShapes';
 import { draftSchema, EMPTY_DRAFT, planSchema as makerPlan, resultSchema, toRequest, type Draft } from './contract';
+import { expected, minutesLeft, sayMinutes, type Took } from './timing';
 import { AT_ONCE, connectMaker, finish, handover, hear, jobFor, sendNext } from './maker';
 import * as store from './store';
 
@@ -22,6 +23,34 @@ describe('what the maker is asked for', () => {
     expect(toRequest(draftSchema.parse(draft({ look: 'felt', lookWords: 'at night', see: 'look' })), 'p', 1)).toMatchObject({ look: 'felt', look_words: 'at night', new_look: true, stop_after: 'look' });
     // A look or kind only this page knows travels as a description; one the skill knows travels as its id.
     expect(toRequest(draftSchema.parse(draft({ look: 'watercolor', lookWords: 'in the rain', kind: 'carousel' })), 'p', 1)).toMatchObject({ look: 'Watercolor storybook: Paint that spreads as you watch. in the rain', kind: 'carousel', platforms: ['tiktok', 'instagram-carousel', 'youtube'] });
+  });
+  it('says who tells it in plain words, and brings a recording along', () => {
+    const words = (x: Partial<Draft>) => toRequest(draftSchema.parse(draft(x)), 'p', 1);
+    expect(words({}).words).toBe('The big pan finds out about the small pan');
+    expect(words({ voice: 'bm_george', voiceWords: 'whisper the end' }).words).toMatch(/Narration: a calm British man, the free Kokoro voice bm_george\. The owner says about it: whisper the end/);
+    expect(words({ voice: 'none' }).words).toMatch('No voice at all');
+    expect(words({ voice: 'mine', voiceFile: '0a1b2c3d-me.m4a' })).toMatchObject({ files: ['files/0a1b2c3d-me.m4a'], words: expect.stringContaining('files/0a1b2c3d-me.m4a') });
+    expect(words({ kind: 'picture', voice: 'bm_george' }).words).not.toMatch('Narration');
+    expect(draftSchema.safeParse(draft({ voice: 'morgan-freeman' })).success).toBe(false);
+    const p = { title: 'T', platforms: ['x'], kind: 'story', style: 's', words: 'long enough', scenes: [] };
+    expect(planToDraft(planSchema.parse({ ...p, voice: 'am_onyx: tired' }))).toMatchObject({ voice: 'am_onyx', voiceWords: 'tired' });
+    expect(planToDraft(planSchema.parse({ ...p, voice: 'an old sailor' }))).toMatchObject({ voice: 'auto', voiceWords: 'an old sailor' });
+  });
+  it('counts down, follows the real pace, and admits it when time is up', () => {
+    const at = (min: number) => new Date(min * 60_000).toISOString(), v = (percent: number, heard: number, more = {}) => ({ status: { state: 'working' as const, percent, ...more }, sentAt: at(0), heardAt: at(heard) });
+    const left = (x: ReturnType<typeof v>, now: number) => minutesLeft(x, 60, now * 60_000);
+    expect(left(v(1, 0), 0)).toBeCloseTo(60, 0);
+    expect(left(v(20, 10), 15)!).toBeLessThan(left(v(20, 10), 11)!);
+    expect(left(v(90, 60), 60)!).toBeLessThan(10);
+    expect(left(v(50, 120), 120)!).toBeGreaterThan(60);
+    expect(left(v(95, 58), 90)).toBeNull();
+    expect(left(v(20, 10, { minutes_left: 5 }), 12)).toBeCloseTo(3);
+    const r = { request: toRequest(draft({ look: 'clay', see: 'final' }), 'p', 1) as never, lookCard: null } as { request: never; lookCard: null };
+    Object.assign(r.request, { draft: draft({ look: 'clay' }) });
+    const took: Took = { kind: 'video', look: 'clay', stop: null, redo: false, minutes: 80 };
+    expect(expected(r, [])).toEqual({ minutes: 45, learned: false });
+    expect(expected(r, [took, { ...took, minutes: 90 }, { ...took, minutes: 85 }])).toEqual({ minutes: 85, learned: true });
+    expect([0.2, 9.2, 42, 61].map(sayMinutes)).toEqual(['1 minute', '10 minutes', '45 minutes', '1 h 5 min']);
   });
   it('reads the plan the skill writes', () => {
     expect(makerPlan.parse({ idea: 'x', cost: 'Nothing', scenes: [{ n: 1, seconds: 2.5, see: 'A door', hear: 'Knock' }, { n: 2, seconds: 3, see: 'Nobody' }] }).scenes)
@@ -150,6 +179,15 @@ describe.skipIf(!(await databaseAvailable()))('the making line', () => {
     expect(await store.nextVersion(id, {})).toHaveProperty('problem');
     await store.nextVersion(id, { changes: 'angrier', redo: [2] });
     expect((await top(id)).request).toMatchObject({ version: 2, parent: 'v1', changes: 'angrier', redo: [2], stop_after: null });
+  });
+
+  it('changes only the voice, asks for the recording when it is missing, and learns how long things take', async () => {
+    const id = await piece(), v = await top(id);
+    await db.query(`update creator_versions set state = 'done', sent_at = now() - interval '30 minutes', finished_at = now() where id = $1`, [v.id]);
+    expect(await store.readPast()).toEqual([expect.objectContaining({ kind: 'video', stop: 'rough', redo: false, minutes: expect.closeTo(30, 1) })]);
+    expect(await store.nextVersion(id, { voice: { voice: 'mine', voiceWords: '', voiceFile: null } })).toEqual({ problem: 'Add your recording first.' });
+    await store.nextVersion(id, { voice: { voice: 'bf_emma', voiceWords: '', voiceFile: null } });
+    expect((await top(id)).request).toMatchObject({ changes: expect.stringMatching(/Change the voice\. Narration: a clear British woman/), draft: { voice: 'bf_emma' } });
   });
 
   it('uses a saved style and a saved character in any post', async () => {

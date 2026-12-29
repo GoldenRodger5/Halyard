@@ -2,13 +2,13 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useTransition } from 'react';
-import { howLong, isFilm, KINDS, kindOf, LOOKS, MADE, MOODS } from '@/lib/creator/catalog';
+import { tellerName, howLong, isFilm, KINDS, kindOf, LOOKS, MADE, MOODS } from '@/lib/creator/catalog';
 import { APPS, EMPTY_DRAFT, NO_APP, PLATFORM_NAMES, PLATFORMS, SEE, type Draft, type Platform, type Saved, type SeeId } from '@/lib/creator/contract';
 import { create, saveThing } from './actions';
 import { Connect } from './Connect';
-import { AddFiles, appOf, Files, FilmFrame, frameOf, frameOfSaved, list, Opt, Phone, PlatformTabs, Pop, SaveAs } from './parts';
+import { AddFiles, appOf, Files, FilmFrame, frameOf, frameOfSaved, list, Opt, Phone, PlatformTabs, Pop, SaveAs, VoicePick } from './parts';
 
-type Which = 'kind' | 'seconds' | 'app' | 'platforms' | 'see' | 'characters';
+type Which = 'kind' | 'seconds' | 'app' | 'platforms' | 'see' | 'characters' | 'voice';
 const REMEMBER = 'halyard-make';
 const TIMES = [6, 10, 15, 20, 30, 45, 60, 90];
 
@@ -69,7 +69,7 @@ export function MakeForm({ start, saved, ready }: { start: Partial<Draft> | null
       <section className="work">
         {!ready && <Connect />}
         <h1 className="say">
-          Make a {film && d.seconds && <><Blank which="seconds">{d.seconds}-second</Blank> </>}<Blank which="kind">{kindName}</Blank> {d.app ? 'for' : 'with'} <Blank which="app">{d.app ? app.name : 'no app'}</Blank> to post on <Blank which="platforms">{list(d.platforms.map((p) => PLATFORM_NAMES[p]))}</Blank>, and show me <Blank which="see">{SEE[d.see].name}</Blank>.
+          Make a {film && d.seconds && <><Blank which="seconds">{d.seconds}-second</Blank> </>}<Blank which="kind">{kindName}</Blank> {d.app ? 'for' : 'with'} <Blank which="app">{d.app ? app.name : 'no app'}</Blank> to post on <Blank which="platforms">{list(d.platforms.map((p) => PLATFORM_NAMES[p]))}</Blank>{film && <>, told by <Blank which="voice">{tellerName(d.voice)}</Blank></>}, and show me <Blank which="see">{SEE[d.see].name}</Blank>.
         </h1>
         <div className="words">
           <textarea aria-label="Describe it in your own words" placeholder="Say it like you'd say it to a friend. What happens, what it's about, how it should feel." value={d.words} onChange={(e) => set({ words: e.target.value })} maxLength={6000} />
@@ -107,13 +107,14 @@ export function MakeForm({ start, saved, ready }: { start: Partial<Draft> | null
         <p className="under">{idle && example ? `Any style you can think of. This one is ${example.name.toLowerCase()}.` : picked?.film || picked?.picture ? `An example of ${picked.name.toLowerCase()}, shown the way ${PLATFORM_NAMES[at]} shows it. Yours will be new.` : 'No example yet. Ask for the style first and you see it before anything is made.'}</p>
       </aside>
 
-      {pop && <Pop key={pop.which} at={pop.at} close={() => setPop(null)} title={{ kind: 'What are we making?', seconds: 'How long?', app: 'Which app is it for?', platforms: 'Where will it go? Pick as many as you like.', see: 'What do you want to see first?', characters: 'Who is in it?' }[pop.which]}>
+      {pop && <Pop key={pop.which} at={pop.at} close={() => setPop(null)} title={{ kind: 'What are we making?', seconds: 'How long?', app: 'Which app is it for?', platforms: 'Where will it go? Pick as many as you like.', see: 'What do you want to see first?', characters: 'Who is in it?', voice: 'Who tells it?' }[pop.which]}>
         {pop.which === 'kind' && <>
           <form className="inpop" onSubmit={(e) => { e.preventDefault(); const w = String(new FormData(e.currentTarget).get('w')).trim(); if (w) { set({ kind: 'other', kindWords: w, seconds: d.seconds ?? 15 }); setPop(null); } }}><input name="w" aria-label="Any other kind of post" placeholder="Anything else? Type it" defaultValue={d.kindWords} maxLength={120} /><button className="go s">Use</button></form>
           {KINDS.filter((k) => k.id !== 'other').map((k) => <Opt key={k.id} name={k.name[0]!.toUpperCase() + k.name.slice(1)} line={k.line} on={d.kind === k.id} pick={() => { set({ kind: k.id, kindWords: '', seconds: k.seconds ?? null }); setPop(null); }} />)}
         </>}
         {pop.which === 'seconds' && <div className="times">{TIMES.map((n) => <button key={n} type="button" aria-pressed={d.seconds === n} onClick={() => { set({ seconds: n }); setPop(null); }}>{n} s</button>)}</div>}
         {pop.which === 'app' && [[null, NO_APP] as const, ...Object.entries(APPS)].map(([id, a]) => <Opt key={a.name} name={a.name} line={a.line} color={a.ground} on={d.app === id} pick={() => { set({ app: id }); setPop(null); }} />)}
+        {pop.which === 'voice' && <><VoicePick value={d} set={({ voice, voiceWords, voiceFile }) => set({ voice, voiceWords, voiceFile })} wrong={setProblem} />{problem && <p className="bad hint" role="alert">{problem}</p>}<button type="button" className="go s" onClick={() => setPop(null)}>Done</button></>}
         {pop.which === 'platforms' && <>{PLATFORMS.map((p) => <Opt key={p} name={PLATFORM_NAMES[p]} on={d.platforms.includes(p)} pick={() => toggle(p)} />)}<button type="button" className="go s" onClick={() => setPop(null)}>Done</button></>}
         {pop.which === 'see' && (Object.keys(SEE) as SeeId[]).map((s) => <Opt key={s} name={SEE[s].name[0]!.toUpperCase() + SEE[s].name.slice(1)} line={SEE[s].line} on={d.see === s} pick={() => { set({ see: s }); setPop(null); }} />)}
         {pop.which === 'characters' && <>{people.map((p) => <Opt key={p.id} name={p.name} line={p.body.words.slice(0, 80)} on={d.characters.includes(p.id)} pick={() => set({ characters: d.characters.includes(p.id) ? d.characters.filter((x) => x !== p.id) : [...d.characters, p.id].slice(0, 6) })} />)}<p className="hint">{people.length ? 'Make more in the ' : 'A saved character can star in any style. Make one in the '}<Link href="/library?show=character">Library</Link>.</p></>}

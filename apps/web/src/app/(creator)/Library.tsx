@@ -1,10 +1,11 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { kindOf, lookOf, STARTERS } from '@/lib/creator/catalog';
 import { PLATFORM_NAMES, type Piece, type Platform, type Saved, type SavedKind } from '@/lib/creator/contract';
-import { forget, saveThing } from './actions';
+import { forget, saveThing, tick } from './actions';
+import { expected, minutesLeft, sayMinutes, type Took } from '@/lib/creator/timing';
 import { AddFiles, appOf, Files, fileUrl, isMovie } from './parts';
 
 type Tab = 'made' | SavedKind;
@@ -23,10 +24,13 @@ function cover(p: Piece): string | null {
 }
 const count = (all: string[]) => [...all.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]).map(([x]) => x);
 
-export function Library({ pieces, saved, show }: { pieces: Piece[]; saved: Saved[]; show?: string }) {
+export function Library({ pieces, saved, show, past }: { past: Took[]; pieces: Piece[]; saved: Saved[]; show?: string }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>(TABS.some(([t]) => t === show) ? (show as Tab) : 'made');
   const [f, setF] = useState({ app: '', place: '', kind: '', look: '', state: '' }), [find, setFind] = useState('');
+  const [now, setNow] = useState<number | null>(null), busy = pieces.some((p) => ['waiting', 'sending', 'working'].includes(p.versions[0]!.state));
+  useEffect(() => { setNow(Date.now()); if (!busy) return; const t = setInterval(() => { setNow(Date.now()); if (!document.hidden) void tick().then(() => router.refresh()).catch(() => undefined); }, 20_000); return () => clearInterval(t); }, [busy, router]);
+  const left = (p: Piece) => { const v = p.versions[0]!, m = now && v.state === 'working' ? minutesLeft(v, expected(v, past).minutes, now) : null; return m ? `, about ${sayMinutes(m)} left` : ''; };
   const has = (t: string) => t.toLowerCase().includes(find.trim().toLowerCase());
   const facets = useMemo(() => ({
     app: count(pieces.map((p) => appOf(p.versions[0]!.request.app).name)), place: count(pieces.flatMap((p) => p.versions[0]!.request.draft.platforms.map((x: Platform) => PLATFORM_NAMES[x]))),
@@ -46,7 +50,7 @@ export function Library({ pieces, saved, show }: { pieces: Piece[]; saved: Saved
         {filtered && <button type="button" className="lnk" onClick={() => { setF({ app: '', place: '', kind: '', look: '', state: '' }); setFind(''); }}>Clear</button>}
       </div>}
 
-      {tab === 'made' && (made.length ? <div className="tm">{made.map((p) => { const pic = cover(p), a = appOf(p.versions[0]!.request.app); return <Link key={p.id} href={`/make/${p.id}`}><div className="fm">{pic ? <img src={pic} alt="" loading="lazy" /> : <div className="noart" style={{ background: a.ground, color: a.ink }}>{p.title}</div>}</div><b>{p.title}</b><small>{stateOf(p)}, {a.name}</small></Link>; })}</div>
+      {tab === 'made' && (made.length ? <div className="tm">{made.map((p) => { const pic = cover(p), a = appOf(p.versions[0]!.request.app); return <Link key={p.id} href={`/make/${p.id}`}><div className="fm">{pic ? <img src={pic} alt="" loading="lazy" /> : <div className="noart" style={{ background: a.ground, color: a.ink }}>{p.title}</div>}</div><b>{p.title}</b><small>{stateOf(p)}{left(p)}, {a.name}</small></Link>; })}</div>
         : <Nothing text={filtered ? 'Nothing matches. Clear a filter.' : empty} to={filtered ? undefined : '/make'} go="Make something" />)}
 
       {tab === 'character' && <NewCharacter done={() => router.refresh()} />}

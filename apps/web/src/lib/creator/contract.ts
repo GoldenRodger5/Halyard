@@ -3,7 +3,7 @@
  * Safe in the browser: shapes and words only.
  */
 import { z } from 'zod';
-import { isFilm, kindOf, KINDS, lookOf } from './catalog';
+import { isFilm, kindOf, KINDS, lookOf, TELLERS, VOICES } from './catalog';
 
 export const PLATFORMS = ['tiktok', 'instagram', 'youtube', 'x'] as const;
 export type Platform = (typeof PLATFORMS)[number];
@@ -52,6 +52,10 @@ export const draftSchema = z.object({
   words: say(6000).min(3, 'Say what it should be about.'),
   files: z.array(path).max(10).default([]),
   characters: z.array(z.string().uuid()).max(6).default([]),
+  /** Who tells it: one of TELLERS, one of VOICES, or `mine` with the owner's own recording in `voiceFile`. */
+  voice: z.string().refine((v) => v === 'mine' || [...TELLERS, ...VOICES].some((x) => x.id === v), 'Unknown voice.').default('auto'),
+  voiceWords: say(2000).default(''),
+  voiceFile: path.nullable().default(null),
   scenes: z.array(sceneSchema).max(24).default([]),
   template: say(80).nullable().default(null),
   title: say(80).default(''),
@@ -59,8 +63,16 @@ export const draftSchema = z.object({
 export type Draft = z.output<typeof draftSchema>;
 export const EMPTY_DRAFT: Draft = {
   app: null, platforms: ['tiktok', 'instagram', 'youtube'], kind: 'video', kindWords: '', seconds: 15, see: 'rough', look: null, lookWords: '', lookFiles: [],
-  words: '', files: [], characters: [], scenes: [], template: null, title: '',
+  words: '', files: [], characters: [], voice: 'auto', voiceWords: '', voiceFile: null, scenes: [], template: null, title: '',
 };
+export type Narration = Pick<Draft, 'voice' | 'voiceWords' | 'voiceFile'>;
+/** The choice of voice, said in words, so the skill needs no field of its own for it. Null when there is nothing to say. */
+export function narration(d: Narration): string | null {
+  const v = VOICES.find((x) => x.id === d.voice), more = d.voiceWords && `The owner says about it: ${d.voiceWords}`;
+  const who = v ? `${v.name}, the free Kokoro voice ${v.id}.` : d.voice === 'none' ? 'none. No voice at all. Music, sounds and words on screen carry it.' : d.voice === 'cast' ? 'no narrator. The characters talk to each other.'
+    : d.voice === 'mine' && d.voiceFile ? `the owner's own recording, ${inFolder(d.voiceFile)}. Use it as it is and time the pictures to it.` : '';
+  return who || more ? `Narration: ${[who, more].filter(Boolean).join(' ')}` : null;
+}
 
 /** request.json, as the skill reads it. `spend_limit` stays 0: nothing here can approve a price. */
 export interface MakerRequest {
@@ -68,19 +80,20 @@ export interface MakerRequest {
   look: string | null; look_words: string | null; look_card: LookCard | null; new_look: boolean; look_pictures: string[]; files: string[]; characters: Array<{ name: string; words: string; picture: string | null }>; scenes: Scene[] | null;
   template: string | null; spend_limit: 0; stop_after: 'look' | 'plan' | 'rough' | null; parent: string | null; changes: string | null; redo: number[] | null; plan: unknown;
 }
-type Pick = { id?: string; words: string } | null;
+type Choice = { id?: string; words: string } | null;
 /** An id the skill knows, with any words as the change to it. Otherwise the words are the whole of it. */
-const inWords = <K extends 'look' | 'kind'>(key: K, pick: Pick, words: string) => ({
+const inWords = <K extends 'look' | 'kind'>(key: K, pick: Choice, words: string) => ({
   [key]: pick?.id ?? ([pick?.words, words].filter(Boolean).join('. ') || null), [`${key}_words`]: pick?.id ? words || null : null,
 }) as Record<K | `${K}_words`, string | null>;
 export const inFolder = (upload: string) => `files/${upload.split('/').at(-1)}`;
+export const filesOf = (d: Draft) => [...d.files, ...(d.voice === 'mine' && d.voiceFile && isFilm(d.kind) ? [d.voiceFile] : [])];
 export function toRequest(d: Draft, id: string, version: number, extra: Partial<MakerRequest> = {}): MakerRequest {
   const own = d.look?.startsWith('saved:'), l = own ? null : lookOf(d.look), k = d.kind === 'other' || d.kind === 'video' ? null : kindOf(d.kind);
   // The skill has its own list. Anything else on ours is a description, so it travels as one.
   const picked = l && { id: l.skill, words: `${l.name}: ${l.line}` }, kind = k && { id: k.skill, words: `${k.name}: ${k.line}` };
   return {
-    id, version, app: d.app, platforms: d.platforms.map((p) => (p === 'instagram' && !isFilm(d.kind) ? 'instagram-carousel' : p)), ...inWords('kind', kind, d.kindWords), words: d.words, seconds: isFilm(d.kind) ? d.seconds : null,
-    ...inWords('look', picked, d.lookWords), look_card: null, new_look: d.see === 'look', look_pictures: d.lookFiles.map(inFolder), files: d.files.map(inFolder),
+    id, version, app: d.app, platforms: d.platforms.map((p) => (p === 'instagram' && !isFilm(d.kind) ? 'instagram-carousel' : p)), ...inWords('kind', kind, d.kindWords), words: [d.words, isFilm(d.kind) ? narration(d) : null].filter(Boolean).join('\n\n'), seconds: isFilm(d.kind) ? d.seconds : null,
+    ...inWords('look', picked, d.lookWords), look_card: null, new_look: d.see === 'look', look_pictures: d.lookFiles.map(inFolder), files: filesOf(d).map(inFolder),
     characters: [], scenes: d.scenes.length ? d.scenes : null, template: d.template, spend_limit: 0, stop_after: SEE[d.see].stop,
     parent: null, changes: null, redo: null, plan: null, ...extra,
   };
@@ -104,6 +117,8 @@ export const statusSchema = z.object({
   step: z.string().max(40).optional(),
   percent: z.number().min(0).max(100).optional(),
   says: say(1000).optional(),
+  /** The skill's own guess, when it gives one. */
+  minutes_left: z.number().min(0).max(1440).optional().catch(undefined),
   question: z.object({ text: say(1000), options: z.array(say(200)).max(6).default([]), suggested: z.number().int().nullish() }).nullish(),
 });
 export type MakerStatus = z.output<typeof statusSchema>;

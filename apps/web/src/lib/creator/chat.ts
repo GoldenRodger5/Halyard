@@ -2,7 +2,7 @@
 import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
 import { one, query } from '../db';
-import { KINDS, LOOKS } from './catalog';
+import { KINDS, LOOKS, TELLERS, VOICES } from './catalog';
 import { filesIn, ideasSchema, planSchema, withFiles, type ChatMessage, type Shown } from './chatShapes';
 import { APPS, PLATFORM_NAMES } from './contract';
 import { readLinks } from './storage';
@@ -58,6 +58,7 @@ const TOOLS = [
   { name: 'show_plan', description: 'Show one plan with drawn scenes and a button that makes it. Send the whole plan every time.', eager_input_streaming: true, input_schema: { type: 'object' as const, required: ['title', 'platforms', 'kind', 'style', 'words', 'scenes'], properties: {
     title: str('Two to six words'), app: str('App id, or leave out for none'), platforms: { type: 'array', items: { type: 'string', enum: Object.keys(PLATFORM_NAMES) } }, kind: str('A kind id from the list, or a few words for a new kind'), seconds: { type: 'number', description: '4 to 180, films only' },
     look: str('A look id or the exact name of a saved style, only when starting from one'), style: str('The whole look in words: materials, light, color, movement, camera, sound'), words: str('Everything the maker needs that the scenes do not say: the idea, the characters, tone, script notes, what must stay true'),
+    voice: str('Films only. Who tells it: a voice id from the list, with a colon and how it should sound if that matters, such as "am_onyx: tired, almost whispering"'),
     scenes: { type: 'array', items: { type: 'object', required: ['shows', 'drawing'], properties: { time: str('Such as 0 to 2 s'), shows: str('What we see'), says: str('Words spoken or on screen'), drawing: str('The SVG') } } },
     original: { type: 'object', required: ['asked', 'made'], properties: { asked: str('What existing work they named'), made: str('What is new instead') } } } } },
 ];
@@ -81,6 +82,7 @@ async function system(): Promise<string> {
     `Apps (id: name, line)\n${Object.entries(APPS).map(([id, a]) => `- ${id}: ${a.name}, ${a.line}`).join('\n')}`,
     `Looks to start from (id: name, line)\n${LOOKS.map((l) => `- ${l.id}: ${l.name}, ${l.line}`).join('\n')}`,
     `Kinds of post (id: name, line)\n${KINDS.filter((k) => k.id !== 'other').map((k) => `- ${k.id}: ${k.name}, ${k.line}`).join('\n')}`,
+    `Voices for a film (id: who)\n${[...TELLERS, ...VOICES].map((v) => `- ${v.id}: ${v.name}. ${v.line}`).join('\n')}`,
     ...(['style', 'character', 'idea', 'prompt'] as const).map((k) => [k, list(k)]).filter(([, t]) => t).map(([k, t]) => `Their saved ${k}s\n${t}`),
     ...(own ? [`Private notes\n${own}`] : [])].join('\n\n');
 }

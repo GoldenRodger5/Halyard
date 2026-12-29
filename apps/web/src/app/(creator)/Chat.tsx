@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import type { ChatEvent } from '@/lib/creator/chat';
 import { drawingUrl, filesIn, planToDraft, splitFiles, withFiles, type ChatMessage, type ChatPlan } from '@/lib/creator/chatShapes';
+import { tellerName } from '@/lib/creator/catalog';
 import { PLATFORM_NAMES, type Platform, type Saved } from '@/lib/creator/contract';
 import { create, saveThing } from './actions';
 import { AddFiles, appOf, Files, list, Phone, Pop } from './parts';
@@ -105,11 +106,12 @@ function Mine({ body }: { body: string }) {
   const { words, files } = splitFiles(body);
   return <div className="me">{words}{files.length > 0 && <div className="files">{files.map((f) => /\.(jpe?g|png|webp|gif)$/i.test(f) ? <img key={f} src={`/api/creator/file/uploads/${f}`} alt={f.slice(9)} /> : <span key={f}>{f.slice(9)}</span>)}</div>}</div>;
 }
+const told = (p: ChatPlan) => { const d = planToDraft(p); return d.voice === 'auto' ? d.voiceWords || tellerName('auto') : `${tellerName(d.voice!)}${d.voiceWords ? `: ${d.voiceWords}` : ''}`; };
 function PlanCard({ p, last, busy, make, aim, kept, keep }: { p: ChatPlan; last: boolean; busy: boolean; make: (p: ChatPlan, see: 'rough' | 'look' | 'final') => void; aim: (t: string) => void; kept: string[]; keep: (kind: 'prompt', name: string, body: unknown) => Promise<void> }) {
   const where = p.platforms.map((x) => PLATFORM_NAMES[x as Platform] ?? x);
   return <div className="plan">
     {p.original && <div className="note"><b>I&apos;ll make an original.</b> You named {p.original.asked.replace(/\.$/, '')}. {p.original.made}</div>}
-    <h3>{p.title}{p.seconds ? `, ${p.seconds} seconds` : ''}</h3><p className="how">{p.style}</p>
+    <h3>{p.title}{p.seconds ? `, ${p.seconds} seconds` : ''}</h3><p className="how">{p.style}</p>{p.voice && <p className="how">Told by {told(p)}</p>}
     <div className="board">{p.scenes.map((s, i) => <button type="button" key={i} onClick={() => aim(`Change scene ${i + 1}: `)} aria-label={`Change scene ${i + 1}`}>{drawingUrl(s.drawing) ? <img src={drawingUrl(s.drawing)!} alt="" /> : <span className="none">{i + 1}</span>}<b>{s.time ?? `${i + 1}`}</b><span>{s.shows}</span>{s.says && <q>{s.says}</q>}</button>)}</div>
     {last && <><div className="row"><button type="button" className="go s" disabled={busy} onClick={() => make(p, 'rough')}>Make a rough first</button><button type="button" className="go s l" disabled={busy} onClick={() => make(p, 'look')}>Test the style</button><button type="button" className="lnk" disabled={busy} onClick={() => make(p, 'final')}>Make the finished one</button>
       {kept.includes(p.title) ? <span className="said">Saved</span> : <button type="button" className="lnk" onClick={() => void keep('prompt', p.title, { words: p.words, draft: planToDraft(p) })}>Save this prompt</button>}</div>

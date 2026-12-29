@@ -64,3 +64,10 @@ The trigger allows 30 starts an hour and uses the owner's Claude plan. The task'
 
 ## Local look
 Local Postgres with every migration, `HALYARD_DEV_UNAUTHENTICATED=1`, `TOKEN_ENCRYPTION_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. Without a storage server the pages open and files do not.
+
+## Voice, timer, watching
+
+- **Who tells it.** `TELLERS` and `VOICES` in `lib/creator/catalog.ts`, one spoken line each in `public/voices/` (made with Kokoro). The choice travels to the skill inside `words` as a `Narration:` line, and a later change of voice inside `changes`, so the skill needs no field of its own. A recording of the owner's travels with `files`.
+- **How long is left.** `lib/creator/timing.ts`. The median of finished versions like it, else the look's own minutes; corrected by the reported percentage and pace. The skill may send `minutes_left` in status.json, which then wins. Past every guess the page says so instead of inventing a number.
+- **Notes on a moment** are plain words, `At 0:07: …`, in the change or the answer.
+- **Saving on a phone** uses the share sheet, the only way into Photos. A film that does not load says so and asks for a fresh link; the error can come before the page is awake, so `Media` also looks after mounting.

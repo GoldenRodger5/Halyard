@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { APPS, fileUrl, NO_APP, PLATFORM_NAMES, type Platform, type Saved } from '@/lib/creator/contract';
-import { howLong, MADE, type Look } from '@/lib/creator/catalog';
+import { APPS, fileUrl, NO_APP, PLATFORM_NAMES, type Narration, type Platform, type Saved } from '@/lib/creator/contract';
+import { howLong, MADE, TELLERS, VOICES, type Look } from '@/lib/creator/catalog';
 import { askUpload } from './actions';
 
 export const appOf = (id: string | null | undefined) => (id ? APPS[id] : undefined) ?? NO_APP;
@@ -56,15 +56,63 @@ export function Phone({ platform, handle, caption, children }: { platform?: Plat
     </div></div>
   );
 }
-export function Media({ src, sound = false, alt = '' }: { src: string; sound?: boolean; alt?: string }) {
-  return isMovie(src.split('?')[0]!) ? <video key={src} src={src} muted={!sound} controls={sound} loop autoPlay={!sound} playsInline className="v" /> : <img className="v" src={src} alt={alt} />;
+/** A film to watch, or a picture. A link that ran out or a dropped connection is said, with a way to load it again. */
+export function Media({ src, sound = false, alt = '', film }: { src: string; sound?: boolean; alt?: string; film?: React.Ref<HTMLVideoElement> }) {
+  const [tries, setTries] = useState(0), [gone, setGone] = useState(false);
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => { setTries(0); setGone(false); }, [src]);
+  // A file can fail before this page is awake to hear about it.
+  useEffect(() => { const el = box.current?.firstElementChild; if (el instanceof HTMLVideoElement ? el.error : el instanceof HTMLImageElement && el.complete && !el.naturalWidth) setGone(true); }, [src, tries]);
+  if (gone) return <div className="blankfilm" role="alert"><b>This did not load</b><span>The file is safe. Check your connection and load it again.</span><button type="button" className="go s l" onClick={() => { setTries(tries + 1); setGone(false); }}>Load it again</button></div>;
+  const from = tries ? `${src}${src.includes('?') ? '&' : '?'}again=${tries}` : src;
+  return <span ref={box} style={{ display: 'contents' }}>{isMovie(src.split('?')[0]!) ? <video key={from} ref={film} src={from} muted={!sound} controls={sound} loop autoPlay={!sound} playsInline preload="metadata" className="v" onError={() => setGone(true)} /> : <img key={from} className="v" src={from} alt={alt} onError={() => setGone(true)} />}</span>;
+}
+/** On a phone the files go to the share sheet, which is the only way into Photos. Everywhere else they download. */
+export function SaveFiles({ files, wrong }: { files: Array<{ url: string; name: string }>; wrong: (text: string) => void }) {
+  const [phone, setPhone] = useState(false), [state, setState] = useState<'idle' | 'busy' | File[]>('idle'), key = files.map((f) => f.url).join();
+  useEffect(() => { setPhone(matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [new File(['x'], 'x.mp4', { type: 'video/mp4' })] })); }, []);
+  useEffect(() => setState('idle'), [key]);
+  const share = async (all: File[]) => {
+    try { await navigator.share({ files: all }); setState('idle'); }
+    // Getting a long film can outlast the tap, and then the phone wants a second one.
+    catch (e) { if ((e as Error).name === 'NotAllowedError') setState(all); else { setState('idle'); if ((e as Error).name !== 'AbortError') wrong('Your phone would not take it that way. Use Download instead.'); } }
+  };
+  const get = async () => {
+    setState('busy'); wrong('');
+    try { await share(await Promise.all(files.map(async (f) => { const r = await fetch(f.url); if (!r.ok) throw new Error(); const b = await r.blob(); return new File([b], f.name, { type: b.type }); }))); }
+    catch { setState('idle'); wrong('The file did not come through. Check your connection and try again.'); }
+  };
+  const many = files.length > 1;
+  return <>
+    {phone && <button type="button" className="go l" disabled={state === 'busy'} onClick={() => void (Array.isArray(state) ? share(state) : get())}>{state === 'busy' ? 'Getting it…' : Array.isArray(state) ? 'Ready. Tap to save' : many ? `Save all ${files.length}` : 'Save to phone'}</button>}
+    {files.map((f, i) => <a key={f.url} className={many || phone ? 'lnk' : 'go l'} href={`${f.url}?download=1`}>{many ? `Download ${i + 1}` : 'Download'}</a>)}
+  </>;
+}
+
+/** Who tells it, with a line to listen to. */
+export function VoicePick({ value, set, wrong }: { value: Narration; set: (v: Narration) => void; wrong: (text: string) => void }) {
+  const [on, setOn] = useState<string | null>(null), sound = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => () => sound.current?.pause(), []);
+  const hear = (id: string) => {
+    sound.current?.pause();
+    if (on === id) return setOn(null);
+    const a = new Audio(`/voices/${id}.mp3`); sound.current = a; setOn(id);
+    a.onended = () => setOn(null); a.play().catch(() => { setOn(null); wrong('That voice did not play. Try again.'); });
+  };
+  const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1), pick = (voice: string) => set({ ...value, voice });
+  return <>
+    {TELLERS.map((t) => <Opt key={t.id} name={cap(t.name)} line={t.line} on={value.voice === t.id} pick={() => pick(t.id)} />)}
+    {VOICES.map((v) => <div key={v.id} className="hear"><Opt name={cap(v.name.replace(/^an? /, ''))} line={v.line} on={value.voice === v.id} pick={() => pick(v.id)} /><button type="button" aria-label={on === v.id ? 'Stop' : `Hear ${v.name}`} onClick={() => hear(v.id)}>{on === v.id ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10v12H7z" /></svg> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>}</button></div>)}
+    <div className="own">{value.voiceFile && <Opt name="My recording" line={value.voiceFile.slice(9)} on={value.voice === 'mine'} pick={() => pick('mine')} />}<AddFiles files={[]} only="audio/*" add={(f) => set({ ...value, voice: 'mine', voiceFile: f[0]! })} label={value.voiceFile ? 'Use another recording' : 'Use my own recording'} wrong={wrong} /></div>
+    <label className="field">How it should sound, or the exact words to say<textarea rows={2} maxLength={2000} value={value.voiceWords} onChange={(e) => set({ ...value, voiceWords: e.target.value })} placeholder="Slow and dry. Whisper the last line. Or in Spanish." /></label>
+  </>;
 }
 export const PlatformTabs = ({ all, at, pick }: { all: Platform[]; at: Platform; pick: (p: Platform) => void }) => (
   <div className="plats">{all.map((p) => <button key={p} type="button" aria-pressed={p === at} onClick={() => pick(p)}>{PLATFORM_NAMES[p]}</button>)}</div>
 );
 
 /** Sends files straight to the private folder. */
-export function AddFiles({ files, add, label, wrong }: { files: string[]; add: (paths: string[]) => void; label: string; wrong: (text: string) => void }) {
+export function AddFiles({ files, add, label, wrong, only }: { only?: string; files: string[]; add: (paths: string[]) => void; label: string; wrong: (text: string) => void }) {
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   async function send(chosen: FileList | null) {
@@ -85,7 +133,7 @@ export function AddFiles({ files, add, label, wrong }: { files: string[]; add: (
     setBusy(false);
     if (input.current) input.current.value = '';
   }
-  return <><input ref={input} type="file" multiple hidden accept="image/*,video/*,audio/*,application/pdf" onChange={(e) => void send(e.target.files)} /><button type="button" className="lnk" disabled={busy} onClick={() => input.current?.click()}>{busy ? 'Adding…' : label}</button></>;
+  return <><input ref={input} type="file" multiple={!only} hidden accept={only ?? 'image/*,video/*,audio/*,application/pdf'} onChange={(e) => void send(e.target.files)} /><button type="button" className="lnk" disabled={busy} onClick={() => input.current?.click()}>{busy ? 'Adding…' : label}</button></>;
 }
 export function Files({ files, drop }: { files: string[]; drop: (path: string) => void }) {
   if (!files.length) return null;

@@ -1,8 +1,9 @@
 /** Reading and writing what was asked for, each version made of it, and what was saved. */
 import 'server-only';
 import { one, query } from '../db';
-import { draftSchema, savedBody, toRequest, type Draft, type MakerRequest, type Piece, type Saved, type SavedBody, type SavedKind, type Version } from './contract';
+import { draftSchema, filesOf, narration, savedBody, toRequest, type Draft, type MakerRequest, type Narration, type Piece, type Saved, type SavedBody, type SavedKind, type Version } from './contract';
 import { kindOf } from './catalog';
+import type { Took } from './timing';
 
 const VERSION = `v.id, v.piece_id as "pieceId", v.n, v.state, v.request, v.status, v.plan, v.look_card as "lookCard", v.pictures, v.answer, v.result, v.problem, v.session_url as "sessionUrl",
   v.queued_at as "queuedAt", v.sent_at as "sentAt", v.heard_at as "heardAt", v.finished_at as "finishedAt", v.posted_at as "postedAt"`;
@@ -23,6 +24,11 @@ export const readPieces = async (limit = 200) => pieces(await query<Row>(
      join creator_versions v on v.piece_id = p.id order by p.created_at desc, v.n desc`, [limit]));
 export const readPiece = async (id: string) => pieces(await query<Row>(
   `select p.title, p.chat_id as "chatId", ${VERSION} from creator_pieces p join creator_versions v on v.piece_id = p.id where p.id = $1 and p.hidden_at is null order by v.n desc`, [id]))[0] ?? null;
+/** How long the last ones really took, so the timer learns. */
+export const readPast = async () => query<Took>(
+  `select request->'draft'->>'kind' as kind, request->'draft'->>'look' as look, request->>'stop_after' as stop, jsonb_typeof(request->'redo') = 'array' as redo,
+      (extract(epoch from finished_at - sent_at) / 60)::float8 as minutes
+     from creator_versions where state = 'done' and answer is null and finished_at > sent_at order by finished_at desc limit 80`);
 export const howManyRunning = async () => (await one<{ n: number }>(
   `select count(*)::int as n from creator_versions v join creator_pieces p on p.id = v.piece_id where v.state in ('waiting', 'sending', 'working') and p.hidden_at is null`))?.n ?? 0;
 
@@ -49,7 +55,7 @@ const picturesOf = async (d: Draft) => (d.characters.length ? await query<{ p: s
 /** Puts one more version in the line. The version number is taken in the insert, so two clicks make two versions, never a clash. */
 async function add(pieceId: string, draft: Draft, extra: Partial<MakerRequest>): Promise<string> {
   const [saved, pictures] = await Promise.all([withSaved(draft), picturesOf(draft)]);
-  const request = { ...toRequest(draft, pieceId, 0, { ...saved, ...extra }), draft, uploads: [...new Set([...draft.files, ...draft.lookFiles, ...pictures])] };
+  const request = { ...toRequest(draft, pieceId, 0, { ...saved, ...extra }), draft, uploads: [...new Set([...filesOf(draft), ...draft.lookFiles, ...pictures])] };
   const [row] = await query<{ id: string }>(
     `insert into creator_versions (piece_id, n, request)
      select $1, m.n, $2::jsonb || jsonb_build_object('version', m.n, 'parent', case when m.n > 1 then 'v' || (m.n - 1) end)
@@ -62,21 +68,24 @@ export async function newPiece(input: unknown, chatId: string | null = null): Pr
   if (!d.success) return { problem: d.error.issues[0]!.message };
   if (d.data.kind === 'other' && !d.data.kindWords) return { problem: 'Say what kind of post it is.' };
   if (d.data.see === 'look' && !d.data.look && !d.data.lookWords && !d.data.lookFiles.length) return { problem: 'Describe the style you want to see first.' };
+  if (d.data.voice === 'mine' && !d.data.voiceFile) return { problem: 'Add your recording, or pick another voice.' };
   const [piece] = await query<{ id: string }>('insert into creator_pieces (title, chat_id) values ($1, $2) returning id', [d.data.title || firstWords(d.data.words), chatId]);
   try { await add(piece!.id, d.data, {}); } catch (err) { await query('delete from creator_pieces where id = $1', [piece!.id]); throw err; }
   return { id: piece!.id };
 }
 
 /** The next version: a change in words, single scenes to redo, an edited plan, or simply the next stage. */
-export async function nextVersion(pieceId: string, change: { changes?: string; redo?: number[]; scenes?: Draft['scenes']; see?: Draft['see'] }): Promise<{ id: string } | { problem: string }> {
+export async function nextVersion(pieceId: string, change: { changes?: string; redo?: number[]; scenes?: Draft['scenes']; see?: Draft['see']; voice?: Narration }): Promise<{ id: string } | { problem: string }> {
   const piece = await readPiece(pieceId);
   const last = piece?.versions[0];
   if (!last) return { problem: 'That one is gone.' };
   if (['waiting', 'sending', 'working'].includes(last.state)) return { problem: 'It is still being made. Stop it first, or wait for it.' };
-  const words = change.changes?.trim().slice(0, 4000) || null;
   const redo = change.redo?.filter((n) => Number.isInteger(n) && n > 0 && n < 60) ?? [];
-  const d = draftSchema.safeParse({ ...last.request.draft, ...(change.scenes ? { scenes: change.scenes } : {}), see: change.see ?? 'final' });
+  const d = draftSchema.safeParse({ ...last.request.draft, ...(change.voice ?? {}), ...(change.scenes ? { scenes: change.scenes } : {}), see: change.see ?? 'final' });
   if (!d.success) return { problem: d.error.issues[0]!.message };
+  if (d.data.voice === 'mine' && !d.data.voiceFile) return { problem: 'Add your recording first.' };
+  const told = change.voice ? narration(d.data) ?? 'Narration: pick whichever voice fits best.' : null;
+  const words = [change.changes?.trim().slice(0, 4000), told && `Change the voice. ${told}`].filter(Boolean).join('\n\n') || null;
   if (!words && !redo.length && !change.scenes && !change.see) return { problem: 'Say what should change.' };
   // Whatever was still open on the older version no longer matters.
   await query(`update creator_versions set state = 'stopped', token_hash = null, finished_at = now() where piece_id = $1 and state in ('question', 'quiet')`, [pieceId]);

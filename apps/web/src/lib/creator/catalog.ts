@@ -78,6 +78,24 @@ export const KINDS: Kind[] = [
   kind('thread', 'thread', 'A few posts that lead somewhere'),
   kind('other', 'something else', 'Describe it in your own words', 15),
 ];
+/** Who tells it. The ids are the free voices the skill already reads with; `public/voices` holds one spoken line of each. */
+export const VOICES: Array<{ id: string; name: string; line: string }> = [
+  { id: 'bm_george', name: 'a calm British man', line: 'Dry and unhurried' },
+  { id: 'bm_fable', name: 'a British storyteller', line: 'Good for once upon a time' },
+  { id: 'bf_emma', name: 'a clear British woman', line: 'Crisp and friendly' },
+  { id: 'am_michael', name: 'a friendly American man', line: 'Like a neighbor explaining' },
+  { id: 'am_puck', name: 'a playful young man', line: 'Quick, for jokes' },
+  { id: 'am_onyx', name: 'a deep American man', line: 'Slow, for trailers' },
+  { id: 'af_heart', name: 'a warm American woman', line: 'Soft and close' },
+  { id: 'af_bella', name: 'a lively American woman', line: 'Bright, for demos' },
+  { id: 'af_nicole', name: 'a whisper', line: 'Right by your ear' },
+];
+export const TELLERS = [
+  { id: 'auto', name: 'whoever fits best', line: "The app's usual voice, or one that suits the idea" },
+  { id: 'cast', name: 'the characters', line: 'They talk to each other, nobody explains' },
+  { id: 'none', name: 'nobody', line: 'Only music, sounds and words on screen' },
+];
+export const tellerName = (id: string) => (id === 'mine' ? 'your recording' : [...TELLERS, ...VOICES].find((v) => v.id === id)?.name ?? 'whoever fits best');
 export const kindOf = (id: string) => KINDS.find((k) => k.id === id) ?? KINDS[0]!;
 export const isFilm = (id: string) => kindOf(id).film;
 export const lookOf = (id: string | null) => LOOKS.find((l) => l.id === id) ?? null;
