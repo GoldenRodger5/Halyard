@@ -2,14 +2,15 @@
 # Everything the 3D and voice lanes need, on a Mac or Linux. Safe to run again.
 #   packages/marketing/scene3d/setup.sh            everything but the acted voices
 #   packages/marketing/scene3d/setup.sh --acting   those too: another 3 GB, needs Python 3.11
+#   packages/marketing/scene3d/setup.sh --human    the most human free voices (human.py): 5 GB, needs Python 3.11
 #   packages/marketing/scene3d/setup.sh --drawn    only what a drawn film needs (Pip): no Blender, instruments
 #                                                  or narrators. Add --acting to record new lines
 # Tools go in packages/marketing/scene3d/.venv, voices in ~/.halyard-models
 # (HALYARD_MODELS to change it). About 2 GB. Free, and nothing runs in the cloud.
 set -euo pipefail
 cd "$(dirname "$0")"
-drawn= acting=
-for f in "$@"; do case "$f" in --drawn) drawn=1 ;; --acting) acting=1 ;; *) echo "unknown: $f"; exit 1 ;; esac; done
+drawn= acting= human=
+for f in "$@"; do case "$f" in --drawn) drawn=1 ;; --acting) acting=1 ;; --human) human=1 ;; *) echo "unknown: $f"; exit 1 ;; esac; done
 models="${HALYARD_MODELS:-$HOME/.halyard-models}"
 mkdir -p "$models"
 command -v ffmpeg >/dev/null || { echo "ffmpeg is missing (Mac: brew install ffmpeg)"; exit 1; }
@@ -90,5 +91,18 @@ if [ -n "$acting" ]; then
   .venv-acting/bin/python -m pip install -q torch==2.6.0 torchaudio==2.6.0 chatterbox-tts==0.1.7 faster-whisper "setuptools<81" librosa
   echo '[{"who": "pip", "say": "Wait. Is that thing on?", "heat": 0.7, "wpm": 200}]' > "$try/try.lines.json"
   .venv-acting/bin/python perform.py "$try/try" "$try/acted" --takes 1 2>"$try/acting.log" | grep '^00' || { tail -5 "$try/acting.log"; exit 1; }
+fi
+
+if [ -n "$human" ]; then
+  if [ ! -x .venv-human/bin/python ]; then
+    if command -v uv >/dev/null; then uv venv --python 3.11 --seed .venv-human
+    elif command -v python3.11 >/dev/null; then python3.11 -m venv .venv-human
+    else echo "Python 3.11 is missing (Mac: brew install python@3.11, or install uv)"; exit 1; fi
+  fi
+  # The ordinary torch for Linux brings 3 GB for graphics cards nobody here has
+  if [ "$(uname)" = Linux ]; then .venv-human/bin/python -m pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu; fi
+  .venv-human/bin/python -m pip install -q qwen-tts==0.1.1 faster-whisper librosa
+  echo '[{"who": "narr_human", "say": "Wait. Is that thing on?"}]' > "$try/human.lines.json"
+  HF_HUB_DISABLE_XET=1 .venv-human/bin/python -W ignore perform.py "$try/human" "$try/human" --takes 1 2>"$try/human.log" | grep '^00' || { tail -5 "$try/human.log"; exit 1; }
 fi
 echo "ready. Use $(pwd)/.venv/bin/python for the scripts here"
