@@ -1,7 +1,7 @@
 /** The publishing rules, against synthetic accounts and the failure sentences the provider really sends. */
 import { describe, expect, it } from 'vitest';
 import {
-  BlotatoLedgerProvider, DAY, HOUR, MINUTE, accountHealth, checkPublicPost, classifyFailure, covers, findPublic, readPublicAccount, combineFingerprints, decodeCursor, detectIssues, youtubeViews, encodeCursor, feedState,
+  BlotatoLedgerProvider, DAY, HOUR, MINUTE, accountHealth, checkPublicPost, classifyFailure, covers, findPublic, readPublicAccount, combineFingerprints, decodeCursor, detectIssues, youtubeViews, tiktokCounts, instagramCounts, readPublicCounts, encodeCursor, feedState,
   fitsLimits, fromMetrics, isTiedToADay, iso, limitBreaches, localDate, localInstant, ms, nextValidWindow, pickForQueue, planRecovery, reconcile, sameContent, successRate,
   validatePlacement, validationState, type Placement, type ProviderLimits, type ProviderPost, type ProviderSnapshot, type PublishingAccount,
 } from './index.js';
@@ -295,6 +295,18 @@ it('takes a YouTube count only when it belongs to our video', () => {
   expect(youtubeViews(page, 'abcdefghijk')).toBe(1234);
   expect(youtubeViews(entry('abcdefghijk', 'No views'), 'abcdefghijk')).toBe(0);
   expect(youtubeViews(page, 'zzzzzzzzzzz')).toBeNull();
+});
+
+it('takes TikTok and Instagram counts only from our own post', async () => {
+  const tiktok = '"authorStats":{"diggCount":999},"itemStruct":{"id":"70000000001","author":{"stats":1},"stats":{"diggCount":2,"shareCount":1,"commentCount":0,"playCount":70}}';
+  expect(tiktokCounts(tiktok, '70000000001')).toEqual({ views: 70, likes: 2, comments: 0, shares: 1 });
+  expect(tiktokCounts(tiktok, '70000000002')).toBeNull();
+  const reel = '{\\"shortcode\\":\\"AbCdEf\\",\\"video_view_count\\":519,\\"edge_media_to_comment\\":{\\"count\\":0},\\"edge_liked_by\\":{\\"count\\":8}}';
+  expect(instagramCounts(reel, 'AbCdEf')).toEqual({ views: 519, likes: 8, comments: 0, shares: null });
+  expect(instagramCounts(reel.replace('video_view_count', 'x'), 'AbCdEf')).toMatchObject({ views: null, likes: 8 });
+  expect(instagramCounts(reel, 'Other')).toBeNull();
+  const never = (async () => { throw new Error('asked'); }) as unknown as typeof fetch;
+  expect(await readPublicCounts({ platform: 'tiktok', postId: '70000000001', url: 'https://elsewhere.test/@a/video/70000000001' }, never)).toBeNull();
 });
 
 describe('the account’s own page', () => {

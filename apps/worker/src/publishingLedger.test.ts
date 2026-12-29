@@ -58,7 +58,7 @@ let seen: P.PublicCheck;
 let page: P.PublicList | null;
 const publicList = async () => page;
 let asked: string[] = [];
-const views = async (id: string): Promise<number | null> => { asked.push(id); return id === '7' ? 41 : null; };
+const counts = async (x: { postId: string }): Promise<P.PublicCounts | null> => { asked.push(x.postId); return { views: 41, likes: null, comments: null, shares: null }; };
 beforeAll(async () => { if (available) pool = await createIsolatedPool('publishingledger', 8); }, 180_000);
 afterAll(async () => { if (available) await pool.end(); });
 beforeEach(async () => {
@@ -75,7 +75,7 @@ const mode = (m: P.PublishingMode) => pool.query('update publishing_control set 
 /** One pass; returns the sends it asked for. */
 async function sync(): Promise<Array<Record<string, unknown>>> {
   ctx = testContext({ pool });
-  await syncPublishingHandler({} as Job, ctx, { provider: world, media, publicCheck: async () => ({ result: seen, postId: '7' }), publicList, views });
+  await syncPublishingHandler({} as Job, ctx, { provider: world, media, publicCheck: async () => ({ result: seen, postId: '7' }), publicList, counts });
   return ctx.enqueued.map((e) => e.payload);
 }
 const submit = (payload: Record<string, unknown>) => submitPublishingHandler({ payload } as unknown as Job, testContext({ pool }), { provider: world, publicList });
@@ -321,6 +321,20 @@ d('publishing ledger', () => {
     await sync();
     expect(asked).toEqual(['7']);
     expect((await pool.query('select views::int, likes from publishing_metrics')).rows).toEqual([{ views: 41, likes: null }]);
+  });
+  it('lets the provider’s Instagram number replace the one read from the page', async () => {
+    world.account('9', 'instagram');
+    const x = world.add({ providerAccountId: '9', kind: 'published', at: iso(Date.now() - HOUR), url: 'https://www.instagram.com/reel/AbCdEf/', metrics: null });
+    seen = 'visible';
+    await sync();
+    const read = async () => (await pool.query('select views::int, reach::int from publishing_metrics')).rows;
+    expect(await read()).toEqual([{ views: 41, reach: null }]);
+    x.metrics = { measuredAt: iso(Date.now()), views: 132, likes: 0, comments: 0, shares: 0, saves: 0, reach: 106, impressions: null, watchSeconds: 5 };
+    await sync();
+    asked = [];
+    await sync();
+    expect(await read()).toEqual([{ views: 132, reach: 106 }]);
+    expect(asked).toEqual([]);
   });
 });
 
