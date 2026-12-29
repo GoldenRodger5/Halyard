@@ -1,9 +1,10 @@
 /** The creative partner: one streamed answer, with ideas or a drawn plan beside it. docs/CREATOR.md. */
 import 'server-only';
+import { randomUUID } from 'node:crypto';
 import Anthropic from '@anthropic-ai/sdk';
 import { one, query } from '../db';
 import { KINDS, LOOKS, TELLERS, VOICES } from './catalog';
-import { filesIn, ideasSchema, planSchema, withFiles, type ChatMessage, type Shown } from './chatShapes';
+import { ANSWER_SECONDS, filesIn, ideasSchema, planSchema, withFiles, type ChatMessage, type Shown } from './chatShapes';
 import { APPS, PLATFORM_NAMES } from './contract';
 import { readLinks } from './storage';
 import { firstWords, readSaved } from './store';
@@ -14,6 +15,8 @@ const PRICE = { input: 4, output: 20, read: 0.2, write: 5 };
 /** The chat stops for the month here, whatever credit is left. */
 export const MONTH_USD = Number(process.env.HALYARD_CHAT_MONTH_USD) || 40;
 const REMEMBERED = 40;
+/** The server gives a function 300 seconds. Claude is cut off before that, so the cost and the reason still get written. */
+const GIVE_UP_MS = 270_000;
 
 export type ChatEvent =
   | { type: 'chat'; id: string } | { type: 'text'; text: string } | { type: 'drawing'; what: Shown['what'] } | { type: 'looking' }
@@ -90,11 +93,17 @@ async function system(): Promise<string> {
     ...(own ? [`Private notes\n${own}`] : [])].join('\n\n');
 }
 
-export const readChats = () => query<{ id: string; title: string }>('select id, title from creator_chats order by updated_at desc limit 60');
-export async function readChat(id: string): Promise<{ title: string; messages: ChatMessage[] } | null> {
+/** A question newer than this with nothing after it is still being answered. */
+const UNANSWERED = `role = 'user' and created_at > now() - make_interval(secs => ${ANSWER_SECONDS})`;
+export const readChats = () => query<{ id: string; title: string; busy: boolean }>(
+  `select c.id, c.title, coalesce((select ${UNANSWERED} from creator_messages m where m.chat_id = c.id order by m.id desc limit 1), false) as busy
+     from creator_chats c order by c.updated_at desc limit 60`);
+export async function readChat(id: string): Promise<{ title: string; messages: ChatMessage[]; waiting: boolean } | null> {
   const chat = await one<{ title: string }>('select title from creator_chats where id = $1', [id]);
   if (!chat) return null;
-  return { title: chat.title, messages: await query<ChatMessage>('select id::int as id, role, body, plan as shown from creator_messages where chat_id = $1 order by id', [id]) };
+  const messages = await query<ChatMessage>('select id::int as id, role, body, plan as shown from creator_messages where chat_id = $1 order by id', [id]);
+  const last = await one<{ waiting: boolean }>(`select ${UNANSWERED} as waiting from creator_messages where chat_id = $1 order by id desc limit 1`, [id]);
+  return { title: chat.title, messages, waiting: last?.waiting ?? false };
 }
 
 /** What was on screen goes back as part of the next message, without the drawings. */
@@ -109,33 +118,44 @@ function history(messages: ChatMessage[]): Anthropic.Beta.BetaMessageParam[] {
   return out;
 }
 
+/** Questions that got an answer, and their answers. One that failed or was lost is left out of what Claude reads. */
+const answered = (messages: ChatMessage[]) => messages.filter((m, i) => (m.role === 'user'
+  ? messages[i + 1]?.role === 'assistant' && messages[i + 1]!.shown?.what !== 'failed'
+  : m.shown?.what !== 'failed'));
+
 export async function* say(input: { chatId: string | null; text: string; files: string[] }, client = new Anthropic({ maxRetries: 1 })): AsyncGenerator<ChatEvent> {
   const spent = await one<{ usd: number }>(`select coalesce(sum(cost_usd), 0)::float8 as usd from agent_runs where agent_id = 'creator-chat' and started_at >= date_trunc('month', now())`);
   if ((spent?.usd ?? 0) >= MONTH_USD) return yield { type: 'error', message: `The chat has used its $${MONTH_USD} for this month. Make still works, and the chat is back on the 1st.` };
-  const chatId = input.chatId ?? (await one<{ id: string }>('insert into creator_chats (title) values ($1) returning id', [firstWords(input.text)]))!.id;
+  // The page names a new chat itself, so it can find the answer again even if it never hears back.
+  const chatId = input.chatId ?? randomUUID();
+  await query('insert into creator_chats (id, title) values ($1, $2) on conflict (id) do nothing', [chatId, firstWords(input.text)]);
+  const before = (await readChat(chatId))!;
+  if (before.waiting) return yield { type: 'error', message: 'Still working on your last message. Give it a moment.' };
   yield { type: 'chat', id: chatId };
-  const past = (await readChat(chatId))?.messages.slice(-REMEMBERED) ?? [];
+  const past = answered(before.messages).slice(-REMEMBERED);
   while (past[0]?.role === 'assistant') past.shift();
   const body = withFiles(input.text, input.files);
-  // Pictures from earlier in the talk come along, so "like the first one" still means something.
-  const pictures = [...new Set([...filesIn(past), ...input.files])].filter((f) => /\.(jpe?g|png|webp|gif)$/i.test(f)).slice(-5);
-  const [rules, links] = await Promise.all([system(), readLinks(pictures.map((p) => `uploads/${p}`))]);
-  const seen = past.at(-1)?.shown;
-  const messages: Anthropic.Beta.BetaMessageParam[] = [...history(past), { role: 'user', content: [
-    ...[...links.values()].map((url) => ({ type: 'image' as const, source: { type: 'url' as const, url } })),
-    ...(seen ? [{ type: 'text' as const, text: `[On screen now, shown by you: ${onScreen(seen)}]` }] : []), { type: 'text', text: body },
-  ] }];
-
+  // The question is kept at once, so a page that was closed shows it, and that it is being worked on.
+  await query(`insert into creator_messages (chat_id, role, body) values ($1, 'user', $2)`, [chatId, body]);
+  await query('update creator_chats set updated_at = now() where id = $1', [chatId]);
   let text = '', shown: Shown | null = null, cost = 0, failed: string | null = null;
-  const started = Date.now();
+  const started = Date.now(), giveUp = AbortSignal.timeout(GIVE_UP_MS);
   try {
+    // Pictures from earlier in the talk come along, so "like the first one" still means something.
+    const pictures = [...new Set([...filesIn(past), ...input.files])].filter((f) => /\.(jpe?g|png|webp|gif)$/i.test(f)).slice(-5);
+    const [rules, links] = await Promise.all([system(), readLinks(pictures.map((p) => `uploads/${p}`))]);
+    const seen = past.at(-1)?.shown;
+    const messages: Anthropic.Beta.BetaMessageParam[] = [...history(past), { role: 'user', content: [
+      ...[...links.values()].map((url) => ({ type: 'image' as const, source: { type: 'url' as const, url } })),
+      ...(seen ? [{ type: 'text' as const, text: `[On screen now, shown by you: ${onScreen(seen)}]` }] : []), { type: 'text', text: body },
+    ] }];
     for (let turn = 0; turn < 3; turn += 1) {
       const stream = client.beta.messages.stream({
         model: MODEL, max_tokens: 32_000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'medium' }, cache_control: { type: 'ephemeral' },
         system: [{ type: 'text', text: rules, cache_control: { type: 'ephemeral' } }], messages,
         // Search is called directly, not from code Claude writes: the API refuses that together with one tool at a time.
         tools: [...TOOLS, { type: 'web_search_20260318', name: 'web_search', max_uses: 3, allowed_callers: ['direct'] }], tool_choice: { type: 'auto', disable_parallel_tool_use: true },
-      });
+      }, { signal: giveUp });
       for await (const e of stream) {
         if (e.type === 'content_block_start' && e.content_block.type === 'tool_use') yield { type: 'drawing', what: e.content_block.name === 'show_plan' ? 'plan' : 'ideas' };
         else if (e.type === 'content_block_start' && e.content_block.type === 'server_tool_use') yield { type: 'looking' };
@@ -159,14 +179,14 @@ export async function* say(input: { chatId: string | null; text: string; files: 
       break;
     }
   } catch (err) {
-    failed = whatWentWrong(err);
+    failed = giveUp.aborted ? 'That took too long and was cut off. Ask for something a bit smaller.' : whatWentWrong(err);
+    // Cut off before the bill came: count a full answer's worth, so the month's stop cannot be slipped past.
+    if (giveUp.aborted) cost += (32_000 * PRICE.output) / 1e6;
   }
   await query(`insert into agent_runs (agent_id, agent_version, team, trigger, trigger_ref, input_ref, output_ref, status, cost_usd, started_at, completed_at, duration_ms)
     values ('creator-chat', 'v1', 'content', 'ui_action', $1, '{}'::jsonb, $2::jsonb, $3, $4, now() - make_interval(secs => $5 / 1000.0), now(), $5)`,
     [chatId, JSON.stringify({ model: MODEL }), failed ? 'failed' : 'succeeded', Number(cost.toFixed(6)), Date.now() - started]).catch(() => undefined);
-  if (!text && !shown) return yield { type: 'error', message: failed ?? 'Nothing came back. Try again.' };
-  // Both sides are kept only once there is an answer, so a failed try can simply be sent again.
-  await query(`insert into creator_messages (chat_id, role, body) values ($1, 'user', $2)`, [chatId, body]);
+  if (!text && !shown) { text = failed ?? 'Nothing came back. Try again.'; shown = { what: 'failed' }; failed = null; }
   const row = await one<{ id: number }>(`insert into creator_messages (chat_id, role, body, plan) values ($1, 'assistant', $2, $3) returning id::int as id`, [chatId, text, shown ? JSON.stringify(shown) : null]);
   await query('update creator_chats set updated_at = now() where id = $1', [chatId]);
   yield { type: 'done', message: { id: row!.id, role: 'assistant', body: text, shown } };
@@ -179,4 +199,21 @@ function whatWentWrong(err: unknown): string {
   if (err instanceof Anthropic.BadRequestError && /credit balance/i.test(err.message)) return 'The chat has no Claude credit yet. Make works without it.';
   console.error('creator chat', err instanceof Error ? err.message : err);
   return 'The answer broke off. Try again.';
+}
+
+/**
+ * Sends the events to the page while it is listening, and runs them to the end whether it is or not.
+ * `done` is what the server waits for after the page has gone, so closing the phone never loses an answer.
+ */
+export function carryOn(events: AsyncIterable<ChatEvent>): { stream: ReadableStream<Uint8Array>; done: Promise<void> } {
+  const encoder = new TextEncoder();
+  const page: { out?: ReadableStreamDefaultController<Uint8Array> } = {};
+  const stream = new ReadableStream<Uint8Array>({ start(c) { page.out = c; }, cancel() { delete page.out; } });
+  const tell = (e: ChatEvent) => { try { page.out?.enqueue(encoder.encode(`${JSON.stringify(e)}\n`)); } catch { delete page.out; } };
+  const done = (async () => {
+    try { for await (const e of events) tell(e); }
+    catch (err) { console.error('creator chat', err instanceof Error ? err.message : err); tell({ type: 'error', message: 'Something broke. Try again.' }); }
+    try { page.out?.close(); } catch { /* the page already left */ }
+  })();
+  return { stream, done };
 }
