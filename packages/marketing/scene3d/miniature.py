@@ -105,6 +105,12 @@ class Air:
         src = out.inputs[0].links[0].from_socket
         n = nt.nodes.new('ShaderNodeGroup')
         n.node_tree = self.group
+        cut = nt.nodes.get('cut out')
+        if cut:  # air only in front of what is there, never in the holes
+            src = cut.inputs[2].links[0].from_socket
+            nt.links.new(src, n.inputs[0])
+            nt.links.new(n.outputs[0], cut.inputs[2])
+            return m
         nt.links.new(src, n.inputs[0])
         nt.links.new(n.outputs[0], out.inputs[0])
         return m
@@ -169,6 +175,7 @@ def stuff(name, colour, rough=0.8, grain=(30, 0.4), vary=0.25, sheen=0.0, thin=0
     if alpha is not None:
         cut, clear, mix = new('ShaderNodeMath'), new('ShaderNodeBsdfTransparent'), new('ShaderNodeMixShader')
         cut.operation, cut.inputs[1].default_value = 'GREATER_THAN', 0.5
+        mix.name = 'cut out'
         join(alpha, cut.inputs[0])
         join(cut.outputs[0], mix.inputs[0])
         join(clear.outputs[0], mix.inputs[1])
