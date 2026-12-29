@@ -1,6 +1,7 @@
 'use server';
 
 import { headers } from 'next/headers';
+import { revalidatePath } from 'next/cache';
 import { randomUUID } from 'node:crypto';
 import { mediaOf, PLATFORM_NAMES, rowFor, RUNNING, SAVED_KINDS, type Narration, type Platform, type SavedKind } from '@/lib/creator/contract';
 import { connectMaker, sendNext } from '@/lib/creator/maker';
@@ -98,5 +99,7 @@ export async function connect(_: { problem?: string; done?: boolean }, formData:
   const problem = await connectMaker(String(formData.get('url') ?? '').trim(), String(formData.get('token') ?? '').trim());
   if (problem) return { problem };
   await sendNext(await here());
+  // Every page that still says "not connected" is out of date now.
+  revalidatePath('/', 'layout');
   return { done: true };
 }

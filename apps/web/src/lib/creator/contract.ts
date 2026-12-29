@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { isFilm, kindOf, KINDS, lookOf, TELLERS, VOICES } from './catalog';
+import { hear } from './hear';
 
 export const PLATFORMS = ['tiktok', 'instagram', 'youtube', 'x'] as const;
 export type Platform = (typeof PLATFORMS)[number];
@@ -59,12 +60,25 @@ export const draftSchema = z.object({
   scenes: z.array(sceneSchema).max(24).default([]),
   template: say(80).nullable().default(null),
   title: say(80).default(''),
+  /** Go by `words` alone. */
+  only: z.boolean().default(false),
 });
 export type Draft = z.output<typeof draftSchema>;
 export const EMPTY_DRAFT: Draft = {
   app: null, platforms: ['tiktok', 'instagram', 'youtube'], kind: 'video', kindWords: '', seconds: 15, see: 'rough', look: null, lookWords: '', lookFiles: [],
-  words: '', files: [], characters: [], voice: 'auto', voiceWords: '', voiceFile: null, scenes: [], template: null, title: '',
+  words: '', files: [], characters: [], voice: 'auto', voiceWords: '', voiceFile: null, scenes: [], template: null, title: '', only: false,
 };
+/** "Only my words": every choice the words do not make themselves is left to the maker. */
+export function onlyWords(d: Draft): Draft {
+  const h = hear(d.words);
+  return { ...d, only: true, kind: h.kind ?? 'video', kindWords: '', app: h.app ?? null, seconds: h.seconds ?? null, platforms: h.platforms ?? d.platforms, look: h.look ?? null, lookWords: '', lookFiles: [], voice: h.voice ?? 'auto', voiceWords: '', voiceFile: null, template: null };
+}
+/** Said to the maker, so that words and choices are never mixed in silence. */
+function whoWins(d: Draft): string | null {
+  if (d.only) return 'These words are the whole request. Nothing else was chosen, so decide the length, the style and the voice from them.';
+  const h = hear(d.words), said = [h.app !== undefined && !h.guess && h.app !== d.app && `the app (${d.app ? APPS[d.app]!.name : 'no app'})`, isFilm(d.kind) && d.seconds && h.seconds && h.seconds !== d.seconds && `the length (${d.seconds} seconds)`].filter(Boolean);
+  return said.length ? `Where these words differ, the owner picked by hand: ${said.join(' and ')}.` : null;
+}
 export type Narration = Pick<Draft, 'voice' | 'voiceWords' | 'voiceFile'>;
 /** The choice of voice, said in words, so the skill needs no field of its own for it. Null when there is nothing to say. */
 export function narration(d: Narration): string | null {
@@ -92,7 +106,7 @@ export function toRequest(d: Draft, id: string, version: number, extra: Partial<
   // The skill has its own list. Anything else on ours is a description, so it travels as one.
   const picked = l && { id: l.skill, words: `${l.name}: ${l.line}` }, kind = k && { id: k.skill, words: `${k.name}: ${k.line}` };
   return {
-    id, version, app: d.app, platforms: d.platforms.map((p) => (p === 'instagram' && !isFilm(d.kind) ? 'instagram-carousel' : p)), ...inWords('kind', kind, d.kindWords), words: [d.words, isFilm(d.kind) ? narration(d) : null].filter(Boolean).join('\n\n'), seconds: isFilm(d.kind) ? d.seconds : null,
+    id, version, app: d.app, platforms: d.platforms.map((p) => (p === 'instagram' && !isFilm(d.kind) ? 'instagram-carousel' : p)), ...inWords('kind', kind, d.kindWords), words: [d.words, whoWins(d), isFilm(d.kind) ? narration(d) : null].filter(Boolean).join('\n\n'), seconds: isFilm(d.kind) ? d.seconds : null,
     ...inWords('look', picked, d.lookWords), look_card: null, new_look: d.see === 'look', look_pictures: d.lookFiles.map(inFolder), files: filesOf(d).map(inFolder),
     characters: [], scenes: d.scenes.length ? d.scenes : null, template: d.template, spend_limit: 0, stop_after: SEE[d.see].stop,
     parent: null, changes: null, redo: null, plan: null, ...extra,
@@ -137,6 +151,13 @@ export const planSchema = z.object({
 }).passthrough();
 export type MakerPlan = z.output<typeof planSchema>;
 
+/** review.json: what fresh eyes and the owner said, and what was done about each. `beside` is the old and the new film next to each other. */
+export const reviewSchema = z.object({
+  looked_at: say(40).nullish(), beside: path.nullish(),
+  notes: z.array(z.object({ who: say(40), at: z.number().min(0).nullish(), says: say(1000), fixed: say(1000).nullish() })).max(80).default([]),
+});
+export const WHO: Record<string, string> = { owner: 'You', animator: 'Animator', light: 'Light and camera', viewer: 'First-time viewer' };
+
 export const resultSchema = z.object({
   title: say(120).optional(),
   /** One row per place: a film, slides, or only words. */
@@ -147,6 +168,7 @@ export const resultSchema = z.object({
   checks: z.array(z.object({ name: say(200), result: z.enum(['pass', 'warn', 'fail']), says: say(1000).default(''), on: z.array(say(40)).optional() })).max(80).default([]),
   not_checked: z.array(say(600)).max(40).default([]),
   says: say(2000).optional(),
+  review: reviewSchema.nullish(),
 });
 export type MakerResult = z.output<typeof resultSchema>;
 export { path as pathSchema };

@@ -14811,3 +14811,23 @@ Looks and kinds are data (`catalog.json`) and only suggestions. A request can na
 One post is one folder of small files (`job.py`), so a session can stop with a question and a new one can go on. When a request names a famous film the result is an original made from its craft, and the plan says so first.
 
 The first look made this way is `miniature` (`scene3d/miniature.py`, sample `leaf_dragon.py`): stop motion with coloured air, real-looking materials and backlight, free, drawn on the processor.
+
+## §666 — A first animated film is a draft, and somebody has to say so
+
+Isaac saw the leaf dragon and asked for it to be reviewed, critiqued and made better. It had passed every measured check. So every animated film now gets a critique from three points of view (animator, lighting artist, viewer), the three weakest things are fixed at the root, and one redone shot stands beside the old one before a long render (`instructions/review.md`, `review.json`, `job.py beside`). The owner's notes go in the same list and block a finished result until each is answered.
+
+The dragon itself was rebuilt rather than polished: lumps of muscle melted into one body, bark armor broken over it, wings and forest from scanned leaves and photographed bark (CC0), a rider made of stitches. Rejected: more light and noise on the old tube body, because three rounds of that is what the first film was. Also rejected: filming a generated picture with Wan 2.2 on this machine, about an hour for a second and a half.
+
+## §667 — The skill knows where each style comes from, and what stands behind the subject
+
+Isaac approved the dragon's new direction, asked for the other shots the same way, and asked that the skill know the background and the best visual practice of every style, from the web, with tools worth adding. "Background" can mean where a style comes from or what stands behind the subject, so it got both. Every look has a page (`.claude/skills/social-media/looks/`): origin, what makes it great, light, backgrounds, movement, materials, what gives it away as badly made, our way of making it, and links to the people it was learned from. `job.py check` refuses a look without one. Fifteen styles we have not made yet have a row in `others.md`, and inventing a look now begins with finding out how the real ones are made.
+
+The pages are separate from `catalog.json` because the site shows the catalog to a person choosing, while the pages are read by whoever makes the film, one at a time. Rejected: one long guide, which nobody reads to the end, and quoting numbers from marketing blogs as facts; where no real study was found the page says so.
+
+Two free tools were tried here before being recommended: BiRefNet for cutting things out of photographs and HyperFrames for ready charts, maps and moving type. Image-to-3D and image-to-film models stay on the list to try, since this machine has no graphics chip.
+
+## §668 — The words on Make lead, and the app is never remembered
+
+Isaac's first real film was typed as a PlantRant idea and came out for RecipeFix, because the sentence above the box still held the app from last time and nothing said so. Now the sentence follows the description while it is typed: app, length, places, kind, look, voice and first stop (`hear.ts`). A pick by hand stays, and when the words disagree with it the page says so and offers the words. "Use only my description" sends the words alone. The app is no longer remembered, and Create asks for it when neither the words nor a tap has said. Whatever still differs is said to the maker in the request, and "make it for PlantRant" in a change swaps the app and its kit.
+
+The catching is plain patterns in the browser, not a model: it is instant, free, and works before Chat has a key. It only acts on what is plainly said, and an app known only from its subject is marked as a guess. Rejected: guessing silently, and asking a question on every request.
