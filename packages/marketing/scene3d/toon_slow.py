@@ -7,11 +7,11 @@ from drawn import film
 FPS = 24
 TITLE = 'Take It Slow'
 SHOW, FACTS = 'pip', 'facts/pip-slow.md'
-UNDERSTAND = ['Milk is on a date with Coffee', 'last time she curdled', 'hot acidic coffee curdles milk, so let it cool first', 'the chef is being picked tomorrow']
+UNDERSTAND = ['Milk is on a date with Coffee', 'last time she curdled', 'hot acidic coffee curdles milk, so let it cool first', 'something is living in the fridge']
 LINES, SHOTS, NOTES, END, cut, say = film('toon_slow', start=0.35, hold=2.6, calm=True)
 PUNCH = set()
 
-TRACK, TRACK_FROM = 'hug-convoy', 0.0
+TRACK, TRACK_FROM = 'dirty-shoes-blues', 0.0
 
 
 def cues(real):
