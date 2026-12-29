@@ -48,7 +48,7 @@ def voices(o, lines):
     d = os.path.join(o.out, 'voice')
     os.makedirs(d, exist_ok=True)
     key = lambda l: json.dumps([l.get(k) for k in ('who', 'say', 'heat', 'wpm', 'semis', 'then')] + ([spoken(l['who'])] if spoken(l['who']) else []))
-    act = ACT.replace('.venv-acting', '.venv-human') if spoken(lines[0]['who']) else ACT
+    act = os.path.join(HERE, '../scene3d', '.venv-human' if spoken(lines[0]['who']) else '.venv-acting', 'bin/python')
     book, wav = os.path.join(d, 'said.json'), lambda i: os.path.join(d, f'{i:02d}.wav')
     want, had = [key(l) for l in lines], json.load(open(book)) if os.path.exists(book) else None
     if had and had != want:
