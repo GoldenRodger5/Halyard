@@ -68,6 +68,8 @@ describe('what the maker is asked for', () => {
     expect(d).toMatchObject({ title: 'The sail thief', kind: 'other', kindWords: 'opera for two spoons', platforms: ['tiktok'], seconds: 180, look: null, lookWords: 'Stitched canvas at dawn' });
     expect(d.scenes[0]).not.toHaveProperty('drawing');
     expect(drawingUrl('<img src=x onerror=1>')).toBeNull();
+    const long = planSchema.parse({ ...plan, style: 'dawn light. '.repeat(150) });
+    expect(draftSchema.parse(planToDraft(long)).lookWords.length).toBeGreaterThan(1700);
     const said = withFiles('Like this one', ['0a1b2c3d-moth.png', '0a1b2c3e-hat.jpg']);
     expect(splitFiles(said)).toEqual({ words: 'Like this one', files: ['0a1b2c3d-moth.png', '0a1b2c3e-hat.jpg'] });
     expect(filesIn([{ id: 1, role: 'user', body: said, shown: null }, { id: 2, role: 'user', body: 'ok', shown: null }])).toHaveLength(2);
