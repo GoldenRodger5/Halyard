@@ -10,6 +10,6 @@ Day 25. Still an egg.
 
 
 POST
-Monday, January 11 ET, 8 PM
-Cover moment: 0 ms
+Monday, January 11 ET, 1 PM
+Cover moment: 1000 ms
 Public, comments on, AI-generated content on, promotional content off.

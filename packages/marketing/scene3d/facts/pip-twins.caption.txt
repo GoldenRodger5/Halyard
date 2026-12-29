@@ -12,5 +12,5 @@ Tomorrow: Pip wants one kind word.
 
 POST
 Sunday, January 10 ET, 1 PM
-Cover moment: 0 ms
+Cover moment: 1200 ms
 Public, comments on, AI-generated content on, promotional content off.
