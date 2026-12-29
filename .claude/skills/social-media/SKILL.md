@@ -44,7 +44,14 @@ Say where you are as you go: `python3 $J status DIR film 60 "Drawing the second 
 
 Where an older skill disagrees with a file in `instructions/`, the file in `instructions/` wins.
 
-First time on a machine: `packages/marketing/scene3d/setup.sh`, and `--acting` for characters who act.
+First time on a machine: `packages/marketing/scene3d/setup.sh`, and `--acting` for characters who act. Start it in the background as the very first thing, with its output in a file.
+
+**Keep the bill down, never the film.** Whatever is read or printed is paid for again on every later step, so:
+
+- A drawn film: read `packages/marketing/flat/pip/CARD.md`, one page, and not the source of the tools. `grep` for what is missing.
+- Long output goes to a file; read the end, or the failures. Never print a loudness meter, a progress bar or a recogniser's log.
+- One sheet of stills, not a picture at a time. Write a scene file once, whole, then edit the lines that are wrong.
+- Run by an API key, set `CLAUDE_CODE_PROMPT_CACHE_TTL=1h`: recording takes longer than the usual five minutes, and then everything is paid for at full price again.
 
 ## The folder
 

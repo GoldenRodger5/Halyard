@@ -28,7 +28,7 @@ sum() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 
 fetch() { # name, sha256, address
   if [ -f "$models/$1" ] && [ "$(sum "$models/$1")" = "$2" ]; then return; fi
   echo "downloading $1"
-  curl -fL --retry 3 -o "$models/$1.part" "$3"
+  curl -fsSL --retry 3 -o "$models/$1.part" "$3"
   [ "$(sum "$models/$1.part")" = "$2" ] || { echo "$1 is not the file these films were made with"; exit 1; }
   mv "$models/$1.part" "$models/$1"
 }
@@ -38,7 +38,7 @@ fetch kokoro-v1.0.onnx 7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3
 fetch voices-v1.0.bin bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d $at/voices-v1.0.bin
 fi
 if [ ! -d "$models/sherpa-onnx-whisper-base.en" ]; then # ears, to catch swallowed words
-  curl -fL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.en.tar.bz2 | tar xj -C "$models"
+  curl -fsSL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.en.tar.bz2 | tar xj -C "$models"
 fi
 
 if [ -z "$drawn" ]; then

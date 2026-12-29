@@ -1,3 +1,7 @@
+## 2026-12-29 — Cheaper films, same films (staging)
+
+A drawn film is now made from one page, `packages/marketing/flat/pip/CARD.md`, and a small example to copy (`example.js`, `scene3d/example.py`), instead of from the tools' source. `fresh-viewer` is the reviewer who knows nothing. `make.py` prints how loud each line lands and keeps the recogniser's noise in `OUT/check.log`. §669 has the measured cost and the estimate. **Not yet done:** a real film made this way and measured; the example's two voices have not been recorded.
+
 ## 2026-12-29 — The social media creator (staging, not live)
 
 `/make`, `/chat` and `/library` join `/posts` as the whole of `socialmedia.*`. Any style and any kind of post in plain words, a chat that pitches ideas and draws the plan, versions, saved styles and characters. `docs/CREATOR.md` is the manual, §664 the reasons. Tested on a real Postgres and in a browser with a pretend maker and a pretend chat. **Not yet tried:** a real Claude session making a film, the real chat, real Supabase storage.
