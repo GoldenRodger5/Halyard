@@ -14769,3 +14769,15 @@ The owner asked for publishing that verifies and repairs itself across four bran
 
 **Unproven.** No live send has gone through this path. The public checks were proven from a cloud container, not yet from the worker's own address.
 
+
+## §662 — One place to look at every post, with a guess written down first
+
+The owner wanted to see, judge and learn from every queued and published post at one address. Chosen: a page in Halyard on its existing sign-in, reading the ledger of §661 and writing only through `publishing_annotate`. Rejected: a separate site, which would need its own sign-in and a second copy of the queue; and a room in the studio, whose rooms are about pieces Halyard made itself.
+
+**The guess is a range, and it is frozen.** It is the middle of the last six first-day counts for the same account and type, widened to at least 30% either side, falling back to the account and then the platform. The worker writes it while a post waits and never after it goes out, because a guess that can be revised afterwards teaches nothing. Older posts get one worked out from what came before them, marked as such. A trained model was rejected: most types have one to three posts.
+
+**First-day views, not latest views,** decide what is working, so an old post does not beat a new one by being old. A type is said to lead only when it has half again the views of the next.
+
+**No undo to "unreviewed".** In the ledger that would mean "not approved" and quietly hold a post back.
+
+**Unproven.** On the 16 past posts it could be tried on, 9 landed inside the range. The search words, trends and ideas are rows in `publishing_hints` that someone has to add; nothing fills them by itself yet.
