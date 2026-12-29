@@ -1,6 +1,6 @@
 # Post review room
 
-`/posts`, and `/` on any host starting with `socialmedia.` (`apps/web/src/middleware.ts`). That host shows only this page: `lib/postsAddress.ts` sends every studio path there back home. Opened by its own access key; at the studio's address, by the studio's sign-in too.
+`/posts`, also on any host starting with `socialmedia.`. It is the Posts tab of the social media creator (`docs/CREATOR.md`), and `/` on that host now opens Make. That host shows only those pages: `lib/postsAddress.ts` sends every studio path there back home. Opened by its own access key; at the studio's address, by the studio's sign-in too.
 
 | Part | Where |
 |---|---|
@@ -12,7 +12,7 @@
 | Tests | `reviewRoom.test.ts` and `reviewKey.test.ts` (Postgres), `findings.test.ts`, `forecast.test.ts` |
 
 ## Access key
-The owner chooses one key at `/posts/key`, from a one-time setup link (no account needed) or as the studio's operator. The key opens `/posts` and its marks and nothing else, because every other page and action asks `requireOperator`. New pages must do the same: `getReviewer` is for this page only.
+The owner chooses one key at `/posts/key`, from a one-time setup link (no account needed) or as the studio's operator. The key opens `/posts` and the creator's pages and nothing else, because every studio page and action asks `requireOperator`. New studio pages must do the same.
 - To make a setup link: pick 32 random bytes as the code, add a row to `review_key_setup` with the code's sha256 in hex and an `expires_at` a day or two ahead, and send `https://<the host>/posts/key#<code>` privately. It works once. The code sits after the `#`, so it never reaches a server log. Anyone who has an unused link can choose the key.
 - Six characters or more. Only a salted scrypt hash is stored (`review_key`), and only a hash of each device's sign-in (`review_key_sessions`). A device stays signed in for 90 days.
 - After 30 wrong tries in a day, New York time and counting everyone, the key is paused until midnight. Setting a new key with a setup link ends the pause.

@@ -11,6 +11,8 @@ import { supabaseConfigured } from '@/lib/auth';
 import { isPostsHost } from '@/lib/postsHost';
 import { getReviewer, keySetAt } from '@/lib/reviewKey';
 import { readRoom } from '@/lib/reviewRoom';
+import { Nav } from '../(creator)/Nav';
+import '../(creator)/creator.css';
 import { KeyGate } from './KeyGate';
 import { ReviewRoom } from './ReviewRoom';
 
@@ -26,7 +28,12 @@ export default async function PostsPage() {
   }
   const data = await readRoom();
   if ('missing' in data) return <Message title="Not connected yet">The list of posts is added with the next database update. Nothing is wrong with your posts.</Message>;
-  return <ReviewRoom data={data} operator={reviewer === 'operator'} />;
+  return (
+    <div className="cr beside">
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@500&family=Onest:wght@400;500;600;700&display=swap" precedence="default" />
+      <Nav /><ReviewRoom data={data} operator={reviewer === 'operator'} />
+    </div>
+  );
 }
 
 function Message({ title, children }: { title: string; children: React.ReactNode }) {

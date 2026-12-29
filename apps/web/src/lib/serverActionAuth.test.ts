@@ -63,11 +63,11 @@ function serverActions(): Action[] {
   return out;
 }
 
-/** The post review room also opens with its own key, so its marks accept either sign-in. Nothing else may. */
-const REVIEWER = 'posts/actions.ts';
+/** The social media site also opens with its own key, so its actions accept either sign-in. Nothing else may. */
+const REVIEWER = ['posts/actions.ts', '(creator)/actions.ts'];
 /** Trying the key is itself the sign-in. It is limited in lib/reviewKey.ts. */
 const SIGN_IN = 'posts/keyActions.ts#openWithKey';
-const guardOf = (a: Action) => a.body.indexOf(a.file === REVIEWER ? 'requireReviewer' : 'requireOperator');
+const guardOf = (a: Action) => a.body.indexOf(REVIEWER.includes(a.file) ? 'requireReviewer' : 'requireOperator');
 
 describe('server actions are not public endpoints', () => {
   const actions = serverActions();
@@ -82,6 +82,7 @@ describe('server actions are not public endpoints', () => {
     expect(actions.map((a) => a.name)).toContain('approveItem');
     expect(actions.map((a) => a.name)).toContain('publishNow');
     expect(actions.map((a) => a.name)).toContain('saveVerdict');
+    expect(actions.map((a) => a.name)).toContain('sendToPosts');
   });
 
   it('requires an operator in every one', () => {

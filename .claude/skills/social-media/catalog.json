@@ -1,0 +1,1145 @@
+{
+ "version": 1,
+ "updated": "2026-12-29",
+ "note": "Suggestions, not limits. A request may name any kind or look in plain words.",
+ "renamed": {
+  "pantrylark": "supperkeep"
+ },
+ "words": {
+  "feels_like": [
+   "funny",
+   "warm",
+   "calm",
+   "dramatic",
+   "strange",
+   "magical",
+   "bold",
+   "nostalgic",
+   "playful",
+   "real",
+   "elegant",
+   "dark"
+  ],
+  "good_for": [
+   "joke",
+   "story",
+   "adventure",
+   "explain",
+   "demo",
+   "trailer",
+   "game",
+   "tip",
+   "still",
+   "mood"
+  ],
+  "method": [
+   "drawn",
+   "blender",
+   "html",
+   "real_app",
+   "still"
+  ]
+ },
+ "steps": [
+  {
+   "id": "idea",
+   "says": "Finding the idea"
+  },
+  {
+   "id": "script",
+   "says": "Writing it"
+  },
+  {
+   "id": "voice",
+   "says": "Recording voices"
+  },
+  {
+   "id": "pictures",
+   "says": "Drawing test pictures"
+  },
+  {
+   "id": "film",
+   "says": "Making the film"
+  },
+  {
+   "id": "checks",
+   "says": "Checking it"
+  },
+  {
+   "id": "review",
+   "says": "A fresh pair of eyes"
+  },
+  {
+   "id": "done",
+   "says": "Ready to look at"
+  }
+ ],
+ "platforms": [
+  {
+   "id": "tiktok",
+   "name": "TikTok",
+   "width": 1080,
+   "height": 1920,
+   "seconds": [
+    15,
+    70
+   ],
+   "keep_words": {
+    "x": [
+     90,
+     890
+    ],
+    "x_above_1000": [
+     90,
+     990
+    ],
+    "y": [
+     250,
+     1480
+    ]
+   },
+   "covered": {
+    "x": [
+     56,
+     1024
+    ],
+    "y": [
+     225,
+     1560
+    ],
+    "buttons": {
+     "x_from": 908,
+     "y_from": 1015
+    }
+   },
+   "caption": {
+    "shown": 80,
+    "hashtags": 5,
+    "limit": 2200
+   },
+   "cover_words_y": [
+    250,
+    1480
+   ],
+   "fact": "Search bar covers the top, buttons the right, the caption the bottom."
+  },
+  {
+   "id": "instagram",
+   "name": "Instagram Reels",
+   "width": 1080,
+   "height": 1920,
+   "seconds": [
+    7,
+    60
+   ],
+   "keep_words": {
+    "x": [
+     90,
+     890
+    ],
+    "x_above_1000": [
+     90,
+     990
+    ],
+    "y": [
+     250,
+     1480
+    ]
+   },
+   "covered": {
+    "x": [
+     48,
+     1032
+    ],
+    "y": [
+     218,
+     1690
+    ],
+    "buttons": {
+     "x_from": 914,
+     "y_from": 974
+    }
+   },
+   "caption": {
+    "shown": 35,
+    "hashtags": 5,
+    "limit": 2200
+   },
+   "cover_words_y": [
+    250,
+    1480
+   ],
+   "fact": "The profile grid crops the cover to y 240 to 1680."
+  },
+  {
+   "id": "instagram-carousel",
+   "name": "Instagram carousel",
+   "width": 1080,
+   "height": 1350,
+   "seconds": null,
+   "keep_words": {
+    "x": [
+     70,
+     1010
+    ],
+    "y": [
+     70,
+     1280
+    ]
+   },
+   "covered": null,
+   "caption": {
+    "shown": 35,
+    "hashtags": 5,
+    "limit": 2200
+   },
+   "fact": "Always 1080 by 1350, never 9:16."
+  },
+  {
+   "id": "youtube",
+   "name": "YouTube Shorts",
+   "width": 1080,
+   "height": 1920,
+   "seconds": [
+    15,
+    60
+   ],
+   "keep_words": {
+    "x": [
+     90,
+     890
+    ],
+    "x_above_1000": [
+     90,
+     990
+    ],
+    "y": [
+     250,
+     1480
+    ]
+   },
+   "covered": {
+    "x": [
+     48,
+     1032
+    ],
+    "y": [
+     218,
+     1610
+    ],
+    "buttons": {
+     "x_from": 904,
+     "y_from": 1024
+    }
+   },
+   "caption": {
+    "shown": 60,
+    "hashtags": 3,
+    "limit": 100
+   },
+   "fact": "The title is the caption: search words, no #shorts."
+  },
+  {
+   "id": "x",
+   "name": "X",
+   "width": 1080,
+   "height": 1920,
+   "seconds": [
+    6,
+    45
+   ],
+   "still": [
+    1200,
+    900
+   ],
+   "keep_words": {
+    "x": [
+     90,
+     990
+    ],
+    "y": [
+     120,
+     1700
+    ]
+   },
+   "covered": null,
+   "caption": {
+    "shown": 280,
+    "hashtags": 0,
+    "limit": 280
+   },
+   "fact": "A link goes in the first reply, never the post."
+  },
+  {
+   "id": "threads",
+   "name": "Threads",
+   "width": 1080,
+   "height": 1350,
+   "seconds": [
+    6,
+    60
+   ],
+   "keep_words": {
+    "x": [
+     70,
+     1010
+    ],
+    "y": [
+     70,
+     1280
+    ]
+   },
+   "covered": null,
+   "caption": {
+    "shown": 300,
+    "hashtags": 1,
+    "limit": 500
+   },
+   "fact": "Say something a person would answer."
+  },
+  {
+   "id": "pinterest",
+   "name": "Pinterest",
+   "width": 1000,
+   "height": 1500,
+   "seconds": [
+    6,
+    30
+   ],
+   "keep_words": {
+    "x": [
+     60,
+     940
+    ],
+    "y": [
+     60,
+     1400
+    ]
+   },
+   "covered": null,
+   "caption": {
+    "shown": 60,
+    "hashtags": 0,
+    "limit": 500
+   },
+   "fact": "Search words in the title."
+  }
+ ],
+ "kinds": [
+  {
+   "id": "story",
+   "name": "Cartoon story",
+   "says": "Characters with a problem a stranger understands at once.",
+   "makes": "film",
+   "seconds": [
+    25,
+    75
+   ],
+   "good_for": [
+    "story",
+    "joke"
+   ],
+   "uses": [
+    "animated-series"
+   ],
+   "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube",
+    "x"
+   ],
+   "needs": [],
+   "instructions": [
+    "script",
+    "opening",
+    "voice",
+    "picture",
+    "movement",
+    "sound"
+   ]
+  },
+  {
+   "id": "joke",
+   "name": "Quick joke",
+   "says": "One situation, one turn, out.",
+   "makes": "film",
+   "seconds": [
+    8,
+    20
+   ],
+   "good_for": [
+    "joke"
+   ],
+   "uses": [
+    "animated-series"
+   ],
+   "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube",
+    "x"
+   ],
+   "needs": [],
+   "instructions": [
+    "script",
+    "opening",
+    "voice",
+    "picture",
+    "movement",
+    "sound"
+   ]
+  },
+  {
+   "id": "scene",
+   "name": "Film scene",
+   "says": "A mood, a flight, a chase: no app, or the app only at the end.",
+   "makes": "film",
+   "seconds": [
+    8,
+    20
+   ],
+   "good_for": [
+    "adventure",
+    "mood"
+   ],
+   "uses": [
+    "video-studio"
+   ],
+   "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube",
+    "x"
+   ],
+   "needs": [],
+   "instructions": [
+    "opening",
+    "picture",
+    "movement",
+    "sound"
+   ]
+  },
+  {
+   "id": "game",
+   "name": "Play-along game",
+   "says": "The viewer plays from the first second.",
+   "makes": "film",
+   "seconds": [
+    40,
+    110
+   ],
+   "good_for": [
+    "game"
+   ],
+   "uses": [
+    "app-brand"
+   ],
+   "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube",
+    "x"
+   ],
+   "needs": [],
+   "instructions": [
+    "opening",
+    "game",
+    "voice",
+    "sound"
+   ]
+  },
+  {
+   "id": "tip",
+   "name": "Useful tip",
+   "says": "A question, one answer, the reason.",
+   "makes": "film",
+   "seconds": [
+    10,
+    30
+   ],
+   "good_for": [
+    "tip"
+   ],
+   "uses": [
+    "video-studio"
+   ],
+   "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube",
+    "x"
+   ],
+   "needs": [],
+   "instructions": [
+    "script",
+    "opening",
+    "voice",
+    "facts"
+   ]
+  },
+  {
+   "id": "explainer",
+   "name": "How it works or how it began",
+   "says": "One surprising fact that comes out of a story.",
+   "makes": "film",
+   "seconds": [
+    30,
+    75
+   ],
+   "good_for": [
+    "explain",
+    "story"
+   ],
+   "uses": [
+    "animated-series"
+   ],
+   "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube",
+    "x"
+   ],
+   "needs": [],
+   "instructions": [
+    "script",
+    "opening",
+    "voice",
+    "facts",
+    "picture"
+   ]
+  },
+  {
+   "id": "demo",
+   "name": "App demo",
+   "says": "The real app doing one useful thing, with the result.",
+   "makes": "film",
+   "seconds": [
+    15,
+    45
+   ],
+   "good_for": [
+    "demo"
+   ],
+   "uses": [
+    "app-brand"
+   ],
+   "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube",
+    "x"
+   ],
+   "needs": [
+    "app"
+   ],
+   "instructions": [
+    "script",
+    "opening",
+    "voice",
+    "app"
+   ]
+  },
+  {
+   "id": "trailer",
+   "name": "Trailer",
+   "says": "Why the app exists, felt before it is explained.",
+   "makes": "film",
+   "seconds": [
+    25,
+    60
+   ],
+   "good_for": [
+    "trailer"
+   ],
+   "uses": [
+    "app-brand"
+   ],
+   "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube",
+    "x"
+   ],
+   "needs": [
+    "app"
+   ],
+   "instructions": [
+    "script",
+    "opening",
+    "picture",
+    "movement",
+    "sound",
+    "app"
+   ]
+  },
+  {
+   "id": "carousel",
+   "name": "Carousel",
+   "says": "Something to swipe, save or send.",
+   "makes": "stills",
+   "seconds": null,
+   "good_for": [
+    "still",
+    "tip",
+    "story",
+    "joke"
+   ],
+   "uses": [
+    "post-studio"
+   ],
+   "platforms": [
+    "instagram-carousel",
+    "tiktok",
+    "threads"
+   ],
+   "needs": [],
+   "instructions": [
+    "stills",
+    "facts"
+   ]
+  },
+  {
+   "id": "picture",
+   "name": "Single picture",
+   "says": "One picture with a punchline.",
+   "makes": "stills",
+   "seconds": null,
+   "good_for": [
+    "still",
+    "joke"
+   ],
+   "uses": [
+    "post-studio"
+   ],
+   "platforms": [
+    "x",
+    "threads",
+    "instagram-carousel",
+    "pinterest"
+   ],
+   "needs": [],
+   "instructions": [
+    "stills"
+   ]
+  },
+  {
+   "id": "words",
+   "name": "Words only",
+   "says": "One honest thought or question.",
+   "makes": "words",
+   "seconds": null,
+   "good_for": [
+    "joke",
+    "story"
+   ],
+   "uses": [
+    "post-studio"
+   ],
+   "platforms": [
+    "x",
+    "threads"
+   ],
+   "needs": [],
+   "instructions": [
+    "script"
+   ]
+  }
+ ],
+ "looks": [
+  {
+   "id": "bold-cartoon",
+   "name": "Bold cartoon",
+   "feels_like": [
+    "funny",
+    "bold",
+    "warm"
+   ],
+   "made_of": [
+    "flat strong colour",
+    "thick dark outline",
+    "big faces"
+   ],
+   "light": "Flat, with one soft shadow under each character.",
+   "colour": "Few colours, all clean. One belongs to each character.",
+   "line": "Thick, even, closed shapes.",
+   "movement": "Fifteen poses a second. Big takes, quick returns, real mouths.",
+   "camera": "Close on faces, one slow push on the line that matters.",
+   "sound": "Real mouths and objects; a small band that can stop dead.",
+   "never": [
+    "gradients on faces",
+    "thin lines",
+    "two characters with one outline"
+   ],
+   "good_for": [
+    "joke",
+    "story",
+    "explain"
+   ],
+   "method": "drawn",
+   "start_from": [
+    "packages/marketing/flat/pip/onion.js",
+    "skill:animated-series"
+   ],
+   "quality": "proven",
+   "limits": "Best with two to four characters. Crowds and long walks are weak.",
+   "sample": null,
+   "minutes": 10
+  },
+  {
+   "id": "quick-doodle",
+   "name": "Quick cartoon",
+   "feels_like": [
+    "funny",
+    "playful",
+    "real"
+   ],
+   "made_of": [
+    "fat wobbly pen",
+    "flat colour"
+   ],
+   "light": "None. The page is the light.",
+   "colour": "Two or three flats on a pale page.",
+   "line": "Fat, wobbly, redrawn every few frames.",
+   "movement": "Barely moves, then stares.",
+   "camera": "Holds still. The joke is in the pause.",
+   "sound": "A dry voice and one silly sound.",
+   "never": [
+    "smooth motion",
+    "detail in the background"
+   ],
+   "good_for": [
+    "joke",
+    "story",
+    "tip"
+   ],
+   "method": "drawn",
+   "start_from": [
+    "packages/marketing/flat/fridge_doodle.js",
+    "packages/marketing/flat/doodle.js"
+   ],
+   "quality": "proven",
+   "limits": "People arguing, yes. Beauty, no.",
+   "sample": null,
+   "minutes": 6
+  },
+  {
+   "id": "cut-paper",
+   "name": "Cut paper",
+   "feels_like": [
+    "warm",
+    "nostalgic",
+    "elegant"
+   ],
+   "made_of": [
+    "torn and cut card",
+    "visible paper grain",
+    "layered shadows"
+   ],
+   "light": "One lamp from the upper left; every layer drops a shadow.",
+   "colour": "Matte, slightly dusty, one bright accent.",
+   "line": "No outlines. Edges are cuts.",
+   "movement": "Twelve poses a second. Pieces swap, they never bend.",
+   "camera": "Slow sideways slide past layers at different depths.",
+   "sound": "Paper handled close to the microphone, quiet brass or keys.",
+   "never": [
+    "bending limbs",
+    "glow",
+    "gradients inside a piece"
+   ],
+   "good_for": [
+    "story",
+    "explain",
+    "joke",
+    "mood"
+   ],
+   "method": "drawn",
+   "start_from": [
+    "packages/marketing/flat/broken_letters_paper.js",
+    "packages/marketing/flat/paper.js"
+   ],
+   "quality": "proven",
+   "limits": "Faces are simple: feeling comes from pose and pause.",
+   "sample": null,
+   "minutes": 8
+  },
+  {
+   "id": "ink-1930s",
+   "name": "1930s ink",
+   "feels_like": [
+    "funny",
+    "dark",
+    "nostalgic"
+   ],
+   "made_of": [
+    "black ink on cream",
+    "film grain",
+    "one red"
+   ],
+   "light": "High contrast, a lamp pool on the floor.",
+   "colour": "Black, cream and one red.",
+   "line": "Rubbery ink line that swells and thins.",
+   "movement": "Bounces on the beat, limbs like hoses.",
+   "camera": "Iris in and out, quick cuts on the beat.",
+   "sound": "Muted trumpet, upright piano, slide whistle, slapstick.",
+   "never": [
+    "other colours",
+    "modern objects without a joke about them"
+   ],
+   "good_for": [
+    "joke",
+    "story"
+   ],
+   "method": "drawn",
+   "start_from": [
+    "packages/marketing/flat/broken_letters_ink.js",
+    "packages/marketing/flat/ink.js"
+   ],
+   "quality": "proven",
+   "limits": "Everything keeps the beat, so a quiet sad story fights it.",
+   "sample": null,
+   "minutes": 8
+  },
+  {
+   "id": "shadow-puppets",
+   "name": "Shadow puppets",
+   "feels_like": [
+    "funny",
+    "dark",
+    "nostalgic",
+    "magical"
+   ],
+   "made_of": [
+    "black card with punched holes",
+    "a cotton sheet with a lamp behind it",
+    "coloured gel in the holes",
+    "rods and brass pins"
+   ],
+   "light": "One oil lamp behind the sheet. What is near the sheet is sharp, what is near the lamp is big, pale and soft.",
+   "colour": "Warm lamp, ink-blue night, black card, and one red gel saved for the thing that matters.",
+   "line": "No outlines. Faces are holes that let the lamp through.",
+   "movement": "Twelve poses a second. Stiff pieces swing on pins, jaws flap, everything bobs on its rod.",
+   "camera": "Still, like a seat in the audience. The lamp dims and moves instead.",
+   "sound": "Voices close, card knocks, a low reed on tiptoe.",
+   "never": [
+    "grey shading on a puppet",
+    "faces from the front with skin",
+    "bending limbs",
+    "more than one red thing"
+   ],
+   "good_for": [
+    "joke",
+    "story",
+    "mood"
+   ],
+   "method": "drawn",
+   "start_from": [
+    "packages/marketing/flat/shadow.js"
+   ],
+   "quality": "new",
+   "limits": "Profiles and silhouettes only. Feeling comes from eyes, pose and pause.",
+   "sample": null,
+   "minutes": 30
+  },
+  {
+   "id": "clay",
+   "name": "Handmade clay",
+   "feels_like": [
+    "funny",
+    "warm",
+    "playful"
+   ],
+   "made_of": [
+    "plasticine with thumbprints",
+    "card table set"
+   ],
+   "light": "A small soft lamp close to the set.",
+   "colour": "Saturated clay, plain backdrop.",
+   "line": "No line. Dents and seams.",
+   "movement": "Twelve poses a second, dented again for each pose; squash is real.",
+   "camera": "Table height, short lens, shallow focus.",
+   "sound": "Wet squashes, knocks on wood, a clarinet.",
+   "never": [
+    "glossy plastic",
+    "perfect symmetry"
+   ],
+   "good_for": [
+    "joke",
+    "story"
+   ],
+   "method": "blender",
+   "start_from": [
+    "packages/marketing/scene3d/broken_letters_clay.py"
+   ],
+   "quality": "proven",
+   "limits": "About 25 minutes to draw 8 seconds without a graphics chip.",
+   "sample": null,
+   "minutes": 45
+  },
+  {
+   "id": "felt",
+   "name": "Fuzzy felt",
+   "feels_like": [
+    "warm",
+    "playful",
+    "magical"
+   ],
+   "made_of": [
+    "wool felt",
+    "thread mouths",
+    "bead eyes",
+    "tiny furniture"
+   ],
+   "light": "Window light, long and warm.",
+   "colour": "Undyed wools and two strong dyes.",
+   "line": "No line. Stitches and fibre edges.",
+   "movement": "Twelve poses a second; it sags and the fibres go with it.",
+   "camera": "A tiny room seen through a long lens.",
+   "sound": "Cloth, small bells, a recorder.",
+   "never": [
+    "hard shiny surfaces",
+    "fast fights"
+   ],
+   "good_for": [
+    "story",
+    "joke",
+    "mood"
+   ],
+   "method": "blender",
+   "start_from": [
+    "packages/marketing/scene3d/butter_felt.py",
+    "packages/marketing/scene3d/felt.py"
+   ],
+   "quality": "proven",
+   "limits": "About 25 minutes to draw 8 seconds without a graphics chip.",
+   "sample": null,
+   "minutes": 45
+  },
+  {
+   "id": "glossy-3d",
+   "name": "Glossy 3D",
+   "feels_like": [
+    "bold",
+    "dramatic"
+   ],
+   "made_of": [
+    "skin, glass and steel",
+    "real scanned objects"
+   ],
+   "light": "Studio: one large key, one rim.",
+   "colour": "Clean and bright, never grey.",
+   "line": "No line.",
+   "movement": "Twenty-four frames a second with weight and follow-through.",
+   "camera": "A few big camera moves, wide framing, no whip at each cut.",
+   "sound": "Real recordings of the thing you see.",
+   "never": [
+    "talking glossy fruit",
+    "grey haze"
+   ],
+   "good_for": [
+    "trailer",
+    "story"
+   ],
+   "method": "blender",
+   "start_from": [
+    "packages/marketing/scene3d/kitchen.py",
+    "packages/marketing/scene3d/new_show.py"
+   ],
+   "quality": "tested",
+   "limits": "Hours for a minute of film. This finish is flooded online, so use it only for an object that must look real.",
+   "sample": null,
+   "minutes": 240
+  },
+  {
+   "id": "miniature",
+   "name": "Stop-motion miniature",
+   "feels_like": [
+    "dramatic",
+    "magical",
+    "dark"
+   ],
+   "made_of": [
+    "carved bark and leather scales",
+    "real-looking leaves",
+    "wool clouds",
+    "knitted clothes",
+    "glass eyes"
+   ],
+   "light": "One hard low sun behind the subject and coloured air that thickens with distance.",
+   "colour": "Deep teal dark against amber. Backlit wings glow.",
+   "line": "No line. Grain, seams, fibres.",
+   "movement": "Twelve poses a second, every surface touched again for each pose; hair and cloth follow late.",
+   "camera": "Low, close and travelling with the subject. One long move a shot.",
+   "sound": "Wind, wings and leaves recorded close; low brass and drums, then almost nothing.",
+   "never": [
+    "smooth plastic skin",
+    "even light",
+    "a bright empty background"
+   ],
+   "good_for": [
+    "adventure",
+    "trailer",
+    "mood",
+    "story"
+   ],
+   "method": "blender",
+   "start_from": [
+    "packages/marketing/scene3d/leaf_dragon.py",
+    "packages/marketing/scene3d/miniature.py"
+   ],
+   "quality": "new",
+   "limits": "Bodies, wings, cloth and landscapes hold up. Faces are puppet simple and there is no spoken acting yet. No two-hour puppet studio detail: that needs sculpted models.",
+   "sample": null,
+   "minutes": 90
+  },
+  {
+   "id": "phone-studio",
+   "name": "Phone in a photo studio",
+   "feels_like": [
+    "elegant",
+    "real"
+   ],
+   "made_of": [
+    "the app's real screens",
+    "one phone",
+    "one coloured ground"
+   ],
+   "light": "A photographer's soft box and a rim.",
+   "colour": "The app's own colours, exactly.",
+   "line": "None.",
+   "movement": "One slow move a shot.",
+   "camera": "Wide, then close, then wide.",
+   "sound": "A room tone, a fingertip, one finished track under it.",
+   "never": [
+    "a spinning phone on a gradient",
+    "a maker's logo"
+   ],
+   "good_for": [
+    "demo",
+    "trailer"
+   ],
+   "method": "real_app",
+   "start_from": [
+    "pnpm mk app-phone"
+   ],
+   "quality": "proven",
+   "limits": "Two seconds a frame in the cloud: use it for shots, not a whole minute.",
+   "sample": null,
+   "minutes": 15
+  },
+  {
+   "id": "app-recording",
+   "name": "The real app, recorded",
+   "feels_like": [
+    "real",
+    "calm"
+   ],
+   "made_of": [
+    "the running app",
+    "large captions"
+   ],
+   "light": "The app's own.",
+   "colour": "The app's own.",
+   "line": "None.",
+   "movement": "Eased zooms onto the thing being touched.",
+   "camera": "Follows the finger.",
+   "sound": "The narrator of the app, taps, one track.",
+   "never": [
+    "mocked screens shown as real",
+    "a tour of menus"
+   ],
+   "good_for": [
+    "demo",
+    "tip",
+    "explain"
+   ],
+   "method": "real_app",
+   "start_from": [
+    "pnpm mk app-demo",
+    "skill:app-brand"
+   ],
+   "quality": "proven",
+   "limits": "Needs an app that runs, or real captures of it.",
+   "sample": null,
+   "minutes": 30
+  },
+  {
+   "id": "living-page",
+   "name": "A page that draws itself",
+   "feels_like": [
+    "bold",
+    "playful",
+    "elegant"
+   ],
+   "made_of": [
+    "type",
+    "paper, fire, light or a map",
+    "one object from the app's world"
+   ],
+   "light": "Belongs to the material.",
+   "colour": "The app's kit.",
+   "line": "As the kit.",
+   "movement": "Everything is a function of the second.",
+   "camera": "A camera through one large picture.",
+   "sound": "Sounds of the material.",
+   "never": [
+    "cards with rounded corners",
+    "bullet lists"
+   ],
+   "good_for": [
+    "game",
+    "explain",
+    "tip",
+    "trailer",
+    "mood"
+   ],
+   "method": "html",
+   "start_from": [
+    "pnpm mk app-page",
+    "pnpm mk app-play"
+   ],
+   "quality": "proven",
+   "limits": "No acting faces.",
+   "sample": null,
+   "minutes": 15
+  },
+  {
+   "id": "object-still",
+   "name": "One object, words part of it",
+   "feels_like": [
+    "bold",
+    "elegant",
+    "funny"
+   ],
+   "made_of": [
+    "one large object from the app's world",
+    "words printed, lit or written on it"
+   ],
+   "light": "One lamp with a time of day.",
+   "colour": "The app's kit, one accent.",
+   "line": "As the material.",
+   "movement": "A still: one thing changes on each swipe.",
+   "camera": "One distance, kept through the set.",
+   "sound": "None.",
+   "never": [
+    "words floating above a picture",
+    "collage covers",
+    "clip art"
+   ],
+   "good_for": [
+    "still",
+    "joke",
+    "tip",
+    "explain"
+   ],
+   "method": "still",
+   "start_from": [
+    "pnpm mk app-post",
+    "skill:post-studio"
+   ],
+   "quality": "proven",
+   "limits": "Drawn objects. Food that must look real needs a licensed photograph.",
+   "sample": null,
+   "minutes": 12
+  }
+ ]
+}

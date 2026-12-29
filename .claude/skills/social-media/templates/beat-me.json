@@ -1,0 +1,21 @@
+{
+ "id": "beat-me",
+ "name": "Beat the round",
+ "kind": "game",
+ "look": "living-page",
+ "platforms": [
+  "tiktok",
+  "instagram",
+  "youtube"
+ ],
+ "seconds": 75,
+ "words": "Five rounds of {game}, easy to nearly impossible. The rule in six words. A kind, funny verdict for each score out of 5.",
+ "blanks": [
+  {
+   "id": "game",
+   "ask": "What does the viewer do?",
+   "example": "guess the hidden rule from three words"
+  }
+ ],
+ "why": "Small totals get answered in the comments."
+}

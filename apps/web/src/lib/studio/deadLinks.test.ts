@@ -39,7 +39,7 @@ function sources(dir: string, acc: string[] = []): string[] {
 /** Does this path resolve to a page or a route handler? */
 function resolves(route: string): boolean {
   const rel = route === '/' ? '' : route;
-  for (const base of [path.join(APP, '(studio)', rel), path.join(APP, rel)]) {
+  for (const base of [path.join(APP, '(studio)', rel), path.join(APP, '(creator)', rel), path.join(APP, rel)]) {
     if (existsSync(path.join(base, 'page.tsx')) || existsSync(path.join(base, 'route.ts'))) {
       return true;
     }

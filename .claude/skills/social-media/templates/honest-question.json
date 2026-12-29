@@ -1,0 +1,26 @@
+{
+ "id": "honest-question",
+ "name": "One honest question, one answer",
+ "kind": "tip",
+ "look": "living-page",
+ "platforms": [
+  "tiktok",
+  "instagram",
+  "youtube"
+ ],
+ "seconds": 14,
+ "words": "{question} Show the wrong habit happening, then the answer {answer}, then why in one line.",
+ "blanks": [
+  {
+   "id": "question",
+   "ask": "What would somebody type at the counter?",
+   "example": "How do I halve three quarters of a cup?"
+  },
+  {
+   "id": "answer",
+   "ask": "The checked answer?",
+   "example": "six tablespoons"
+  }
+ ],
+ "why": "People save the thing they will need again on Saturday."
+}

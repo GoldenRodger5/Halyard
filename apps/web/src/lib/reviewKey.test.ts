@@ -35,7 +35,7 @@ describe.skipIf(!(await databaseAvailable()))('the access key of the review room
     expect(await keySetAt()).toBeNull();
     visitor.operator = true;
     expect(await saveKey({}, form('short'))).toEqual({ problem: 'Use at least 6 characters.' });
-    await expect(saveKey({}, form('green pan 7'))).rejects.toThrow('to /posts');
+    await expect(saveKey({}, form('green pan 7'))).rejects.toThrow('to /make');
     expect(await keySetAt()).toBeInstanceOf(Date);
   });
 
@@ -55,7 +55,7 @@ describe.skipIf(!(await databaseAvailable()))('the access key of the review room
     expect((await saveKey({}, form('green pan 7', 'guess'))).problem).toMatch('already used');
     expect(await saveKey({}, form('short', 'code-1'))).toEqual({ problem: 'Use at least 6 characters.' });
     expect(await keySetAt()).toBeNull();
-    await expect(saveKey({}, form('green pan 7', 'code-1'))).rejects.toThrow('to /posts');
+    await expect(saveKey({}, form('green pan 7', 'code-1'))).rejects.toThrow('to /make');
     expect(await getReviewer()).toBe('key');
     expect((await saveKey({}, form('stolen key', 'code-1'))).problem).toMatch('already used');
     expect(await getReviewer()).toBe('key');

@@ -1,0 +1,36 @@
+{
+ "id": "flying-scene",
+ "name": "A flight, as a miniature",
+ "kind": "scene",
+ "look": "miniature",
+ "platforms": [
+  "tiktok",
+  "instagram",
+  "youtube"
+ ],
+ "seconds": 13,
+ "words": "{rider} on the back of {creature}, flying from {below} up into {above}. Four shots: at us, beside them, up through, and one wide quiet one.",
+ "blanks": [
+  {
+   "id": "rider",
+   "ask": "Who is riding?",
+   "example": "a small child in a knitted hat"
+  },
+  {
+   "id": "creature",
+   "ask": "On what? Give its materials, not a film",
+   "example": "a leaf-winged dragon with bark scales"
+  },
+  {
+   "id": "below",
+   "ask": "From where?",
+   "example": "an autumn forest"
+  },
+  {
+   "id": "above",
+   "ask": "To where?",
+   "example": "wool clouds at sunset"
+  }
+ ],
+ "why": "Scale: something tiny, something huge, and the ground falling away."
+}

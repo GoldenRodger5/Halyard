@@ -119,7 +119,7 @@ def timing_checks(r, f, rows):
 PLUCKED = re.compile(r'pluck|pizz|guitar|ukulele|\bharp\b|strum|harpsichord|banjo|mandolin|\blute\b|zither|koto|upright bass|double bass', re.I)
 
 
-def identity_checks(r, f, name, folders, scripts=()):
+def identity_checks(r, f, name, folders, scripts=(), beside=None):
     cards = {}
     for d in folders:
         for p in sorted(glob.glob(os.path.join(d, '*.json'))):
@@ -130,6 +130,8 @@ def identity_checks(r, f, name, folders, scripts=()):
         r.add('WARN', 'identity.card', f'no card for "{name}" in shows/. Without one nothing stops two apps sounding the same')
         return
     cast = json.load(open(os.path.join(HERE, 'voices', 'cast.json')))
+    if beside and os.path.exists(own := os.path.join(beside, 'cast.json')):  # a film kept out of this repository brings its own people
+        cast |= json.load(open(own))
     used = {tuple(cast[l['who']][:2]) for l in f['lines'] if isinstance(l, dict)}
     used |= {(l[2], round(l[3], 2) if len(l) > 3 else 1.0) for l in f['lines'] if isinstance(l, list) and len(l) > 2}
     own = {(v[0], round(v[1], 2)) for v in mine['voices'].values()}
@@ -273,7 +275,7 @@ def main():
     rows = measure(f['folder'], f['lines'])
     voice_checks(r, f, rows)
     timing_checks(r, f, rows)
-    identity_checks(r, f, o.show or f['show'] or o.what, [os.path.join(HERE, 'shows'), *o.shows], [os.path.join(HERE, o.what + '.py'), os.path.join(HERE, '..', 'flat', o.what + '.score.py')])
+    identity_checks(r, f, o.show or f['show'] or o.what, [os.path.join(HERE, 'shows'), *o.shows], [os.path.join(HERE, o.what + '.py'), os.path.join(HERE, '..', 'flat', o.what + '.score.py')], os.path.dirname(o.what) if os.path.isabs(o.what) else None)
     music = o.music or (f['folder'] and os.path.join(f['folder'], 'music.wav'))
     if music and os.path.exists(music):
         import soundfile
