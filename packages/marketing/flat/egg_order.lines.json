@@ -1,0 +1,345 @@
+[
+ {
+  "who": "denise",
+  "say": "I have dated every egg on this menu.",
+  "heat": 0.85,
+  "wpm": 185,
+  "gap": 0.05,
+  "db": 1.5,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "teddy",
+  "say": "Ma'am, I just need to know how you want them.",
+  "heat": 0.4,
+  "wpm": 190,
+  "gap": 0.12,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "denise",
+  "say": "Two questions. Was it flipped? And is the yolk still runny?",
+  "heat": 0.8,
+  "wpm": 180,
+  "gap": 0.2,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -16,
+    "word": 2,
+    "plus": 0.0
+   },
+   {
+    "name": "swish",
+    "db": -20,
+    "word": 5,
+    "plus": 0.0
+   },
+   {
+    "name": "pan-sizzle",
+    "db": -26,
+    "word": 2,
+    "plus": 0.8
+   }
+  ]
+ },
+ {
+  "who": "denise",
+  "say": "Sunny side up. Never flipped. That's Kyle. Everything out on the first date.",
+  "heat": 0.85,
+  "wpm": 180,
+  "gap": 0.28,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -20,
+    "plus": -0.12
+   },
+   {
+    "name": "sizzle",
+    "db": -24,
+    "plus": 0.1
+   },
+   {
+    "name": "swish",
+    "db": -18,
+    "word": 5,
+    "plus": 0
+   },
+   {
+    "name": "wood-knock",
+    "db": -14,
+    "word": 11,
+    "plus": 0.02
+   }
+  ]
+ },
+ {
+  "who": "denise",
+  "say": "Over easy. Flipped, still runny. That's Brian. One poke, and he's crying.",
+  "heat": 0.85,
+  "wpm": 180,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -20,
+    "plus": -0.12
+   },
+   {
+    "name": "swish",
+    "db": -13,
+    "word": 2,
+    "plus": 0
+   },
+   {
+    "name": "sizzle",
+    "db": -17,
+    "word": 2,
+    "plus": 0.58
+   },
+   {
+    "name": "steel",
+    "db": -18,
+    "word": 8,
+    "plus": -0.05
+   },
+   {
+    "name": "splash",
+    "db": -20,
+    "word": 8,
+    "plus": 0.03
+   }
+  ]
+ },
+ {
+  "who": "denise",
+  "say": "Scrambled. That's not a man. That's my twenties.",
+  "heat": 0.6,
+  "wpm": 170,
+  "gap": 0.32,
+  "db": 0.5,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -20,
+    "plus": -0.12
+   },
+   {
+    "name": "pops",
+    "db": -22,
+    "plus": 0.1
+   }
+  ]
+ },
+ {
+  "who": "denise",
+  "say": "Poached. No shell, straight into hot water. Because he was married.",
+  "heat": 0.85,
+  "wpm": 170,
+  "gap": 0.32,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -20,
+    "plus": -0.12
+   },
+   {
+    "name": "crunch",
+    "db": -14,
+    "word": 1,
+    "plus": 0.1
+   },
+   {
+    "name": "splash",
+    "db": -10,
+    "word": 4,
+    "plus": 0.3
+   },
+   {
+    "name": "ding",
+    "db": -14,
+    "word": 9,
+    "plus": 0.02
+   }
+  ]
+ },
+ {
+  "who": "teddy",
+  "say": "Ma'am, the kitchen is right there.",
+  "heat": 0.4,
+  "wpm": 185,
+  "gap": 0.06,
+  "db": -2.5,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "denise",
+  "say": "And over hard. Flipped, and cooked until nothing moves in there. My ex-husband.",
+  "heat": 0.85,
+  "wpm": 165,
+  "gap": 0.2,
+  "db": 1.5,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -20,
+    "plus": -0.12
+   },
+   {
+    "name": "swish",
+    "db": -13,
+    "word": 3,
+    "plus": 0
+   },
+   {
+    "name": "bench-thud",
+    "db": -6,
+    "word": 3,
+    "plus": 0.58
+   },
+   {
+    "name": "steel",
+    "db": -13,
+    "word": 8,
+    "plus": 0
+   },
+   {
+    "name": "steel",
+    "db": -13,
+    "word": 9,
+    "plus": 0
+   },
+   {
+    "name": "steel",
+    "db": -13,
+    "word": 10,
+    "plus": 0
+   },
+   {
+    "name": "cloth-flap",
+    "db": -12,
+    "word": 12,
+    "plus": 0.1
+   }
+  ]
+ },
+ {
+  "who": "ray",
+  "say": "I can hear you, Denise.",
+  "heat": 0.4,
+  "wpm": 140,
+  "gap": 0.75,
+  "db": 1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "teddy",
+  "say": "So, which one do you want?",
+  "heat": 0.4,
+  "wpm": 165,
+  "gap": 1.25,
+  "db": -1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "denise",
+  "say": "Over medium. Flipped, but still soft in the middle. They don't make those.",
+  "heat": 0.65,
+  "wpm": 135,
+  "gap": 0.45,
+  "db": -1.5,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -22,
+    "plus": -0.12
+   },
+   {
+    "name": "swish",
+    "db": -17,
+    "word": 2,
+    "plus": 0
+   },
+   {
+    "name": "sizzle",
+    "db": -22,
+    "word": 2,
+    "plus": 0.58
+   }
+  ]
+ },
+ {
+  "who": "ray",
+  "say": "Nine years, Denise. I know how you like your eggs.",
+  "heat": 0.45,
+  "wpm": 145,
+  "gap": 2.65,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "pan-sizzle",
+    "db": -18,
+    "plus": -2.1
+   },
+   {
+    "name": "swish",
+    "db": -12,
+    "plus": -1.15
+   },
+   {
+    "name": "sizzle",
+    "db": -12,
+    "plus": -0.52
+   },
+   {
+    "name": "bell",
+    "db": -9,
+    "plus": -0.35
+   }
+  ]
+ },
+ {
+  "who": "denise",
+  "say": "Huh. Soft in the middle.",
+  "heat": 0.65,
+  "wpm": 115,
+  "gap": 3.25,
+  "db": -3,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "bench-thud",
+    "db": -12,
+    "plus": -2.68
+   },
+   {
+    "name": "soft-chop",
+    "db": -13,
+    "plus": -2.2
+   }
+  ]
+ },
+ {
+  "who": "teddy",
+  "say": "So, is this together, or separate?",
+  "heat": 0.4,
+  "wpm": 165,
+  "gap": 1.25,
+  "db": 0,
+  "room": "fridge-hum"
+ }
+]

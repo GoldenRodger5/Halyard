@@ -1,0 +1,11 @@
+{
+ "show": "recipefix",
+ "look": "stick",
+ "facts": "facts/egg_order.md",
+ "understand": [
+  "A woman in a diner explains every way to order an egg, each through a man she was with",
+  "The cook is her ex-husband and has heard it all",
+  "She says nobody is over medium, and he cooks her exactly that",
+  "The waiter wants to know if it is one check or two"
+ ]
+}

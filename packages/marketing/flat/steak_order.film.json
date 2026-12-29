@@ -1,0 +1,11 @@
+{
+ "show": "recipefix",
+ "look": "stick",
+ "facts": "facts/steak_order.md",
+ "understand": [
+  "A woman brings a date to the diner where her ex-husband is the cook",
+  "The cook explains each way to order a steak as a stage of their marriage",
+  "She orders the one that was the honeymoon",
+  "The date does not notice, and the waiter offers him a box"
+ ]
+}

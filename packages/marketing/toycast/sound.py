@@ -25,8 +25,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REAL = os.path.join(HERE, '..', 'scene3d', 'real', 'fx')
 SR = 48000
 name, voices, out = sys.argv[1:4]
+tail = sys.argv[4] if len(sys.argv) > 4 else str(json.load(open(os.path.join(HERE, name + '.lines.json')))[-1].get('tail', 2.4))  # seconds after the last word
 os.makedirs(out, exist_ok=True)
-subprocess.run([sys.executable, os.path.join(HERE, '..', 'flat', 'timing.py'), '../toycast/' + name, voices, '--tail', str(json.load(open(os.path.join(HERE, name + '.lines.json')))[-1].get('tail', 2.4))], check=True)
+subprocess.run([sys.executable, os.path.join(HERE, '..', 'flat', 'timing.py'), '../toycast/' + name, voices, '--tail', tail], check=True)
 made = os.path.join(HERE, name + '.timing.js')
 timing = json.loads(open(made).read().split('=', 1)[1].rstrip().rstrip(';'))
 os.remove(made)
@@ -53,8 +54,9 @@ def put(t, x, db=0.0):
 
 def real(which):
     x, sr = sf.read(os.path.join(REAL, which + '.wav'))
-    assert sr == SR, (which, sr)
     x = x if x.ndim == 1 else x.mean(1)
+    if sr != SR:
+        x = np.interp(np.arange(int(len(x) * SR / sr)) * sr / SR, np.arange(len(x)), x)
     return x / np.abs(x).max() * 0.5
 
 
@@ -104,13 +106,32 @@ for i, (n, l) in enumerate(zip(lines, timing['lines'])):
         t = (l['words'][f['word']]['at'] if 'word' in f else l['at']) + f.get('plus', 0)
         put(t, real(f['name']), f.get('db', 0))
         fx.setdefault(f['name'], []).append(round(t, 3))
-    if n.get('room'):
-        a, b = max(0, l['at'] - n.get('gap', 0)), (timing['lines'][i + 1]['at'] if i + 1 < len(lines) else T)
-        bed = np.tile(real(n['room']), 40)[int(a * SR) % SR:][:int((b - a) * SR)]
-        ramp = min(len(bed) // 2, SR // 25)
-        bed[:ramp] *= np.linspace(0, 1, ramp)
-        bed[-ramp:] *= np.linspace(1, 0, ramp)
-        put(a, bed, -34)
+
+
+def under(a, b, bed, db, ramp=0.35):
+    """A bed of sound from a to b that slides in and out, over half a ramp on either side."""
+    a, b, k = max(0, a - ramp / 2), min(T, b + ramp / 2), int(ramp * SR)
+    x = np.tile(bed, 1 + int(b * SR) // len(bed))[int(a * SR):int(b * SR)].copy()
+    k = min(k, len(x) // 2)
+    x[:k] *= np.sin(np.linspace(0, np.pi / 2, k))
+    x[-k:] *= np.cos(np.linspace(0, np.pi / 2, k))
+    put(a, x, db)
+
+
+# One room under neighbouring lines, not one a line: it must never stop between two words
+i = 0
+while i < len(lines):
+    j = i
+    while j + 1 < len(lines) and lines[j + 1].get('room') == lines[i].get('room'):
+        j += 1
+    if lines[i].get('room'):
+        under(max(0, timing['lines'][i]['at'] - lines[i].get('gap', 0)), timing['lines'][j + 1]['at'] - lines[j + 1].get('gap', 0) if j + 1 < len(lines) else T, real(lines[i]['room']), -30)
+    i = j + 1
+# And the air of a quiet room under the whole film. Without it every pause is a hole, and the voice seems to cut out
+air = np.fft.rfft(np.random.default_rng(1).standard_normal(SR * 20))
+f = np.fft.rfftfreq(SR * 20, 1 / SR) + 1e-3
+air = np.fft.irfft(air / np.sqrt((1 + (60 / f) ** 4) * (1 + f / 250) * (1 + (f / 5000) ** 4)), SR * 20)
+under(0, T, air / np.sqrt((air ** 2).mean()), -56)
 sf.write(os.path.join(out, 'raw.wav'), np.clip(mix, -1, 1), SR)
 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', os.path.join(out, 'raw.wav'), '-af', 'acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120,loudnorm=I=-14:TP=-1.5:LRA=9', '-ar', str(SR), '-ac', '2', os.path.join(out, 'mix.wav')], check=True)
 json.dump(dict(T=T, lines=timing['lines'], fx=fx), open(os.path.join(out, 'T.json'), 'w'))
