@@ -194,6 +194,12 @@ export const SCHEDULES: Schedule[] = [
     why: 'One issue a week, drafted into the approval queue. Sending is a separate job that only ever runs on a row a human approved.',
   },
   {
+    kind: 'sync_publishing',
+    everyMinutes: 15,
+    priority: 15,
+    why: 'A post that fails at 8:00 should be known before 8:30, while its slot can still be saved. One pass is about nine reads against a limit of sixty a minute, so faster would be allowed and would learn nothing: posts are hours apart.',
+  },
+  {
     kind: 'reconcile_schedule',
     everyMinutes: 60,
     perProduct: true,
