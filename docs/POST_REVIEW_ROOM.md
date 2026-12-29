@@ -25,7 +25,7 @@ The owner chooses one key at `/posts/key`, from a one-time setup link (no accoun
 - **I pinned it** sets `pinned_at` and takes the post out of "Comments to pin". X cannot pin a reply, so there it is a first reply.
 
 ## Views
-First-day views are the first count taken at least 20 hours after a post went out. The list shows the latest count. Null means nobody counted, and is never shown as 0. Do not mix sources in `publishing_metrics` for one platform: a public Instagram page can read a third of what Instagram reports to the provider.
+First-day views are the first count taken at least 20 hours after a post went out. The list shows the latest count. Null means nobody counted, and is never shown as 0. An Instagram count without `reach` came from the public page and reads low: it shows as "at least" and is never a first-day count. Do not mix sources in `publishing_metrics` for one platform: a public Instagram page can read a third of what Instagram reports to the provider.
 
 ## Guesses
 `publishing_forecasts` holds one row per post: `likely`, `low`, `high`, `basis` (the results it came from), `method`, `reason`. The worker writes `like-posts-v2` rows. To put a considered guess in, write the row with another `method` and a `reason` of a sentence or two, and only while the post is `waiting` or `scheduled`. The page adds which earlier results the number rests on, from `basis`, so the reason should be about the post itself.
