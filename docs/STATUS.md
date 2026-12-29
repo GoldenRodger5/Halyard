@@ -1,6 +1,8 @@
 ## 2026-12-29 — Cheaper films, same films (staging)
 
-A drawn film is now made from one page, `packages/marketing/flat/pip/CARD.md`, and a small example to copy (`example.js`, `scene3d/example.py`), instead of from the tools' source. `fresh-viewer` is the reviewer who knows nothing. `make.py` prints how loud each line lands and keeps the recogniser's noise in `OUT/check.log`. §669 has the measured cost and the estimate. The example was recorded, mixed and checked from start to finish. **Not yet done:** a real film made this way and measured.
+A drawn film is now made from one page, `packages/marketing/flat/pip/CARD.md`, and a small example to copy (`example.js`, `scene3d/example.py`), instead of from the tools' source. `fresh-viewer` is the reviewer who knows nothing. `make.py` prints how loud each line lands and keeps the recogniser's noise in `OUT/check.log`. §669 has the measured cost and the estimate. The example was recorded, mixed and checked from start to finish. Live since Dec 29, 1:04 PM ET (PR 214).
+
+**Second round, not live yet (§670):** jobs go to the `film-maker` agent, which starts empty, and a new drawn look is a small file on top of the cartoon (`riso.js`, `chalk.js`, tools in `finish.js`). Estimated at $2.40 a film and about $1.10 a look, from two real runs. **Not yet done:** a run from the website with the agent file itself loaded.
 
 ## 2026-12-29 — The social media creator (staging, not live)
 

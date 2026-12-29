@@ -14839,3 +14839,13 @@ Isaac asked for the cost of a film to come down with nothing taken from its qual
 So: one page about the tools with a small film to copy (`flat/pip/CARD.md`), a reviewer that starts with nothing (`.claude/agents/fresh-viewer.md`, which also makes it a real stranger), a quiet `make.py`, and a longer cache when an API key pays, since recording outlasts the usual five minutes. Replaying the same film with these changes gives about $1.98. That is an estimate until a real film is made this way. The second film, a change to the first on Opus 5.6 (two new lines and a louder ending), was measured at $3.47, so a film with one round of changes costs more than the film alone.
 
 Rejected: a cheaper model, lower effort, fewer stills or skipping the reviewer. Each saves money by looking less carefully.
+
+## §670 — Half the cost comes from starting empty, and a new look starts from a working one
+
+Isaac asked for half, "much cheaper but not at the expense of quality", and said that inventing a style is far too expensive ($13.95 measured for one). What was left after §669 was the conversation a film is made in: 115,000 tokens of project loaded before the first drawing, carried through every step. So a job now goes to `film-maker`, an agent with six tools and one page of instructions, and the conversation that opened the job only hands it over.
+
+Tried on the first film's own request, on Opus: 22 seconds, in PlantRant's colours, all checks passed, 27 steps instead of 36. This session could not load the new agent file, so the test ran in a general agent and its start had to be subtracted: about $2.40 a film with a reviewer and a round of fixes, against $4.79. One seven-minute wait let the cache lapse and cost 88 cents by itself, so no call may run longer than three minutes.
+
+A drawn look is now a file that stands on `cartoon.js` and changes only what makes it different, with surfaces from `finish.js`. `riso.js` (print) is twenty lines; `chalk.js` was invented from one sentence by the same agent for roughly $1.10, stopping at pictures as asked. Every existing scene works in both.
+
+Rejected: a cheaper model for the film, fewer looks at the pictures, and a one-hour cache in the agent, which costs as much as the one lapse it would prevent.
