@@ -51,8 +51,14 @@ Blotato owns every account today. Another scheduler is one class with `read` and
 ## Known gaps
 Blotato gives no token expiry, no YouTube views and few numbers for new accounts. Files are compared by size, first and last 64 KB. Caption limits and file rules are in `platformRules.ts`.
 
-## YouTube view counts
+## Where the counts come from
 
-Blotato reports none for YouTube, so the pass reads them from each video's public Shorts page, for posts already seen there, about four times a day for 30 days (`packages/core/src/publishing/publicViews.ts`). The page also carries other videos' counts; one is taken only when its key names our video. A page that cannot be read leaves no row. Instagram's page can read lower than Blotato's number, so the two are never mixed.
+Blotato measures Instagram, TikTok and X about a day after a post and again days later, and never YouTube. The pass stores each of those readings. Between them it reads the post's own public page about four times a day for 30 days, once the post has been seen there (`packages/core/src/publishing/publicCounts.ts`):
+
+- **YouTube, TikTok:** the page's number is used throughout. TikTok's is the same count Blotato reports.
+- **Instagram:** the page counts more strictly and reads lower, so it stands in only until Blotato's first number, which replaces it. A row with no `reach` came from the page.
+- **X:** nothing is readable without a login, so a post has no count for its first day. X's count is stored as `impressions`, which is what X calls views.
+
+A count is taken only where the page ties it to our post. A page that cannot be read leaves no row.
 
 A 403 from Blotato means the key belongs to an account without an active plan. A wrong key answers 401.

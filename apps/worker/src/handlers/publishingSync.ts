@@ -19,14 +19,14 @@ const MEDIA_PER_RUN = 80;
 const PUBLIC_CHECKS_PER_RUN = 12;
 const TOP_UP_PER_RUN = 20;
 const PUBLIC_CHECK_TRIES = 6;
-const VIEWS_PER_RUN = 15;
+const COUNTS_PER_RUN = 10; // for each platform, so one that stops answering cannot starve the rest
 
 export interface SyncDeps {
   provider?: P.PublishingProvider;
   media?: (url: string, probe: boolean) => Promise<MediaReading>;
   publicCheck?: typeof P.checkPublicPost;
   publicList?: typeof P.readPublicAccount;
-  views?: typeof P.readYoutubeViews;
+  counts?: typeof P.readPublicCounts;
 }
 
 export async function syncPublishingHandler(_job: Job, ctx: HandlerContext, deps: SyncDeps = {}): Promise<void> {
@@ -41,7 +41,7 @@ export async function syncPublishingHandler(_job: Job, ctx: HandlerContext, deps
     if (!first) { await finish(ctx, run!.id, false, {}, 'a newer pass was applied first'); return; }
     await checkMedia(ctx, provider.id, deps.media ?? ((url, probe) => readMedia(url, { probe })));
     await checkPublic(ctx, deps.publicCheck ?? P.checkPublicPost);
-    await measureYoutube(ctx, deps.views ?? P.readYoutubeViews);
+    await measurePublic(ctx, deps.counts ?? P.readPublicCounts);
     const seen = await lookForFailures(ctx, provider.id, deps.publicList ?? P.readPublicAccount);
     // A post found on the public page is a fact like any other, and goes through the same door.
     const counts = seen.posts.length > 0 ? { ...first, foundPublic: seen.posts.length } : first;
@@ -132,6 +132,8 @@ async function apply(db: Db, provider: string, snap: P.ProviderSnapshot, started
     const { rowCount } = await db.query(
       `insert into publishing_metrics (placement_id, measured_at, views, likes, comments, shares, saves, reach, impressions, watch_seconds)
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) on conflict do nothing`, [id, m.measuredAt, m.views, m.likes, m.comments, m.shares, m.saves, m.reach, m.impressions, m.watchSeconds]);
+    // Its first number for an Instagram post replaces what was read from the page, which counts differently.
+    if (rowCount && x.platform === 'instagram' && m.reach !== null) await db.query('delete from publishing_metrics where placement_id = $1 and reach is null', [id]);
     if (rowCount) { measured += 1; await db.query(`update publishing_placements set analytics = 'collected', updated_at = now() where id = $1`, [id]); }
   }
 
@@ -202,16 +204,23 @@ async function checkPublic(ctx: HandlerContext, check: typeof P.checkPublicPost)
   }
 }
 
-/** The provider reports no YouTube views, so each live video's own page is read, about four times a day. */
-async function measureYoutube(ctx: HandlerContext, read: typeof P.readYoutubeViews): Promise<void> {
-  const { rows } = await ctx.pool.query<{ id: string; video: string }>(
-    `select p.id, p.platform_post_id as video from publishing_placements p left join lateral (select max(measured_at) as at from publishing_metrics m where m.placement_id = p.id and m.views is not null) m on true
-      where p.platform = 'youtube' and p.status = 'verified' and p.platform_post_id is not null and p.published_at > now() - interval '30 days' and (m.at is null or m.at < now() - interval '6 hours')
-      order by m.at nulls first, p.published_at desc limit $1`, [VIEWS_PER_RUN]);
+/**
+ * The provider measures a post about a day after it goes out and again days later, and never YouTube.
+ * Between those, the post's own public page is read about four times a day. Instagram's page counts
+ * differently, so it is read only until the provider's first number, which then replaces it.
+ */
+async function measurePublic(ctx: HandlerContext, read: typeof P.readPublicCounts): Promise<void> {
+  const { rows } = await ctx.pool.query<{ id: string; platform: string; post_id: string; public_url: string }>(
+    `select id, platform, post_id, public_url from (
+       select p.id, p.platform, p.platform_post_id as post_id, p.public_url, row_number() over (partition by p.platform order by m.at nulls first, p.published_at desc) as turn
+         from publishing_placements p left join lateral (select max(measured_at) as at, bool_or(reach is not null) as from_provider from publishing_metrics where placement_id = p.id) m on true
+        where p.platform = any($1::text[]) and p.status = 'verified' and p.platform_post_id is not null and p.published_at > now() - interval '30 days'
+          and (m.at is null or m.at < now() - interval '6 hours') and not (p.platform = 'instagram' and coalesce(m.from_provider, false))) x
+      where turn <= $2`, [P.PUBLIC_COUNT_PLATFORMS, COUNTS_PER_RUN]);
   for (const r of rows) {
-    const views = await read(r.video);
-    if (views === null) continue;
-    await ctx.pool.query('insert into publishing_metrics (placement_id, measured_at, views) values ($1, now(), $2) on conflict do nothing', [r.id, views]);
+    const c = await read({ platform: r.platform, postId: r.post_id, url: r.public_url });
+    if (!c) continue;
+    await ctx.pool.query('insert into publishing_metrics (placement_id, measured_at, views, likes, comments, shares) values ($1, now(), $2, $3, $4, $5) on conflict do nothing', [r.id, c.views, c.likes, c.comments, c.shares]);
     await ctx.pool.query(`update publishing_placements set analytics = 'collected', updated_at = now() where id = $1`, [r.id]);
   }
 }
