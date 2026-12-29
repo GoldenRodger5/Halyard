@@ -8,7 +8,7 @@ FPS = 24
 TITLE = 'The Substitute'
 SHOW, FACTS = 'pip', 'facts/pip-substitute.md'
 UNDERSTAND = ['Pip is being replaced because a guest is allergic to eggs', 'the substitute turns out to be made of egg', 'most egg substitute is real egg white, so read the label', 'Pip gets the apron back, and a rival']
-LINES, SHOTS, NOTES, END, cut, say = film('toon_substitute', start=0.35, hold=2.6, calm=True)
+LINES, SHOTS, NOTES, END, cut, say = film('toon_substitute', start=0.12, hold=2.6, calm=True)
 PUNCH = set()
 
 TRACK, TRACK_FROM = 'roller-fever', 0.0

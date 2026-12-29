@@ -1,30 +1,226 @@
 [
- {"who": "pearl", "say": "They hired somebody to replace you.", "heat": 0.5, "wpm": 165, "db": 1.0, "gap": 0.0},
- {"who": "pip", "say": "Replace me? Why?!", "heat": 1.0, "wpm": 185, "db": 3.0, "gap": 0.15},
- {"who": "pearl", "say": "Their niece is allergic to eggs.", "heat": 0.5, "wpm": 160, "db": 0.0, "gap": 0.25},
- {"who": "sub", "say": "Hi. I'm the Egg Substitute.", "heat": 0.55, "wpm": 145, "db": 1.0, "gap": 0.5},
- {"who": "pip", "say": "That's my apron.", "heat": 0.5, "wpm": 150, "db": 0.0, "gap": 0.45},
- {"who": "sub", "say": "Is it? It's a little small.", "heat": 0.5, "wpm": 150, "db": 0.0, "gap": 0.25},
- {"who": "bruno", "say": "He came already beaten!", "heat": 0.95, "wpm": 185, "db": 2.0, "gap": 0.3},
- {"who": "sub", "say": "I don't talk about it.", "heat": 0.45, "wpm": 140, "db": -1.0, "gap": 0.35},
- {"who": "pip", "say": "So that's it? I'm out?", "heat": 0.5, "wpm": 145, "db": -1.0, "gap": 0.5},
- {"who": "milk", "say": "It's one lunch, honey.", "heat": 0.45, "wpm": 150, "db": 0.0, "gap": 0.25},
- {"who": "sub", "say": "It's not personal. You're just an egg.", "heat": 0.5, "wpm": 150, "db": 1.0, "gap": 0.35},
- {"who": "pip", "say": "Hold on. What's that on your side?", "heat": 0.65, "wpm": 165, "db": 1.0, "gap": 0.5},
- {"who": "sub", "say": "That's private.", "heat": 0.6, "wpm": 160, "db": 1.0, "gap": 0.12},
- {"who": "pip", "say": "Ingredients. Egg whites?!", "heat": 0.9, "wpm": 160, "db": 2.0, "gap": 0.35},
- {"who": "pip", "say": "You're an egg!", "heat": 1.05, "wpm": 180, "db": 4.0, "gap": 0.3},
- {"who": "sub", "say": "I'm mostly an egg.", "heat": 0.5, "wpm": 140, "db": -1.0, "gap": 0.4},
- {"who": "pip", "say": "She's allergic to you too! Stop the fork!", "heat": 1.05, "wpm": 200, "db": 4.0, "gap": 0.15},
- {"who": "milk", "say": "Most egg substitute is real egg white. Always read the label.", "heat": 0.5, "wpm": 155, "db": 1.0, "gap": 0.5},
- {"who": "sub", "say": "Nobody ever reads the back.", "heat": 0.45, "wpm": 130, "db": -2.0, "gap": 0.6},
- {"who": "pip", "say": "Clean pan! Somebody get Applesauce!", "heat": 1.0, "wpm": 190, "db": 3.0, "gap": 0.4},
- {"who": "sauce", "say": "I'm free. I'm always free.", "heat": 0.45, "wpm": 125, "db": -1.0, "gap": 0.45},
- {"who": "bruno", "say": "She's having seconds!", "heat": 1.0, "wpm": 185, "db": 3.0, "gap": 1.6},
- {"who": "sub", "say": "You read my whole label.", "heat": 0.45, "wpm": 140, "db": -1.0, "gap": 0.5},
- {"who": "pip", "say": "That's the job. I'm the chef.", "heat": 0.6, "wpm": 155, "db": 1.0, "gap": 0.3},
- {"who": "sub", "say": "Here. It never fit me anyway.", "heat": 0.45, "wpm": 140, "db": 0.0, "gap": 0.45},
- {"who": "pip", "say": "Thanks. So, you're leaving?", "heat": 0.6, "wpm": 160, "db": 1.0, "gap": 0.35},
- {"who": "sub", "say": "No. There's a cake tomorrow. I'd love to watch.", "heat": 0.55, "wpm": 150, "db": 1.0, "gap": 0.35},
- {"who": "pip", "say": "Great. I love being watched.", "heat": 0.45, "wpm": 135, "db": -1.0, "gap": 0.5}
+ {
+  "who": "pearl",
+  "say": "They hired somebody to replace you.",
+  "heat": 0.5,
+  "wpm": 165,
+  "db": 1.0,
+  "gap": 0.0
+ },
+ {
+  "who": "pip",
+  "say": "Replace me? Why?!",
+  "heat": 1.0,
+  "wpm": 185,
+  "db": 3.0,
+  "gap": 0.15
+ },
+ {
+  "who": "pearl",
+  "say": "Their niece is allergic to eggs.",
+  "heat": 0.5,
+  "wpm": 160,
+  "db": 0.0,
+  "gap": 0.25
+ },
+ {
+  "who": "sub",
+  "say": "Hi. I'm the Egg Substitute.",
+  "heat": 0.55,
+  "wpm": 145,
+  "db": 1.0,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "That's my apron.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0.0,
+  "gap": 0.45
+ },
+ {
+  "who": "sub",
+  "say": "Is it? It's a little small.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0.0,
+  "gap": 0.25
+ },
+ {
+  "who": "bruno",
+  "say": "He already knows where everything goes!",
+  "heat": 0.9,
+  "wpm": 185,
+  "db": 2,
+  "gap": 0.2
+ },
+ {
+  "who": "sub",
+  "say": "I came in early. I hope that's okay.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "So that's it? I'm out?",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": -1.0,
+  "gap": 0.5
+ },
+ {
+  "who": "milk",
+  "say": "It's one lunch, honey.",
+  "heat": 0.45,
+  "wpm": 150,
+  "db": 0.0,
+  "gap": 0.25
+ },
+ {
+  "who": "sub",
+  "say": "It's not personal. You're just an egg.",
+  "heat": 0.5,
+  "wpm": 150,
+  "db": 1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "Hold on. What's that on your side?",
+  "heat": 0.65,
+  "wpm": 165,
+  "db": 1.0,
+  "gap": 0.5
+ },
+ {
+  "who": "sub",
+  "say": "That's private.",
+  "heat": 0.6,
+  "wpm": 160,
+  "db": 1.0,
+  "gap": 0.12
+ },
+ {
+  "who": "pip",
+  "say": "Ingredients. Egg whites?!",
+  "heat": 0.9,
+  "wpm": 160,
+  "db": 2.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "You're an egg!",
+  "heat": 1.05,
+  "wpm": 180,
+  "db": 4.0,
+  "gap": 0.3
+ },
+ {
+  "who": "sub",
+  "say": "I'm mostly an egg.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": -1.0,
+  "gap": 0.4
+ },
+ {
+  "who": "pip",
+  "say": "She's allergic to you too! Stop the fork!",
+  "heat": 1.05,
+  "wpm": 200,
+  "db": 4.0,
+  "gap": 0.15
+ },
+ {
+  "who": "milk",
+  "say": "Most egg substitute is real egg white. Always read the label.",
+  "heat": 0.5,
+  "wpm": 155,
+  "db": 1.0,
+  "gap": 0.5
+ },
+ {
+  "who": "sub",
+  "say": "Nobody ever reads the back.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2.0,
+  "gap": 0.6
+ },
+ {
+  "who": "pip",
+  "say": "Clean pan! Somebody get Applesauce!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 0.4
+ },
+ {
+  "who": "sauce",
+  "say": "I'm free. I'm always free.",
+  "heat": 0.45,
+  "wpm": 125,
+  "db": -1.0,
+  "gap": 0.45
+ },
+ {
+  "who": "bruno",
+  "say": "She's having seconds!",
+  "heat": 1.0,
+  "wpm": 185,
+  "db": 3.0,
+  "gap": 1.6
+ },
+ {
+  "who": "sub",
+  "say": "You read my whole label.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": -1.0,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "That's the job. I'm the chef.",
+  "heat": 0.6,
+  "wpm": 155,
+  "db": 1.0,
+  "gap": 0.3
+ },
+ {
+  "who": "sub",
+  "say": "Here. It never fit me anyway.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": 0.0,
+  "gap": 0.45
+ },
+ {
+  "who": "pip",
+  "say": "Thanks. So, you're leaving?",
+  "heat": 0.6,
+  "wpm": 160,
+  "db": 1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "sub",
+  "say": "No. There's a cake tomorrow. I'd love to watch.",
+  "heat": 0.55,
+  "wpm": 150,
+  "db": 1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "Great. I love being watched.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": -1.0,
+  "gap": 0.5
+ }
 ]

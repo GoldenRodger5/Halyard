@@ -14,7 +14,7 @@ const dripping = (t, x, y, s, n = 7) => { for (let i = 0; i < n; i++) { const u 
 const fish = (x, y, k) => { G.save(); G.translate(x, y); G.scale(k, k); oval(0, 60, 330, 60); G.fillStyle = '#fff'; G.fill(); line(LINE + 1); G.beginPath(); G.moveTo(-250, 10); G.quadraticCurveTo(-60, -130, 150, 0); G.lineTo(250, -70); G.lineTo(236, 80); G.lineTo(150, 20); G.quadraticCurveTo(-60, 120, -250, 10); G.closePath(); G.fillStyle = '#8fb8d8'; G.fill(); line(LINE); G.beginPath(); G.moveTo(-190, -10); G.lineTo(-160, 20); G.moveTo(-160, -10); G.lineTo(-190, 20); line(10); G.restore(); };
 
 const LIST = [
-  shot('one', 0, (t, o) => camera(1.0 + 0.04 * o.q, 540, 880, () => { // the smallest thing anybody ever asked for
+  shot('one', 0, (t, o) => camera(1.17 + 0.05 * o.q, 540, 960, () => { // the smallest thing anybody ever asked for
     LOOK.set('gold', t); near('pip', 225, 0.78, t, [[0, { lx: 0.8, lid: 0, bh: 0.7, smile: 0.2, lh: [-1.0, 0.55], rh: [1.1, 0.55] }], [o.m(0.55), { rh: [1.25, 0.72], rg: 'point', smile: -0.3 }]], undefined, 1230); near('pearl', 865, 0.78, t, [[0, { lid: 0.5, lx: -0.1, ly: 0.5, ...HIP }], [o.m(0.7), { lx: -0.7, ly: 0 }]], undefined, 1230); table(1230); soup(540, 1030, 0.55, t);
   })),
   solo('soup', 1, 'pearl', 'green', 1.26, { lid: 0.5, ly: 0.4, ...HIP }, { lid: 0.42, lx: 0.4 }, undefined, 0.35),

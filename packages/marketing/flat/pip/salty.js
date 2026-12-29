@@ -41,7 +41,7 @@ const S = over(1) + 0.10, OUT = over(15) + 0.20, IN = L(16) - 0.55, run = (k) =>
 const LIST = [
   ['menu', 0, function theMenu(t) {
     const l = L(0), m = part(0);
-    camera(mix(1.0, 1.06, ease(t, 0, over(0))), 540, 850, () => { LOOK.set('supper', t); place(540, 985, 0.98, () => actor('pip', t, [[0, { ...PIP, y: 1190, floor: 1260, lid: 0.35, smile: 0.5, lh: [-1.18, 0.3], lg: 'hip', rh: [1.2, 0.6], rg: 'fist' }], [m(0.5), { rh: [1.3, 0.75], rg: 'point', lid: 0.45, br: 0.7, rot: -0.05 }]])); potBack(0.94); potFront(t, 0.94); });
+    camera(mix(1.0, 1.06, ease(t, 0, over(0))), 540, 850, () => { LOOK.set('supper', t); place(540, 985, 0.98, () => actor('pip', t, [[0, { ...PIP, y: 1190, floor: 1260, lid: 0.02, bh: 0.7, lx: 0.7, smile: 0.3, lh: [-1.15, 0.6], rh: [1.2, 0.6] }], [m(0.35), { lx: -0.7 }], [m(0.6), { lx: 0, bh: 1, smile: -0.4, lh: [-1.2, 0.85], rh: [1.2, 0.85], sq: 0.06 }]])); potBack(0.94); potFront(t, 0.94); });
   }],
   ['forks', () => L(1) - 0.04, function forks(t) {
     const l = L(1), m = part(1);

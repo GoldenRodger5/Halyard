@@ -8,7 +8,7 @@ FPS = 24
 TITLE = 'Take It Slow'
 SHOW, FACTS = 'pip', 'facts/pip-slow.md'
 UNDERSTAND = ['Milk is on a date with Coffee', 'last time she curdled', 'hot acidic coffee curdles milk, so let it cool first', 'something is living in the fridge']
-LINES, SHOTS, NOTES, END, cut, say = film('toon_slow', start=0.35, hold=2.6, calm=True)
+LINES, SHOTS, NOTES, END, cut, say = film('toon_slow', start=0.12, hold=2.6, calm=True)
 PUNCH = set()
 
 TRACK, TRACK_FROM = 'dirty-shoes-blues', 0.0

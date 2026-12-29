@@ -1218,9 +1218,9 @@
    "moves_pip": "Pip hires the wrong egg, says so, and asks for help.",
    "ends_on": "The Pan: \"Don't even think about it.\" / Pip: \"I'm just washing up!\"",
    "double_meanings": [
-    "\"I can't! I'm too attached!\"",
+    "\"Could I leave it on? I don't know anyone here.\"",
     "\"At my age, you learn to let go.\"",
-    "\"Sweetheart. I'm hard-boiled.\""
+    "\"At my age, you learn to let go.\""
    ],
    "jokes": [
     "\"Is this a hot tub?!\"",
@@ -1252,7 +1252,7 @@
     "\"Nothing sticks to you!\""
    ],
    "jokes": [
-    "\"That's called Tuesday.\"",
+    "\"You'd cook with me?\"",
     "\"I wash ducks!\""
    ]
   },
@@ -1367,7 +1367,7 @@
    "double_meanings": [
     "\"He burns fast. I take forever.\"",
     "\"It's the minute everybody remembers.\"",
-    "\"People do say I linger.\""
+    "\"It's the minute everybody remembers.\""
    ],
    "jokes": [
     "\"Which one is your ex?\" / \"Yes.\"",
@@ -1483,7 +1483,7 @@
     "\"I'm feeling so much.\""
    ],
    "jokes": [
-    "\"I'm not on the menu. I'm making the menu.\"",
+    "\"It's my first dinner party. Nobody panic.\"",
     "\"You're just a lot for this pot.\""
    ],
    "callbacks": "\"I'm staff\" from day 15. Days 16, 18 and 20 set this party up.",
@@ -1541,7 +1541,7 @@
    "moves_pip": "Reading the label is what makes Pip the chef. The rival stays to watch.",
    "ends_on": "\"There's a cake tomorrow. I'd love to watch.\" / Pip: \"Great. I love being watched.\"",
    "double_meanings": [
-    "\"He came already beaten!\"",
+    "\"You read my whole label.\"",
     "\"Nobody ever reads the back.\"",
     "\"It never fit me anyway.\""
    ],
@@ -1571,7 +1571,7 @@
    "ends_on": "Pip: \"It's cake? I'm the chef, and it's cake?\"",
    "double_meanings": [
     "\"I can't get up without somebody sour.\"",
-    "\"I look cultured.\"",
+    "\"I look like Mom.\"",
     "\"I do it alone. Every single day.\""
    ],
    "jokes": [

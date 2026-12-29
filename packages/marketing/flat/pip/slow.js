@@ -28,7 +28,7 @@ const mug = (t, x, y, k, curd, swirl) => { G.save(); G.translate(x, y); G.scale(
 const stream = (t, x, y, h) => { G.beginPath(); G.moveTo(x - 20, y); G.quadraticCurveTo(x - 12 + 5 * Math.sin(t * 8), y + h / 2, x - 14, y + h); G.lineTo(x + 14, y + h); G.quadraticCurveTo(x + 12 + 5 * Math.sin(t * 8), y + h / 2, x + 20, y); G.closePath(); G.fillStyle = '#fff'; G.fill(); line(LINE - 1); };
 
 const LIST = [
-  shot('date', 0, (t, o) => camera(1.0 + 0.04 * o.q, 540, 880, () => { // he is standing in front of the door
+  shot('date', 0, (t, o) => camera(1.17 + 0.05 * o.q, 540, 920, () => { // he is standing in front of the door
     LOOK.set('green', t); duo(t, 'milk', [[0, { lid: 0.4, smile: 0.3, ...HIP }], [o.m(0.6), { ly: -0.3, lid: 0.5 }]], 'bruno', [[0, { lid: 0, sq: 0.08, mw: 1.3, loud: 1.2, bh: 0.9, smile: -0.5, lh: [-1.25, 0.6], rh: [1.25, 0.6] }], [o.m(0.55), { lh: [-1.3, 0.72], lg: 'point' }]], 0.86, { next: 0 }); })),
   solo('another', 1, 'milk', 'pink', 1.18, { lid: 0.4, lx: 0.5, ...HIP }, { lid: 0.35, lx: 0, smile: 0.9, rot: 0.04, bh: 0.4 }, { next: 1 }, 0.4),
   shot('evening', 2, (t, o) => { const u = ease(t, o.s, o.s + 0.4); camera(1.08, 540, 860, () => { LOOK.set('dusk', t); near('coffee', mix(1200, 520, u), 0.98, t, [[o.s, { lid: 0.42, smile: 0.7, lh: [-1.18, 0.12], rh: [1.2, 0.34], rg: 'fist' }], [o.l, { bh: 0.3, smile: 0.9, rot: 0.03 }]], { held: (_b, _l, r) => flowers(r[0], r[1], 0.85) }); }); }, 0.55),

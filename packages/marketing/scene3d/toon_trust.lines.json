@@ -9,27 +9,11 @@
  },
  {
   "who": "pip",
-  "say": "You smell like fish.",
+  "say": "I have to make pancakes in you, and you smell like fish.",
   "heat": 0.65,
-  "wpm": 165,
-  "db": 1.0,
-  "gap": 0.35
- },
- {
-  "who": "pan",
-  "say": "That's called seasoning.",
-  "heat": 0.5,
-  "wpm": 140,
-  "db": 0.0,
-  "gap": 0.3
- },
- {
-  "who": "pip",
-  "say": "That's called Tuesday.",
-  "heat": 0.6,
-  "wpm": 150,
-  "db": 1.0,
-  "gap": 0.35
+  "wpm": 185,
+  "db": 1,
+  "gap": 0.2
  },
  {
   "who": "pan",
@@ -169,27 +153,27 @@
  },
  {
   "who": "pip",
-  "say": "Well, I'm the chef. I'm staying.",
-  "heat": 0.55,
-  "wpm": 145,
-  "db": 0.0,
-  "gap": 0.45
+  "say": "I've got a towel. I'm not going anywhere.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": -1,
+  "gap": 0.6
  },
  {
   "who": "pan",
-  "say": "So. What are we making?",
-  "heat": 0.5,
+  "say": "You said something about pancakes.",
+  "heat": 0.45,
   "wpm": 140,
-  "db": 0.0,
+  "db": 0,
   "gap": 0.6
  },
  {
   "who": "pip",
-  "say": "We? You and me?!",
-  "heat": 0.9,
-  "wpm": 175,
-  "db": 2.0,
-  "gap": 0.25
+  "say": "Really? You'd cook with me?",
+  "heat": 0.7,
+  "wpm": 165,
+  "db": 1,
+  "gap": 0.3
  },
  {
   "who": "pan",

@@ -8,7 +8,7 @@ FPS = 24
 TITLE = "It's Fine"
 SHOW, FACTS = 'pip', 'facts/pip-fine.md'
 UNDERSTAND = ['Pip wants Pearl to say it is good', 'the soup is dull and everybody reaches for salt', 'if it tastes dull, try lemon before more salt', 'Pearl says it is fine and Pip is overjoyed']
-LINES, SHOTS, NOTES, END, cut, say = film('toon_fine', start=0.35, hold=2.6, calm=True)
+LINES, SHOTS, NOTES, END, cut, say = film('toon_fine', start=0.12, hold=2.6, calm=True)
 PUNCH = set()
 
 TRACK, TRACK_FROM = 'robot-gypsy-jazz', 0.0
