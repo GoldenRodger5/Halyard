@@ -14880,6 +14880,6 @@ Isaac's target of Dec 29 is about $1 and 15 minutes for a 3D film, with nothing 
 
 Looked at and left: fewer triangles in small round things (no gain, the time is in the pixels and shadows), fewer light samples and lower resolution (both show), no shadows for some samples (shows).
 
-**Machine.** The same 20 pictures on an M4 Pro Mac took 0.08 to 0.23 seconds each, through Chrome and Metal, while another test ran on it; four cloud cores need 0.8 to 1. So a whole film would draw in about three minutes there instead of twenty, free. Isaac said the same day to always draw there: `docs/DRAW_ON_THE_MAC.md`, `on_mac.sh`. A rented GPU (about $0.60 to $1.10 an hour) would do the same for a few cents a film and is not approved.
+**Machine.** The same 20 pictures on an M4 Pro Mac took 0.08 to 0.23 seconds each, through Chrome and Metal, while another test ran on it; four cloud cores need 0.8 to 1. A whole film since: 2,087 pictures in 381 seconds, 0.18 a picture with three browsers, free, against an estimated 28 minutes or more on four cloud cores. The first try failed because the script borrowed packages from another checkout; it now keeps three small ones of its own. Isaac said the same day to always draw there: `docs/DRAW_ON_THE_MAC.md`, `on_mac.sh`. A rented GPU (about $0.60 to $1.10 an hour) would do the same for a few cents a film and is not approved.
 
 **A change, clocked:** four fixes to the finished elevator redrew 268 of 1,368 pictures, 9 minutes to a checked film against 24 for all of it.
