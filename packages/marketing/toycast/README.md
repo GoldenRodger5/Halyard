@@ -9,6 +9,9 @@ People, boxes and food that act, drawn with three.js. About a second and a half 
 | `people.js` | `person(look)` and its `.pose({...})`: eyes, lids, brows, mouth, hands; hair; `onion()`, `tomato()` |
 | `blocks.js` | `blockPerson(look)`, and `helper()`, the box that knows |
 | `thin_walls.js` | a whole film in the vinyl finish: 23 shots, two voices |
+| `next_door.js` | what every Rant to a Plant episode shares: the two flats, the wall, notebook pages, phones, the clock |
+| `the_plant_is_half_mine.js`, `he_brought_his_ex.js`, `the_wall_went_quiet.js`, `sent_it_to_my_boss.js`, `ex_moved_in_upstairs.js`, `the_walls_are_not_thin.js` | the episodes after it, each with its words in `NAME.lines.json` |
+| `grips.js` | every way to hold something, to look at after touching a hand |
 | `folded_story.js`, `block_duo.js`, `talking_food.js` | six silent seconds each, to start from |
 | `look_over.py` | finds specks, burnt or crushed pictures and dead moments in a finished film |
 | `look.js` | the cast in every finish, to judge a new face |
@@ -54,7 +57,7 @@ Learned by looking:
 
 - An upright picture is narrow. Two people need the camera at 8, one person head to foot at 6, a face at 4, with a 30 degree lens.
 - Heads are huge, so hands reach only the chin. Gestures go beside the face, not over it.
-- Things in a hand must be kept upright (`still` in `thin_walls.js`), or they turn with the wrist.
+- Things in a hand go through `take` or `carry`, see "Hands and camera".
 - Captions sit on the chest, around y 1285 to 1400, never on a mouth.
 - Nothing on a wall behind a head at the same height: it reads as a hat.
 - Folded people look best without blush or a coloured nose, with nearly black eyes and heavy lids.
