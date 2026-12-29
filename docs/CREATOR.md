@@ -19,7 +19,7 @@ Make or Chat ─ create() ─► creator_versions (waiting)
               done ─► Library ─► Send to Posts ─► publishing ledger, held for approval
 ```
 
-There is no worker in between. Every open page (`tick`) and every report from a maker moves the line, so work put back after a limit starts when somebody next looks.
+There is no worker in between. Every open page (`tick`), every report from a maker and a Vercel timer every ten minutes (`/api/cron/creator_line`, needs `CRON_SECRET`) move the line, so work put back after a limit starts with the site closed.
 
 | Part | Where |
 |---|---|
@@ -56,7 +56,7 @@ The trigger allows 30 starts an hour and uses the owner's Claude plan. The task'
 > Use free tools only. Never post anything, change the repository, or contact anyone. Nobody is watching the session, so put any question on the site with `job.py ask`. If the run is a thread in a project, post nothing there, keep no checklist, and resolve the thread at the end.
 
 ## Chat
-`claude-opus-5-6` through the Claude API, so it needs `ANTHROPIC_API_KEY` on the web app. It searches the web, pitches ideas and draws a plan scene by scene. Every answer's cost goes to `agent_runs` as `creator-chat`, and the chat stops for the month at `HALYARD_CHAT_MONTH_USD` (40 when unset). If the model declines a request, Anthropic's own fallback model answers. Drawings are shown as images, so they cannot run anything.
+`claude-opus-5-6` through the Claude API, so it needs `ANTHROPIC_API_KEY` on the web app. It searches the web, pitches ideas and draws a plan scene by scene. Every answer's cost goes to `agent_runs` as `creator-chat`, and the chat stops for the month at `HALYARD_CHAT_MONTH_USD` (40 when unset). If the model declines a request, Anthropic's own fallback model answers. An answer is finished and saved even if the page is closed (`carryOn` and `after`): the question is kept at once, the page asks again every few seconds when it comes back, and an answer that failed is kept with its reason and a Try again button. Drawings are shown as images, so they cannot run anything.
 
 ## Rules that are in the code
 - A request cannot carry a price: `spend_limit` is always 0.
