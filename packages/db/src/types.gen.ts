@@ -6318,6 +6318,51 @@ export interface RendersUpdate {
   treatment?: string | null;
 }
 
+export interface ReviewKeyRow {
+  id: boolean;
+  salt: string;
+  hash: string;
+  set_at: string;
+  tries_on: string;
+  wrong_tries: number;
+}
+
+export interface ReviewKeyInsert {
+  id?: boolean;
+  salt: string;
+  hash: string;
+  set_at?: string;
+  tries_on?: string;
+  wrong_tries?: number;
+}
+
+export interface ReviewKeyUpdate {
+  id?: boolean;
+  salt?: string;
+  hash?: string;
+  set_at?: string;
+  tries_on?: string;
+  wrong_tries?: number;
+}
+
+export interface ReviewKeySessionsRow {
+  token_hash: string;
+  created_at: string;
+  expires_at: string;
+}
+
+export interface ReviewKeySessionsInsert {
+  token_hash: string;
+  created_at?: string;
+  expires_at: string;
+}
+
+export interface ReviewKeySessionsUpdate {
+  token_hash?: string;
+  created_at?: string;
+  expires_at?: string;
+}
+
 export interface ReviewSubmissionsRow {
   id: string;
   product_id: string;
@@ -7582,6 +7627,8 @@ export interface Database {
     references_swipe: { Row: ReferencesSwipeRow; Insert: ReferencesSwipeInsert; Update: ReferencesSwipeUpdate; Relationships: [] };
     rejection_clusters: { Row: RejectionClustersRow; Insert: RejectionClustersInsert; Update: RejectionClustersUpdate; Relationships: [] };
     renders: { Row: RendersRow; Insert: RendersInsert; Update: RendersUpdate; Relationships: [] };
+    review_key: { Row: ReviewKeyRow; Insert: ReviewKeyInsert; Update: ReviewKeyUpdate; Relationships: [] };
+    review_key_sessions: { Row: ReviewKeySessionsRow; Insert: ReviewKeySessionsInsert; Update: ReviewKeySessionsUpdate; Relationships: [] };
     review_submissions: { Row: ReviewSubmissionsRow; Insert: ReviewSubmissionsInsert; Update: ReviewSubmissionsUpdate; Relationships: [] };
     rss_items: { Row: RssItemsRow; Insert: RssItemsInsert; Update: RssItemsUpdate; Relationships: [] };
     rss_sources: { Row: RssSourcesRow; Insert: RssSourcesInsert; Update: RssSourcesUpdate; Relationships: [] };

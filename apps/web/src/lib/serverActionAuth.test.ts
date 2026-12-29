@@ -45,7 +45,7 @@ function serverActions(): Action[] {
     const src = readFileSync(file, 'utf8');
     if (!src.slice(0, 200).includes("'use server'")) continue;
 
-    for (const match of src.matchAll(/export async function (\w+)\s*\([^)]*\)[^{]*\{\n/g)) {
+    for (const match of src.matchAll(/export async function (\w+)\s*\([^)]*\)[^\n]*\{\n/g)) {
       let depth = 1;
       let i = match.index! + match[0].length;
       while (i < src.length && depth > 0) {
@@ -63,6 +63,12 @@ function serverActions(): Action[] {
   return out;
 }
 
+/** The post review room also opens with its own key, so its marks accept either sign-in. Nothing else may. */
+const REVIEWER = 'posts/actions.ts';
+/** Trying the key is itself the sign-in. It is limited in lib/reviewKey.ts. */
+const SIGN_IN = 'posts/keyActions.ts#openWithKey';
+const guardOf = (a: Action) => a.body.indexOf(a.file === REVIEWER ? 'requireReviewer' : 'requireOperator');
+
 describe('server actions are not public endpoints', () => {
   const actions = serverActions();
 
@@ -75,12 +81,14 @@ describe('server actions are not public endpoints', () => {
     expect(actions.length).toBeGreaterThan(60);
     expect(actions.map((a) => a.name)).toContain('approveItem');
     expect(actions.map((a) => a.name)).toContain('publishNow');
+    expect(actions.map((a) => a.name)).toContain('saveVerdict');
   });
 
   it('requires an operator in every one', () => {
     const unguarded = actions
-      .filter((a) => !a.body.includes('requireOperator'))
-      .map((a) => `${a.file}#${a.name}`);
+      .filter((a) => guardOf(a) === -1)
+      .map((a) => `${a.file}#${a.name}`)
+      .filter((a) => a !== SIGN_IN);
 
     expect(
       unguarded,
@@ -99,7 +107,7 @@ describe('server actions are not public endpoints', () => {
      */
     const late: string[] = [];
     for (const action of actions) {
-      const guard = action.body.indexOf('requireOperator');
+      const guard = guardOf(action);
       if (guard === -1) continue;
       for (const marker of ['await query(', 'await one<', 'insert into', 'update ']) {
         const first = action.body.indexOf(marker);
