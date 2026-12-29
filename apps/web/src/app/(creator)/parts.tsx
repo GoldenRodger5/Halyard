@@ -1,12 +1,12 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { APPS, fileUrl, NO_APP, PLATFORM_NAMES, type Narration, type Platform, type Saved } from '@/lib/creator/contract';
+import { APPS, fileUrl, freshUrl, NO_APP, PLATFORM_NAMES, type Narration, type Platform, type Saved } from '@/lib/creator/contract';
 import { howLong, MADE, TELLERS, VOICES, type Look } from '@/lib/creator/catalog';
 import { askUpload } from './actions';
 
 export const appOf = (id: string | null | undefined) => (id ? APPS[id] : undefined) ?? NO_APP;
 export const list = (a: string[]) => (a.length < 2 ? a[0] ?? 'nowhere yet' : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
-export const isMovie = (p: string) => /\.(mp4|mov|webm)$/i.test(p);
+export const isMovie = (p: string) => /\.(mp4|mov|webm)(\?|$)/i.test(p);
 
 /** A place to choose from: beside the word on a computer, a sheet from the bottom on a phone. */
 export function Pop({ title, at, close, children }: { title: string; at: DOMRect | null; close: () => void; children: React.ReactNode }) {
@@ -85,7 +85,7 @@ export function SaveFiles({ files, wrong }: { files: Array<{ url: string; name: 
   const many = files.length > 1;
   return <>
     {phone && <button type="button" className="go l" disabled={state === 'busy'} onClick={() => void (Array.isArray(state) ? share(state) : get())}>{state === 'busy' ? 'Getting it…' : Array.isArray(state) ? 'Ready. Tap to save' : many ? `Save all ${files.length}` : 'Save to phone'}</button>}
-    {files.map((f, i) => <a key={f.url} className={many || phone ? 'lnk' : 'go l'} href={`${f.url}?download=1`}>{many ? `Download ${i + 1}` : 'Download'}</a>)}
+    {files.map((f, i) => <a key={f.url} className={many || phone ? 'lnk' : 'go l'} href={`${f.url}${f.url.includes('?') ? '&' : '?'}download=1`}>{many ? `Download ${i + 1}` : 'Download'}</a>)}
   </>;
 }
 
@@ -150,4 +150,4 @@ export function SaveAs({ label, name, save }: { label: string; name: string; sav
     </form>
   );
 }
-export { fileUrl };
+export { fileUrl, freshUrl };

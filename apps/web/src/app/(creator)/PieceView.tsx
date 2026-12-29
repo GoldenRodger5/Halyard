@@ -7,7 +7,7 @@ import { mediaOf, PLATFORM_NAMES, rowFor, RUNNING, STEPS, WHO, type Narration, t
 import { expected, minutesLeft, sayMinutes, type Took } from '@/lib/creator/timing';
 import { change, create, forget, saveThing, sendToPosts, tell, tick } from './actions';
 import { Connect } from './Connect';
-import { appOf, fileUrl, isMovie, Media, Opt, Phone, PlatformTabs, Pop, SaveAs, SaveFiles, VoicePick } from './parts';
+import { appOf, freshUrl, isMovie, Media, Opt, Phone, PlatformTabs, Pop, SaveAs, SaveFiles, VoicePick } from './parts';
 
 const DIALS = ['Funnier', 'Calmer', 'Faster', 'Shorter', 'Stranger', 'More detail', 'Better opening', 'Better ending'];
 const ago = (from: string, now: number) => { const m = Math.max(0, Math.round((now - Date.parse(from)) / 60_000)); return m < 1 ? 'just now' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
@@ -43,10 +43,10 @@ export function PieceView({ piece, ready, sends, past }: { past: Took[]; piece: 
     requestAnimationFrame(() => { const b = said.current?.querySelector('textarea'); b?.focus({ preventScroll: true }); b?.setSelectionRange(b.value.length, b.value.length); b?.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
   };
   const row = v.result ? rowFor(v.result, at) : null, media = row ? mediaOf(row) : [], shownPage = Math.min(page, Math.max(0, media.length - 1));
-  const drawn = v.pictures.map((p) => fileUrl(v.id, p));
-  const review = v.result?.review, beside = comparing && review?.beside ? fileUrl(v.id, review.beside) : null;
-  const big = beside ?? (media.length ? fileUrl(v.id, media[shownPage]!) : picture ?? (v.state === 'question' && r.stop_after === 'rough' ? [...drawn].reverse().find(isMovie) : null) ?? drawn.at(-1) ?? null);
-  const cover = (x: Version) => { const f = x.result?.files[0], p = f?.cover ?? f?.slides[0] ?? x.pictures.at(-1); return p && !isMovie(p) ? fileUrl(x.id, p) : null; };
+  const drawn = v.pictures.map((p) => freshUrl(v, p));
+  const review = v.result?.review, beside = comparing && review?.beside ? freshUrl(v, review.beside) : null;
+  const big = beside ?? (media.length ? freshUrl(v, media[shownPage]!) : picture ?? (v.state === 'question' && r.stop_after === 'rough' ? [...drawn].reverse().find(isMovie) : null) ?? drawn.at(-1) ?? null);
+  const cover = (x: Version) => { const f = x.result?.files[0], p = f?.cover ?? f?.slides[0] ?? x.pictures.at(-1); return p && !isMovie(p) ? freshUrl(x, p) : null; };
   const scenes = v.plan?.scenes?.length ? v.plan.scenes : r.scenes ?? [];
   const styleName = v.lookCard?.name ?? r.look_card?.name ?? lookOf(r.draft.look)?.name;
 
@@ -60,9 +60,9 @@ export function PieceView({ piece, ready, sends, past }: { past: Took[]; piece: 
           <div className="row">
             {latest && r.stop_after && <button type="button" className="go" disabled={busy} onClick={() => act(() => change(piece.id, { see: 'final', changes: text, redo, voice: voice ?? undefined }))}>{r.stop_after === 'rough' ? 'Make the finished one' : 'Make this'}</button>}
             {r.app && r.stop_after === null && <button type="button" className="go" onClick={() => setPosting(!posting)}>Send to Posts</button>}
-            {media.length > 0 && <SaveFiles files={media.map((m, i) => ({ url: fileUrl(v.id, m), name: `${piece.title.replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'halyard'}${media.length > 1 ? `-${i + 1}` : ''}${/\.\w+$/.exec(m)?.[0] ?? ''}` }))} wrong={setProblem} />}
+            {media.length > 0 && <SaveFiles files={media.map((m, i) => ({ url: freshUrl(v, m), name: `${piece.title.replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'halyard'}${media.length > 1 ? `-${i + 1}` : ''}${/\.\w+$/.exec(m)?.[0] ?? ''}` }))} wrong={setProblem} />}
             <button type="button" className="lnk" onClick={(e) => setMore(e.currentTarget.getBoundingClientRect())}>Turn it into something else</button>
-            <SaveAs label="Save as a template" name={piece.title} save={async (name) => { const x = await saveThing('template', name, { words: r.draft.words, draft: { ...r.draft, files: [] }, picture: cover(v)?.replace('/api/creator/file/', '') }); return 'problem' in x ? x.problem : null; }} />
+            <SaveAs label="Save as a template" name={piece.title} save={async (name) => { const x = await saveThing('template', name, { words: r.draft.words, draft: { ...r.draft, files: [] }, picture: cover(v)?.replace('/api/creator/file/', '').replace(/\?.*/, '') }); return 'problem' in x ? x.problem : null; }} />
           </div>
           {latest && r.stop_after && <p className="cost">{r.stop_after === 'rough' ? 'This is the rough. The finished one keeps what works.' : r.stop_after === 'look' ? 'These are only tests of the look.' : 'This is only the plan. Nothing has been made yet.'}</p>}
           {posting && <PostIt places={places} sends={sends} busy={busy} send={(when) => go(async () => { try { const x = await sendToPosts(v.id, piece.id, when); setPosted([x.done.length ? `On your Posts page for ${x.done.map((p) => PLATFORM_NAMES[p as Platform]).join(', ')}.` : '', x.problem ?? ''].filter(Boolean).join(' ')); if (x.done.length) setPosting(false); } catch { setPosted('That did not go through. Try again.'); } })} />}
@@ -94,7 +94,7 @@ export function PieceView({ piece, ready, sends, past }: { past: Took[]; piece: 
 
         {v.plan?.idea && <div className="cap"><h2>The idea</h2><p>{v.plan.idea}</p></div>}
         {scenes.length > 0 && <div className="cap"><div className="lab"><h2>Scenes</h2>{latest && v.state === 'done' && <span className="hint">Tap the ones to redo</span>}</div>
-          <ol className="scenes">{scenes.map((s, i) => { const on = redo.includes(i + 1); return <li key={i}><button type="button" aria-pressed={on} disabled={!latest || v.state !== 'done'} onClick={() => setRedo(on ? redo.filter((x) => x !== i + 1) : [...redo, i + 1].sort((a, b) => a - b))}>{s.picture && <img src={fileUrl(v.id, s.picture)} alt="" />}<b>{s.time ?? i + 1}</b><span>{s.shows}{s.says && <q>{s.says}</q>}</span></button></li>; })}</ol></div>}
+          <ol className="scenes">{scenes.map((s, i) => { const on = redo.includes(i + 1); return <li key={i}><button type="button" aria-pressed={on} disabled={!latest || v.state !== 'done'} onClick={() => setRedo(on ? redo.filter((x) => x !== i + 1) : [...redo, i + 1].sort((a, b) => a - b))}>{s.picture && <img src={freshUrl(v, s.picture)} alt="" />}<b>{s.time ?? i + 1}</b><span>{s.shows}{s.says && <q>{s.says}</q>}</span></button></li>; })}</ol></div>}
 
         {latest && ['done', 'stopped', 'failed'].includes(v.state) && <div ref={said}>
           <Say label={redo.length ? `What should change in scene ${redo.join(' and ')}?` : 'What should change?'} text={text} set={setText} button={`Make version ${v.n + 1}`} busy={busy} send={() => act(() => change(piece.id, { changes: text, redo, voice: voice ?? undefined }))} may={redo.length > 0 || !!voice} />
@@ -117,7 +117,7 @@ export function PieceView({ piece, ready, sends, past }: { past: Took[]; piece: 
         {row && places.length > 1 && <PlatformTabs all={places} at={at} pick={(p) => { setPlace(p); setPage(0); }} />}
         <Phone>{big ? <Media src={big} film={film} sound={isMovie(big) && (media.length > 0 || v.state === 'question')} /> : row?.text ? <div className="textpost">{row.text}</div> : <div className="blankfilm"><b>{running ? 'Nothing drawn yet' : piece.title}</b><span>{running ? 'Pictures show up here as they are made.' : r.words.slice(0, 160)}</span></div>}</Phone>
         {media.length > 1 && <div className="dots">{media.map((m, i) => <button type="button" key={m} aria-label={`Page ${i + 1}`} aria-current={i === shownPage} onClick={() => setPage(i)} />)}</div>}
-        {!media.length && drawn.length > 1 && <div className="strip">{drawn.slice(-8).map((p) => <button type="button" key={p} aria-label="Show this picture" aria-current={p === big} onClick={() => setPicture(p)}>{isMovie(p) ? <video src={p} muted playsInline /> : <img src={p} alt="" />}</button>)}</div>}
+        {!media.length && drawn.length > 1 && <div className="strip">{[...drawn.filter(isMovie), ...drawn.filter((p) => !isMovie(p)).slice(-8)].map((p) => <button type="button" key={p} aria-label="Show this picture" aria-current={p === big} onClick={() => setPicture(p)}>{isMovie(p) ? <video src={p} muted playsInline /> : <img src={p} alt="" />}</button>)}</div>}
         {review?.beside && <button type="button" className="lnk" aria-pressed={comparing} onClick={() => setComparing(!comparing)}>{comparing ? 'Back to the film' : 'See old and new side by side'}</button>}
         {big && !beside && isMovie(big) && latest && ['done', 'question'].includes(v.state) && <button type="button" className="go s l" onClick={note}>Say something about this moment</button>}
         <p className="under">{beside ? 'The old one is on the left, the new one on the right. No sound.' : row ? `Version ${v.n}${row.seconds ? `, ${Math.round(row.seconds)} seconds` : ''}${row.width ? `, ${row.width} × ${row.height}` : ''}${r.stop_after === 'rough' ? ', a rough' : ''}` : running ? 'If it is going the wrong way, stop it early.' : ''}</p>
