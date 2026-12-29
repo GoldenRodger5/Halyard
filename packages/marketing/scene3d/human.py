@@ -15,6 +15,7 @@ import sys
 
 import soundfile as sf
 import torch
+from huggingface_hub import snapshot_download
 from qwen_tts import Qwen3TTSModel
 
 torch.set_num_threads(os.cpu_count() or 4)
@@ -23,7 +24,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def load(kind):
-    return Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-' + kind, device_map='cpu', dtype=torch.bfloat16, attn_implementation='sdpa')
+    name = 'Qwen/Qwen3-TTS-12Hz-1.7B-' + kind
+    try:
+        name = snapshot_download(name, local_files_only=True)  # by its folder, or it asks Hugging Face something every time and is refused (429)
+    except Exception:
+        pass  # not here yet: the first time it comes down by itself
+    return Qwen3TTSModel.from_pretrained(name, device_map='cpu', dtype=torch.bfloat16, attn_implementation='sdpa')
 
 
 class Human:

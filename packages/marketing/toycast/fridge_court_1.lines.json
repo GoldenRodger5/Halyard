@@ -44,7 +44,7 @@
  },
  {
   "who": "marcus",
-  "say": "So I'm not the one who finished it.",
+  "say": "So... I'm not the one who finished it.",
   "heat": 0.5,
   "wpm": 180,
   "gap": 0.35,
@@ -188,7 +188,8 @@
   "wpm": 185,
   "gap": 0.55,
   "db": 0,
-  "room": "fridge-hum"
+  "room": "fridge-hum",
+  "alone": true
  },
  {
   "who": "judge_fridge",
@@ -231,7 +232,8 @@
     "plus": -0.2,
     "db": -6
    }
-  ]
+  ],
+  "alone": false
  },
  {
   "who": "judge_fridge",
