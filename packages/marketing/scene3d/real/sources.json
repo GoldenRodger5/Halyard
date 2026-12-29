@@ -372,6 +372,20 @@
    "by": "j1987",
    "start": 0.1,
    "seconds": 0.6
+  },
+  "dragon-roar": {
+   "freesound": 185069,
+   "title": "dragonroar.wav",
+   "by": "juryduty",
+   "start": 7.52,
+   "seconds": 1.8
+  },
+  "lion-call": {
+   "freesound": 223978,
+   "title": "Lion lament",
+   "by": "roman_cgr",
+   "start": 4.1,
+   "seconds": 1.5
   }
  },
  "music": {

@@ -80,6 +80,9 @@ def find(rows, want):
 
 
 # ── what the site expects ─────────────────────────────────────────────────
+PAGE = ('Where it comes from', 'What makes it look great', 'Light', 'Backgrounds', 'Movement', 'Materials', 'What gives it away as badly made', 'With our tools')
+
+
 def card_faults(c, cat):
     out = [f'look card: {k} is missing or the wrong kind' for k, t in CARD.items() if k not in c or not isinstance(c[k], t)]
     if out:
@@ -97,6 +100,11 @@ def catalog_faults(cat):
     out, ids = [], [p['id'] for p in cat['platforms']]
     for c in cat['looks']:
         out += [f'{c.get("id")}: {x}' for x in card_faults(c, cat)]
+        page = HERE / 'looks' / f'{c.get("id")}.md'
+        if not page.exists():
+            out.append(f'{c.get("id")}: has no page in looks/')
+        else:
+            out += [f'{c["id"]}: its page says nothing about "{h}"' for h in PAGE if f'**{h}' not in page.read_text()]
     known = rules()
     for k in cat['kinds']:
         out += [f'kind {k["id"]}: no instructions called {i}' for i in k['instructions'] if i not in known]
@@ -364,6 +372,7 @@ def brief(d):
     want += [] if card and not r.get('look_words') and not r.get('new_look') else ['new-look']
     want += ['app'] if r.get('app') else []
     want += ['together'] if r.get('changes') or r.get('parent') or a else []
+    want += ['background'] if {'picture', 'stills'} & set(want) else []
     want += ['review'] if 'movement' in want else []
     want += ['caption', 'checks']
     if (tell := re.findall(r'(?im)^narrat.*$', '\n'.join(filter(None, (r['words'], r.get('changes')))))):
@@ -374,6 +383,8 @@ def brief(d):
     if films:
         print('LATER   ', f'job.py phone FILM pictures/phone.jpg --on {",".join(films)}')
     print('READ')
+    if 'background' in want:
+        print(f'  looks/{(lk["id"] if lk else "others") + ".md":19} ' + ('this look: where it comes from, light, backgrounds, movement, usual mistakes' if lk else 'styles not on the shelf. Then search the web for how the originals were made'))
     for i in dict.fromkeys(want):
         print(f'  instructions/{known[i][1].name:14} {known[i][0]}')
 
