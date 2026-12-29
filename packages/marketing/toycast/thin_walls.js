@@ -88,7 +88,7 @@ function pages(S) {
   k.pose({ hl: [-0.31, 1.0, 0.55], hr: [0.31, 1.02, 0.55], smile: 0.9, side: 0.6, shut: 0.36, cock: 1, brow: 0.2, roll: 0.12, yaw: 0.08 }); return { s, k };
 }
 
-function office(S, kind) {
+export function office(S, kind) {
   const old = kind === 'old', s = S.world({ back: old ? '#6d7a80' : '#e9c9a0', key: old ? '#eef6ff' : '#fff0d0', keyAt: [-2, 4, 4], keyPower: old ? 2.6 : 3.4, fill: old ? 0.42 : 0.5, rim: old ? '#b9d2e0' : '#ffb36b', rimPower: 1.6 });
   card(5, 3, old ? paper('#8b979b', '#869296', '#8b979b', () => 0) : paper('#f0cf9c', '#ecc890', '#f6ddb4', dot), 0, 1.5, -1.1, s); card(5, 3, boards(old ? '#5b6266' : '#b9784a', old ? '#565d61' : '#ad6e42'), 0, 0, 0.4, s).rotation.x = -Math.PI / 2;
   box(1.9, 0.06, 0.6, vinyl(old ? '#a8adb0' : '#d9a06a', 0.5), 0.2, 0.78, -0.02, s); for (const x of [-0.65, 1.05]) box(0.07, 0.76, 0.5, vinyl(old ? '#7d8488' : '#c08a58', 0.6), x, 0.38, -0.02, s);

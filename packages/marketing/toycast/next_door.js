@@ -1,5 +1,6 @@
 /** What every episode of Rant to a Plant shares, beside the rooms and people in thin_walls.js: wallpaper, signs, the notebook page, and the clock of a recording. */
-import { THREE, vinyl, mesh, box, card, group, clamp, mix, shape } from './stage.js';
+import { THREE, vinyl, mesh, box, card, group, clamp, mix, ease, shape, shake } from './stage.js';
+import { still } from './thin_walls.js';
 
 /** Wallpaper in metres, so every strip of wall between two doors matches the next. */
 export const spots = (a, b, c) => (x, w, h) => { const m = 900; for (let i = 0; i * 0.11 * m < w; i++) { x.fillStyle = i % 2 ? b : a; x.fillRect(i * 0.11 * m, 0, 0.11 * m + 1, h); } x.fillStyle = c; for (let i = 0; i < w / (0.22 * m); i++) for (let j = 0; j < h / (0.22 * m); j++) { x.beginPath(); x.arc((i + 0.5) * 0.22 * m, (j + (i % 2 ? 0.75 : 0.25)) * 0.22 * m, 15, 0, 7); x.fill(); } };
@@ -26,4 +27,33 @@ export function clock(L) {
   /** Somebody in the middle of a rant that the storyteller talks over. */
   const rant = (t) => clamp(0.42 + 0.45 * Math.sin(t * 21) * Math.sin(t * 7.3 + 1));
   return { at, end, lips, say, idle, rant };
+}
+
+/** Her flat and the wall, the way most scenes find them. F is flats(S), c is clock(L). */
+export function house(F, c) {
+  const [lampL, lampR] = F.s.children.filter((q) => q.isPointLight), sun = F.s.userData.k, sky = F.s.userData.d, was = [lampL.intensity, lampR.intensity, sun.intensity, sky.intensity];
+  /** Everything back in its place, both of them home. dark 0..1 puts her light out. */
+  const home = (t, { dark = 0, dol = false, spoon = false } = {}) => { F.her.root.visible = true; F.dol.root.visible = dol; F.spoon.visible = spoon; F.glass.visible = true; F.pot.visible = true; F.pot.position.y = 0.95; F.pot.userData.sway(t); F.pic.rotation.z = 0; F.her.root.position.set(-1.02, 0, 0.12); F.dol.root.position.set(0.80, 0, 0.18); lampL.intensity = was[0] * (1 - dark); sun.intensity = was[2] * mix(1, 0.10, dark); sky.intensity = was[3] * mix(1, 0.55, dark); lampR.intensity = was[1] * mix(1, 1.5, dark); };
+  /** The picture on the wall, closer and closer. `knock` is when somebody bangs on it. */
+  const wall = (S, q, t, { near = 0.8, dark = 0, knock = 1e9 } = {}) => { home(t, { dark }); F.her.root.visible = false; F.pic.rotation.z = shake(t - knock, 6, 5) * 0.16; S.shoot(F.s, [mix(-2.5, -2.5 + near, ease(q, 0, 2.2)), 1.62, -0.05], [0, 1.60, -0.36], 36); };
+  /** Dolores with a tumbler against the plaster, saying line i. */
+  const listen = (i, t, more = {}) => { F.dol.root.visible = true; F.dol.pose({ turn: -0.10, yaw: -0.10, roll: -0.20, hl: [-0.56, 1.42, 0.12], sl: 0, hr: [0.30, 0.66, 0.16], fl: 0.75, ...(i == null ? {} : c.say(i, t)), smile: 0.35, side: 0.4, shut: 0.45, brow: 0.5, lookX: -0.4, ...more }); still(F.glass, 0, 0, Math.PI / 2); };
+  /** From her neighbour out to both rooms. z 0 close on Dolores, 1 the whole house. */
+  const both = (S, z, far = 9.8) => S.shoot(F.s, [mix(0.45, 0.0, z), 1.62, mix(5.4, far, z)], [mix(0.56, -0.12, z), mix(1.40, 1.22, z), 0], 29);
+  return { home, wall, listen, both };
+}
+
+/** A telephone in a hand, its screen toward whoever holds it. `lit` is the screen's colour. */
+export function phone(parent, lit = '#cfe6ff', color = '#2b2740') { const g = group(0, 0.10, 0.05, parent); box(0.17, 0.32, 0.022, vinyl(color, 0.35), 0, 0, 0, g, 0.02); const p = card(0.15, 0.29, (x, w, h) => { x.fillStyle = lit; x.fillRect(0, 0, w, h); }, 0, 0, -0.0125, g, { glow: 1 }); p.rotation.y = Math.PI; box(0.05, 0.05, 0.008, vinyl('#4a4566', 0.4), -0.045, 0.115, 0.012, g, 0.01); return g; }
+
+/** One big phone with a conversation on it. rows: { me, note: '11:02', text, small } from the top down; states lists how many rows each picture has and the line under the name. */
+export function chat(S, name, rows, states, back = ['#5f7f7a', '#587772', '#7d9b92']) {
+  const s = S.world({ back: '#2a2140', key: '#ffe6c0', keyAt: [-1.5, 3, 3.5], keyPower: 2.2, fill: 0.4, rimPower: 0.8 }); card(4, 5, spots(...back), 0, 1, -0.5, s); const b = group(0, 1, 0, s); b.rotation.set(-0.08, 0, 0.03); box(1.30, 2.44, 0.09, vinyl('#2b2740', 0.35), 0, 0, -0.06, b, 0.10);
+  const draw = (n, under, part) => (x, w, h) => {
+    x.fillStyle = '#f6efe2'; x.fillRect(0, 0, w, h); x.fillStyle = '#3f8f68'; x.fillRect(0, 0, w, h * 0.155); x.fillStyle = '#fff6e6'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.font = `${h * 0.050}px Cap`; x.fillText(name, w * 0.07, h * 0.078, w * 0.86); x.font = `${h * 0.032}px Cap`; x.fillStyle = under.startsWith('!') ? '#ffe27a' : '#d3ead9'; x.fillText(under.replace('!', ''), w * 0.07, h * 0.127, w * 0.86);
+    rows.slice(0, n).forEach((r, i) => { const W = w * 0.80, H = h * 0.135, X = r.me ? w * 0.16 : w * 0.04, Y = h * (0.19 + i * 0.165); x.fillStyle = r.me ? '#bfe6c9' : '#ffffff'; x.beginPath(); x.roundRect(X, Y, W, H, 34); x.fill(); x.fillStyle = '#2f2a55';
+      if (r.note) { x.beginPath(); x.moveTo(X + W * 0.06, Y + H * 0.28); x.lineTo(X + W * 0.06, Y + H * 0.72); x.lineTo(X + W * 0.14, Y + H * 0.5); x.fill(); for (let j = 0; j < 22; j++) { const q = H * (0.14 + 0.42 * Math.abs(Math.sin(j * 1.9 + i * 2) * Math.sin(j * 0.6 + 1))); x.fillStyle = j / 22 < part && i === 0 ? '#d8443a' : '#8d88ab'; x.fillRect(X + W * (0.18 + j * 0.0225), Y + H * 0.5 - q / 2, W * 0.013, q); } x.fillStyle = '#2f2a55'; x.font = `${H * 0.29}px Cap`; x.textAlign = 'right'; x.fillText(r.note, X + W * 0.96, Y + H * 0.61); x.textAlign = 'left'; }
+      else { x.font = `${H * (r.size ?? 0.36)}px Cap`; x.fillText(r.text, X + W * 0.06, Y + H * 0.62, W * 0.88); } });
+  };
+  const looks = states.map(([n, under, part = 0]) => card(1.16, 2.28, draw(n, under, part), 0, 0, 0, b, { px: 900, glow: 0.35 })); const show = (k) => looks.forEach((q, i) => { q.visible = i === k; }); show(0); return { s, b, show };
 }
