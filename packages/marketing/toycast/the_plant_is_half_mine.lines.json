@@ -1,0 +1,18 @@
+[
+ {"who": "narr_toycast", "say": "So my ex is at my door, and he wants the plant.", "heat": 0.6, "wpm": 190, "gap": 0.05, "db": 0},
+ {"who": "narr_toycast", "say": "And he goes, well, technically, I bought it.", "heat": 0.55, "wpm": 180, "gap": 0.3, "db": 0, "show": "And he goes, “Well, technically, I bought it.”"},
+ {"who": "narr_toycast", "say": "Kevin. You bought it at a gas station. On my birthday. At nine at night.", "heat": 0.65, "wpm": 170, "gap": 0.4, "db": 0},
+ {"who": "narr_toycast", "say": "And he goes, so it's half mine.", "heat": 0.55, "wpm": 175, "gap": 0.35, "db": 0, "show": "And he goes, “So it's half mine.”"},
+ {"who": "narr_toycast", "say": "I've told this plant everything. This plant knows what I said about his mother.", "heat": 0.6, "wpm": 185, "gap": 0.45, "db": 0},
+ {"who": "narr_toycast", "say": "And I'm about to just give it to him. Because that's what I always do.", "heat": 0.45, "wpm": 155, "gap": 0.5, "db": -1},
+ {"who": "narr_toycast", "say": "And then the next door opens.", "heat": 0.55, "wpm": 165, "gap": 0.8, "db": 0, "fx": [{"name": "lid-shut", "plus": -0.35, "db": -8}]},
+ {"who": "narr_toycast", "say": "It's Dolores. She is eighty-four, the walls are thin, and she takes notes.", "heat": 0.6, "wpm": 185, "gap": 0.35, "db": 0},
+ {"who": "narr_toycast", "say": "And she finds the page, and she goes,", "heat": 0.5, "wpm": 170, "gap": 0.3, "db": 0, "fx": [{"name": "bag-rustle", "plus": 0.1, "db": -16}]},
+ {"who": "dolores", "say": "March ninth. She cried until two in the morning. The plant was there. Where were you?", "heat": 0.55, "wpm": 145, "gap": 0.4, "db": 0, "show": "“March ninth. She cried until two in the morning. The plant was there. Where were you?”"},
+ {"who": "narr_toycast", "say": "And Kevin goes, I'm sorry, who are you?", "heat": 0.55, "wpm": 175, "gap": 1.7, "db": 0, "show": "And Kevin goes, “I'm sorry, who are you?”"},
+ {"who": "dolores", "say": "Me? I'm the wall.", "heat": 0.5, "wpm": 120, "gap": 0.5, "db": 0, "show": "“Me? I'm the wall.”"},
+ {"who": "narr_toycast", "say": "He took the stairs. The elevator was right there.", "heat": 0.6, "wpm": 175, "gap": 1.1, "db": 0, "fx": [{"name": "ding", "word": 6, "plus": 0.75, "db": -10}]},
+ {"who": "narr_toycast", "say": "So I put the plant back, and I tell it, thank you.", "heat": 0.5, "wpm": 170, "gap": 1.0, "db": 0, "room": "fridge-hum", "show": "So I put the plant back, and I tell it, “Thank you.”"},
+ {"who": "narr_toycast", "say": "And the wall goes,", "heat": 0.5, "wpm": 165, "gap": 0.45, "db": 0, "room": "fridge-hum"},
+ {"who": "dolores", "say": "You're welcome, baby.", "heat": 0.5, "wpm": 130, "gap": 0.45, "db": -1, "show": "“You're welcome, baby.”", "through": "wall", "room": "fridge-hum"}
+]
