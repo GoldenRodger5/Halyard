@@ -14867,3 +14867,15 @@ A drawn look is now a file that stands on `cartoon.js` and changes only what mak
 The conversation that hands the job over still costs something: inside the project it loads 115,000 tokens, about 90 cents on Opus. So a film from the website lands near $2.90, and half needs a start outside the project.
 
 Rejected: a cheaper model for the film, fewer looks at the pictures, and a one-hour cache in the agent, which costs as much as the one lapse it would prevent.
+
+## §673 — The 3D style on one page, voices in batches, and only changed pictures drawn again
+
+Isaac's target of Dec 29 is about $1 and 15 minutes for a 3D film, with nothing lost. Measured on "Stuck in the elevator", a real episode of 48 seconds: writing and judging stills 10 minutes, voices 16, drawing about 18, the finishing pass 10, and 14 minutes nobody worked because a browser ran out of memory and the run stopped.
+
+**Money.** `toycast/CARD.md`, `easy.js` (rooms, furniture, moods, cameras by name) and `make.py` replace reading the tools' source and writing 22 KB of set-up by hand. The first stage of the elevator came to about $1.23, the second to about $0.70 (input measured, output estimated).
+
+**Voices.** `perform.py` spoke three takes of a line one after the other. Most of that time goes into fetching the network from memory, so the takes now run side by side, and on processors with AMX the two large networks run in half precision. Three takes of the same line: 48 seconds before, 21 after, same seeds, same model, same choice of the best. The noise is not sample for sample the same, so a line recorded again is a new take.
+
+**Drawing.** A small rough version of every picture is hashed, and a picture whose hash is known is copied instead of drawn. It finds changes by itself, also when a new line pushes the rest along. Browsers draw 120 pictures and are replaced, because four of them over a whole film ran out of 16 GB.
+
+Looked at and left: fewer triangles in small round things (no gain, the time is in the pixels and shadows), fewer light samples and lower resolution (both show), no shadows for some samples (shows).

@@ -1,6 +1,6 @@
 # Toy cast
 
-People, boxes and food that act, drawn with three.js. About a second and a half a picture on four plain cores with four processes side by side, so a minute of film is ready in forty minutes instead of a night. Every picture depends on the time alone.
+People, boxes and food that act, drawn with three.js. About a picture a second on four plain cores, so a minute of film is drawn in twenty odd minutes. `make.py` draws in short runs side by side, so a machine that runs out of memory loses one run and not the film, and it draws only the pictures that a change touched. Every picture depends on the time alone.
 
 | File | What it is |
 |---|---|
@@ -61,3 +61,5 @@ Learned by looking:
 - White specks on an edge come from gloss at a grazing angle. Only the soft part of skin wraps round the edge, and samples are squeezed before they are added.
 - A mechanical blink every 2.8 seconds and a sine wave for a head are seen at once as a machine. Both are gone.
 - Darts across a cut are fine; a pose that starts in the middle of a move is better than one that starts still.
+
+**Start with `CARD.md`.** `easy.js` holds ready rooms, moods and a camera, `make.py` does voices, pictures, sound and checks in one command. This page is for what they do not cover.
