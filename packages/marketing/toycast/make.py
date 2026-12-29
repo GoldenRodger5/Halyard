@@ -183,12 +183,33 @@ def film(o, lines):
     mp4 = os.path.join(o.out, o.name + '.mp4')
     log(o, 'mux', ['ffmpeg', '-y', '-v', 'error', '-framerate', str(FPS), '-i', d + '/%05d.jpg', '-i', os.path.join(o.out, 'mix.wav'), '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', mp4])
     print(f'{mp4}  {T["T"]:.1f} s, drawn in {(time.time() - t0) / 60:.0f} min')
+    checked(o, lines, T, d, mp4)
+
+
+def checked(o, lines, T, d, mp4):
     found = log(o, 'look', [PLAY, 'look_over.py', mp4]).strip().splitlines()
     print('look_over: ' + ('; '.join(' '.join(v.split()) for v in found[:-1][:8]) or 'nothing found'))
     loud = subprocess.run(['ffmpeg', '-hide_banner', '-i', mp4, '-af', 'loudnorm=I=-14:TP=-1.5:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
     loud = json.loads(loud[loud.rindex('{'):loud.rindex('}') + 1])
     print(f'loudness {float(loud["input_i"]):.1f} LUFS (aim -14), peak {float(loud["input_tp"]):.1f} dB')
     packet(o, lines, T, d)
+
+
+def back(o, lines):
+    """A film drawn on the Mac (on_mac.sh) comes back without sound. Here it gets it, and the usual checks."""
+    T, d = timing(o, lines), os.path.join(o.out, 'frames')
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    if os.path.exists(os.path.join(o.out, 'prints.json')):
+        os.remove(os.path.join(o.out, 'prints.json'))  # these pictures came through a video, a later change is drawn whole
+    log(o, 'frames', ['ffmpeg', '-y', '-v', 'error', '-i', o.back, '-start_number', '0', '-q:v', '2', d + '/%05d.jpg'])
+    n = len(glob.glob(d + '/*.jpg'))
+    if abs(n - T['T'] * FPS) > 1.5:
+        sys.exit(f'{o.back} has {n} pictures, the voices need {T["T"] * FPS:.0f}: it was drawn for other voices. --send again')
+    mp4 = os.path.join(o.out, o.name + '.mp4')
+    log(o, 'mux', ['ffmpeg', '-y', '-v', 'error', '-i', o.back, '-i', os.path.join(o.out, 'mix.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', mp4])
+    print(f'{mp4}  {T["T"]:.1f} s')
+    checked(o, lines, T, d, mp4)
 
 
 def packet(o, lines, T, d):
@@ -216,6 +237,8 @@ def main():
     a.add_argument('--all', action='store_true')
     a.add_argument('--redo', help='12.0-14.5: draw only these seconds again')
     a.add_argument('--keep', action='store_true', help='go on where drawing stopped')
+    a.add_argument('--send', action='store_true', help='write NAME.timing.json, which on_mac.sh draws from')
+    a.add_argument('--back', help='the silent film that came back from the Mac')
     a.add_argument('--takes', type=int, default=3)
     o = a.parse_args()
     o.out = os.path.abspath(o.out)
@@ -230,6 +253,15 @@ def main():
             if not subprocess.run(['pgrep', '-f', f'make.py {o.name} .*--voices'], capture_output=True).stdout:
                 voices(o, lines)
             time.sleep(5)
+    if o.send:
+        if not ready(o):
+            sys.exit('no voices yet: --voices first')
+        timing(o, lines)
+        shutil.copy(os.path.join(o.out, 'T.json'), os.path.join(HERE, o.name + '.timing.json'))
+        print(f'{o.name}.timing.json written. Commit and push it with the film, then docs/DRAW_ON_THE_MAC.md')
+    if o.back:
+        o.back = os.path.abspath(o.back)
+        back(o, lines)
     if o.film or o.all or o.redo:
         film(o, lines)
 

@@ -1,7 +1,7 @@
 /** Rant to a Plant, episode 7: stuck in the elevator. */
-import { THREE, film, room, HER, DOL, KEV, FAIR, bob, door, lampOn, frame, table, mug, plant, hold, carry, handset, cake, cone, banner, dial as clock, go, box, ball, rod, lathe, card, sign, group, vinyl, mix, ease } from './easy.js';
+import { THREE, film, room, HER, DOL, KEV, FAIR, bob, curls, soupPot, door, lampOn, frame, table, mug, plant, hold, carry, handset, cake, cone, banner, dial as clock, go, box, ball, rod, lathe, card, sign, group, vinyl, mix, ease } from './easy.js';
 
-const NEW = { ...FAIR, top: '#f2c14b', trousers: '#5a6fa8' };
+const JES = { ...FAIR, hair: curls('#2c1b1e'), brow: '#2c1b1e', skin: '#e2a883', lid: '#c98468', iris: '#5b3a22', top: '#f3e4c8', trousers: '#5a6fa8' };
 const brass = () => vinyl('#d9a441', 0.28, { metalness: 0.55 }), RED = '#d8332f';
 const BOX = { at: [0, 0.50, 0.42] };          // the pot, in both her arms
 function redBox(p, x, y, z, word = 'ELEVATOR\nEMERGENCY') { const g = group(x, y, z, p); box(0.42, 0.52, 0.12, vinyl(RED, 0.3), 0, 0, 0, g, 0.03); frame(g, 0, 0.12, 0.05, { w: 0.32, h: 0.17, art: word, color: '#f4e3c4' }); for (let i = 0; i < 9; i++) ball(0.02, vinyl('#fff1dc', 0.4), (i % 3 - 1) * 0.08, -0.05 - 0.07 * (i / 3 | 0), 0.065, g); return g; }
@@ -10,7 +10,7 @@ const keep = (R) => { const b = R.bulb.intensity; R.reset.push(() => { R.bulb.in
 
 /** Inside the elevator. Its own lamp, a brass rail, walnut and wine red. The speaker is on the right wall. */
 function lift(S) {
-  const R = room(S, { hour: 'evening', wide: 3.3, tall: 3.3, back: -0.95, wall: ['stripes', '#8d4038', '#833a34'], floor: ['checks', '#e8d3ae', '#7c5a4c'], cast: { her: HER, kev: KEV, nu: NEW } });
+  const R = room(S, { hour: 'evening', wide: 3.3, tall: 3.3, back: -0.95, wall: ['stripes', '#8d4038', '#833a34'], floor: ['checks', '#e8d3ae', '#7c5a4c'], cast: { her: HER, kev: KEV, nu: JES } });
   rod(0.028, 0.028, 3.1, brass(), 0, 0.98, -0.84, R.s).rotation.z = Math.PI / 2; for (const x of [-1.2, 0, 1.2]) rod(0.018, 0.018, 0.12, brass(), x, 0.98, -0.89, R.s).rotation.x = Math.PI / 2;
   box(3.3, 0.06, 0.04, brass(), 0, 2.62, -0.92, R.s); box(3.3, 0.06, 0.04, brass(), 0, 0.72, -0.92, R.s);
   const quiet = (m) => { m.castShadow = false; return m; };                                      // walls, ceiling and its lamp reach past the lens: a closed box
@@ -20,7 +20,7 @@ function lift(S) {
   for (let i = 0; i < 6; i++) { const x = i % 2 ? 0.14 : -0.14, y = -0.12 - (i / 2 | 0) * 0.13; rod(0.05, 0.05, 0.03, vinyl('#fff3dc', 0.35), x, y, 0.03, w).rotation.x = Math.PI / 2; card(0.055, 0.055, (c, a, b) => { c.fillStyle = '#fff3dc'; c.fillRect(0, 0, a, b); c.fillStyle = '#5b2a2a'; c.font = `${b * 0.95}px Cap`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(6 - i), a / 2, b * 0.55); }, x, y, 0.047, w); }
   const sp = group(0, 0.27, 0.03, w); box(0.44, 0.4, 0.03, vinyl('#4a2a2c', 0.4), 0, 0, 0, sp, 0.03); for (let i = 0; i < 25; i++) ball(0.017, vinyl('#1c0f12', 0.6), (i % 5 - 2) * 0.062, 0.03 + ((i / 5 | 0) - 2) * 0.055, 0.016, sp); frame(w, 0, 0.525, 0.02, { w: 0.42, h: 0.075, art: 'EMERGENCY', color: '#f4e3c4', ink: RED });
   R.led = ball(0.026, new THREE.MeshBasicMaterial({ color: '#5a1512' }), 0.16, -0.15, 0.03, sp); R.glow = new THREE.PointLight('#ff4a30', 0, 1.6, 1.6); R.glow.position.set(1.35, 1.7, 0.1); R.s.add(R.glow);
-  keep(R); R.reset.push(() => { R.led.material.color.set('#5a1512'); R.glow.intensity = 0; R.dark(1); }); carry(R, 'her');
+  keep(R); R.reset.push(() => { R.led.material.color.set('#5a1512'); R.glow.intensity = 0; R.dark(1); }); carry(R, 'her', soupPot());
   const all = [], discs = []; R.s.traverse((o) => { if (o.isLight && o !== R.glow && o !== R.bulb) all.push([o, o.intensity]); if (o.isMesh && o.material.isMeshBasicMaterial && o.material.color.getHexString() === 'ffe9bd') discs.push([o, o.material.color.clone()]); });
   R.dark = (k) => { for (const [o, b] of all) o.intensity = b * k; for (const [o, c] of discs) o.material.color.copy(c).multiplyScalar(k); }; return R;
 }
@@ -51,26 +51,26 @@ function then(S) {
 function birthday(S) {
   const R = room(S, { hour: 'night', wall: ['spots', '#6c5a8c', '#645383', '#a08fc0'], floor: ['boards', '#5a3d44', '#50363d'], cast: { her: { ...HER, top: '#e58aa0' }, kev: KEV } });
   banner(R.s, 2.42, -1.0); R.nine = frame(R, -1.0, 1.9, -1.07, { w: 0.42, h: 0.42, art: clock(9, 0), color: '#e2574c' }); R.eleven = frame(R, -1.0, 1.9, -1.07, { w: 0.42, h: 0.42, art: clock(9, 11), color: '#e2574c' }); keep(R);
-  const tag = (p) => { const k = group(0.0, 0.13, 0.165, p); card(0.17, 0.10, (c, a, h) => { c.fillStyle = '#ffe14d'; c.fillRect(0, 0, a, h); c.fillStyle = '#c2272d'; c.font = `${h * 0.7}px Cap`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('$4.99', a / 2, h * 0.55); }, 0, 0, 0, k).rotation.set(-0.16, 0, 0.08); return p; };
+  const tag = (p) => { const k = group(0.0, 0.13, 0.165, p); card(0.17, 0.10, (c, a, h) => { c.fillStyle = '#ffe14d'; c.fillRect(0, 0, a, h); c.fillStyle = '#c2272d'; c.font = `${h * 0.7}px Cap`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('$6.99', a / 2, h * 0.55); }, 0, 0, 0, k).rotation.set(-0.16, 0, 0.08); return p; };
   const t = table(R, 0, 0.45, { w: 1.9, d: 0.6, h: 0.72 }); cake(t, 0.16, 0.76, 0.06, false, true); R.left = tag(plant({ saucer: false })); R.left.position.set(-0.5, 0.76, 0.05); t.add(R.left); for (const x of [0.55, 0.78]) { const m = mug('#f0b53f'); m.position.set(x, 0.76, 0.05); t.add(m); }
   box(1.16, 2.26, 0.03, vinyl('#f2c98c', 0.8), 1.55, 1.14, -1.0, R.s, 0.005); R.d = door(R, 1.55, -0.95, { color: '#3f7f9a', panel: '#4a8dab' }); carry(R, 'kev', tag(plant({ saucer: false }))); R.reset.push((q) => R.left.userData.sway(q));
   R.late = (k) => { R.nine.visible = !k; R.eleven.visible = R.left.visible = !!k; (R.d.userData.hinge ?? R.d.children[R.d.children.length - 1]).rotation.y = k ? 0 : -2.5; }; return R;
 }
 /** The hall outside: doors that open, and the other way down. */
 function hall(S) {
-  const R = room(S, { hour: 'day', wide: 6.4, back: -2.35, wall: ['stripes', '#8d4038', '#833a34'], floor: ['checks', '#ead9b8', '#b7a58c'], cast: { her: HER, kev: KEV, nu: NEW } }), W = vinyl('#7fa79a', 0.7), s = R.s;
+  const R = room(S, { hour: 'day', wide: 6.4, back: -2.35, wall: ['stripes', '#8d4038', '#833a34'], floor: ['checks', '#ead9b8', '#b7a58c'], cast: { her: HER, kev: KEV, nu: JES } }), W = vinyl('#7fa79a', 0.7), s = R.s;
   box(1.9, 4.4, 0.14, W, -2.3, 2.2, -0.95, s, 0.01); box(1.9, 4.4, 0.14, W, 2.3, 2.2, -0.95, s, 0.01); box(2.7, 1.96, 0.14, W, 0, 3.42, -0.95, s, 0.01);
   for (const k of [-1, 1]) { box(0.1, 2.5, 0.2, brass(), k * 1.36, 1.25, -0.92, s); box(0.05, 2.5, 1.3, vinyl('#8d4038', 0.5), k * 1.42, 1.25, -1.7, s); } box(2.82, 0.1, 0.2, brass(), 0, 2.47, -0.92, s); box(2.8, 0.05, 1.4, vinyl('#f1dcb4', 0.5), 0, 2.6, -1.7, s);
   frame(s, 0, 2.72, -0.86, { w: 0.42, h: 0.24, art: '4', color: '#d9a441' });
   R.l = box(1.34, 2.44, 0.05, vinyl('#cfd6d4', 0.25, { metalness: 0.5 }), 0, 1.22, -1.0, s, 0.01); R.r = box(1.34, 2.44, 0.05, vinyl('#cfd6d4', 0.25, { metalness: 0.5 }), 0, 1.22, -1.0, s, 0.01);
   const lamp = new THREE.PointLight('#ffd9a0', 3.2, 4, 1.6); lamp.position.set(0, 2.3, -1.2); s.add(lamp);
   door(s, 2.18, -0.86, { color: '#c9803f', panel: '#d68e4c' }); frame(s, 2.18, 1.72, -0.76, { w: 0.62, h: 0.2, art: 'STAIRS', color: '#fff3dc', ink: '#2f6f5f' });
-  keep(R); R.open = (k) => { R.l.position.x = -0.675 - 1.3 * k; R.r.position.x = 0.675 + 1.3 * k; }; R.reset.push(() => R.open(1)); carry(R, 'her'); return R;
+  keep(R); R.open = (k) => { R.l.position.x = -0.675 - 1.3 * k; R.r.position.x = 0.675 + 1.3 * k; }; R.reset.push(() => R.open(1)); carry(R, 'her', soupPot()); return R;
 }
 /** Last picture: the birthday, done properly, at Dolores's. */
 function party(S) {
-  const R = room(S, { hour: 'night', wall: ['spots', '#4f7d86', '#48747d', '#8fb7b4'], floor: ['boards', '#6b4538', '#5f3d32'], cast: { dol: DOL, her: HER, nu: NEW } });
-  banner(R.s, 2.42, -1.0); redBox(R.s, 0.6, 2.95, -1.02).scale.setScalar(1.2); carpet(R, '#5c3a30'); keep(R); const t = table(R, 0, 0.5, { w: 2.1, d: 0.6, h: 0.72 }); R.cake = cake(t, 0.12, 0.76, 0.08, true, false); const p = plant(); p.scale.setScalar(0.62); p.position.set(-0.36, 0.76, 0.1); t.add(p); cone(p, 0.02, 0.93, 0.04, 1.5, '#e2574c'); const m = mug('#e9b949'); m.position.set(0.5, 0.76, 0.1); t.add(m);
+  const R = room(S, { hour: 'night', wall: ['spots', '#4f7d86', '#48747d', '#8fb7b4'], floor: ['boards', '#6b4538', '#5f3d32'], cast: { dol: DOL, her: HER, nu: JES } });
+  banner(R.s, 2.42, -1.0); redBox(R.s, 0.6, 2.95, -1.02).scale.setScalar(1.2); carpet(R, '#5c3a30'); keep(R); const t = table(R, 0, 0.5, { w: 2.1, d: 0.6, h: 0.72 }); R.cake = cake(t, 0.12, 0.76, 0.08, true, false); const p = soupPot(); p.scale.setScalar(0.62); p.position.set(-0.36, 0.76, 0.1); t.add(p); cone(p, 0.02, 0.93, 0.04, 1.5, '#e2574c'); const m = mug('#e9b949'); m.position.set(0.5, 0.76, 0.1); t.add(m);
   R.reset.push((q) => { p.userData.sway(q); R.cake.userData.fire.forEach((f, i) => f.scale.set(0.8, 1.6 + 0.3 * Math.sin(q * 17 + i * 2), 0.8)); }); return R;
 }
 

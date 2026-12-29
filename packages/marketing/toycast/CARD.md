@@ -13,6 +13,8 @@ setsid nohup $P make.py NAME OUT --all > OUT/film.txt 2>&1 &          waits for 
 $P make.py NAME OUT --voices --film       after any change to the lines or the film: only what changed is recorded and drawn
 ```
 
+Whole films are drawn on Isaac's Mac, about ten times faster: `make.py NAME OUT --send`, then `docs/DRAW_ON_THE_MAC.md`, then `--back FILE`. The caller does the Mac part if you have no tool for it.
+
 Shots hang on words (`at(3, 4)`), so pictures judged on made-up times still fit when the voices arrive. Drawing takes about 20 min for a minute of film.
 
 ## Words
@@ -25,14 +27,14 @@ Shots hang on words (`at(3, 4)`), so pictures judged on made-up times still fit 
 
 `room(S, { hour, wall, floor, wide: 6, tall: 4.4, back: -1.1, sides, cast, light })`. hour: `night`, `evening`, `day`, `grey` (an office), `neon`. wall and floor: `['spots', a, b, c]`, `['stripes', a, b]`, `['tiles', a, b]`, `['checks', a, b]`, `['boards', a, b]`, `['plain', a]`. sides: true closes a narrow place (an elevator: wide 2.2). Give each place its own hour and colours. `R.s` is the scene, `R.her` a person, `R.bulb` the lamp (`R.bulb.intensity`).
 
-Furniture `(R, x, z, {...})`: `table {w,d,h,color}`, `counter {w,h,color,top}`, `sofa {w,color}`, `chair {color,seat}`, `bed {w,color}`, `door {color,panel,name}` (turn it: `rotation.y = -1.8 * k`), `lampOn {h,power}`. On a wall `(R, x, y, z, {...})`: `pane {w,h,view}` (a window), `frame {w,h,art}` (words, `\n` for lines, or `(ctx, w, h) => {}`). `plant()` is the pot (`p.userData.sway(t)` in a shot). In a hand: `hold(R, 'her', 'r', phone())`, also `mug`, `book(color, title)`, `bag`, `handset`, or a group of your own with `{ way, r, up }` (easy.js); the hand shuts round it. `carry(R, 'her')` puts the pot in both arms, `{ at: [0, 0.50, 0.42] }` in the pose moves it. `cake(t, x, y, z)`, `cone` (a party hat), `banner(R, y, z, 'TEXT')`, `dial(h, m)` (a clock face for a frame).
+Furniture `(R, x, z, {...})`: `table {w,d,h,color}`, `counter {w,h,color,top}`, `sofa {w,color}`, `chair {color,seat}`, `bed {w,color}`, `door {color,panel,name}` (turn it: `rotation.y = -1.8 * k`), `lampOn {h,power}`. On a wall `(R, x, y, z, {...})`: `pane {w,h,view}` (a window), `frame {w,h,art}` (words, `\n` for lines, or `(ctx, w, h) => {}`). `plant()` is the pot (`p.userData.sway(t)` in a shot). In a hand: `hold(R, 'her', 'r', phone())`, also `mug`, `book(color, title)`, `bag`, `handset`, or a group of your own with `{ way, r, up }` (easy.js); the hand shuts round it. `carry(R, 'her', soupPot())` puts her plant in both arms (red soup pot since Dec 30; `plant()` is the old clay one), `{ at: [0, 0.50, 0.42] }` in the pose moves it. `cake(t, x, y, z)`, `cone` (a party hat), `banner(R, y, z, 'TEXT')`, `dial(h, m)` (a clock face for a frame).
 Your own things: `box(w,h,d,mat,x,y,z,parent,round)`, `ball(r,mat,x,y,z,parent,sx,sy,sz)`, `rod(r1,r2,h,mat,x,y,z,parent)`, `pill(r,l,mat,...)`, `lathe([[r,h]...],mat,...)`, `card(w,h,(ctx,w,h)=>{},x,y,z,parent,{glow:1})`, `sign(bg,ink,'TEXT')` for a card, `group(x,y,z,parent)`, `vinyl(color, rough, {metalness})`. A lamp: `new THREE.PointLight(color, power, reach, 1.6)`.
 Pictures that fill the screen: `page(S, [[text, color, size]...])` a notebook, `chat(S, 'Mom', [['text', 'me']...])` a phone; `R.N.show(k)` leaves the first k rows, camera `(S, R, q) => S.shoot(R.s, [0, 1, mix(4.6, 4.2, ease(q, 0, 2.4))], [0, 0.78, 0], 30)`.
 Rant to a Plant: `home` (`her` near x -1, `dol` near x 0.8, `R.pot`, `R.pic`), cameras `onWall(knock)` and `bothFlats`, `AT_WALL` with `glassed(R)`.
 
 ## People
 
-`HER`, `DOL`, `KEV`, `MAN`, `OLDER`, `FRIEND`, `FAIR`: spread one and change `skin hair top trousers shoes brow iris lid lip blush glasses freckles lashes earring age browThick`, and `wear: (body) => {}` for a tie or an apron. Hair: `messyBun(c)`, `rollers(c, plastic)`, `shortHair(c, quiff)`, `bob(c)`. A person is 2.1 m to the top of the hair, eyes at 1.67, chin at 1.1, hands reach 0.5 m. Two people stand 1.2 to 1.4 apart.
+`HER`, `DOL`, `KEV`, `MAN`, `OLDER`, `FRIEND`, `FAIR`: spread one and change `skin hair top trousers shoes brow iris lid lip blush glasses freckles lashes earring age browThick`, and `wear: (body) => {}` for a tie or an apron. Hair: `messyBun(c)`, `rollers(c, plastic)`, `shortHair(c, quiff)`, `bob(c)`, `curls(c)`. A person is 2.1 m to the top of the hair, eyes at 1.67, chin at 1.1, hands reach 0.5 m. Two people stand 1.2 to 1.4 apart.
 
 ## Shots
 
