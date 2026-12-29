@@ -19,6 +19,7 @@ await page.addScriptTag({ path: path.join(here, 'rig.js') });
 await page.addScriptTag({ path: path.join(here, `${look}.js`) });
 if (readFileSync(path.join(here, `${scene}.js`), 'utf8').includes('props.js')) await page.addScriptTag({ path: path.join(here, 'props.js') });
 if (readFileSync(path.join(here, `${scene}.js`), 'utf8').includes('xmas.js')) await page.addScriptTag({ path: path.join(here, 'xmas.js') }); // the three Christmas films share a cast
+if (readFileSync(path.join(here, `${scene}.js`), 'utf8').includes('week.js')) await page.addScriptTag({ path: path.join(here, 'week.js') }); // days 23 to 29 share a new cast
 await page.addScriptTag({ path: path.join(here, `${scene}.js`) });
 await page.evaluate(async () => { await Promise.all(['Lilita', 'Caveat'].map((f) => document.fonts.load(`40px ${f}`))); await window.LOOK.load?.(); });
 const [part, parts] = (process.env.PART || '0/1').split('/').map(Number);

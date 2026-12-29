@@ -13,7 +13,8 @@ page.on('pageerror', (e) => { console.error(e.message); process.exitCode = 1; })
 await page.goto(pathToFileURL(path.join(films, 'flat/pip/film.html')).href);
 const lines = JSON.parse(readFileSync(path.join(films, `scene3d/toon_${scene}.lines.json`), 'utf8')).map((n, i) => ({ at: i * 2, who: n.who, m: Array(30).fill(0) }));
 await page.evaluate((T) => { window.T = T; }, { lines, caps: [], notes: [], end: lines.length * 2 + 2, shots: {}, old: [0], new: [0] });
-for (const f of ['rig', 'cartoon', 'props', 'xmas', scene]) await page.addScriptTag({ path: path.join(films, `flat/pip/${f}.js`) });
+const shared = readFileSync(path.join(films, `flat/pip/${scene}.js`), 'utf8').includes('week.js') ? ['week'] : [];
+for (const f of ['rig', 'cartoon', 'props', 'xmas', ...shared, scene]) await page.addScriptTag({ path: path.join(films, `flat/pip/${f}.js`) });
 await page.evaluate(() => Promise.all(['Lilita', 'Caveat'].map((f) => document.fonts.load(`40px ${f}`))));
 /* global G, actor, cook, count */
 const url = await page.evaluate((who) => {

@@ -1,0 +1,210 @@
+[
+ {
+  "who": "bruno",
+  "say": "You can't go out! You're past your date!",
+  "heat": 1.0,
+  "wpm": 195,
+  "db": 3.0,
+  "gap": 0.0
+ },
+ {
+  "who": "milk",
+  "say": "I know. I got another one.",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 0.0,
+  "gap": 0.4
+ },
+ {
+  "who": "coffee",
+  "say": "Evening, Milk.",
+  "heat": 0.5,
+  "wpm": 125,
+  "db": 0.0,
+  "gap": 0.6
+ },
+ {
+  "who": "pip",
+  "say": "I'm not here. I'm just the waiter.",
+  "heat": 0.55,
+  "wpm": 165,
+  "db": -1.0,
+  "gap": 0.4
+ },
+ {
+  "who": "milk",
+  "say": "Last time, you came in too hot.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": 0.0,
+  "gap": 0.6
+ },
+ {
+  "who": "coffee",
+  "say": "I know. I was a lot.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -1.0,
+  "gap": 0.45
+ },
+ {
+  "who": "milk",
+  "say": "I fell apart in front of everybody.",
+  "heat": 0.45,
+  "wpm": 125,
+  "db": -1.0,
+  "gap": 0.45
+ },
+ {
+  "who": "coffee",
+  "say": "I thought it was me.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -1.0,
+  "gap": 0.6
+ },
+ {
+  "who": "milk",
+  "say": "It was you.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": 0.0,
+  "gap": 0.4
+ },
+ {
+  "who": "pip",
+  "say": "It was both of you!",
+  "heat": 0.9,
+  "wpm": 185,
+  "db": 3.0,
+  "gap": 0.15
+ },
+ {
+  "who": "milk",
+  "say": "You're the waiter, honey.",
+  "heat": 0.45,
+  "wpm": 140,
+  "db": 0.0,
+  "gap": 0.4
+ },
+ {
+  "who": "pip",
+  "say": "Sorry! But he's hot, and he's acidic!",
+  "heat": 0.8,
+  "wpm": 185,
+  "db": 2.0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "That's what makes milk curdle. Let the coffee cool down first.",
+  "heat": 0.65,
+  "wpm": 165,
+  "db": 1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "coffee",
+  "say": "I can cool down. I've got all night.",
+  "heat": 0.5,
+  "wpm": 130,
+  "db": 0.0,
+  "gap": 0.5
+ },
+ {
+  "who": "milk",
+  "say": "I'm not exactly fresh, you know.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -2.0,
+  "gap": 1.2
+ },
+ {
+  "who": "coffee",
+  "say": "Me neither. They made me at six this morning.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": -1.0,
+  "gap": 0.5
+ },
+ {
+  "who": "milk",
+  "say": "Okay. Slowly.",
+  "heat": 0.45,
+  "wpm": 115,
+  "db": -1.0,
+  "gap": 0.7
+ },
+ {
+  "who": "bruno",
+  "say": "Are you crying?",
+  "heat": 0.6,
+  "wpm": 160,
+  "db": 0.0,
+  "gap": 1.5
+ },
+ {
+  "who": "pip",
+  "say": "It's the onions.",
+  "heat": 0.6,
+  "wpm": 140,
+  "db": 0.0,
+  "gap": 0.35
+ },
+ {
+  "who": "onion",
+  "say": "I'm over here.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0.0,
+  "gap": 0.4
+ },
+ {
+  "who": "coffee",
+  "say": "You didn't fall apart.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": -1.0,
+  "gap": 0.7
+ },
+ {
+  "who": "milk",
+  "say": "No. I didn't.",
+  "heat": 0.45,
+  "wpm": 115,
+  "db": -1.0,
+  "gap": 0.5
+ },
+ {
+  "who": "pip",
+  "say": "I did that! I'm the chef!",
+  "heat": 0.9,
+  "wpm": 180,
+  "db": 2.0,
+  "gap": 0.6
+ },
+ {
+  "who": "bruno",
+  "say": "Pip? Somebody's in the fridge.",
+  "heat": 0.6,
+  "wpm": 195,
+  "db": 3.0,
+  "gap": 0.6
+ },
+ {
+  "who": "bread",
+  "say": "Shut the door! I'm at the spa!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 3,
+  "gap": 0.55
+ },
+ {
+  "who": "pip",
+  "say": "We don't have a spa.",
+  "heat": 0.5,
+  "wpm": 160,
+  "db": 1.0,
+  "gap": 0.5
+ }
+]

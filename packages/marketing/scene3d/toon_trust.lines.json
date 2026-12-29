@@ -1,0 +1,234 @@
+[
+ {
+  "who": "pan",
+  "say": "Put the soap down.",
+  "heat": 0.6,
+  "wpm": 140,
+  "db": 2.0,
+  "gap": 0.0
+ },
+ {
+  "who": "pip",
+  "say": "You smell like fish.",
+  "heat": 0.65,
+  "wpm": 165,
+  "db": 1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pan",
+  "say": "That's called seasoning.",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0.0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "That's called Tuesday.",
+  "heat": 0.6,
+  "wpm": 150,
+  "db": 1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pan",
+  "say": "Nobody has washed me since nineteen eighty seven.",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 0.0,
+  "gap": 0.45
+ },
+ {
+  "who": "pip",
+  "say": "Why? What did they do?",
+  "heat": 0.6,
+  "wpm": 155,
+  "db": 0.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pan",
+  "say": "He used soap. And I lost everything.",
+  "heat": 0.45,
+  "wpm": 125,
+  "db": -1.0,
+  "gap": 0.5
+ },
+ {
+  "who": "milk",
+  "say": "Old soap was harsh, honey. It stripped her bare.",
+  "heat": 0.45,
+  "wpm": 145,
+  "db": 0.0,
+  "gap": 0.45
+ },
+ {
+  "who": "soap",
+  "say": "Hi! I'm very mild! I wash ducks!",
+  "heat": 0.85,
+  "wpm": 180,
+  "db": 2.0,
+  "gap": 0.4
+ },
+ {
+  "who": "pan",
+  "say": "They all say they're gentle.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": 0.0,
+  "gap": 0.4
+ },
+ {
+  "who": "pip",
+  "say": "One drop. You say stop, I stop.",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 0.0,
+  "gap": 0.45
+ },
+ {
+  "who": "pan",
+  "say": "One drop.",
+  "heat": 0.45,
+  "wpm": 120,
+  "db": -1.0,
+  "gap": 0.6
+ },
+ {
+  "who": "pan",
+  "say": "Oh. Oh, that's actually nice.",
+  "heat": 0.5,
+  "wpm": 135,
+  "db": 0.0,
+  "gap": 1.1
+ },
+ {
+  "who": "pip",
+  "say": "See? A little mild soap is fine on cast iron!",
+  "heat": 0.75,
+  "wpm": 170,
+  "db": 2.0,
+  "gap": 0.4
+ },
+ {
+  "who": "bruno",
+  "say": "Pip! The toast is on fire!",
+  "heat": 1.05,
+  "wpm": 200,
+  "db": 4.0,
+  "gap": 0.3
+ },
+ {
+  "who": "pip",
+  "say": "One second! Stay there!",
+  "heat": 0.95,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 0.12
+ },
+ {
+  "who": "pan",
+  "say": "No. Wait. Not in the water.",
+  "heat": 0.65,
+  "wpm": 140,
+  "db": 1.0,
+  "gap": 0.5
+ },
+ {
+  "who": "pan",
+  "say": "This is what he did. He left me in the sink.",
+  "heat": 0.45,
+  "wpm": 125,
+  "db": -2.0,
+  "gap": 0.8
+ },
+ {
+  "who": "pip",
+  "say": "It wasn't the soap! It was the sink!",
+  "heat": 1.0,
+  "wpm": 185,
+  "db": 3.0,
+  "gap": 0.6
+ },
+ {
+  "who": "pip",
+  "say": "Water makes her rust. You have to dry her right away.",
+  "heat": 0.65,
+  "wpm": 165,
+  "db": 1.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pan",
+  "say": "Nobody ever stayed to dry.",
+  "heat": 0.45,
+  "wpm": 120,
+  "db": -2.0,
+  "gap": 0.7
+ },
+ {
+  "who": "pip",
+  "say": "Well, I'm the chef. I'm staying.",
+  "heat": 0.55,
+  "wpm": 145,
+  "db": 0.0,
+  "gap": 0.45
+ },
+ {
+  "who": "pan",
+  "say": "So. What are we making?",
+  "heat": 0.5,
+  "wpm": 140,
+  "db": 0.0,
+  "gap": 0.6
+ },
+ {
+  "who": "pip",
+  "say": "We? You and me?!",
+  "heat": 0.9,
+  "wpm": 175,
+  "db": 2.0,
+  "gap": 0.25
+ },
+ {
+  "who": "pan",
+  "say": "Don't get attached.",
+  "heat": 0.45,
+  "wpm": 130,
+  "db": 0.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "I can't! Nothing sticks to you!",
+  "heat": 1.0,
+  "wpm": 190,
+  "db": 3.0,
+  "gap": 0.35
+ },
+ {
+  "who": "bruno",
+  "say": "Pip! Did you see the date on Milk?!",
+  "heat": 1.05,
+  "wpm": 200,
+  "db": 4.0,
+  "gap": 0.6
+ },
+ {
+  "who": "pan",
+  "say": "Friend of yours?",
+  "heat": 0.5,
+  "wpm": 145,
+  "db": 0.0,
+  "gap": 0.35
+ },
+ {
+  "who": "pip",
+  "say": "Nobody tell her I looked.",
+  "heat": 0.45,
+  "wpm": 135,
+  "db": -1.0,
+  "gap": 0.5
+ }
+]

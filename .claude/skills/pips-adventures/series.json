@@ -1,6 +1,6 @@
 {
  "about": "The one source for Pip's Adventures. The guide page is made from this file with `pip.py page`, so change it here and never on the page. Who speaks in which episode is read from the scripts, so it isn't kept here. Days were renumbered on December 24, 2026, when three new episodes went in as days 8 to 10. On December 26 Isaac requested the social-first pilot pivot; see social-first-pivot.md. Historical episode status remains unchanged.",
- "updated": "2026-12-27",
+ "updated": "2026-12-28",
  "promise": "An egg wants to be the chef in a kitchen where eggs get eaten.",
  "why_care": "An egg wants a real job and a life in a kitchen that wants to eat eggs. Original relatable adult relationship and workplace comedy gives one verified actionable cooking fact or recipe fix a reason to exist in each new RecipeFix episode. The visual fix resolves the chaos; the payoff is a joke.",
  "seasons": [
@@ -83,69 +83,6 @@
   }
  ],
  "plan": [
-  {
-   "day": 23,
-   "title": "The Substitute",
-   "story": "The family brings home a carton marked EGG SUBSTITUTE. He's smooth, he comes already beaten, and he's here to fill in for Pip.",
-   "lesson": "Most egg substitute in a carton is real egg white. He's an egg.",
-   "moves": "Pip has a rival for the job, and he's family.",
-   "guest": "The Substitute",
-   "source": "https://en.wikipedia.org/wiki/Egg_substitute"
-  },
-  {
-   "day": 24,
-   "title": "The Twins",
-   "story": "Two white powders, one tin apart. She can't do anything without somebody sour. He brought his own.",
-   "lesson": "Baking soda needs an acid to work. Baking powder has one already in it.",
-   "moves": "Pip's cake falls flat in front of the Substitute.",
-   "guest": "Soda and Powder",
-   "source": "https://news.ncsu.edu/2014/05/baking-soda-powder"
-  },
-  {
-   "day": 25,
-   "title": "It's Fine",
-   "story": "Pearl has eaten everything Pip ever made and never said a word. Tonight Pip wants one word. The soup is good and dull, everybody reaches for the salt, and Lemon walks in, sour about not being asked.",
-   "lesson": "If a dish tastes dull, try a squeeze of lemon before more salt.",
-   "moves": "Pearl says \"It's fine.\" Pip has never been so happy.",
-   "guest": "Lemon",
-   "source": "https://www.americastestkitchen.com/articles/4073-put-down-the-salt-and-season-your-food-with-vinegar"
-  },
-  {
-   "day": 26,
-   "title": "The Hot Tub",
-   "story": "Gus is a week past his week. He's not sad about it. He'd like a bath, a hot one, and he knows what it means.",
-   "lesson": "Older eggs are the ones to boil. They peel more easily than fresh ones.",
-   "moves": "The first time Pip cooks a friend, because he asked.",
-   "guest": "Gus from day 11",
-   "source": "https://brunswick.ces.ncsu.edu/2024/07/peeling-a-hard-cooked-egg/"
-  },
-  {
-   "day": 27,
-   "title": "Trust Issues",
-   "story": "The cast iron pan won't let anybody near her with soap. Not since 1987.",
-   "lesson": "A little soap is fine on cast iron. Dry it well afterwards.",
-   "moves": "Pip earns the good pan.",
-   "guest": "The Pan",
-   "source": "https://lodgecastiron.com/cast-iron-myths"
-  },
-  {
-   "day": 28,
-   "title": "Both of Them",
-   "story": "The recipe calls for Onion and Garlic in the same pan on the same night.",
-   "lesson": "Onion goes in first. Garlic burns fast, so he goes in near the end.",
-   "moves": "Pip runs both exes as a chef, not as a date. Onion goes first, does his job, and asks for nothing. \"u up?\" comes back here after its rest.",
-   "guest": "Onion and Garlic",
-   "source": "https://www.americastestkitchen.com/articles/7557-why-you-should-wait-to-add-garlic"
-  },
-  {
-   "day": 29,
-   "title": "Take It Slow",
-   "story": "Coffee asks Milk out. She's past her date and she's been hurt before: too hot, too fast, and she went to pieces in front of everybody.",
-   "lesson": "Milk can curdle in hot coffee, because coffee is acidic and hot. Older milk goes first. Warm her gently.",
-   "moves": "Pip cooks for two people who are in love, and keeps out of it. Nearly.",
-   "guest": "Coffee from day 10",
-   "source": "https://www.mashed.com/163812/why-does-cream-curdle-in-coffee"
-  },
   {
    "day": 30,
    "title": "The Avocado",
@@ -571,6 +508,78 @@
    "look": "Red enamel stock pot, steaming, soup to the brim.",
    "voice": "Big, proud, slow",
    "next": "Could come back for the dinner on day 33."
+  },
+  {
+   "id": "tyler",
+   "name": "Tyler",
+   "role": "guest",
+   "look": "White egg, backwards blue cap, laid this morning.",
+   "voice": "Young, thrilled",
+   "next": "Two weeks from now he will be ready."
+  },
+  {
+   "id": "dolores",
+   "name": "Dolores",
+   "role": "guest",
+   "look": "Speckled egg, silver hair up, red earrings; a pink robe later.",
+   "voice": "Dry, warm, unhurried",
+   "next": "Knows every egg who ever waited."
+  },
+  {
+   "id": "pan",
+   "name": "The Pan",
+   "role": "guest",
+   "look": "Cast iron skillet, handle up.",
+   "voice": "Low, wary, funny",
+   "next": "Works with Pip from day 13."
+  },
+  {
+   "id": "soap",
+   "name": "Dish Soap",
+   "role": "guest",
+   "look": "Blue bottle marked MILD.",
+   "voice": "Very bright",
+   "next": ""
+  },
+  {
+   "id": "sub",
+   "name": "The Egg Substitute",
+   "role": "guest",
+   "look": "Yellow carton, sunglasses, Pip's apron.",
+   "voice": "Smooth",
+   "next": "Stays to watch. Pip's rival for the chef's job."
+  },
+  {
+   "id": "soda",
+   "name": "Baking Soda",
+   "role": "guest",
+   "look": "Orange box, pink bow.",
+   "voice": "Tired, hopeful",
+   "next": ""
+  },
+  {
+   "id": "powder",
+   "name": "Baking Powder",
+   "role": "guest",
+   "look": "Orange tin, blue lid. Her twin brother.",
+   "voice": "Proud, a little lonely",
+   "next": ""
+  },
+  {
+   "id": "butterm",
+   "name": "Buttermilk",
+   "role": "guest",
+   "look": "Carton, big glasses, red scarf. Milk's sister.",
+   "voice": "Dry",
+   "next": "She and Milk have to talk about Mom."
+  },
+  {
+   "id": "lemon",
+   "name": "Lemon",
+   "role": "guest",
+   "look": "A lemon with a leaf.",
+   "voice": "Overlooked, quick",
+   "next": "Can come back whenever something tastes dull."
   }
  ],
  "running_jokes": [
@@ -579,8 +588,7 @@
    "used": [
     1,
     6,
-    11,
-    19
+    11
    ],
    "rule": "Only when it fits very well: a plain offer Pip really would refuse. At least four episodes of rest between two. The owner asked for this on December 24, and days 2 to 5, 7 to 10 and 12 to 15 got lines of their own. Day 33 turns it into \"Absolutely.\""
   },
@@ -589,9 +597,10 @@
    "used": [
     1,
     6,
-    7
+    7,
+    17
    ],
-   "rule": "Rests until day 28."
+   "rule": "Rests until season two."
   },
   {
    "joke": "\"Honey.\"",
@@ -713,19 +722,9 @@
  ],
  "threads": [
   {
-   "what": "Milk's date was December 31, and she's in nearly every episode after it.",
-   "do": "The \"Still good.\" joke from day 22 on, then her date with Coffee.",
-   "by": "day 29"
-  },
-  {
    "what": "Pearl thanked Bruno, and he sat down. Nobody has mentioned it since.",
    "do": "Let looks do it: she sits a little nearer. Don't explain it this season.",
    "by": "season 3"
-  },
-  {
-   "what": "Coffee: \"You look good, Milk.\"",
-   "do": "Day 29, Take It Slow.",
-   "by": "day 29"
   },
   {
    "what": "Pearl and Fruitcake have a past. \"You kept the ribbon.\"",
@@ -751,11 +750,6 @@
    "what": "Dinner for forty, on January 19 (the date is on the wall).",
    "do": "Set up on day 21. Days 22 to 33.",
    "by": "day 33"
-  },
-  {
-   "what": "The family bought an egg substitute as Pip's backup.",
-   "do": "Day 23, The Substitute. He hasn't spoken yet, so he needs a voice.",
-   "by": "day 23"
   }
  ],
  "rules": [
@@ -1207,60 +1201,60 @@
   {
    "day": 12,
    "date": "2026-12-29",
-   "slug": "the-banana",
-   "title": "The Banana",
+   "slug": "the-hot-tub",
+   "title": "The Hot Tub",
    "season": 1,
-   "drawing": "banana",
-   "script": "toon_banana",
+   "drawing": "hottub",
+   "script": "toon_hottub",
    "status": "queued",
-   "want": "Ripe avocados in time for tacos.",
-   "trouble": "Banana's breath is making everybody around him grow old.",
-   "turn": "Put him in a bag with the one who's never ready.",
-   "lesson": "One ripe banana in a paper bag ripens a hard avocado.",
-   "why": "The banana gives off a gas that tells other fruit to ripen, and the bag traps it.",
-   "moves_pip": "Pip plans a dinner days ahead, and turns a problem guest into a tool.",
-   "ends_on": "\"You ever think about growing up?\" / Pip: \"Into what? A chicken?!\"",
+   "callbacks": "Gus floated the night before, because air gets in. Here is what that is good for.",
+   "isaac": "Not judged yet. Queued on December 28 because he asked for the weak ones to be replaced (\"make all the fixes right now\").",
+   "fix": "",
+   "want": "One perfect boiled egg.",
+   "trouble": "The family asks for somebody young and fresh, so Tyler, laid this morning, gets the job over Dolores, who waited two weeks. His shell comes off in chunks.",
+   "turn": "Dolores comes back and peels in one piece.",
+   "lesson": "Older eggs peel much more easily than very fresh ones.",
+   "why": "Every week a little air gets in and loosens the skin from the shell.",
+   "moves_pip": "Pip hires the wrong egg, says so, and asks for help.",
+   "ends_on": "The Pan: \"Don't even think about it.\" / Pip: \"I'm just washing up!\"",
    "double_meanings": [
-    "\"I'm never going to be ready.\"",
-    "\"Is this a date?\"",
-    "\"I change people.\""
+    "\"I can't! I'm too attached!\"",
+    "\"At my age, you learn to let go.\"",
+    "\"Sweetheart. I'm hard-boiled.\""
    ],
    "jokes": [
-    "\"I have a mortgage.\"",
-    "\"My knees!\""
-   ],
-   "callbacks": "",
-   "isaac": "\"queue all of these\", \"i really like these\".",
-   "fix": ""
+    "\"Is this a hot tub?!\"",
+    "\"I see. I'll get my coat.\""
+   ]
   },
   {
    "day": 13,
    "date": "2026-12-30",
-   "slug": "the-chili",
-   "title": "The Chili",
+   "slug": "nothing-sticks",
+   "title": "Nothing Sticks",
    "season": 1,
-   "drawing": "chili",
-   "script": "toon_chili",
+   "drawing": "trust",
+   "script": "toon_trust",
    "status": "queued",
-   "want": "To taste everything, like a chef.",
-   "trouble": "Chili warned everybody, and Water is barely any help.",
-   "turn": "Milk is the one who helps.",
-   "lesson": "For a burning mouth, drink milk. Skim works as well as whole.",
-   "why": "Nothing is really burning. Chili sets off your mouth's heat alarm, and milk's protein helps calm it.",
-   "moves_pip": "Pip learns that tasting is part of the job, even when it hurts.",
-   "ends_on": "\"Same time tomorrow?\" / Pip: \"I'm bringing Milk.\"",
+   "callbacks": "",
+   "isaac": "Not judged yet. Queued on December 28 because he asked for the weak ones to be replaced (\"make all the fixes right now\").",
+   "fix": "",
+   "want": "To wash the Pan.",
+   "trouble": "Nobody has washed her since 1987. Pip earns one drop of soap, then leaves her in the sink to put out a fire.",
+   "turn": "It was never the soap. It was the water, and Pip stays to dry her.",
+   "lesson": "A little mild soap is fine on cast iron. Dry it right away.",
+   "why": "The old rule comes from harsh lye soap. Water is what makes her rust.",
+   "moves_pip": "First one Pip lets down and makes it up to. The Pan works with Pip from now on.",
+   "ends_on": "Bruno has seen the date on Milk. Pip: \"Nobody tell her I looked.\"",
    "double_meanings": [
-    "\"He's so hot.\" / \"I know.\"",
-    "\"I lean on everything.\"",
-    "\"Step away from the water.\""
+    "\"They all say they're gentle.\"",
+    "\"Nobody ever stayed to dry.\"",
+    "\"Nothing sticks to you!\""
    ],
    "jokes": [
-    "Water: \"Hi! I'm barely going to help.\"",
-    "\"Nine times out of ten.\""
-   ],
-   "callbacks": "",
-   "isaac": "\"queue all of these\", \"i really like these\".",
-   "fix": ""
+    "\"That's called Tuesday.\"",
+    "\"I wash ducks!\""
+   ]
   },
   {
    "day": 14,
@@ -1329,7 +1323,7 @@
    "season": 1,
    "drawing": "fortyfive",
    "script": "toon_fortyfive",
-   "status": "waiting for Isaac",
+   "status": "queued",
    "want": "To believe that the ex has changed.",
    "trouble": "The recipe says ten minutes, and in ten minutes he's exactly the same.",
    "turn": "Low heat and forty-five minutes. The recipe lied.",
@@ -1354,41 +1348,70 @@
   {
    "day": 17,
    "date": "2027-01-03",
-   "slug": "fridge-or-counter",
-   "title": "Fridge or Counter",
+   "slug": "both-exes",
+   "title": "Both Exes",
    "season": 1,
-   "drawing": "fridge",
-   "script": "toon_fridge",
-   "status": "waiting for Isaac",
-   "want": "To stop two eggs fighting.",
-   "trouble": "The American lives in the fridge, the British one on the counter, and each thinks the other is mad.",
-   "turn": "They're both right.",
-   "lesson": "American eggs go in the fridge. British ones don't have to.",
-   "why": "American eggs are washed before they're sold, and that takes off the thin coat that keeps germs out.",
-   "moves_pip": "Pip runs the kitchen floor, settles it, and says why an American egg isn't in the fridge: \"I'm working. I'm the chef.\"",
-   "ends_on": "Bread, in the fridge: \"Shut the door! I'm at the spa!\"",
+   "drawing": "both",
+   "script": "toon_both",
+   "status": "queued",
+   "callbacks": "\"u up?\" is for somebody else this time. Garlic let go on day 8.",
+   "isaac": "Not judged yet. Queued on December 28 because he asked for the weak ones to be replaced (\"make all the fixes right now\").",
+   "fix": "",
+   "want": "A sauce, with two exes on the same shift.",
+   "trouble": "Garlic goes first to prove a point, and burns.",
+   "turn": "Onion goes first and takes his time. Garlic gets the last minute.",
+   "lesson": "Onion goes in first. Garlic goes in for the last minute.",
+   "why": "Garlic burns fast and turns bitter. Onion needs time to go soft.",
+   "moves_pip": "Pip runs a kitchen with feelings in it.",
+   "ends_on": "Coffee on the phone: \"Hey, Milk. You up?\" / Pip: \"Milk! Who is that?!\"",
    "double_meanings": [
-    "\"I've been naked this whole time?!\"",
-    "\"You live in a fridge. Like a body.\""
+    "\"He burns fast. I take forever.\"",
+    "\"It's the minute everybody remembers.\"",
+    "\"People do say I linger.\""
    ],
    "jokes": [
-    "\"We didn't like to say.\"",
-    "\"Can I borrow it?\" / \"It's attached.\"",
-    "\"Not without a coat.\""
-   ],
-   "callbacks": "Sal. Bread opens tomorrow.",
-   "isaac": "",
-   "fix": ""
+    "\"Which one is your ex?\" / \"Yes.\"",
+    "\"I'm golden!\" / \"You're brown.\""
+   ]
   },
   {
    "day": 18,
    "date": "2027-01-04",
+   "slug": "take-it-slow",
+   "title": "Take It Slow",
+   "season": 1,
+   "drawing": "slow",
+   "script": "toon_slow",
+   "status": "queued",
+   "callbacks": "Her date was December 31. \"I got another one.\"",
+   "isaac": "Not judged yet. Queued on December 28 because he asked for the weak ones to be replaced (\"make all the fixes right now\").",
+   "fix": "",
+   "want": "A good night for Milk.",
+   "trouble": "The last time she met Coffee she fell apart in front of everybody.",
+   "turn": "He cools down first, and she pours herself in slowly.",
+   "lesson": "Hot, acidic coffee can make milk clump. Let it cool a little first.",
+   "why": "Heat and acid together make the milk clump, sooner if it is older.",
+   "moves_pip": "Pip is the waiter, and makes somebody else's night work.",
+   "ends_on": "Bread: \"Shut the door! I'm at the spa!\" / Pip: \"We don't have a spa.\"",
+   "double_meanings": [
+    "\"Last time, you came in too hot.\"",
+    "\"I fell apart in front of everybody.\"",
+    "\"They made me at six this morning.\""
+   ],
+   "jokes": [
+    "\"It's the onions.\" / \"I'm over here.\"",
+    "\"I thought it was me.\" / \"It was you.\""
+   ]
+  },
+  {
+   "day": 19,
+   "date": "2027-01-05",
    "slug": "the-bread",
    "title": "The Bread",
    "season": 1,
    "drawing": "bread",
    "script": "toon_bread",
-   "status": "waiting for Isaac",
+   "status": "queued",
    "want": "To get an honest answer into Bread's head.",
    "trouble": "Bread thinks the fridge is a spa. It's aging him.",
    "turn": "The toaster makes him twenty again, until he cools down.",
@@ -1410,34 +1433,6 @@
    "fix": ""
   },
   {
-   "day": 19,
-   "date": "2027-01-05",
-   "slug": "the-steak",
-   "title": "The Steak",
-   "season": 1,
-   "drawing": "steak",
-   "script": "toon_steak",
-   "status": "waiting for Isaac",
-   "want": "To solve a murder.",
-   "trouble": "There's red all over the plate, and Steak keeps confessing to the wrong thing.",
-   "turn": "It's water and a protein, not blood.",
-   "lesson": "The red juice isn't blood. Use a thermometer, not the color: 145°F, then a 3 minute rest.",
-   "why": "It's water and a protein that carries oxygen. The blood was gone before the store.",
-   "moves_pip": "\"I'm the chef! I can't serve a crime!\" Pip clears a suspect.",
-   "ends_on": "Ketchup, then \"Absolutely not.\"",
-   "double_meanings": [
-    "\"That's what a murderer would say!\"",
-    "\"I go brown. Okay? I go brown!\""
-   ],
-   "jokes": [
-    "\"This is just juice.\" / \"Juice?!\"",
-    "\"Is there any ketchup?\""
-   ],
-   "callbacks": "Pearl: \"Pip's got the hat on again.\" (days 3 and 5)",
-   "isaac": "",
-   "fix": ""
-  },
-  {
    "day": 20,
    "date": "2027-01-06",
    "slug": "the-spot",
@@ -1445,7 +1440,7 @@
    "season": 1,
    "drawing": "spot",
    "script": "toon_spot",
-   "status": "waiting for Isaac",
+   "status": "queued",
    "want": "To save Cheddar before tomorrow's dinner party.",
    "trouble": "He has a spot, and the kitchen wants him out.",
    "turn": "He's hard, so it hasn't gone deep. Brie isn't so lucky.",
@@ -1474,7 +1469,7 @@
    "season": 1,
    "drawing": "salty",
    "script": "toon_salty",
-   "status": "waiting for Isaac",
+   "status": "queued",
    "want": "To get through a first dinner party.",
    "trouble": "The lid comes off the salt with the guests already sitting down. The internet says potato.",
    "turn": "The potato only drank it. Make more soup.",
@@ -1503,7 +1498,7 @@
    "season": 1,
    "drawing": "forty",
    "script": "toon_forty",
-   "status": "waiting for Isaac",
+   "status": "queued",
    "want": "To cook for forty people and be the chef for it.",
    "trouble": "Pip said yes before counting, proves it with one enormous pot, and the pot is still hot at bedtime. Sal moves into the warm middle.",
    "turn": "Pip admits nobody does forty alone, the pot agrees, and the soup is split into shallow tubs.",
@@ -1525,6 +1520,92 @@
    "callbacks": "Sal's \"You again?!\", said to Pip. Milk: \"And eggs go in there too.\" pays the day-17 fridge thread.",
    "isaac": "",
    "fix": ""
+  },
+  {
+   "day": 23,
+   "date": "2027-01-09",
+   "slug": "the-substitute",
+   "title": "The Substitute",
+   "season": 1,
+   "drawing": "substitute",
+   "script": "toon_substitute",
+   "status": "queued",
+   "callbacks": "The backup carton of day 22. Applesauce from day 6.",
+   "isaac": "Not judged yet. Queued on December 28 because he asked for the weak ones to be replaced (\"make all the fixes right now\").",
+   "fix": "",
+   "want": "Pip's job back.",
+   "trouble": "A guest is allergic to eggs, so the family brings in the Egg Substitute, in Pip's apron.",
+   "turn": "Pip reads his label: egg whites. He is an egg too, and the fork stops in time.",
+   "lesson": "Most egg substitute in a carton is real egg white, so it is no good for an egg allergy. Read the label.",
+   "why": "It is sold for people who want fewer yolks, not no egg.",
+   "moves_pip": "Reading the label is what makes Pip the chef. The rival stays to watch.",
+   "ends_on": "\"There's a cake tomorrow. I'd love to watch.\" / Pip: \"Great. I love being watched.\"",
+   "double_meanings": [
+    "\"He came already beaten!\"",
+    "\"Nobody ever reads the back.\"",
+    "\"It never fit me anyway.\""
+   ],
+   "jokes": [
+    "\"It's a little small.\"",
+    "\"I'm free. I'm always free.\""
+   ]
+  },
+  {
+   "day": 24,
+   "date": "2027-01-10",
+   "slug": "the-twins",
+   "title": "The Twins",
+   "season": 1,
+   "drawing": "twins",
+   "script": "toon_twins",
+   "status": "queued",
+   "callbacks": "",
+   "isaac": "Not judged yet. Queued on December 28 because he asked for the weak ones to be replaced (\"make all the fixes right now\").",
+   "fix": "",
+   "want": "A cake that rises, with a rival watching.",
+   "trouble": "Pip used Baking Soda for Baking Powder. She can't get up without somebody sour.",
+   "turn": "Milk calls her sister, Buttermilk.",
+   "lesson": "Baking soda needs something sour to rise. Baking powder has its own acid.",
+   "why": "The base and the acid make bubbles of gas.",
+   "moves_pip": "The cake works, and Pearl says \"It's cake.\"",
+   "ends_on": "Pip: \"It's cake? I'm the chef, and it's cake?\"",
+   "double_meanings": [
+    "\"I can't get up without somebody sour.\"",
+    "\"I look cultured.\"",
+    "\"I do it alone. Every single day.\""
+   ],
+   "jokes": [
+    "\"Darling, it's a coaster.\"",
+    "\"Why is everybody looking at me?\""
+   ]
+  },
+  {
+   "day": 25,
+   "date": "2027-01-11",
+   "slug": "its-fine",
+   "title": "It's Fine",
+   "season": 1,
+   "drawing": "fine",
+   "script": "toon_fine",
+   "status": "queued",
+   "callbacks": "Too Salty, day 21: no more salt.",
+   "isaac": "Not judged yet. Queued on December 28 because he asked for the weak ones to be replaced (\"make all the fixes right now\").",
+   "fix": "",
+   "want": "One kind word from Pearl.",
+   "trouble": "The soup is dull and Salt is already in it.",
+   "turn": "Lemon, who is only ever the garnish, gets asked.",
+   "lesson": "If a dish tastes dull, try lemon before more salt.",
+   "why": "Acid wakes up flavor the way salt does.",
+   "moves_pip": "Pearl says \"It's fine.\" Pip has never been so happy.",
+   "ends_on": "\"Tomorrow they want a boiled egg!\" / Pip: \"Please. Let me have tonight.\"",
+   "double_meanings": [
+    "\"See? I'm not bitter.\"",
+    "\"They sit me next to a fish, and nobody says a word.\""
+   ],
+   "jokes": [
+    "\"I'll wait in the car.\"",
+    "\"Is that your third bowl?\" / \"I was checking on it.\""
+   ]
   }
  ],
  "later": [
@@ -1636,8 +1717,8 @@
     },
     {
      "season": 1,
-     "day": 29,
-     "what": "Goes out with Coffee. Slowly."
+     "day": 18,
+     "what": "Goes out with Coffee. Slowly. She doesn't fall apart."
     },
     {
      "season": 2,
@@ -1662,8 +1743,8 @@
     },
     {
      "season": 1,
-     "day": 28,
-     "what": "Works beside Garlic all night and doesn't ask for anything."
+     "day": 17,
+     "what": "Works beside Garlic all night and doesn't ask for anything but a spoon."
     },
     {
      "season": 2,
@@ -1781,6 +1862,127 @@
     "one verified food fact serving story",
     "measure retention, shares, profile discovery; no guarantees"
    ]
+  }
+ ],
+ "shelved": [
+  {
+   "day": 12,
+   "date": "2026-12-29",
+   "slug": "the-banana",
+   "title": "The Banana",
+   "season": 1,
+   "drawing": "banana",
+   "script": "toon_banana",
+   "status": "queued",
+   "want": "Ripe avocados in time for tacos.",
+   "trouble": "Banana's breath is making everybody around him grow old.",
+   "turn": "Put him in a bag with the one who's never ready.",
+   "lesson": "One ripe banana in a paper bag ripens a hard avocado.",
+   "why": "The banana gives off a gas that tells other fruit to ripen, and the bag traps it.",
+   "moves_pip": "Pip plans a dinner days ahead, and turns a problem guest into a tool.",
+   "ends_on": "\"You ever think about growing up?\" / Pip: \"Into what? A chicken?!\"",
+   "double_meanings": [
+    "\"I'm never going to be ready.\"",
+    "\"Is this a date?\"",
+    "\"I change people.\""
+   ],
+   "jokes": [
+    "\"I have a mortgage.\"",
+    "\"My knees!\""
+   ],
+   "callbacks": "",
+   "isaac": "\"queue all of these\", \"i really like these\".",
+   "fix": "",
+   "why_shelved": "Strong fact, but a row of jokes: nobody wants anything enough, and nobody changes. Off TikTok since December 28, still in some other queues."
+  },
+  {
+   "day": 13,
+   "date": "2026-12-30",
+   "slug": "the-chili",
+   "title": "The Chili",
+   "season": 1,
+   "drawing": "chili",
+   "script": "toon_chili",
+   "status": "queued",
+   "want": "To taste everything, like a chef.",
+   "trouble": "Chili warned everybody, and Water is barely any help.",
+   "turn": "Milk is the one who helps.",
+   "lesson": "For a burning mouth, drink milk. Skim works as well as whole.",
+   "why": "Nothing is really burning. Chili sets off your mouth's heat alarm, and milk's protein helps calm it.",
+   "moves_pip": "Pip learns that tasting is part of the job, even when it hurts.",
+   "ends_on": "\"Same time tomorrow?\" / Pip: \"I'm bringing Milk.\"",
+   "double_meanings": [
+    "\"He's so hot.\" / \"I know.\"",
+    "\"I lean on everything.\"",
+    "\"Step away from the water.\""
+   ],
+   "jokes": [
+    "Water: \"Hi! I'm barely going to help.\"",
+    "\"Nine times out of ten.\""
+   ],
+   "callbacks": "",
+   "isaac": "\"queue all of these\", \"i really like these\".",
+   "fix": "",
+   "why_shelved": "Strong fact, but a row of jokes: nobody wants anything enough, and nobody changes. Off TikTok since December 28, still in some other queues."
+  },
+  {
+   "day": 17,
+   "date": "2027-01-03",
+   "slug": "fridge-or-counter",
+   "title": "Fridge or Counter",
+   "season": 1,
+   "drawing": "fridge",
+   "script": "toon_fridge",
+   "status": "waiting for Isaac",
+   "want": "To stop two eggs fighting.",
+   "trouble": "The American lives in the fridge, the British one on the counter, and each thinks the other is mad.",
+   "turn": "They're both right.",
+   "lesson": "American eggs go in the fridge. British ones don't have to.",
+   "why": "American eggs are washed before they're sold, and that takes off the thin coat that keeps germs out.",
+   "moves_pip": "Pip runs the kitchen floor, settles it, and says why an American egg isn't in the fridge: \"I'm working. I'm the chef.\"",
+   "ends_on": "Bread, in the fridge: \"Shut the door! I'm at the spa!\"",
+   "double_meanings": [
+    "\"I've been naked this whole time?!\"",
+    "\"You live in a fridge. Like a body.\""
+   ],
+   "jokes": [
+    "\"We didn't like to say.\"",
+    "\"Can I borrow it?\" / \"It's attached.\"",
+    "\"Not without a coat.\""
+   ],
+   "callbacks": "Sal. Bread opens tomorrow.",
+   "isaac": "",
+   "fix": "",
+   "why_shelved": "Strong fact, but a row of jokes: nobody wants anything enough, and nobody changes. Off TikTok since December 28, still in some other queues."
+  },
+  {
+   "day": 19,
+   "date": "2027-01-05",
+   "slug": "the-steak",
+   "title": "The Steak",
+   "season": 1,
+   "drawing": "steak",
+   "script": "toon_steak",
+   "status": "waiting for Isaac",
+   "want": "To solve a murder.",
+   "trouble": "There's red all over the plate, and Steak keeps confessing to the wrong thing.",
+   "turn": "It's water and a protein, not blood.",
+   "lesson": "The red juice isn't blood. Use a thermometer, not the color: 145°F, then a 3 minute rest.",
+   "why": "It's water and a protein that carries oxygen. The blood was gone before the store.",
+   "moves_pip": "\"I'm the chef! I can't serve a crime!\" Pip clears a suspect.",
+   "ends_on": "Ketchup, then \"Absolutely not.\"",
+   "double_meanings": [
+    "\"That's what a murderer would say!\"",
+    "\"I go brown. Okay? I go brown!\""
+   ],
+   "jokes": [
+    "\"This is just juice.\" / \"Juice?!\"",
+    "\"Is there any ketchup?\""
+   ],
+   "callbacks": "Pearl: \"Pip's got the hat on again.\" (days 3 and 5)",
+   "isaac": "",
+   "fix": "",
+   "why_shelved": "Strong fact, but a row of jokes: nobody wants anything enough, and nobody changes. Off TikTok since December 28, still in some other queues."
   }
  ]
 }
