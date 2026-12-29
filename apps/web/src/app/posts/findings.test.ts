@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { createElement, Fragment } from 'react';
+import { describe, expect, it, vi } from 'vitest';
 import { byType, lead, standout, typicalMiss } from './findings';
 import type { RoomPost } from './types';
 
@@ -31,4 +32,16 @@ it('measures a miss the same way whether the guess was high or low', () => {
   expect(typicalMiss([{ likely: 99, got: 49 }])).toBeCloseTo(2);
   expect(typicalMiss([{ likely: 49, got: 99 }])).toBeCloseTo(2);
   expect(typicalMiss([])).toBeNull();
+});
+
+describe('platform names', () => {
+  // The ledger turns the provider's "twitter" into "x". The page once looked for "twitter" and showed X posts with no icon and pin instructions.
+  it('knows every platform by the name the ledger stores', async () => {
+    vi.stubGlobal('React', { createElement, Fragment });
+    const { HOW_TO_PIN, PLATFORMS } = await import('./look');
+    for (const p of ['tiktok', 'instagram', 'youtube', 'x']) {
+      expect(PLATFORMS[p]).toBeTruthy();
+      expect(HOW_TO_PIN[p]).toBeTruthy();
+    }
+  });
 });

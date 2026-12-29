@@ -253,7 +253,7 @@ const long = (n: number) => (n >= 60 ? `${Math.floor(n / 60)} min ${n % 60} s` :
 
 function Details({ post: p, others, words, time, pick, pin }: { post: RoomPost; others: RoomPost[]; words: string[]; time: Clock; pick: (id: string) => void; pin: (p: RoomPost) => void }) {
   const [label, colour] = STATUS[p.status];
-  const x = p.platform === 'twitter';
+  const x = p.platform === 'x';
   return (
     <div className={s.info}>
       <div>
