@@ -33,7 +33,7 @@ function car(S) {
 }
 
 export function build(canvas, scale, L) {
-  const S = stage(canvas, scale), F = flats(S), U = upstairs(F), A = car(S), D = landing(S), C = clock(L), { at, end, say, idle, rant } = C, H = house(F, C), T = L.T;
+  const S = stage(canvas, scale), F = flats(S, { soup: true }), U = upstairs(F), A = car(S), D = landing(S), C = clock(L), { at, end, say, idle, rant } = C, H = house(F, C), T = L.T;
   const glassy = () => { const g = group(); lathe([[0.062, 0], [0.066, 0.09], [0.078, 0.19]], new THREE.MeshPhysicalMaterial({ color: '#d8f2f4', roughness: 0.08, transparent: true, opacity: 0.42, side: THREE.DoubleSide }), 0, 0, 0, g).castShadow = false; return g; };
   const stick = F.her.take('l', group(), 'side', { r: 0.020, up: 0 }), tumbler = glassy(), fallen = glassy(); F.s.add(fallen); // no arm here reaches a ceiling, so the glass stands on a broom handle
   rod(0.020, 0.020, 1.45, vinyl('#d9a55a', 0.6), 0, 0.10, 0, stick); rod(0.055, 0.045, 0.03, vinyl('#b5452f', 0.5), 0, 0.825, 0, stick); tumbler.position.set(0, 0.84, 0); stick.add(tumbler);

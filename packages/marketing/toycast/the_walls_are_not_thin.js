@@ -15,7 +15,7 @@ const tie = (b) => { const c = box(0.17, 0.40, 0.03, '#f2efe8', 0, 0.87, 0.215, 
 export const GARY = { skin: '#dba07e', blush: '#cf5f4c', hair: combed, brow: '#4a2e1c', browThick: 0.028, top: '#a5673a', trousers: '#5a5148', shoes: '#3a2a22', iris: '#4a5a3a', lid: '#c78a68', wear: tie };
 
 export function build(canvas, scale, L) {
-  const S = stage(canvas, scale), F = flats(S), C = clock(L), { at, end, say, idle, rant } = C, H = house(F, C), T = L.T, ink = '#2f2a55', red = '#c23a32';
+  const S = stage(canvas, scale), F = flats(S, { soup: true }), C = clock(L), { at, end, say, idle, rant } = C, H = house(F, C), T = L.T, ink = '#2f2a55', red = '#c23a32';
   const teal = ['#5f7f7a', '#587772', '#7d9b92'], rent = page(S, [['RENT', ink, 0.13], ['+ $200 a month', red, 0.105], ['reason: quiet', ink, 0.092]], '#b08a5a', teal), same = page(S, [['RENT', ink, 0.13], ['+ $0', '#2f8a5a', 0.13], ['reason: the wall', ink, 0.092], ['heat: ON', '#2f8a5a', 0.13]], '#b08a5a', teal), cold = page(S, [['JAN 6', '#a83232', 0.12], ['No heat. Day nine.', ink, 0.090], ['Gary said', ink, 0.090], ['“wear a hat”', red, 0.115]]), diary = page(S, [['FEB 3', '#a83232', 0.12], ['Gary. On the stairs.', ink, 0.090], ['Cried 40 minutes.', ink, 0.090], ['LINDA.', ink, 0.12]]);
   const U = upstairs(F), cap = group(0, 0, 0, U.kev.head); lathe([[0.50, 0.12], [0.53, 0.20], [0.50, 0.34], [0.36, 0.50], [0.002, 0.58]], vinyl('#c9402f', 0.9), 0, 0, 0, cap); lathe([[0.52, 0.10], [0.56, 0.13], [0.56, 0.22], [0.52, 0.25]], vinyl('#f1e6d4', 0.95), 0, 0, 0, cap); ball(0.11, vinyl('#f1e6d4', 0.95), 0, 0.63, 0, cap); cap.scale.set(1.17, 1.12, 1.17); cap.position.y = 0.02;
   const gary = person(GARY); F.s.add(gary.root);

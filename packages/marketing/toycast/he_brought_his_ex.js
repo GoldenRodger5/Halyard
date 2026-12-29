@@ -35,7 +35,7 @@ function street(S) {
 }
 
 export function build(canvas, scale, L) {
-  const S = stage(canvas, scale), R = restaurant(S), O = street(S), F = flats(S), { at, end, lips, say, idle, rant } = clock(L), T = L.T;
+  const S = stage(canvas, scale), R = restaurant(S), O = street(S), F = flats(S, { soup: true }), { at, end, lips, say, idle, rant } = clock(L), T = L.T;
   const guest = person(EX); F.s.add(guest.root); const g1 = guest.take('r', wineGlass(), 'side', STEM), g2 = F.dol.take('r', wineGlass(), 'side', STEM), mug = F.her.take('l', wineGlass(null, 0), 'side', STEM), pour = bottle(F.s); pour.position.set(1.62, 0, 0.55);
   const home = (t) => { for (const r of [F.her, F.dol]) r.root.visible = true; guest.root.visible = g1.visible = g2.visible = mug.visible = pour.visible = false; F.spoon.visible = false; F.glass.visible = true; F.pot.userData.sway(t); F.pic.rotation.z = 0; F.her.root.position.set(-1.02, 0, 0.12); F.dol.root.position.set(0.80, 0, 0.18); };
   const toWall = (q, near) => [[mix(-2.5, -2.5 + near, ease(q, 0, 2.2)), 1.62, -0.05], [0, 1.60, -0.36], 36];

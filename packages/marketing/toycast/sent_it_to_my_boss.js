@@ -23,7 +23,7 @@ export function review(S) {
 }
 
 export function build(canvas, scale, L) {
-  const S = stage(canvas, scale), F = flats(S), N = review(S), C = clock(L), { at, end, say, idle, rant } = C, H = house(F, C), T = L.T;
+  const S = stage(canvas, scale), F = flats(S, { soup: true }), N = review(S), C = clock(L), { at, end, say, idle, rant } = C, H = house(F, C), T = L.T;
   const P = chat(S, 'MY BOSS', [{ me: 1, note: '11:02' }], [[1, 'sent just now'], [1, '!listening...', 0.2], [1, '!listening...', 0.55], [1, '!playing out loud', 0.90]]);
   const mine = F.her.take('r', phone(group(), '#cfe6ff', '#ff8a5c'), 'phone', PHONE), home = (t, o) => { H.home(t, o); mine.visible = true; };
   const apart = (k) => { N.her.root.position.x = mix(-0.74, -0.98, k); N.boss.root.position.x = mix(0.74, 0.98, k); };
