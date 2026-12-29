@@ -119,7 +119,7 @@ export async function hear(id: string, report: { status?: MakerStatus; plan?: Ma
 
 /** The finished piece. Every file it names must have arrived. Returns the missing ones. */
 export async function finish(id: string, result: MakerResult, hasWork: boolean): Promise<{ missing: string[]; saved: boolean }> {
-  const at = (p: string) => `versions/${id}/${p}`, names = [...new Set(result.files.flatMap((f) => [f.path, f.cover, ...f.slides].filter((p) => p != null)))];
+  const at = (p: string) => `versions/${id}/${p}`, names = [...new Set(result.files.flatMap((f) => [f.path, f.cover, ...f.slides]).concat(result.review?.beside).filter((p) => p != null))];
   const there = await readLinks(names.map(at), 60);
   const missing = names.filter((p) => !there.has(at(p)));
   if (missing.length) return { missing, saved: false };

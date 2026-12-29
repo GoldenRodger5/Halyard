@@ -65,6 +65,11 @@ export const EMPTY_DRAFT: Draft = {
   app: null, platforms: ['tiktok', 'instagram', 'youtube'], kind: 'video', kindWords: '', seconds: 15, see: 'rough', look: null, lookWords: '', lookFiles: [],
   words: '', files: [], characters: [], voice: 'auto', voiceWords: '', voiceFile: null, scenes: [], template: null, title: '',
 };
+/** A length said in the description, such as "about 20 seconds" or "10-15 sec". The longer one of two. */
+export function saidSeconds(words: string): number | null {
+  const m = /\b(\d{1,3})(?:\s*(?:-|–|to|or)\s*(\d{1,3}))?[\s-]*(?:s|secs?|seconds?)\b/i.exec(words), n = m ? Number(m[2] ?? m[1]) : 0;
+  return n >= 4 && n <= 180 ? n : null;
+}
 export type Narration = Pick<Draft, 'voice' | 'voiceWords' | 'voiceFile'>;
 /** The choice of voice, said in words, so the skill needs no field of its own for it. Null when there is nothing to say. */
 export function narration(d: Narration): string | null {
@@ -137,6 +142,13 @@ export const planSchema = z.object({
 }).passthrough();
 export type MakerPlan = z.output<typeof planSchema>;
 
+/** review.json: what fresh eyes and the owner said, and what was done about each. `beside` is the old and the new film next to each other. */
+export const reviewSchema = z.object({
+  looked_at: say(40).nullish(), beside: path.nullish(),
+  notes: z.array(z.object({ who: say(40), at: z.number().min(0).nullish(), says: say(1000), fixed: say(1000).nullish() })).max(80).default([]),
+});
+export const WHO: Record<string, string> = { owner: 'You', animator: 'Animator', light: 'Light and camera', viewer: 'First-time viewer' };
+
 export const resultSchema = z.object({
   title: say(120).optional(),
   /** One row per place: a film, slides, or only words. */
@@ -147,6 +159,7 @@ export const resultSchema = z.object({
   checks: z.array(z.object({ name: say(200), result: z.enum(['pass', 'warn', 'fail']), says: say(1000).default(''), on: z.array(say(40)).optional() })).max(80).default([]),
   not_checked: z.array(say(600)).max(40).default([]),
   says: say(2000).optional(),
+  review: reviewSchema.nullish(),
 });
 export type MakerResult = z.output<typeof resultSchema>;
 export { path as pathSchema };

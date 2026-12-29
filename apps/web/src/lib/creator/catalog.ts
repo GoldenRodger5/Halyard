@@ -36,7 +36,7 @@ export const LOOKS: Look[] = [
   look('collage', 'Magazine collage', 'paper', ['strange', 'funny'], 35, 'Old photos with new mouths'),
   look('embroidery', 'Embroidery', 'felt', ['calm', 'cozy'], 50, 'Drawn one stitch at a time'),
   look('knit', 'Knitted world', 'felt', ['cozy'], 75, 'Everything is a sweater'),
-  look('miniature', 'Tiny model set', '3d', ['calm', 'cozy'], 90, 'A town that fits on a table', 'miniature'),
+  look('miniature', 'Tiny model set', '3d', ['calm', 'cozy'], 90, 'A town that fits on a table', 'miniature', true),
   look('lowpoly', 'Old video game', '3d', ['funny', 'strange'], 60, 'Chunky shapes, big pixels'),
   look('pixel', 'Pixel game', 'drawn', ['funny'], 30, 'Sixteen colors and a jump button'),
   look('glass', 'Stained glass', 'drawn', ['dramatic', 'calm'], 45, 'Lead lines, moving sun'),
