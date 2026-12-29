@@ -34,6 +34,12 @@ def log(o, name, cmd, **k):
     return open(f.name).read()
 
 
+def spoken(who):
+    """The words of a human voice's own recording, or nothing for an older voice."""
+    f = os.path.join(HERE, '../scene3d/voices', who + '.txt')
+    return open(f).read() if os.path.exists(f) else ''
+
+
 def ready(o):
     return os.path.exists(os.path.join(o.out, 'voice', 'heard.json'))
 
@@ -41,7 +47,8 @@ def ready(o):
 def voices(o, lines):
     d = os.path.join(o.out, 'voice')
     os.makedirs(d, exist_ok=True)
-    key = lambda l: json.dumps([l.get(k) for k in ('who', 'say', 'heat', 'wpm', 'semis', 'then')])
+    key = lambda l: json.dumps([l.get(k) for k in ('who', 'say', 'heat', 'wpm', 'semis', 'then')] + ([spoken(l['who'])] if spoken(l['who']) else []))
+    act = ACT.replace('.venv-acting', '.venv-human') if spoken(lines[0]['who']) else ACT
     book, wav = os.path.join(d, 'said.json'), lambda i: os.path.join(d, f'{i:02d}.wav')
     want, had = [key(l) for l in lines], json.load(open(book)) if os.path.exists(book) else None
     if had and had != want:
@@ -61,9 +68,9 @@ def voices(o, lines):
     if todo:
         if os.path.exists(os.path.join(d, 'heard.json')):
             os.remove(os.path.join(d, 'heard.json'))
-        log(o, 'acting', [ACT, 'perform.py', '../toycast/' + o.name, d, '--takes', str(o.takes), '--only', ','.join(map(str, todo))], cwd=os.path.join(HERE, '../scene3d'))
+        log(o, 'acting', [act, '-W', 'ignore', 'perform.py', '../toycast/' + o.name, d, '--takes', str(o.takes), '--only', ','.join(map(str, todo))], cwd=os.path.join(HERE, '../scene3d'))
     if not ready(o):
-        log(o, 'hear', [ACT, 'hear.py', d])
+        log(o, 'hear', [act, 'hear.py', d])
     heard, plain = json.load(open(os.path.join(d, 'heard.json'))), lambda s: re.sub(r"[^a-z' ]", '', s.lower().replace('-', ' ')).split()
     off = [f'{i}: wrote "{l["say"]}", heard "{" ".join(w for w, _ in heard.get(f"{i:02d}", []))}"' for i, l in enumerate(lines) if plain(l['say'].replace('*', '')) != plain(' '.join(w for w, _ in heard.get(f'{i:02d}', [])))]
     print(f'{len(lines)} lines recorded.' + (' Heard differently (often only a number or a name):\n  ' + '\n  '.join(off) if off else ' Every word heard as written.'))
