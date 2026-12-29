@@ -1,8 +1,8 @@
-## 2026-12-29 — Access key for the review room (staging, needs one migration)
+## 2026-12-29 — Social media page with its own access key (live)
 
-`/posts` can be opened with one key instead of the studio's sign-in. `docs/POST_REVIEW_ROOM.md` says how it works, §663 why. Tested on a real Postgres and in a browser: the key opens the room and its marks, and every other page still refuses.
+`socialmedia.*` serves `/posts` alone, opened with one key instead of the studio's sign-in. `docs/POST_REVIEW_ROOM.md` says how it works, §663 why. Tested on a real Postgres and in a browser: the key opens the room and its marks, and every other page still refuses.
 
-**To release:** apply migration `20261229060000`, merge to `main`, then the operator sets the key at `/posts/key`. The worker does not change. Until a key is set, nothing looks different. Rollback: `docs/production/HALYARD_REVIEW_KEY_ROLLBACK_20261229.sql`.
+The key is chosen from a one-time setup link. Migrations `20261229060000` and `20261229070000`; the worker does not change. Rollback: `docs/production/HALYARD_REVIEW_KEY_ROLLBACK_20261229.sql`.
 
 ## 2026-12-29 — Post review room (live)
 

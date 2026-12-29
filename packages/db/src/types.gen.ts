@@ -6363,6 +6363,21 @@ export interface ReviewKeySessionsUpdate {
   expires_at?: string;
 }
 
+export interface ReviewKeySetupRow {
+  token_hash: string;
+  expires_at: string;
+}
+
+export interface ReviewKeySetupInsert {
+  token_hash: string;
+  expires_at: string;
+}
+
+export interface ReviewKeySetupUpdate {
+  token_hash?: string;
+  expires_at?: string;
+}
+
 export interface ReviewSubmissionsRow {
   id: string;
   product_id: string;
@@ -7629,6 +7644,7 @@ export interface Database {
     renders: { Row: RendersRow; Insert: RendersInsert; Update: RendersUpdate; Relationships: [] };
     review_key: { Row: ReviewKeyRow; Insert: ReviewKeyInsert; Update: ReviewKeyUpdate; Relationships: [] };
     review_key_sessions: { Row: ReviewKeySessionsRow; Insert: ReviewKeySessionsInsert; Update: ReviewKeySessionsUpdate; Relationships: [] };
+    review_key_setup: { Row: ReviewKeySetupRow; Insert: ReviewKeySetupInsert; Update: ReviewKeySetupUpdate; Relationships: [] };
     review_submissions: { Row: ReviewSubmissionsRow; Insert: ReviewSubmissionsInsert; Update: ReviewSubmissionsUpdate; Relationships: [] };
     rss_items: { Row: RssItemsRow; Insert: RssItemsInsert; Update: RssItemsUpdate; Relationships: [] };
     rss_sources: { Row: RssSourcesRow; Insert: RssSourcesInsert; Update: RssSourcesUpdate; Relationships: [] };

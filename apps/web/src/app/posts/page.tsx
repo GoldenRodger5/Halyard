@@ -8,18 +8,19 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { supabaseConfigured } from '@/lib/auth';
+import { isPostsHost } from '@/lib/postsHost';
 import { getReviewer, keySetAt } from '@/lib/reviewKey';
 import { readRoom } from '@/lib/reviewRoom';
 import { KeyGate } from './KeyGate';
 import { ReviewRoom } from './ReviewRoom';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Post review room', description: 'Private.', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Social media', icons: { icon: '/branding/social.svg' }, description: 'Private.', robots: { index: false, follow: false } };
 
 export default async function PostsPage() {
   const reviewer = await getReviewer();
   if (!reviewer) {
-    if (await keySetAt()) return <KeyGate />;
+    if (await isPostsHost()) return <KeyGate ready={(await keySetAt()) !== null} />;
     if (supabaseConfigured()) redirect('/signin');
     return <Message title="Sign in">Supabase Auth is not configured. For local work, set HALYARD_DEV_UNAUTHENTICATED=1.</Message>;
   }

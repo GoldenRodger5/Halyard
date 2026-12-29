@@ -43,14 +43,20 @@ export function keyProblem(key: string): string | null {
   return null;
 }
 
-/** Saves a new key, and signs out every device that used the old one. */
-export async function setKey(key: string): Promise<void> {
+/**
+ * Saves a new key, and signs out every device that used the old one. With `link`, the code from a
+ * one-time setup link, it saves only if that link is unused and in date, and uses it up in the same statement.
+ */
+export async function setKey(key: string, link?: string): Promise<boolean> {
   const salt = randomBytes(16).toString('hex');
   const hash = (await derive(key, salt)).toString('hex');
-  await query(
-    `with gone as (delete from review_key_sessions)
-     insert into review_key (salt, hash, tries_on) values ($1, $2, ${DAY})
-     on conflict (id) do update set salt = excluded.salt, hash = excluded.hash, set_at = now(), tries_on = excluded.tries_on, wrong_tries = 0`, [salt, hash]);
+  const saved = await query(
+    `with used as (delete from review_key_setup where token_hash = $3 and expires_at > now() returning 1),
+          may as (select 1 where $3::text is null or exists (select 1 from used)),
+          gone as (delete from review_key_sessions where exists (select 1 from may))
+     insert into review_key (salt, hash, tries_on) select $1, $2, ${DAY} from may
+     on conflict (id) do update set salt = excluded.salt, hash = excluded.hash, set_at = now(), tries_on = excluded.tries_on, wrong_tries = 0 returning 1`, [salt, hash, link === undefined ? null : sha(link)]);
+  return saved.length > 0;
 }
 
 export async function removeKey(): Promise<void> {
