@@ -102,7 +102,7 @@ export function ReviewRoom({ data, operator }: { data: RoomData; operator: boole
   return (
     <main className={[s.room, insights && s.insights, open && !insights && s.open].filter(Boolean).join(' ')}>
       <header>
-        <h1>Post review room</h1>
+        <h1>Social media</h1>
         <div className={s.tabs} role="tablist" aria-label="Posts and insights">
           {TABS.map(([tab, label]) => (
             <button key={tab} type="button" role="tab" aria-selected={view.tab === tab} onClick={() => { setOpen(false); show({ ...view, tab, type: '' }, null); }}>

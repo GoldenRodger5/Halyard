@@ -14788,4 +14788,6 @@ The owner wanted to see, judge and learn from every queued and published post at
 
 The owner wanted to open the review room on any device without an account sign-in. Chosen: one key they set themselves, kept as a hash, with its own table of signed-in devices. Rejected: a key in an environment variable, because setting it means pasting it somewhere it can be read back; and a key that makes a normal session, because that would open the whole studio.
 
-**The limit is counted for everyone together.** A six-character key is safe only if nobody gets many tries, and an address is easy to change. The price is that a stranger can pause the key for a day; the account sign-in still works then. A try is counted before it is checked, so a burst cannot slip past.
+**The limit is counted for everyone together.** A six-character key is safe only if nobody gets many tries, and an address is easy to change. The price is that a stranger can pause the key for a day; a new setup link ends the pause. A try is counted before it is checked, so a burst cannot slip past.
+
+**Amended the same day: it is its own site.** The owner does not use the studio's sign-in, and seeing it at the social media address read as "just Halyard". So that address now serves this page alone, and the first key comes from a one-time link instead of an account. Rejected: a key chosen for the owner and sent in chat, and letting the first visitor set it.
