@@ -10,6 +10,7 @@ import os
 
 import bpy
 import numpy as np
+from PIL import Image
 
 from kit import Tube, aim, ball, empty, lerp, link, track
 from knit_rider import Rider
@@ -28,37 +29,40 @@ def forest(air):
     """A corridor of paper-bark trunks 90 long. The dragon flies down it towards -y."""
     A, rng = air.on, np.random.default_rng(12)
     g = empty('forest')
-    trunk = A(bark('trunk', (0.80, 0.72, 0.62), 'bark_brown_02', painted=False, bump=1.0))
+    trunk = A(bark('trunk', (0.95, 0.84, 0.72), 'pine_bark', bump=1.2, wash=0.5))
     twig = A(stuff('twig', (0.10, 0.065, 0.045), 0.9, (9, 1.0), 0.55, stretch=(1, 1, 0.16)))
-    n, ring = 170, 28
-    v, f, uv = [], [], []
+    relief = np.asarray(Image.open(os.path.join(HERE, 'real', 'tex', 'pine_bark_disp.jpg')).convert('L').resize((512, 512)), float) / 255
+    n = 270
+    v, f, uv, col = [], [], [], []
+    total = 0
     for i in range(n):
-        near = i < 40
+        near, back = i < 40, i >= 170  # `back` closes the far end of the wood, so the sky is never bare behind them
+        ring, rows = (112, 210) if near else (64, 90) if i < 90 else (32, 24)
         sg = (-1, 1)[i % 2]
-        x = sg * (rng.uniform(5.2, 9) if near else rng.uniform(10, 38))
-        y = -70 + 104 * ((i * 0.618) % 1)
+        x = sg * (rng.uniform(5.2, 9) if near else rng.uniform(7, 46) if back else rng.uniform(10, 38))
+        y = rng.uniform(34, 78) if back else -70 + 104 * ((i * 0.618) % 1)
         r0, lean = rng.uniform(0.42, 0.95), rng.normal(0, 0.06, 2)
-        a0 = len(v)
-        for k in range(17):
-            z = -13 + 30 * k / 16
-            r = r0 * (1.0 + 1.3 * math.exp(-(z + 13) / 1.8) - 0.018 * (z + 13))
-            wob = 0.30 * np.array([math.sin(z * 0.35 + i), math.cos(z * 0.29 + 2 * i)])
-            for j in range(ring):
-                a = j / ring * math.tau
-                rr = r * (1 + 0.13 * math.sin(a * 3 + i + z * 0.15) + 0.05 * math.sin(a * 7 + z * 0.4) + (0.30 * math.exp(-(z + 13) / 2.2)) * math.sin(a * 5 + i))
-                uv.append((1 - abs(j / ring * 2 - 1) + i * 0.37, z / 5.5 + i * 0.21))
-                v.append((x + lean[0] * z + wob[0] + rr * math.cos(a), y + lean[1] * z + wob[1] + rr * math.sin(a), z))
-        for k in range(16):
-            for j in range(ring):
-                b = a0 + k * ring
-                f.append((b + j, b + (j + 1) % ring, b + ring + (j + 1) % ring, b + ring + j))
+        z, a = np.meshgrid(-13 + 30 * np.arange(rows + 1) / rows, np.arange(ring) / ring * math.tau, indexing='ij')
+        # the same scale both ways: a photo pulled long down the trunk reads as a plank
+        tu, tv = 1.5 * (1 - np.abs(a / math.pi - 1)) + i * 0.37, z / (r0 * 2.6) + i * 0.21
+        h = relief[(-tv * 512).astype(int) % 512, (tu * 512).astype(int) % 512]
+        r = r0 * (1.0 + 1.3 * np.exp(-(z + 13) / 1.8) - 0.018 * (z + 13))
+        rr = r * (1 + 0.13 * np.sin(a * 3 + i + z * 0.15) + 0.05 * np.sin(a * 7 + z * 0.4) + 0.30 * np.exp(-(z + 13) / 2.2) * np.sin(a * 5 + i)) + 0.36 * r0 * (h - 0.6)
+        v.append(np.stack([x + lean[0] * z + 0.30 * np.sin(z * 0.35 + i) + rr * np.cos(a), y + lean[1] * z + 0.30 * np.cos(z * 0.29 + 2 * i) + rr * np.sin(a), z], -1).reshape(-1, 3))
+        uv.append(np.stack([tu, tv], -1).reshape(-1, 2))
+        moss = np.clip(1.5 * noise(z * 0.9 + i * 9 + 50, a * 1.6 + 40, 77) - 0.25 - 0.045 * (z + 9) + 0.25 * np.cos(a - 1), 0, 1)[..., None] * (0.35 + 0.65 * h[..., None])
+        col.append((np.array([1.0, 1.0, 1.0]) * (1 - moss) + np.array([0.62, 0.95, 0.22]) * moss).reshape(-1, 3))
+        k = np.arange(rows * ring).reshape(rows, ring)
+        k1 = np.roll(k, -1, 1)
+        f.append(np.stack([k, k1, k1 + ring, k + ring], -1).reshape(-1, 4) + total)
+        total += (rows + 1) * ring
         for b in range(5 if i < 70 else 0):  # branches
             z, a = rng.uniform(-3, 12), rng.uniform(0, math.tau)
             p = np.array([x + lean[0] * z, y + lean[1] * z, z])
             d = np.array([sg * abs(math.cos(a)) if near else math.cos(a), math.sin(a), rng.uniform(0.1, 0.6)])
             ln = rng.uniform(1.5, 3.6)
             Tube(4, 0.13, twig, g, [1.3, 0.8, 0.5, 0.15]).set([tuple(p), tuple(p + d * ln * 0.4 + (0, 0, 0.2)), tuple(p + d * ln * 0.75 + rng.normal(0, 0.25, 3)), tuple(p + d * ln + rng.normal(0, 0.3, 3))])
-    Mesh('trunks', f, len(v), trunk, uv=np.array(uv), parent=g).set(v)
+    Mesh('trunks', np.concatenate(f), total, trunk, np.concatenate(col), np.concatenate(uv), g).set(np.concatenate(v))
     # Leaves: a canopy overhead, drifts on the ground, and some falling
     t, tf = tile(4, 4, lambda q: 1.0, 0.22, 0.16)
     luv = np.stack([t[:, 0] + 0.5, t[:, 1]], 1)
@@ -78,8 +82,9 @@ def forest(air):
                 o.set(scatter(t, tf, where[k], ac[k], along[k], up[k], size[k])[0])
         put(where, ac, along, up)
         return put
-    m = 15000
-    where = np.stack([rng.normal(0, 9.0, m), rng.uniform(-72, 34, m), np.where(rng.random(m) < 0.60, rng.normal(9.4, 2.2, m), -8.8 + rng.exponential(0.35, m))], 1)
+    m = 26000
+    low = rng.random(m) < 0.58
+    where = np.stack([np.where(low, rng.normal(0, 13, m), rng.normal(0, 9.0, m)), rng.uniform(-72, 52, m), np.where(low, -8.9 + rng.exponential(0.30, m), rng.normal(9.4, 2.2, m))], 1)
     keep = (np.abs(where[:, 0]) > 2.0) | (where[:, 2] > 6.6) | (where[:, 2] < -6)
     where[(where[:, 2] > 0) & (where[:, 2] < 6), 2] += 5
     where = where[keep]
@@ -89,9 +94,9 @@ def forest(air):
     ac = np.cross(along, a)
     wide = rng.uniform(0.45, 0.85, m)
     leaves('canopy', where, ac, along, a, np.stack([wide, wide], 1))
-    bpy.ops.mesh.primitive_grid_add(x_subdivisions=60, y_subdivisions=120, size=1, location=(0, -20, -9.2))
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=90, y_subdivisions=160, size=1, location=(0, 0, -9.2))
     o = bpy.context.object
-    o.scale, o.parent = (44, 120, 1), g
+    o.scale, o.parent = (110, 170, 1), g
     tx = bpy.data.textures.new('g', 'CLOUDS')
     tx.noise_scale = 3
     d = o.modifiers.new('g', 'DISPLACE')
@@ -99,8 +104,8 @@ def forest(air):
     co = np.empty(len(o.data.loops) * 2, np.float32)
     o.data.uv_layers[0].data.foreach_get('uv', co)
     o.data.uv_layers[0].name = 'uv'
-    o.data.uv_layers[0].data.foreach_set('uv', (co.reshape(-1, 2) * (11, 30)).ravel())
-    floor = A(bark('floor', (0.75, 0.62, 0.50), 'leaves_forest_ground', painted=False, bump=0))
+    o.data.uv_layers[0].data.foreach_set('uv', (co.reshape(-1, 2) * (27, 42)).ravel())
+    floor = A(bark('floor', (0.50, 0.38, 0.28), 'leaves_forest_ground', painted=False, bump=0))
     o.data.materials.append(floor)
     # Falling leaves near the flight line, moved every pose
     k = 260
@@ -142,12 +147,16 @@ def noise(x, y, seed):
     return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v
 
 
-def cloud(seed, voxel=0.036):
+def cloud(seed, voxel=0.028):
     """A heap of cotton: balls on balls on balls, melted together and teased. About 2 wide, flat below."""
     rng = np.random.default_rng(seed)
-    parts, tops = [], [(np.array([rng.uniform(-0.75, 0.75), rng.uniform(-0.5, 0.5), 0.1 + 0.25 * k / 6]), rng.uniform(0.30, 0.50)) for k in range(7)]
+    parts, tops = [], []
+    for k in range(8):  # a dome: big and high in the middle, small and low at the rim, never a box
+        a, far = k * 2.4 + rng.uniform(-0.4, 0.4), (k / 7) ** 0.6
+        r = lerp(0.56, 0.26, far) * rng.uniform(0.85, 1.15)
+        tops.append((np.array([0.95 * far * math.cos(a), 0.75 * far * math.sin(a), lerp(0.42, 0.02, far)]), r))
     parts += tops
-    for much, small in ((7, 0.52), (4, 0.50)):
+    for much, small in ((8, 0.50), (4, 0.46)):
         new = []
         for c, r in tops:
             for _ in range(much):
@@ -173,7 +182,7 @@ def cloud(seed, voxel=0.036):
     r.mode, r.voxel_size, r.use_smooth_shade = 'VOXEL', voxel, True
     m = o.modifiers.new('s', 'SMOOTH')
     m.factor, m.iterations = 0.5, 1
-    for scale, much in ((0.30, 0.10), (0.11, 0.085), (0.04, 0.03)):
+    for scale, much in ((0.30, 0.09), (0.11, 0.05), (0.04, 0.02)):
         tx = bpy.data.textures.new('w', 'CLOUDS')
         tx.noise_scale, tx.noise_depth = scale, 4
         d = o.modifiers.new('d', 'DISPLACE')
@@ -183,9 +192,11 @@ def cloud(seed, voxel=0.036):
     return done
 
 
-def lint(me, seed, n=48000):
-    """Loose fibres all over a heap, lying mostly flat and curling up at the ends: what makes it cotton and not clay."""
-    rng, k = np.random.default_rng(seed), 6
+def lint(me, seed, n=130000, fat=1.4, far=1.0):
+    """Teased cotton. Two rules make it cotton and not wire or clay: every fibre is far thinner than a pixel, so you
+    see softness and never a strand, and they stand in layers that thin out towards the edge, so the light gets in.
+    They are combed: neighbours run the same way, as when wool is pulled apart by hand."""
+    rng, k = np.random.default_rng(seed), 5
     tri = np.array([p.vertices[:3] for p in me.polygons])
     co = np.empty(len(me.vertices) * 3)
     me.vertices.foreach_get('co', co)
@@ -196,18 +207,37 @@ def lint(me, seed, n=48000):
     nor = nor[pick] / area[pick, None]
     u, v = rng.random((2, n, 1))
     at = a[pick] + (b - a)[pick] * u * 0.9 + (c - a)[pick] * v * 0.9
-    side = np.cross(nor, rng.normal(size=(n, 3)))
+    comb = np.stack([np.sin(at[:, 1] * 5 + 3 * np.sin(at[:, 2] * 4 + seed)), np.cos(at[:, 0] * 4 + 2 * np.sin(at[:, 1] * 6)), np.sin(at[:, 0] * 6 + at[:, 2] * 5)], 1)
+    side = np.cross(nor, comb + rng.normal(0, 0.75, (n, 3)))
     side /= np.linalg.norm(side, axis=1, keepdims=True)
     turn = np.cross(nor, side)
-    long, curl, lift = rng.uniform(0.04, 0.17, (n, 1)), rng.normal(0, 1.9, (n, 1)), rng.uniform(0.05, 0.72, (n, 1)) ** 2
+    long, curl = far * rng.uniform(0.05, 0.20, (n, 1)), rng.normal(0, 1.5, (n, 1))
+    lift = far * rng.exponential(0.026, (n, 1)).clip(0, 0.17)  # most lie close, a few float
     pts = np.empty((n, k, 3))
     for i in range(k):
         w = i / (k - 1)
-        pts[:, i] = at + long * (side * w * np.cos(curl * w) + turn * w * np.sin(curl * w) + nor * (lift * np.sin(w * 2.6) + 0.02))
+        pts[:, i] = at + long * (side * w * np.cos(curl * w) + turn * w * np.sin(curl * w)) + nor * (lift * (0.35 + 0.65 * math.sin(w * 2.6)) - 0.35 * long * w * w * 0.5)
     h = bpy.data.hair_curves.new('lint')
     h.add_curves([k] * n)
     h.position_data.foreach_set('vector', pts.ravel().astype(np.float32))
-    h.attributes.new('radius', 'FLOAT', 'POINT').data.foreach_set('value', np.tile(np.linspace(0.0018, 0.0008, k), n).astype(np.float32))
+    h.attributes.new('radius', 'FLOAT', 'POINT').data.foreach_set('value', np.tile(np.linspace(0.0008, 0.0003, k) * fat, n).astype(np.float32))
+    return h
+
+
+def wisp(seed, n=15000):
+    """A pinch of cotton pulled off by the wind: only fibres, thick in the middle and nothing at the edge. A lump with fuzz looks like a shell."""
+    rng, k = np.random.default_rng(seed), 6
+    at = rng.normal(0, 1, (n, 3)) * (0.42, 0.17, 0.13)
+    at[:, 2] += 0.22 * np.sin(at[:, 0] * 3 + seed)
+    way = unit(np.stack([np.ones(n), 0.7 * np.cos(at[:, 0] * 4 + seed), 0.7 * np.cos(at[:, 0] * 3 + seed)], 1) + rng.normal(0, 0.45, (n, 3)))
+    side = unit(np.cross(way, rng.normal(size=(n, 3))))
+    long, curl = rng.uniform(0.15, 0.55, (n, 1)), rng.normal(0, 1.3, (n, 1))
+    w = np.linspace(-0.5, 0.5, k)[None, :, None]
+    pts = at[:, None] + long[:, None] * (way[:, None] * w + side[:, None] * curl[:, None] * w * w)
+    h = bpy.data.hair_curves.new('wisp')
+    h.add_curves([k] * n)
+    h.position_data.foreach_set('vector', pts.ravel().astype(np.float32))
+    h.attributes.new('radius', 'FLOAT', 'POINT').data.foreach_set('value', np.tile(0.0034 * (1 - (2 * w[0, :, 0]) ** 2) + 0.0004, n).astype(np.float32))
     return h
 
 
@@ -215,18 +245,22 @@ def sky(air):
     """Above the clouds: heaps of cotton to the horizon, a real mountain range in plaster and stone, a paper sun."""
     A, rng = air.on, np.random.default_rng(5)
     g = empty('sky')
-    cotton = A(stuff('cotton', (0.92, 0.88, 0.86), 1.0, (26, 0.9), 0.06, sheen=0.5, thin=0.28))
+    bpy.context.scene.cycles_curves.shape = 'RIBBONS'  # fibres this thin need no roundness
+    cotton = A(stuff('cotton', (0.97, 0.925, 0.91), 1.0, (26, 0.5), 0.03, thin=0.30, glow=0.04))
     kinds = [cloud(20 + i) for i in range(4)]
     for me in kinds:
         me.materials.clear()
         me.materials.append(cotton)
     fuzz = [lint(me, 40 + i) for i, me in enumerate(kinds)]
-    for h in fuzz:
+    thin = [lint(me, 60 + i, 34000, 2.6) for i, me in enumerate(kinds)]  # far away a few thicker ones do the same work
+    loose = [wisp(80 + i) for i in range(4)]
+    fine = [lint(me, 90 + i, 420000, 0.42, 0.9) for i, me in enumerate(kinds)]  # beside the lens a fibre must be thinner still
+    for h in fuzz + thin + loose + fine:
         h.materials.append(cotton)
 
-    def put(x, y, z, k, tall=1.0):
+    def put(x, y, z, k, tall=1.0, tower=False):
         i, spin = rng.integers(4), rng.uniform(0, math.tau)
-        for data in (kinds[i], fuzz[i]) if y > -80 else (kinds[i],):
+        for data in (kinds[i], fine[i] if y > -4 and abs(x - 3) < 14 else fuzz[i] if y > -34 or tower else thin[i]):
             o = link(bpy.data.objects.new('cotton', data), g)
             o.location, o.scale, o.rotation_euler = (x, y, z), (k, k, k * tall), (0, 0, spin)
     for y in np.arange(22, -110, -3.4):  # a floor of cloud, thicker heaps further out, a valley where they fly
@@ -239,7 +273,7 @@ def sky(air):
     bpy.context.object.data.materials.append(cotton)
     bpy.context.object.parent = g
     for x, y, k in ((-13, -26, 6.5), (15, -34, 8), (-24, -48, 10), (27, -58, 11), (-9, -62, 6), (12, -16, 4.2), (-11, -6, 4.4)):  # towers
-        put(x, y, -6.2, k, 1.25)
+        put(x, y, -6.2, k, 1.1, True)
     # Mountains: one crumpled sheet, stone below and snow where it can lie
     nx, ny = 260, 90
     gx, gy = np.meshgrid(np.linspace(-95, 95, nx), np.linspace(-62, -128, ny), indexing='ij')
@@ -265,10 +299,8 @@ def sky(air):
     disc = ball((5, -140, 17.5), (18.0, 0.2, 18.0), s, g, 64)
     disc.visible_shadow = False
     # Tufts torn loose where they break through, and dragged after them
-    k = 26
-    tufts = [link(bpy.data.objects.new('tuft', kinds[i % 4]), g) for i in range(k)]
-    for i, o in enumerate(tufts):
-        link(bpy.data.objects.new('tuft fuzz', fuzz[i % 4]), o)
+    k = 12  # few, and soon gone: more of them, or longer, and they look like animals sitting on the clouds
+    tufts = [link(bpy.data.objects.new('tuft', loose[i % 4]), g) for i in range(k)]
     a0 = rng.uniform(0, math.tau, (k, 3))
     r0, s0, lag = rng.uniform(0.6, 3.6, k), rng.uniform(0.10, 0.42, k), rng.uniform(0, 1, k)
 
@@ -281,7 +313,7 @@ def sky(air):
                 continue
             up = 3.4 * (1 - math.exp(-1.7 * q)) - 0.9 * q * q
             o.location = (at[0] + r0[i] * math.cos(a0[i, 0]) * (1 + 0.6 * q), at[1] + 1.5 + r0[i] * math.sin(a0[i, 0]) * (1 + 0.6 * q) - 2.6 * (1 - math.exp(-q)), at[2] + up * (0.4 + 0.8 * lag[i]))
-            o.scale = (s0[i] * max(0.0, 1 - 0.32 * q),) * 3
+            o.scale = tuple(s0[i] * max(0.0, 1 - 0.85 * q) * np.array([2.0, 1.6, 1.6]))
             o.rotation_euler = tuple(a0[i] + q * np.array([1.2, 0.8, 1.5]))
     return g, tear
 
@@ -289,8 +321,12 @@ def sky(air):
 class Stage:
     def __init__(self):
         self.air = Air()
+        old = set(bpy.data.objects)
         self.dragon = Dragon(self.air)
         self.rider = Rider(self.air, self.dragon)
+        self.pair = bpy.data.collections.new('pair')
+        for o in set(bpy.data.objects) - old:
+            self.pair.objects.link(o)
         self.forest, self.drift = forest(self.air)
         self.sky, self.tear = sky(self.air)
         self.air.world()
@@ -305,6 +341,7 @@ class Stage:
             return
         self.where = place
         woods = place == 'forest'
+        self.card.light_linking.receiver_collection = None if woods else self.pair  # it would bleach the cotton beside them
         self.card.data.energy = 0
         for g, on in ((self.forest, woods), (self.sky, not woods)):
             for c in g.children_recursive:
@@ -319,7 +356,7 @@ class Stage:
             self.air.set((0.050, 0.045, 0.105), (0.30, 0.115, 0.105), (0.012, 0.030, 0.085), (0.95, 0.36, 0.09), (0.03, -1, 0.10), 18, 0.0105, 0.86, 38)
             self.air.strength.default_value = 1.0
             self.sun.data.energy, self.sun.data.color = 9.0, (1, 0.47, 0.20)
-            self.fill.data.energy, self.fill.data.color = 1.9, (0.50, 0.62, 1.0)
+            self.fill.data.energy, self.fill.data.color = 1.9, (0.78, 0.66, 0.92)
 
     def bounce(self, loc, at, much):
         self.card.location, self.card.data.energy = loc, much
@@ -359,7 +396,8 @@ def shot_through(st, t):
     st.air.set((0.008, 0.020, 0.020), (0.035, 0.085, 0.080), (0.060, 0.120, 0.105), (0.78, 0.38, 0.10), (0.10, 1, 0.26), 8.0, 0.034, 0.96, 12)
     st.shine((-0.42, -0.62, -0.66), (0.3, 1, -0.25), (0.45, -0.85, -0.25), 6.0)
     st.sun.data.energy, st.fill.data.energy = 9.0, 0.8
-    st.bounce((1.5, max(y - 5.2, -13.0), 1.4), (x, y - 1.5, z + 0.5), 420)
+    under = track(t, (2.15, 0), (2.60, 1))  # the lamp slides in low as they pass over, or the belly is a black screen
+    st.bounce((lerp(2.4, 1.5, under), lerp(max(y - 8.0, -17.0), -13.0, under), lerp(3.0, 1.0, under)), (x, y - 1.5, z + 0.5), lerp(760, 420, under))
     shake = 0.05 * math.exp(-((t - 2.65) / 0.16) ** 2)  # the rush of it passing over
     return (0.25 + shake * math.sin(t * 90), -13.4, -0.55 + shake * math.cos(t * 77)), (x * 0.45, y, track(t, (0, 0.55), (2.2, 0.95), (3, 1.6))), 28, 6.0, max(3.0, y + 13.4 - 2.6)
 
@@ -386,7 +424,7 @@ def shot_faces(st, t):
     st.bounce((3.4, y - 5.2, 1.6), (0, y - 1.0, 0.5), 210)
     near = track(t, (0, 0), (0.7, 0.16), (2.2, 1))
     late = 0.16 * math.sin(t * 5 - 1)  # the camera is flown too: it lags a little
-    return (lerp(3.7, 3.1, near) - 0.10 * t, y - lerp(9.2, 6.1, near) + late, lerp(0.30, 1.95, near)), (lerp(0.15, 0.12, near) + 0.25 * dodge, y - lerp(1.0, 2.10, near), lerp(0.55, 1.10, near)), lerp(28, 38, near), 7.0, lerp(8.0, 4.9, near)
+    return (lerp(3.7, 3.1, near) - 0.10 * t, y - lerp(9.2, 6.1, near) + late, lerp(0.30, 1.95, near)), (lerp(0.15, 0.12, near) + 0.25 * dodge, y - lerp(1.0, 2.10, near), lerp(0.55, 1.10, near)), lerp(28, 38, near), 10.0, lerp(8.0, 4.9, near)
 
 
 def shot_climb(st, t):
@@ -402,9 +440,9 @@ def shot_climb(st, t):
     st.rider.pose(t, s, joy=lerp(0.1, 1, track(t, (1.0, 0), (1.5, 1))), spread=(arms, arms), look=(0.15 - 0.30 * arms, 0, track(t, (1.5, 0), (2.2, 0.75))), brow=0.8, wide=0.5, lean=(0.35 * (1 - arms), 0))
     st.tear(t, (0.3, -4.6, -5.0), 0.38)
     st.shine((-0.30, 0.86, -0.26), (0.2, -1, -0.5), (0.55, 0.70, -0.15), 3.0)
-    st.sun.data.energy, st.fill.data.energy = 8.0, 1.1
-    st.bounce((4.4, y + 0.5, z + 3.0), (0.2, y - 0.8, z + 0.8), 240)
-    return (track(t, (0, 3.0), (2.8, 4.7)), 8.4 - 4.0 * t - track(t, (0, 0), (2.8, 1.6)), track(t, (0, -2.4), (2.8, 4.6))), (0.3, -3.0 - 4.0 * t, z + 0.55), 28, 7.0, 9.0
+    st.sun.data.energy, st.fill.data.energy = 8.0, 2.0
+    st.bounce((6.5, y + 4.0, z + 6.0), (0.2, y - 0.8, z + 0.8), 420)
+    return (track(t, (0, 3.0), (2.8, 4.7)), 8.4 - 4.0 * t - track(t, (0, 0), (2.8, 1.6)), track(t, (0, -2.4), (2.8, 4.6))), (0.3, -3.0 - 4.0 * t, z + 0.55), 28, 13.0, 9.0
 
 
 def shot_free(st, t):
@@ -421,9 +459,9 @@ def shot_free(st, t):
     st.rider.pose(t, s, joy=1, spread=(arms, arms), look=(0.12 - 0.35 * arms, 0, track(t, (0, 0.8), (1.6, 0.6), (2.6, 0))), brow=0.7, shut=track(t, (0.9, 0), (1.1, 1), (2.3, 1), (2.5, 0)), lean=(-0.12 * arms, 0))
     st.tear(t)
     st.shine((-0.12, 0.90, -0.26), (0.4, -1, -0.45), (-0.6, 0.6, -0.2), 2.5)
-    st.sun.data.energy, st.fill.data.energy = 8.0, 1.0
+    st.sun.data.energy, st.fill.data.energy = 9.5, 2.0
     st.bounce((at[0] + 3.0, at[1] + 5.0, at[2] + 2.0), (at[0], at[1], at[2] + 0.6), 300)
-    return (0.4, 4.6 - 0.8 * t, 3.3 + 0.3 * t), (lerp(at[0] * 0.75, 1.1, e), at[1] - 2, lerp(at[2] + 0.5, 5.3, e)), lerp(30, 27, e), 9.0, max(5.0, 4.6 - 0.8 * t - at[1])
+    return (0.4, 4.6 - 0.8 * t, 3.3 + 0.3 * t), (lerp(at[0] * 0.75, 1.1, e), at[1] - 2, lerp(at[2] + 0.5, 5.3, e)), lerp(30, 27, e), 13.0, max(5.0, 4.6 - 0.8 * t - at[1])
 
 
 SHOTS = [(n, a, b, f) for (n, f), a, b in zip((('through', shot_through), ('faces', shot_faces), ('climb', shot_climb), ('free', shot_free)), CUTS, CUTS[1:])]

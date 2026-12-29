@@ -14887,3 +14887,11 @@ Looked at and left: fewer triangles in small round things (no gain, the time is 
 ## §674 — A chat answer belongs to the server, not to the open page
 
 Isaac left the phone while the chat was drawing and came back to "The connection dropped", though the plan had been saved. Chosen: the answer runs to its end under Next's `after()`, the question is stored the moment it arrives, the page asks again when it comes back, and a failed answer is stored with its reason. A timer every ten minutes moves the making line. Rejected: a job on the Railway worker (it is pinned, and an answer fits inside one function's 300 seconds) and a new table for chat state (the last message says it: a fresh question with nothing after it is being answered, so no database change).
+
+## §675 — Cotton is a hundred thousand hairs nobody can see
+
+Isaac, on the second dragon: "its mostly the clouds that look bad", and be careful with texture. The clouds had 48,000 fibres thick enough to count, so they were wire by the lens and, out of focus, clay behind it.
+
+Clouds in `leaf_dragon.py` are now domes of two sizes of lump under 130,000 combed fibres far thinner than a pixel, with a cheaper set far away, a finer one beside the lens, and torn wisps that are fibres only. Trunks carry the bark's relief in their shape, the wood goes on behind the ride, leaves reach the edge of the ground, scanned leaves are cleaned (`clean_leaf.py`), and the lamp beside the camera lights only the pair. A sky picture takes 80 to 180 seconds instead of 45. Rejected: real volumes, which look like weather and not like a set, and would have cost minutes a picture; 360,000 fibres, which looked the same in motion at three times the time.
+
+The questions that would have caught it are one page for every look, `instructions/texture.md`, asked at full size before a long render.
