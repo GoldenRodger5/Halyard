@@ -1,4 +1,7 @@
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { supabaseConfigured } from '@/lib/auth';
+import { keySetAt } from '@/lib/reviewKey';
 import { SignInForm } from './SignInForm';
 
 export const dynamic = 'force-dynamic';
@@ -22,9 +25,11 @@ export const dynamic = 'force-dynamic';
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; sent?: string }>;
+  searchParams: Promise<{ error?: string; sent?: string; account?: string }>;
 }) {
   const sp = await searchParams;
+  // At the review room's own address the access key comes first, unless the account was asked for.
+  if (!sp.error && !sp.sent && !sp.account && /^socialmedia\./.test((await headers()).get('host') ?? '') && (await keySetAt())) redirect('/');
 
   return (
     /*

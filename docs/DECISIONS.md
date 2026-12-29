@@ -14783,3 +14783,9 @@ The owner wanted to see, judge and learn from every queued and published post at
 **No undo to "unreviewed".** In the ledger that would mean "not approved" and quietly hold a post back.
 
 **Unproven.** On the 17 past posts it could be tried on, 8 landed inside the range and a typical guess was 1.5 times too high or too low. That is no more accurate than the wide version, only more useful. The search words, trends and ideas are rows in `publishing_hints` that someone has to add; nothing fills them by itself yet.
+
+## §663 — A simple key for the review room, and only the review room
+
+The owner wanted to open the review room on any device without an account sign-in. Chosen: one key they set themselves, kept as a hash, with its own table of signed-in devices. Rejected: a key in an environment variable, because setting it means pasting it somewhere it can be read back; and a key that makes a normal session, because that would open the whole studio.
+
+**The limit is counted for everyone together.** A six-character key is safe only if nobody gets many tries, and an address is easy to change. The price is that a stranger can pause the key for a day; the account sign-in still works then. A try is counted before it is checked, so a burst cannot slip past.

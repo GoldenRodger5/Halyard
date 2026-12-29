@@ -2,27 +2,30 @@
  * The post review room: everything queued and posted for the brands, to watch, judge and pin.
  *
  * Outside the studio's shell on purpose. It has its own address (middleware.ts) and one job, and the
- * studio's rooms are about pieces Halyard made itself. Same sign-in, same allow-list.
+ * studio's rooms are about pieces Halyard made itself. The studio's sign-in opens it, and so does its own access key (lib/reviewKey.ts).
  * docs/POST_REVIEW_ROOM.md.
  */
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { getOperator, supabaseConfigured } from '@/lib/auth';
+import { supabaseConfigured } from '@/lib/auth';
+import { getReviewer, keySetAt } from '@/lib/reviewKey';
 import { readRoom } from '@/lib/reviewRoom';
+import { KeyGate } from './KeyGate';
 import { ReviewRoom } from './ReviewRoom';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Post review room', description: 'Private.', robots: { index: false, follow: false } };
 
 export default async function PostsPage() {
-  const operator = await getOperator();
-  if (!operator) {
+  const reviewer = await getReviewer();
+  if (!reviewer) {
+    if (await keySetAt()) return <KeyGate />;
     if (supabaseConfigured()) redirect('/signin');
     return <Message title="Sign in">Supabase Auth is not configured. For local work, set HALYARD_DEV_UNAUTHENTICATED=1.</Message>;
   }
   const data = await readRoom();
   if ('missing' in data) return <Message title="Not connected yet">The list of posts is added with the next database update. Nothing is wrong with your posts.</Message>;
-  return <ReviewRoom data={data} />;
+  return <ReviewRoom data={data} operator={reviewer === 'operator'} />;
 }
 
 function Message({ title, children }: { title: string; children: React.ReactNode }) {
