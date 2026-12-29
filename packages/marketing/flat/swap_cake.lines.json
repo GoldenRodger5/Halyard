@@ -1,6 +1,6 @@
 [
  {
-  "who": "linda",
+  "who": "linda_human",
   "say": "Hi! I'm Linda. I'm the new Denise.",
   "heat": 0.8,
   "wpm": 185,
@@ -9,7 +9,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "denise",
+  "who": "denise_human",
   "say": "They made another one?",
   "heat": 0.7,
   "wpm": 170,
@@ -18,7 +18,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "teddy",
+  "who": "teddy_human",
   "say": "Ladies, he's baking a cake, and we're out of everything.",
   "heat": 0.5,
   "wpm": 185,
@@ -27,7 +27,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "linda",
+  "who": "linda_human",
   "say": "That's okay! There's a substitute for everything.",
   "heat": 0.8,
   "wpm": 185,
@@ -36,7 +36,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "denise",
+  "who": "denise_human",
   "say": "Oh, I bet there is.",
   "heat": 0.7,
   "wpm": 150,
@@ -45,7 +45,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "denise",
+  "who": "denise_human",
   "say": "No butter? Use oil. A little less of it. Very smooth. No backbone.",
   "heat": 0.8,
   "wpm": 170,
@@ -67,7 +67,7 @@
   ]
  },
  {
-  "who": "denise",
+  "who": "denise_human",
   "say": "No egg? Applesauce. A quarter cup. So sweet. Can't hold anything together.",
   "heat": 0.8,
   "wpm": 170,
@@ -89,7 +89,7 @@
   ]
  },
  {
-  "who": "denise",
+  "who": "denise_human",
   "say": "No buttermilk? Milk, and a spoon of lemon. Give it five minutes. From across the room, same woman.",
   "heat": 0.8,
   "wpm": 175,
@@ -111,7 +111,7 @@
   ]
  },
  {
-  "who": "denise",
+  "who": "denise_human",
   "say": "No sour cream? Plain yogurt. Same amount. Goes to the gym. A little dry.",
   "heat": 0.8,
   "wpm": 170,
@@ -133,7 +133,7 @@
   ]
  },
  {
-  "who": "linda",
+  "who": "linda_human",
   "say": "Oh, I do go to the gym.",
   "heat": 0.7,
   "wpm": 175,
@@ -142,7 +142,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "denise",
+  "who": "denise_human",
   "say": "And vanilla? Vanilla, you can just leave out. Nobody says a word.",
   "heat": 0.6,
   "wpm": 135,
@@ -158,7 +158,7 @@
   ]
  },
  {
-  "who": "ray",
+  "who": "ray_human",
   "say": "I noticed, Denise.",
   "heat": 0.35,
   "wpm": 130,
@@ -167,7 +167,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "linda",
+  "who": "linda_human",
   "say": "Are we still talking about the cake?",
   "heat": 0.6,
   "wpm": 160,
@@ -176,7 +176,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "teddy",
+  "who": "teddy_human",
   "say": "So, is that one cake, and three forks?",
   "heat": 0.45,
   "wpm": 165,

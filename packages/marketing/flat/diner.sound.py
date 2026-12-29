@@ -18,6 +18,8 @@ name, voices, out, track = sys.argv[1:5]
 e = EPISODES[name]
 subprocess.run([sys.executable, os.path.join(HERE, '..', 'toycast', 'sound.py'), '../flat/' + name, voices, out, str(sum(e['card']))], check=True)
 T = json.load(open(os.path.join(out, 'T.json')))
+for l in T['lines']:
+    l['who'] = l['who'].split('_')[0]  # the film knows ted, not which of his recordings speaks
 with open(os.path.join(HERE, name + '.timing.js'), 'w') as f:
     f.write('window.TIMING = ' + json.dumps(dict(end=T['T'], lines=T['lines'], fx=T['fx'])) + ';\n')
 mix, L = sf.read(os.path.join(out, 'raw.wav'))[0], T['lines']

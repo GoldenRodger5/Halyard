@@ -1,6 +1,6 @@
 [
  {
-  "who": "teddy",
+  "who": "teddy_human",
   "say": "Ma'am, your ex-husband wants to know who this is.",
   "heat": 0.55,
   "wpm": 190,
@@ -9,7 +9,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "craig",
+  "who": "craig_human",
   "say": "Your ex-husband is here?",
   "heat": 0.75,
   "wpm": 185,
@@ -18,7 +18,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "denise",
+  "who": "denise_human",
   "say": "He's the cook. Just order your steak, Craig.",
   "heat": 0.75,
   "wpm": 185,
@@ -27,7 +27,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "craig",
+  "who": "craig_human",
   "say": "Okay. How should I get it cooked?",
   "heat": 0.6,
   "wpm": 180,
@@ -36,7 +36,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "ray",
+  "who": "ray_human",
   "say": "I'll take this one.",
   "heat": 0.5,
   "wpm": 150,
@@ -52,7 +52,7 @@
   ]
  },
  {
-  "who": "ray",
+  "who": "ray_human",
   "say": "Rare. Hot on the outside, cool in the middle. That was our first date.",
   "heat": 0.6,
   "wpm": 165,
@@ -74,7 +74,7 @@
   ]
  },
  {
-  "who": "ray",
+  "who": "ray_human",
   "say": "Medium rare. Warm and red. That was the honeymoon. Nobody left the room.",
   "heat": 0.6,
   "wpm": 160,
@@ -96,7 +96,7 @@
   ]
  },
  {
-  "who": "ray",
+  "who": "ray_human",
   "say": "Medium. Pink in the middle. Year three. Still good. Nobody's taking pictures.",
   "heat": 0.55,
   "wpm": 165,
@@ -112,7 +112,7 @@
   ]
  },
  {
-  "who": "ray",
+  "who": "ray_human",
   "say": "Medium well. Barely any pink. That's when she started saying, I'm fine.",
   "heat": 0.6,
   "wpm": 165,
@@ -128,7 +128,7 @@
   ]
  },
  {
-  "who": "denise",
+  "who": "denise_human",
   "say": "I was fine.",
   "heat": 0.7,
   "wpm": 160,
@@ -137,7 +137,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "ray",
+  "who": "ray_human",
   "say": "Well done. No pink left. That was the lawyer.",
   "heat": 0.5,
   "wpm": 150,
@@ -159,7 +159,7 @@
   ]
  },
  {
-  "who": "craig",
+  "who": "craig_human",
   "say": "I usually get mine well done.",
   "heat": 0.55,
   "wpm": 165,
@@ -168,7 +168,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "ray",
+  "who": "ray_human",
   "say": "I bet you do, Craig.",
   "heat": 0.5,
   "wpm": 140,
@@ -177,7 +177,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "teddy",
+  "who": "teddy_human",
   "say": "And for you, ma'am?",
   "heat": 0.4,
   "wpm": 170,
@@ -186,7 +186,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "denise",
+  "who": "denise_human",
   "say": "You know what? I'll have the medium rare.",
   "heat": 0.6,
   "wpm": 145,
@@ -195,7 +195,7 @@
   "room": "fridge-hum"
  },
  {
-  "who": "craig",
+  "who": "craig_human",
   "say": "Wait. Which one was medium rare?",
   "heat": 0.75,
   "wpm": 180,
@@ -211,7 +211,7 @@
   ]
  },
  {
-  "who": "teddy",
+  "who": "teddy_human",
   "say": "Sir, do you want yours to go?",
   "heat": 0.45,
   "wpm": 165,
