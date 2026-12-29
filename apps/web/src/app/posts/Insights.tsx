@@ -1,6 +1,6 @@
 import { APP_ORDER, Icon, app, count, platformName, plural, postName, secureLink, type Clock } from './look';
 import { Copy } from './Copy';
-import { byType, lead, standout, type TypeResult } from './findings';
+import { byType, lead, standout, typicalMiss, type TypeResult } from './findings';
 import { landed, range, Track } from './Views';
 import type { RoomHint, RoomPost } from './types';
 import s from './room.module.css';
@@ -70,16 +70,17 @@ function Working({ posts, go }: { posts: RoomPost[]; go: Go }) {
 function Guesses({ posts, go }: { posts: RoomPost[]; go: Go }) {
   const done = posts.filter((p) => p.forecast && p.firstDay !== null).reverse();
   const hit = done.filter(landed).length, after = done.some((p) => p.forecast!.after);
+  const off = typicalMiss(done.map((p) => ({ likely: p.forecast!.likely, got: p.firstDay! })))?.toFixed(1);
   return (
     <section><h2>Our guesses against what happened</h2>
       <p className={s.lead}>{!done.length ? 'No post with a guess has had its first full day counted yet.'
-        : `${hit} of ${done.length} posts landed inside the guessed range. A good range should catch about 6 in 10.${after ? ' Guesses marked with a star were worked out afterward, using only posts that came before each one.' : ''}`}</p>
+        : `${hit} of ${done.length} posts landed inside the guessed range, and a typical guess was off by about ${off} times, high or low.${after ? ' Guesses marked with a star were worked out afterward, using only posts that came before each one.' : ''}`}</p>
       {done.length > 0 && (
         <><div className={s.key}><span><i />Guessed range</span><span><u />Views after a day</span></div>
           <table className={s.gt}><thead><tr><th>Post</th><th className={s.hide}>1 view on the left, 1,000 on the right</th><th className={s.r}>Guess</th><th className={s.r}>Got</th></tr></thead>
             <tbody>{done.slice(0, 40).map((p) => (
               <tr key={p.id}><td><button type="button" className={s.l} onClick={() => go('out', p.id)}><Icon name={p.platform} /><img src={app(p.brand).icon} alt={app(p.brand).name} /><span>{postName(p)}</span></button></td>
-                <td className={s.hide}><Track forecast={p.forecast} got={p.firstDay} ground="var(--deep)" /></td><td className={s.r}>{range(p.forecast!)}{p.forecast!.after && '*'}</td><td className={s.r}><b>{count(p.firstDay!)}</b></td></tr>
+                <td className={s.hide}><Track forecast={p.forecast} got={p.firstDay} ground="var(--deep)" /></td><td className={s.r}><b>{count(p.forecast!.likely)}</b> ({range(p.forecast!)}){p.forecast!.after && '*'}</td><td className={s.r}><b>{count(p.firstDay!)}</b></td></tr>
             ))}</tbody></table>
           {done.length > 40 && <p className={s.lead} style={{ margin: '12px 0 0' }}>The 40 newest are listed. The score counts all {done.length}.</p>}</>
       )}

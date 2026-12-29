@@ -5751,28 +5751,34 @@ export interface PublishingFeedKeysUpdate {
 export interface PublishingForecastsRow {
   placement_id: string;
   made_at: string;
+  likely: number;
   low: number;
   high: number;
   basis: Json;
   method: string;
+  reason: string | null;
 }
 
 export interface PublishingForecastsInsert {
   placement_id: string;
   made_at?: string;
+  likely: number;
   low: number;
   high: number;
-  basis: Json;
+  basis?: Json;
   method: string;
+  reason?: string | null;
 }
 
 export interface PublishingForecastsUpdate {
   placement_id?: string;
   made_at?: string;
+  likely?: number;
   low?: number;
   high?: number;
   basis?: Json;
   method?: string;
+  reason?: string | null;
 }
 
 export interface PublishingHintsRow {

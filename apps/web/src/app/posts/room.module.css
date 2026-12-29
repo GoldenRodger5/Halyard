@@ -61,8 +61,8 @@
 .room th { font-weight: 500; font-size: 13px; color: var(--faint); text-align: left; padding: 0 10px 8px 0 }
 .room td { border-top: 1px solid var(--hair); padding: 9px 10px 9px 0; vertical-align: middle }
 .room .gt { table-layout: fixed }
-.room .gt th:nth-child(1) { width: 46% }
-.room .gt th:nth-child(3) { width: 13% }
+.room .gt th:nth-child(1) { width: 42% }
+.room .gt th:nth-child(3) { width: 17% }
 .room .gt th:nth-child(4) { width: 9% }
 .room .find { display: grid; gap: 12px; margin: 0 0 34px; padding: 0; list-style: none; max-width: 78ch; font-size: 17px; line-height: 1.45 }
 .room .find li { padding-left: 18px; position: relative }
@@ -225,3 +225,4 @@
 .room .th video { width: 100%; height: 100%; object-fit: cover; border-radius: 7px }
 .room .act p { margin: 0; font-size: 14px; color: var(--mut) }
 .room .act .save.wrong { color: var(--red) }
+.room .guess .likely { margin-top: 4px; color: var(--ink) }

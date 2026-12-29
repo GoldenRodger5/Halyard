@@ -24,3 +24,10 @@ export function lead(types: readonly TypeResult[]): { first: TypeResult; second:
 export function standout(types: readonly TypeResult[]): TypeResult | null {
   return types.filter((t) => t.best.firstDay! >= Math.max(300, t.usual * 5)).sort((a, b) => b.best.firstDay! - a.best.firstDay!)[0] ?? null;
 }
+
+/** How many times too high or too low the middle guess was. 1 is exact; 2 is double or half. */
+export function typicalMiss(guesses: readonly { likely: number; got: number }[]): number | null {
+  if (!guesses.length) return null;
+  const off = guesses.map((g) => Math.exp(Math.abs(Math.log1p(g.got) - Math.log1p(g.likely)))).sort((a, b) => a - b);
+  return off[off.length >> 1]!;
+}

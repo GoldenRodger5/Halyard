@@ -19,7 +19,7 @@ interface Row {
   failure_message: string | null; next_action: string | null; approval: string; approval_note: string | null; approval_at: Date | null;
   width: number | null; height: number | null; duration_s: string | null;
   views: number | null; likes: number | null; measured_at: Date | null; first_day: number | null;
-  low: number | null; high: number | null; basis: P.Forecast['basis'] | null;
+  likely: number | null; low: number | null; high: number | null; basis: Partial<P.Forecast['basis']> | null; reason: string | null;
 }
 
 const STATUS: Record<string, RoomStatus> = {
@@ -32,7 +32,7 @@ export async function readRoom(): Promise<RoomData | { missing: true }> {
       `select r.id, r.brand, r.account_id, r.handle, r.platform, r.status, coalesce(r.published_at, r.scheduled_at, r.planned_at) as at, r.published_at,
               r.title, r.caption, r.media_urls, r.media_fingerprint, r.category, r.pin_comment, r.pinned_at, r.public_url,
               r.failure_message, r.next_action, r.approval, r.approval_note, r.approval_at, md.width, md.height, md.duration_s,
-              last.views, last.likes, last.measured_at, first.views as first_day, f.low, f.high, f.basis
+              last.views, last.likes, last.measured_at, first.views as first_day, f.likely, f.low, f.high, f.basis, f.reason
          from publishing_review r
          left join publishing_media md on md.url = r.media_urls->>0
          left join publishing_forecasts f on f.placement_id = r.id
@@ -51,7 +51,7 @@ export async function readRoom(): Promise<RoomData | { missing: true }> {
     ]);
 
     const measured: P.MeasuredPost[] = rows.flatMap((r) => r.published_at && r.first_day !== null
-      ? [{ id: r.id, brand: r.brand, platform: r.platform, accountId: r.account_id, category: r.category, publishedAt: r.published_at.toISOString(), views: r.first_day }] : []);
+      ? [{ id: r.id, brand: r.brand, platform: r.platform, accountId: r.account_id, category: r.category, seconds: seconds(r), publishedAt: r.published_at.toISOString(), views: r.first_day }] : []);
     const posts = rows.map((r) => toPost(r, measured));
     return { posts, hints: hints.map((h) => withFits(h, posts)), timeZone: control?.timezone ?? 'America/New_York', now: new Date().toISOString(), syncedAt: sync?.at?.toISOString() ?? null };
   } catch (err) {
@@ -61,22 +61,24 @@ export async function readRoom(): Promise<RoomData | { missing: true }> {
   }
 }
 
+const seconds = (r: Row) => (r.duration_s === null ? null : Number(r.duration_s));
+
 function toPost(r: Row, measured: P.MeasuredPost[]): RoomPost {
   const status = STATUS[r.status]!;
-  const saved = r.low !== null && r.high !== null && r.basis ? { low: r.low, high: r.high, ...r.basis } : null;
+  const saved = r.likely !== null && r.low !== null && r.high !== null ? { likely: r.likely, low: r.low, high: r.high, basis: r.basis ?? {}, reason: r.reason } : null;
   // Posts that went out before forecasts existed get the one they would have had, marked as such.
   const late = !saved && r.published_at
-    ? P.forecastViews({ platform: r.platform, accountId: r.account_id, category: r.category }, P.settledBefore(measured, r.published_at.toISOString())) : null;
+    ? P.forecastViews({ platform: r.platform, accountId: r.account_id, category: r.category, seconds: seconds(r) }, P.settledBefore(measured, r.published_at.toISOString()), r.published_at.toISOString()) : null;
   return {
     id: r.id, brand: r.brand, platform: r.platform, handle: r.handle, status, at: r.at.toISOString(),
     title: r.title, caption: r.caption, media: r.media_urls, group: r.media_fingerprint ?? r.media_urls[0] ?? null,
-    wide: r.width !== null && r.height !== null && r.width > r.height, seconds: r.duration_s === null ? null : Math.round(Number(r.duration_s)),
+    wide: r.width !== null && r.height !== null && r.width > r.height, seconds: seconds(r) === null ? null : Math.round(seconds(r)!),
     category: r.category ?? 'Not sorted yet', pinComment: r.pin_comment, pinned: r.pinned_at !== null, url: r.public_url,
     problem: status === 'failed' ? (r.next_action ?? r.failure_message ?? 'The provider gave no reason.') : null,
     // Posts start out approved, so only a dated verdict is one a person gave.
     verdict: r.approval_at === null || r.approval === 'pending' ? '' : r.approval === 'approved' ? 'good' : 'change', note: r.approval_note ?? '',
     views: r.views, likes: r.likes, firstDay: r.first_day, measuredAt: r.measured_at?.toISOString() ?? null,
-    forecast: saved ? { ...saved, after: false } : late ? { low: late.low, high: late.high, ...late.basis, after: true } : null,
+    forecast: saved ? { ...saved, after: false } : late ? { ...late, reason: null, after: true } : null,
   };
 }
 

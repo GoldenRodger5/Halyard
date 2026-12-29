@@ -39,13 +39,23 @@ describe.skipIf(!(await databaseAvailable()))('the post review room', () => {
     const id = await post('next', 24);
     expect(await writeForecasts(db)).toBe(1);
     const guess = (await find(id)).forecast!;
-    expect(guess).toMatchObject({ low: 80, high: 150, by: 'category', posts: 4, best: 130, after: false });
+    expect(guess).toMatchObject({ reason: null, basis: { by: 'like', like: [100, 110, 120, 130], jump: null }, after: false });
+    expect(guess.likely).toBeGreaterThanOrEqual(105);
+    expect(guess.likely).toBeLessThanOrEqual(130);
     expect(await writeForecasts(db)).toBe(0);
 
     await db.query(`update publishing_placements set status = 'published', provider_post_id = 'n', published_at = now() - interval '30 hours' where id = $1`, [id]);
     await db.query(`insert into publishing_metrics (placement_id, measured_at, views) values ($1, now() - interval '2 hours', 5000)`, [id]);
     await writeForecasts(db);
     expect(await find(id)).toMatchObject({ views: 5000, firstDay: 5000, forecast: { low: guess.low, high: guess.high, after: false } });
+  });
+
+  it('never writes over a considered guess, and shows its reason', async () => {
+    const id = await post('considered', 26);
+    await db.query(`insert into publishing_forecasts (placement_id, likely, low, high, method, reason) values ($1, 300, 200, 420, 'judged', 'A question everyone has asked.')`, [id]);
+    await writeForecasts(db);
+    expect((await find(id)).forecast).toMatchObject({ likely: 300, low: 200, high: 420, reason: 'A question everyone has asked.' });
+    await db.query('delete from publishing_placements where id = $1', [id]);
   });
 
   it('judges a post by its first day, and shows its latest count', async () => {
@@ -57,7 +67,8 @@ describe.skipIf(!(await databaseAvailable()))('the post review room', () => {
     const id = await post('unguessed', -48, { views: [[24, 1]] });
     const f = (await find(id)).forecast!;
     expect(f.after).toBe(true);
-    expect(f.best).toBeLessThan(5000);
+    expect(f.basis.like).not.toContain(5000);
+    expect(f.high).toBeLessThan(5000);
   });
 
   it('leaves out cancelled posts and failures that were dealt with', async () => {

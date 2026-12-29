@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { byType, lead, standout } from './findings';
+import { byType, lead, standout, typicalMiss } from './findings';
 import type { RoomPost } from './types';
 
 let n = 0;
@@ -25,4 +25,10 @@ describe('what is working', () => {
   it('keeps accounts apart', () => {
     expect(byType([post('tip', 1), post('tip', 9, { platform: 'youtube' })])).toHaveLength(2);
   });
+});
+
+it('measures a miss the same way whether the guess was high or low', () => {
+  expect(typicalMiss([{ likely: 99, got: 49 }])).toBeCloseTo(2);
+  expect(typicalMiss([{ likely: 49, got: 99 }])).toBeCloseTo(2);
+  expect(typicalMiss([])).toBeNull();
 });

@@ -5,7 +5,7 @@ import { Insights } from './Insights';
 import { APP_ORDER, HOW_TO_PIN, Icon, app, clock, count, isComing, isVideo, platformName, postName, secureLink, type Clock } from './look';
 import { Copy } from './Copy';
 import { Thumb } from './Thumb';
-import { ViewsBox } from './Views';
+import { range, ViewsBox } from './Views';
 import type { RoomData, RoomPost, Verdict } from './types';
 import s from './room.module.css';
 
@@ -203,7 +203,7 @@ function List({ refList, posts, currentId, time, pick, empty, anyPin }: { refLis
                 <span><small><img src={app(p.brand).icon} alt={app(p.brand).name} /><Icon name={p.platform} /><span>{time.time(p.at)}, {platformName(p.platform)}, {p.category}</span></small><p>{postName(p)}</p></span>
                 <span className={s.end}>
                   {p.status === 'published' ? p.views !== null && <span className={s.num}><b>{count(p.views)}</b>{p.views === 1 ? 'view' : 'views'}</span>
-                    : isComing(p) && p.forecast && <span className={s.num}><b>{count(p.forecast.low)}–{count(p.forecast.high)}</b>guess</span>}
+                    : isComing(p) && p.forecast && <span className={s.num}><b>~{count(p.forecast.likely)}</b>{range(p.forecast)}</span>}
                   <Mark post={p} />
                 </span>
               </button>

@@ -6,14 +6,18 @@
 create table if not exists publishing_forecasts (
   placement_id  uuid primary key references publishing_placements(id) on delete cascade,
   made_at       timestamptz not null default now(),
+  likely        integer not null,
   low           integer not null check (low >= 0),
   high          integer not null,
-  -- { by: 'category' | 'account' | 'platform', posts: n, best: n }
-  basis         jsonb not null,
+  -- What the number came from: packages/core/src/publishing/forecast.ts, Forecast.basis.
+  basis         jsonb not null default '{}'::jsonb,
+  -- 'like-posts-v2' is the worker's own. Anything else is a considered guess, which the worker leaves alone.
   method        text not null,
-  check (high > low)
+  -- Why this post should do better or worse than usual, in a sentence or two.
+  reason        text,
+  check (likely between low and high and high > low)
 );
-comment on table publishing_forecasts is 'First-day view range, from our own earlier posts. Frozen once the post leaves the queue.';
+comment on table publishing_forecasts is 'Expected first-day views. Frozen once the post leaves the queue.';
 
 -- Search words, trends and ideas the review room suggests. Filled from research, never from here:
 -- the repository is public, and so is this file.

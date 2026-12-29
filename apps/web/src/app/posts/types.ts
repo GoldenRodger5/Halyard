@@ -1,7 +1,10 @@
 export type RoomStatus = 'waiting' | 'scheduled' | 'published' | 'failed';
 export type Verdict = '' | 'good' | 'change';
 
-export interface RoomForecast { low: number; high: number; by: 'category' | 'account' | 'platform'; posts: number; best: number; /** Worked out after the post went out. */ after: boolean }
+export interface RoomForecast {
+  likely: number; low: number; high: number; reason: string | null; /** Worked out after the post went out. */ after: boolean;
+  basis: { by?: 'like' | 'account' | 'single' | 'platform'; like?: number[]; usual?: number; jump?: { posts: number; of: number; least: number } | null };
+}
 
 export interface RoomPost {
   id: string; brand: string; platform: string; handle: string; status: RoomStatus; at: string;

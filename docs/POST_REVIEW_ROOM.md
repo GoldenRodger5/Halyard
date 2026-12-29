@@ -18,6 +18,9 @@
 ## Views
 First-day views are the first count taken at least 20 hours after a post went out. The list shows the latest count. Null means nobody counted, and is never shown as 0. Do not mix sources in `publishing_metrics` for one platform: a public Instagram page can read a third of what Instagram reports to the provider.
 
+## Guesses
+`publishing_forecasts` holds one row per post: `likely`, `low`, `high`, `basis` (the results it came from), `method`, `reason`. The worker writes `like-posts-v2` rows. To put a considered guess in, write the row with another `method` and a `reason` of a sentence or two, and only while the post is `waiting` or `scheduled`. The page adds which earlier results the number rests on, from `basis`, so the reason should be about the post itself.
+
 ## Search words, trends and ideas
 Rows in `publishing_hints`, one per hint, hidden after `until`. Never commit them: this repository is public.
 
