@@ -45,14 +45,14 @@ export function ViewsBox({ post: p }: { post: RoomPost }) {
     );
   }
   if (p.views === null) {
-    return <section><h3>How it did</h3><div className={s.guess}><strong>Views not counted yet</strong><p>The first count usually comes about a day after a post goes out.</p></div></section>;
+    return <section><h3>How it did</h3><div className={s.guess}><strong>Views not counted yet</strong><p>{p.platform === 'x' ? 'X shows its first count about a day after a post goes out.' : 'The first count usually comes within a few hours of a post going out.'}</p></div></section>;
   }
   const got = p.firstDay;
   return (
     <section><h3>How it did</h3>
-      <div className={s.guess}><strong>{plural(p.views, 'view')}{p.likes ? `, ${plural(p.likes, 'like')}` : ''}</strong>
+      <div className={s.guess}><strong>{p.atLeast && 'At least '}{plural(p.views, 'view')}{p.likes ? `, ${plural(p.likes, 'like')}` : ''}</strong>
         {f && <Track forecast={f} got={got ?? p.views} ground="var(--raised)" />}
-        <p>{got === null ? 'Counted before its first day was over, so it is still climbing.' : !f ? 'There were too few earlier posts to make a guess.'
+        <p>{p.atLeast ? 'Read from the public page, which shows fewer than Instagram counts. Its full number comes about a day after the post.' : got === null ? 'Counted before its first day was over, so it is still climbing.' : !f ? 'There were too few earlier posts to make a guess.'
           : `${got !== p.views ? `It had ${count(got)} after a day. ` : ''}The guess ${f.after ? 'would have been' : 'was'} about ${count(f.likely)}, between ${count(f.low)} and ${count(f.high)}. ${landed(p) ? 'It landed where expected.' : got > f.high ? 'It did better than expected.' : 'It did worse than expected.'}`}</p></div>
     </section>
   );

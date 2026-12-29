@@ -6,7 +6,7 @@ import type { RoomPost } from './types';
 let n = 0;
 const post = (category: string, firstDay: number | null, over: Partial<RoomPost> = {}): RoomPost => ({
   id: String(++n), brand: 'one', platform: 'tiktok', handle: 'one', status: 'published', at: `2026-12-01T00:00:${String(n % 60).padStart(2, '0')}.000Z`, title: null, caption: 'x', media: [], group: null,
-  wide: false, seconds: null, category, pinComment: null, pinned: false, url: null, problem: null, verdict: '', note: '', views: firstDay, likes: 0, firstDay, measuredAt: null, forecast: null, ...over,
+  wide: false, seconds: null, category, pinComment: null, pinned: false, url: null, problem: null, verdict: '', note: '', views: firstDay, atLeast: false, likes: 0, firstDay, measuredAt: null, forecast: null, ...over,
 });
 
 describe('what is working', () => {
