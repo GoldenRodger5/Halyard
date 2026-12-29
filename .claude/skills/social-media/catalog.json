@@ -967,7 +967,7 @@
    "light": "One hard low sun behind the subject and coloured air that thickens with distance.",
    "colour": "Deep teal dark against amber. Backlit wings glow.",
    "line": "No line. Grain, seams, fibres.",
-   "movement": "Twelve poses a second, every surface touched again for each pose; hair and cloth follow late.",
+   "movement": "Bodies and camera move on every picture, fingerprints change on every second one. The big part drives the small ones; hair and cloth follow late.",
    "camera": "Low, close and travelling with the subject. One long move a shot.",
    "sound": "Wind, wings and leaves recorded close; low brass and drums, then almost nothing.",
    "never": [
@@ -985,10 +985,13 @@
    "start_from": [
     "packages/marketing/scene3d/leaf_dragon.py",
     "packages/marketing/scene3d/miniature.py",
+    "packages/marketing/scene3d/sculpt.py",
+    "packages/marketing/scene3d/leaf_animal.py",
+    "packages/marketing/scene3d/knit_rider.py",
     "packages/marketing/scene3d/leaf_dragon_sound.py"
    ],
    "quality": "new",
-   "limits": "Bodies, wings, cloth and landscapes hold up. Faces are puppet simple and there is no spoken acting yet. No two-hour puppet studio detail: that needs sculpted models.",
+   "limits": "Bodies with muscle, wings, knitted cloth and forests hold up close. Faces are a puppet's: few features, moved a lot, no spoken acting yet.",
    "sample": null,
    "minutes": 90
   },

@@ -131,6 +131,13 @@ def job_faults(d):
         out += card_faults(r['look_card'], cat)
     if (c := read(d, 'look.json')):
         out += card_faults(c, cat)
+    v = read(d, 'review.json')
+    if v is not None:
+        for n in v.get('notes', []):
+            if not n.get('who') or not (n.get('says') or '').strip():
+                out.append('review: a note needs who and says')
+            elif n['who'] == 'owner' and not n.get('fixed') and read(d, 'result.json'):
+                out.append(f'review: the owner\'s note is not answered: "{n["says"][:60]}"')
     s = read(d, 'status.json')
     if s:
         if s.get('state') not in STATES or s.get('step') not in {x['id'] for x in cat['steps']}:
@@ -297,9 +304,33 @@ def phone(film, out, on):
     print(out, '- rows:', ', '.join(p['name'] for p in ps), '- grey is covered, words stay inside yellow')
 
 
+def owner_notes(d):
+    """Each line of `changes` is a note of the owner. It goes into review.json, so that none is forgotten."""
+    r = read(d, 'request.json') or {}
+    v = read(d, 'review.json') or {'looked_at': r.get('parent'), 'by': [], 'notes': []}
+    have, new = {(n.get('who'), n.get('says')) for n in v['notes']}, []
+    for line in (r.get('changes') or '').splitlines():
+        m = re.match(r'\s*(?:at (\d+):(\d\d)\s*:\s*)?(.+)', line, re.I)
+        if m and ('owner', m[3].strip()) not in have:
+            new.append({'who': 'owner', **({'at': int(m[1]) * 60 + int(m[2])} if m[1] else {}), 'says': m[3].strip(), 'weight': 1})
+    if new:
+        v['notes'] = new + v['notes']
+        write(d, 'review.json', v)
+
+
+def beside(old, new, out, start_old, start_new, seconds):
+    """The same seconds of two films next to each other, before on the left, after on the right, with the sound of the new one."""
+    one = 'scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:-1:-1,setsar=1,fps=24'
+    graph = f'[0:v]{one}[a];[1:v]{one}[b];[a][b]hstack=2[o]'
+    cut = [str(x) for x in (['-t', seconds] if seconds else [])]
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(start_old), *cut, '-i', str(old), '-ss', str(start_new), *cut, '-i', str(new), '-filter_complex', graph, '-map', '[o]', '-map', '1:a?', '-shortest', '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(out)], check=True)
+    print(out, '- before on the left, after on the right')
+
+
 # ── what a maker reads first ──────────────────────────────────────────────
 def brief(d):
     cat, r = catalog(), read(d, 'request.json')
+    owner_notes(d)
     if (bad := job_faults(d)):
         print('\n'.join('! ' + x for x in bad))
     print('ASKED   ', r['words'])
@@ -309,6 +340,10 @@ def brief(d):
     a = read(d, 'answer.json')
     if a:
         print('ANSWER  ', json.dumps(a, ensure_ascii=False), '\n         Go on from where this folder stands. Do not start again.')
+    for where in (d, r.get('parent') and Path(d).parent / Path(r['parent']).name):  # what is still wrong with the last one
+        for n in (read(where, 'review.json', {}) if where else {}).get('notes', []):
+            if not n.get('fixed'):
+                print(f'NOTE     {n["who"]}' + (f' at {n["at"]:g} s' if n.get('at') is not None else '') + f': {n["says"]}')
     if r.get('app'):
         k = kit(r['app'])
         print('KIT     ', k or f'none for {r["app"]}. Make one with app-brand before having an idea.')
@@ -329,6 +364,7 @@ def brief(d):
     want += [] if card and not r.get('look_words') and not r.get('new_look') else ['new-look']
     want += ['app'] if r.get('app') else []
     want += ['together'] if r.get('changes') or r.get('parent') or a else []
+    want += ['review'] if 'movement' in want else []
     want += ['caption', 'checks']
     if (tell := re.findall(r'(?im)^narrat.*$', '\n'.join(filter(None, (r['words'], r.get('changes')))))):
         print('VOICE   ', tell[-1], '\n         This is the owner\'s choice of who tells it. It wins over the kit and over voice.md.')
@@ -370,6 +406,12 @@ def main():
     q.add_argument('film')
     q.add_argument('out')
     q.add_argument('--on')
+    q = s.add_parser('beside')
+    for x in ('old', 'new', 'out'):
+        q.add_argument(x)
+    q.add_argument('--old-from', type=float, default=0)
+    q.add_argument('--new-from', type=float, default=0)
+    q.add_argument('--seconds', type=float)
     s.add_parser('catalog').add_argument('what', nargs='?', default='looks')
     s.add_parser('kit').add_argument('app')
     s.add_parser('look-card')
@@ -407,6 +449,8 @@ def main():
         status(a.dir, 'failed', now.get('step', 'idea'), now.get('percent', 0), a.why)
     elif a.do == 'phone':
         phone(a.film, a.out, a.on)
+    elif a.do == 'beside':
+        beside(a.old, a.new, a.out, a.old_from, a.new_from, a.seconds)
     elif a.do == 'catalog':
         for x in catalog()[a.what]:
             print(f'{x["id"]:20} {x["name"]:28} ' + (f'{x["quality"]:7} about {x["minutes"]} min. {x["limits"]}' if a.what == 'looks' else x.get('says') or x.get('fact')))

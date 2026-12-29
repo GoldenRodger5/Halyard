@@ -14811,3 +14811,9 @@ Looks and kinds are data (`catalog.json`) and only suggestions. A request can na
 One post is one folder of small files (`job.py`), so a session can stop with a question and a new one can go on. When a request names a famous film the result is an original made from its craft, and the plan says so first.
 
 The first look made this way is `miniature` (`scene3d/miniature.py`, sample `leaf_dragon.py`): stop motion with coloured air, real-looking materials and backlight, free, drawn on the processor.
+
+## §666 — A first animated film is a draft, and somebody has to say so
+
+Isaac saw the leaf dragon and asked for it to be reviewed, critiqued and made better. It had passed every measured check. So every animated film now gets a critique from three points of view (animator, lighting artist, viewer), the three weakest things are fixed at the root, and one redone shot stands beside the old one before a long render (`instructions/review.md`, `review.json`, `job.py beside`). The owner's notes go in the same list and block a finished result until each is answered.
+
+The dragon itself was rebuilt rather than polished: lumps of muscle melted into one body, bark armor broken over it, wings and forest from scanned leaves and photographed bark (CC0), a rider made of stitches. Rejected: more light and noise on the old tube body, because three rounds of that is what the first film was. Also rejected: filming a generated picture with Wan 2.2 on this machine, about an hour for a second and a half.

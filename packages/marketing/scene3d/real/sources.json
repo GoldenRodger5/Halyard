@@ -527,5 +527,5 @@
    "licenceRead": "2026-12-22"
   }
  },
- "textures": "Poly Haven, CC0 1.0: polyhaven.com/a/NAME"
+ "textures": "tex/: Poly Haven, CC0 1.0: polyhaven.com/a/NAME. leaf/maple_*: ambientCG LeafSet027, CC0 1.0: ambientcg.com/a/LeafSet027"
 }
