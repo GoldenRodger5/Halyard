@@ -14832,7 +14832,15 @@ Isaac's first real film was typed as a PlantRant idea and came out for RecipeFix
 
 The catching is plain patterns in the browser, not a model: it is instant, free, and works before Chat has a key. It only acts on what is plainly said, and an app known only from its subject is marked as a guess. Rejected: guessing silently, and asking a question on every request.
 
-## §669 — Films that somebody tells, and a small 3D studio that runs in the browser
+## §669 — A film gets cheaper by reading less, not by making less
+
+Isaac asked for the cost of a film to come down with nothing taken from its quality or length. The first film from the site was measured from its own session: $2.40 at list price on Sonnet 5.6, for a 20 second rough. Prompt caching was already on, and 96% of what Claude read came from the cache. The money went on what sits in the conversation, because all of it is paid for again on every step: 31% on what is loaded before the film starts, about 23% on reading the source of the drawing tools, and $0.23 on a "fresh" reviewer that arrived with the whole project in its head.
+
+So: one page about the tools with a small film to copy (`flat/pip/CARD.md`), a reviewer that starts with nothing (`.claude/agents/fresh-viewer.md`, which also makes it a real stranger), a quiet `make.py`, and a longer cache when an API key pays, since recording outlasts the usual five minutes. Replaying the same film with these changes gives about $1.98. That is an estimate until a real film is made this way. The second film, a change to the first on Opus 5.6 (two new lines and a louder ending), was measured at $3.47, so a film with one round of changes costs more than the film alone.
+
+Rejected: a cheaper model, lower effort, fewer stills or skipping the reviewer. Each saves money by looking less carefully.
+
+## §670 — Films that somebody tells, and a small 3D studio that runs in the browser
 
 Isaac sent six TikToks (narrated toy stories, a stick-figure rant, a stick presenter with a board, a blocky two-host explainer, talking food) and asked that Halyard be able to make those kinds. They were read frame by frame for how they are built, and what was learned went into the skill: `instructions/told.md` for the five script forms, five looks with a page each, six saved prompts, and the same choices on the site. Nothing of theirs is reused: no line, face, voice or sound.
 
@@ -14840,7 +14848,7 @@ The round and folded people are drawn with three.js in a headless browser (`pack
 
 Only `toy-cast` has a whole film behind it. The other four are marked `new` until one is made and judged.
 
-## §670 — An acting pass and an added-up picture, instead of better poses by hand
+## §671 — An acting pass and an added-up picture, instead of better poses by hand
 
 Isaac, on the six styles: refine the motion and find the best practices for animation, lighting, shadows, movement and expression. The first versions had right poses and wrong bodies: everything arrived together, heads turned on a straight line, blinks came every 2.8 seconds, skin was plastic and shadows had one hard edge.
 

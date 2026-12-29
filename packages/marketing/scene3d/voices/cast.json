@@ -302,5 +302,14 @@
   "af_kore",
   0.9,
   "tired"
+ ],
+ "mug": [
+  "am_fenrir",
+  1.08
+ ],
+ "teabag": [
+  "bf_alice",
+  0.92,
+  "smooth"
  ]
 }
