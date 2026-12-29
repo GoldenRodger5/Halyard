@@ -130,7 +130,8 @@ export async function* say(input: { chatId: string | null; text: string; files: 
       const stream = client.beta.messages.stream({
         model: MODEL, max_tokens: 32_000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'medium' }, cache_control: { type: 'ephemeral' },
         system: [{ type: 'text', text: rules, cache_control: { type: 'ephemeral' } }], messages,
-        tools: [...TOOLS, { type: 'web_search_20260318', name: 'web_search', max_uses: 3 }], tool_choice: { type: 'auto', disable_parallel_tool_use: true },
+        // Search is called directly, not from code Claude writes: the API refuses that together with one tool at a time.
+        tools: [...TOOLS, { type: 'web_search_20260318', name: 'web_search', max_uses: 3, allowed_callers: ['direct'] }], tool_choice: { type: 'auto', disable_parallel_tool_use: true },
       });
       for await (const e of stream) {
         if (e.type === 'content_block_start' && e.content_block.type === 'tool_use') yield { type: 'drawing', what: e.content_block.name === 'show_plan' ? 'plan' : 'ideas' };
