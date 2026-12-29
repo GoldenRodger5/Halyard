@@ -1,0 +1,211 @@
+[
+ {
+  "who": "dana",
+  "say": "Who ate the bacon?",
+  "heat": 0.85,
+  "wpm": 175,
+  "gap": 0.15,
+  "db": 2,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "Not me. I don't eat meat anymore.",
+  "heat": 0.55,
+  "wpm": 180,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "Since when?",
+  "heat": 0.7,
+  "wpm": 170,
+  "gap": 0.25,
+  "db": 1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "Since brunch.",
+  "heat": 0.5,
+  "wpm": 150,
+  "gap": 0.4,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "He made a speech. On a chair.",
+  "heat": 0.5,
+  "wpm": 155,
+  "gap": 0.4,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "Never again will I eat an animal!",
+  "heat": 0.95,
+  "wpm": 165,
+  "gap": 0.4,
+  "db": 2,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "ding",
+    "plus": -0.3,
+    "db": -10
+   }
+  ]
+ },
+ {
+  "who": "dana",
+  "say": "You asked my sister how she sleeps at night!",
+  "heat": 0.95,
+  "wpm": 200,
+  "gap": 0.35,
+  "db": 2,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "Eleven fifty two. The same night.",
+  "heat": 0.5,
+  "wpm": 150,
+  "gap": 0.5,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "I am so, so sorry.",
+  "heat": 0.45,
+  "wpm": 140,
+  "gap": 0.6,
+  "db": -2,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "crunch",
+    "word": 4,
+    "plus": 0.45,
+    "db": -6
+   }
+  ]
+ },
+ {
+  "who": "marcus",
+  "say": "That was turkey bacon!",
+  "heat": 0.8,
+  "wpm": 185,
+  "gap": 1.2,
+  "db": 1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "A turkey is an animal, sir.",
+  "heat": 0.5,
+  "wpm": 155,
+  "gap": 0.4,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "You lasted one day!",
+  "heat": 0.95,
+  "wpm": 190,
+  "gap": 0.3,
+  "db": 2,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "Ma'am. Shall we discuss your resolution?",
+  "heat": 0.5,
+  "wpm": 155,
+  "gap": 0.5,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "We really don't have to.",
+  "heat": 0.55,
+  "wpm": 185,
+  "gap": 0.5,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "No sugar. It lasted nine minutes.",
+  "heat": 0.5,
+  "wpm": 155,
+  "gap": 0.4,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "Behind the peas again?",
+  "heat": 0.55,
+  "wpm": 165,
+  "gap": 0.4,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "I moved it.",
+  "heat": 0.6,
+  "wpm": 160,
+  "gap": 0.35,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "Inside the peas.",
+  "heat": 0.5,
+  "wpm": 140,
+  "gap": 0.4,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "bag-rustle",
+    "plus": 0.7,
+    "db": -6
+   }
+  ]
+ },
+ {
+  "who": "judge_fridge",
+  "say": "Jury. Which is worse? His bacon, or her chocolate?",
+  "heat": 0.6,
+  "wpm": 165,
+  "gap": 1.4,
+  "db": 1,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "wood-knock",
+    "plus": -0.25,
+    "db": -4
+   }
+  ]
+ },
+ {
+  "who": "judge_fridge",
+  "say": "And plan dinner in the app. The bacon is gone.",
+  "heat": 0.5,
+  "wpm": 165,
+  "gap": 0.6,
+  "db": 1,
+  "room": "fridge-hum"
+ }
+]

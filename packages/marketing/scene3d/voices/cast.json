@@ -324,5 +324,10 @@
  "marcus": [
   "am_michael",
   1.03
+ ],
+ "lorraine": [
+  "af_sarah",
+  0.92,
+  "smooth"
  ]
 }

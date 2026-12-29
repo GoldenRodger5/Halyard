@@ -1,0 +1,203 @@
+[
+ {
+  "who": "judge_fridge",
+  "say": "I called you both here. I have eleven mustards.",
+  "heat": 0.55,
+  "wpm": 160,
+  "gap": 0.3,
+  "db": 1,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "fridge-door",
+    "plus": 1.4,
+    "db": -7
+   }
+  ]
+ },
+ {
+  "who": "dana",
+  "say": "Well, he loves mustard.",
+  "heat": 0.55,
+  "wpm": 180,
+  "gap": 0.4,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "No, she loves mustard.",
+  "heat": 0.55,
+  "wpm": 180,
+  "gap": 0.25,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "How interesting.",
+  "heat": 0.5,
+  "wpm": 130,
+  "gap": 0.5,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "You don't like mustard?",
+  "heat": 0.7,
+  "wpm": 170,
+  "gap": 0.5,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "I hate it! I eat it because you buy it!",
+  "heat": 0.95,
+  "wpm": 195,
+  "gap": 0.3,
+  "db": 2,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "I buy it because you eat it!",
+  "heat": 0.95,
+  "wpm": 200,
+  "gap": 0.2,
+  "db": 2,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "Their first date. A hot dog stand.",
+  "heat": 0.5,
+  "wpm": 155,
+  "gap": 0.5,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "So good.",
+  "heat": 0.5,
+  "wpm": 130,
+  "gap": 0.55,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "Mm. So good.",
+  "heat": 0.5,
+  "wpm": 130,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "Three years, Marcus! What else don't you like?",
+  "heat": 0.9,
+  "wpm": 190,
+  "gap": 0.8,
+  "db": 1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "The couch.",
+  "heat": 0.5,
+  "wpm": 140,
+  "gap": 0.6,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "I hate camping.",
+  "heat": 0.6,
+  "wpm": 150,
+  "gap": 0.4,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "We go camping every year!",
+  "heat": 0.95,
+  "wpm": 190,
+  "gap": 0.3,
+  "db": 2,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "wind-gust",
+    "plus": -0.2,
+    "db": -12
+   }
+  ]
+ },
+ {
+  "who": "dana",
+  "say": "I know we do!",
+  "heat": 0.95,
+  "wpm": 185,
+  "gap": 0.2,
+  "db": 2,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "Do you even like me?",
+  "heat": 0.6,
+  "wpm": 150,
+  "gap": 0.8,
+  "db": -1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "You were the only good thing at that stand.",
+  "heat": 0.5,
+  "wpm": 155,
+  "gap": 0.7,
+  "db": -1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "Lovely. I still have eleven mustards.",
+  "heat": 0.5,
+  "wpm": 155,
+  "gap": 0.8,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "Jury. Who should have said it first? Her, or him?",
+  "heat": 0.6,
+  "wpm": 165,
+  "gap": 0.6,
+  "db": 1,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "wood-knock",
+    "plus": -0.25,
+    "db": -4
+   }
+  ]
+ },
+ {
+  "who": "judge_fridge",
+  "say": "And check the app before you buy mustard. Please.",
+  "heat": 0.55,
+  "wpm": 165,
+  "gap": 0.6,
+  "db": 1,
+  "room": "fridge-hum"
+ }
+]

@@ -1,75 +1,10 @@
 /** "Fridge Court", case 1: the last sip. Two people who share a kitchen, and a judge who was there. Words in fridge_court_1.lines.json. */
 import { THREE, stage, box, ball, rod, card, group, vinyl, mix, ease, pop, go, shake, clamp, tell, lips } from './stage.js';
-import { blockPerson } from './blocks.js';
-import { acted } from './act.js';
-
-const GREEN = '#1f3f31', HONEY = '#f4c552', RUST = '#b5472b', CREAM = '#fbf1db', SHELL = '#e6ece2', INK = '#17131a';
-
-// ── Things ────────────────────────────────────────────────────────────────
-function milk(tag) {
-  const g = group(), white = vinyl('#fffdf4', 0.42), blue = vinyl('#2f6fb0', 0.45);
-  box(0.24, 0.32, 0.24, white, 0, 0.16, 0, g, 0.012); box(0.246, 0.07, 0.246, blue, 0, 0.055, 0, g, 0.012); box(0.17, 0.17, 0.232, white, 0, 0.32, 0, g, 0.01).rotation.z = Math.PI / 4; box(0.03, 0.09, 0.236, blue, 0, 0.465, 0, g, 0.008);
-  card(0.21, 0.13, (x, w, h) => { x.fillStyle = '#fffdf4'; x.fillRect(0, 0, w, h); x.fillStyle = '#2f6fb0'; x.font = `${h * 0.86}px Cap`; x.textAlign = 'center'; x.fillText('MILK', w / 2, h * 0.8, w * 0.96); }, 0, 0.19, 0.1225, g, { px: 1600, grain: 0 });
-  card(0.19, 0.15, (x, w, h) => { x.fillStyle = '#fffdf4'; x.fillRect(0, 0, w, h); x.fillStyle = '#2f6fb0'; x.textAlign = 'center'; x.font = `${h * 0.56}px Cap`; x.fillText('MILK', w / 2, h * 0.68, w * 0.94); }, 0, -0.003, 0, g, { px: 1600, grain: 0 }).rotation.x = Math.PI / 2;
-  if (tag) { const t = group(0.13, 0.20, 0.135, g); t.rotation.z = -0.12; card(0.17, 0.12, (x, w, h) => { x.fillStyle = HONEY; x.fillRect(0, 0, w, h); x.fillStyle = INK; x.textAlign = 'center'; x.font = `${h * 0.32}px Cap`; x.fillText('EXHIBIT', w / 2, h * 0.4); x.font = `${h * 0.5}px Cap`; x.fillText('A', w / 2, h * 0.88); }, 0, -0.03, 0, t, { px: 1600, grain: 0 }); }
-  return g;
-}
-const eggs = () => { const g = group(); box(0.62, 0.10, 0.26, vinyl('#9a8f86', 0.95), 0, 0.05, 0, g, 0.03); for (let i = 0; i < 5; i++) for (const z of [-0.06, 0.06]) ball(0.052, vinyl(i % 2 ? '#e9c7a0' : '#f3dcc0', 0.55), -0.24 + i * 0.12, 0.125, z, g, 1, 1.25, 1); return g; };
-const bottle = (c, h = 0.3, cap = '#f6efe0') => { const g = group(); box(0.13, h, 0.13, vinyl(c, 0.4), 0, h / 2, 0, g, 0.03); box(0.06, 0.08, 0.06, cap, 0, h + 0.035, 0, g, 0.012); box(0.134, h * 0.4, 0.134, '#fff6e2', 0, h * 0.45, 0, g, 0.03); return g; };
-function fish() {
-  const g = group(), m = vinyl('#ee8f6b', 0.35), pale = vinyl('#f7c3a6', 0.4), fin = vinyl('#c9603f', 0.45); box(0.80, 0.03, 0.32, vinyl('#fbf6ea', 0.3), 0, 0.015, 0, g, 0.014);
-  box(0.36, 0.22, 0.12, m, -0.02, 0.15, 0, g, 0.06); box(0.18, 0.16, 0.115, pale, -0.24, 0.145, 0, g, 0.05); box(0.12, 0.10, 0.09, m, 0.19, 0.15, 0, g, 0.03); for (const k of [-1, 1]) box(0.16, 0.07, 0.05, fin, 0.29, 0.15 + k * 0.055, 0, g, 0.02).rotation.z = k * 0.7;
-  box(0.16, 0.06, 0.04, fin, 0, 0.275, 0, g, 0.02); box(0.10, 0.05, 0.03, fin, -0.02, 0.11, 0.07, g, 0.015).rotation.z = 0.5; box(0.06, 0.06, 0.02, '#fffaf2', -0.25, 0.17, 0.058, g, 0.006); box(0.028, 0.028, 0.02, INK, -0.25, 0.17, 0.065, g, 0.004); box(0.06, 0.012, 0.02, INK, -0.30, 0.115, 0.055, g, 0.003); return g;
-}
-
-/** The judge: a two-door fridge with its face on the freezer, a powdered wig, and a meat mallet for a gavel. */
-function judge() {
-  const root = group(), tall = group(0, 0, 0, root), shell = vinyl(SHELL, 0.33), trim = vinyl('#c9d2c6', 0.4), inside = new THREE.MeshStandardMaterial({ color: '#f4fbff', emissive: '#bfe4ff', emissiveIntensity: 0.42, roughness: 0.5 });
-  for (const x of [-0.6, 0.6]) box(0.16, 0.10, 0.6, '#3a4a44', x, 0.05, 0, root, 0.02);
-  box(1.38, 1.62, 0.05, inside, 0, 0.92, -0.40, tall); for (const k of [-1, 1]) box(0.07, 1.66, 0.86, shell, k * 0.715, 0.92, 0, tall); box(1.50, 0.07, 0.86, shell, 0, 0.12, 0, tall);
-  const glass = new THREE.MeshStandardMaterial({ color: '#d5ecf6', roughness: 0.15, transparent: true, opacity: 0.8 }), usual = group(0, 0, 0, tall), full = group(0, 0, 0, tall);
-  for (const y of [0.62, 1.16]) box(1.34, 0.03, 0.74, glass, 0, y, 0, usual, 0.01); const f = fish(); f.position.set(-0.02, 1.18, 0.18); f.scale.setScalar(1.35); usual.add(f);
-  [['#d9533f', -0.45, 0.34], ['#e8b53a', -0.2, 0.28], ['#6f9e4b', 0.1, 0.24], ['#8a5ab0', 0.4, 0.36]].forEach(([c, x, h]) => { const b = bottle(c, h); b.position.set(x, 0.64, 0.05); usual.add(b); }); box(0.5, 0.26, 0.4, '#6f9e4b', -0.28, 0.30, 0, usual, 0.06); box(0.4, 0.2, 0.4, '#e2773a', 0.3, 0.27, 0, usual, 0.04);
-  box(1.34, 0.03, 0.74, glass, 0, 0.62, 0, full, 0.01); const three = [-0.41, 0, 0.41].map((x, i) => { const m = milk(); m.position.set(x, 0.635, 0.12); m.scale.setScalar(1.62); m.rotation.y = [0.12, -0.05, -0.14][i]; full.add(m); return m; }), box12 = eggs(); box12.position.set(0.06, 1.42, 0.16); box12.scale.setScalar(1.25); full.add(box12);
-  [['#d9533f', -0.5], ['#e8b53a', -0.25], ['#8a5ab0', 0.05], ['#6f9e4b', 0.45]].forEach(([c, x]) => { const b = bottle(c, 0.3); b.position.set(x, 0.17, 0.05); full.add(b); });
-  const doors = [-1, 1].map((k) => { const h = group(k * 0.745, 0.92, 0.44, tall); box(0.735, 1.62, 0.10, shell, -k * 0.3725, 0, 0.0, h, 0.03); box(0.05, 0.62, 0.07, vinyl('#b98a3a', 0.3), -k * 0.655, 0.25, 0.085, h, 0.02); for (const y of [-0.45, 0.2]) box(0.6, 0.16, 0.14, inside, -k * 0.36, y, -0.11, h, 0.02); return h; });
-  // Notes and magnets, as on any fridge
-  card(0.34, 0.26, (x, w, h) => { x.fillStyle = '#fff3b8'; x.fillRect(0, 0, w, h); x.fillStyle = '#2f3a58'; x.font = `${h * 0.3}px Hand`; x.textAlign = 'center'; x.fillText('all rise', w / 2, h * 0.46); x.fillText('(please)', w / 2, h * 0.8); }, 0.33, -0.1, 0.056, doors[0], { px: 1100 }).rotation.z = 0.06; box(0.05, 0.05, 0.03, RUST, 0.33, 0.02, 0.065, doors[0], 0.012); [[HONEY, -0.24, 0.5], ['#4f9a94', -0.36, 0.42], [RUST, -0.2, 0.36]].forEach(([c, x, y]) => { box(0.08, 0.08, 0.03, c, x, y, 0.06, doors[1], 0.02).rotation.z = x * 2; });
-  // Two bands of a collar where head and body meet, then the head
-  const head = group(0, 1.76, 0, tall); box(1.52, 1.06, 0.90, shell, 0, 0.54, 0, head, 0.05); for (const k of [-1, 1]) { const b = box(0.15, 0.25, 0.03, '#ffffff', k * 0.09, -0.06, 0.53, head, 0.012); b.rotation.z = k * 0.16; }
-  const eyes = [-1, 1].map((k) => { const g = group(k * 0.28, 0.63, 0.455, head); box(0.27, 0.25, 0.02, '#fffaf2', 0, 0, 0, g, 0.01); const p = box(0.12, 0.14, 0.02, INK, 0, 0, 0.012, g, 0.01); box(0.036, 0.036, 0.02, '#fff', -0.03, 0.035, 0.008, p, 0.004); const l = box(0.30, 0.27, 0.05, trim, 0, 0.27, 0.014, g, 0.012), bag = box(0.27, 0.035, 0.03, trim, 0, -0.155, 0.01, g, 0.012); void bag; return { p, l }; });
-  const brows = [-1, 1].map((k) => box(0.36, 0.085, 0.09, vinyl('#f7f2e8', 0.9), k * 0.28, 0.86, 0.49, head, 0.03));
-  // The mouth is the ice dispenser
-  box(0.62, 0.36, 0.03, trim, 0, 0.22, 0.450, head, 0.03); const hole = box(0.50, 1, 0.02, '#1c2430', 0, 0.22, 0.462, head, 0.004), top = box(0.50, 0.045, 0.05, '#ffffff', 0, 0.3, 0.475, head, 0.01), low = box(0.54, 0.05, 0.10, trim, 0, 0.1, 0.49, head, 0.015), corners = [-1, 1].map((k) => box(0.09, 0.045, 0.05, trim, k * 0.30, 0.2, 0.475, head, 0.012));
-  // A barrister's wig: long rolls across the top, short ones hanging down both sides
-  const curl = vinyl('#f7f2e8', 0.85), roll = (w, r, x, y, z, tilt = 0) => { const g = group(x, y, z, head); g.rotation.z = tilt; for (let i = 0; i < 9; i++) { const k = i / 8 * 2 - 1; box(w / 9 * 1.25, r * 2 * (1 - 0.18 * k ** 4), r * 2 * (1 - 0.18 * k ** 4), curl, k * (w / 2 - w / 18), 0, 0, g, r * 0.62).rotation.x = 0.18 * (i % 2 ? 1 : -1); } };
-  [[1.62, 0.13, 1.06, 0.22], [1.50, 0.13, 1.24, 0.12], [1.18, 0.12, 1.40, 0.02]].forEach(([w, q, y, z]) => { for (const k of [-1, 1]) roll(w / 2, q, k * w / 4, y, z, -k * 0.13); }); for (const k of [-1, 1]) for (let i = 0; i < 6; i++) roll(0.36, 0.09, k * 0.80, 0.86 - i * 0.185, 0.36, k * 0.10);
-  const arm = group(0.80, 1.48, 0.36, tall); box(0.13, 0.42, 0.13, shell, 0, -0.17, 0, arm, 0.03); const mallet = group(0, -0.40, 0, arm); rod(0.026, 0.03, 0.42, vinyl('#a8683c', 0.6), 0, -0.14, 0, mallet); box(0.30, 0.17, 0.17, vinyl('#a9b2b8', 0.3, { metalness: 0.7 }), 0, -0.36, 0, mallet, 0.02);
-  const lamp = new THREE.PointLight('#bfe6ff', 0, 6, 1.5); lamp.position.set(0, 0.95, 1.1); root.add(lamp);
-  const self = { root, box12, three }; acted(self, { lookX: 0, lookY: 0, shut: 0.38, brow: 0, frown: 0.5, open: 0, smile: -0.5, yaw: 0, pitch: 0, roll: 0, lean: 0, turn: 0, bow: 0, bob: 0, armR: [0.9, 0, 0], doorL: 0, doorR: 0, stuffed: 0 }, (e) => {
-    root.rotation.set(e.bow - e.pitch * 0.25, e.turn + e.yaw * 0.7, -e.lean - e.roll * 0.4); root.position.y = Math.abs(e.lean) * 0.5; head.rotation.set(-e.pitch * 0.4, 0, -e.roll * 0.3); arm.rotation.x = -e.armR[0];
-    eyes.forEach(({ p, l }) => { p.position.set(clamp(e.lookX, -1, 1) * 0.066, clamp(e.lookY, -1, 1) * 0.05, 0.012); l.position.y = 0.27 - 0.25 * clamp(e.shut); }); brows.forEach((b, i) => { const s = i ? 1 : -1; b.position.y = 0.86 + e.brow * 0.07; b.rotation.z = s * (e.frown * 0.30 - e.brow * 0.05); });
-    const o = clamp(e.open), h = mix(0.03, 0.24, o); hole.scale.y = h; hole.position.y = 0.30 - h / 2; low.position.y = 0.30 - h - 0.02; corners.forEach((q) => { q.position.y = 0.27 - h * 0.5 + e.smile * 0.05; });
-    doors[0].rotation.y = -e.doorL * 1.95; doors[1].rotation.y = e.doorR * 1.95; const wide = Math.max(e.doorL, e.doorR); lamp.intensity = 1.1 * Math.min(1, wide * 2.2); usual.visible = !e.stuffed; full.visible = !!e.stuffed;
-  }); void top; return self.pose({});
-}
-
-const HAIR_D = (h) => { const m = vinyl('#2b1a1c', 0.5), b = (x, y, z, w, g, d, r = 0) => { box(w, g, d, m, x, y, z, h, 0.03).rotation.z = r; }; b(0, 0.34, -0.01, 0.70, 0.15, 0.60); b(0, 0.0, -0.27, 0.70, 0.72, 0.10); b(-0.345, -0.03, -0.06, 0.07, 0.66, 0.44); b(0.345, -0.03, -0.06, 0.07, 0.66, 0.44); b(-0.23, 0.26, 0.275, 0.22, 0.12, 0.07, 0.12); b(0.12, 0.27, 0.275, 0.42, 0.10, 0.07, -0.05); b(0.05, 0.50, -0.10, 0.30, 0.24, 0.28, 0.12); box(0.33, 0.06, 0.31, HONEY, 0.045, 0.42, -0.10, h, 0.02).rotation.z = 0.12;
-  for (const k of [-1, 1]) for (const [a, q] of [[0.075, 0.5], [0.04, 0.2]]) box(0.045, 0.014, 0.02, INK, k * (0.145 + a + 0.012), 0.125 + (a > 0.05 ? -0.01 : 0.012), 0.285, h, 0.003).rotation.z = k * q; box(0.055, 0.055, 0.05, HONEY, -0.375, -0.16, 0.06, h, 0.02); box(0.055, 0.055, 0.05, HONEY, 0.375, -0.16, 0.06, h, 0.02); };
-const HAIR_M = (h) => { const m = vinyl('#1d1517', 0.7), b = (x, y, z, w, g, d) => box(w, g, d, m, x, y, z, h, 0.03); b(0, 0.33, -0.02, 0.66, 0.13, 0.56); b(0, 0.12, -0.26, 0.66, 0.40, 0.08); b(0, 0.42, 0.02, 0.56, 0.10, 0.44); for (const k of [-1, 1]) { b(k * 0.318, 0.12, -0.08, 0.05, 0.36, 0.34); b(k * 0.282, -0.15, 0.17, 0.07, 0.26, 0.19); } b(0, -0.29, 0.19, 0.64, 0.09, 0.19); b(0, -0.112, 0.272, 0.20, 0.032, 0.04); };
-const pyjama = (p, a) => { for (const k of [-1, 1]) box(0.17, 0.07, 0.04, a, k * 0.085, 1.0, 0.150, p.body, 0.015).rotation.z = k * 0.5; for (const y of [0.88, 0.76, 0.64]) box(0.035, 0.035, 0.02, a, 0, y, 0.150, p.body, 0.01); box(0.12, 0.10, 0.02, a, 0.14, 0.84, 0.148, p.body, 0.01); };
-const cast = (s) => { const dana = blockPerson({ skin: '#c98a62', hair: '#2b1a1c', top: '#c9563a', trousers: '#c9563a', shoes: '#f7e6c8', wear: HAIR_D }), marcus = blockPerson({ skin: '#8a5838', hair: '#1d1517', top: '#3f7fa0', trousers: '#3f7fa0', shoes: '#5a3b2a', wear: HAIR_M }); pyjama(dana, CREAM); pyjama(marcus, CREAM); s.add(dana.root, marcus.root); return { dana, marcus }; };
-
-function room(s, night) {
-  const tile = [vinyl(night ? '#4d5a6b' : '#efe3c8', 0.4), vinyl(night ? '#27333f' : '#5e8a6c', 0.4)];
-  for (let i = -6; i < 6; i++) for (let j = -2; j < 7; j++) box(0.60, 0.08, 0.60, tile[(i + j) & 1], i * 0.61 + 0.3, -0.04, 1.9 - j * 0.61 + 0.6, s, 0.01);
-  box(9, 6, 0.1, vinyl(night ? '#22323c' : '#2f5c48', 0.9), 0, 3, -1.75, s); box(9, 0.14, 0.06, CREAM, 0, 0.07, -1.68, s, 0.01); for (let i = 0; i < 15; i++) for (let j = 0; j < 3; j++) box(0.38, 0.2, 0.04, vinyl(['#f0dfb8', '#ead6a8', '#f5e7c6'][(i * 5 + j * 3) % 3], 0.3), -2.8 + i * 0.4, 1.10 + j * 0.22, -1.69, s, 0.012);
-  for (const k of [-1, 1]) { box(1.7, 0.86, 0.7, vinyl(RUST, 0.55), k * 1.80, 0.43, -1.35, s, 0.03); box(1.8, 0.07, 0.78, CREAM, k * 1.80, 0.9, -1.33, s, 0.015); for (const x of [1.3, 1.95]) { box(0.56, 0.62, 0.03, vinyl('#c4553a', 0.55), k * x, 0.44, -0.99, s, 0.02); box(0.18, 0.03, 0.04, vinyl('#b98a3a', 0.3), k * x, 0.68, -0.96, s, 0.01); } box(1.3, 0.06, 0.32, '#a8683c', k * 1.75, 2.30, -1.55, s); }
-  [['#d9533f', -2.2, 0.3], ['#e8c25a', -1.9, 0.24], ['#7fae5c', -1.6, 0.34], ['#efe6d4', -1.32, 0.26], ['#e8c25a', 1.35, 0.32], ['#d9533f', 1.65, 0.24], ['#efe6d4', 1.95, 0.3]].forEach(([c, x, h]) => { box(0.21, h, 0.21, c, x, 2.33 + h / 2, -1.55, s, 0.03); box(0.17, 0.05, 0.17, '#4a3a34', x, 2.35 + h, -1.55, s, 0.01); });
-}
+import { GREEN, HONEY, CREAM, INK, milk, eggs, bottle, judge, cast, room } from './fridge_court.js';
+import { CARD, AT } from './pantrylark_card.js';
 
 export function build(canvas, scale, L) {
-  const { lines, T } = L, at = (i, w = 0) => lines[i].words[w].at - 0.05, end = (i) => lines[i].at + lines[i].dur, S = stage(canvas, scale), mark = new Image(); if (L.card) mark.src = L.card;
+  const { lines, T } = L, at = (i, w = 0) => lines[i].words[w].at - 0.05, end = (i) => lines[i].at + lines[i].dur, S = stage(canvas, scale), mark = new Image(); mark.src = CARD;
   // The court: a kitchen past midnight with the lamp on
   const s = S.world({ back: '#16281f', key: '#ffdfae', keyAt: [-2.4, 4.0, 4.4], keyPower: 3.0, lamp: 0.6, sky: 0.6, skyColor: '#a9c6ff', rim: '#ffb066', rimAt: [2.8, 2.8, -1.2], rimPower: 2.0, fill: 0.30, room: 6.5 }); room(s);
   const J = judge(), { dana, marcus } = cast(s); J.root.position.set(0, 0, -0.95); const JR = group(0, 0, -0.95, s); JR.add(J.root); J.root.position.set(0, 0, 0);
@@ -142,6 +77,6 @@ export function build(canvas, scale, L) {
     if (t < at(3, 1)) { x.save(); x.translate(490, 316); plate(x, 560, 108, HONEY); word(x, 'FRIDGE COURT', 72, GREEN, 0, 4); x.restore(); x.save(); x.translate(490, 410); plate(x, 420, 62, '#fffdf4', 18); word(x, 'Case 1: The last sip', 38, INK, 0, 3); x.restore(); }
     const v = [[at(21, 3), 'LEFT THE SIP', 'HIM', '#3f7fa0', 690], [at(21, 9), 'DRANK THE SIP', 'HER', '#c9563a', 290]];
     for (const [a, text, l, c, X] of v) { const k = pop(t - a, 3.2, 0.6); if (k <= 0) continue; x.save(); x.translate(X, 330); x.scale(0.75 + 0.25 * k, 0.75 + 0.25 * k); plate(x, 372, 150, c); word(x, l, 78, CREAM, 0, -26); word(x, text, 41, '#fff', 0, 42); x.restore(); }
-    const z = ease(t, at(22, 3), at(22, 3) + 0.38); if (z > 0 && mark.complete && mark.naturalWidth) x.drawImage(mark, 0, 760 * (1 - z), 1080, 1920); // the ending every Pantrylark film shares
+    const z = ease(t, at(22, 3), at(22, 3) + 0.38); if (z > 0 && mark.complete && mark.naturalWidth) x.drawImage(mark, AT[0], AT[1] + 760 * (1 - z), AT[2], AT[3]); // the ending every Pantrylark film shares
   } });
 }

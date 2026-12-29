@@ -1,0 +1,194 @@
+[
+ {
+  "who": "marcus",
+  "say": "There is another man in our fridge.",
+  "heat": 0.8,
+  "wpm": 175,
+  "gap": 0.15,
+  "db": 1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "It's hot sauce.",
+  "heat": 0.5,
+  "wpm": 170,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "It says, stay spicy, Dana. Love, Theo.",
+  "heat": 0.75,
+  "wpm": 170,
+  "gap": 0.35,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "Order! Who is Theo?",
+  "heat": 0.55,
+  "wpm": 155,
+  "gap": 0.4,
+  "db": 1,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "wood-knock",
+    "plus": -0.25,
+    "db": -4
+   }
+  ]
+ },
+ {
+  "who": "dana",
+  "say": "Nobody. He's nobody!",
+  "heat": 0.75,
+  "wpm": 190,
+  "gap": 0.25,
+  "db": 1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "Nobody moved house with us. Twice.",
+  "heat": 0.75,
+  "wpm": 175,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "He rode in the front.",
+  "heat": 0.5,
+  "wpm": 150,
+  "gap": 0.45,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "It's just really good sauce.",
+  "heat": 0.6,
+  "wpm": 175,
+  "gap": 0.9,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "Better than mine?",
+  "heat": 0.7,
+  "wpm": 155,
+  "gap": 0.45,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "Yours has started to move, sir.",
+  "heat": 0.5,
+  "wpm": 155,
+  "gap": 0.55,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "fridge-door",
+    "plus": -0.25,
+    "db": -8
+   }
+  ]
+ },
+ {
+  "who": "marcus",
+  "say": "Fine. Theo goes in the trash.",
+  "heat": 0.85,
+  "wpm": 180,
+  "gap": 0.6,
+  "db": 1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "Taste it first.",
+  "heat": 0.7,
+  "wpm": 165,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "Oh no. It's so good.",
+  "heat": 0.6,
+  "wpm": 140,
+  "gap": 1.6,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "And that was the last drop.",
+  "heat": 0.55,
+  "wpm": 160,
+  "gap": 0.5,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "Where do we get more?",
+  "heat": 0.75,
+  "wpm": 185,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "Only Theo makes it.",
+  "heat": 0.5,
+  "wpm": 150,
+  "gap": 0.45,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "Then call him.",
+  "heat": 0.6,
+  "wpm": 140,
+  "gap": 1.0,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "Jury. Does Theo stay, or does Theo go?",
+  "heat": 0.6,
+  "wpm": 165,
+  "gap": 0.85,
+  "db": 1,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "wood-knock",
+    "plus": -0.25,
+    "db": -4
+   }
+  ]
+ },
+ {
+  "who": "judge_fridge",
+  "say": "And put hot sauce on the list in the app. Not Theo.",
+  "heat": 0.5,
+  "wpm": 165,
+  "gap": 0.6,
+  "db": 1,
+  "room": "fridge-hum"
+ }
+]

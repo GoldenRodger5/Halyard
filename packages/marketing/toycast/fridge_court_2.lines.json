@@ -1,0 +1,177 @@
+[
+ {
+  "who": "marcus",
+  "say": "My mother is on the phone. She wants your lasagna recipe.",
+  "heat": 0.6,
+  "wpm": 185,
+  "gap": 0.15,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "Tell her it's a family secret.",
+  "heat": 0.6,
+  "wpm": 180,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "It is a secret. It's in my freezer.",
+  "heat": 0.5,
+  "wpm": 155,
+  "gap": 0.45,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "fridge-door",
+    "word": 4,
+    "plus": -0.1,
+    "db": -8
+   }
+  ]
+ },
+ {
+  "who": "marcus",
+  "say": "Is that still smoking?",
+  "heat": 0.7,
+  "wpm": 180,
+  "gap": 0.7,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "I had eight people coming!",
+  "heat": 0.95,
+  "wpm": 190,
+  "gap": 0.25,
+  "db": 2,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "Six forty. Smoke. Six forty one. She picks up the phone.",
+  "heat": 0.5,
+  "wpm": 155,
+  "gap": 0.5,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "pan-sizzle",
+    "word": 2,
+    "plus": -0.2,
+    "db": -12
+   }
+  ]
+ },
+ {
+  "who": "judge_fridge",
+  "say": "Seven fifteen. The doorbell.",
+  "heat": 0.5,
+  "wpm": 155,
+  "gap": 0.45,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "bell",
+    "word": 2,
+    "plus": 0.35,
+    "db": -9
+   }
+  ]
+ },
+ {
+  "who": "marcus",
+  "say": "In my mother's good dish?",
+  "heat": 0.8,
+  "wpm": 185,
+  "gap": 0.9,
+  "db": 1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "You had three plates, Marcus!",
+  "heat": 0.9,
+  "wpm": 190,
+  "gap": 0.25,
+  "db": 2,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "I cried, Dana. I said it tasted like your grandmother's.",
+  "heat": 0.7,
+  "wpm": 175,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "Her grandmother is a man named Tony.",
+  "heat": 0.5,
+  "wpm": 150,
+  "gap": 0.5,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "marcus",
+  "say": "So what do I tell my mother?",
+  "heat": 0.7,
+  "wpm": 180,
+  "gap": 0.7,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "Give me that. Lorraine? Write this down.",
+  "heat": 0.7,
+  "wpm": 180,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "dana",
+  "say": "Serves eight. Thirty minutes. Leave at the door.",
+  "heat": 0.6,
+  "wpm": 165,
+  "gap": 0.35,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "judge_fridge",
+  "say": "Jury. Everybody had seconds. Guilty, or genius?",
+  "heat": 0.6,
+  "wpm": 160,
+  "gap": 0.75,
+  "db": 1,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "wood-knock",
+    "plus": -0.25,
+    "db": -4
+   }
+  ]
+ },
+ {
+  "who": "judge_fridge",
+  "say": "And next time, plan dinner in the app. Before six forty.",
+  "heat": 0.5,
+  "wpm": 165,
+  "gap": 0.6,
+  "db": 1,
+  "room": "fridge-hum"
+ }
+]
