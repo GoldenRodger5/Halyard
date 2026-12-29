@@ -9,7 +9,7 @@ export const ideasSchema = z.object({
 });
 export const planSchema = z.object({
   title: text(120), app: z.string().nullish(), platforms: z.array(z.string()).default([]), kind: text(120), seconds: z.number().nullish(),
-  look: z.string().nullish(), style: text(800), words: text(4000), voice: text(400).nullish(),
+  look: z.string().nullish(), style: text(2000), words: text(4000), voice: text(400).nullish(),
   scenes: z.array(z.object({ time: text(40).optional(), shows: text(600), says: text(600).optional(), drawing: z.string().max(6000).optional() })).max(12).default([]),
   original: z.object({ asked: text(300), made: text(500) }).nullish(),
 });

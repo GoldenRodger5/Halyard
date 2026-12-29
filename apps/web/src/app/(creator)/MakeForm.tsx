@@ -122,7 +122,7 @@ export function MakeForm({ start, saved, ready }: { start: Partial<Draft> | null
         {!d.only && <div className="look">
           <div className="lab"><h2>The look</h2><button type="button" className="lnk" onClick={shuffle}>Surprise me</button></div>
           <div className="words slim">
-            <textarea aria-label="Describe any style" rows={1} placeholder={picked ? `${picked.name}, but… (say what to change, or leave it)` : 'Any style you can describe. Or pick a frame to start from.'} value={d.lookWords} onChange={(e) => set({ lookWords: e.target.value })} maxLength={800} />
+            <textarea aria-label="Describe any style" rows={1} placeholder={picked ? `${picked.name}, but… (say what to change, or leave it)` : 'Any style you can describe. Or pick a frame to start from.'} value={d.lookWords} onChange={(e) => set({ lookWords: e.target.value })} maxLength={2000} />
             <Files files={d.lookFiles} drop={(f) => set({ lookFiles: d.lookFiles.filter((x) => x !== f) })} />
             {(d.lookWords || d.lookFiles.length > 0) && <div className="row"><AddFiles files={d.lookFiles} add={(f) => set({ lookFiles: f.slice(0, 6) })} label="Add a picture of the look" wrong={setProblem} />{d.see !== 'look' && <button type="button" className="lnk" onClick={() => set({ see: 'look' })}>Show me two test pictures first</button>}</div>}
           </div>

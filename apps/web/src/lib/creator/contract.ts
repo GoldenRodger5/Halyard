@@ -48,7 +48,7 @@ export const draftSchema = z.object({
   see: z.enum(Object.keys(SEE) as [SeeId, ...SeeId[]]),
   /** A catalog look, or `saved:<id>` for one of the owner's own. */
   look: z.string().regex(/^(saved:[0-9a-f-]{36}|[a-z0-9-]{1,40})$/).nullable(),
-  lookWords: say(800).default(''),
+  lookWords: say(2000).default(''),
   lookFiles: z.array(path).max(6).default([]),
   words: say(6000).min(3, 'Say what it should be about.'),
   files: z.array(path).max(10).default([]),
