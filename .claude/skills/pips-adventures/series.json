@@ -1,8 +1,8 @@
 {
- "about": "The one source for Pip's Adventures. The guide page is made from this file with `pip.py page`, so change it here and never on the page. Who speaks in which episode is read from the scripts, so it isn't kept here. Days were renumbered on December 24, 2026, when three new episodes went in as days 8 to 10.",
- "updated": "2026-12-24",
+ "about": "The one source for Pip's Adventures. The guide page is made from this file with `pip.py page`, so change it here and never on the page. Who speaks in which episode is read from the scripts, so it isn't kept here. Days were renumbered on December 24, 2026, when three new episodes went in as days 8 to 10. On December 26 Isaac requested the social-first pilot pivot; see social-first-pivot.md. Historical episode status remains unchanged.",
+ "updated": "2026-12-27",
  "promise": "An egg wants to be the chef in a kitchen where eggs get eaten.",
- "why_care": "Everybody has wanted a job from people who saw them as something else. Pip's whole life is that, with real danger, and every way out is a true thing about food.",
+ "why_care": "An egg wants a real job and a life in a kitchen that wants to eat eggs. Original relatable adult relationship and workplace comedy gives one verified actionable cooking fact or recipe fix a reason to exist in each new RecipeFix episode. The visual fix resolves the chaos; the payoff is a joke.",
  "seasons": [
   {
    "n": 1,
@@ -761,7 +761,7 @@
  "rules": [
   {
    "area": "Story",
-   "rule": "Pip wants something, something goes wrong, and one fact causes it or solves it. If the fact can be cut, start again.",
+   "rule": "Pip wants something and something goes wrong. Every new RecipeFix episode has one verified useful food fix that changes the action or resolves the twist, never an unrelated lecture.",
    "said": "does something and moves pip"
   },
   {
@@ -771,12 +771,12 @@
   },
   {
    "area": "Story",
-   "rule": "A stranger can answer: why would I care? Say the dream out loud once.",
+   "rule": "A stranger can answer why they care; Pip’s work/relationship stakes should be clear without repeated exposition.",
    "said": "why would someone care about this video and this series in general"
   },
   {
    "area": "Story",
-   "rule": "The last line starts the next episode.",
+   "rule": "End with a standalone payoff or cliffhanger. Optional recurring continuity, not mandatory exposition.",
    "said": ""
   },
   {
@@ -796,8 +796,8 @@
   },
   {
    "area": "Comedy",
-   "rule": "At least two double meanings, true both ways: \"They want you for breakfast.\"",
-   "said": ""
+   "rule": "Two food/social meanings should already be true of the situation and behavior. Do not invent a pun or a punchline merely to fill a prompt; natural adult conflict comes first.",
+   "said": "December 27: natural comedy and drama, not forced jokes."
   },
   {
    "area": "Comedy",
@@ -836,13 +836,28 @@
   },
   {
    "area": "Sound",
-   "rule": "Voices act: up, down, fast, slow, with pauses. Recorded music only, one song a film, and no plucked strings.",
+   "rule": "Acted dialogue first; distinct pace, interruption and reaction. No protected music or plucked strings; silence or original/licensed sound as appropriate.",
    "said": "narration is too monotone"
   },
   {
    "area": "Finish",
    "rule": "Isaac watches every film before it's queued. Nothing is posted without his yes.",
    "said": ""
+  },
+  {
+   "area": "Picture",
+   "rule": "Use the original selected bold 2D cartoon and canonical cast. Improve motivated acting, physical prop contact and readable staging; 3D remains optional research, not the production default.",
+   "said": "December 26–27: original 2D direction retained; current motion proofs approved."
+  },
+  {
+   "area": "Pace",
+   "rule": "Test 25–45s standalone social comedy; a compelling longer character arc may earn 45–70s. Conflict visible in first frame, no intro/logo. Measure before scaling.",
+   "said": "2026-12-26 social-first pivot."
+  },
+  {
+   "area": "Story",
+   "rule": "Ground adult comedy and drama in existing character wants, relationships and Pip’s chef ambition. Review actual queued movies as well as canon; teaser cards, filenames, schedules and stale statuses do not establish that audiences saw full story or arc payoffs.",
+   "said": "December 27 owner direction after approval of the three motion/voice proofs."
   }
  ],
  "rests": {
@@ -1708,6 +1723,63 @@
      "day": null,
      "what": "Somebody asks, and he gets to finish."
     }
+   ]
+  }
+ ],
+ "creative_pivot": {
+  "date": "2026-12-27",
+  "status": "Production stopped at owner weekly-limit request. Approved exact 2D voice/motion proofs retained; three quantity-led full cuts superseded. Resume one compelling genuine whole-recipe transformation, no publication or paid calls.",
+  "reference": "SKILL.md",
+  "visual": "Original bold 2D cartoon and established cast; preserve selected actors and performance method.",
+  "goals": [
+   "One interesting full real RecipeFix recipe transformation, such as4to7servings plus gluten-free and higher-protein requirements; actual changed ingredients and method, not arithmetic-only inserts",
+   "Believable adult workplace/relationship wants and consequences",
+   "Natural banter and behavior, no forced joke or slogan exchanges",
+   "One useful sourced food fix demonstrated through story action",
+   "Respect actual queued cuts and canon without assuming unseen arc resolutions",
+   "Exact full-film review and owner approval; no paid calls or automatic publication"
+  ],
+  "resume": "docs/CODEX_STOPPING_HANDOFF_2026-12-27.md"
+ },
+ "creative_pivot_history": [
+  {
+   "date": "2026-12-26",
+   "status": "pilot awaiting Isaac review; no queue change",
+   "reference": "social-first-pivot.md",
+   "pilot": {
+    "day": 7,
+    "title": "He Won't Leave",
+    "duration_seconds": 34.5,
+    "visual": "Dimensional stylized 3D kitchen and expressive close-up acting; test only",
+    "status": "in production for review"
+   },
+   "next_episodes": "Days 8–22 creative treatments in social-first-pivot.md; remake one at a time and show Isaac; preserve published history and existing queue until replacement approved.",
+   "goals": [
+    "social-first adult-coded sitcom",
+    "fast cold open and natural interpersonal dialogue",
+    "expressive original dimensional characters and purposeful shots",
+    "one fact when it earns the twist, source-checked",
+    "test retention and share rate; no view guarantees"
+   ]
+  },
+  {
+   "date": "2026-12-26",
+   "status": "revision 6 active; original bold cartoon; alternate Day 12 test pending Isaac approval, no queue change",
+   "reference": "social-first-pivot.md",
+   "pilot": {
+    "day": 12,
+    "title": "What Are We?",
+    "duration_seconds": 30.25,
+    "visual": "Original Halyard 2D bold cartoon, canonical cast/art/fonts, real articulated poses and prop action",
+    "status": "review-only alternate treatment; preserve existing queued original"
+   },
+   "next_episodes": "Rework one story at a time only after approval; keep existing queue and canon until authorized. Use varied adult social conflicts; one verified plot-integrated food fix.",
+   "goals": [
+    "original bold cartoon visual identity",
+    "adult-relatable social conflict and recurring character arcs",
+    "natural distinct acted dialogue and full-body physical comic acting",
+    "one verified food fact serving story",
+    "measure retention, shares, profile discovery; no guarantees"
    ]
   }
  ]

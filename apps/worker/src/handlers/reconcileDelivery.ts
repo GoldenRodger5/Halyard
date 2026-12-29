@@ -11,6 +11,7 @@ import {
   adapterForAccount,
   getAdapter,
   openToken,
+  validInstant,
   type PlatformId,
   type ProviderCapabilities,
   type PublishAccount,
@@ -31,7 +32,9 @@ interface DeliveryRow {
   transport: 'direct' | 'unified';
   provider_account_id: string | null;
   content_status: string;
-  raw_response: { halyardDelivery?: { mode?: string }; receipt?: string } | null;
+  outcome: string | null;
+  published_at: string | null;
+  raw_response: { halyardDelivery?: { mode?: string }; receipt?: string; halyardPublishedPost?: { id: string; publishedAt: string; providerAccountId?: string } } | null;
   platform_user_id: string | null;
   access_token_enc: Buffer | null;
   refresh_token_enc: Buffer | null;
@@ -55,6 +58,7 @@ export async function reconcileDeliveryHandler(job: Job, ctx: HandlerContext): P
             sa.transport,
             sa.provider_account_id,
             p.raw_response,
+            p.outcome, p.published_at,
             sa.platform_user_id, sa.access_token_enc, sa.refresh_token_enc, sa.token_expires_at, sa.scopes,
             ci.status as content_status
        from publications p
@@ -65,6 +69,10 @@ export async function reconcileDeliveryHandler(job: Job, ctx: HandlerContext): P
   );
   const row = rows[0];
   if (!row) return;
+  if (row.outcome === 'published' && row.raw_response?.halyardPublishedPost?.id && row.raw_response.halyardPublishedPost.providerAccountId === row.provider_account_id && validInstant(row.raw_response.halyardPublishedPost.publishedAt)) {
+    ctx.log('delivery reconciliation already source-verified; publication time preserved', { publicationId });
+    return;
+  }
 
   // H5: a direct TikTok submission is a receipt, not a post. Settle it from TikTok's own
   // status endpoint with the account's own credential. No other direct platform has a
@@ -160,34 +168,47 @@ export async function reconcileDeliveryHandler(job: Job, ctx: HandlerContext): P
     // The post id is stored only when the provider REPORTS one. A direct TikTok receipt
     // (publish_id) is not a video id, so it never replaces one; a completed SELF_ONLY post
     // legitimately has none.
-    const reportedId = directTikTok ? (status.platformPostId ?? null) : undefined;
+    const reportedId = status.platformPostId ?? null;
+    const sourcePublishedAt = status.publishedAt && validInstant(status.publishedAt) ? status.publishedAt : null;
+    const raw = directTikTok ? { ...row.raw_response, receipt: row.submission_id, provider: status.raw ?? null } : {
+      ...row.raw_response,
+      ...(status.raw && typeof status.raw === 'object' ? status.raw : {}),
+      // Presence of a legacy timestamp is not proof of its age. Preserve it as evidence
+      // while a real account-bound provider readback supplies the authoritative time.
+      ...(!row.raw_response?.halyardPublishedPost && row.published_at ? { halyardPriorPublication: { publishedAt: row.published_at, raw: row.raw_response } } : {}),
+    };
     await ctx.pool.query(
       `update publications
           set permalink = coalesce($2, permalink),
-              published_at = now(),
+              published_at = case when $7::timestamptz is not null then $7
+                                  when $4::boolean then coalesce(published_at, now())
+                                  else null end,
               raw_response = $3,
-              platform_post_id = case when $4::boolean then $5 else platform_post_id end,
+              platform_post_id = $5,
               submission_id = coalesce(submission_id, $6),
               outcome = 'published',
               error = null,
-              needs_reconciliation = false
+              needs_reconciliation = ($7::timestamptz is null and not $4::boolean)
         where id = $1`,
       [
         publicationId,
         status.publicUrl ?? null,
-        directTikTok ? { receipt: row.submission_id, provider: status.raw ?? null } : (status.raw ?? null),
+        raw,
         directTikTok,
         reportedId ?? null,
         row.submission_id,
+        sourcePublishedAt,
       ],
     );
     await ctx.pool.query(
       `update content_items
           set status = 'published',
-              published_at = now(),
-              eligible_for_repost_at = now() + interval '90 days'
+              published_at = case when $2::timestamptz is not null then $2
+                                  when $3::boolean then coalesce(published_at, now())
+                                  else null end,
+              eligible_for_repost_at = coalesce($2::timestamptz, now()) + interval '90 days'
         where id = $1`,
-      [row.content_item_id],
+      [row.content_item_id, sourcePublishedAt, directTikTok],
     );
     await ctx.pool.query(
       `update social_accounts set last_published_at = now() where id = $1`,
@@ -209,8 +230,8 @@ export async function reconcileDeliveryHandler(job: Job, ctx: HandlerContext): P
     );
 
     // Metrics and comments are keyed by a real post id; with none reported there is nothing to read.
-    if (!directTikTok || reportedId) {
-      await enqueueMetricWindows(ctx, publicationId);
+    if (sourcePublishedAt || (directTikTok && reportedId)) {
+      await enqueueMetricWindows(ctx, publicationId, sourcePublishedAt ? new Date(sourcePublishedAt) : undefined);
 
       await ctx.enqueue(
         'collect_comments',

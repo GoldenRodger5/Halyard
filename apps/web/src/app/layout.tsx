@@ -3,6 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Halyard',
+  icons: { icon: '/icon.svg' },
   description: 'AI-assisted social content system for RecipeFix',
 };
 

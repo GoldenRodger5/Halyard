@@ -6,9 +6,6 @@ import {
   attributionReadiness,
   fetchAttribution,
   getAdapter,
-  repostEligibleAt,
-  scorePosts,
-  unmeasured,
   refreshDueTokens,
   type PlatformId,
 } from '@halyard/core';
@@ -22,6 +19,8 @@ import { scoreFamilyPerformance } from './scoreFamilies.js';
 import { renderHandler } from './render.js';
 import { generateHandler } from './generate.js';
 import { reconcileScheduleHandler } from './reconcile.js';
+import { syncPublishingHandler } from './publishingSync.js';
+import { submitPublishingHandler } from './publishingSubmit.js';
 import { reconcileDeliveryHandler } from './reconcileDelivery.js';
 import { generateExternalVisualHandler } from './externalVisual.js';
 import { captureHandler, markStaleAssetsHandler } from './capture.js';
@@ -184,17 +183,23 @@ const collectAttribution: JobHandler = async (_job, ctx) => {
   const host = process.env.POSTHOG_HOST;
   const apiKey = process.env.POSTHOG_PROJECT_API_KEY;
   const projectId = process.env.POSTHOG_PROJECT_ID;
+  const productId = process.env.POSTHOG_PRODUCT_ID;
 
   const stamped = await ctx.pool.query<{ count: string }>(
-    `select count(*) from content_items where final_link_url is not null and status = 'published'`,
+    `select count(*) from content_items where final_link_url is not null and status = 'published' and product_id = $1`,
+    [productId ?? null],
   );
 
-  if (!host || !apiKey || !projectId) {
+  // This event vocabulary belongs to RecipeFix. Other products require their own
+  // verified event mapping; a shared project/key must never cross brand boundaries.
+  const scope = productId ? await ctx.pool.query<{ id: string }>(`select id from products where id = $1`, [productId]) : null;
+  if (!host || !apiKey || !projectId || scope?.rows[0]?.id !== 'recipefix') {
     ctx.log('attribution skipped', {
       reason: attributionReadiness({
         postsWithStampedLinks: Number(stamped.rows[0]?.count ?? 0),
         attributionRowsSeen: 0,
-        postHogConfigured: false,
+        postHogConfigured: Boolean(host && apiKey && projectId),
+        productMapping: !productId || !scope?.rows[0] ? 'unverified' : scope.rows[0].id === 'recipefix' ? 'recipefix' : 'unsupported',
       }).message,
     });
     return;
@@ -208,7 +213,7 @@ const collectAttribution: JobHandler = async (_job, ctx) => {
       `insert into attribution (content_item_id, sessions, signups, activated_users,
                                 adaptations, saves, cook_starts, paid_conversions)
        select $1,$2,$3,$4,$5,$6,$7,$8
-        where exists (select 1 from content_items where id = $1)`,
+        where exists (select 1 from content_items where id = $1 and product_id = $9)`,
       [
         row.contentItemId,
         row.sessions,
@@ -218,6 +223,7 @@ const collectAttribution: JobHandler = async (_job, ctx) => {
         row.saves,
         row.cookStarts,
         row.paidConversions,
+        productId,
       ],
     );
   }
@@ -233,123 +239,19 @@ const collectAttribution: JobHandler = async (_job, ctx) => {
 };
 
 const scorePerformance: JobHandler = async (_job, ctx) => {
-  const { rows } = await ctx.pool.query<{
-    content_item_id: string;
-    published_at: string | null;
-    impressions: string | null;
-    likes: string | null;
-    comments: string | null;
-    shares: string | null;
-    saves: string | null;
-    follows: string | null;
-    link_clicks: string | null;
-    activated_users: string | null;
-  }>(
-    `select ci.id as content_item_id,
-            ci.published_at,
-            m.impressions, m.likes, m.comments, m.shares, m.saves, m.follows, m.link_clicks,
-            a.activated_users
-       from content_items ci
-       join publications p on p.content_item_id = ci.id
-       left join lateral (
-         select * from post_metrics pm
-          where pm.publication_id = p.id
-          order by collected_at desc limit 1
-       ) m on true
-       left join lateral (
-         select * from attribution at
-          where at.content_item_id = ci.id
-          order by collected_at desc limit 1
-       ) a on true
-      where ci.status = 'published'`,
-  );
-
-  /**
-   * `null` is carried through rather than coerced.
-   *
-   * This read `Number(r.impressions ?? 0)`, and the join is a `left join
-   * lateral` — a published post with no `post_metrics` row at all arrives here
-   * as all-nulls. Coercing turned "never collected" into "measured, and zero",
-   * which then earned a real score, a real percentile and a row in
-   * `performance_scores`. Worse than one wrong score: percentiles are computed
-   * over the cohort, so each fabricated zero moved every measured post's score
-   * too.
-   *
-   * The engagement counts stay `?? 0`: they are only ever read as a numerator
-   * over measured impressions, and a platform that reports impressions but not
-   * saves is a transport gap `missingMetrics()` already names.
-   */
-  const inputs = rows.map((r) => ({
-    contentItemId: r.content_item_id,
-    impressions: r.impressions === null ? null : Number(r.impressions),
-    likes: Number(r.likes ?? 0),
-    comments: Number(r.comments ?? 0),
-    shares: Number(r.shares ?? 0),
-    saves: Number(r.saves ?? 0),
-    follows: Number(r.follows ?? 0),
-    linkClicks: Number(r.link_clicks ?? 0),
-    activatedUsers: Number(r.activated_users ?? 0),
-  }));
-
-  const skipped = unmeasured(inputs);
-  if (skipped.length > 0) {
-    // Said out loud: "nothing published" and "published but never collected"
-    // are different problems and look identical in an empty scores table.
-    ctx.log('scoring skipped unmeasured posts', {
-      skipped: skipped.length,
-      scored: inputs.length - skipped.length,
-      why: 'no metrics have been collected for them, so any score would be invented',
-    });
-  }
-
-  const scores = scorePosts(inputs);
-
-  for (const score of scores) {
-    await ctx.pool.query(
-      `insert into performance_scores (content_item_id, score, reach_score, engagement_score,
-                                       conversion_score, low_confidence, computed_at, notes)
-       values ($1,$2,$3,$4,$5,$6,now(),$7)
-       on conflict (content_item_id) do update
-         set score = excluded.score,
-             reach_score = excluded.reach_score,
-             engagement_score = excluded.engagement_score,
-             conversion_score = excluded.conversion_score,
-             low_confidence = excluded.low_confidence,
-             computed_at = now(),
-             notes = excluded.notes`,
-      [
-        score.contentItemId,
-        score.score,
-        score.reachScore,
-        score.engagementScore,
-        score.conversionScore,
-        score.lowConfidence,
-        score.notes,
-      ],
-    );
-
-    // v2 I.6 — a strong post comes back sooner.
-    const row = rows.find((r) => r.content_item_id === score.contentItemId);
-    if (row?.published_at) {
-      await ctx.pool.query('update content_items set eligible_for_repost_at = $2 where id = $1', [
-        score.contentItemId,
-        repostEligibleAt(new Date(row.published_at), score.score),
-      ]);
-    }
-  }
-
-  /*
-   * The per-family scores are what learning reads. The blended `score` above is
-   * kept for the existing dashboards and the repost cooldown and is not an input
-   * to learning, because it ranks attention, loyalty and acquisition on one axis.
-   */
+  // The historical global blend is retired. It mixed brands and observation
+  // windows and used missing destination evidence as zero. Keep historical rows
+  // untouched; neither learning nor repost eligibility may consume that blend.
   const families = await scoreFamilyPerformance(ctx);
+  ctx.log('legacy blended scoring and score-derived repost cooldown held', {
+    reason: 'only source-verified per-brand/platform/format/window family evidence is qualified',
+  });
 
   // Pinterest retention (v2 A.5 / build pack §9).
   const purged = await ctx.pool.query(
     'delete from post_metrics where purge_after is not null and purge_after < now()',
   );
-  ctx.log('performance scored', { posts: scores.length, familyScores: families.scored, purgedMetricRows: purged.rowCount ?? 0 });
+  ctx.log('performance scored', { familyScores: families.scored, purgedMetricRows: purged.rowCount ?? 0 });
 };
 
 const refreshTokens: JobHandler = async (_job, ctx) => {
@@ -432,6 +334,10 @@ export const HANDLERS: Partial<Record<JobKind, JobHandler>> = {
   cluster_rejections: clusterRejectionsHandler,
   digest_email: digestHandler,
   purge_logs: purgeLogsHandler,
+  /** Read the provider, line the ledger up with it, raise exceptions. Never writes there. */
+  sync_publishing: (job, ctx) => syncPublishingHandler(job, ctx),
+  /** Send one claimed placement. Off unless publishing_control.mode allows it. */
+  submit_publishing: (job, ctx) => submitPublishingHandler(job, ctx),
 };
 
 export type { Job, HandlerContext };

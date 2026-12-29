@@ -235,6 +235,8 @@ export interface DeliveryStatus {
   state: 'pending' | 'scheduled' | 'published' | 'failed' | 'draft';
   publicUrl?: string | null;
   platformPostId?: string | null;
+  providerPublishedPostId?: string;
+  publishedAt?: string;
   errorMessage?: string | null;
   raw?: unknown;
 }
@@ -249,6 +251,8 @@ export type MetricsAvailability =
     };
 
 export interface MetricSnapshot {
+  /** Source observation time. Cached provider downloads preserve the provider's timestamp. */
+  observedAt?: string;
   impressions?: number;
   reach?: number;
   likes?: number;
@@ -316,7 +320,7 @@ export interface PlatformAdapter {
   ): Promise<PublishResult>;
 
   collectMetrics(
-    publication: { platformPostId: string; permalink?: string | null },
+    publication: { platformPostId: string; permalink?: string | null; observationTarget?: string; providerPublishedPostId?: string },
     account: PublishAccount,
   ): Promise<MetricSnapshot>;
 

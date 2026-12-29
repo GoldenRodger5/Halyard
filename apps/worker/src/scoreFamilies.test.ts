@@ -56,11 +56,12 @@ async function post(productId: string, snapshots: Snapshot[], publishedAt = new 
      values ($1,$2,'instagram',$3,'direct',$4) returning id`,
     [item.rows[0]!.id, accountId, `p-${item.rows[0]!.id}`, publishedAt],
   );
+  await pool.query(`update publications set outcome = 'published' where id = $1`, [pub.rows[0]!.id]);
   for (const s of snapshots) {
     await pool.query(
-      `insert into post_metrics (publication_id, window_hours, impressions, saves, link_clicks)
-       values ($1,$2,$3,$4,$5)`,
-      [pub.rows[0]!.id, s.window, s.impressions ?? null, s.saves ?? null, s.linkClicks ?? null],
+      `insert into post_metrics (publication_id, window_hours, impressions, saves, link_clicks, collected_at, metric_reasons)
+       values ($1,$2,$3,$4,$5,$6,'{"_observation":"measured"}')`,
+      [pub.rows[0]!.id, s.window, s.impressions ?? null, s.saves ?? null, s.linkClicks ?? null, new Date(publishedAt.getTime() + s.window * HOUR)],
     );
   }
   return { itemId: item.rows[0]!.id, publicationId: pub.rows[0]!.id };
@@ -101,7 +102,10 @@ d('family scores are computed per product, per window, per family', () => {
     const a2 = await post('brand_a', [{ window: 72, impressions: 3000 }]);
     const b1 = await post('brand_b', [{ window: 72, impressions: 10000 }]);
 
+    const appointments = (await pool.query('select id,eligible_for_repost_at,scheduled_at from content_items order by id')).rows;
     await HANDLERS.score_performance!(job, testContext({ pool }));
+    expect((await pool.query('select id,eligible_for_repost_at,scheduled_at from content_items order by id')).rows).toEqual(appointments);
+    expect((await pool.query('select * from performance_scores')).rows).toEqual([]);
 
     // Two posts: 1,000 ranks 0.25, 3,000 ranks 0.75. Brand B has one post, so 0.5.
     // Pooled, the three would score 0.1667 / 0.5 / 0.8333.
@@ -176,7 +180,7 @@ d('family scores are computed per product, per window, per family', () => {
 });
 
 d('acquisition reads sessions attributed to the post, as of the window', () => {
-  it('uses the attribution row collected within the window, not a later one', async () => {
+  it('holds legacy attribution even when its local collection time falls near the window', async () => {
     const publishedAt = new Date('2026-11-01T00:00:00Z');
     const inside = await post('brand_a', [{ window: 72, impressions: 2000, linkClicks: 4 }], publishedAt);
     const outside = await post('brand_a', [{ window: 72, impressions: 2000, linkClicks: 4 }], publishedAt);
@@ -192,9 +196,71 @@ d('acquisition reads sessions attributed to the post, as of the window', () => {
 
     await HANDLERS.score_performance!(job, testContext({ pool }));
 
-    expect((await scores(inside.itemId, 'acquisition', 72)).metrics_measured).toEqual(['linkClicks', 'sessions']);
+    expect((await scores(inside.itemId, 'acquisition', 72)).metrics_measured).toEqual(['linkClicks']);
     const without = await scores(outside.itemId, 'acquisition', 72);
     expect(without.metrics_measured).toEqual(['linkClicks']);
     expect(without.metrics_missing.sessions).toBe('not_reported');
   });
+});
+
+
+d('untrusted observations and comparable cohorts', () => {
+ it('keeps a verified measured zero and excludes expired retained evidence without changing appointments', async () => {
+   const zero = await post('brand_a', [{window:24,impressions:0}]);
+   const expired = await post('brand_a', [{window:24,impressions:900000}]);
+   await pool.query(`update post_metrics set purge_after=now()-interval '1 minute' where publication_id=$1`,[expired.publicationId]);
+   const appointments = (await pool.query('select id,eligible_for_repost_at,scheduled_at from content_items order by id')).rows;
+   await HANDLERS.score_performance!(job,testContext({pool}));
+   expect((await scores(zero.itemId,'attention',24)).metrics_measured).toContain('impressions');
+   expect((await scores(zero.itemId,'attention',24)).score).toBe(0.5);
+   expect(await scores(expired.itemId,'attention',24)).toBeUndefined();
+   expect((await pool.query('select * from post_metrics where publication_id=$1',[expired.publicationId])).rows).toEqual([]);
+   expect((await pool.query('select * from performance_scores')).rows).toEqual([]);
+   expect((await pool.query('select id,eligible_for_repost_at,scheduled_at from content_items order by id')).rows).toEqual(appointments);
+ });
+ it('does not score stale or legacy snapshots', async () => {
+   const stale = await post('brand_a', [{ window:72, impressions:9000 }]);
+   const legacy = await post('brand_a', [{ window:72, impressions:100 }]);
+   await pool.query(`update post_metrics set collected_at=collected_at + interval '24 hours' where publication_id=$1`,[stale.publicationId]);
+   await pool.query(`update post_metrics set metric_reasons='{}' where publication_id=$1`,[legacy.publicationId]);
+   await HANDLERS.score_performance!(job,testContext({pool}));
+   expect(await scores(stale.itemId,'attention',72)).toBeUndefined(); expect(await scores(legacy.itemId,'attention',72)).toBeUndefined();
+ });
+ it('separates carousel and video cohorts within one brand', async () => {
+   const video = await post('brand_a', [{window:72,impressions:100}]);
+   const carousel = await post('brand_a', [{window:72,impressions:9000}]);
+   await pool.query(`update content_items set format='carousel' where id=$1`,[carousel.itemId]);
+   await HANDLERS.score_performance!(job,testContext({pool}));
+   expect((await scores(video.itemId,'attention',72)).score).toBe(0.5); expect((await scores(carousel.itemId,'attention',72)).score).toBe(0.5);
+ });
+});
+
+
+d('derived scores cannot outlive trusted observations', () => {
+ it('removes a formerly computed score when its source is no longer verified',async()=>{
+   const p=await post('brand_a',[{window:72,impressions:100}]);
+   await HANDLERS.score_performance!(job,testContext({pool}));expect(await scores(p.itemId,'attention',72)).toBeDefined();
+   await pool.query(`update post_metrics set metric_reasons='{}' where publication_id=$1`,[p.publicationId]);
+   await HANDLERS.score_performance!(job,testContext({pool}));expect(await scores(p.itemId,'attention',72)).toBeUndefined();
+ });
+});
+
+
+d('unified family scores require the same account, platform and source publication time', () => {
+ it.each([
+   ['foreign account', { providerAccountId: 'foreign-provider' }],
+   ['foreign platform', { platform: 'tiktok' }],
+   ['wrong publication instant', { publishedAt: '2026-11-02T00:00:00Z' }],
+   ['timezone-less source time', { publishedAt: '2026-11-01T00:00:00' }],
+ ])('excludes %s proof and removes an obsolete derived score', async (_label, mismatch) => {
+   const p=await post('brand_a',[{window:72,impressions:100}]);
+   await pool.query(`update social_accounts set transport='unified',provider_account_id='own-provider' where id=(select account_id from publications where id=$1)`,[p.publicationId]);
+   const proof={id:'provider-published',providerAccountId:'own-provider',platform:'instagram',publishedAt:'2026-11-01T00:00:00Z'};
+   await pool.query('update publications set raw_response=$2 where id=$1',[p.publicationId,{halyardPublishedPost:proof}]);
+   await HANDLERS.score_performance!(job,testContext({pool}));
+   expect(await scores(p.itemId,'attention',72)).toBeDefined();
+   await pool.query('update publications set raw_response=$2 where id=$1',[p.publicationId,{halyardPublishedPost:{...proof,...mismatch}}]);
+   await HANDLERS.score_performance!(job,testContext({pool}));
+   expect(await scores(p.itemId,'attention',72)).toBeUndefined();
+ });
 });

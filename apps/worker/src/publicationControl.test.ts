@@ -136,7 +136,8 @@ d('A: operator reconciliation of an unknown outcome', () => {
     expect(result.next).toMatchObject({ needsReconciliation: false, outcome: 'published', platformPostId: '1850000000000000001', itemStatus: 'published' });
     const row = await publicationRow(publicationId);
     expect(row).toMatchObject({ outcome: 'published', permalink: 'https://x.com/brand/status/1850000000000000001' });
-    expect(row.published_at).not.toBeNull();
+    expect(row.published_at).toBeNull(); // A verified permalink does not establish publication age.
+    expect(result.metrics).toMatchObject({ enqueued: false, reasons: ['publication_time_not_verified'] });
     expect(row.raw_response.idempotencyKey).toMatch(/^halyard:publish:/); // the claim's own record survives
     expect((await pool.query('select count(*)::int as n from publications where content_item_id = $1', [itemId])).rows[0].n).toBe(1);
     const [audit] = await auditFor(itemId, 'publication_reconciled');
@@ -166,6 +167,18 @@ d('A: operator reconciliation of an unknown outcome', () => {
     expect((await pool.query('select count(*)::int as n from post_metrics where publication_id = $1', [publicationId])).rows[0].n).toBe(0);
     const [audit] = await auditFor((await pool.query('select content_item_id from publications where id = $1', [publicationId])).rows[0].content_item_id, 'publication_reconciled');
     expect(audit.metrics).toEqual({ enqueued: true, scheduled: [72, 168], unavailable: [1, 6, 24], reasons: [] });
+  });
+
+  it('replaces a legacy guessed publication time with verified evidence and retains the old value', async () => {
+    const { publicationId } = await unknownOutcome();
+    const claimedAt = new Date((await publicationRow(publicationId)).created_at);
+    const guessed = new Date(claimedAt.getTime() + 2000);
+    const verified = new Date(claimedAt.getTime() + 60000);
+    await pool.query('update publications set published_at=$2 where id=$1',[publicationId,guessed]);
+    await reconcilePublication(pool,{publicationId,decision:'published',authority:CLI,now:new Date(claimedAt.getTime()+120000),evidence:{permalink:'https://x.com/brand/status/1850000000000000001',publishedAt:verified.toISOString()}});
+    const row=await publicationRow(publicationId);
+    expect(new Date(row.published_at).toISOString()).toBe(verified.toISOString());
+    expect(row.raw_response.priorPublicationTime).toBe(guessed.toISOString());
   });
 
   it('the same dedupe key a queued job already holds is not enqueued twice', async () => {

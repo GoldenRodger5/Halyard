@@ -97,3 +97,7 @@ export * from './youtube/variant.js';
 export * from './adapters/clock.js';
 export * from './audio/sfxSearches.js';
 export * from './production/index.js';
+
+export * from './socialExperiments.js';
+/* A namespace, because the ledger's words (Placement, Finding, sameContent) are common ones. */
+export * as publishing from './publishing/index.js';

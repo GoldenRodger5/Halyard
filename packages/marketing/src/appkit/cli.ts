@@ -1,3 +1,4 @@
+import { buildSocialReport, socialReportMarkdown, type SocialReportInput } from '@halyard/core';
 /* eslint-disable no-console -- a CLI: stdout is its interface */
 /** The `mk app-*` commands: learn an app, hold its kit to the evidence, make its films and posts. */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -26,6 +27,7 @@ export const APP_COMMANDS = `
  *   pnpm mk app-phone <shot.json> --out <dir> [--stills 0,2.5] [--samples 4] [--sound mix.wav]  the app's real screens on a 3D phone, lit like a photo
  *   pnpm mk app-post <post.json> --out <dir> [--for tiktok,x]  a carousel, a picture or only words, drawn in each place's own shape and checked
  *   pnpm mk app-slides <deck.json> --out <dir>  the older carousel layouts: climb, shelf, paper, poster
+ *   pnpm mk app-results <evidence.json> --out <dir>  reconcile a source-pinned, read-only observation report
  *   pnpm mk app-strategy <strategy.json> --out <dir> [--weeks 4] [--results results.json]  check a marketing plan, lay out its calendar, and move it by what the numbers say`;
 
 /** Runs the command if it is one of ours. Returns false when it is not. */
@@ -97,6 +99,15 @@ export async function appCommand(cmd: string | undefined, rest: string[]): Promi
     }
     case 'app-slides': {
       for (const f of await makeDeck(target, needOut())) console.log(f);
+      return true;
+    }
+    case 'app-results': {
+      const report = buildSocialReport(JSON.parse(readFileSync(target, 'utf8')) as SocialReportInput);
+      const dir = needOut();
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(path.join(dir, 'exchange.json'), JSON.stringify(report, null, 2) + '\n');
+      writeFileSync(path.join(dir, 'report.md'), socialReportMarkdown(report));
+      console.log(`${report.brand}: ${report.publications.length} reconciled identities; ${report.integrationGaps.length} explicit gaps`);
       return true;
     }
     case 'app-strategy': {

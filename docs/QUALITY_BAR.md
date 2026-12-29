@@ -2,6 +2,18 @@
 
 What Isaac approved, what he sent back, and what a film or post needs before he sees it. The skills say how. This says how good. Newer words from him win: add them here and in the skill.
 
+## December 27 — Pip's selected cast, natural writing and real continuity
+
+**Latest correction:** simple egg-count/scaling arithmetic is insufficient entertainment and product proof. Build a full, interesting character story around a genuine whole-recipe transformation, such as four to seven servings plus gluten-free and higher-protein requirements, including actual changed ingredients and cooking instructions. Review whether someone would keep watching, then show Isaac the real rough before scaling production. The three current quantity-led full cuts are superseded drafts; their technical completion is not creative acceptance. Preserve the selected voices/motion and do not invent app output or nutrition claims.
+
+Isaac approved the three current original bold-2D voice/motion proofs, and asked for natural banter, comedy and drama grounded in real adult issues and the established characters. Keep Pip's chef ambition and relationships intact. Let behavior, interruptions, a held look and a plain reply earn the humor; do not force clever lines, puns or a joke after every setup. One verified food fact must change the actual cooking action. Read actual queued films alongside the story bible, and preserve reserved character payoffs. Proof approval permits these full review cuts, not automatic approval of their new bytes or public placements. This direction supersedes the dimensional experiments recorded below.
+
+## December 27 — show the product doing the useful job
+
+Isaac rejected generic ingredient slideshows that do not demonstrate Pantry's value. The short demo needs a relatable opening, real multiple-item selection, actual matched meal and missing-ingredient check, a coherent plan/shop-the-gaps result, a payoff and clear download CTA with real narration. Wordcrag starts with an actual game challenge, readable accumulating rules, suspenseful supported reveal, real recovery where used and a Daily CTA. Prefer existing trailer/demo/gameplay assets; only the owning brand lead fills a verified footage gap. See [the reusable direction and QA rubric](PRODUCT_LED_VERTICAL_QA.md).
+
+Visible product action and supported result are qualification gates for a product demo. Generic trivia, decorative motion, readable cards, technical playback or a high aesthetic score cannot replace them. Native photo stories remain valid when the swipes carry genuine product-specific value; they do not replace a requested narrated walkthrough. Full listening, real native-overlay review and exact rough/final/placement approvals remain distinct. Update the current strategy and rubric, preserve approved appointments, and do not create duplicate productions or another publisher.
+
 ## What he approved
 
 | Work | His words | Where it is |
@@ -10,12 +22,20 @@ What Isaac approved, what he sent back, and what a film or post needs before he 
 | Breakfast | "this was great" | `packages/marketing/flat/pip/breakfast.js` |
 | Q leaves U, in paper, ink and clay | "wow amazing quality" | `packages/marketing/flat/README.md` |
 | Felt and quick cartoon tests | "haha looks great" | `scene3d/butter_felt.py`, `flat/fridge_doodle.js` |
-| The Pan, 3D cartoon | "incredible". Special films only: the daily series stays drawn | `packages/marketing/toon3d/` |
+| The Pan, 3D cartoon | "incredible". Historical rule; superseded by Dec 26 dimensional pilot | `packages/marketing/toon3d/` |
 | An app's screens on a lit 3D phone | "sick". Only when it lifts the video | `mk app-phone` |
 
 Copy how they work. Their jokes, poses and songs are used up.
 
-## What he sends back
+## December 26 — Pip pivot
+
+Isaac wants to pivot early to compete with contemporary animated relationship/social-drama and talking-food TikToks. The old bold cartoon no longer determines the visual direction. Review one new 25–45s pilot with dimensional faces, acted conflict, natural dialogue, tighter shots, and a shared payoff. No guarantee of millions. See `.claude/skills/pips-adventures/social-first-pivot.md` for the benchmark notes, slate and approval gates.
+
+## December 26 — Revision 4: comedy for RecipeFix
+
+Isaac rejected the v3 pilot as boring and weak visually, and wants the cooking fact back. Each new short must unite one useful, sourced food fix and relatable funny drama, with a physical payoff. RecipeFix is why the show exists. A great-looking original styleframe does not approve motion; test realistic textured material, emotionally motivated facial/physical acting and a sharp compact hook in a real 4–6 second motion proof before costly full renders. Do not repeat a rejected animation method by default. See the controlling Revision 4 in the Pip skill.
+
+## December 26 — Revision 5: reusable cinematic food rigs\nOwner liked the visual quality of the 4.24s motion proof but wants to avoid buying more Higgsfield credits. The primary route is AI-assisted asset/reference development and reusable true Blender 3D rigs with PBR materials, gaze/visemes, physically credible prop actions, motivated shots and separate acted voices. A camera move across a still, texture projection or amplitude-based warp is only an animatic; not character-animation approval. See `.claude/skills/pips-adventures/ai-assisted-blender.md`.\n\n## What he sends back
 
 | He said | Do this |
 |---|---|

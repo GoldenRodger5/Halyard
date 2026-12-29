@@ -1,3 +1,4 @@
+import { metricNumber, validInstant } from './observations.js';
 /**
  * Attribution. v1 §9.
  *
@@ -48,7 +49,7 @@ export interface AttributionRow {
   adaptations: number;
   saves: number;
   cookStarts: number;
-  paidConversions: number;
+  paidConversions: number | null;
 }
 
 /**
@@ -72,20 +73,38 @@ export interface PostHogQueryConfig {
  * than one per post — PostHog rate limits per project, not per row.
  */
 export function buildAttributionQuery(sinceIso: string): string {
+  if (!validInstant(sinceIso)) throw new Error('Attribution since requires an explicit ISO timezone');
+  // First session is established from retained project history, not merely the
+  // seven-day social slice. Activation is a person/session intersection.
   return `
-select
-  properties.$initial_utm_content as content_item_id,
-  count(distinct properties.$session_id)                                          as sessions,
-  count(distinct if(event = 'user_signed_up', person_id, null))                   as signups,
-  count(distinct if(event = 'recipe_adapted', person_id, null))                   as adaptations,
-  count(distinct if(event = 'recipe_saved', person_id, null))                     as saves,
-  count(distinct if(event = 'cook_mode_started', person_id, null))                as cook_starts,
-  count(distinct if(event = 'subscription_started', person_id, null))             as paid_conversions
-from events
-where timestamp > toDateTime('${sinceIso}')
-  and properties.$initial_utm_medium = 'social'
-  and properties.$initial_utm_content is not null
-group by content_item_id
+with first_sessions as (
+  select person_id, argMin(properties.$session_id, timestamp) as first_session
+  from events where properties.$session_id is not null and properties.product = 'recipefix' group by person_id
+), session_flags as (
+  select properties.first_utm_content as content_item_id, person_id,
+    properties.$session_id as session_id,
+    countIf(event = 'signup_completed') > 0 as signed_up,
+    countIf(event = 'recipe_recalibrated') > 0 as adapted,
+    countIf(event = 'recipe_saved') > 0 as saved,
+    countIf(event = 'cook_mode_started') > 0 as cooked
+  from events
+  where timestamp > toDateTime('${sinceIso}') and properties.product = 'recipefix'
+    and properties.first_utm_medium = 'social'
+    and properties.first_utm_content is not null
+    and properties.$session_id is not null
+  group by content_item_id, person_id, session_id
+)
+select s.content_item_id,
+  count(distinct s.session_id) as sessions,
+  countDistinctIf(s.person_id, s.signed_up) as signups,
+  countDistinctIf(s.person_id, s.adapted) as adaptations,
+  countDistinctIf(s.person_id, s.saved) as saves,
+  countDistinctIf(s.person_id, s.cooked) as cook_starts,
+  null as paid_conversions, /* access confirmations are not purchases */
+  countDistinctIf(s.person_id, s.adapted and (s.saved or s.cooked)
+    and s.session_id = f.first_session) as activated_users
+from session_flags s join first_sessions f on s.person_id = f.person_id
+group by s.content_item_id
 `.trim();
 }
 
@@ -114,26 +133,12 @@ export async function fetchAttribution(
 
   const body = (await response.json()) as { results?: unknown[][] };
   return (body.results ?? []).map((row) => {
-    const [contentItemId, sessions, signups, adaptations, saves, cookStarts, paid] = row as [
-      string,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-    ];
-    return {
-      contentItemId,
-      sessions: Number(sessions ?? 0),
-      signups: Number(signups ?? 0),
-      adaptations: Number(adaptations ?? 0),
-      saves: Number(saves ?? 0),
-      cookStarts: Number(cookStarts ?? 0),
-      paidConversions: Number(paid ?? 0),
-      // Activation is the intersection, not a separate event.
-      activatedUsers: Math.min(Number(adaptations ?? 0), Number(saves ?? 0) + Number(cookStarts ?? 0)),
-    };
+    const [contentItemId, ...counts] = row;
+    if (typeof contentItemId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(contentItemId) || counts.length !== 7 || counts.some((n, index) => index !== 5 && metricNumber(n) === undefined)) {
+      throw new Error('Attribution response lacks a complete measured cohort; refusing invented zero/intersection');
+    }
+    const [sessions, signups, adaptations, saves, cookStarts, paidConversions, activatedUsers] = counts.map((n) => metricNumber(n)!);
+    return { contentItemId, sessions: sessions!, signups: signups!, adaptations: adaptations!, saves: saves!, cookStarts: cookStarts!, paidConversions: paidConversions ?? null, activatedUsers: activatedUsers! };
   });
 }
 
@@ -145,11 +150,13 @@ export function attributionReadiness(input: {
   postsWithStampedLinks: number;
   attributionRowsSeen: number;
   postHogConfigured: boolean;
+  productMapping?: 'recipefix' | 'unverified' | 'unsupported';
 }): { ready: boolean; message: string } {
+  if (input.productMapping === 'unverified' || input.productMapping === 'unsupported') return { ready: false, message: input.productMapping === 'unsupported' ? 'This product has no verified event mapping in the existing collector. RecipeFix activation vocabulary cannot measure another brand.' : 'The PostHog project-to-product scope is unverified. Set the verified POSTHOG_PRODUCT_ID before collection; no cohort is inferred.' };
   if (!input.postHogConfigured) {
     return {
       ready: false,
-      message: 'PostHog is not configured. Set POSTHOG_PROJECT_API_KEY, POSTHOG_HOST and POSTHOG_PROJECT_ID.',
+      message: 'PostHog is not configured. Set POSTHOG_PROJECT_API_KEY, POSTHOG_HOST, POSTHOG_PROJECT_ID and the verified POSTHOG_PRODUCT_ID scope.',
     };
   }
   if (input.postsWithStampedLinks === 0) {
@@ -160,7 +167,7 @@ export function attributionReadiness(input: {
       ready: false,
       message:
         `${input.postsWithStampedLinks} posts carry stamped links but PostHog has returned no rows. ` +
-        'The usual cause is that the product does not capture UTM parameters — check that $initial_utm_content is being set on the other side.',
+        'The usual cause is that the product does not capture UTM parameters — check that first_utm_content is being set on the other side.',
     };
   }
   return { ready: true, message: `${input.attributionRowsSeen} attributed posts.` };

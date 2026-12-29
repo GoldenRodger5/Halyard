@@ -14758,3 +14758,14 @@ well, and for other lines that still sound like Pip. Of days 2 to 15 it stays in
 is the same picture. Rejected: drawing the whole films again, because the Eggnog's recordings are gone.
 
 **Unproven.** Checked by stills, a speech recogniser and a loudness meter. Nobody has listened, and the owner has not judged the new lines.
+
+## §661 — One record of every post, and nothing sent twice
+
+The owner asked for publishing that verifies and repairs itself across four brands. Those posts are made outside Halyard and queued straight in Blotato, so `publications`, which needs a generated item, could not see them. Chosen: a separate ledger of placements (`publishing_*`), filled by reading the provider, with sending off until it is switched on. Rejected: widening `publications` (its approval and identity rules are right for generated items and would have to be weakened), adding the brands to `products` (that starts generation), and a Blotato upgrade (declined by the owner).
+
+**Look before sending again.** The first run on real history suggested reposting two failed Instagram posts. Both were already on the account, put up another way, and absent from the provider's list. Recovery now reads the account's public page first, and asks a person where there is none.
+
+**Fingerprint by content.** The store's etag changes with each multi-part upload, so 80% of the films had no usable one. Size plus the first and last 64 KB does.
+
+**Unproven.** No live send has gone through this path. The public checks were proven from a cloud container, not yet from the worker's own address.
+

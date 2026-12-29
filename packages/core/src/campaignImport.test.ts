@@ -55,7 +55,7 @@ describe('campaign import: stamp and readback keep the production scoring join',
   });
 
   it('the production query selects exactly the medium the importer stamps (a manifest link would have been invisible to it)', () => {
-    expect(buildAttributionQuery('2026-12-01T00:00:00Z')).toContain("$initial_utm_medium = 'social'");
+    expect(buildAttributionQuery('2026-12-01T00:00:00Z')).toContain("first_utm_medium = 'social'");
     const m = load();
     const p = placement(m, X10);
     expect(new URL(p.destinationUrl).searchParams.get('utm_medium')).toBe('organic_social');

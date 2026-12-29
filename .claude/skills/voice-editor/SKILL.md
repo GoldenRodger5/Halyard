@@ -5,6 +5,8 @@ description: Write, record and verify Halyard narration with local, free tools. 
 
 # Voice editor
 
+**December 27 — natural product narration:** Isaac rejected Pantry's flat ingredient-list delivery. A demo voice must connect the visible dilemma, actual result and useful check, rather than merely enumerate ingredients. Audition a result line and a real question, vary phrase length and emphasis, and keep room for the viewer to read the result. Use existing authorized local voices/models without downloads or spending; no automatic recasting, speed/pitch tricks or shared voice across brands. A new take is provisional until heard. ASR, loudness and decoded sound do not establish naturalness; owner approval of one proof does not approve every later line or full mix.
+
 ## Pipeline (all local, $0)
 1. Script lines, one idea per line, written to be heard: contractions, short sentences, numbers as spoken. No em dashes. No claim the picture does not show.
 2. Synthesis: `packages/marketing/scene3d/voice.py` (Kokoro, Apache 2.0, commercial use allowed). `scene3d/setup.sh` installs it and its voices. No paid TTS without the owner's yes. The macOS `say` voice in older films is retired. The delivery notes state that the voice is synthetic.

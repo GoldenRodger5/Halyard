@@ -14,12 +14,17 @@
  * `post_metrics` row for that window). A window recorded as unavailable has no
  * such row, so the post is simply not in that window's cohort: absent, not zero.
  */
-import { REPORT_WINDOWS_HOURS, scoreFamilies, METRIC_FAMILIES, type FamilyInput } from '@halyard/core';
+import { REPORT_WINDOWS_HOURS, scoreFamilies, METRIC_FAMILIES, validInstant, type FamilyInput } from '@halyard/core';
 import type { HandlerContext } from '../poller.js';
 
 interface SnapshotRow {
   content_item_id: string;
   product_id: string;
+  platform: string;
+  format: string;
+  transport: string;
+  published_at: Date | string;
+  source_published_at: string | null;
   impressions: number | null;
   reach: number | null;
   video_views: number | null;
@@ -39,36 +44,54 @@ export async function scoreFamilyPerformance(
   let scored = 0;
 
   for (const windowHours of REPORT_WINDOWS_HOURS) {
-    const { rows } = await ctx.pool.query<SnapshotRow>(
-      `select ci.id as content_item_id, ci.product_id,
+    const { rows: candidates } = await ctx.pool.query<SnapshotRow>(
+      `select ci.id as content_item_id, ci.product_id, p.platform, ci.format, sa.transport, p.published_at,
+              p.raw_response->'halyardPublishedPost'->>'publishedAt' as source_published_at,
               m.impressions, m.reach, m.video_views, m.watch_time_seconds,
               m.saves, m.shares, m.follows, m.comments, m.link_clicks, m.profile_visits,
-              a.sessions
+              null::integer as sessions
          from post_metrics m
          join publications p on p.id = m.publication_id
          join content_items ci on ci.id = p.content_item_id
-         left join lateral (
-           /* Sessions attributed to THIS post's own UTM, as of the end of the
-              window (plus a grace for the daily collection). A later row would
-              describe a different age than the snapshot beside it. */
-           select at.sessions
-             from attribution at
-            where at.content_item_id = ci.id
-              and at.collected_at <= coalesce(p.published_at, ci.published_at)
-                                     + make_interval(hours => $1::int + 12)
-            order by at.collected_at desc
-            limit 1
-         ) a on true
-        where m.window_hours = $1 and ci.status = 'published'`,
+         join social_accounts sa on sa.id = p.account_id and sa.product_id = ci.product_id
+        where m.window_hours = $1 and ci.status = 'published'
+          and p.outcome = 'published' and p.platform_post_id is not null
+          and m.metric_reasons->>'_observation' = 'measured'
+          and p.published_at is not null
+          and abs(extract(epoch from (m.collected_at - p.published_at)) / 3600 - $1) <= 1
+          and m.collected_at <= now() + interval '1 minute'
+          and (m.purge_after is null or m.purge_after >= now())
+          and (sa.transport = 'direct' or (sa.transport = 'unified'
+               and p.raw_response->'halyardPublishedPost'->>'id' is not null
+               and p.raw_response->'halyardPublishedPost'->>'providerAccountId' = sa.provider_account_id
+               and p.raw_response->'halyardPublishedPost'->>'platform' = sa.platform))
+          /* Content-level destination cohorts cannot be silently split across
+             publications; legacy attribution has no source/window provenance. */
+          and (select count(*) from publications duplicate where duplicate.content_item_id = ci.id and duplicate.outcome = 'published') = 1`,
       [windowHours],
+    );
+
+    // Validate source time without casting untrusted JSON in SQL. The source
+    // must name the same publication instant, not merely contain a date string.
+    const rows = candidates.filter((row) => row.transport === 'direct' ||
+      (validInstant(row.source_published_at) && Date.parse(row.source_published_at) === new Date(row.published_at).getTime()));
+
+    // Derived scores whose source/window has become untrusted must not survive
+    // merely because the new cohort excludes them. Raw evidence is preserved.
+    await ctx.pool.query(
+      `delete from performance_family_scores where window_hours = $1
+        and not (content_item_id = any($2::uuid[]))`,
+      [windowHours, rows.map((row) => row.content_item_id)],
     );
 
     const byProduct = new Map<string, SnapshotRow[]>();
     for (const row of rows) {
-      byProduct.set(row.product_id, [...(byProduct.get(row.product_id) ?? []), row]);
+      const cohort = `${row.product_id}|${row.platform}|${row.format}`;
+      byProduct.set(cohort, [...(byProduct.get(cohort) ?? []), row]);
     }
 
-    for (const [productId, productRows] of byProduct) {
+    for (const productRows of byProduct.values()) {
+      const productId = productRows[0]!.product_id;
       const inputs: FamilyInput[] = productRows.map((r) => ({
         contentItemId: r.content_item_id,
         metrics: {
@@ -90,6 +113,7 @@ export async function scoreFamilyPerformance(
       for (const family of METRIC_FAMILIES) {
         const result = results[family];
         if (result.excluded.length > 0) {
+          await ctx.pool.query(`delete from performance_family_scores where window_hours = $1 and family = $2 and content_item_id = any($3::uuid[])`, [windowHours, family, result.excluded]);
           ctx.log('family scoring excluded posts with none of the family metrics', {
             productId,
             family,

@@ -5,6 +5,12 @@ description: Start here to make any video - an animation, a Pip episode, an app 
 
 # Video studio
 
+**December 27 — product-led short demos:** read `docs/PRODUCT_LED_VERTICAL_QA.md` for the controlling Pantry/Wordcrag edit and review contract. Generic ingredient slideshows without visible product action and result do not fulfill a product demo. Reuse existing brand-lead clips and authorized narration first; keep real-UI proof, readable native layouts, complete listening and exact approvals distinct. The brand lead owns production and publishing; shared studio direction creates no duplicate render or slot. This supplements, rather than resets, current campaigns and does not alter canonical Pip direction.
+
+**Pip-specific override, December 27:** read `../pips-adventures/SKILL.md` and current `series.json` before the historical pivot notes. The original bold 2D cast is the selected production direction; Isaac approved the current three voice/motion proofs. Continue those performances into full review cuts with natural adult conflict and banter, established relationships and one verified food fix demonstrated through action. Do not reset the look, recast or impose joke quotas. Review actual queued movies to avoid reusing their premises/payoffs or treating a teaser as a full canon resolution. New full cuts and publication retain separate exact approval gates. Product UI Director art direction is not the animation engine.
+
+Pip studio tooling and exact-export review: [studio contract](../pips-adventures/studio/studio_contract.md) and [creative tool audit](../pips-adventures/studio/creative_tool_audit.md). Preserve the selected cast, existing engines and source-bound review evidence.
+
 One way in for every kind of video. It decides which method to use, says what "done" means, and holds the checks. The method itself is in the skill it sends you to.
 
 First time on a machine: `packages/marketing/scene3d/setup.sh`. It installs Blender's Python, the voices and the listener, then proves them with one line and one frame. Add `--acting` for characters that act (another 3 GB). For the TypeScript commands: `pnpm install`. Run the Python scripts from `packages/marketing/scene3d` with `.venv/bin/python`.
@@ -28,8 +34,8 @@ Seven looks, truly different, not four finishes on the same models. Do not reach
 
 | Look | Feels like | Good for | Cost | Start from |
 |---|---|---|---|---|
-| **Bold cartoon** | big faces, thick outline, flat strong colour | comedy, shouting, fast talk. **Pip's Adventures is always this**, and the owner's baseline for any cartoon | under two minutes for a whole 68 s film | `flat/pip/onion.js`, `animated-series` |
-| **Glossy 3D** | a studio film | objects that must look real. The owner found it old for Pip | hours a minute of film | `scene3d/`, `new_show.py` |
+| **Bold cartoon** | big faces, thick outline, flat strong colour | comedy and character drama. Current selected Pip direction; use the approved performance method and natural dialogue | under two minutes for a whole 68 s film | `flat/pip/onion.js`, `animated-series` |
+| **Glossy 3D** | a studio film | objects that must look real. Prior glossy treatment was rejected as old; new dimensional style must be tested, not assumed better | hours a minute of film | `scene3d/`, `new_show.py` |
 | **Cut paper** | a picture book, stop motion | warm or sad jokes, history, how a thing works, night scenes | about half a minute to draw 8 s | `flat/broken_letters_paper.js` |
 | **1930s ink** | an old cartoon, black, cream and one red | quick jokes, villains, songs, anything with a beat | about half a minute to draw 8 s | `flat/broken_letters_ink.js` |
 | **Handmade clay** | thumbprints on a kitchen table | squashing, food, silly fights, softness | about 25 minutes to draw 8 s | `scene3d/broken_letters_clay.py` |
