@@ -165,43 +165,43 @@
    {
     "name": "clap",
     "word": 6,
-    "plus": 0.55,
+    "plus": 0.95,
     "db": -6.0
    },
    {
     "name": "clap",
     "word": 6,
-    "plus": 1.27,
+    "plus": 1.67,
     "db": -6.5
    },
    {
     "name": "clap",
     "word": 6,
-    "plus": 1.99,
+    "plus": 2.39,
     "db": -7.0
    },
    {
     "name": "clap",
     "word": 6,
-    "plus": 2.71,
+    "plus": 3.11,
     "db": -7.5
    },
    {
     "name": "clap",
     "word": 6,
-    "plus": 3.43,
+    "plus": 3.83,
     "db": -8.0
    },
    {
     "name": "clap",
     "word": 6,
-    "plus": 4.15,
+    "plus": 4.55,
     "db": -8.5
    },
    {
     "name": "clap",
     "word": 6,
-    "plus": 4.87,
+    "plus": 5.27,
     "db": -9.0
    }
   ]

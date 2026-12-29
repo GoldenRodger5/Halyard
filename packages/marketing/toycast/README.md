@@ -21,7 +21,8 @@ A film with voices (`perform.py` needs `../scene3d/setup.sh --acting`; new peopl
 
 ```
 cd ../scene3d; .venv-acting/bin/python perform.py ../toycast/NAME VOICE --takes 3
-cd ../toycast; ../scene3d/.venv/bin/python sound.py NAME VOICE OUT        every start time (T.json) and the sound (mix.wav)
+cd ../toycast; ../scene3d/.venv-acting/bin/python hear.py VOICE             when each word is said, so captions land
+../scene3d/.venv/bin/python sound.py NAME VOICE OUT        every start time (T.json) and the sound (mix.wav)
 node shoot.mjs FRAMES --film NAME --timing OUT/T.json --part 0/4          and 1/4, 2/4, 3/4 beside it
 ffmpeg -framerate 24 -i FRAMES/%05d.jpg -i OUT/mix.wav -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest NAME.mp4
 ```

@@ -11,8 +11,10 @@ OUT_DIR/mix.wav. Beside what perform.py reads, a line may have
     "fx"       [{"name": "clap", "word": 6, "plus": 0.4, "db": -4}]: a recording from scene3d/real/fx,
                `plus` seconds after that word starts (no word: after the line starts). The film finds the times in T.fx
 """
+import difflib
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -28,6 +30,16 @@ subprocess.run([sys.executable, os.path.join(HERE, '..', 'flat', 'timing.py'), '
 made = os.path.join(HERE, name + '.timing.js')
 timing = json.loads(open(made).read().split('=', 1)[1].rstrip().rstrip(';'))
 os.remove(made)
+if os.path.exists(os.path.join(voices, 'heard.json')):  # made by hear.py. timing.py only shares a line out by letters
+    heard, bare = json.load(open(os.path.join(voices, 'heard.json'))), lambda w: re.sub(r'\W', '', w.lower())
+    for i, l in enumerate(timing['lines']):
+        h, w = heard.get(f'{i:02d}', []), l['words']
+        known = {0: 0.0}
+        for a, b, n in difflib.SequenceMatcher(None, [bare(q['text']) for q in w], [bare(q) for q, _ in h]).get_matching_blocks():
+            known.update({a + k: h[b + k][1] for k in range(n) if a + k})
+        known[len(w)] = l['dur']
+        for k, q in enumerate(w):
+            q['at'] = round(l['at'] + float(np.interp(k, sorted(known), [known[j] for j in sorted(known)])), 3)
 lines, T = json.load(open(os.path.join(HERE, name + '.lines.json'))), timing['end']
 mix, fx = np.zeros(int(T * SR)), {}
 
