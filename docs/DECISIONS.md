@@ -14839,3 +14839,11 @@ Isaac sent six TikToks (narrated toy stories, a stick-figure rant, a stick prese
 The round and folded people are drawn with three.js in a headless browser (`packages/marketing/toycast/`), not Blender. A picture takes about a second without a graphics chip instead of 25 to 43, and this kind needs a new picture for every phrase, so being able to look again quickly matters more than perfect light. Rejected: Blender for the same look, because one minute would take most of a day; and filming the original videos' look with a paid model, which nobody has approved. Photographic talking food is therefore marked as out of reach for free, with a drawn relative on the shelf.
 
 Only `toy-cast` has a whole film behind it. The other four are marked `new` until one is made and judged.
+
+## §670 — An acting pass and an added-up picture, instead of better poses by hand
+
+Isaac, on the six styles: refine the motion and find the best practices for animation, lighting, shadows, movement and expression. The first versions had right poses and wrong bodies: everything arrived together, heads turned on a straight line, blinks came every 2.8 seconds, skin was plastic and shadows had one hard edge.
+
+Motion is now fixed once, for everybody (`toycast/act.js`): a story says where to be, and the pass decides how a body gets there, in the order eyes, head, back, hands, hair. To keep every picture a function of the time alone, so that several processes can draw one film, the last second of a shot is played without rendering before each picture. Rejected: storing the state between pictures, which ties a film to one process and makes a single repaired picture differ from its neighbours.
+
+Light is fixed the same way (`stage` in `stage.js`): eight to twelve plain renders with the lamp, the sky, the lens and the clock a little moved, added up. That gives soft shadows, dark corners, focus and motion blur from the renderer we had. Rejected: a path tracer, 25 to 43 seconds a picture here, and screen-space effects, which are quicker and look it. The cost is a minute of film in about forty minutes instead of ten; `--samples 4 --scale 0.3` keeps looking quick.

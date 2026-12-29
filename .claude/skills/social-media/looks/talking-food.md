@@ -6,14 +6,14 @@
 
 - It stands where the mistake happens: on the board beside the knife, in the freezer, under the tap.
 - Attitude before advice. It is offended, tired or smug, then it tells you, then it enjoys being right.
-- One locked picture for each tip, six to eight seconds, three or four tips.
+- One picture for each tip, six to eight seconds, three or four tips. When the advice names a place, cut there and show it being right.
 - The skin is right. Onion has fine lines and paper, tomato has a green shoulder, rice is dull.
 
-**Light.** A kitchen window from the side, warm. A clear highlight on the skin, and a shadow that puts the feet on the board.
+**Light.** Low morning sun from the side, so the edge of the skin glows. A clear highlight that is not burnt out, and a shadow that puts the feet on the board. Another place gets its own light: the fridge is blue, quiet and has frost in the air.
 
 **Backgrounds.** A kitchen far out of focus: a window, a shelf, something green. In front, sharp, the tool the tip is about.
 
-**Movement.** Hands and brows. The body squashes a little on loud words. The camera only creeps.
+**Movement.** Hands and brows. The body squashes a little on loud words and leans into the lens for the accusation. The camera only creeps.
 
 **Materials.** Skin painted from the real thing, a thin clear coat, dull roots and leaves. Arms in the colour of the skin.
 

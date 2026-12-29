@@ -1161,10 +1161,10 @@
     "round vinyl people",
     "small lit rooms"
    ],
-   "light": "One warm lamp, a cool edge behind.",
+   "light": "One warm lamp from the side, a cool edge, shadows sharp where things touch.",
    "colour": "Two flats for the room, one bright colour for each person.",
    "line": "No line.",
-   "movement": "Sprung poses, slow eyelids.",
+   "movement": "Eyes first, then head, then hands; hair and earrings arrive last.",
    "camera": "A new picture for each phrase, always creeping.",
    "sound": "One dry voice, a room, a few real sounds.",
    "never": [
@@ -1198,10 +1198,10 @@
     "people folded from flat planes",
     "boxes"
    ],
-   "light": "Low warm sun from the side.",
+   "light": "Low sun, a teal shade, and the story's own lamp.",
    "colour": "Teal, mustard and maroon.",
    "line": "No line. The folds draw it.",
-   "movement": "Sprung poses, held clearly.",
+   "movement": "Held poses, clear moves, slow lids.",
    "camera": "A new picture for each phrase, often on an object.",
    "sound": "One voice, very light bed.",
    "never": [
@@ -1233,10 +1233,10 @@
     "jointed block people",
     "a helper that is the app’s own thing"
    ],
-   "light": "Night, warm faces, blue edge.",
+   "light": "An open fridge or another lamp from the story, a warm edge behind.",
    "colour": "Dark air, two bright hosts.",
    "line": "No line.",
-   "movement": "Hinged and quick, hops when it speaks.",
+   "movement": "Hops, stretches and lands; arms up once.",
    "camera": "Cuts to every reaction, wide when something has grown.",
    "sound": "Two voices, counted things landing.",
    "never": [
@@ -1270,10 +1270,10 @@
     "one thick outline",
     "a finished room, or an empty board"
    ],
-   "light": "A rant has real lamps. A board has none.",
+   "light": "A rant has real lamps and shadows. A board has a window's soft light.",
    "colour": "White figures, one bright garment.",
    "line": "Thick, the same width everywhere.",
-   "movement": "A rant barely moves. A board brings something new each phrase.",
+   "movement": "Backs bend, hands come late, a hat swings. The thing on the board does what its name says.",
    "camera": "Rant: three framings. Board: never moves.",
    "sound": "A dry voice. Light music only for the board.",
    "never": [
@@ -1307,11 +1307,11 @@
     "food with a face and arms",
     "a kitchen out of focus"
    ],
-   "light": "A window from the side.",
+   "light": "Morning sun through the edge of the skin; cold light when it is cold.",
    "colour": "The food’s own colour, warm wood.",
    "line": "No line.",
-   "movement": "Hands and brows, a small squash on loud words.",
-   "camera": "One locked picture for each tip.",
+   "movement": "Leans into the lens, small squash on loud words.",
+   "camera": "A new place when the advice names one.",
    "sound": "The food’s own voice and the kitchen.",
    "never": [
     "tips without a source",

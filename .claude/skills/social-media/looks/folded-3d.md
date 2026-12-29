@@ -9,7 +9,7 @@
 - Real shadows across a flat wall. They do the work of detail.
 - Faces stay smooth where they act: eyes, lids and mouth.
 
-**Light.** A low warm sun from the side, so each plane gets its own shade. Little fill. A cool, weak rim.
+**Light.** A low warm sun from the side, so each plane gets its own shade, and the rest of the room in teal shade. That leaves space for the object of the story to be a lamp: held under a face it lights it, and nine of them turn the room gold.
 
 **Backgrounds.** Rooms made from a dozen boxes: a wall, a skirting board, one picture, one piece of furniture, and the object the story is about.
 

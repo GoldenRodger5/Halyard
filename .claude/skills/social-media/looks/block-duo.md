@@ -9,13 +9,13 @@
 - A camera cut on every reaction. Close when somebody is shocked, wide when something has grown.
 - A label at the top says where we are and how much is left.
 
-**Light.** Night: warm key on the faces, blue rim, dark air behind. The subject is the only bright thing.
+**Light.** Night, with one lamp that belongs to the subject: an open fridge, a screen, an oven. A warm edge from behind.
 
-**Backgrounds.** A grid floor and soft lights far away. It is a stage, so it can change with the subject, but it stays darker than the people.
+**Backgrounds.** The room the problem happens in, built from the same blocks, darker than the people. An empty grid with coloured dots was our first try and said nothing.
 
-**Movement.** Hinged and quick. The helper hops when it speaks, and that is how we know who is speaking. Arms up for shock, once.
+**Movement.** Hinged and quick. Boxes cannot bend, so they stretch on the way up and squash when they land. Counted things fall, bounce twice and lie still. The helper hops when it speaks, and that is how we know who is speaking. Arms up for shock, once.
 
-**Materials.** Slightly rounded blocks, matte. One bright colour for each of the two.
+**Materials.** Slightly rounded blocks, half glossy, like moulded toys. One bright colour for each of the two.
 
 **What gives it away as badly made**
 

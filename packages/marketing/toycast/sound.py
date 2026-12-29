@@ -69,8 +69,24 @@ def next_room(x):
     return y
 
 
+def lip_shape(x):
+    """0.6 for an oo, 1 for plain, 1.3 for an ee, 24 times a second: how much of the voice sits high (1.6 to 3.2 kHz) against low."""
+    n, f = SR // 24, np.fft.rfftfreq(4096, 1 / SR)
+    hi, lo, out = (f > 1600) & (f < 3200), (f > 250) & (f < 1000), []
+    for k in range(0, len(x), n):
+        p = np.abs(np.fft.rfft(x[max(0, k - n // 2):k + n * 3 // 2] * 1.0, 4096)) ** 2
+        out.append(np.log10((p[hi].sum() + 1e-9) / (p[lo].sum() + 1e-9)) if p.sum() > 1e-3 else np.nan)
+    out = np.array(out)
+    if np.isnan(out).all():
+        return [1.0] * len(out)
+    a, b = np.nanpercentile(out, [10, 90])
+    out = np.where(np.isnan(out), 1.0, 0.62 + 0.68 * np.clip((out - a) / max(b - a, 0.2), 0, 1))
+    return [round(float(v), 2) for v in np.convolve(np.pad(out, 1, 'edge'), [0.25, 0.5, 0.25], 'valid')]
+
+
 for i, (n, l) in enumerate(zip(lines, timing['lines'])):
     x, _ = sf.read(os.path.join(voices, f'{i:02d}.wav'))
+    l['shape'] = lip_shape(x if x.ndim == 1 else x.mean(1))
     if n.get('through') == 'wall':
         x = next_room(x)
     loud = np.abs(x) > 0.02
