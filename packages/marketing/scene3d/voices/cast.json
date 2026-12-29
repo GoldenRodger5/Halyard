@@ -311,5 +311,18 @@
   "bf_alice",
   0.92,
   "smooth"
+ ],
+ "judge_fridge": [
+  "bm_lewis",
+  0.94,
+  "smooth"
+ ],
+ "dana": [
+  "af_nova",
+  1.03
+ ],
+ "marcus": [
+  "am_michael",
+  1.03
  ]
 }
