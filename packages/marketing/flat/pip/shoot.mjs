@@ -16,11 +16,13 @@ await page.goto(pathToFileURL(path.join(here, 'film.html')).href);
 await page.evaluate((p) => { window.PLATES = p; }, process.env.PLATES ? pathToFileURL(process.env.PLATES).href.replace(/\/?$/, '/') : '');
 await page.evaluate((t) => { window.T = t; }, JSON.parse(readFileSync(timing, 'utf8')));
 await page.addScriptTag({ path: path.join(here, 'rig.js') });
+const style = readFileSync(path.join(here, `${look}.js`), 'utf8'); // a look can stand on the cartoon and change only what makes it different
+for (const base of ['cartoon.js', 'finish.js']) if (look + '.js' !== base && style.includes(base)) await page.addScriptTag({ path: path.join(here, base) });
 await page.addScriptTag({ path: path.join(here, `${look}.js`) });
 if (readFileSync(path.join(here, `${scene}.js`), 'utf8').includes('props.js')) await page.addScriptTag({ path: path.join(here, 'props.js') });
 if (readFileSync(path.join(here, `${scene}.js`), 'utf8').includes('xmas.js')) await page.addScriptTag({ path: path.join(here, 'xmas.js') }); // the three Christmas films share a cast
 await page.addScriptTag({ path: path.join(here, `${scene}.js`) });
-await page.evaluate(async () => { await Promise.all(['Lilita', 'Caveat'].map((f) => document.fonts.load(`40px ${f}`))); await window.LOOK.load?.(); });
+await page.evaluate(async () => { await Promise.all(['Lilita', 'Caveat'].map((f) => document.fonts.load(`40px ${f}`))); window.LOOK.ready?.(); await window.LOOK.load?.(); });
 const [part, parts] = (process.env.PART || '0/1').split('/').map(Number);
 const frames = (at ? at.split(',').map((s) => Math.round(Number(s) * 24)) : [...Array(Math.ceil((await page.evaluate(() => window.END)) * 24)).keys()]).filter((_, i) => i % parts === part);
 for (const f of frames) {

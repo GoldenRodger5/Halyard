@@ -373,7 +373,7 @@ def brief(d):
     want += ['app'] if r.get('app') else []
     want += ['together'] if r.get('changes') or r.get('parent') or a else []
     want += ['background'] if {'picture', 'stills'} & set(want) else []
-    want += ['review'] if 'movement' in want else []
+    want += ['acting', 'review'] if 'movement' in want else []
     want += ['caption', 'checks']
     if (tell := re.findall(r'(?im)^narrat.*$', '\n'.join(filter(None, (r['words'], r.get('changes')))))):
         print('VOICE   ', tell[-1], '\n         This is the owner\'s choice of who tells it. It wins over the kit and over voice.md.')

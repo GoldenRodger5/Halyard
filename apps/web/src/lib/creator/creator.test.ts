@@ -154,6 +154,7 @@ describe.skipIf(!(await databaseAvailable()))('the making line', () => {
       ['a plat rant video for tiktok and insta', { app: 'plantrant', platforms: ['tiktok', 'instagram'] }],
       ['like the RecipeFix one but for PlantRant', { app: 'plantrant' }],
       ['RecipeFix and WordCrag argue', {}],
+      ['toy people in a flat', { look: 'toycast' }], ['folded paper people', { look: 'folded' }], ['a blocky duo', { look: 'blockduo' }], ['stick figures on a bench', { look: 'stick' }], ['a talking onion', { look: 'foodtalk' }],
       ['not for RecipeFix, claymation, no narrator, show me the idea first', { look: 'clay', voice: 'cast', see: 'plan' }],
       ['a carousel for Word Crag on X', { app: 'wordcrag', platforms: ['x'], kind: 'carousel' }],
       ['She felt her knitted hat slip off her shorts next to the plant in a clay pot', {}],

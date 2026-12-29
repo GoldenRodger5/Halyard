@@ -1,6 +1,6 @@
 /** Bold cartoon: a fat uneven outline, flat color, one hard shadow, a new wall color for every shot. */
 /* global G, W, H, KIND, trace, clamp, mix, ease, rnd, spring, mouthOf */
-const INK = '#1d1029', LINE = 13;
+let INK = '#1d1029', LINE = 13;
 const SKIN = { pip: ['#f0a765', '#d97f45', '#ffd3a0'], onion: ['#b0246b', '#7d1257', '#f05c9a'], sack: ['#efe0bf', '#d2b88d', '#fff6de'], bruno: ['#b5683a', '#8f4a28', '#dc9462'] };
 const WALL = { onion: ['#ffc53d', '#ffb01f', '#e88a12'], pip: ['#23b5a6', '#189a90', '#0d6f70'], sack: ['#ff7a59', '#f5633f', '#c9432a'], chop: ['#ff4d6d', '#e8325a', '#b01c48'], love: ['#ff8fb8', '#ff79a8', '#d94f86'], cold: ['#8fd8ff', '#74c8f7', '#3c93cf'], dark: ['#2b1650', '#241145', '#180a30'], night: ['#27306f', '#202860', '#141a45'], dawn: ['#ffd98a', '#ffcb66', '#f0a050'] };
 const PLAIN = ['sack', 'love', 'dark', 'cold'];

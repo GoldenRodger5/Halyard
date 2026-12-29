@@ -1,0 +1,31 @@
+{
+ "id": "it-escalates",
+ "name": "Small thing, nine times worse",
+ "kind": "story",
+ "look": "folded-3d",
+ "platforms": [
+  "tiktok",
+  "instagram",
+  "youtube"
+ ],
+ "seconds": 45,
+ "words": "The narrator lives with {who}, who does one small odd thing: {thing}. Each time there is more of it, and everybody but the narrator thinks this is normal. The end is {end}, said as if it were nothing.",
+ "blanks": [
+  {
+   "id": "who",
+   "ask": "Who does it?",
+   "example": "a landlord who came to fix the sink"
+  },
+  {
+   "id": "thing",
+   "ask": "What small odd thing?",
+   "example": "he brings a lamp"
+  },
+  {
+   "id": "end",
+   "ask": "Where does it end?",
+   "example": "there are nine lamps, and he asks for one back"
+  }
+ ],
+ "why": "Escalation keeps people to the end: they want to know how far it goes."
+}
