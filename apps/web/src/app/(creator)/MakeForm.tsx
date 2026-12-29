@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useTransition } from 'react';
 import { tellerName, howLong, isFilm, KINDS, kindOf, LOOKS, MADE, MOODS } from '@/lib/creator/catalog';
-import { APPS, EMPTY_DRAFT, NO_APP, PLATFORM_NAMES, PLATFORMS, SEE, type Draft, type Platform, type Saved, type SeeId } from '@/lib/creator/contract';
+import { APPS, EMPTY_DRAFT, NO_APP, PLATFORM_NAMES, PLATFORMS, saidSeconds, SEE, type Draft, type Platform, type Saved, type SeeId } from '@/lib/creator/contract';
 import { create, saveThing } from './actions';
 import { Connect } from './Connect';
 import { AddFiles, appOf, Files, FilmFrame, frameOf, frameOfSaved, list, Opt, Phone, PlatformTabs, Pop, SaveAs, VoicePick } from './parts';
@@ -72,7 +72,7 @@ export function MakeForm({ start, saved, ready }: { start: Partial<Draft> | null
           Make a {film && d.seconds && <><Blank which="seconds">{d.seconds}-second</Blank> </>}<Blank which="kind">{kindName}</Blank> {d.app ? 'for' : 'with'} <Blank which="app">{d.app ? app.name : 'no app'}</Blank> to post on <Blank which="platforms">{list(d.platforms.map((p) => PLATFORM_NAMES[p]))}</Blank>{film && <>, told by <Blank which="voice">{tellerName(d.voice)}</Blank></>}, and show me <Blank which="see">{SEE[d.see].name}</Blank>.
         </h1>
         <div className="words">
-          <textarea aria-label="Describe it in your own words" placeholder="Say it like you'd say it to a friend. What happens, what it's about, how it should feel." value={d.words} onChange={(e) => set({ words: e.target.value })} maxLength={6000} />
+          <textarea aria-label="Describe it in your own words" placeholder="Say it like you'd say it to a friend. What happens, what it's about, how it should feel." value={d.words} onChange={(e) => { const words = e.target.value, said = saidSeconds(words); set(said && film && said !== saidSeconds(d.words) ? { words, seconds: said } : { words }); }} maxLength={6000} />
           <Files files={d.files} drop={(f) => set({ files: d.files.filter((x) => x !== f) })} />
           <div className="row">
             <AddFiles files={d.files} add={(files) => set({ files: files.slice(0, 10) })} label="Add pictures or clips" wrong={setProblem} />

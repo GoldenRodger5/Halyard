@@ -65,6 +65,11 @@ export const EMPTY_DRAFT: Draft = {
   app: null, platforms: ['tiktok', 'instagram', 'youtube'], kind: 'video', kindWords: '', seconds: 15, see: 'rough', look: null, lookWords: '', lookFiles: [],
   words: '', files: [], characters: [], voice: 'auto', voiceWords: '', voiceFile: null, scenes: [], template: null, title: '',
 };
+/** A length said in the description, such as "about 20 seconds" or "10-15 sec". The longer one of two. */
+export function saidSeconds(words: string): number | null {
+  const m = /\b(\d{1,3})(?:\s*(?:-|–|to|or)\s*(\d{1,3}))?[\s-]*(?:s|secs?|seconds?)\b/i.exec(words), n = m ? Number(m[2] ?? m[1]) : 0;
+  return n >= 4 && n <= 180 ? n : null;
+}
 export type Narration = Pick<Draft, 'voice' | 'voiceWords' | 'voiceFile'>;
 /** The choice of voice, said in words, so the skill needs no field of its own for it. Null when there is nothing to say. */
 export function narration(d: Narration): string | null {

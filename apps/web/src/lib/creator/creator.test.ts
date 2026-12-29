@@ -8,7 +8,7 @@ vi.mock('../db', () => { const query = async (sql: string, p: unknown[] = []) =>
 
 import { STARTERS } from './catalog';
 import { drawingUrl, filesIn, planSchema, planToDraft, splitFiles, withFiles } from './chatShapes';
-import { draftSchema, EMPTY_DRAFT, planSchema as makerPlan, resultSchema, toRequest, type Draft } from './contract';
+import { draftSchema, EMPTY_DRAFT, planSchema as makerPlan, resultSchema, saidSeconds, toRequest, type Draft } from './contract';
 import { expected, minutesLeft, sayMinutes, type Took } from './timing';
 import { AT_ONCE, connectMaker, finish, handover, hear, jobFor, sendNext } from './maker';
 import * as store from './store';
@@ -135,6 +135,10 @@ describe.skipIf(!(await databaseAvailable()))('the making line', () => {
     answer = () => new Response('', { status: 401 });
     await sendNext('https://s');
     expect(await top(other)).toMatchObject({ state: 'failed', problem: expect.stringContaining('Connect it again') });
+  });
+
+  it('takes a length from the words', () => {
+    for (const [words, n] of [['Funny, about 20 seconds.', 20], ['make it 10-15 secodns, no, 10-15 seconds', 15], ['a 12s clip', 12], ['4 to 8 sec', 8], ['in 1 second', null], ['the 1930s', null], ['three jars, 9 of them', null]] as const) expect(saidSeconds(words), words).toBe(n);
   });
 
   it('opens one job per token, and closes it when the piece is finished', async () => {
