@@ -326,5 +326,13 @@
   "am_michael",
   0.9,
   "tired"
+ ],
+ "craig": [
+  "am_eric",
+  1.08
+ ],
+ "linda": [
+  "af_heart",
+  1.05
  ]
 }

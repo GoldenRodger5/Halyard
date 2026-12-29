@@ -1,0 +1,222 @@
+[
+ {
+  "who": "teddy",
+  "say": "Ma'am, your ex-husband wants to know who this is.",
+  "heat": 0.55,
+  "wpm": 190,
+  "gap": 0.05,
+  "db": 1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "craig",
+  "say": "Your ex-husband is here?",
+  "heat": 0.75,
+  "wpm": 185,
+  "gap": 0.35,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "denise",
+  "say": "He's the cook. Just order your steak, Craig.",
+  "heat": 0.75,
+  "wpm": 185,
+  "gap": 0.15,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "craig",
+  "say": "Okay. How should I get it cooked?",
+  "heat": 0.6,
+  "wpm": 180,
+  "gap": 0.2,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "ray",
+  "say": "I'll take this one.",
+  "heat": 0.5,
+  "wpm": 150,
+  "gap": 0.75,
+  "db": 1.5,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "bell",
+    "db": -9,
+    "plus": -0.45
+   }
+  ]
+ },
+ {
+  "who": "ray",
+  "say": "Rare. Hot on the outside, cool in the middle. That was our first date.",
+  "heat": 0.6,
+  "wpm": 165,
+  "gap": 0.45,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -20,
+    "plus": -0.12
+   },
+   {
+    "name": "pan-sizzle",
+    "db": -22,
+    "word": 1,
+    "plus": 0
+   }
+  ]
+ },
+ {
+  "who": "ray",
+  "say": "Medium rare. Warm and red. That was the honeymoon. Nobody left the room.",
+  "heat": 0.6,
+  "wpm": 160,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -20,
+    "plus": -0.12
+   },
+   {
+    "name": "sizzle",
+    "db": -20,
+    "word": 2,
+    "plus": 0
+   }
+  ]
+ },
+ {
+  "who": "ray",
+  "say": "Medium. Pink in the middle. Year three. Still good. Nobody's taking pictures.",
+  "heat": 0.55,
+  "wpm": 165,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -20,
+    "plus": -0.12
+   }
+  ]
+ },
+ {
+  "who": "ray",
+  "say": "Medium well. Barely any pink. That's when she started saying, I'm fine.",
+  "heat": 0.6,
+  "wpm": 165,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -20,
+    "plus": -0.12
+   }
+  ]
+ },
+ {
+  "who": "denise",
+  "say": "I was fine.",
+  "heat": 0.7,
+  "wpm": 160,
+  "gap": 0.15,
+  "db": 1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "ray",
+  "say": "Well done. No pink left. That was the lawyer.",
+  "heat": 0.5,
+  "wpm": 150,
+  "gap": 0.45,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -20,
+    "plus": -0.12
+   },
+   {
+    "name": "bench-thud",
+    "db": -8,
+    "word": 3,
+    "plus": 0.0
+   }
+  ]
+ },
+ {
+  "who": "craig",
+  "say": "I usually get mine well done.",
+  "heat": 0.55,
+  "wpm": 165,
+  "gap": 0.9,
+  "db": -1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "ray",
+  "say": "I bet you do, Craig.",
+  "heat": 0.5,
+  "wpm": 140,
+  "gap": 0.9,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "teddy",
+  "say": "And for you, ma'am?",
+  "heat": 0.4,
+  "wpm": 170,
+  "gap": 0.8,
+  "db": -1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "denise",
+  "say": "You know what? I'll have the medium rare.",
+  "heat": 0.6,
+  "wpm": 145,
+  "gap": 0.9,
+  "db": -1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "craig",
+  "say": "Wait. Which one was medium rare?",
+  "heat": 0.75,
+  "wpm": 180,
+  "gap": 2.4,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "steel",
+    "db": -10,
+    "plus": -2.15
+   }
+  ]
+ },
+ {
+  "who": "teddy",
+  "say": "Sir, do you want yours to go?",
+  "heat": 0.45,
+  "wpm": 165,
+  "gap": 1.0,
+  "db": 0,
+  "room": "fridge-hum"
+ }
+]

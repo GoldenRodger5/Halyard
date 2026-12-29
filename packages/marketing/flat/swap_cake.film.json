@@ -1,0 +1,11 @@
+{
+ "show": "recipefix",
+ "look": "stick",
+ "facts": "facts/swap_cake.md",
+ "understand": [
+  "The cook's new girlfriend meets his ex-wife",
+  "The ex-wife explains what replaces each missing ingredient, and means the girlfriend",
+  "She says nobody notices missing vanilla, and he says he did",
+  "The waiter wants to know if it is one cake and three forks"
+ ]
+}

@@ -1,0 +1,187 @@
+[
+ {
+  "who": "linda",
+  "say": "Hi! I'm Linda. I'm the new Denise.",
+  "heat": 0.8,
+  "wpm": 185,
+  "gap": 0.05,
+  "db": 1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "denise",
+  "say": "They made another one?",
+  "heat": 0.7,
+  "wpm": 170,
+  "gap": 0.35,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "teddy",
+  "say": "Ladies, he's baking a cake, and we're out of everything.",
+  "heat": 0.5,
+  "wpm": 185,
+  "gap": 0.2,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "linda",
+  "say": "That's okay! There's a substitute for everything.",
+  "heat": 0.8,
+  "wpm": 185,
+  "gap": 0.15,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "denise",
+  "say": "Oh, I bet there is.",
+  "heat": 0.7,
+  "wpm": 150,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "denise",
+  "say": "No butter? Use oil. A little less of it. Very smooth. No backbone.",
+  "heat": 0.8,
+  "wpm": 170,
+  "gap": 0.2,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -20,
+    "plus": -0.12
+   },
+   {
+    "name": "splash",
+    "db": -16,
+    "word": 3,
+    "plus": 0.05
+   }
+  ]
+ },
+ {
+  "who": "denise",
+  "say": "No egg? Applesauce. A quarter cup. So sweet. Can't hold anything together.",
+  "heat": 0.8,
+  "wpm": 170,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -20,
+    "plus": -0.12
+   },
+   {
+    "name": "splash",
+    "db": -14,
+    "word": 8,
+    "plus": 0.1
+   }
+  ]
+ },
+ {
+  "who": "denise",
+  "say": "No buttermilk? Milk, and a spoon of lemon. Give it five minutes. From across the room, same woman.",
+  "heat": 0.8,
+  "wpm": 175,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -20,
+    "plus": -0.12
+   },
+   {
+    "name": "ding",
+    "db": -14,
+    "word": 12,
+    "plus": 0
+   }
+  ]
+ },
+ {
+  "who": "denise",
+  "say": "No sour cream? Plain yogurt. Same amount. Goes to the gym. A little dry.",
+  "heat": 0.8,
+  "wpm": 170,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -20,
+    "plus": -0.12
+   },
+   {
+    "name": "bench-thud",
+    "db": -12,
+    "word": 8,
+    "plus": 0.0
+   }
+  ]
+ },
+ {
+  "who": "linda",
+  "say": "Oh, I do go to the gym.",
+  "heat": 0.7,
+  "wpm": 175,
+  "gap": 0.3,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "denise",
+  "say": "And vanilla? Vanilla, you can just leave out. Nobody says a word.",
+  "heat": 0.6,
+  "wpm": 135,
+  "gap": 0.5,
+  "db": -1,
+  "room": "fridge-hum",
+  "fx": [
+   {
+    "name": "swish",
+    "db": -20,
+    "plus": -0.12
+   }
+  ]
+ },
+ {
+  "who": "ray",
+  "say": "I noticed, Denise.",
+  "heat": 0.35,
+  "wpm": 130,
+  "gap": 1.0,
+  "db": 1,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "linda",
+  "say": "Are we still talking about the cake?",
+  "heat": 0.6,
+  "wpm": 160,
+  "gap": 2.2,
+  "db": 0,
+  "room": "fridge-hum"
+ },
+ {
+  "who": "teddy",
+  "say": "So, is that one cake, and three forks?",
+  "heat": 0.45,
+  "wpm": 165,
+  "gap": 1.1,
+  "db": 0,
+  "room": "fridge-hum"
+ }
+]
