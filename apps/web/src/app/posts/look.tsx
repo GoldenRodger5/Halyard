@@ -13,7 +13,7 @@ export function app(brand: string) {
 }
 export const APP_ORDER = Object.keys(APPS);
 
-export const PLATFORMS: Record<string, string> = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', twitter: 'X' };
+export const PLATFORMS: Record<string, string> = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', x: 'X' };
 export const platformName = (p: string) => PLATFORMS[p] ?? p.charAt(0).toUpperCase() + p.slice(1);
 
 /** Where the comment goes. X has no pinned replies. */
@@ -21,14 +21,14 @@ export const HOW_TO_PIN: Record<string, string> = {
   tiktok: 'Once it is live: open the post, paste this as a comment, then press and hold the comment and choose Pin.',
   instagram: 'Once it is live: open the post, paste this as a comment, then swipe or press and hold the comment and choose the pin.',
   youtube: 'Once it is live: open the Short, paste this as a comment, then use the three dots beside it and choose Pin.',
-  twitter: 'X cannot pin a reply. Once it is live, post this as the first reply.',
+  x: 'X cannot pin a reply. Once it is live, post this as the first reply.',
 };
 
 const PATHS: Record<string, React.ReactNode> = {
   tiktok: <path d="M13 3v12.5a4 4 0 1 1-4-4M13 3c.4 3 2.4 5 5.5 5.2" />,
   instagram: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.3 6.7v0" /></>,
   youtube: <><rect x="2" y="5" width="20" height="14" rx="4" /><path d="m10 9 5 3-5 3z" fill="currentColor" /></>,
-  twitter: <path d="m4 4 16 16M20 4 4 20" />,
+  x: <path d="m4 4 16 16M20 4 4 20" />,
   good: <path d="m5 13 4.5 4.5L19 7" />,
   alert: <path d="M12 5v9M12 19v0" />,
 };
