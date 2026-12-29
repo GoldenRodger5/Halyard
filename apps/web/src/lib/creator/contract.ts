@@ -194,6 +194,11 @@ export interface Saved { id: string; kind: SavedKind; name: string; body: SavedB
 /** The address of a stored file for the page. The route checks who is asking, then hands out a short-lived link. */
 export const fileUrl = (versionId: string, p: string, download = false) =>
   `/api/creator/file/versions/${versionId}/${p.split('/').map(encodeURIComponent).join('/')}${download ? '?download=1' : ''}`;
+/** The same file name can be drawn again within one version, so the address changes with the last report. Every two minutes at most while it is being made. */
+export const freshUrl = (v: Pick<Version, 'id' | 'state' | 'heardAt'>, p: string) => {
+  const heard = v.heardAt ? Date.parse(v.heardAt) : 0;
+  return `${fileUrl(v.id, p)}?t=${v.state === 'working' ? Math.floor(heard / 120_000) : heard}`;
+};
 /** The skill counts an Instagram carousel as its own place; the page does not. */
 const placeOf = (p: string) => p.replace(/-carousel$/, '');
 export const rowFor = (r: MakerResult, platform: string) => r.files.find((f) => placeOf(f.platform) === platform) ?? r.files[0]!;
