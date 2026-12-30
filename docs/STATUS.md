@@ -1,3 +1,7 @@
+## 2026-12-30 — Offline growth closeout candidate, no publishing changes
+
+The existing publishing workflow has a dependency-free read-only export report in `scripts/social_closeout.py`, documented in `PUBLISHING_OPERATIONS.md`. It checks complete inventory, keeps protected unbooked reservations separate, reconciles exact immutable packets across renamed provider IDs, emits actual-publication measurement deadlines, and reports same-account 24h/72h/day7 metric coverage. Unknown native formats, missing attribution, suppressed data, stale snapshots and measured zero remain explicit. It has no network or dispatch capability. Focused synthetic regression results and exact source revision are recorded in the private project checkpoint. Owner follow-up independently reproduced and fixed a conflict that the original report quarantined in counts but still confirmed as a campaign receipt. Exact duplicate ID/URL conflicts now hold the receipt, including across paginated reads; analytics-only changes still reconcile. Candidate only; no runtime deployment, schedule modification, paid media or new automation.
+
 ## 2026-12-29 — The chat keeps going with the page closed
 
 An answer is finished and saved even if the phone is put away, and shows when you come back (§674). `/api/cron/creator_line` moves the making line every ten minutes. Tested in a browser with a pretend Claude: page closed, connection gone quiet, and nothing sent.
