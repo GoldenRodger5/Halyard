@@ -12,6 +12,7 @@ import { publishing as P } from '@halyard/core';
 import type { HandlerContext, Job } from '../poller.js';
 import { loadAccounts, loadControl, loadLimits, loadPlacements, patchPlacement } from './publishingStore.js';
 import { blocking, loadMedia } from './publishingSync.js';
+import { founderDispatchHold } from './founderIntake.js';
 
 const MAX_LEDGER_AGE_MS = 40 * P.MINUTE;
 /** Enough time to be found in the queue, and for a person to stop it. */
@@ -68,6 +69,8 @@ export async function submitPublishingHandler(job: Job, ctx: HandlerContext, dep
       });
       const problem = blocking({ ...p, mediaUrls }, when, { now, account, media: media.facts, others: rows, limits, subscriptionActive: null });
       if (problem) return stop(problem);
+      const founderHold = await founderDispatchHold(client, { ...p, mediaUrls }, when, rows);
+      if (founderHold) return stop(founderHold);
 
       const { rows: [t] } = await client.query<{ id: string }>(
         `insert into publishing_attempts (placement_id, attempt_no, reason, scheduled_for) select $1, coalesce(max(attempt_no), 0) + 1, $2, $3 from publishing_attempts where placement_id = $1 returning id`, [p.id, reason, when]);

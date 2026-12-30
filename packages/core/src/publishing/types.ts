@@ -89,6 +89,8 @@ export interface ProviderMetrics {
   measuredAt: string;
   views: number | null; likes: number | null; comments: number | null; shares: number | null;
   saves: number | null; reach: number | null; impressions: number | null; watchSeconds: number | null;
+  /** Provider-native counters only. No guessed units or inferred retention/purchases. */
+  additional?: Record<string, number | null>;
 }
 export interface ProviderAccount { providerAccountId: string; platform: string; handle: string; connected: boolean; note: string | null }
 export interface ProviderSnapshot {

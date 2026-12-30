@@ -14,6 +14,8 @@ import type { HandlerContext, Job } from '../poller.js';
 import { insertPlacement, loadAccounts, loadControl, loadLimits, loadPlacements, patchPlacement, type Db } from './publishingStore.js';
 import { readMedia, type MediaReading } from './publishingMedia.js';
 import { writeForecasts } from './publishingForecast.js';
+import { intakeFounder } from './founderIntake.js';
+import { recordPublishingMetricEvidence } from './publishingMetricEvidence.js';
 
 const MEDIA_PER_RUN = 80;
 const PUBLIC_CHECKS_PER_RUN = 12;
@@ -27,6 +29,7 @@ export interface SyncDeps {
   publicCheck?: typeof P.checkPublicPost;
   publicList?: typeof P.readPublicAccount;
   counts?: typeof P.readPublicCounts;
+  founderSource?: P.FounderSource;
 }
 
 export async function syncPublishingHandler(_job: Job, ctx: HandlerContext, deps: SyncDeps = {}): Promise<void> {
@@ -39,6 +42,7 @@ export async function syncPublishingHandler(_job: Job, ctx: HandlerContext, deps
     const snap = await provider.read({ since: P.iso(now - (run!.first ? 30 : 8) * P.DAY), until: P.iso(now + P.MINUTE) });
     const first = await inTransaction(ctx, (db) => apply(db, provider.id, snap, run!.started_at));
     if (!first) { await finish(ctx, run!.id, false, {}, 'a newer pass was applied first'); return; }
+    if (_job.payload?.founderIntake) await intakeFounder(_job, ctx, snap, deps.founderSource);
     await checkMedia(ctx, provider.id, deps.media ?? ((url, probe) => readMedia(url, { probe })));
     await checkPublic(ctx, deps.publicCheck ?? P.checkPublicPost);
     await measurePublic(ctx, deps.counts ?? P.readPublicCounts);
@@ -127,13 +131,17 @@ async function apply(db: Db, provider: string, snap: P.ProviderSnapshot, started
   for (const x of posts) {
     const id = owner.get(x.id);
     if (!id || !x.metrics) continue;
-    if (x.metrics === 'empty') { await db.query(`update publishing_placements set analytics = 'unavailable', updated_at = now() where id = $1 and analytics = 'waiting'`, [id]); continue; }
+    if (x.metrics === 'empty') {
+      await db.query(`update publishing_placements set analytics = 'unavailable', updated_at = now() where id = $1 and analytics = 'waiting'`, [id]);
+      await recordPublishingMetricEvidence(db, id, { source: 'provider', state: 'unavailable', observedAt: snap.takenAt, collectedAt: snap.takenAt, providerPostId: x.id, metrics: {}, reason: 'provider_returned_no_analytics' });
+      continue;
+    }
     const m = x.metrics;
     const { rowCount } = await db.query(
       `insert into publishing_metrics (placement_id, measured_at, views, likes, comments, shares, saves, reach, impressions, watch_seconds)
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) on conflict do nothing`, [id, m.measuredAt, m.views, m.likes, m.comments, m.shares, m.saves, m.reach, m.impressions, m.watchSeconds]);
-    // Its first number for an Instagram post replaces what was read from the page, which counts differently.
-    if (rowCount && x.platform === 'instagram' && m.reach !== null) await db.query('delete from publishing_metrics where placement_id = $1 and reach is null', [id]);
+    await recordPublishingMetricEvidence(db, id, { source: 'provider', state: 'measured', observedAt: m.measuredAt, collectedAt: snap.takenAt,
+      providerPostId: x.id, metrics: { ...m }, reason: null });
     if (rowCount) { measured += 1; await db.query(`update publishing_placements set analytics = 'collected', updated_at = now() where id = $1`, [id]); }
   }
 
@@ -207,18 +215,22 @@ async function checkPublic(ctx: HandlerContext, check: typeof P.checkPublicPost)
 /**
  * The provider measures a post about a day after it goes out and again days later, and never YouTube.
  * Between those, the post's own public page is read about four times a day. Instagram's page counts
- * differently, so it is read only until the provider's first number, which then replaces it.
+ * differently; both sources retain their own evidence instead of erasing history.
  */
 async function measurePublic(ctx: HandlerContext, read: typeof P.readPublicCounts): Promise<void> {
   const { rows } = await ctx.pool.query<{ id: string; platform: string; post_id: string; public_url: string }>(
     `select id, platform, post_id, public_url from (
-       select p.id, p.platform, p.platform_post_id as post_id, p.public_url, row_number() over (partition by p.platform order by m.at nulls first, p.published_at desc) as turn
+       select p.id, p.platform, p.platform_post_id as post_id, p.public_url, row_number() over (partition by p.platform order by greatest(m.at,e.at) nulls first, p.published_at desc) as turn
          from publishing_placements p left join lateral (select max(measured_at) as at, bool_or(reach is not null) as from_provider from publishing_metrics where placement_id = p.id) m on true
+         left join lateral (select max(at) as at from publishing_events where placement_id=p.id and kind='metric_snapshot' and detail->>'source'='public_page') e on true
         where p.platform = any($1::text[]) and p.status = 'verified' and p.platform_post_id is not null and p.published_at > now() - interval '30 days'
-          and (m.at is null or m.at < now() - interval '6 hours') and not (p.platform = 'instagram' and coalesce(m.from_provider, false))) x
+          and (greatest(m.at,e.at) is null or greatest(m.at,e.at) < now() - interval '6 hours') and not (p.platform = 'instagram' and coalesce(m.from_provider, false))) x
       where turn <= $2`, [P.PUBLIC_COUNT_PLATFORMS, COUNTS_PER_RUN]);
   for (const r of rows) {
     const c = await read({ platform: r.platform, postId: r.post_id, url: r.public_url });
+    const observedAt = new Date().toISOString();
+    await recordPublishingMetricEvidence(ctx.pool, r.id, { source: 'public_page', state: c ? 'measured' : 'unavailable', observedAt, collectedAt: observedAt,
+      providerPostId: r.post_id, metrics: c ? { ...c } : {}, reason: c ? null : 'exact_public_counter_unavailable' });
     if (!c) continue;
     await ctx.pool.query('insert into publishing_metrics (placement_id, measured_at, views, likes, comments, shares) values ($1, now(), $2, $3, $4, $5) on conflict do nothing', [r.id, c.views, c.likes, c.comments, c.shares]);
     await ctx.pool.query(`update publishing_placements set analytics = 'collected', updated_at = now() where id = $1`, [r.id]);
