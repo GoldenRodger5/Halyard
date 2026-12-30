@@ -37,7 +37,7 @@ export function flats(S) {
   const s = S.world({ back: '#17132b', key: '#ffd9a6', keyAt: [-3.0, 3.5, 4.4], keyPower: 3.3, sky: 0.7, fill: 0.30, rim: '#6d8cff', rimAt: [-3, 3.2, -0.6], rimPower: 1.6, room: 7 });
   const wallL = card(2.6, 2.6, paper('#5f7f7a', '#587772', '#7d9b92', dot), -1.37, 1.3, -1.1, s), wallR = card(2.6, 2.6, paper('#d58a94', '#cd7f8b', '#eab3b3', rose), 1.37, 1.3, -1.1, s);
   card(2.6, 2.2, boards('#8a5434', '#7c4a2d'), -1.37, 0, 0, s).rotation.x = -Math.PI / 2; card(2.6, 2.2, boards('#6f3f3a', '#653834'), 1.37, 0, 0, s).rotation.x = -Math.PI / 2;
-  box(0.14, 2.6, 2.2, vinyl('#cdbfae', 0.95), 0, 1.3, 0, s, 0.005); for (const [x, y] of [[-1, 0], [1, 0]]) void x, y;
+  box(0.14, 2.6, 2.2, vinyl('#cdbfae', 0.95), 0, 1.3, 0, s, 0.005); for (const [x, y] of [[-1, 0], [1, 0]]) { void x; void y; }
   const face = card(2.2, 2.6, paper('#5f7f7a', '#587772', '#7d9b92', dot), -0.0715, 1.3, 0, s); face.rotation.y = -Math.PI / 2; const face2 = card(2.2, 2.6, paper('#d58a94', '#cd7f8b', '#eab3b3', rose), 0.0715, 1.3, 0, s); face2.rotation.y = Math.PI / 2;
   // Bricks where the wall is sawn through, and the floors above and below
   card(0.14, 2.6, (x, w, h) => { x.fillStyle = '#d9c9b4'; x.fillRect(0, 0, w, h); x.fillStyle = '#b4533c'; for (let i = 0; i < 26; i++) for (let j = -1; j < 3; j++) x.fillRect((j + (i % 2) / 2) * w * 0.62 + 3, i * h / 26 + 3, w * 0.62 - 6, h / 26 - 6); }, 0, 1.3, 1.102, s);
