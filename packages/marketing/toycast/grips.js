@@ -1,5 +1,5 @@
 // Every way to hold something, to look at after touching a hand. node shoot.mjs OUT --film grips --at 0,1,2,3,4,5
-import { stage, box, card, ball, vinyl, lathe, group, pill, rod } from './stage.js';
+import { stage, box, ball, vinyl, lathe, group, pill, rod } from './stage.js';
 import { person } from './people.js';
 import { HER, DOL, KEV, plant } from './thin_walls.js';
 import { phone, notebook } from './next_door.js';

@@ -14887,3 +14887,11 @@ Looked at and left: fewer triangles in small round things (no gain, the time is 
 ## §674 — A chat answer belongs to the server, not to the open page
 
 Isaac left the phone while the chat was drawing and came back to "The connection dropped", though the plan had been saved. Chosen: the answer runs to its end under Next's `after()`, the question is stored the moment it arrives, the page asks again when it comes back, and a failed answer is stored with its reason. A timer every ten minutes moves the making line. Rejected: a job on the Railway worker (it is pinned, and an answer fits inside one function's 300 seconds) and a new table for chat state (the last message says it: a fresh question with nothing after it is being answered, so no database change).
+
+## §676 — Founder hands off to the existing publisher, with source evidence kept
+
+The approved Founder outbox previously depended on a manual caller translating each packet into a provider write. Use an authenticated Halyard intake that queues the existing sync job, seals its upstream claim and admits one immutable placement under the existing publisher control lock. Dispatch remains the existing submit handler; observe mode stays observe. Lost claims and provider replies stay uncertain until reconciled. Visuals require a separate exact final-media/native-source owner review; a packet approval cannot approve unseen bytes.
+
+Append metric source/time/state to existing publishing events and expose them through the existing feed, preserving historical Instagram public counts. Unavailable is not zero; differently defined sources are not interchangeable. New evidence advances the existing feed cursor, and unavailable public readings retain the existing six-hour observation cadence. No new table, scheduler or publisher.
+
+For the explicitly scoped Dec30 phase, start from production and select only the two reviewed growth-reporting commits from staging, then this runtime slice. Isaac's unblock excludes unrelated animation changes in staging and authorizes the unchanged normal verify gate before a scoped release. This exception does not authorize a wholesale staging promotion, mode change or new public post. Web and the pinned worker require separate exact release readbacks.

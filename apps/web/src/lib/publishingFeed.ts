@@ -45,7 +45,9 @@ export async function buildFeed(db: Db, q: FeedQuery): Promise<Record<string, un
         order by p.updated_at, p.id limit $4)
      select page.*, m.*, (select ${UTC('max(t.created_at)')} from publishing_attempts t where t.placement_id = page.id) as attempted_utc,
             exists (select 1 from publishing_issues i where i.placement_id = page.id and i.resolved_at is null and i.needs_person) as needs_person,
-            (select i.what_to_do from publishing_issues i where i.placement_id = page.id and i.resolved_at is null order by i.needs_person desc, i.opened_at limit 1) as what_to_do
+            (select i.what_to_do from publishing_issues i where i.placement_id = page.id and i.resolved_at is null order by i.needs_person desc, i.opened_at limit 1) as what_to_do,
+            (select jsonb_agg(s.detail) from (select distinct on (detail->>'source') detail from publishing_events
+              where placement_id=page.id and kind='metric_snapshot' order by detail->>'source',at desc,id desc) s) as metric_evidence
        from page left join lateral (select ${UTC('measured_at')} as measured_utc, views::float8, likes::float8, comments::float8, shares::float8, saves::float8, reach::float8, impressions::float8, watch_seconds::float8
          from publishing_metrics where placement_id = page.id order by measured_at desc limit 1) m on true
       order by page.updated_at, page.id`, [after?.updatedAt ?? null, after?.id ?? null, q.updatedSince, q.limit]);
@@ -58,6 +60,7 @@ export async function buildFeed(db: Db, q: FeedQuery): Promise<Record<string, un
     error: r.status === 'failed' ? P.plainError(r.failure_category, r.failure_message) : null, needs_person: r.needs_person, what_to_do: r.what_to_do,
     planned_at: r.planned_utc, scheduled_at: r.scheduled_utc, published_at: r.published_utc, last_attempt_at: r.attempted_utc ?? (r.status === 'failed' ? r.scheduled_utc : r.published_utc), updated_at: r.updated_utc,
     performance: r.measured_utc ? { measured_at: r.measured_utc, views: r.views, likes: r.likes, comments: r.comments, shares: r.shares, saves: r.saves, reach: r.reach, impressions: r.impressions, watch_seconds: r.watch_seconds } : null,
+    metric_evidence: r.metric_evidence ?? [],
   }));
   const more = rows.length === q.limit;
   return {

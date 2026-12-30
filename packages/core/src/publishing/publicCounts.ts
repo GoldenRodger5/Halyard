@@ -16,32 +16,58 @@ const ID = { youtube: /^[\w-]{11}$/, tiktok: /^\d{5,25}$/, instagram: /^[\w-]{5,
 
 export function youtubeViews(page: string, videoId: string): number | null {
   const text = page.replace(/\\x([0-9a-f]{2})/gi, (_, h: string) => String.fromCharCode(parseInt(h, 16)));
-  for (const m of text.matchAll(/viewCountEntityKey":"([^"]+)".{0,700}?accessibilityText":"([\d,]+|No) views?"/g)) {
+  const entities = [...text.matchAll(/viewCountEntityKey":"([^"]+)"/g)];
+  for (const [i, m] of entities.entries()) {
     const key = Buffer.from(m[1]!.replaceAll('%3D', '='), 'base64').toString('latin1');
-    if (key.includes(videoId)) return m[2] === 'No' ? 0 : Number(m[2]!.replaceAll(',', ''));
+    if (!key.includes(`\u0012\u000b${videoId}`)) continue;
+    const end = Math.min((m.index ?? 0) + m[0].length + 700, entities[i + 1]?.index ?? text.length);
+    const label = /accessibilityText":"([\d,]+|No) views?"/.exec(text.slice((m.index ?? 0) + m[0].length, end));
+    if (label) return label[1] === 'No' ? 0 : Number(label[1]!.replaceAll(',', ''));
   }
   return null;
 }
 
-const number = (text: string, pattern: RegExp): number | null => { const m = pattern.exec(text); return m ? Number(m[1]) : null; };
+const count = (v: unknown): number | null => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : null;
+/** Parse the bounded containing object, never metrics belonging to the next recommendation. */
+function ownObject(text: string, key: string, value: string): Record<string, unknown> | null {
+  const identity = `"${key}":"${value}"`, at = text.indexOf(identity);
+  if (at < 0) return null;
+  let before = at;
+  for (let tries = 0; tries < 64; tries++) {
+    const start = text.lastIndexOf('{', before);
+    if (start < 0) return null;
+    let depth = 0, quoted = false, escaped = false;
+    for (let i = start; i < Math.min(text.length, start + 2_000_000); i++) {
+      const c = text[i];
+      if (quoted) { if (escaped) escaped = false; else if (c === '\\') escaped = true; else if (c === '"') quoted = false; continue; }
+      if (c === '"') quoted = true;
+      else if (c === '{') depth++;
+      else if (c === '}' && --depth === 0) {
+        if (i >= at) { try { const object = JSON.parse(text.slice(start, i + 1)) as Record<string, unknown>; if (object[key] === value) return object; } catch { /* Unreadable is unavailable. */ } }
+        break;
+      }
+    }
+    before = start - 1;
+  }
+  return null;
+}
 
 export function tiktokCounts(page: string, videoId: string): PublicCounts | null {
-  const at = page.indexOf(`"itemStruct":{"id":"${videoId}"`);
-  if (at < 0) return null;
-  const stats = /"stats":\{([^{}]*)\}/.exec(page.slice(at))?.[1];
-  if (!stats) return null;
-  const of = (name: string): number | null => number(stats, new RegExp(`"${name}":"?(\\d+)`));
+  const own = ownObject(page, 'id', videoId);
+  const stats = own?.stats as Record<string, unknown> | undefined;
+  if (!stats || typeof stats !== 'object') return null;
+  const of = (name: string): number | null => count(stats[name]);
   return { views: of('playCount'), likes: of('diggCount'), comments: of('commentCount'), shares: of('shareCount') };
 }
 
 /** A picture has likes and no view count. */
 export function instagramCounts(page: string, shortcode: string): PublicCounts | null {
   const text = page.replaceAll('\\', '');
-  const at = text.indexOf(`"shortcode":"${shortcode}"`);
-  if (at < 0) return null;
-  const own = text.slice(at);
-  const views = number(own, /"video_view_count":(\d+)/), likes = number(own, /"edge_(?:liked_by|media_preview_like)":\{"count":(\d+)/);
-  return views === null && likes === null ? null : { views, likes, comments: number(own, /"edge_media_to_comment":\{"count":(\d+)/), shares: null };
+  const own = ownObject(text, 'shortcode', shortcode);
+  if (!own) return null;
+  const nestedCount = (key: string) => count((own[key] as { count?: unknown } | undefined)?.count);
+  const views = count(own.video_view_count), likes = nestedCount('edge_liked_by') ?? nestedCount('edge_media_preview_like');
+  return views === null && likes === null ? null : { views, likes, comments: nestedCount('edge_media_to_comment'), shares: null };
 }
 
 export async function readPublicCounts(post: { platform: string; postId: string; url: string }, fetchImpl: typeof fetch = fetch): Promise<PublicCounts | null> {
@@ -52,10 +78,12 @@ export async function readPublicCounts(post: { platform: string; postId: string;
   const url = platform === 'youtube' ? `https://www.youtube.com/shorts/${postId}` : platform === 'instagram' ? `https://www.instagram.com/reel/${postId}/embed/captioned/`
     : /^https:\/\/www\.tiktok\.com\/@[\w.]+\/video\/\d+$/.exec(post.url)?.[0];
   if (!url) return null;
+  if (platform === 'tiktok' && url.split('/').at(-1) !== postId) return null;
   try {
-    const r = await fetchImpl(url, { headers: { 'user-agent': UA, 'accept-language': 'en-US,en' }, signal: AbortSignal.timeout(15_000) });
+    const r = await fetchImpl(url, { redirect: 'error', headers: { 'user-agent': UA, 'accept-language': 'en-US,en' }, signal: AbortSignal.timeout(15_000) });
     if (!r.ok) return null;
     const page = await r.text();
+    if (page.length > 8_000_000) return null;
     if (platform === 'tiktok') return tiktokCounts(page, postId);
     if (platform === 'instagram') return instagramCounts(page, postId);
     const views = youtubeViews(page, postId);

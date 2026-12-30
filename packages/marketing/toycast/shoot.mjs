@@ -17,11 +17,11 @@ const srv = http.createServer((q, r) => { if (q.url === '/font') r.end(readFileS
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || process.env.HALYARD_CHROME || ['/opt/pw-browsers/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((f) => existsSync(f)), args: ['--use-gl=angle', process.platform === 'darwin' ? '--use-angle=metal' : '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] }), page = await browser.newPage();
 page.on('pageerror', (e) => { console.error(e.message); process.exitCode = 1; }); page.on('console', (m) => { if (m.type() === 'error') console.error(m.text().slice(0, 900)); });
 await page.goto(`http://127.0.0.1:${srv.address().port}/`); await page.addStyleTag({ content: '@font-face{font-family:Cap;src:url(/font)}@font-face{font-family:Hand;src:url(/hand)}' }); await page.addScriptTag({ content: js });
-const T = await page.evaluate(async ([s, t]) => { await document.fonts.load('40px Hand'); return start(s, t); }, [scale, arg('timing') ? JSON.parse(readFileSync(arg('timing'))) : null]);
-const at = arg('at') === 'each' ? (await page.evaluate(() => f.starts)).map((a, i, all) => (a + 0.62 * ((all[i + 1] ?? T) - a)).toFixed(2)).join(',') : arg('at'), frames = at ? at.split(',').map(Number) : (arg('only') ? JSON.parse(readFileSync(arg('only'))) : [...Array(Math.round(T * fps)).keys()].filter((i) => i % parts === part)).map((i) => i / fps), t0 = Date.now(), prints = arg('prints') && {};
+const T = await page.evaluate(async ([s, t]) => { await document.fonts.load('40px Hand'); return window.start(s, t); }, [scale, arg('timing') ? JSON.parse(readFileSync(arg('timing'))) : null]);
+const at = arg('at') === 'each' ? (await page.evaluate(() => window.f.starts)).map((a, i, all) => (a + 0.62 * ((all[i + 1] ?? T) - a)).toFixed(2)).join(',') : arg('at'), frames = at ? at.split(',').map(Number) : (arg('only') ? JSON.parse(readFileSync(arg('only'))) : [...Array(Math.round(T * fps)).keys()].filter((i) => i % parts === part)).map((i) => i / fps), t0 = Date.now(), prints = arg('prints') && {};
 for (const t of frames) {
   const file = path.join(out, at ? `t${t.toFixed(2).padStart(5, '0')}.jpg` : `${String(Math.round(t * fps)).padStart(5, '0')}.jpg`); if (!at && !prints && existsSync(file)) continue;
-  const url = await page.evaluate((a) => { f.draw(a); return (f.flat ?? f.canvas).toDataURL('image/jpeg', 0.94); }, t);
+  const url = await page.evaluate((a) => { window.f.draw(a); return (window.f.flat ?? window.f.canvas).toDataURL('image/jpeg', 0.94); }, t);
   if (prints) { prints[Math.round(t * fps)] = createHash('md5').update(url).digest('hex'); continue; }
   writeFileSync(file + '.tmp', Buffer.from(url.split(',')[1], 'base64')); renameSync(file + '.tmp', file);
 }

@@ -10,6 +10,7 @@
  * queue if the answer is lost.
  */
 import type { ProviderAccount, ProviderMetrics, ProviderPost, ProviderSnapshot, PublishingProvider, SubmitInput, SubmitResult } from './types.js';
+import { metricNumber, validInstant } from '../scoring/observations.js';
 
 const API = 'https://backend.blotato.com/v2';
 /** Blotato's names on the left, ours on the right. */
@@ -122,12 +123,14 @@ function fromPost(p: RawPost, external: boolean): ProviderPost[] {
 /** The provider sends counts as strings. Absent stays null; "0" is a measured zero. */
 export function fromMetrics(latest: { fetchedAt: string; metrics: Record<string, unknown> } | null): ProviderMetrics | 'empty' | null {
   if (!latest) return null;
+  if (!validInstant(latest.fetchedAt)) return null;
   if (!latest.metrics || Object.keys(latest.metrics).length === 0) return 'empty';
   const n = (...keys: string[]): number | null => {
-    for (const k of keys) { const v = latest.metrics[k]; if (v !== undefined && v !== null && v !== '' && Number.isFinite(Number(v))) return Number(v); }
+    for (const k of keys) { const v = metricNumber(latest.metrics[k]); if (v !== undefined) return v; }
     return null;
   };
   const watch = n('viewTimeMsSum');
   return { measuredAt: new Date(latest.fetchedAt).toISOString(), views: n('viewsCount', 'playsCount'), likes: n('likesCount'), comments: n('commentsCount', 'repliesCount'), shares: n('sharesCount', 'twitterRetweetsCount'),
-    saves: n('savesCount'), reach: n('reachCount'), impressions: n('impressionsCount'), watchSeconds: watch === null ? null : watch / 1000 };
+    saves: n('savesCount'), reach: n('reachCount'), impressions: n('impressionsCount'), watchSeconds: watch === null ? null : watch / 1000,
+    additional: Object.fromEntries(['followersCount', 'followsCount', 'profileVisitsCount', 'linkClicksCount', 'viewTimeMsSum', 'averageWatchTimeMs', 'completionRate', 'retentionRate'].map(k => [k, n(k)])) };
 }

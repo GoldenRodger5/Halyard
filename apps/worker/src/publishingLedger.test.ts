@@ -322,7 +322,7 @@ d('publishing ledger', () => {
     expect(asked).toEqual(['7']);
     expect((await pool.query('select views::int, likes from publishing_metrics')).rows).toEqual([{ views: 41, likes: null }]);
   });
-  it('lets the provider’s Instagram number replace the one read from the page', async () => {
+  it('preserves both differently defined Instagram observations with explicit source evidence', async () => {
     world.account('9', 'instagram');
     const x = world.add({ providerAccountId: '9', kind: 'published', at: iso(Date.now() - HOUR), url: 'https://www.instagram.com/reel/AbCdEf/', metrics: null });
     seen = 'visible';
@@ -333,7 +333,10 @@ d('publishing ledger', () => {
     await sync();
     asked = [];
     await sync();
-    expect(await read()).toEqual([{ views: 132, reach: 106 }]);
+    expect(await read()).toEqual(expect.arrayContaining([{ views: 41, reach: null }, { views: 132, reach: 106 }]));
+    expect(await read()).toHaveLength(2);
+    const evidence = (await pool.query(`select detail->>'source' as source from publishing_events where kind='metric_snapshot' and detail->>'state'='measured'`)).rows;
+    expect(evidence).toEqual(expect.arrayContaining([{ source: 'public_page' }, { source: 'provider' }]));
     expect(asked).toEqual([]);
   });
 });

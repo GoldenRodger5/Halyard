@@ -1,5 +1,5 @@
 /** Rant to a Plant, episode 7: stuck in the elevator, with the ring in the plant. */
-import { THREE, film, room, HER, DOL, KEV, FAIR, curls, soupPot, door, lampOn, frame, table, mug, hold, carry, handset, dogOf, ring, pane, box, ball, rod, card, group, vinyl, mix, ease, go } from './easy.js';
+import { THREE, film, room, HER, DOL, KEV, FAIR, curls, soupPot, door, lampOn, frame, table, hold, carry, handset, dogOf, ring, pane, box, ball, rod, card, group, vinyl, mix, ease, go } from './easy.js';
 
 const JES = { ...FAIR, hair: curls('#2c1b1e'), brow: '#2c1b1e', skin: '#e2a883', lid: '#c98468', iris: '#5b3a22', top: '#f3e4c8', trousers: '#5a6fa8' };
 const brass = () => vinyl('#d9a441', 0.28, { metalness: 0.55 }), RED = '#d8332f';
@@ -16,7 +16,7 @@ function lift(S, pot = 'her', gem = false) {
   box(3.3, 0.06, 0.04, brass(), 0, 2.62, -0.92, R.s); box(3.3, 0.06, 0.04, brass(), 0, 0.72, -0.92, R.s);
   const quiet = (m) => { m.castShadow = false; return m; };                                      // walls, ceiling and its lamp reach past the lens: a closed box
   for (const k of [-1, 1]) { quiet(box(0.05, 3.3, 5.4, vinyl('#8a3f37', 0.6), k * 1.68, 1.65, 1.7, R.s, 0.01)); rod(0.028, 0.028, 5, brass(), k * 1.60, k < 0 ? 0.98 : 0.66, 1.7, R.s).rotation.x = Math.PI / 2; }
-  quiet(box(3.4, 0.05, 5.6, vinyl('#e9d2a6', 0.6), 0, 3.02, 1.7, R.s, 0.01)); for (const z of [0.1, 1.7]) quiet(rod(0.62, 0.62, 0.05, brass(), 0, 2.98, z, R.s)), quiet(rod(0.54, 0.54, 0.05, new THREE.MeshBasicMaterial({ color: '#ffe9bd' }), 0, 2.965, z, R.s));
+  quiet(box(3.4, 0.05, 5.6, vinyl('#e9d2a6', 0.6), 0, 3.02, 1.7, R.s, 0.01)); for (const z of [0.1, 1.7]) { quiet(rod(0.62, 0.62, 0.05, brass(), 0, 2.98, z, R.s)); quiet(rod(0.54, 0.54, 0.05, new THREE.MeshBasicMaterial({ color: '#ffe9bd' }), 0, 2.965, z, R.s)); }
   carpet(R, '#4f2b2c'); box(3.4, 0.05, 0.16, brass(), 0, 0.0, 4.58, R.s, 0.01); const w = group(1.62, 1.5, 0.05, R.s); w.rotation.y = -Math.PI / 2; box(0.66, 1.2, 0.04, brass(), 0, 0, 0, w, 0.03);
   for (let i = 0; i < 6; i++) { const x = i % 2 ? 0.14 : -0.14, y = -0.12 - (i / 2 | 0) * 0.13; rod(0.05, 0.05, 0.03, vinyl('#fff3dc', 0.35), x, y, 0.03, w).rotation.x = Math.PI / 2; card(0.055, 0.055, (c, a, b) => { c.fillStyle = '#fff3dc'; c.fillRect(0, 0, a, b); c.fillStyle = '#5b2a2a'; c.font = `${b * 0.95}px Cap`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(6 - i), a / 2, b * 0.55); }, x, y, 0.047, w); }
   const sp = group(0, 0.27, 0.03, w); box(0.44, 0.4, 0.03, vinyl('#4a2a2c', 0.4), 0, 0, 0, sp, 0.03); for (let i = 0; i < 25; i++) ball(0.017, vinyl('#1c0f12', 0.6), (i % 5 - 2) * 0.062, 0.03 + ((i / 5 | 0) - 2) * 0.055, 0.016, sp); frame(w, 0, 0.525, 0.02, { w: 0.42, h: 0.075, art: 'EMERGENCY', color: '#f4e3c4', ink: RED });
@@ -148,7 +148,7 @@ export const build = (canvas, scale, L) => film(canvas, scale, L, {
     [at(16, 3) - 0.05, 'Q', ['face', 'her', { side: -0.2 }], { her: ['guilty', A, { smile: 0.4, brow: 1, lookX: 0.9, turn: 0.15, hl: [-0.2, 0.9, 0.3], hr: [0.34, 1.12, 0.4], fr: -0.7 }, (q) => ({ sr: 0.4 * Math.sin(q * 10), lookX: q > 0.35 ? 0 : 0.9 })] }],
     [end(16) + 0.4, 'Q', ['half', 'her kev nu', { side: 0.2, up: 0.1, push: 0.05 }], { her: ['sweet', A, { smile: 0.35, brow: 0.8, lookX: 0.2, hl: [-0.2, 0.9, 0.3], hr: [0.2, 1.24, 0.34], fr: -0.7 }, (q) => ({ sr: 0.4 * Math.sin(q * 10) })], kev: ['shock', K, { calm: 0, shut: 0, lookX: 0 }], nu: ['stare', N, CUP, { calm: 0, hr: [0.3, 1.1, 0.42], fr: 0.6 }, (q) => ({ turn: -0.6, lookX: q < 0.45 ? -0.35 : -0.95, brow: q < 0.45 ? 0 : 0.8 })] }],
     // 17 every button
-    [c(17), 'N', (S, R, q) => S.shoot(R.s, [-0.75, 1.72, 4.3], [0.85, 1.40, 0], 33), { kev: ['shock', { x: 0.82, z: 0.02, turn: 0.75, lookX: 0.8, brow: 1, frown: 0, open: 0.25, hl: [-0.2, 1.0, 0.3] }, (q) => ({ hr: [0.44, 1.36 + 0.13 * Math.sin(q * 17), 0.34 + 0.09 * Math.sin(q * 34)], fr: 0.5, bob: 0.03 * Math.sin(q * 34) })] }, (q, t, R) => live(R, t)],
+    [c(17), 'N', (S, R, _q) => S.shoot(R.s, [-0.75, 1.72, 4.3], [0.85, 1.40, 0], 33), { kev: ['shock', { x: 0.82, z: 0.02, turn: 0.75, lookX: 0.8, brow: 1, frown: 0, open: 0.25, hl: [-0.2, 1.0, 0.3] }, (q) => ({ hr: [0.44, 1.36 + 0.13 * Math.sin(q * 17), 0.34 + 0.09 * Math.sin(q * 34)], fr: 0.5, bob: 0.03 * Math.sin(q * 34) })] }, (q, t, R) => live(R, t)],
     // 18 take the stairs
     [at(18) - 0.35, 'J', ['body', 'her nu', { up: 0.05, push: 0.08 }], { her: ['smug', { x: -0.70, z: -1.72 }], kev: ['laugh', { x: 0.02, z: -1.84, open: 0.15 }], nu: ['angry', { x: 0.68, z: -1.66, turn: -0.3, lookX: -0.9, ...CUP, hr: [0.27, 0.76, 0.08] }] }, (q, t, R) => R.open(ease(q, 0.1, 0.8))],
     [c(18, 4), 'J', ['half', 'kev nu', { side: -0.25 }], { kev: ['sweet', { x: 0.1, z: -0.95, turn: 0.3, lookX: 0.7, smile: 0.5 }], nu: ['stare', { x: 1.3, z: -0.5, turn: -0.55, lookX: -0.85, frown: 0.45, shut: 0.3 }, CUP] }],

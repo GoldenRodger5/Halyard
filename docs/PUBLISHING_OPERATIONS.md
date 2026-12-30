@@ -51,6 +51,24 @@ Blotato owns every account today. Another scheduler is one class with `read` and
 ## Known gaps
 Blotato gives no token expiry, no YouTube views and few numbers for new accounts. Files are compared by size, first and last 64 KB. Caption limits and file rules are in `platformRules.ts`.
 
+## Read-only growth closeout from existing exports
+
+`python3 -B scripts/social_closeout.py /private/path/input.json > /private/path/report.json`
+
+This offline companion consumes existing connector exports. It makes no network calls, database changes, dispatches or recovery attempts. It does not install a second automation or change the publisher's stop date. Keep actual account registries, captions, immutable packets and reports private.
+
+The input contains `collected_at` (timezone-qualified), optional `source_commit`, `accounts` keyed by exact provider account ID with `brand` and `platform`, all `schedule_pages` from list-schedules, all `post_pages` from list-posts, and optional `analytics` keyed by published-post ID with the existing get-post-analytics response. Supply `reservations` separately, with brand/state/date/source. A reservation is never booked coverage. Historical waiting lists are intentions, not new approvals. Explicit owner deferrals must stay out of dispatch.
+
+`founder_packets` carries exact schedule, ledger, campaign, link and account IDs, platform, caption, media URLs and scheduled time. A renamed published ID matches only the same account/platform, exact caption/media and a publication time within 15 minutes. Multiple exact candidates stay ambiguous and forbid recreation. Any duplicated provider ID or same-account public URL with contradictory publication identity holds the receipt, even when one row matches the approved packet; a metrics-only update does not create an identity conflict. Provider confirmation is explicitly separate from a public-page verification. Successful receipts provide 24h/72h/day7 deadlines from actual publication.
+
+Incomplete or conflicting schedule pages cannot establish a coverage gap or satisfy the three-day runway gate. Duplicate publications count once; conflicting identities are quarantined. Baselines stay within the same brand/account/channel/native-format/window. Media extensions do not prove a native format, so those cohorts remain descriptive and unqualified for a matched-format conclusion.
+
+Metric windows are 24, 72 and 168 hours, with the existing one-hour tolerance. Historical snapshots are retained when later measurements arrive. Background provider `fetchedAt` is the explicit snapshot time basis, not the report download time. Missing, suppressed, unavailable, stale, not-yet-due and measured zero remain separate. Optional `suppressions` maps published-post IDs to metric/reason pairs; never infer suppression or zero from absent data. YouTube provider analytics and unjoined destination sessions/signups/activation remain unavailable. Do not interpret a partial measured sum as a complete total or a causal growth result.
+
+Focused regression check, with no dependencies or real traffic:
+
+`python3 -B -m unittest discover -s scripts -p test_social_closeout.py -v`
+
 ## Where the counts come from
 
 Blotato measures Instagram, TikTok and X about a day after a post and again days later, and never YouTube. The pass stores each of those readings. Between them it reads the post's own public page about four times a day for 30 days, once the post has been seen there (`packages/core/src/publishing/publicCounts.ts`):
