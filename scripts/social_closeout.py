@@ -85,7 +85,13 @@ def observation(post, snapshots, key, hours, now, suppression=None, unavailable=
     return {**result, 'state': 'measured', 'value': value, 'observed_at': observed.isoformat(), 'time_basis': 'provider_snapshot_fetched_at'}
 
 
-def receipt(packet, schedules, posts, now):
+def publication_identity(row):
+    return (str((row.get('account') or {}).get('id')), row.get('platform'),
+            row.get('text'), row.get('mediaUrls', []), row.get('postTime'),
+            row.get('state', {}).get('type'), row.get('state', {}).get('postUrl'))
+
+
+def receipt(packet, schedules, posts, now, identity_rows=None):
     """Provider IDs may change at publication. Never guess from similar words."""
     account = str(packet['account_id'])
     def matches(row):
@@ -99,6 +105,17 @@ def receipt(packet, schedules, posts, now):
     unique = {p['state']['postUrl']: p for p in candidates}
     base = {k: packet.get(k) for k in ('schedule_id', 'ledger_id', 'campaign_id', 'link_id', 'account_id', 'scheduled_at')}
     base['identity_gaps'] = [k for k in ('ledger_id', 'campaign_id', 'link_id') if not packet.get(k)]
+    # Quarantine a conflicting provider row even when one version happens to
+    # match the accepted packet. A duplicate ID or public URL cannot supply
+    # an authoritative receipt if its account, content or time disagrees.
+    for candidate in candidates:
+        if any(publication_identity(row) != publication_identity(candidate) and
+               (str(row.get('id')) == str(candidate['id']) or
+                (str((row.get('account') or {}).get('id')) == account and
+                 row.get('platform') == packet['platform'] and
+                 row.get('state', {}).get('postUrl') == candidate['state']['postUrl']))
+               for row in (posts if identity_rows is None else identity_rows)):
+            return {**base, 'state': 'identity_conflict', 'reason': 'conflicting_publication_identity', 'do_not_recreate': True}
     if len(unique) > 1:
         return {**base, 'state': 'ambiguous', 'reason': 'multiple_exact_publication_candidates', 'do_not_recreate': True}
     if unique:
@@ -122,7 +139,16 @@ def closeout(data):
     accounts = data['accounts']
     schedules, schedule_complete = flatten_pages(data['schedule_pages'], True)
     posts, posts_complete = flatten_pages(data['post_pages'])
-    issues = []
+    raw_posts = [row for page in data['post_pages'] for row in page.get('items', [])]
+    published_identities = {}
+    conflicting_ids = set()
+    for row in raw_posts:
+        pid = str(row['id'])
+        ident = publication_identity(row)
+        if pid in published_identities and published_identities[pid] != ident:
+            conflicting_ids.add(pid)
+        published_identities.setdefault(pid, ident)
+    issues = ['conflicting_provider_id:' + pid for pid in conflicting_ids]
     registered = []
     for p in posts:
         account = accounts.get(str((p.get('account') or {}).get('id')))
@@ -135,6 +161,8 @@ def closeout(data):
     proven = {}
     conflicting = set()
     for p in registered:
+        if str(p['id']) in conflicting_ids:
+            continue
         if p['state']['type'] == 'published' and p['state'].get('postUrl') and instant(p['postTime']) <= now:
             key = (str(p['account']['id']), p['platform'], p['state']['postUrl'])
             old = proven.get(key)
@@ -193,8 +221,10 @@ def closeout(data):
                         summary['value'] = (summary['value'] or 0) + o['value']
         windows[str(hours)] = list(cohorts.values())
     return {'schema': 'halyard-readonly-closeout/1', 'source_commit': data.get('source_commit'), 'collected_at': data['collected_at'],
-            'inventory': {'schedule_complete': schedule_complete, 'posts_complete': posts_complete, 'scheduled_count': len(schedules), 'published_unique': len(proven), 'failed_rows': sum(p['state']['type'] == 'failed' for p in registered), 'conflicting_publications_quarantined': len(conflicting), 'duplicate_or_unproven_publication_rows_removed': sum(p['state']['type'] == 'published' for p in registered) - len(proven)},
-            'runway': runway, 'founder_receipts': [receipt(p, schedules, registered, now) for p in data.get('founder_packets', [])],
+            'inventory': {'schedule_complete': schedule_complete, 'posts_complete': posts_complete, 'scheduled_count': len(schedules), 'published_unique': len(proven), 'failed_rows': sum(p['state']['type'] == 'failed' for p in registered), 'conflicting_publications_quarantined': len(conflicting) + len(conflicting_ids), 'duplicate_or_unproven_publication_rows_removed': sum(p['state']['type'] == 'published' for p in registered) - len(proven)},
+            'runway': runway, 'founder_receipts': [receipt(p, schedules, [row for row in raw_posts if
+                accounts.get(str((row.get('account') or {}).get('id')), {}).get('platform') == row.get('platform') and
+                str((row.get('account') or {}).get('id')) in accounts], now, raw_posts) for p in data.get('founder_packets', [])],
             'metric_windows': windows, 'issues': sorted(set(issues)),
             'holds': ['Read-only report. Never publication or recovery authority.', 'Scheduled, reserved, provider-confirmed and publicly verified are distinct.', 'No lifetime total is a closed-window result. Cohorts are exact brand/account/channel/format/age.', 'Destination acquisition and activation remain unavailable without exact consent-safe attribution joins.']}
 

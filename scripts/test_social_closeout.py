@@ -69,6 +69,32 @@ class CloseoutTests(unittest.TestCase):
         r = closeout(d)
         self.assertEqual(r['inventory']['published_unique'], 0)
         self.assertEqual(r['inventory']['conflicting_publications_quarantined'], 1)
+        self.assertEqual(r['founder_receipts'][0]['state'], 'identity_conflict')
+        self.assertTrue(r['founder_receipts'][0]['do_not_recreate'])
+
+    def test_conflicting_duplicate_id_across_pages_cannot_confirm_receipt(self):
+        d = data()
+        d['post_pages'] = [{'items': [post(text='changed creative')], 'cursor': 'next'},
+                           {'items': [post()]}]
+        r = closeout(d)
+        self.assertFalse(r['inventory']['posts_complete'])
+        self.assertEqual(r['inventory']['published_unique'], 0)
+        self.assertEqual(r['founder_receipts'][0]['state'], 'identity_conflict')
+        self.assertTrue(r['founder_receipts'][0]['do_not_recreate'])
+        d['post_pages'][0]['items'], d['post_pages'][1]['items'] = d['post_pages'][1]['items'], d['post_pages'][0]['items']
+        self.assertEqual(closeout(d)['founder_receipts'][0]['state'], 'identity_conflict')
+
+    def test_unregistered_packet_account_cannot_confirm_receipt(self):
+        d = data()
+        d['accounts'].pop('account-a')
+        self.assertEqual(closeout(d)['founder_receipts'][0]['state'], 'unresolved')
+
+    def test_identical_provider_id_with_new_analytics_can_confirm_receipt(self):
+        d = data()
+        newer = post()
+        newer['state']['analytics'] = {'latest': {'fetchedAt': '2026-12-30T14:00:00Z', 'metrics': {'likesCount': '2'}}}
+        d['post_pages'] = [{'items': [post()], 'cursor': 'next'}, {'items': [newer]}]
+        self.assertEqual(closeout(d)['founder_receipts'][0]['state'], 'provider_confirmed')
 
     def test_foreign_history_cannot_supply_account_metrics(self):
         d = data(); d['analytics'] = {'post-1': {'publishedPostId': 'foreign', 'platform': 'twitter', 'history': [{'fetchedAt': '2026-12-30T14:00:00Z', 'metrics': {'likesCount': '999'}}]}}
