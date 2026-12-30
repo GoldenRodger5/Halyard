@@ -1,5 +1,7 @@
 ## 2026-12-30 — Scoped Founder runtime candidate
 
+Release check: fresh migrations, generated types and all seven typechecks passed. The full test run reported 5,998 passed,34 failed and15 blocked/skipped; after documenting the new environment keys and repairing the Mac browser/temp-path prerequisites, all108 tests in the failed files passed. The production web build passed. The unchanged normal verify gate remains FAILED at12 pre-existing Toycast lint errors, with no Toycast source delta in this candidate. No candidate merge, web/worker release, credential configuration, publisher-mode change or public post is claimed. The isolated candidate and exact diagnostics remain preserved for the existing animation owner to resolve the baseline gate before release.
+
 The existing executor can hand exact owner-approved IDs to Halyard's existing sync/publishing jobs through `/api/founder-execution`. No new timer, publisher or mode change. Immutable account/copy/slot, upstream capability sealing, protected-calendar/capacity checks and separate visual/native-Grok review remain explicit. The existing metric collector now preserves source-tagged provider/public observations instead of deleting Instagram history; the existing feed exposes evidence and unavailable states. See `FOUNDER_EXECUTION.md`. Qualification and exact web/worker release receipts are recorded privately; this source entry alone is not a deployment or public-post claim.
 
 ## 2026-12-30 — Offline growth closeout candidate, no publishing changes
