@@ -3,11 +3,11 @@ import { fitsLimits, type LimitEvent } from './limits.js';
 import { limitEvents } from './recovery.js';
 import { MINUTE, ms, type Placement, type ProviderLimits } from './types.js';
 
-export function pickForQueue(rows: Placement[], limits: ProviderLimits, o: { now: string; queued: number; max: number }): Placement[] {
+export function pickForQueue(rows: Placement[], limits: ProviderLimits, o: { now: string; queued: number; max: number; eligibleIds?:ReadonlySet<string> }): Placement[] {
   const events: LimitEvent[] = limitEvents(rows);
   const room = Math.max(0, Math.min(o.max, limits.queuedPosts - o.queued));
   const out: Placement[] = [];
-  const due = rows.filter((p) => p.status === 'waiting' && !p.pendingAttemptFor && p.approval === 'approved' && (p.validation === 'passed' || p.validation === 'warning') && ms(p.plannedAt) > ms(o.now) + 15 * MINUTE)
+  const due = rows.filter((p) => (!o.eligibleIds||o.eligibleIds.has(p.id)) && p.status === 'waiting' && !p.pendingAttemptFor && p.approval === 'approved' && (p.validation === 'passed' || p.validation === 'warning') && ms(p.plannedAt) > ms(o.now) + 15 * MINUTE)
     .sort((a, b) => ms(a.plannedAt) - ms(b.plannedAt) || (a.id < b.id ? -1 : 1));
   for (const p of due) {
     if (out.length >= room) break;

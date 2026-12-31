@@ -14,7 +14,7 @@ import type { HandlerContext, Job } from '../poller.js';
 import { insertPlacement, loadAccounts, loadControl, loadLimits, loadPlacements, patchPlacement, type Db } from './publishingStore.js';
 import { readMedia, type MediaReading } from './publishingMedia.js';
 import { writeForecasts } from './publishingForecast.js';
-import { intakeFounder } from './founderIntake.js';
+import { intakeFounder,founderDispatchHold } from './founderIntake.js';
 import { recordPublishingMetricEvidence } from './publishingMetricEvidence.js';
 
 const MEDIA_PER_RUN = 80;
@@ -273,6 +273,8 @@ async function decide(db: Db, provider: string, snap: P.ProviderSnapshot, lists:
     if (mark) await db.query('update publishing_placements set media_fingerprint = $2 where id = $1', [p.id, mark]);
   }
   const rows = await loadPlacements(db, provider);
+  const {rows:founderRows}=await db.query<{id:string}>("select id from publishing_placements where provider=$1 and placement_key like 'founder:%'",[provider]);
+  const founderIds=new Set(founderRows.map(r=>r.id));
   const now = snap.takenAt;
 
   for (const p of rows) {
@@ -293,6 +295,7 @@ async function decide(db: Db, provider: string, snap: P.ProviderSnapshot, lists:
     const account = byId.get(p.accountId);
     // Older than two weeks and never settled: history, not work.
     if (p.status !== 'failed' || p.resolution || !account || P.ms(now) - P.ms(p.plannedAt) > 14 * P.DAY) continue;
+    if(founderIds.has(p.id)){await note(db,p.id,'Founder exact appointment requires reconciliation; automatic recovery is disabled.',null);continue;}
     let plan = P.planRecovery(p, { now, timezone: control.timezone, account, others: rows.map((r) => (given.has(r.id) ? { ...r, pendingAttemptFor: given.get(r.id)! } : r)), limits, lastPublishedAt: lastBy.get(p.accountId) ?? null, looked: P.covers(lists.get(p.accountId), p) });
     if (plan.action === 'repost') {
       const problem = blocking(p, plan.at, { now, account, media: media.facts, others: rows, limits, subscriptionActive: snap.subscription.active });
@@ -321,7 +324,13 @@ async function decide(db: Db, provider: string, snap: P.ProviderSnapshot, lists:
 
   const queued = snap.posts.filter((x) => x.kind === 'schedule').length;
   // A partial reading undercounts the queue, so it never decides there is room.
-  if (control.mode === 'manage' && snap.complete) for (const p of P.pickForQueue(rows, limits, { now, queued: queued + rows.filter((r) => r.pendingAttemptFor).length, max: TOP_UP_PER_RUN })) submit.push({ placementId: p.id, reason: 'queue', at: p.plannedAt });
+  const occupied=queued+rows.filter(r=>r.pendingAttemptFor).length;
+  if(control.mode==='manage'&&snap.complete)for(const p of P.pickForQueue(rows,limits,{now,queued:occupied,max:TOP_UP_PER_RUN,eligibleIds:new Set(rows.filter(r=>!founderIds.has(r.id)).map(r=>r.id))}))submit.push({placementId:p.id,reason:'queue',at:p.plannedAt});
+  if(snap.complete&&['observe','manage'].includes(control.mode)){
+    const eligible=new Set<string>();
+    for(const p of rows)if(founderIds.has(p.id)&&p.status==='waiting'&&!(await founderDispatchHold(db,p,p.plannedAt,rows,snap)))eligible.add(p.id);
+    for(const p of P.pickForQueue(rows,limits,{now,queued:occupied+submit.length,max:TOP_UP_PER_RUN-submit.length,eligibleIds:eligible}))submit.push({placementId:p.id,reason:'queue',at:p.plannedAt});
+  }
 
   let open = 0;
   if (snap.complete) {

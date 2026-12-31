@@ -249,6 +249,16 @@ it('fills the queue soonest first, within room and limits', () => {
   expect(pickForQueue([late, soon], LIMITS, { now: NOW, queued: 200, max: 20 })).toEqual([]);
 });
 
+it('filters dispatch eligibility without removing protected rows from rolling limits',()=>{
+ const held=post({status:'scheduled',platform:'tiktok',accountId:'protected',plannedAt:iso(ms(NOW)+HOUR),scheduledAt:iso(ms(NOW)+HOUR)});
+ const candidate=post({status:'waiting',platform:'tiktok',accountId:'protected',plannedAt:iso(ms(NOW)+3*HOUR),scheduledAt:null});
+ const ordinary=post({status:'waiting',platform:'tiktok',accountId:'ordinary',plannedAt:iso(ms(NOW)+2*HOUR),scheduledAt:null});
+ const onlyFounder=new Set([candidate.id]);
+ expect(pickForQueue([held,candidate,ordinary],LIMITS,{now:NOW,queued:0,max:20,eligibleIds:onlyFounder})).toEqual([candidate]);
+ const strict={queuedPosts:200,rolling:[{platform:'tiktok',windowHours:24,distinctAccounts:3,postsPerAccount:1}]};
+ expect(pickForQueue([held,candidate,ordinary],strict,{now:NOW,queued:0,max:20,eligibleIds:onlyFounder})).toEqual([]);
+});
+
 it('keeps feed states honest', () => {
   expect(feedState({ status: 'submitted', retryCount: 0, resolution: null })).toBe('pending');
   expect(feedState({ status: 'published', retryCount: 1, resolution: 'recovered' })).toBe('recovered');
