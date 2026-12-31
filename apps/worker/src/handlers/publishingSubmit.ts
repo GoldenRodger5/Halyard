@@ -13,6 +13,7 @@ import type { HandlerContext, Job } from '../poller.js';
 import { loadAccounts, loadControl, loadLimits, loadPlacements, patchPlacement } from './publishingStore.js';
 import { blocking, loadMedia } from './publishingSync.js';
 import { founderDispatchHold } from './founderIntake.js';
+import { founderPlacement,loadFounderControl } from './founderControl.js';
 
 const MAX_LEDGER_AGE_MS = 40 * P.MINUTE;
 /** Enough time to be found in the queue, and for a person to stop it. */
@@ -40,7 +41,12 @@ export async function submitPublishingHandler(job: Job, ctx: HandlerContext, dep
     // One claim at a time across all workers, so two posts cannot each see room for one.
     const control = await loadControl(client, true);
     claim = await (async () => {
-      if (control.mode === 'observe' || (reason === 'queue' && control.mode !== 'manage')) return stop(`mode is ${control.mode}`);
+      const isFounder=await founderPlacement(client,placementId);
+      if(isFounder&&reason!=='queue')return stop('Founder exact appointments do not use recovery dispatch');
+      const founderControl=isFounder?await loadFounderControl(client):null;
+      if(isFounder&&founderControl?.hold)return stop(founderControl.hold);
+      const founderObserve=isFounder&&reason==='queue'&&control.mode==='observe'&&!!founderControl?.authority;
+      if (!founderObserve&&(control.mode==='observe'||(reason==='queue'&&control.mode!=='manage')))return stop(`mode is ${control.mode}`);
       const { rows: [run] } = await client.query<{ fresh: boolean }>(`select max(finished_at) > now() - $1 * interval '1 millisecond' as fresh from publishing_sync_runs where complete`, [MAX_LEDGER_AGE_MS]);
       if (!run?.fresh) return stop('the ledger has not been checked against the provider recently');
       const rows = await loadPlacements(client, provider.id);

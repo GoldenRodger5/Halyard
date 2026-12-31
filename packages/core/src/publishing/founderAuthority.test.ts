@@ -1,0 +1,25 @@
+import {describe,it,expect} from 'vitest';
+import {founderControl,founderAuthorityAllows,founderControlSummary,type FounderControlRow} from './founderAuthority.js';
+import {admitFounderPacket} from './founderExecution.js';
+import type {PublishingAccount} from './types.js';
+const now='2027-01-07T15:00:00Z';
+const policy=()=>({schema:1,state:'enabled',authorityId:'fixture-authority-1',ownerApprovalRef:'fixture:isaac-exact-approval',authorizedAt:'2026-12-30T15:00:00Z',expiresAt:'2027-01-29T15:00:00Z',maxPer24h:5,accounts:[{brand:'recipefix',platform:'x',providerAccountId:'fixture-account',formats:['text','video']}]});
+const row=():FounderControlRow=>({mode:'observe',publishing_enabled:true,authority_records:[{actor:'human',detail:policy(),created_at:'2026-12-30T15:01:00Z'}]});
+const account:PublishingAccount={id:'blotato:fixture-account',provider:'blotato',providerAccountId:'fixture-account',platform:'x',brand:'recipefix',active:true,health:'healthy',healthEvidence:null,expectEveryDays:1,handle:'fictional'};
+describe('explicit owner permanent Founder authority, separate from animation',()=>{
+ it('can authorize exact scoped Founder after Jan5 with global observe unchanged',()=>{const r=founderControl(row(),now);expect(r.hold).toBeNull();expect(founderAuthorityAllows(r.authority!,account,'text')).toBe(true);expect(row().mode).toBe('observe');});
+ it('admits a fresh exact Jan8 packet under the Jan29 authority, independently of Jan5 animation',()=>{
+  const a=founderControl(row(),now).authority!,at='2027-01-08T18:00:00Z',id='fixture-execution-jan7',campaign='growth-'+'a'.repeat(24);
+  const request={id,accountId:'fixture-account',at,calendar:{complete:true,reviewedAt:now,sourceRef:'fixture:all-protected-future-reservations',stopAt:a.expiresAt,reservations:[]}};
+  const claim={claim:'fixture-capability',execution:{id,brand:'recipefix',route:'halyard',state:'claimed',approvedAt:now},packet:{id,brand:'recipefix',route:'halyard',owner:'halyard',experiment:{campaign,trackedUrl:'https://recipefix.app/recipe-converter?utm_source=x&utm_campaign='+campaign+'&utm_content=a',plan:{channel:'x',format:'text',copy:'A fictional recipe conversion challenge.'}}}};
+  const plan=admitFounderPacket(request,claim,{now,scopeStopAt:a.expiresAt,accounts:[account],placements:[],limits:{queuedPosts:200,rolling:[]},snapshot:{takenAt:now,complete:true,accounts:[{providerAccountId:'fixture-account',platform:'x',handle:'fictional',connected:true,note:null}],posts:[],subscription:{active:true,plan:'fixture'}}});
+  expect(plan.plannedAt).toBe(at);
+ });
+ it('never opens global publishing stop, absent settings, recover or unknown global mode',()=>{for(const p of [{publishing_enabled:false},{publishing_enabled:undefined},{mode:'recover'},{mode:'blocked'},{mode:'stop'}])expect(founderControl({...row(),...p},now).hold).not.toBeNull();});
+ it('fails closed without authority or with latest revocation, never falls back',()=>{expect(founderControl({...row(),authority_records:[]},now).hold).toMatch(/unconfigured/);for(const state of ['disabled','blocked','stopped','recover','unknown']){const r=row();r.authority_records!.unshift({actor:'human',created_at:'2027-01-06T15:00:00Z',detail:{schema:1,state}});expect(founderControl(r,now).hold).not.toBeNull();}});
+ it('holds missing approval, expired/future/unbounded authority and cap expansion',()=>{for(const p of [{ownerApprovalRef:''},{ownerApprovalRef:'pending:approval'},{expiresAt:'2027-01-06T15:00:00Z'},{authorizedAt:'2027-01-08T15:00:00Z'},{expiresAt:'2030-01-01T00:00:00Z'},{maxPer24h:6},{maxPer24h:0},{bypass:true}]){const r=row();r.authority_records![0]!.detail={...policy(),...p};expect(founderControl(r,now).hold).not.toBeNull();}});
+ it('refuses malformed/latest nonhuman or ambiguous same-time records',()=>{const r=row();r.authority_records![0]!.actor='worker';expect(founderControl(r,now).hold).not.toBeNull();const a=row();a.authority_records!.push({...a.authority_records![0]!});expect(founderControl(a,now).hold).not.toBeNull();});
+ it('does not broaden account, brand, platform, format or health',()=>{const a=founderControl(row(),now).authority!;for(const x of [{brand:'wordcrag'},{platform:'instagram'},{providerAccountId:'other'},{health:'unknown' as const},{active:false}])expect(founderAuthorityAllows(a,{...account,...x},'text')).toBe(false);expect(founderAuthorityAllows(a,account,'image')).toBe(false);});
+ it('refuses duplicate account mappings, unsupported scope and caller inventions',()=>{for(const accounts of [[...policy().accounts,...policy().accounts],[{...policy().accounts[0]!,brand:'__proto__'}],[{...policy().accounts[0]!,formats:['thread']}],[{...policy().accounts[0]!,override:true}]]){const r=row();r.authority_records![0]!.detail={...policy(),accounts};expect(founderControl(r,now).hold).not.toBeNull();}});
+ it('exposes counts and hold, never account identifiers as an activation grant',()=>{const s=founderControlSummary(founderControl(row(),now));expect(s.accountScopeCount).toBe(1);expect(JSON.stringify(s)).not.toContain('fixture-account');});
+});

@@ -8,8 +8,16 @@ export function founderExecutorAllowed(header: string | null, expected = process
   const a = Buffer.from(actual), b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
 }
+export async function readFounderLane(db:Pick<pg.Pool,'query'>){
+  const{rows}=await db.query<P.FounderControlRow>(P.FOUNDER_CONTROL_READ_SQL);
+  return{global:{mode:rows[0]?.mode??'unknown',timezone:rows[0]?.timezone??null},control:P.founderControl(rows[0])};
+}
 export async function enqueueFounderExecution(db: Pick<pg.Pool, 'query' | 'connect'>, raw: unknown, source: P.FounderSource = P.founderSource()) {
   const request = P.parseFounderRequest(raw);
+  const{control}=await readFounderLane(db);
+  if(control.hold||!control.authority)throw new Error(control.hold??'founder_lane_unconfigured');
+  if(!control.authority.accounts.some(a=>a.providerAccountId===request.accountId))throw new Error('founder_authority_scope_mismatch');
+  if(P.ms(request.at)>P.ms(control.authority.expiresAt)||P.ms(request.calendar.stopAt)>P.ms(control.authority.expiresAt))throw new Error('founder_authority_boundary');
   const { rows: existing } = await db.query<{ id: string; status: string; payload: Record<string, unknown> }>('select id,status,payload from jobs where dedupe_key=$1', [`founder-execution:${request.id}`]);
   if (existing[0]) {
     const old = P.parseFounderRequest(existing[0].payload.founderIntake);

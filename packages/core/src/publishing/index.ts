@@ -17,3 +17,4 @@ export * from './publicList.js';
 export * from './publicCounts.js';
 export * from './founderExecution.js';
 export * from './founderSource.js';
+export * from './founderAuthority.js';

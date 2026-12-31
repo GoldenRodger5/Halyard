@@ -1,3 +1,5 @@
+> Follow-up candidate: see FOUNDER_PERMANENT_CONTROL.md for a separately owner-enabled recurring lane. It is not activated. The phase4 release below remains historical evidence; its legacy batch fence is not permanent authority.
+
 # Founder packets through the existing Halyard executor
 
 Founder owns approval and its immutable outbox. Halyard owns admission, final media review, the existing job queue and the existing publisher. This route adds no timer, publisher, credential class or publication permission. The original four X experiments retain ChatGPT-interim/manual-owner provenance.
