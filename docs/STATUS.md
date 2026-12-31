@@ -1,4 +1,12 @@
-## 2026-12-31 — Cheaper native voice trial prepared, storage recovery hold
+## 2026-12-31 — Cheaper Kokoro comparison delivered after authorized gate change
+
+Isaac explicitly authorized lowering the storage gate and rendering the prepared comparison. Working admission is now 25 GiB free internally and on T9; the allocation pause was released through its normal policy, with reserve settings, cleanup targets and active owners unchanged. The normal 1.5 GiB preflight passed and an oversized negative probe still failed. No guard-code change, maintenance-token bypass, second cleaner or destructive cleanup.
+
+The existing Diner producer completed one 38.633-second native 1080x1920/30 Kokoro review scene, 1,159 frames, from exactly eight native calls and zero retakes or paid speech requests. All eight recordings and the final mix transcribe exactly, with every native turn below the existing pace ceiling. Full-file decode, all-frame source/pixel and waveform-mouth checks, caption-word coverage, phone-text/platform layout and final mix gates passed. Final mix: -14.63 LUFS, -1.96 dBTP. Root independently verified final bytes/hash/probe, inspected storyboard and final timeline contact sheets, and registered the exact master in App-Library using metadata only. The final guard exited zero, removed its disposable intermediates and left no future producer job.
+
+The comparison uses the original Denise/Ray base-bank entries without historical custom pitch/mood shaping; perceptual identity and naturalness still require Isaac's listening review. Continuous human playback and blind story review were not performed. Both prior full review cuts remain unchanged, with no publication, appointment or application-runtime change. Exact master, raw takes, source/guard/QA receipts and listening players remain in the private versioned packet; no additional slate production is authorized by this result.
+
+## 2026-12-31 — Cheaper native voice trial prepared, storage recovery hold (historical)
 
 Isaac preferred the ElevenLabs full scene and requested one cheaper creator-style alternative. Direct local Kokoro is prepared for the same eight-turn scene using the original Denise/Ray base voice-bank entries, with the historical custom pitch/mood shaping omitted and disclosed. Creator-workflow research does not establish which model powers unspecified viral posts. CapCut documents eligible free TTS, but its plugin is not connected here; no plugin/account change was made. An isolated free Kokoro ONNX runtime and official unquantized model/bank were installed in one qualified bounded job, with published asset digests verified and the existing audio environments preserved. No paid API request or purchase.
 
