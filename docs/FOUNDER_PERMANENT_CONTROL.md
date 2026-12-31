@@ -1,4 +1,6 @@
-# Permanent Founder authority — disabled candidate
+# Permanent Founder authority — default-disabled release
+
+PR230 was released under an explicit narrow owner exception with the control disabled. Deployment is not activation: the global publishing stop, observe mode, absent owner authority and existing animation cutoff remain intact. Any later separately approved initial30-day four-account X-text pilot is limited to one new approved portfolio experiment per rolling24h. The schema's broader validation ceiling below does not enlarge that owner scope. Exact release/readback evidence is summarized in STATUS.md and retained in the private project closeout.
 
 This follow-up is separate from the qualified phase4 release. It adds no publisher, job kind, timer, credential, migration, production activation or authority to change appointments. The existing sync job plans eligible work; only existing submit_publishing may send it.
 
