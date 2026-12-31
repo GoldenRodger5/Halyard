@@ -2,6 +2,10 @@
 
 What Isaac approved, what he sent back, and what a film or post needs before he sees it. The skills say how. This says how good. Newer words from him win: add them here and in the skill.
 
+## December 30 — natural voices before scaling production
+
+Isaac rejected the current voices as robotic, with odd pauses and unnatural inflection. Technical ASR/timing/reference/loudness checks do not establish audible quality. Keep film-edit cues out of spoken punctuation, preserve real breaths and character intent, and do not use tempo processing or pitch-range scoring as a substitute for a performed take. A small same-identity A/B must be heard before affected new recordings and dependent full renders scale. A rejected or unlistened take stays on hold; prior waiver/technical passes do not make it creatively accepted. See the voice-editor natural-delivery repair instructions. Preserve existing approved originals and appointments.
+
 ## December 29 — any style, not only ours; drama that sounds like people
 
 Isaac does not want to be locked into the templates we have been using: the studio should make many kinds of posts in almost any animation style, invented together in a chat. `social-media` is the way in, and `social-media/instructions/new-look.md` is how a style is invented.

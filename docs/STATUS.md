@@ -3268,3 +3268,7 @@ information.
 Public posting remains outside this phase. No executable `auto_approve` job was
 added, the dormant `evaluateAutonomousApproval` helper still has no caller, and
 the autonomous editorial controller still has no `publish` enqueue path.
+## 2026-12-30 — Voice naturalness repair, auditions pending
+
+Isaac rejected the current synthetic delivery as robotic. Affected unapproved recordings and dependent full renders are held with originals/appointments preserved. Shared voice guidance now separates spoken thoughts from edit cues, rejects mechanical pause/pitch targets and treats actual heard acceptance separately from technical QA or waivers. See `.claude/skills/voice-editor/NATURAL_DELIVERY.md`. Existing producers supplied exact backend/processing evidence; the original Diner owner is preparing one same-identity punctuation-only A/B. No claim of audible improvement: the current coordinator session cannot receive audio input. No new model, paid call, publisher or app-runtime change. Validation for these instruction-only changes: existing social-media skill check and `git diff --check` pass; no full suite/build warranted.
+
