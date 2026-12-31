@@ -1,4 +1,10 @@
-## 2026-12-30 — Voice model/workflow listening set ready, no winner
+## 2026-12-30 — Owner selected ElevenLabs for a full-scene comparison
+
+Isaac preferred the ElevenLabs audition and requested one complete scene with the existing character voices, plus the same scene using A (native stock Chatterbox). This is a two-cut review trial, not approval of the remaining slate or replacement appointments. The existing Diner producer owns both visual exports and the local A recording; the coordinator owns the bounded provider request. The locked “Spare Key” script has eight turns for canonical Denise and Ray, with Marcy's phone messages and the complete second-key boundary decision. Both cuts use identical words, assets, staging and actions, with independent clocks from each actual recording for captions and mouths. No audio stretch, new cast or new score.
+
+Existing included allowance supports private copies of the original synthetic character references; the provider returned both profiles without a verification requirement. Overage remains disabled, with no purchase, subscription/default change or appointment edit. Profiles establish reference provenance, not heard identity or naturalness. Actual audio, render and QA receipts belong in the private versioned comparison packet. Final review videos and owner listening remain outstanding until those bytes are delivered and reviewed; the coordinator cannot receive audio input.
+
+## 2026-12-30 — Voice model/workflow listening set ready (before owner selection)
 
 Five actual audio auditions are privately reviewable: original English Chatterbox native API, Qwen3-TTS Base4bit via installed MLX, Eleven v4, a matched Chatterbox custom-sampler comparison, and a separate existing-character repair case. The matched four use the same19-word target and existing voice identity target; provider-native profile versus short-reference cloning is disclosed. Native files are preserved; review derivatives use only static whole-file gain and PCM encoding, with unchanged sample durations and no tempo/pitch/pause edits. All actual ASR is exact. The Qwen profile and separate character repair still fail the3.2words/s limit; neither failure is hidden or stretched into a pass.
 
