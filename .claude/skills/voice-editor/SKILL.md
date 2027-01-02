@@ -5,6 +5,10 @@ description: Write, record and verify Halyard narration with local, free tools. 
 
 # Voice editor
 
+## December 30 — robotic delivery is a failed voice, even when ASR passes
+
+Isaac rejected the current delivery for robotic phrasing, odd pauses and unnatural inflection. Stop scaling the affected unapproved recordings and dependent full renders; preserve active jobs, original takes, accepted voices and booked content. A prior listening waiver is not evidence of naturalness and does not override a later rejection. Read [NATURAL_DELIVERY.md](NATURAL_DELIVERY.md) before the next audition or repair.
+
 **December 27 — natural product narration:** Isaac rejected Pantry's flat ingredient-list delivery. A demo voice must connect the visible dilemma, actual result and useful check, rather than merely enumerate ingredients. Audition a result line and a real question, vary phrase length and emphasis, and keep room for the viewer to read the result. Use existing authorized local voices/models without downloads or spending; no automatic recasting, speed/pitch tricks or shared voice across brands. A new take is provisional until heard. ASR, loudness and decoded sound do not establish naturalness; owner approval of one proof does not approve every later line or full mix.
 
 ## Pipeline (all local, $0)
@@ -18,11 +22,11 @@ description: Write, record and verify Halyard narration with local, free tools. 
 
 Read flat, a script sounds like a list. The owner heard that at once and called it monotone. `packages/marketing/scene3d/voice.py` takes directions inside the text (its docstring lists them): `*lean on this*`, `_throw this away_`, `[0.6]` silence, `{pitch -2, pace 0.9, range 1.3, end up}`.
 
-- One word matters in each phrase. Lean on that one and no other.
-- Put silence before anything the viewer has to do, guess or laugh at: 0.3 s for a comma, 0.6 s before a turn, 0.9 s or more to think.
+- Emphasis follows the character's intent; there is no required stressed word or pitch gesture in every phrase.
+- Choose pauses from the thought, breath, reaction and conversation. Do not insert a fixed delay at each comma or turn. Keep picture holds and edit instructions out of spoken punctuation.
 - A dry line after a bright one goes lower and slower, not louder.
 - `end up` is for a real question or a tease. Used on every line it becomes a tic.
-- Two lines in a row should not have the same shape. If they do, cut words from one.
+- Change delivery when the situation changes; do not force contrasting pitch shapes or rewrite meaning merely to make consecutive lines different.
 - A word alone on a line comes out mumbled. Give it neighbours: "The lie is, [0.9] *posh*."
 - Run with `--listen` and fix every word the recogniser gets wrong. It finds mumbling, not dullness. A person has to hear the take, so say so when nobody has.
 
@@ -32,7 +36,7 @@ Each show and app has its own, on its card in `scene3d/shows/`. `new_show.py` an
 
 ## Measure it
 
-`check_voice.py VOICE lines.json` prints each line's speed, melody and loudness. Takes the owner called monotone swung 8 to 9 semitones in a line, directed ones 10.6 to 13. The mixer levels every line, so loud and quiet come from `LOUD` in the episode: +4 dB or more for a shout, -4 or less for an aside.
+`check_voice.py VOICE lines.json` prints each line's speed, melody and loudness. These diagnose a take; none establishes naturalness or supplies a target pitch range. Do not select the most melodic take as the most human. Preserve conversational loudness contrast in the mix instead of treating identical per-line level as a creative goal. Actual export loudness/peak limits still apply.
 
 ## Music under a voice
 
